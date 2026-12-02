@@ -97,6 +97,12 @@ The consumption surface is **open**: any MCP-compatible runtime or client can us
 Microsoft Agent Framework, LangGraph, GitHub Copilot, Claude Code, Microsoft Copilot Studio, or
 custom code.
 
+Toolboxes are shared across agent types, not reserved for hosted agents.
+A prompt agent using the Microsoft Copilot harness **(preview)** can call a toolbox, but its own
+instance identity needs the **Foundry User** role on the project, separately from your user role.
+Assign that role only after the agent exists; see the
+[harness identity prerequisites](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness#prerequisites).
+
 ### Tool types a toolbox can contain
 
 Web Search · MCP · Azure AI Search · Code Interpreter · File Search · OpenAPI · **Agent-to-Agent
@@ -142,12 +148,12 @@ print(f"Created toolbox: {toolbox_version.name}, version: {toolbox_version.versi
 Notice what you **don't** do: no secrets in the agent. Credentials are held by a Foundry
 **connection** (`project_connection_id`) and injected by the platform at call time.
 
-> **Preview note.** Toolbox **management** (creating/updating versions) is a preview capability.
-> The `project.toolboxes.*` operations shown above ship in preview SDK builds, the REST API, `azd`,
-> and the **Foundry Toolkit for VS Code** — they are **not** in the pinned `azure-ai-projects` used
-> elsewhere in this course. Treat the snippet above as the shape of the Build step; for a
-> click-through path, create the toolbox in the **Foundry portal** or the **Foundry Toolkit**. The
-> **Consume** step below works with the course's pinned SDK today.
+> **SDK compatibility note.** The Build snippet above records an earlier SDK shape, not a
+> current copy-and-run procedure. Current toolbox management supports SDKs, REST, `azd` and the
+> Foundry Toolkit; the Python guide now uses `project.toolboxes.create_version` and toolbox-specific
+> tool classes. Follow the [current toolbox guide](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/toolbox)
+> or create the toolbox in the portal or Toolkit. Keep the course's pinned dependencies for its
+> consume sample; don't infer that all management operations still require a preview SDK.
 
 ---
 
@@ -166,8 +172,11 @@ A toolbox exposes an **MCP endpoint**. There are two patterns:
 ### Integrating with a Microsoft Agent Framework hosted agent
 
 Recall the Lesson 4 agent added a single hardcoded MCP tool with `client.get_mcp_tool(...)`. With
-Toolbox you instead point **one** `MCPStreamableHTTPTool` at the toolbox endpoint — and the agent
-gets **every** tool in the toolbox, governed centrally:
+Toolbox, a direct MCP client can instead point **one** `MCPStreamableHTTPTool` at the toolbox
+endpoint. The following excerpt illustrates that alternative; it isn't standalone code
+(`chat_client`, `os` and the `_ToolboxAuth` helper aren't defined here).
+For this course, run [`toolbox_agent.py`](./toolbox_agent.py), which uses a Foundry-hosted MCP tool
+rather than this client-side authentication pattern:
 
 ```python
 import httpx
@@ -244,16 +253,18 @@ then flip the default for every consumer at once.
 
 Toolbox is **governed by default**. The governance levers you should know:
 
-- **RBAC.** Grant the **Foundry User** role on the project to each identity: the **developer** who
-  manages toolbox versions, the **agent's managed identity** (for hosted agents calling tools at
-  runtime), and, for OAuth flows, the **end user** whose identity is proxied.
+- **RBAC.** Grant the **Foundry User** role on the toolbox's project to the **developer** who
+  manages versions and, for OAuth flows, each **end user** whose identity is proxied.
+  Prompt agents also need the assignment on their own instance identity. For hosted agents,
+  verify the calling identity and connection's authentication requirements rather than assuming
+  your developer permissions carry over to the runtime.
 - **Centralised credentials.** Tool credentials live in Foundry **connections**, not in agent code
   or `.env` files. The platform injects them and refreshes tokens at runtime.
 - **Guardrails (RAI policy).** Attach a named responsible-AI policy to a toolbox version via
   `policies.rai_config.rai_policy_name`. It runs at the **toolbox layer**, independently of any
   model-level content filter, screening tool inputs and outputs.
 - **MCP approval.** Per-tool `require_approval` controls whether an MCP tool call needs approval —
-  the same approval-workflow concept you saw in [Lesson 5 §7](../lesson-5-hosted-agents-production/README.md#7-hosted-mcp-tools--approval-workflows).
+  the same approval-workflow concept you saw in [Lesson 5 §8](../lesson-5-hosted-agents-production/README.md#8-hosted-mcp-tools--approval-workflows).
 - **Private networking.** Toolbox supports virtual-network configurations for enterprises that
   keep traffic inside their network.
 - **Visibility.** Because tools are catalogued centrally, you finally get an inventory of what
@@ -284,6 +295,13 @@ Toolbox is **governed by default**. The governance levers you should know:
 - [Guardrails overview](https://learn.microsoft.com/azure/foundry/guardrails/guardrails-overview)
 - [Get started with Foundry in VS Code (Foundry Toolkit)](https://learn.microsoft.com/azure/ai-foundry/how-to/develop/get-started-projects-vs-code)
 - [Model Context Protocol](https://modelcontextprotocol.io/)
+- [Foundry Agent Service overview](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Prompt agents in Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Use the Microsoft Copilot harness with prompt agents (preview)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Microsoft Copilot harness announcement and hosted-agent resilience](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agents powered by the Microsoft Copilot harness in Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Compare declarative and custom engine agents for Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Microsoft Agent Framework integration with Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 
 ---
 

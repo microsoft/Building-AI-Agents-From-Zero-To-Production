@@ -20,13 +20,23 @@ flowchart TD
 
 ## Prerequisites
 
-1. **Microsoft Foundry Project** in North Central US region
+1. **Microsoft Foundry project** in a region supporting hosted agents and the tools you use
+   (North Central US is the course example; check [current availability](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents))
 2. **Azure CLI** authenticated (`az login`)
 3. **Azure Developer CLI** (`azd`) installed
 4. **Python 3.12+** and **Node.js 18+**
 5. **Vector Store** created with employee data
 
 ## Quick Start
+
+> **Why a hosted agent?** A prompt agent lets Foundry run a configuration of model, instructions
+> and supported tools; a hosted agent runs your own code and framework.
+> This course keeps ownership of Microsoft Agent Framework orchestration, dependencies and future
+> handoffs while Foundry manages hosting.
+> The deployment below starts with a single tool-using onboarding agent, not the full multi-agent
+> workflow from Lessons 2–3.
+> Revisit [Choosing an agent type in Lesson 1](../lesson-1-agent-design/README.md#choosing-an-agent-type)
+> before choosing a runtime for your own scenario.
 
 ### 1. Set Up Environment Variables
 
@@ -110,10 +120,9 @@ Open `http://localhost:3000` in your browser and try these queries:
 ```
 lesson-4-agentdeployment/
 ├── .env.example                 # Environment variables template
-├── implementation-plan.md       # Detailed implementation guide
 ├── README.md                    # This file
 ├── hosted-agent/               # Microsoft Foundry hosted agent
-│   ├── main.py                 # Multi-agent workflow implementation
+│   ├── main.py                 # Single tool-using onboarding agent
 │   ├── requirements.txt        # Python dependencies
 │   ├── Dockerfile              # Container definition
 │   └── agent.yaml              # Agent deployment configuration
@@ -199,13 +208,14 @@ Configure these repository **variables** and **secrets** for the smoke job:
 | Variable | `HOSTED_AGENT_NAME` | Deployed agent name (e.g. `dev-onboarding` — must match your deployment) |
 | Secret | `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | OIDC federated identity for `azure/login` |
 
-The runner identity needs the **`Azure AI User`** role at **Foundry project scope** so it can
-call the Responses (and conversations) data-plane endpoints. Grant it with:
+The runner identity needs the **Foundry User** role at **Foundry project scope** for this
+sample's Responses and conversation operations. This role was previously called **Azure AI User**;
+its role ID is unchanged. Use the role ID during the rename rollout:
 
 ```bash
 az role assignment create \
   --assignee <object-id-or-appId-of-runner-identity> \
-  --role "Azure AI User" \
+  --role "53ca6127-db72-4b80-b1b0-d745d6d5456d" \
   --scope "/subscriptions/<sub>/resourceGroups/<rg>/providers/Microsoft.CognitiveServices/accounts/<account>/projects/<project>"
 ```
 
@@ -243,12 +253,20 @@ Exit codes: `0` all passed, `1` an assertion failed, `2` runner error (bad catal
 
 ## Resources
 
-- [Microsoft Foundry Hosted Agents Documentation](https://learn.microsoft.com/en-us/azure/ai-foundry/agents/concepts/hosted-agents)
+- [Microsoft Foundry hosted agents](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents)
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
-- [ChatKit Integration Sample](https://github.com/microsoft/agent-framework/tree/main/python/samples/demos/chatkit-integration)
+- [ChatKit integration sample](https://github.com/microsoft/agent-framework/tree/main/python/samples/05-end-to-end/chatkit-integration)
 - [Azure Developer CLI](https://learn.microsoft.com/en-us/azure/developer/azure-developer-cli/overview)
 - [AI Smoke Test GitHub Action](https://github.com/marketplace/actions/ai-smoke-test)
 - [Smoke Test Microsoft Foundry Agents with GitHub Actions (blog)](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
+- [Foundry Agent Service overview](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Prompt agents in Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Use the Microsoft Copilot harness with prompt agents (preview)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Microsoft Copilot harness announcement and hosted-agent resilience](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agents powered by the Microsoft Copilot harness in Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Compare declarative and custom engine agents for Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Microsoft Agent Framework integration with Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Role-based access control in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
 
 ---
 

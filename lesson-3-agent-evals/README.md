@@ -38,7 +38,7 @@ These are not competing techniques — a production agent uses all three:
 
 | Layer | Question it answers | Cost | When it runs | Covered in |
 |-------|--------------------|------|--------------|------------|
-| **Observability / tracing** | *What did the agent do, step by step?* | Free (always on) | Continuously in prod | This lesson |
+| **Observability / tracing** | *What did the agent do, step by step?* | Telemetry ingestion and retention can incur charges | Continuously in prod, after configuration | This lesson |
 | **Smoke tests** | *Is the agent reachable and following its basic prompt?* | Cheap, seconds | Every deploy | [Lesson 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
 | **Evaluations** | *How **good** are the responses?* | Slower, model-metered | On demand / nightly / pre-release | This lesson |
 
@@ -216,14 +216,15 @@ exactly what tool-output utilization is scoring).
 
 ---
 
-## Modernisation note
+## SDK compatibility note
 
-This sample is being migrated to the current Microsoft Agent Framework Foundry API surface
-(`agent_framework.foundry`). If you are updating the code, see the repository-root
-[`MIGRATION-GUIDE.md`](../MIGRATION-GUIDE.md) for the verified before/after import and client
-mappings (for example `AzureAIClient` -> `FoundryChatClient`, and hosted-tool construction via
-`client.get_file_search_tool(...)` / `client.get_mcp_tool(...)`). The evaluation concepts and the
-six-step pipeline above are unchanged by that migration.
+This sample already uses `agent_framework.foundry.FoundryChatClient` and hosted-tool factories.
+The repository-root [`MIGRATION-GUIDE.md`](../MIGRATION-GUIDE.md) records the July 2026 SDK
+migration against the course's pinned packages; it isn't a promise that every snippet matches
+the latest SDK release. Keep those dependencies for the course, and consult the current
+[Foundry integration guidance](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+before upgrading. Configure tracing and its Application Insights resource explicitly; telemetry
+ingestion and retention can incur costs.
 
 ---
 
@@ -234,3 +235,11 @@ six-step pipeline above are unchanged by that migration.
 - [Observability in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/observability)
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
 - [Agent handoff orchestration](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff)
+- [Foundry Agent Service overview](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Prompt agents in Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Use the Microsoft Copilot harness with prompt agents (preview)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Microsoft Copilot harness announcement and hosted-agent resilience](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agents powered by the Microsoft Copilot harness in Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Compare declarative and custom engine agents for Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Microsoft Agent Framework integration with Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Agent tracing overview and cost considerations](https://learn.microsoft.com/en-us/azure/foundry/observability/concepts/trace-agent-concept)

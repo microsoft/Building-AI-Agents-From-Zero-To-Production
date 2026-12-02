@@ -15,6 +15,8 @@ problems.
 By the end of this lesson you will be able to:
 
 - Explain what a **Hosted Agent** gives you (Microsoft-managed execution) and what it does **not**.
+- Choose who owns orchestration: a prompt agent, the Microsoft Copilot harness **(preview)** in
+  Foundry, or your hosted-agent code.
 - Explain what a **Capability Host** is and precisely when you need one.
 - Choose between **basic agent setup** (Microsoft-managed storage) and **standard agent setup**
   (bring-your-own Azure resources).
@@ -57,7 +59,46 @@ Foundry Agent Service. When you deploy a hosted agent (as you did in Lesson 4), 
 
 ---
 
-## 2. Hosted Agents vs Capability Hosts
+## 2. Hosted agent, prompt agent or Copilot harness?
+
+In [Lesson 1](../lesson-1-agent-design/README.md#choosing-an-agent-type), you chose an agent type
+before choosing deployment details. A **Hosted Agent** is about *where your agent runs*, but
+the type and runtime choice also establish **who owns the orchestration**. Foundry hosting
+your code doesn't mean Foundry defines its control flow.
+
+| Choice in Foundry | Who owns orchestration? | What you maintain | Choose it when |
+|---|---|---|---|
+| **Prompt agent** | Foundry coordinates the configured model and supported tools | A versioned definition: model, instructions and tools | Configuration covers the task |
+| **Prompt agent with Microsoft Copilot harness (preview)** | Microsoft operates the managed loop, tools, skills, sandbox workspace and built-in subagent delegation | The prompt-agent definition and reviewed tools and skills | You need multi-step tool, skill, file or command work without operating the runtime |
+| **Hosted agent** | You own framework and application control flow; Foundry manages hosting | Code, container, dependencies, middleware and recovery behavior | You need custom state, branching, human approvals, handoffs or multi-agent orchestration |
+
+The harness is a **runtime choice for a prompt agent**, not another agent type. Prompt agents
+with or without the harness are invoked through the Responses API. Choose a hosted agent if
+you need to change the framework, dependencies or process model rather than configure the
+managed loop. Long-running resilience for hosted agents became generally available on
+**28 October 2026**; your application still needs checkpoints and duplicate-action protection.
+It isn't enabled merely by retaining a conversation.
+
+> **Key point:** The Microsoft Copilot harness in Foundry is **(preview)**. Select it only at
+> agent creation; switching an existing agent isn't supported. Bring-your-own-model isn't
+> supported, and Microsoft doesn't recommend this preview runtime for production workloads.
+
+Keep the data decision separate. **Capability Hosts** still decide where supported Agent Service
+data lives, whichever agent type you choose; they don't select the orchestration engine.
+The harness's conversation workspace isn't a replacement for durable output storage, and a
+Capability Host isn't a switch for redirecting every sandbox file or external tool's data.
+Review each connected service's storage and approval boundary.
+
+Copilot Studio also offers the Microsoft Copilot harness alongside its standard harness.
+Its natural-language authoring **(preview)**, skills, hooks, native Code Interpreter and memory
+**(preview)** have their own support and usage-based Copilot Credits billing.
+Studio's upgrade **(preview)** creates a new harness agent from a standard agent rather than
+switching the existing agent in place.
+Don't transfer Foundry's preview constraints or billing assumptions to another platform.
+
+---
+
+## 3. Hosted Agents vs Capability Hosts
 
 **Hosted Agents and Capability Hosts solve different problems.**
 
@@ -70,9 +111,11 @@ resources** instead of Microsoft-managed storage. If you are happy with the defa
 Microsoft-managed storage, vector search and conversation persistence, **no Capability Host
 configuration is required.**
 
-If your organisation requires **data sovereignty, private networking, compliance controls or
-storage in your own Azure Cosmos DB, Azure Storage Account and Azure AI Search resources**, then
+If your organisation requires **data sovereignty, compliance controls or storage in your own
+Azure Cosmos DB, Azure Storage Account and Azure AI Search resources**, then
 you configure Capability Hosts to connect Agent Service to those resources.
+Choose networking separately: private networking is supported with basic or standard setup,
+subject to the [networking requirements](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/networking-options).
 
 In one sentence:
 
@@ -87,18 +130,18 @@ In one sentence:
 | Where conversation history is stored | Microsoft-managed by default | Your Azure Cosmos DB |
 | Where uploaded files are stored | Microsoft-managed by default | Your Azure Storage Account |
 | Where vector embeddings are stored | Microsoft-managed by default | Your Azure AI Search |
-| Required to run an agent? | ✅ Yes (it *is* the agent host) | ❌ No — optional |
+| Required to run an agent? | Only if you choose the hosted-agent type | ❌ No — optional |
 | Required for data sovereignty / BYO storage? | ❌ Not sufficient alone | ✅ Yes |
 
 ---
 
-## 3. Basic vs Standard agent setup
+## 4. Basic vs Standard agent setup
 
 Foundry describes the two data configurations as **basic** and **standard** agent setup.
 
 ```mermaid
 flowchart TD
-    Q{"Do you need data sovereignty,<br/>private networking, or storage<br/>in your own Azure resources?"}
+    Q{"Do you need supported agent data<br/>stored in your own Azure resources?"}
     Q -->|No| BASIC
     Q -->|Yes| STD
 
@@ -128,14 +171,16 @@ flowchart TD
 - **Data sovereignty** — all agent data must remain in your Azure subscription/region.
 - **Security control** — you must use your own storage accounts, databases, and search services.
 - **Compliance** — you have regulatory or organizational requirements about where data lives.
-- **Private networking** — traffic must stay inside your virtual network (BYO virtual network).
+
+Private networking alone doesn't require standard setup. Both basic and standard setup support
+BYO virtual networks; standard setup additionally places supported agent data in your resources.
 
 > **Recommendation from Microsoft:** use *separate* Foundry accounts/projects for standard vs
 > basic setup. Avoid mixing setup types within the same Foundry account.
 
 ---
 
-## 4. How Capability Hosts work
+## 5. How Capability Hosts work
 
 A **Capability Host** is a sub-resource you configure at **two scopes**: the Foundry **account**
 and the Foundry **project**. It tells Agent Service where to store and process agent data:
@@ -210,7 +255,7 @@ After configuration, run a test conversation and confirm that:
 
 ---
 
-## 5. Memory & context management
+## 6. Memory & context management
 
 "Session management" (a Hosted Agent feature) and "where threads are stored" (a Capability Host
 concern) combine to give your agent **memory**:
@@ -226,30 +271,33 @@ system where every conversation is retained in your own compliance boundary.
 
 ---
 
-## 6. Governance & security checklist
+## 7. Governance & security checklist
 
 Use this checklist when promoting a hosted agent from prototype to production:
 
-- [ ] **Decide basic vs standard setup** using the questions in §3 — document the decision.
+- [ ] **Document the agent type and runtime choice;** don't put preview runtimes such as the
+      Microsoft Copilot harness **(preview)** in Foundry into production.
+- [ ] **Decide basic vs standard setup** using the questions in §4 — document the decision.
 - [ ] **Data sovereignty:** if required, configure Capability Hosts so conversation history
       (Cosmos DB), files (Storage), and vectors (AI Search) stay in your subscription/region.
-- [ ] **Private networking:** for standard setup, restrict traffic with Bring Your Own Virtual
-      Network so data cannot leave your network (helps prevent data exfiltration).
+- [ ] **Private networking:** choose a supported BYO virtual-network configuration for basic or
+      standard setup, and review outbound dependencies rather than assuming all tool traffic stays
+      inside your network.
 - [ ] **RBAC:** grant least privilege. Creating capability hosts needs **Contributor** on the
       Foundry account; assigning access to your Azure resources needs **User Access Administrator**
       or **Owner**.
 - [ ] **Hosted MCP tool governance:** review every MCP server your agent can call and set an
-      **approval mode** (see §7). Never expose an unreviewed external tool to a production agent.
+      **approval mode** (see §8). Never expose an unreviewed external tool to a production agent.
 - [ ] **Observability:** confirm tracing/telemetry is on (Lesson 3) so you can audit tool calls.
 - [ ] **Cost:** BYO resources (Cosmos DB, AI Search, Storage) are billed to *your* subscription —
       size and monitor them. Basic setup folds storage into the managed service.
 
 ---
 
-## 7. Hosted MCP tools & approval workflows
+## 8. Hosted MCP tools & approval workflows
 
 The Developer Onboarding Agent in Lesson 4 already uses a **Hosted MCP tool** — the
-[Microsoft Learn MCP server](https://learn.microsoft.com/api/mcp) — added with:
+[Microsoft Learn MCP server](https://learn.microsoft.com/en-us/training/support/mcp) — added with:
 
 ```python
 client.get_mcp_tool(
@@ -286,6 +334,11 @@ agent's behalf. Two governance levers matter in production:
    What `approval_mode` would you use and why?
 4. **Cost trade-off.** Write two or three sentences on the cost implications of moving from basic
    to standard setup for a high-traffic agent.
+5. **Classify a scenario: prompt agent, prompt agent + Copilot harness, or hosted agent.**
+   Choose for (a) an FAQ using supported search tools, (b) a preview-only experiment that researches
+   files with skills and shell commands, and (c) a production onboarding workflow with custom
+   middleware, approvals and specialist handoffs. Explain who owns orchestration and why the
+   Microsoft Copilot harness **(preview)** in Foundry isn't a production choice.
 
 ---
 
@@ -299,6 +352,17 @@ agent's behalf. Two governance levers matter in production:
 - [Add a connection to your project](https://learn.microsoft.com/azure/foundry/how-to/connections-add)
 - [Microsoft Learn MCP server](https://learn.microsoft.com/training/support/mcp)
 - [Model Context Protocol](https://modelcontextprotocol.io/)
+- [Foundry Agent Service overview](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Prompt agents in Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Use the Microsoft Copilot harness with prompt agents (preview)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Microsoft Copilot harness announcement and hosted-agent resilience](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agents powered by the Microsoft Copilot harness in Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Compare declarative and custom engine agents for Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Microsoft Agent Framework integration with Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Resilience for long-running hosted agents](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/long-running-agent-resilience)
+- [Networking options for Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/networking-options)
+- [Harnesses in Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/harnesses-overview)
+- [Upgrade to the Microsoft Copilot harness in Copilot Studio (preview)](https://learn.microsoft.com/en-us/microsoft-copilot-studio/upgrade-to-microsoft-copilot-from-standard-harness)
 
 ---
 

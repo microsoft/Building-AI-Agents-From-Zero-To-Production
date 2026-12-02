@@ -6,6 +6,42 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This course is a living curriculum rather than a versioned software package, so entries are grouped
 by the date a set of changes landed rather than by a semantic version number.
 
+## 2nd December 2026
+
+### Added
+- **Choosing an agent type** in Lesson 1: Foundry prompt, voice-based prompt and hosted agents;
+  direct Responses API calls; Microsoft 365 Copilot declarative and custom engine agents; and
+  the Microsoft Copilot harness as a runtime choice, not another agent type.
+- Short connections in Lessons 4–7 explaining why the Developer Onboarding Agent uses a hosted
+  agent, how toolboxes span agent types, and how built-in subagents differ from networked A2A peers.
+- A production comparison, runtime-governance checklist item and scenario-classification exercise
+  in Lesson 5, plus current source links in every lesson.
+
+### Changed
+- Validated the refresh against Microsoft documentation on **2 December 2026**. The Microsoft
+  Copilot harness in Foundry remains **(preview)**, with creation-only selection, no
+  bring-your-own-model support and no production recommendation.
+- Distinguished Copilot Studio's upgrade **(preview)**, which creates a new harness agent from a
+  standard agent, from Foundry's creation-only runtime choice.
+- Corrected legacy guidance: **Azure AI User → Foundry User**, free/always-on tracing →
+  explicitly configured telemetry with potential charges, migration-in-progress → the already
+  migrated sample, and Code Interpreter claims → the shipped model-only coding sample.
+- Separated private networking from the basic/standard storage choice: BYO virtual networking
+  supports both. Preserved the Hosted Agent vs Capability Host distinction.
+- Flagged earlier Toolbox SDK excerpts as historical or illustrative and linked current management
+  guidance without changing code samples or pinned dependencies. Clarified that the migration guide
+  records July's SDK signatures rather than the current dependency versions.
+- Replaced the root README's future hosting-options placeholder with the agent-type overview and
+  changed GitHub Models retirement guidance to past tense.
+- Repaired moved ChatKit and A2A resource links, linked Learn MCP documentation instead of its
+  programmatic endpoint, and removed a nonexistent implementation-plan entry from Lesson 4.
+
+### Deprecated / Removed
+- **Foundry declarative workflows (preview) retired on 1 December 2026.** Use code-based
+  orchestration with Microsoft Agent Framework in a hosted agent. This doesn't retire Agent
+  Framework workflows. See the [service migration guidance](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/workflow#migration-guide).
+  `MIGRATION-GUIDE.md` remains a July 2026 SDK reference, not a service-change guide.
+
 ## 13th July 2026
 
 ### Added
