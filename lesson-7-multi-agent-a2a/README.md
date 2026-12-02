@@ -48,6 +48,14 @@ There is no single "multi-agent" pattern. Pick the one that matches your **bound
 Handoff is about **routing inside an application**. A2A is about **composing agents as
 independent services** — the agent equivalent of moving from function calls to microservices.
 
+The custom multi-agent orchestration and networked A2A peers you build here fit the
+**hosted-agent** path in Foundry; Microsoft 365 Copilot **custom engine agents** also support
+agent-to-agent scenarios.
+The Microsoft Copilot harness **(preview)** in Foundry can delegate to built-in subagents, but
+that isn't the same boundary as independently deployed, networked A2A peers.
+Foundry's A2A tool and Copilot Studio connected agents also support remote A2A connections, so
+don't treat built-in subagent delegation as a limit on every platform's agent-to-agent support.
+
 ```mermaid
 flowchart LR
     subgraph INPROC["In-process orchestration (Lesson 2)"]
@@ -195,11 +203,19 @@ plus a few AI-specific ones:
 
 ## Resources
 
-- [Agent-to-Agent (A2A) — Microsoft Agent Framework](https://learn.microsoft.com/agent-framework/user-guide/agent-orchestration/a2a)
-- [Multi-agent orchestration — Microsoft Agent Framework](https://learn.microsoft.com/agent-framework/user-guide/agent-orchestration/)
+- [Self-host A2A agents — Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/hosting/self-hosting/a2a/)
+- [Workflow capabilities and multi-agent orchestration — Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/workflows/)
 - [A2A protocol specification](https://a2a-protocol.org/)
 - [A2A Python SDK (`a2a-sdk`)](https://github.com/a2aproject/a2a-python)
-- [Foundry Agent Service — multi-agent patterns](https://learn.microsoft.com/azure/ai-foundry/agents/concepts/connected-agents)
+- [Connect to an A2A endpoint from Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/agent-to-agent)
+- [Foundry Agent Service overview](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Prompt agents in Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Use the Microsoft Copilot harness with prompt agents (preview)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Microsoft Copilot harness announcement and hosted-agent resilience](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agents powered by the Microsoft Copilot harness in Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Compare declarative and custom engine agents for Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Microsoft Agent Framework integration with Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Connect to remote A2A agents with Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/a2a)
 
 ---
 

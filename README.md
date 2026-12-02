@@ -38,7 +38,7 @@
 [![GitHub pull-requests](https://img.shields.io/github/issues-pr/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/pulls/?WT.mc_id=academic-105485-koreyst)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com?WT.mc_id=academic-105485-koreyst)
 
-[![Microsoft Foundry Discord](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/Kuaw3ktsu6)
+[Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6)
 
 ## 🌱 Getting Started
 
@@ -59,7 +59,7 @@ Each Lesson has its own code sample that you can run locally. You can [fork this
 This course currently uses the following:
 
 - [Microsoft Agent Framework (MAF)](https://aka.ms/ai-agents-beginners/agent-framework)
-- [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry) — a project with a deployed **GPT-5 series** model (for example `gpt-5.1`). Do **not** use the retired GPT-4o / GPT-4.1 models.
+- [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) — a project with a deployed **GPT-5 series** model (for example `gpt-5.1`). Do **not** use the retired GPT-4o / GPT-4.1 models.
 - [Azure OpenAI Service](https://azure.microsoft.com/products/ai-foundry/models/openai)
 - [Azure CLI](https://learn.microsoft.com/cli/azure/authenticate-azure-cli?view=azure-cli-latest) — sign in with `az login` before running any sample
 - **Python 3.12 or later**
@@ -110,11 +110,14 @@ after rebuilding it. Existing `.env` files are never overwritten by container se
 > You can also delete individual agents, vector stores, and toolboxes from the Foundry portal.
 
 > **Note on models.** This course serves all models through **Microsoft Foundry**. It does **not**
-> use *GitHub Models*, which is being retired on **July 30, 2026** — Microsoft Foundry is the
+> use *GitHub Models*, which retired on **July 30, 2026** — Microsoft Foundry is the
 > official migration path. If you have older code that calls GitHub Models, point it at a Foundry
 > model deployment instead.
 
-More options around model hosting and services coming soon.
+Start with [Choosing an agent type](./lesson-1-agent-design/README.md#choosing-an-agent-type)
+to compare Foundry prompt and hosted agents, the Microsoft Copilot harness **(preview)** in
+Foundry, and Microsoft 365 Copilot agents. The course keeps the Developer Onboarding Agent's
+logic in your code while Foundry manages its production hosting.
 
 ## 🗃️ Lessons
 
@@ -199,7 +202,7 @@ Any use of third-party trademarks or logos is subject to those third-parties' po
 
 If you get stuck or have any questions about building AI apps, join:
 
-[![Microsoft Foundry Discord](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/Kuaw3ktsu6)
+[Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6)
 
 If you have product feedback or errors while building visit:
 
