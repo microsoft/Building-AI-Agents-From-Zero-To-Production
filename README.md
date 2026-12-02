@@ -38,7 +38,7 @@
 [![GitHub pull-requests](https://img.shields.io/github/issues-pr/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/pulls/?WT.mc_id=academic-105485-koreyst)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com?WT.mc_id=academic-105485-koreyst)
 
-[![Microsoft Foundry Discord](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/Kuaw3ktsu6)
+[Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6)
 
 ## 🌱 Getting Started
 
@@ -202,7 +202,7 @@ Any use of third-party trademarks or logos is subject to those third-parties' po
 
 If you get stuck or have any questions about building AI apps, join:
 
-[![Microsoft Foundry Discord](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/Kuaw3ktsu6)
+[Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6)
 
 If you have product feedback or errors while building visit:
 
