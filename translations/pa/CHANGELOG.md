@@ -1,74 +1,74 @@
 # ਚੇਂਜਲੌਗ
 
-ਇੱਥੇ **Building AI Agents from Zero to Production** ਵਿੱਚ ਹੋਏ ਸਾਰੇ ਮਹੱਤਵਪੂਰਨ ਬਦਲਾਅ ਦਰਜ ਹਨ।
+**ਜੀਰੋ ਤੋਂ ਪ੍ਰੋਡਕਸ਼ਨ ਤੱਕ ਏਆਈ ਏਜੰਟਸ ਬਣਾਉਣ** ਵਿੱਚ ਸਾਰੀਆਂ ਮਹੱਤਵਪੂਰਣ ਬਦਲਾਵਾਂ ਇੱਥੇ ਦਰਜ ਕੀਤੀਆਂ ਗਈਆਂ ਹਨ।
 
-ਫਾਰਮੈਟ [ਚੇਂਜਲੌਗ ਰੱਖੋ](https://keepachangelog.com/en/1.1.0/) ਦੇ ਆਧਾਰ 'ਤੇ ਹੈ।
-ਇਹ ਕੋਰਸ ਇੱਕ ਜੀਵੰਤ ਪਾਠਕ੍ਰਮ ਹੈ ਨਾ ਕਿ ਵਰਜਨ ਵਾਲੇ ਸੌਫਟਵੇਅਰ ਪੈਕੇਜ, ਇਸ ਲਈ ਐਨਟ੍ਰੀਆਂ ਗਰੁੱਪ ਕੀਤੀਆਂ ਜਾਂਦੀਆਂ ਹਨ
-ਕਿਸੇ ਸੈੱਟ ਬਦਲਾਅ ਦੇ ਲੈਂਡ ਹੋਣ ਦੀ ਤਾਰੀਖ ਅਨੁਸਾਰ ਨਾ ਕਿ ਸੈਮੈਂਟਿਕ ਵਰਜਨ ਨੰਬਰ ਅਨੁਸਾਰ।
+ਇਹ ਫਾਰਮੈਟ [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) ਤੇ ਆਧਾਰਿਤ ਹੈ।
+ਇਹ ਕੋਰਸ ਇੱਕ ਜ਼ਿੰਦਾ ਕਾਰਿਕ੍ਰਮ ਹੈ, ਨਾ ਕਿ ਵਰਜਨ ਵਾਲਾ ਸਾਫਟਵੇਅਰ ਪੈਕੇਜ, ਇਸ ਲਈ ਦਰਜਾ
+ਬਦਲਾਵਾਂ ਦੀ ਸੈੱਟ ਜੋ ਉਸ ਸਮੇਂ ਲਾਂਡ ਹੋਈ, ਉਸ ਦਿਨ ਦੀ ਮਿਤੀ ਦੇ ਅਨੁਸਾਰ ਕੀਤਾ ਗਿਆ ਹੈ, ਨਾ ਕਿ ਕੋਈ ਸੈਮੈਂਟਿਕ ਵਰਜਨ ਨੰਬਰ ਤੋਂ।
 
-## [ਅਣ-ਰਿਲੀਜ਼]
+## 13 ਜੁਲਾਈ 2026
 
-### ਸ਼ਾਮਲ ਕੀਤੇ ਗਏ
-- **Repository hygiene for public sharing** — hardened `.gitignore` with a dedicated
-  Python / notebooks / secrets / OS section (env-file variants, `.pytest_cache/`, `.mypy_cache/`,
-  `.ruff_cache/`, `.ipynb_checkpoints/`, `*.egg-info/`), while keeping every `*.env.example`
-  tracked. Added this `CHANGELOG.md`, an `AGENTS.md` contributor/agent guide, and course skill
-  files.
+### ਸ਼ਾਮਲ ਕੀਤਾ
+- **ਜਨਤਕ ਸਾਂਝੇਦਾਰੀ ਲਈ ਰਿਪੋਜ਼ਟਰੀ ਹਾਈਜੀਨ** — ਸਮਰਪਿਤ ਨਾਲ ਮਜ਼ਬੂਤ `.gitignore`
+  Python / ਨੋਟਬੁੱਕਸ / ਸੀਕ੍ਰੇਟਸ / OS ਸੈਕਸ਼ਨ (env-file ਵੈਰੀਐਂਟਸ, `.pytest_cache/`, `.mypy_cache/`,
+  `.ruff_cache/`, `.ipynb_checkpoints/`, `*.egg-info/`), ਜਦਕਿ ਹਰ ਇਕ `*.env.example`
+  ਟਰੈਕ ਕੀਤਾ ਗਿਆ। ਇਹ `CHANGELOG.md`, ਇੱਕ `AGENTS.md` ਯੋਗਦਾਨਕਾਰਤਾ/ਏਜੰਟ ਗਾਈਡ, ਅਤੇ ਕੋਰਸ ਸਕਿਲ
+  ਫਾਇਲਾਂ ਸ਼ਾਮਲ ਕੀਤੀਆਂ ਗਈਆਂ।
 
-### ਬਦਲੇ ਗਏ
-- Prepared the repository for public sharing: scrubbed personal and live-environment identifiers
-  (account, project, resource-group and identity names) from published docs, and moved the internal
-  modernisation/gap-analysis report out of the repository (its learner-facing summary lives in this
-  changelog).
+### ਬਦਲੀ
+- ਜਨਤਕ ਸਾਂਝੇਦਾਰੀ ਲਈ ਰਿਪੋਜ਼ਟਰੀ ਤਿਆਰ ਕੀਤੀ: ਪ੍ਰਕਾਸ਼ਿਤ ਦਸਤਾਵੇਜ਼ਾਂ ਵਿੱਚੋਂ ਨਿੱਜੀ ਅਤੇ ਲਾਈਵ-ਮਾਹੌਲ ਦੇ ਪਛਾਣਕਾਰਕ
+  (ਅਕਾਉਂਟ, ਪ੍ਰੋਜੈਕਟ, ਰਿਸੋਰਸ-ਗਰੁੱਪ ਅਤੇ ਪਹਿਚਾਣ ਨਾਮ) ਨੂੰ ਸਾਫ਼ ਕੀਤਾ, ਅਤੇ ਅੰਦਰੂਨੀ
+  ਮਾਡਰਨਾਈਜ਼ੇਸ਼ਨ/ਗੈਪ-ਵਿਸ਼ਲੇਸ਼ਣ ਰਿਪੋਰਟ ਨੂੰ ਰਿਪੋਜ਼ਟਰੀ ਵਿੱਚੋਂ ਬਾਹਰ ਲਿਜਾਇਆ (ਇਸਦਾ ਲਰਨਰ-ਮੁੱਖ ਸਾਰ ਇਸ
+  ਚੇਂਜਲੌਗ ਵਿੱਚ ਰਹਿੰਦਾ ਹੈ)।
 
-## [2026 Foundry modernisation]
+## [2026 ਫਾਊਂਡਰੀ ਮਾਡਰਨਾਈਜ਼ੇਸ਼ਨ]
 
-A complete technical, terminology and curriculum refresh aligning the course with the
-**Microsoft Foundry 2026** platform. See `MIGRATION-GUIDE.md` for the code-level migration details.
+ਇੱਕ ਪੂਰੀ ਤਕਨੀਕੀ, ਟਰਮੀਨੋਲੋਜੀ ਅਤੇ ਕਾਰਿਕੁਲਮ ਤਾਜਗੀ ਜੋ ਕੋਰਸ ਨੂੰ
+**Microsoft Foundry 2026** ਪਲੇਟਫਾਰਮ ਨਾਲ ਮਿਲਾਉਂਦੀ ਹੈ। ਕੋਡ-ਸਤਰ ਦੀ ਮਾਈਗ੍ਰੇਸ਼ਨ ਵੇਰਵੇ ਲਈ ਵੇਖੋ `MIGRATION-GUIDE.md`।
 
-### ਸ਼ਾਮਲ ਕੀਤੇ ਗਏ
-- **Lesson 5 – Production Hosted Agents** (`lesson-5-hosted-agents-production/`): Hosted Agents vs
-  Capability Hosts, bring-your-own Cosmos DB / Storage / AI Search, memory and thread persistence,
-  Hosted MCP approval workflows, and a governance checklist.
-- **Lesson 6 – Microsoft Toolbox** (`lesson-6-toolbox/`): define tools once and govern them
-  centrally, plus a runnable consume sample (`toolbox_agent.py`) that reaches a toolbox through a
-  single MCP endpoint.
-- **Lesson 7 – Multi-Agent & A2A** (`lesson-7-multi-agent-a2a/`): expose an agent over the open
-  Agent-to-Agent (A2A) protocol (`a2a_server.py`) and consume a remote agent as a peer
-  (`a2a_client.py`). Validated live end-to-end.
-- **Task Recommendation Agent** (`lesson-2-agent-development/task-recommendation-agent.py`):
-  implements Lesson 1 Scenario 2 using the GitHub remote MCP server as a tool.
-- **Vector-store setup script** (`setup_vector_store.py`): creates and populates the vector store
-  that the employee-search agent depends on (previously referenced but missing).
-- **CI smoke + static gate** (`.github/workflows/smoke-test-hosted-agent.yml`): a `static` job runs
-  `py_compile` and markdown-link-check on every PR/push; a `smoke` job runs the AI Smoke Test
-  action against a deployed hosted agent (OIDC, `workflow_dispatch`).
-- **Prerequisites and setup guidance** added to every lesson and to the root README
-  (Python 3.12+, `az login`, model guidance, cost & cleanup).
-- **New flagship doc**: `MIGRATION-GUIDE.md`.
+### ਸ਼ਾਮਲ ਕੀਤਾ
+- **ਪਾਠ 5 – ਪ੍ਰੋਡਕਸ਼ਨ ਹੋਸਟਿਡ ਏਜੰਟਸ** (`lesson-5-hosted-agents-production/`): ਹੋਸਟਿਡ ਏਜੰਟਸ ਵਿਰੁੱਧ
+  ਸਮਰੱਥਾ ਹੋਸਟਸ, ਆਪਣਾ Cosmos DB / ਸਟੋਰੇਜ / AI ਸર્ચ ਲਿਆਓ, ਮੈਮੋਰੀ ਅਤੇ ਸੂਤ ਅਟੁੱਟਤਾ,
+  ਹੋਸਟ ਕੀਤੇ MCP ਮਨਜ਼ੂਰੀ ਵਰਕਫਲੋਜ਼, ਅਤੇ ਇੱਕ ਸ਼ਾਸਨ ਚੈੱਕਲਿਸਟ।
+- **ਪਾਠ 6 – ਮਾਇਕ੍ਰੋਸੌਫਟ ਟੂਲਬਾਕਸ** (`lesson-6-toolbox/`): ਇੱਕ ਵਾਰੀ ਸੰਦ ਪਰਿਭਾਸ਼ਿਤ ਕਰੋ ਅਤੇ ਉਨ੍ਹਾਂ ਨੂੰ ਕੇਂਦਰੀਕ੍ਰਿਤ ਤੌਰ 'ਤੇ ਸ਼ਾਸਤ ਕਰੋ
+  ਨਾਲ ਹੀ ਇੱਕ ਚਲਾਉਣਯੋਗ ਖਪਤ ਨਮੂਨਾ (`toolbox_agent.py`) ਜੋ ਇੱਕ ਸਿੰਗਲ MCP ਐਂਡਪਾਇੰਟ ਰਾਹੀਂ ਇੱਕ ਟੂਲਬਾਕਸ ਤੱਕ ਪਹੁੰਚਦਾ ਹੈ।
+  
+- **ਪਾਠ 7 – ਬਹੁ-ਏਜੰਟ ਅਤੇ A2A** (`lesson-7-multi-agent-a2a/`): ਇੱਕ ਏਜੰਟ ਨੂੰ ਖੁੱਲ੍ਹੇ ਤੌਰ 'ਤੇ ਬਾਹਰ ਲਿਆਓ
+  ਏਜੰਟ-ਟੂ-ਏਜੰਟ (A2A) ਪ੍ਰੋਟੋਕੋਲ (`a2a_server.py`) ਅਤੇ ਇੱਕ ਦੂਜੇ ਏਜੰਟ ਨੂੰ ਪੀਅਰ ਵਜੋਂ ਵਰਤਣਾ
+  (`a2a_client.py`)। ਪ੍ਰਮਾਣਿਤ ਲਾਈਵ ਅੰਤ ਤੋਂ ਅੰਤ ਤੱਕ।
+- **ਟਾਸਕ ਸਿਫਾਰਸ਼ੀ ਏਜੰਟ** (`lesson-2-agent-development/task-recommendation-agent.py`):
+  ਗਿਟਹਬ ਦੂਰ ਦਰਾਜ MCP ਸਰਵਰ ਨੂੰ ਇੱਕ ਸੰਦ ਵਜੋਂ ਵਰਤਦੇ ਹੋਏ ਲੈਸਨ 1 ਸੀਨਾਰਿਓ 2 ਨੂੰ ਲਾਗੂ ਕਰਦਾ ਹੈ।
+- **ਵੇਕਟਰ-ਸਟੋਰ ਸੈਟਅਪ ਸਕ੍ਰਿਪਟ** (`setup_vector_store.py`): ਵੇਕਟਰ ਸਟੋਰ ਬਣਾਉਂਦਾ ਅਤੇ ਭਰਦਾ ਹੈ
+  ਜਿਸ 'ਤੇ ਕਰਮਚਾਰੀ-ਖੋਜ ਏਜੰਟ ਨਿਰਭਰ ਕਰਦਾ ਹੈ (ਪہਲੇ ਦਰਸਾਇਆ ਗਿਆ ਪਰ ਗੁੰਮ)।
+- **CI ਸ੍ਮੋਕ + ਸਥਿਰ ਗੇਟ** (`.github/workflows/smoke-test-hosted-agent.yml`): ਇੱਕ `static` ਜੌਬ ਚਲਦੀ ਹੈ
+  `py_compile` ਅਤੇ ਹਰ PR/ਪੁਸ਼ 'ਤੇ markdown-link-check; ਇੱਕ `smoke` ਜੌਬ AI ਸ੍ਮੋਕ ਟੈਸਟ ਚਲਾਉਂਦੀ ਹੈ
+  ਇੱਕ ਹੋਸਟ ਕੀਤੇ ਗਏ ਏਜੰਟ ਖਿਲਾਫ (OIDC, `workflow_dispatch`)।
+- **ਪ੍ਰੇਰਕ ਅਤੇ ਸੈਟਅਪ ਮਾਰਗਦਰਸ਼ਨ** ਹਰ ਲੈਸਨ ਅਤੇ ਰੂਟ README ਵਿੱਚ ਸ਼ਾਮਲ
+  (Python 3.12+, `az login`, ਮਾਡਲ ਮਾਰਗਦਰਸ਼ਨ, ਲਾਗਤ ਅਤੇ ਸਾਫ਼-ਸੁਥਰਾ)।
+- **ਨਵਾਂ ਫਲੈਗਸ਼ਿਪ ਡੌਕ**: `MIGRATION-GUIDE.md`।
 
-### ਬਦਲੇ ਗਏ
-- **Rebrand**: *Azure AI Foundry* → **Microsoft Foundry** throughout the course.
-- **SDK migration** to the current Microsoft Agent Framework surface — samples now use
-  `agent-framework` `1.2.0` with `FoundryChatClient` and the **Responses API**, replacing the
-  earlier `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` patterns.
-- **Pinned dependencies**: `requirements.txt` now pins `agent-framework`, `agent-framework-foundry`
-  and related packages instead of installing unpinned pre-releases, making samples reproducible.
-- **Environment variables** aligned across `deploy.py`, `agent.yaml`, `main.py` and the
-  `.env.example` files.
-- README architecture diagrams and the agent/scenario catalogue rewritten to match the shipped code.
+### ਬਦਲਿਆ ਗਿਆ
+- **ਰੀਬ੍ਰੈਂਡ**: *Azure AI Foundry* → **Microsoft Foundry** ਪੂਰੇ ਕੋਰਸ ਵਿੱਚ।
+- **SDK ਮਾਈਗ੍ਰੇਸ਼ਨ** ਮੌਜੂਦਾ Microsoft Agent Framework ਸਰਫੇਸ ਤੱਕ — ਸੈਂਪਲ ਹੁਣ ਵਰਤਦੇ ਹਨ
+  `agent-framework` `1.2.0` ਨਾਲ `FoundryChatClient` ਅਤੇ **Responses API**, ਪਹਿਲਾਂ ਦੇ
+  `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` ਪੈਟਰਨ ਨੂੰ ਬਦਲ ਕੇ।
+- **ਪਿਨ ਕੀਤੀਆਂDependencies**: `requirements.txt` ਹੁਣ `agent-framework`, `agent-framework-foundry`
+  ਅਤੇ ਸੰਬੰਧਿਤ ਪੈਕੇਜ਼ਜ਼ ਨੂੰ ਪੀਨ ਕਰਦਾ ਹੈ, ਬਿਨਾ ਪਿਨ ਕੀਤੀਆਂ ਪ੍ਰੀ-ਰਿਲੀਜ਼ਸ ਇੰਸਟਾਲ ਕਰਨ ਦੇ, ਜਿਸ ਨਾਲ ਸੈਂਪਲ ਦੁਹਰਾਏ ਜਾ ਸਕਦੇ ਹਨ।
+- **ਵਾਤਾਵਰਣ ਚਲ변** `deploy.py`, `agent.yaml`, `main.py` ਅਤੇ
+  `.env.example` ਫਾਇਲਾਂ ਵਿੱਚ ਏਕਰੂਪਤਾ ਕੀਤੀ ਗਈ।
+- README ਦਾ ਆਰਕੀਟੈਕਚਰ ਡਾਇਗ੍ਰਾਮ ਅਤੇ ਏਜੰਟ/ਸੀਨਾਰਿਓ ਕੈਟਾਲੌਗ ਮੁੜ ਲਿਖਿਆ ਗਿਆ ਹੈ ਜਿਸ ਨਾਲ ਸ਼ਿਪ ਕੀਤੇ ਕੋਡ ਨਾਲ ਮੇਲ ਖਾਂਦਾ ਹੈ।
 
-### ਠੀਕ ਕੀਤੇ ਗਏ
-- Corrected the broken root-README link to Lesson 4 (`lesson-4-agentdeployment`).
-- Authored the previously empty Lesson 3 README (evaluations + observability).
-- Replaced the deprecated `asyncio.get_event_loop().run_until_complete` pattern in the
-  learning-recommendation agent.
+### ਠੀਕ ਕੀਤਾ
+- ਲੈਸਨ 4 (`lesson-4-agentdeployment`) ਲਈ ਟੁੱਟੇ ਹੋਏ ਰੂਟ-README ਲਿੰਕ ਨੂੰ ਠੀਕ ਕੀਤਾ।
+- ਪਹਿਲਾਂ ਖਾਲੀ ਲੈਸਨ 3 README ਨੂੰ ਲਿਖਿਆ (ਮੂਲਾਂਕਣ + ਨਿਗਰਾਨੀ)।
+- ਸਿੱਖਿਆ-ਸਿਫਾਰਸ਼ੀ ਏਜੰਟ ਵਿੱਚ ਪ੍ਰਯੋਗ ਹੋਣ ਵਾਲੇ ਪੁਰਾਣੇ `asyncio.get_event_loop().run_until_complete` ਪੈਟਰਨ ਨੂੰ ਬਦਲਿਆ।
+  
 
-### ਡੀਪ੍ਰੀਕੇਟ / ਹਟਾਇਆ ਗਿਆ
-- Removed all use of the retired **GPT-4o / GPT-4.1** models. Chat and evaluation samples now use
-  **gpt-5.1**; coding samples use **gpt-5-codex**.
-- Documented that **GitHub Models** is being retired (July 30, 2026); the course serves all models
-  through Microsoft Foundry and does not depend on GitHub Models.
+### ਅਪ੍ਰਚਲਿਤ / ਹਟਾਇਆ ਗਿਆ
+- ਸਾਰੇ ਵਰਤੇ ਗਏ **GPT-4o / GPT-4.1** ਮਾਡਲ ਹਟਾ ਦਿੱਤੇ ਗਏ। ਚੈਟ ਅਤੇ ਮੂਲਾਂਕਣ ਦੇ ਸੈਂਪਲ ਹੁਣ ਵਰਤਦੇ ਹਨ
+  **gpt-5.1**; ਕੋਡਿੰਗ ਸੈਂਪਲ **gpt-5-codex** ਵਰਤਦੇ ਹਨ।
+- ਦਸਤਾਵੇਜ਼ ਕੀਤਾ ਕਿ **GitHub ਮਾਡਲ** 30 ਜੁਲਾਈ, 2026 ਨੂੰ ਰਿਟਾਇਰ ਹੋ ਰਹੇ ਹਨ; ਕੋਰਸ ਸਾਰੇ ਮਾਡਲ Microsoft Foundry ਰਾਹੀਂ ਸੇਵਾ ਕਰਦਾ ਹੈ
+  ਅਤੇ GitHub ਮਾਡਲ 'ਤੇ ਨਿਰਭਰ ਨਹੀਂ ਕਰਦਾ।
 
 ---
 
