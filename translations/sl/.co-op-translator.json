@@ -1,8 +1,26 @@
 {
+  "AGENTS.md": {
+    "original_hash": "f0b1a0bf6debb012dfd5dc27a88c8b66",
+    "translation_date": "2026-12-04T21:57:24+00:00",
+    "source_file": "AGENTS.md",
+    "language_code": "sl"
+  },
+  "CHANGELOG.md": {
+    "original_hash": "88c631d65a45582d0999fc4076ae226d",
+    "translation_date": "2026-12-04T21:59:52+00:00",
+    "source_file": "CHANGELOG.md",
+    "language_code": "sl"
+  },
   "CODE_OF_CONDUCT.md": {
     "original_hash": "763a733399ea9f55f6418d1efe13c12b",
     "translation_date": "2025-12-12T16:40:52+00:00",
     "source_file": "CODE_OF_CONDUCT.md",
+    "language_code": "sl"
+  },
+  "MIGRATION-GUIDE.md": {
+    "original_hash": "c56b05e323092430d64f4dee16434704",
+    "translation_date": "2026-12-04T21:57:34+00:00",
+    "source_file": "MIGRATION-GUIDE.md",
     "language_code": "sl"
   },
   "README.md": {
@@ -24,59 +42,15 @@
     "language_code": "sl"
   },
   "__translation_failures__": {
-    "lesson-2-agent-development/README.md": {
-      "original_hash": "1a8fdc7dd1e2544bbb5d29392dc364db",
-      "source_file": "lesson-2-agent-development/README.md",
+    "README.md": {
+      "original_hash": "a726579f2bed9362fdb2ff00ea4cdf42",
+      "source_file": "README.md",
       "language_code": "sl",
-      "failure_date": "2026-08-24T12:34:42+00:00",
+      "failure_date": "2026-12-04T21:50:35+00:00",
       "status": "failed",
       "error_type": "TranslationIncompleteError",
-      "error_message": "Markdown translation remained incomplete for chunk 1 of 'README.md', and the chunk could not be split further.",
-      "translator_version": "0.20.0",
-      "failure_policy_version": 1
-    },
-    "MIGRATION-GUIDE.md": {
-      "original_hash": "c56b05e323092430d64f4dee16434704",
-      "source_file": "MIGRATION-GUIDE.md",
-      "language_code": "sl",
-      "failure_date": "2026-07-13T17:07:16+00:00",
-      "status": "failed",
-      "error_type": "TranslationIncompleteError",
-      "error_message": "Markdown translation remained incomplete for chunk 1 of 'MIGRATION-GUIDE.md', and the chunk could not be split further.",
-      "translator_version": "0.20.0",
-      "failure_policy_version": 1
-    },
-    "AGENTS.md": {
-      "original_hash": "f0b1a0bf6debb012dfd5dc27a88c8b66",
-      "source_file": "AGENTS.md",
-      "language_code": "sl",
-      "failure_date": "2026-07-13T17:09:47+00:00",
-      "status": "failed",
-      "error_type": "TranslationIncompleteError",
-      "error_message": "Markdown translation remained incomplete for chunk 1 of 'AGENTS.md', and the chunk could not be split further.",
-      "translator_version": "0.20.0",
-      "failure_policy_version": 1
-    },
-    "CHANGELOG.md": {
-      "original_hash": "88c631d65a45582d0999fc4076ae226d",
-      "source_file": "CHANGELOG.md",
-      "language_code": "sl",
-      "failure_date": "2026-07-15T00:59:01+00:00",
-      "status": "failed",
-      "error_type": "TranslationIncompleteError",
-      "error_message": "Markdown translation remained incomplete for chunk 1 of 'CHANGELOG.md', and the chunk could not be split further.",
-      "translator_version": "0.20.0",
-      "failure_policy_version": 1
-    },
-    "lesson-6-toolbox/README.md": {
-      "original_hash": "220b874e98bee8615d2033460688d29a",
-      "source_file": "lesson-6-toolbox/README.md",
-      "language_code": "sl",
-      "failure_date": "2026-07-13T17:26:00+00:00",
-      "status": "failed",
-      "error_type": "TranslationIncompleteError",
-      "error_message": "Markdown translation remained incomplete for chunk 1.1.1 of 'README.md', and the chunk could not be split further.",
-      "translator_version": "0.20.0",
+      "error_message": "Markdown translation remained incomplete for chunk 1.2.2.1.1.1.1.1.1 of 'README.md', and the chunk could not be split further.",
+      "translator_version": "0.24.1",
       "failure_policy_version": 1
     }
   },
@@ -93,8 +67,8 @@
     "language_code": "sl"
   },
   "lesson-2-agent-development/README.md": {
-    "original_hash": "5990c2d40039586841ab255e3395d805",
-    "translation_date": "2026-01-27T11:28:57+00:00",
+    "original_hash": "1a8fdc7dd1e2544bbb5d29392dc364db",
+    "translation_date": "2026-12-04T21:52:54+00:00",
     "source_file": "lesson-2-agent-development/README.md",
     "language_code": "sl"
   },
@@ -120,6 +94,12 @@
     "original_hash": "f208b35e2bd4cbc540d98df1a3649d67",
     "translation_date": "2026-07-13T17:39:17+00:00",
     "source_file": "lesson-5-hosted-agents-production/README.md",
+    "language_code": "sl"
+  },
+  "lesson-6-toolbox/README.md": {
+    "original_hash": "220b874e98bee8615d2033460688d29a",
+    "translation_date": "2026-12-04T22:09:14+00:00",
+    "source_file": "lesson-6-toolbox/README.md",
     "language_code": "sl"
   },
   "lesson-7-multi-agent-a2a/README.md": {

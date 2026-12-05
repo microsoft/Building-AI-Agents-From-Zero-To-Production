@@ -1,17 +1,17 @@
-# Bygge AI-agenter fra null til produksjon
+# Bygge AI-agenter fra grunnen til produksjon
 
-![Bygge AI-agenter fra null til produksjon](../../translated_images/no/repo-thumbnail.083b24afed61b6dd.webp)
+![Bygge AI-agenter fra grunnen til produksjon](../../translated_images/no/repo-thumbnail.083b24afed61b6dd.webp)
 
 ### 🌐 Flerspråklig støtte
 
-#### Støttet via GitHub Action (Automatisert og alltid oppdatert)
+#### Oversettelser vedlikeholdt med [Co-op Translator](https://github.com/Azure/co-op-translator)
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
-[Arabic](../ar/README.md) | [Bengali](../bn/README.md) | [Bulgarian](../bg/README.md) | [Burmese (Myanmar)](../my/README.md) | [Chinese (Simplified)](../zh-CN/README.md) | [Chinese (Traditional, Hong Kong)](../zh-HK/README.md) | [Chinese (Traditional, Macau)](../zh-MO/README.md) | [Chinese (Traditional, Taiwan)](../zh-TW/README.md) | [Croatian](../hr/README.md) | [Czech](../cs/README.md) | [Danish](../da/README.md) | [Dutch](../nl/README.md) | [Estonian](../et/README.md) | [Finnish](../fi/README.md) | [French](../fr/README.md) | [German](../de/README.md) | [Greek](../el/README.md) | [Hebrew](../he/README.md) | [Hindi](../hi/README.md) | [Hungarian](../hu/README.md) | [Indonesian](../id/README.md) | [Italian](../it/README.md) | [Japanese](../ja/README.md) | [Kannada](../kn/README.md) | [Khmer](../km/README.md) | [Korean](../ko/README.md) | [Lithuanian](../lt/README.md) | [Malay](../ms/README.md) | [Malayalam](../ml/README.md) | [Marathi](../mr/README.md) | [Nepali](../ne/README.md) | [Nigerian Pidgin](../pcm/README.md) | [Norwegian](./README.md) | [Persian (Farsi)](../fa/README.md) | [Polish](../pl/README.md) | [Portuguese (Brazil)](../pt-BR/README.md) | [Portuguese (Portugal)](../pt-PT/README.md) | [Punjabi (Gurmukhi)](../pa/README.md) | [Romanian](../ro/README.md) | [Russian](../ru/README.md) | [Serbian (Cyrillic)](../sr/README.md) | [Slovak](../sk/README.md) | [Slovenian](../sl/README.md) | [Spanish](../es/README.md) | [Swahili](../sw/README.md) | [Swedish](../sv/README.md) | [Tagalog (Filipino)](../tl/README.md) | [Tamil](../ta/README.md) | [Telugu](../te/README.md) | [Thai](../th/README.md) | [Turkish](../tr/README.md) | [Ukrainian](../uk/README.md) | [Urdu](../ur/README.md) | [Vietnamese](../vi/README.md)
+[Arabisk](../ar/README.md) | [Bengali](../bn/README.md) | [Bulgarsk](../bg/README.md) | [Burmesisk (Myanmar)](../my/README.md) | [Kinesisk (forenklet)](../zh-CN/README.md) | [Kinesisk (tradisjonell, Hong Kong)](../zh-HK/README.md) | [Kinesisk (tradisjonell, Macau)](../zh-MO/README.md) | [Kinesisk (tradisjonell, Taiwan)](../zh-TW/README.md) | [Kroatisk](../hr/README.md) | [Tsjekkisk](../cs/README.md) | [Dansk](../da/README.md) | [Nederlandsk](../nl/README.md) | [Estisk](../et/README.md) | [Finsk](../fi/README.md) | [Fransk](../fr/README.md) | [Tysk](../de/README.md) | [Gresk](../el/README.md) | [Hebraisk](../he/README.md) | [Hindi](../hi/README.md) | [Ungarsk](../hu/README.md) | [Indonesisk](../id/README.md) | [Italiensk](../it/README.md) | [Japansk](../ja/README.md) | [Kannada](../kn/README.md) | [Khmer](../km/README.md) | [Koreansk](../ko/README.md) | [Litauisk](../lt/README.md) | [Malayisk](../ms/README.md) | [Malayalam](../ml/README.md) | [Marathi](../mr/README.md) | [Nepalsk](../ne/README.md) | [Nigeriansk pidgin](../pcm/README.md) | [Norsk](./README.md) | [Persisk (Farsi)](../fa/README.md) | [Polsk](../pl/README.md) | [Portugisisk (Brasil)](../pt-BR/README.md) | [Portugisisk (Portugal)](../pt-PT/README.md) | [Punjabi (Gurmukhi)](../pa/README.md) | [Rumensk](../ro/README.md) | [Russisk](../ru/README.md) | [Serbisk (kyrillisk)](../sr/README.md) | [Slovakisk](../sk/README.md) | [Slovensk](../sl/README.md) | [Spansk](../es/README.md) | [Swahili](../sw/README.md) | [Svensk](../sv/README.md) | [Tagalog (Filippinsk)](../tl/README.md) | [Tamil](../ta/README.md) | [Telugu](../te/README.md) | [Thailandsk](../th/README.md) | [Tyrkisk](../tr/README.md) | [Ukrainsk](../uk/README.md) | [Urdu](../ur/README.md) | [Vietnamesisk](../vi/README.md)
 
 > **Foretrekker du å klone lokalt?**
 >
-> Dette depotet inneholder over 50 språköversettelser som betydelig øker nedlastingsstørrelsen. For å klone uten oversettelser, bruk sparsjekontroll:
+> Dette depotet inkluderer oversettelser til 50+ språk som øker nedlastingsstørrelsen betydelig. For å klone uten oversettelser, bruk sparse checkout:
 >
 > **Bash / macOS / Linux:**
 > ```bash
@@ -27,86 +27,86 @@
 > git sparse-checkout set --no-cone "/*" "!translations" "!translated_images"
 > ```
 >
-> Dette gir deg alt du trenger for å fullføre kurset med mye raskere nedlasting.
+> Dette gir deg alt du trenger for å fullføre kurset med en mye raskere nedlasting.
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE END -->
 
-## Et kurs som lærer deg det grunnleggende i AI-agentens utviklingslivssyklus
+## Et kurs som lærer deg grunnprinsippene i AI Agent-utviklingslivssyklusen
 
-[![GitHub license](https://img.shields.io/github/license/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/blob/master/LICENSE?WT.mc_id=academic-105485-koreyst)
-[![GitHub contributors](https://img.shields.io/github/contributors/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/graphs/contributors/?WT.mc_id=academic-105485-koreyst)
+[![GitHub-lisens](https://img.shields.io/github/license/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/blob/master/LICENSE?WT.mc_id=academic-105485-koreyst)
+[![GitHub-bidragsytere](https://img.shields.io/github/contributors/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/graphs/contributors/?WT.mc_id=academic-105485-koreyst)
 [![GitHub issues](https://img.shields.io/github/issues/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/issues/?WT.mc_id=academic-105485-koreyst)
 [![GitHub pull-requests](https://img.shields.io/github/issues-pr/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/pulls/?WT.mc_id=academic-105485-koreyst)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com?WT.mc_id=academic-105485-koreyst)
+[![PRs Velkommen](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com?WT.mc_id=academic-105485-koreyst)
 
 [![Microsoft Foundry Discord](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/Kuaw3ktsu6)
 
 ## 🌱 Komme i gang
 
-Dette kurset har leksjoner som dekker det grunnleggende i å bygge og distribuere AI-agenter.
+Dette kurset har leksjoner som dekker grunnleggende om bygging og distribusjon av AI-agenter.
 
 Hver leksjon bygger på den forrige, så vi anbefaler å starte fra begynnelsen og jobbe deg gjennom til slutten.
 
-Hvis du vil utforske mer om AI-agenttemaer, kan du sjekke ut [AI Agents For Beginners Course](https://aka.ms/ai-agents-beginners).
+Hvis du vil utforske mer om AI Agent-temaer, kan du sjekke ut [AI Agents For Beginners-kurset](https://aka.ms/ai-agents-beginners).
 
-### Møt andre lærende, få svar på spørsmålene dine
+### Møt andre elever, få svar på spørsmålene dine
 
-Hvis du støter på problemer eller har spørsmål om å bygge AI-agenter, bli med i vår dedikerte Discord-kanal i [Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6).
+Hvis du sitter fast eller har spørsmål om å bygge AI-agenter, bli med i vår dedikerte Discord-kanal i [Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6).
 
 ### Det du trenger
 
-Hver leksjon har sitt eget kodeeksempel som du kan kjøre lokalt. Du kan [forke dette depotet](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/fork) for å lage din egen kopi.
+Hver leksjon har sin egen kodeeksempel som du kan kjøre lokalt. Du kan [forke dette repoet](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/fork) for å lage din egen kopi.
 
 Dette kurset bruker for øyeblikket følgende:
 
 - [Microsoft Agent Framework (MAF)](https://aka.ms/ai-agents-beginners/agent-framework)
-- [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry) — et prosjekt med en distribuert **GPT-5-serie** modell (for eksempel `gpt-5.1`). Bruk **ikke** de pensjonerte GPT-4o / GPT-4.1 modellene.
+- [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry) — et prosjekt med en distribuert **GPT-5-serie** modell (for eksempel `gpt-5.1`). Bruk **ikke** de utgåtte GPT-4o / GPT-4.1 modellene.
 - [Azure OpenAI Service](https://azure.microsoft.com/products/ai-foundry/models/openai)
-- [Azure CLI](https://learn.microsoft.com/cli/azure/authenticate-azure-cli?view=azure-cli-latest) — logg inn med `az login` før du kjører eksempelstoff
-- **Python 3.12 eller nyere**
+- [Azure CLI](https://learn.microsoft.com/cli/azure/authenticate-azure-cli?view=azure-cli-latest) — logg inn med `az login` før du kjører noen eksempler
+- **Python 3.12 eller senere**
 
-Sørg for at du har tilgang til disse tjenestene før du begynner.
+Vennligst sørg for at du har tilgang til disse tjenestene før du begynner.
 
-> **💰 Kostnad og opprydding.** Praktiske leksjoner oppretter ekte Azure-ressurser — et Microsoft Foundry
-> prosjekt, en modellutplassering, en vektorbutikk, og (i Leksjon 4–6) hostede agenter og verktøykasser.
-> Disse kan påløpe kostnader så lenge de eksisterer. Når du er ferdig med en leksjon — eller kurset — slett
-> ressursene du ikke lenger trenger. Den enkleste metoden er å samle alt i en dedikert ressurs
+> **💰 Kostnad og opprydding.** De praktiske leksjonene oppretter ekte Azure-ressurser — et Microsoft Foundry
+> prosjekt, en modell-distribusjon, en vektorlager, og (i leksjonene 4–6) hostede agenter og verktøykasser.
+> Disse kan påføre kostnader så lenge de eksisterer. Når du er ferdig med en leksjon — eller kurset — slett
+> ressursene du ikke lenger trenger. Den enkleste tilnærmingen er å legge alt i en dedikert ressurs
 > gruppe og slette hele gruppen når du er ferdig:
 >
 > ```bash
 > az group delete --name <your-resource-group> --yes --no-wait
 > ```
 >
-> Du kan også slette individuelle agenter, vektorbutikker og verktøykasser fra Foundry-portalen.
+> Du kan også slette individuelle agenter, vektorlager og verktøykasser fra Foundry-portalen.
 
-> **Merk om modeller.** Dette kurset betjener alle modeller gjennom **Microsoft Foundry**. Det bruker **ikke**
-> *GitHub-modeller*, som blir pensjonert 30. juli 2026 — Microsoft Foundry er
-> den offisielle migreringsveien. Hvis du har eldre kode som kaller GitHub-modeller, pek den i stedet mot en Foundry
-> modellutplassering.
+> **Merk om modeller.** Dette kurset serverer alle modeller gjennom **Microsoft Foundry**. Det bruker **ikke**
+> *GitHub Models*, som blir utfaset 30. juli 2026 — Microsoft Foundry er den
+> offisielle migrasjonsveien. Hvis du har eldre kode som bruker GitHub Models, pek den på en Foundry
+> modell-distribusjon i stedet.
 
 Flere alternativer for modellhosting og tjenester kommer snart.
 
 ## 🗃️ Leksjoner
 
-| **Leksjon**         | **Beskrivelse**                                                                                  |
-|--------------------|--------------------------------------------------------------------------------------------------|
-| [Agent Design](./lesson-1-agent-design/README.md)       | En introduksjon til vår "Utviklertilpasning" agent-tilfelle og hvordan design effektive agenter  |
-| [Agent Development](./lesson-2-agent-development/README.md)  | Ved å bruke Microsoft Agent Framework (MAF), byg en gruppe spesialiserte agenter for å hjelpe nye utviklere med onboarding.       |
-| [Agent Evaluations](./lesson-3-agent-evals/README.md)  | Bruk Microsoft Foundry for å finne ut hvor godt AI-agentene våre presterer og hvordan forbedre dem. |
-| [Agent Deployment](./lesson-4-agentdeployment/README.md)   | Ved å bruke Microsoft Foundry hostede agenter og OpenAI ChatKit, se hvordan man distribuerer en AI-agent i produksjon.       |
-| [Production Hosted Agents](./lesson-5-hosted-agents-production/README.md)   | Ta en hostet agent til bedriftsproduksjon: Hostede agenter vs kapabilitetshosts, bring-your-own lagring, minne og styring.       |
-| [Microsoft Toolbox](./lesson-6-toolbox/README.md)   | Definer verktøy én gang og styr dem sentralt: bygg en verktøykasse, bruk den fra en agent via ett MCP-endepunkt, og versjoner verktøy trygt.       |
-| [Multi-Agent & A2A](./lesson-7-multi-agent-a2a/README.md)   | Sett sammen agenter som nettverkstjenester: eksponer en agent over det åpne Agent-til-Agent (A2A) protokoll og bruk en ekstern agent som jevnaldrende.       |
+| **Leksjon**          | **Beskrivelse**                                                                                 |
+|---------------------|------------------------------------------------------------------------------------------------|
+| [Agent Design](./lesson-1-agent-design/README.md)         | En introduksjon til vår "Developer Onboarding" agent-brukstilfelle og hvordan man designer effektive agenter  |
+| [Agent Development](./lesson-2-agent-development/README.md)    | Ved bruk av Microsoft Agent Framework (MAF), bygg et sett spesialiserte agenter for å hjelpe nye utviklere med onboarding.       |
+| [Agent Evaluations](./lesson-3-agent-evals/README.md)    | Ved bruk av Microsoft Foundry, finn ut hvor godt AI-agentene våre presterer og hvordan forbedre dem. |
+| [Agent Deployment](./lesson-4-agentdeployment/README.md)     | Ved bruk av Microsoft Foundry hosted agents og OpenAI ChatKit, se hvordan man distribuerer en AI-agent i produksjon.       |
+| [Production Hosted Agents](./lesson-5-hosted-agents-production/README.md)     | Ta en hostet agent til bedriftsproduksjon: Hosted Agents vs Capability Hosts, bring-egen lagring, minne og styring.       |
+| [Microsoft Toolbox](./lesson-6-toolbox/README.md)     | Definer verktøy én gang og styr dem sentralt: bygg en verktøykasse, bruk den fra en agent via én MCP-endepunkt, og versjoner verktøy trygt.       |
+| [Multi-Agent & A2A](./lesson-7-multi-agent-a2a/README.md)     | Komponer agenter som nettverkstjenester: eksponer en agent over det åpne Agent-to-Agent (A2A) protokoll og bruk en fjernagent som peer.       |
 
 
 ## 🎒 Andre kurs
 
-Teamet vårt lager andre kurs! Sjekk ut:
+Vårt team lager flere kurs! Sjekk ut:
 
 <!-- CO-OP TRANSLATOR OTHER COURSES START -->
 ### LangChain
-[![LangChain4j for Beginners](https://img.shields.io/badge/LangChain4j%20for%20Beginners-22C55E?style=for-the-badge&&labelColor=E5E7EB&color=0553D6)](https://aka.ms/langchain4j-for-beginners)
-[![LangChain.js for Beginners](https://img.shields.io/badge/LangChain.js%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=0553D6)](https://aka.ms/langchainjs-for-beginners?WT.mc_id=m365-94501-dwahlin)
-[![LangChain for Beginners](https://img.shields.io/badge/LangChain%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=0553D6)](https://github.com/microsoft/langchain-for-beginners?WT.mc_id=m365-94501-dwahlin)
+[![LangChain4j for beginners](https://img.shields.io/badge/LangChain4j%20for%20Beginners-22C55E?style=for-the-badge&&labelColor=E5E7EB&color=0553D6)](https://aka.ms/langchain4j-for-beginners)
+[![LangChain.js for beginners](https://img.shields.io/badge/LangChain.js%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=0553D6)](https://aka.ms/langchainjs-for-beginners?WT.mc_id=m365-94501-dwahlin)
+[![LangChain for beginners](https://img.shields.io/badge/LangChain%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=0553D6)](https://github.com/microsoft/langchain-for-beginners?WT.mc_id=m365-94501-dwahlin)
 ---
 
 ### Azure / Edge / MCP / Agenter
@@ -117,16 +117,15 @@ Teamet vårt lager andre kurs! Sjekk ut:
 
 ---
  
-### Generativ AI-serie
-
-[![Generativ AI for begynner](https://img.shields.io/badge/Generative%20AI%20for%20Beginners-8B5CF6?style=for-the-badge&labelColor=E5E7EB&color=8B5CF6)](https://github.com/microsoft/generative-ai-for-beginners?WT.mc_id=academic-105485-koreyst)
-[![Generativ AI (.NET)](https://img.shields.io/badge/Generative%20AI%20(.NET)-9333EA?style=for-the-badge&labelColor=E5E7EB&color=9333EA)](https://github.com/microsoft/Generative-AI-for-beginners-dotnet?WT.mc_id=academic-105485-koreyst)
-[![Generativ AI (Java)](https://img.shields.io/badge/Generative%20AI%20(Java)-C084FC?style=for-the-badge&labelColor=E5E7EB&color=C084FC)](https://github.com/microsoft/generative-ai-for-beginners-java?WT.mc_id=academic-105485-koreyst)
-[![Generativ AI (JavaScript)](https://img.shields.io/badge/Generative%20AI%20(JavaScript)-E879F9?style=for-the-badge&labelColor=E5E7EB&color=E879F9)](https://github.com/microsoft/generative-ai-with-javascript?WT.mc_id=academic-105485-koreyst)
+### Generative AI-serien
+[![Generative AI for Beginners](https://img.shields.io/badge/Generative%20AI%20for%20Beginners-8B5CF6?style=for-the-badge&labelColor=E5E7EB&color=8B5CF6)](https://github.com/microsoft/generative-ai-for-beginners?WT.mc_id=academic-105485-koreyst)
+[![Generative AI (.NET)](https://img.shields.io/badge/Generative%20AI%20(.NET)-9333EA?style=for-the-badge&labelColor=E5E7EB&color=9333EA)](https://github.com/microsoft/Generative-AI-for-beginners-dotnet?WT.mc_id=academic-105485-koreyst)
+[![Generative AI (Java)](https://img.shields.io/badge/Generative%20AI%20(Java)-C084FC?style=for-the-badge&labelColor=E5E7EB&color=C084FC)](https://github.com/microsoft/generative-ai-for-beginners-java?WT.mc_id=academic-105485-koreyst)
+[![Generative AI (JavaScript)](https://img.shields.io/badge/Generative%20AI%20(JavaScript)-E879F9?style=for-the-badge&labelColor=E5E7EB&color=E879F9)](https://github.com/microsoft/generative-ai-with-javascript?WT.mc_id=academic-105485-koreyst)
 
 ---
  
-### Kjerneopplæring
+### Kjerne-læring
 [![ML for Beginners](https://img.shields.io/badge/ML%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=22C55E)](https://aka.ms/ml-beginners?WT.mc_id=academic-105485-koreyst)
 [![Data Science for Beginners](https://img.shields.io/badge/Data%20Science%20for%20Beginners-84CC16?style=for-the-badge&labelColor=E5E7EB&color=84CC16)](https://aka.ms/datascience-beginners?WT.mc_id=academic-105485-koreyst)
 [![AI for Beginners](https://img.shields.io/badge/AI%20for%20Beginners-A3E635?style=for-the-badge&labelColor=E5E7EB&color=A3E635)](https://aka.ms/ai-beginners?WT.mc_id=academic-105485-koreyst)
@@ -146,32 +145,32 @@ Teamet vårt lager andre kurs! Sjekk ut:
 ## Bidra
 
 Dette prosjektet ønsker bidrag og forslag velkommen. De fleste bidrag krever at du godtar en
-Contributor License Agreement (CLA) som erklærer at du har rett til, og faktisk gjør, å gi oss
+Contributor License Agreement (CLA) som erklærer at du har rett og faktisk gir oss
 rettighetene til å bruke ditt bidrag. For detaljer, besøk <https://cla.opensource.microsoft.com>.
 
 Når du sender inn en pull request, vil en CLA-bot automatisk avgjøre om du må levere
-en CLA og pynte PR-en passende (f.eks., status-sjekk, kommentar). Bare følg instruksjonene
-gitt av boten. Du trenger bare gjøre dette én gang for alle repoer som bruker vår CLA.
+en CLA og dekorere PR-en tilsvarende (for eksempel, statuskontroll, kommentar). Følg bare instruksjonene
+gitt av boten. Du trenger kun å gjøre dette én gang på tvers av alle repos som bruker vår CLA.
 
 Dette prosjektet har tatt i bruk [Microsoft Open Source Code of Conduct](https://opensource.microsoft.com/codeofconduct/).
-For mer informasjon, se [Code of Conduct FAQ](https://opensource.microsoft.com/codeofconduct/faq/) eller
-kontakt [opencode@microsoft.com](mailto:opencode@microsoft.com) med eventuelle spørsmål eller kommentarer.
+For mer informasjon se [Code of Conduct FAQ](https://opensource.microsoft.com/codeofconduct/faq/) eller
+kontakt [opencode@microsoft.com](mailto:opencode@microsoft.com) med eventuelle tilleggsspørsmål eller kommentarer.
 
 ## Varemerker
 
 Dette prosjektet kan inneholde varemerker eller logoer for prosjekter, produkter eller tjenester. Autorisert bruk av Microsoft
 varemerker eller logoer er underlagt og må følge
 [Microsofts retningslinjer for varemerker og merkevare](https://www.microsoft.com/legal/intellectualproperty/trademarks/usage/general).
-Bruk av Microsoft-varemerker eller logoer i modifiserte versjoner av dette prosjektet må ikke skape forvirring eller antyde Microsoft-sponsing.
-All bruk av tredjeparts varemerker eller logoer er underlagt de tredjeparts retningslinjer.
+Bruk av Microsoft-varemerker eller logoer i endrede versjoner av dette prosjektet må ikke føre til forvirring eller gi inntrykk av at Microsoft sponser det.
+Enhver bruk av tredjeparts varemerker eller logoer er underlagt disse tredjepartenes retningslinjer.
 
 ## Få hjelp
 
-Hvis du sitter fast eller har spørsmål om å bygge AI-apper, bli med i:
+Hvis du står fast eller har spørsmål om å bygge AI-apper, bli med på:
 
 [![Microsoft Foundry Discord](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/Kuaw3ktsu6)
 
-Hvis du har produktfeedback eller feil mens du bygger, besøk:
+Hvis du har produktinnspill eller opplever feil under bygging, besøk:
 
 [![Microsoft Foundry Developer Forum](https://img.shields.io/badge/GitHub-Microsoft_Foundry_Developer_Forum-blue?style=for-the-badge&logo=github&color=000000&logoColor=fff)](https://aka.ms/foundry/forum)
 

@@ -6,8 +6,8 @@
     "language_code": "pa"
   },
   "CHANGELOG.md": {
-    "original_hash": "c3510e503b2abebde02da3eefb5f6f15",
-    "translation_date": "2026-07-14T00:39:19+00:00",
+    "original_hash": "88c631d65a45582d0999fc4076ae226d",
+    "translation_date": "2026-12-03T23:32:10+00:00",
     "source_file": "CHANGELOG.md",
     "language_code": "pa"
   },
@@ -42,15 +42,15 @@
     "language_code": "pa"
   },
   "__translation_failures__": {
-    "CHANGELOG.md": {
-      "original_hash": "88c631d65a45582d0999fc4076ae226d",
-      "source_file": "CHANGELOG.md",
+    "README.md": {
+      "original_hash": "a726579f2bed9362fdb2ff00ea4cdf42",
+      "source_file": "README.md",
       "language_code": "pa",
-      "failure_date": "2026-08-24T12:55:19+00:00",
+      "failure_date": "2026-12-03T23:29:38+00:00",
       "status": "failed",
       "error_type": "TranslationIncompleteError",
-      "error_message": "Markdown translation remained incomplete for chunk 1 of 'CHANGELOG.md', and the chunk could not be split further.",
-      "translator_version": "0.20.0",
+      "error_message": "Markdown translation remained incomplete for chunk 1.2.1.1.1 of 'README.md', and the chunk could not be split further.",
+      "translator_version": "0.24.1",
       "failure_policy_version": 1
     }
   },
