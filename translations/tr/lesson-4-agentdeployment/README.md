@@ -1,62 +1,44 @@
-# Ders 4: Azure AI Foundry Barındırılan Ajanlar + ChatKit ile Ajan Dağıtımı
+# Ders 4: Microsoft Foundry Hosted Agents + ChatKit ile Ajan Dağıtımı
 
-Bu ders, çok ajanlı bir iş akışını Azure AI Foundry'ye barındırılan ajan olarak nasıl dağıtacağınızı ve onunla etkileşim kurmak için ChatKit tabanlı bir ön yüz oluşturmayı gösterir.
+Bu derste, araç kullanan bir ajanın Microsoft Foundry'ye barındırılan ajan olarak nasıl dağıtılacağı ve ajanla etkileşim kurmak için ChatKit tabanlı bir ön ucun nasıl oluşturulacağı gösterilir.
 
 ## Mimari
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                         User's Browser                               │
-│                    (ChatKit React Frontend)                          │
-│                      localhost:3000                                  │
-└───────────────────────────┬─────────────────────────────────────────┘
-                            │ HTTP/SSE
-                            ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                     ChatKit Backend Server                           │
-│                    (FastAPI + SQLite Store)                          │
-│                      localhost:8001                                  │
-└───────────────────────────┬─────────────────────────────────────────┘
-                            │ Azure AI Responses API
-                            ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                    Azure AI Foundry                                  │
-│  ┌───────────────────────────────────────────────────────────────┐  │
-│  │               Hosted Multi-Agent Workflow                      │  │
-│  │  ┌─────────────┐  ┌──────────────────┐  ┌───────────────┐     │  │
-│  │  │   Triage    │──│ Employee Search  │  │   Learning    │     │  │
-│  │  │   Agent     │  │     Agent        │  │    Agent      │     │  │
-│  │  │(Coordinator)│  │ (Vector Store)   │  │ (MCP Tool)    │     │  │
-│  │  └──────┬──────┘  └──────────────────┘  └───────────────┘     │  │
-│  │         │         ┌──────────────────┐                         │  │
-│  │         └─────────│  Coding Agent    │                         │  │
-│  │                   │ (Code Generation)│                         │  │
-│  │                   └──────────────────┘                         │  │
-│  └───────────────────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────────────────┘
+Barındırılan ajan, **tek `DevOnboardingAgent`** (üzerinde çalışan `gpt-5.1`) iki barındırılan araç kullanarak geliştirici oryantasyonu sorularını yanıtlar: **File Search** çalışan bir araç ve **Microsoft Learn MCP** aracı. ChatKit React ön ucu, Foundry **Responses API**.
+
+```mermaid
+flowchart TD
+    U["User's Browser<br/>ChatKit React frontend<br/>localhost:3000"] -->|HTTP / SSE| B["ChatKit Backend<br/>FastAPI + SQLite store<br/>localhost:8001"]
+    B -->|Foundry Responses API| A
+
+    subgraph F["Microsoft Foundry (Hosted Agent)"]
+        A["DevOnboardingAgent<br/>model: gpt-5.1"]
+        A --> T1["File Search tool<br/>employee-directory vector store"]
+        A --> T2["Microsoft Learn MCP tool<br/>learn.microsoft.com/api/mcp"]
+    end
 ```
 
-## Ön Koşullar
+## Ön koşullar
 
-1. Kuzey Orta ABD bölgesinde **Azure AI Foundry Projesi**
-2. Kimlik doğrulaması yapılmış **Azure CLI** (`az login`)
-3. Yüklü **Azure Developer CLI** (`azd`)
+1. **Microsoft Foundry projesi** North Central US bölgesinde
+2. **Azure CLI** kimlik doğrulaması yapılmış (`az login`)
+3. **Azure Developer CLI** (`azd`) yüklü
 4. **Python 3.12+** ve **Node.js 18+**
-5. Çalışan verileri ile oluşturulmuş **Vektör Deposu**
+5. **Vektör deposu** çalışan verileriyle oluşturulmuş
 
 ## Hızlı Başlangıç
 
-### 1. Ortam Değişkenlerini Ayarlayın
+### 1. Ortam Değişkenlerini Ayarlama
 
 ```bash
 cd lesson-4-agentdeployment
 cp .env.example .env
-# .env dosyasını Azure AI Foundry proje detaylarınızla düzenleyin
+# Edit .env with your Microsoft Foundry project details
 ```
 
-### 2. Barındırılan Ajanı Dağıtın
+### 2. Barındırılan Ajanı Dağıtma
 
-**Seçenek A: Azure Developer CLI Kullanarak (Önerilen)**
+**Seçenek A: Azure Developer CLI kullanarak (Önerilen)**
 
 ```bash
 cd hosted-agent
@@ -64,37 +46,37 @@ azd auth login
 azd agent deploy
 ```
 
-**Seçenek B: Docker + Azure Container Registry Kullanarak**
+**Seçenek B: Docker + Azure Container Registry kullanarak**
 
 ```bash
 cd hosted-agent
 
-# Konteyneri oluştur
+# Build the container
 docker build -t developer-onboarding-agent:latest .
 
-# ACR için etiketle
+# Tag for ACR
 docker tag developer-onboarding-agent:latest <your-acr>.azurecr.io/developer-onboarding-agent:latest
 
-# ACR'ye gönder
+# Push to ACR
 az acr login --name <your-acr>
 docker push <your-acr>.azurecr.io/developer-onboarding-agent:latest
 
-# Azure AI Foundry portalı veya SDK üzerinden dağıtım yap
+# Deploy via Microsoft Foundry portal or SDK
 ```
 
-### 3. ChatKit Arka Ucunu Başlatın
+### 3. ChatKit Arka Ucunu Başlatma
 
 ```bash
 cd chatkit-server
 python -m venv .venv
-source .venv/bin/activate  # Windows'ta: .venv\Scripts\activate
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python app.py
 ```
 
-Sunucu `http://localhost:8001` adresinde başlayacaktır.
+Sunucu şu adreste başlatılır: `http://localhost:8001`
 
-### 4. ChatKit Ön Ucunu Başlatın
+### 4. ChatKit Ön Ucunu Başlatma
 
 ```bash
 cd chatkit-server/frontend
@@ -102,15 +84,15 @@ npm install
 npm run dev
 ```
 
-Ön yüz `http://localhost:3000` adresinde başlayacaktır.
+Ön uç şu adreste başlatılır: `http://localhost:3000`
 
-### 5. Uygulamayı Test Edin
+### 5. Uygulamayı Test Etme
 
 Tarayıcınızda `http://localhost:3000` adresini açın ve şu sorguları deneyin:
 
 **Çalışan Arama:**
-- "Burada yeniyim! Microsoft'ta çalışan var mı?"
-- "Azure Functions konusunda deneyimi olan kim?"
+- "Burada yeniyim! Microsoft'ta çalışan olmuş mu?"
+- "Azure Functions deneyimi olan kim var?"
 
 **Öğrenme Kaynakları:**
 - "Kubernetes için bir öğrenme yolu oluştur"
@@ -118,10 +100,10 @@ Tarayıcınızda `http://localhost:3000` adresini açın ve şu sorguları deney
 
 **Kodlama Yardımı:**
 - "CosmosDB'ye bağlanmak için Python kodu yazmama yardım et"
-- "Bir Azure Function nasıl oluşturulur göster"
+- "Bana bir Azure Function oluşturmayı göster"
 
 **Çok Ajanlı Sorgular:**
-- "Bulut mühendisi olarak başlıyorum. Kiminle bağlantı kurmalıyım ve ne öğrenmeliyim?"
+- "Bulut mühendisi olarak işe başlıyorum. Kiminle iletişim kurmalı ve ne öğrenmeliyim?"
 
 ## Proje Yapısı
 
@@ -130,7 +112,7 @@ lesson-4-agentdeployment/
 ├── .env.example                 # Environment variables template
 ├── implementation-plan.md       # Detailed implementation guide
 ├── README.md                    # This file
-├── hosted-agent/               # Azure AI Foundry hosted agent
+├── hosted-agent/               # Microsoft Foundry hosted agent
 │   ├── main.py                 # Multi-agent workflow implementation
 │   ├── requirements.txt        # Python dependencies
 │   ├── Dockerfile              # Container definition
@@ -151,46 +133,136 @@ lesson-4-agentdeployment/
             └── index.css
 ```
 
-## Çok Ajanlı İş Akışı
+## Ajan ve Araçları
 
-Barındırılan ajan, dört uzmanlaşmış ajanı düzenlemek için **HandoffBuilder** kullanır:
+Barındırılan ajan, **tek bir ajandır** (`DevOnboardingAgent`, burada tanımlanmıştır: `hosted-agent/main.py`) ve üç oryantasyon alanını ele alır. Ayrı alt ajanları düzenlemek yerine, her bir yeteneği bir araç olarak sunar (ya da doğrudan modele güvenir):
 
-| Ajan | Rol | Araçlar |
-|-------|------|-------|
-| **Triage Ajanı** | Koordinatör - sorguları uzmanlara yönlendirir | Yok |
-| **Çalışan Arama Ajanı** | Meslektaşları ve ekip üyelerini bulur | HostedFileSearchTool (Vektör Deposu) |
-| **Öğrenme Ajanı** | Öğrenme yolları ve öneriler oluşturur | HostedMCPTool (Microsoft Learn) |
-| **Kodlama Ajanı** | Kod örnekleri ve rehberlik üretir | Yok |
+| Yetenek | Nasıl ele alınıyor | Araç |
+|-----------|------------------|------|
+| **Çalışan arama ve bağlantılar** | Çalışan dizini vektör deposunda Foundry tarafından barındırılan File Search | `client.get_file_search_tool(vector_store_ids=[...])` |
+| **Öğrenme ve eğitim** | Microsoft Learn MCP sunucusu (barındırılan MCP aracı) | `client.get_mcp_tool(url="https://learn.microsoft.com/api/mcp")` |
+| **Kodlama yardımı** | Doğrudan `gpt-5.1` model tarafından ele alınır — harici araç yok | — |
 
-İş akışı şunlara izin verir:
-- Triage → Herhangi bir uzman
-- Uzmanlar → Diğer uzmanlar (ilgili sorgular için)
-- Uzmanlar → Triage (yeni konular için)
+Ajan şu bileşenle oluşturulur: `client.as_agent(name="DevOnboardingAgent", instructions=..., tools=[file_search_tool, learn_mcp_tool])` ve şu bileşenle sunulur: `from_agent_framework(agent).run()`.
+
+> **Tasarım notu.** Bu dersin önceki taslaklarında `HandoffBuilder` çok ajanlı bir iş akışı (Triage → uzmanlar). Yayımlanan ajan, araç kullanan tek bir ajandır; bu da oryantasyon tarzı soru-cevap için dağıtımı ve işleyişini anlamayı kolaylaştırır. Çok ajanlı düzenleme ve devir örneği için Ders 2 ve Ders 3'e bakın.
+
+## Barındırılan Ajanın Duman Testi (CI Kapısı)
+
+Barındırılan bir ajanın "başarıyla" dağıtılması, yalnızca kontrol düzleminin
+tanımı kabul ettiğini kanıtlar; **ajanın gerçekten yanıt verdiğini** kanıtlamaz. Eksik bir bağımlılık,
+hatalı model yönlendirmesi veya süresi dolmuş bağlantı, yeşil görünen ama sessiz kalan bir ajana yol açabilir.
+
+Bu ders, hafif bir **duman testi** sunar. Bu test, dağıtım sonrası hızlı ve düşük maliyetli bir
+kapı işlevi görür. Ajanın Foundry [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test)
+GitHub Action'ını kullanarak ajana istemler POST eder ve ajanın Foundry **Responses** uç noktasından dönen metin üzerinde doğrulama yapar. Bozuk dağıtımları, kimlik doğrulama gerilemelerini,
+(`POST {project_endpoint}/agents/{agent_name}/endpoint/protocols/openai/responses`)
+sistem istemi sapmalarını ve iş parçacığı sorunlarını saniyeler içinde yakalar.
+.
+
+> Duman testleri, **tamamının** yerini tutmaz;
+> [Ders 3'teki](../lesson-3-agent-evals/README.md) değerlendirmelere tamamlayıcıdır. Duman testleri şu soruları
+> yanıtlar: *"Ajan erişilebilir mi, yanıt veriyor mu ve temel istem beklentilerini karşılıyor mu?"*;
+> değerlendirmeler ise şunu yanıtlar: *"Yanıt ne kadar iyi?"*. Her dağıtımda düşük maliyetli kapıyı çalıştırın.
+
+### Test edilenler
+
+Katalog burada bulunur: [`hosted-agent/tests/smoke-tests.json`](../../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)
+ve ajanın üç alanını, ayrıca istemlere bağlılığı ve çok turlu iş parçacığı kullanımını sınar:
+
+| Test | Doğruladığı şey |
+|------|------------------|
+| `reachability` | Ajan, kapsam dahilinde ve boş olmayan bir metinle yanıt veriyor |
+| `employee-search` | Dosya arama alanı sağlıklı bir `200` (yanıt döndürür; yanıt verilere bağlıdır) |
+| `learning-path` | Öğrenme alanı konuyu yansıtır ve yol biçiminde bir yanıt üretir |
+| `coding-assistance` | Kodlama alanı, kod biçiminde bir Python yanıtı döndürür |
+| `prompt-adherence-offtopic` | Konu dışı istek ayrıntılı yanıtlanmak yerine başka yöne yönlendirilir |
+| `threading-turn-1/2` | Konuşma durumu, turlar arasında şu bileşen aracılığıyla korunur: `previous_response_id` |
+
+### CI'da çalıştırma
+
+Buradaki iş akışının [`.github/workflows/smoke-test-hosted-agent.yml`](../../../.github/workflows/smoke-test-hosted-agent.yml)
+iki işi vardır:
+
+- **`static`** — her çekme isteğinde ve push işleminde çalışan, Azure gerektirmeyen hızlı bir kapı:
+  tüm Python kaynaklarını derler (`py_compile`) ve Markdown bağlantılarını denetler. Gizli bilgi
+  gerekmez; bu nedenle çatallanmış depolardaki PR'larda da çalışır.
+- **`smoke`** — aşağıdaki Azure bağlantılı duman testi. İsteğe bağlı olarak çalışır:
+  (Actions → **Agent CI (statik + duman testi)** → İş akışını çalıştır) ve dağıtım
+  iş akışınızdan sonra zincirleme çalıştırılabilir.
+
+Duman testi işi için bu depo **değişkenlerini** ve **gizli değerlerini** yapılandırın:
+
+| Tür | Ad | Değer |
+|------|------|-------|
+| Değişken | `FOUNDRY_PROJECT_ENDPOINT` | `https://<account>.services.ai.azure.com/api/projects/<project>` |
+| Değişken | `HOSTED_AGENT_NAME` | Dağıtılan ajan adı (örn. `dev-onboarding` — dağıtımınızla eşleşmelidir) |
+| Gizli değer | `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | OIDC federasyonlu kimlik `azure/login` |
+
+Çalıştırıcı kimliği, **`Azure AI User`** rolüne **Foundry projesi kapsamı düzeyinde** sahip olmalıdır; böylece
+Responses (ve konuşmalar) veri düzlemi uç noktalarını çağırabilir. Şu komutla bu rolü verin:
+
+```bash
+az role assignment create \
+  --assignee <object-id-or-appId-of-runner-identity> \
+  --role "Azure AI User" \
+  --scope "/subscriptions/<sub>/resourceGroups/<rg>/providers/Microsoft.CognitiveServices/accounts/<account>/projects/<project>"
+```
+
+### Yerel olarak çalıştırma
+
+Aynı kataloğu push etmeden önce çalıştırabilirsiniz. Kapsamı şu şekilde belirlenmiş bir veri düzlemi belirteci edinin:
+`https://ai.azure.com/` ve çalıştırıcıyı dağıtımınıza yönlendirin:
+
+```bash
+# Audience MUST be https://ai.azure.com/ (cognitiveservices.azure.com tokens are rejected)
+export FOUNDRY_TOKEN=$(az account get-access-token --resource https://ai.azure.com/ --query accessToken -o tsv)
+
+git clone https://github.com/JFolberth/ai-smoketest && cd ai-smoketest
+python runner.py \
+  --project-endpoint "https://<account>.services.ai.azure.com/api/projects/<project>" \
+  --agent-name dev-onboarding \
+  --tests-file ../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json
+```
+
+Çıkış kodları: `0` tümü başarılı, `1` bir doğrulama başarısız oldu, `2` çalıştırıcı hatası (hatalı katalog / belirteç).
 
 ## Sorun Giderme
 
 ### Ajan yanıt vermiyor
-- Barındırılan ajanın Azure AI Foundry'de dağıtılıp çalıştığını doğrulayın
-- `HOSTED_AGENT_NAME` ve `HOSTED_AGENT_VERSION` değerlerinin dağıtımınızla eşleştiğini kontrol edin
+- Barındırılan ajanın Microsoft Foundry'de dağıtıldığını ve çalıştığını doğrulayın
+- öğesini denetleyin `HOSTED_AGENT_NAME` ve `HOSTED_AGENT_VERSION` dağıtımınızla eşleştiğinden emin olun
 
 ### Vektör deposu hataları
-- `VECTOR_STORE_ID` değerinin doğru ayarlandığından emin olun
-- Vektör deposunun çalışan verilerini içerdiğini doğrulayın
+- öğesinin `VECTOR_STORE_ID` doğru ayarlandığından emin olun
+- Vektör deposunda çalışan verilerinin bulunduğunu doğrulayın
 
 ### Kimlik doğrulama hataları
-- Kimlik bilgilerini yenilemek için `az login` komutunu çalıştırın
-- Azure AI Foundry projesine erişiminizin olduğundan emin olun
+- komutunu çalıştırarak `az login` kimlik bilgilerini yenileyin
+- Microsoft Foundry projesine erişiminiz olduğundan emin olun
 
 ## Kaynaklar
 
-- [Azure AI Foundry Barındırılan Ajanlar Belgeleri](https://learn.microsoft.com/en-us/azure/ai-foundry/agents/concepts/hosted-agents)
-- [Microsoft Ajan Çerçevesi](https://github.com/microsoft/agent-framework)
-- [ChatKit Entegrasyon Örneği](https://github.com/microsoft/agent-framework/tree/main/python/samples/demos/chatkit-integration)
+- [Microsoft Foundry Hosted Agents belgeleri](https://learn.microsoft.com/en-us/azure/ai-foundry/agents/concepts/hosted-agents)
+- [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
+- [ChatKit tümleştirme örneği](https://github.com/microsoft/agent-framework/tree/main/python/samples/demos/chatkit-integration)
 - [Azure Developer CLI](https://learn.microsoft.com/en-us/azure/developer/azure-developer-cli/overview)
+- [AI Smoke Test GitHub Action](https://github.com/marketplace/actions/ai-smoke-test)
+- [GitHub Actions ile Microsoft Foundry Ajanlarına Duman Testi Uygulama (blog yazısı)](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
+
+---
+
+## Sonraki Adımlar
+
+Ajanınız Microsoft tarafından yönetilen altyapıda çalışır. Kurumsal üretim ortamına taşımak için —
+verilerinin nerede bulunduğunu kontrol etme, (veri egemenliği, özel ağ oluşturma, kendi Azure kaynaklarınızı kullanma
+Cosmos DB / Storage / AI Search) ve araçlarını yönetme konularında bilgi edinmek için şu derse devam edin:
+**[Ders 5: Üretim Ortamında Barındırılan Ajanlar](../lesson-5-hosted-agents-production/README.md)**, bu ders
+arasındaki temel farkı **Hosted Agents** ve **Capability Hosts**.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Feragatname**:  
-Bu belge, AI çeviri servisi [Co-op Translator](https://github.com/Azure/co-op-translator) kullanılarak çevrilmiştir. Doğruluk için çaba gösterilse de, otomatik çevirilerin hatalar veya yanlışlıklar içerebileceğini lütfen unutmayın. Orijinal belge, kendi dilinde yetkili kaynak olarak kabul edilmelidir. Kritik bilgiler için profesyonel insan çevirisi önerilir. Bu çevirinin kullanımı sonucu oluşabilecek yanlış anlamalar veya yorum hatalarından sorumlu değiliz.
+**Feragatname**:
+Bu belge, AI çeviri hizmeti [Co-op Translator](https://github.com/Azure/co-op-translator) kullanılarak çevrilmiştir. Doğruluk için çaba sarf etsek de, otomatik çevirilerin hata veya yanlışlık içerebileceğini lütfen unutmayınız. Orijinal belge, kendi dilinde yetkili kaynak olarak kabul edilmelidir. Kritik bilgiler için profesyonel insan çevirisi önerilir. Bu çevirinin kullanımı sonucu ortaya çıkabilecek yanlış anlamalardan veya yanlış yorumlamalardan sorumlu değiliz.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

@@ -1,96 +1,103 @@
-# Lezione 1: Progettazione di un Agente AI
+# Lezione 1: Progettazione di agenti IA
 
-Benvenuti alla prima lezione del corso "Costruire un Agente AI da Zero alla Produzione"!
+Benvenuti alla prima lezione del corso «Creare un agente IA da zero alla produzione»!
 
 In questa lezione tratteremo:
 
-- Definire cosa sono gli Agenti AI
+- Definire cosa sono gli agenti IA
   
-- Discutere l'Applicazione Agente AI che stiamo costruendo  
+- Presentare l'applicazione con agenti IA che stiamo realizzando  
 
-- Identificare gli strumenti e i servizi necessari per ogni agente
+- Individuare gli strumenti e i servizi necessari per ciascun agente
   
-- Architettare la nostra Applicazione Agente
+- Progettare l'architettura della nostra applicazione con agenti
   
-Iniziamo definendo cosa sono gli agenti e perché li useremmo all'interno di un'applicazione.
+Iniziamo definendo cosa sono gli agenti e perché li useremmo in un'applicazione.
 
-## Cosa Sono gli Agenti AI?
+> **Prima di iniziare il corso.** Questa prima lezione è teorica: non c'è codice da eseguire.
+> A partire dalla [Lezione 2](../lesson-2-agent-development/README.md) in poi ti serviranno: un abbonamento a **Azure
+> con accesso a** Microsoft Foundry **un**, modello della **serie GPT-5** (per
+> esempio `gpt-5.1` — evita GPT-4o, ormai ritirato / GPT-4.1), **Python 3.12+**, e **Azure CLI**
+> (`az login`). Consulta [Cosa serve](../README.md#what-you-need) nel README del corso per l'elenco completo
+> e i link.
 
-![What Are AI Agents?](../../../translated_images/it/what-are-ai-agents.47a544a1d03481ab.webp)
+## Cosa sono gli agenti IA?
 
-Se è la prima volta che esplori come costruire un Agente AI, potresti avere domande su come definire esattamente cosa sia un Agente AI.
+![Cosa sono gli agenti IA?](../../../translated_images/it/what-are-ai-agents.47a544a1d03481ab.webp)
 
-Un modo semplice per definire cosa sia un Agente AI è attraverso i componenti che lo costituiscono:
+Se è la prima volta che esplori come creare un agente IA, potresti chiederti come definire esattamente cosa sia un agente IA.
 
-**Large Language Model** - L'LLM alimenterà sia la capacità di elaborare il linguaggio naturale dall'utente per interpretare il compito che vuole completare sia interpretare le descrizioni degli strumenti disponibili per completare tali compiti.
+Per definire in modo semplice un agente IA, possiamo partire dai componenti che lo costituiscono:
 
-**Strumenti** - Questi saranno funzioni, API, archivi di dati e altri servizi che l'LLM può scegliere di utilizzare per completare i compiti richiesti dall'utente.
+**Modello linguistico di grandi dimensioni** - LLM permette sia di elaborare il linguaggio naturale dell'utente e interpretare l'attività che vuole completare, sia di interpretare le descrizioni degli strumenti disponibili per portarla a termine.
 
-**Memoria** - Questo è il modo in cui memorizziamo sia le interazioni a breve termine che a lungo termine tra l'Agente AI e l'utente. Memorizzare e recuperare queste informazioni è importante per apportare miglioramenti e salvare le preferenze dell'utente nel tempo.
+**Strumenti** - Possono essere funzioni, API, archivi di dati e altri servizi che l'LLM può scegliere di utilizzare per completare le attività richieste dall'utente.
 
-## Il Nostro Caso d'Uso per l'Agente AI
+**Memoria** - È il sistema con cui archiviamo le interazioni a breve e lungo termine tra l'agente IA e l'utente. Memorizzare e recuperare queste informazioni è importante per apportare miglioramenti e salvare nel tempo le preferenze degli utenti.
 
-![What Are We Building?](../../../translated_images/it/what-are-we-building.1ff3b9a752eb8570.webp)
+## Il caso d'uso del nostro agente IA
 
-Per questo corso, costruiremo un'applicazione Agente AI che aiuta i nuovi sviluppatori a inserirsi nel nostro Team di Sviluppo Agenti AI!
+![Cosa stiamo creando?](../../../translated_images/it/what-are-we-building.1ff3b9a752eb8570.webp)
 
-Prima di fare qualsiasi lavoro di sviluppo, il primo passo per creare un'applicazione Agente AI di successo è definire scenari chiari su come ci aspettiamo che i nostri utenti lavorino con i nostri Agenti AI.
+In questo corso realizzeremo un'applicazione con un agente IA che aiuta i nuovi sviluppatori a inserirsi nel nostro team di sviluppo di agenti IA!
 
-Per questa applicazione, lavoreremo con questi scenari:
+Prima di iniziare lo sviluppo, il primo passo per creare un'applicazione con agente IA di successo è definire scenari chiari che descrivano come ci aspettiamo che gli utenti interagiscano con i nostri agenti IA.
 
-**Scenario 1**: Un nuovo dipendente entra nella nostra organizzazione e vuole sapere di più sul team in cui è entrato e come connettersi con loro.
+Per questa applicazione, lavoreremo sui seguenti scenari:
 
-**Scenario 2:** Un nuovo dipendente vuole sapere quale sarebbe il miglior primo compito su cui iniziare a lavorare.
+**Scenario 1**:  Un nuovo dipendente entra a far parte della nostra organizzazione e vuole saperne di più sul team a cui si è unito e su come mettersi in contatto con i suoi membri.
 
-**Scenario 3:** Un nuovo dipendente vuole raccogliere risorse di apprendimento ed esempi di codice per aiutarlo a iniziare a completare questo compito.
+**Scenario 2:** Un nuovo dipendente vuole sapere qual è la migliore prima attività su cui iniziare a lavorare.
 
-## Identificare gli Strumenti e i Servizi
+**Scenario 3:** Un nuovo dipendente vuole raccogliere risorse di apprendimento ed esempi di codice per iniziare a svolgere questa attività.
 
-Ora che abbiamo creato questi scenari, il passo successivo è mappare gli strumenti e i servizi di cui i nostri agenti AI avranno bisogno per completare questi compiti.
+## Individuare gli strumenti e i servizi
 
-Questo processo rientra nella categoria dell'Ingegneria del Contesto poiché ci concentreremo sull'assicurarci che i nostri Agenti AI abbiano il contesto giusto al momento giusto per completare i compiti.
+Ora che abbiamo definito questi scenari, il passo successivo è associarli agli strumenti e ai servizi di cui avranno bisogno i nostri agenti IA per completare queste attività.
 
-Facciamo questo scenario per scenario e realizziamo un buon design agentico elencando il compito, gli strumenti e i risultati desiderati di ogni agente.
+Questo processo rientra nell'ambito della progettazione del contesto, poiché ci concentreremo sull'assicurare che i nostri agenti IA dispongano del contesto giusto al momento giusto per completare le attività.
 
-![Agent Design](../../../translated_images/it/agent-design.07edb7ae37f47803.webp)
+Procediamo scenario per scenario e applichiamo una buona progettazione degli agenti elencando l'attività, gli strumenti e i risultati desiderati di ciascun agente.
 
-### Scenario 1 - Agente di Ricerca Dipendenti
+![Progettazione degli agenti](../../../translated_images/it/agent-design.07edb7ae37f47803.webp)
 
-**Compito** - Rispondere a domande sui dipendenti dell'organizzazione come data di ingresso, team attuale, posizione e ultima posizione.
+### Scenario 1 - Agente per la ricerca dei dipendenti
 
-**Strumenti** - Archivio dati della lista attuale dei dipendenti e organigramma
+**Attività** - Rispondere a domande sui dipendenti dell'organizzazione, ad esempio sulla data di assunzione, sul team attuale, sulla sede e sull'ultima posizione ricoperta.
 
-**Risultati** - Capacità di recuperare informazioni dall'archivio dati per rispondere a domande generali sull'organizzazione e domande specifiche sui dipendenti.
+**Strumenti** - Archivio dati con l'elenco dei dipendenti attuali e l'organigramma
 
-### Scenario 2 - Agente di Raccomandazione Compiti
+**Risultati** - Essere in grado di recuperare informazioni dall'archivio dati per rispondere a domande generali sull'organizzazione e a domande specifiche sui dipendenti.
 
-**Compito** - Basandosi sull'esperienza da sviluppatore del nuovo dipendente, proporre 1-3 problemi su cui il nuovo dipendente può lavorare.
+### Scenario 2 - Agente per la raccomandazione delle attività
 
-**Strumenti** - Server MCP di GitHub per ottenere problemi aperti e costruire un profilo sviluppatore
+**Attività** - In base all'esperienza di sviluppo del nuovo dipendente, individuare da 1 a 3 problemi su cui potrebbe lavorare.
 
-**Risultati** - Capacità di leggere gli ultimi 5 commit di un profilo GitHub e i problemi aperti su un progetto GitHub e fare raccomandazioni basate su una corrispondenza
+**Strumenti** - Server GitHub MCP per recuperare i problemi aperti e creare un profilo dello sviluppatore
 
-### Scenario 3 - Agente Assistente Codice
+**Risultati** - Essere in grado di leggere gli ultimi 5 commit di un profilo GitHub e i problemi aperti di un progetto GitHub, quindi formulare raccomandazioni in base alla corrispondenza.
 
-**Compito** - Basandosi sui Problemi Aperti raccomandati dall'Agente "Raccomandazione Compiti", ricercare e fornire risorse e generare snippet di codice per aiutare il dipendente.
+### Scenario 3 - Agente assistente alla programmazione
 
-**Strumenti** - Microsoft Learn MCP per trovare risorse e Code Interpreter per generare snippet di codice personalizzati.
+**Attività** - Sulla base dei problemi aperti consigliati dall'agente «Raccomandazione delle attività», effettuare ricerche, fornire risorse e generare frammenti di codice per aiutare il dipendente.
 
-**Risultati** - Se l'utente chiede aiuto aggiuntivo, il flusso di lavoro dovrebbe usare il Server Learn MCP per fornire link e snippet a risorse e poi passare all'agente Code Interpreter per generare piccoli snippet di codice con spiegazioni.
+**Strumenti** - Microsoft Learn MCP per trovare risorse e Code Interpreter per generare frammenti di codice personalizzati.
 
-## Architettare la nostra Applicazione Agente
+**Risultati** - Se l'utente richiede ulteriore aiuto, il flusso di lavoro dovrebbe usare il server Learn MCP per fornire link e riferimenti a risorse, quindi passare il controllo all'agente Code Interpreter per generare piccoli frammenti di codice corredati di spiegazioni.
 
-Ora che abbiamo definito ciascuno dei nostri Agenti, creiamo un diagramma architetturale che ci aiuterà a capire come ogni agente lavorerà insieme e separatamente a seconda del compito:
+## Progettare l'architettura della nostra applicazione con agenti
 
-![Agent Architecture](../../../translated_images/it/agent-architecture.4fd5efa371e77a3c.webp)
+Ora che abbiamo definito ciascuno dei nostri agenti, creiamo un diagramma architetturale che ci aiuti a capire come collaboreranno tra loro e come opereranno separatamente, a seconda dell'attività:
 
-## Passi Successivi
+![Architettura degli agenti](../../../translated_images/it/agent-architecture.4fd5efa371e77a3c.webp)
 
-Ora che abbiamo progettato ogni agente e il nostro sistema agentico, passiamo alla lezione successiva dove svilupperemo ciascuno di questi agenti!
+## Prossimi passi
+
+Ora che abbiamo progettato ciascun agente e il nostro sistema di agenti, passiamo alla lezione successiva, in cui svilupperemo ciascuno di questi agenti!
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Disclaimer**:  
-Questo documento è stato tradotto utilizzando il servizio di traduzione automatica [Co-op Translator](https://github.com/Azure/co-op-translator). Pur impegnandoci per garantire l’accuratezza, si prega di notare che le traduzioni automatiche possono contenere errori o imprecisioni. Il documento originale nella sua lingua nativa deve essere considerato la fonte autorevole. Per informazioni critiche, si raccomanda una traduzione professionale effettuata da un traduttore umano. Non ci assumiamo alcuna responsabilità per eventuali malintesi o interpretazioni errate derivanti dall’uso di questa traduzione.
+**Disclaimer**:
+Questo documento è stato tradotto utilizzando il servizio di traduzione AI [Co-op Translator](https://github.com/Azure/co-op-translator). Sebbene ci impegniamo per garantire la precisione, si prega di notare che le traduzioni automatizzate possono contenere errori o imprecisioni. Il documento originale nella sua lingua nativa deve essere considerato la fonte autorevole. Per informazioni critiche, si raccomanda una traduzione professionale effettuata da un essere umano. Non siamo responsabili per eventuali malintesi o interpretazioni errate derivanti dall’uso di questa traduzione.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->
