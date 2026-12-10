@@ -1,0 +1,14 @@
+# Recurring routine: weekdays at 08:30 in the given time zone.
+# Field names are camelCase because `azd ai routine create --file` requires them;
+# manage_routines.py converts them for the SDK. Delete the routine when you are done.
+description: Weekday standup digest (course sample).
+enabled: true
+triggers:
+  weekday-morning:
+    type: schedule
+    cronExpression: "30 8 * * 1-5"
+    timeZone: Europe/London
+action:
+  type: invoke_agent_responses_api
+  agentName: standup-digest
+  input: "Yesterday: shipped the login fix. Today: review two pull requests. Blockers: none."

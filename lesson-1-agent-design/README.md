@@ -1,25 +1,11 @@
 # Lesson 1: AI Agent Design
 
-Welcome to the first lesson of the  "Building AI Agent from Zero to Production Course"!
-
-In this lesson we will cover:
-
-- Defining what AI Agents Are
-
-- Choosing an agent type and understanding who owns its orchestration
-  
-- Discuss the AI Agent Application we are building  
-
-- Identify the required tools and service for each agent
-  
-- Architect our Agent Application
-  
-Let's start by defining the what are agent and why we would use them inside an application.
+In this lesson, you'll design an assistant for a developer's first week at work. You'll choose the agent type, decide who owns the routing between specialists, and match each onboarding task to the tools and data it needs.
 
 > **Before you start the course.** This first lesson is conceptual — there is no code to run.
 > From [Lesson 2](../lesson-2-agent-development/README.md) onward you will need: an **Azure
-> subscription** with access to **Microsoft Foundry**, a deployed **GPT-5 series model** (for
-> example `gpt-5.1` — avoid the retired GPT-4o / GPT-4.1), **Python 3.12+**, and the **Azure CLI**
+> subscription** with access to **Microsoft Foundry**, a deployed **`gpt-5.1` model**
+> (`gpt-5-codex` for coding tasks), **Python 3.12+**, and the **Azure CLI**
 > (`az login`). See [What You Need](../README.md#what-you-need) in the course README for the full
 > list and links.
 
@@ -27,15 +13,11 @@ Let's start by defining the what are agent and why we would use them inside an a
 
 ![What Are AI Agents?](./images/what-are-ai-agents.png)
 
-If this is your first time exploring how to build an AI Agent, you might have questions on how to exactly define what an AI Agent is.
+An agent uses a model and instructions to decide how to carry out a task. For example, when a new hire asks “Who manages my team?”, the employee agent should look up the answer, not guess.
 
-For a simple way to define what an AI Agent is by the components that make it:
-
-**Large Language Model** - The LLM will power both the ability to process natural language from the user to interpret the task they want to complete as well as interpret the descriptions of the tools available to complete those tasks.
-
-**Tools** - These will be functions, APIs , data stores and other services that the LLM can choose to use to complete the tasks requested by the user.
-
-**Memory** - This how we store both short term and long term interactions between the AI Agent and the user. Storing and retrieving this information is important to making improvements and saving user preferences over time.
+- **Model and instructions:** The model interprets the request; its instructions explain its job and when to consult the directory.
+- **Tools:** A tool lets the agent do something outside the model, such as search a file or ask an API for open issues.
+- **Conversation state:** State carries context between turns. Remembering something across separate conversations requires an explicit storage and retrieval design; it does not happen automatically.
 
 ## Choosing an agent type
 
@@ -87,6 +69,9 @@ separate sandboxed workspace.
 > **Key point:** In Foundry, select the Microsoft Copilot harness **(preview)** only when
 > creating the agent; switching an existing agent isn't supported. Bring-your-own-model isn't
 > supported with this runtime. Microsoft doesn't recommend the preview for production workloads.
+
+Compare the two runtimes in the [saved agent lab](../lesson-2-agent-development/saved-agents/README.md):
+first ask a default prompt agent for a checklist, then ask the harness to save one and read it on the next turn.
 
 Copilot Studio also offers the Microsoft Copilot harness alongside its standard harness.
 Natural-language authoring **(preview)** replaces explicit topic authoring; skills replace
@@ -161,7 +146,7 @@ Let's do this scenario by scenario and perform good agentic design by listing ea
 
 **Tools** - GitHub MCP Server to get open issues and build a developer profile
 
-**Outcomes** - Able to read the last 5 commits of a GitHub Profile and open issues on a GitHub project and make recommendations based on a match
+**Outcomes** - Match a developer's recent visible commits to open issues in a repository they specify. If the available history is too short to make a recommendation, explain what is missing.
 
 ### Scenario 3 -  Code Assistant Agent
 
@@ -179,6 +164,8 @@ Interpreter.
 Now that we have defined each of our Agents, lets create an architecture diagram that will help us understand how each agent will work together and separately depending on the task:
 
 ![Agent Architecture](./images/agent-architecture.png)
+
+In Lesson 2 the GitHub task recommender runs separately. Copy a recommended issue into the onboarding workflow if you want help researching or coding it. The workflow itself routes between the employee, learning and coding specialists.
 
 ## Next Steps
 

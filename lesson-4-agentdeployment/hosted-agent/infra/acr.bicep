@@ -23,7 +23,7 @@ resource containerRegistry 'Microsoft.ContainerRegistry/registries@2023-07-01' =
     name: sku
   } 
   properties: {
-    adminUserEnabled: true
+    adminUserEnabled: false
   }
 }
 

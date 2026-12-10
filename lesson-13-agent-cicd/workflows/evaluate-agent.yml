@@ -1,0 +1,321 @@
+# Gate pull requests on an agent evaluation.
+#
+# Every pull request gets cheap offline checks. A same-repository pull request can also get a
+# live evaluation: the workflow deploys the pull request's code as a temporary agent, runs an
+# Azure Developer CLI (azd) evaluation against it, fails the check below the pass-rate
+# threshold, and deletes the temporary agent and evaluation.
+#
+# This is a template. It lives in lesson-13-agent-cicd/workflows/ so it never runs in the
+# course repository. Copy it to .github/workflows/ in your own repository and read
+# lesson-13-agent-cicd/README.md first. Before you use it:
+#   1. Change the env values below, and the literal paths: filters (filters cannot read env).
+#   2. Create the "evaluation" environment with required reviewers. A same-repository pull
+#      request can edit this workflow, so the reviewers are the control that matters.
+#   3. Set the repository variable AGENT_EVAL_ENABLED to true. The live job is off until then.
+#
+# Fork pull requests never reach the live job: they get no secrets and no Azure token. This
+# workflow does not use pull_request_target and never checks out untrusted code with secrets.
+
+name: Evaluate agent
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "lesson-4-agentdeployment/hosted-agent/**"
+      - "lesson-13-agent-cicd/evals/**"
+      - "lesson-13-agent-cicd/smoke-cases.json"
+      - ".github/workflows/evaluate-agent.yml"
+
+permissions: {}
+
+# A newer push to the same pull request cancels the older run and its approval request.
+concurrency:
+  group: evaluate-agent-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  AGENT_DIR: lesson-4-agentdeployment/hosted-agent
+  EVAL_DIR: lesson-13-agent-cicd/evals
+  SERVICE: dev-onboarding
+  SMOKE_CASES: lesson-13-agent-cicd/smoke-cases.json
+  PASS_RATE: "0.8"
+  MAX_ROWS: "25"
+  AZD_VERSION: "1.40.2"
+  AGENTS_EXTENSION_VERSION: "1.3.1"
+  EVALUATIONS_EXTENSION_VERSION: "1.0.0-beta.2"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  offline-checks:
+    name: Offline checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install the agent's dependencies
+        working-directory: ${{ env.AGENT_DIR }}
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip check
+
+      - name: Run the agent's unit tests
+        working-directory: ${{ env.AGENT_DIR }}
+        run: |
+          if ! compgen -G 'tests/test_*.py' > /dev/null; then
+            echo "::error::No tests/test_*.py in $AGENT_DIR. A pipeline without tests gates nothing."
+            exit 1
+          fi
+          python -m unittest discover -v -s tests
+
+      - name: Validate the smoke cases
+        run: |
+          jq -e '
+            (.tests | type == "array" and length > 0)
+            and all(.tests[]; (.id | type == "string") and (.prompt | type == "string") and (.assertions | type == "object"))
+            and ([.tests[].id] | length == (unique | length))
+          ' "$SMOKE_CASES" > /dev/null
+          echo "Smoke cases: $(jq '.tests | length' "$SMOKE_CASES")"
+
+      # Fail before any model tokens are spent: a broken definition, an empty row, or a
+      # dataset that grew past the cost cap.
+      - name: Validate the evaluation definition and dataset
+        run: |
+          yq -o=json '.' "$EVAL_DIR/azure.eval.yaml" \
+            | jq -e '(.evals | length) == 1 and .evals[0].target.type == "agent" and (.evals[0].evaluators | length) > 0' > /dev/null
+          jq -e -s --argjson max "$MAX_ROWS" \
+            'length > 0 and length <= $max and all(.[]; (.query | type == "string") and (.query | length > 0))' \
+            "$EVAL_DIR/dataset.jsonl" > /dev/null
+          echo "Dataset rows: $(jq -s 'length' "$EVAL_DIR/dataset.jsonl") (limit $MAX_ROWS)"
+
+  live-eval:
+    name: Evaluate the pull request's agent
+    needs: offline-checks
+    # Same-repository, non-draft pull requests from people only. The variable is off by default.
+    if: >-
+      vars.AGENT_EVAL_ENABLED == 'true' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.draft == false &&
+      github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: evaluation
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      FOUNDRY_PROJECT_ENDPOINT: ${{ vars.FOUNDRY_PROJECT_ENDPOINT }}
+      AZURE_AI_PROJECT_ID: ${{ vars.AZURE_AI_PROJECT_ID }}
+      AZURE_LOCATION: ${{ vars.AZURE_LOCATION }}
+      MODEL_DEPLOYMENT: ${{ vars.MODEL_DEPLOYMENT }}
+      VECTOR_STORE_ID: ${{ vars.VECTOR_STORE_ID }}
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install azd
+        uses: Azure/setup-azd@413f112a14d9b57e38ed09d704c451124cd4ff08 # v2.4.1
+        with:
+          version: ${{ env.AZD_VERSION }}
+
+      - name: Install the azd extensions
+        run: |
+          azd extension install azure.ai.agents --version "$AGENTS_EXTENSION_VERSION" --no-prompt
+          # Beta. The Microsoft Foundry extension package does not include it.
+          azd extension install azure.ai.evaluations --version "$EVALUATIONS_EXTENSION_VERSION" --no-prompt
+
+      - name: Sign in to Azure with OIDC
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID || vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID || vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID || vars.AZURE_SUBSCRIPTION_ID }}
+
+      # Names are unique per run, so parallel pull requests never share an agent or an
+      # evaluation. Agent names allow letters, digits and hyphens, up to 63 characters.
+      - name: Name the temporary resources
+        working-directory: ${{ env.AGENT_DIR }}
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          base="$(yq '.services[strenv(SERVICE)].name' azure.yaml)"
+          if [ -z "$base" ] || [ "$base" = "null" ]; then
+            echo "::error::azure.yaml has no services.$SERVICE.name."
+            exit 1
+          fi
+          suffix="pr${PR_NUMBER}-${RUN_ID}"
+          agent="${base}-${suffix}"
+          if [ "${#agent}" -gt 63 ]; then
+            echo "::error::The temporary agent name is ${#agent} characters. Use a shorter agent name."
+            exit 1
+          fi
+          {
+            echo "CI_AGENT_NAME=$agent"
+            echo "EVAL_NAME=${suffix}-${RUN_ATTEMPT}"
+          } >> "$GITHUB_ENV"
+          echo "Temporary agent: $agent"
+
+      - name: Prepare the azd environment
+        working-directory: ${{ env.AGENT_DIR }}
+        env:
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID || vars.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID || vars.AZURE_SUBSCRIPTION_ID }}
+        run: |
+          azd config set auth.useAzCliAuth true
+          # Keep azure.yaml out of the code package, as the deploy workflow does.
+          if [ -f .agentignore ]; then
+            grep -qxF 'azure.yaml' .agentignore || printf '\nazure.yaml\n' >> .agentignore
+          else
+            printf '%s\n' '.azure/' '.venv/' '__pycache__/' '.env' '.env.*' 'infra/' 'tests/' 'azure.yaml' > .agentignore
+          fi
+          azd env new evaluation --subscription "$AZURE_SUBSCRIPTION_ID" --location "$AZURE_LOCATION" --no-prompt
+          azd env set AZURE_TENANT_ID "$AZURE_TENANT_ID"
+          azd env set FOUNDRY_PROJECT_ENDPOINT "$FOUNDRY_PROJECT_ENDPOINT"
+          azd env set AZURE_AI_PROJECT_ID "$AZURE_AI_PROJECT_ID"
+          azd env set AZURE_AI_MODEL_DEPLOYMENT_NAME "$MODEL_DEPLOYMENT"
+          azd env set MODEL_DEPLOYMENT "$MODEL_DEPLOYMENT"
+          azd env set VECTOR_STORE_ID "$VECTOR_STORE_ID"
+          # A new service name makes azd create a new agent instead of a new version of the real one.
+          yq -i '.services[strenv(SERVICE)].name = strenv(CI_AGENT_NAME)' azure.yaml
+
+      - name: Deploy the pull request's code as a temporary agent
+        working-directory: ${{ env.AGENT_DIR }}
+        run: azd deploy --no-prompt
+
+      # Five requests: prove the deployment works before the evaluation spends judge tokens.
+      - name: Smoke test the temporary agent
+        uses: JFolberth/ai-smoketest@47c223a7eb2721569ca04c85aafc8bd331b6511a # v1.1.1
+        with:
+          project_endpoint: ${{ vars.FOUNDRY_PROJECT_ENDPOINT }}
+          agent_name: ${{ env.CI_AGENT_NAME }}
+          tests_file: ${{ env.SMOKE_CASES }}
+          timeout: "120"
+
+      - name: Register the evaluation
+        working-directory: ${{ env.EVAL_DIR }}
+        run: |
+          # Point the checked-in definition at this run's agent and judge deployment.
+          yq -i '
+            .evals[0].name = strenv(EVAL_NAME)
+            | .evals[0].target.name = strenv(CI_AGENT_NAME)
+            | .evals[].evaluators[].initializationParameters.model = strenv(MODEL_DEPLOYMENT)
+          ' azure.eval.yaml
+          azd ai eval create "$EVAL_NAME" --from-file azure.eval.yaml \
+            --project-endpoint "$FOUNDRY_PROJECT_ENDPOINT" --no-prompt -o json > "$RUNNER_TEMP/eval-create.json"
+          echo "Registered evaluation $EVAL_NAME"
+
+      # The run id stays in a file. Logs show the evaluation name, never the ids.
+      - name: Start the evaluation run
+        working-directory: ${{ env.EVAL_DIR }}
+        run: |
+          azd ai eval run start --eval "$EVAL_NAME" --path azure.eval.yaml --name "$EVAL_NAME" --no-wait \
+            --project-endpoint "$FOUNDRY_PROJECT_ENDPOINT" --no-prompt -o json > "$RUNNER_TEMP/eval-start.json"
+          jq -r '.run_id' "$RUNNER_TEMP/eval-start.json" > "$RUNNER_TEMP/run-id.txt"
+          echo "Started run $EVAL_NAME"
+
+      # Record the exit code instead of failing here, so the evidence step still runs.
+      # The azd output carries a report link and a user name: print only status and counts.
+      - name: Wait for the run and apply the gate
+        id: gate
+        working-directory: ${{ env.EVAL_DIR }}
+        run: |
+          run_id="$(cat "$RUNNER_TEMP/run-id.txt")"
+          set +e
+          azd ai eval run show "$run_id" --eval "$EVAL_NAME" --path azure.eval.yaml --wait \
+            --fail-on "pass-rate=$PASS_RATE" \
+            --project-endpoint "$FOUNDRY_PROJECT_ENDPOINT" --no-prompt -o json > "$RUNNER_TEMP/gate.json"
+          code=$?
+          set -e
+          echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+          jq -n 'input | {status, result_counts}' "$RUNNER_TEMP/gate.json" || true
+          if [ "$code" -ne 0 ]; then
+            jq -r 'select(.error != null) | .error.message' "$RUNNER_TEMP/gate.json" || true
+          fi
+          echo "azd exit code: $code (pass-rate threshold $PASS_RATE)"
+
+      # Build the evidence from an allowlist. The raw export holds the agent's full answers.
+      - name: Export the evidence
+        working-directory: ${{ env.EVAL_DIR }}
+        env:
+          GATE_EXIT: ${{ steps.gate.outputs.exit-code }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/evidence"
+          run_id="$(cat "$RUNNER_TEMP/run-id.txt")"
+          if ! azd ai eval run output export "$run_id" --eval "$EVAL_NAME" --path azure.eval.yaml \
+              --format json --output-file "$RUNNER_TEMP/export.json" --force \
+              --project-endpoint "$FOUNDRY_PROJECT_ENDPOINT" --no-prompt > /dev/null; then
+            echo "::warning::Could not export the run results. The gate result still applies."
+            exit 0
+          fi
+          jq --arg threshold "$PASS_RATE" --arg gate_exit "$GATE_EXIT" --arg agent "$CI_AGENT_NAME" \
+            -f evidence.jq "$RUNNER_TEMP/export.json" > "$RUNNER_TEMP/evidence/evidence.json"
+          {
+            echo "### Agent evaluation"
+            echo
+            jq -r '"Gate: pass rate of at least \(.gate.pass_rate_threshold). azd exit code \(.gate.exit_code). Run \(.run.status): \(.run.result_counts.passed) passed, \(.run.result_counts.failed) failed, \(.run.result_counts.errored) errored of \(.run.result_counts.total)."' "$RUNNER_TEMP/evidence/evidence.json"
+            echo
+            echo "| Query | Agent version | Evaluator | Score | Threshold | Result |"
+            echo "| --- | --- | --- | --- | --- | --- |"
+            jq -r '.rows[] | . as $row | .results[] | "| \($row.query | gsub("[|\n]"; " ")) | \($row.agent_version) | \(.evaluator) | \(.score) | \(.threshold) | \(.label) |"' "$RUNNER_TEMP/evidence/evidence.json"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: agent-evaluation-evidence
+          path: ${{ runner.temp }}/evidence/evidence.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Fail the check when the gate failed
+        if: steps.gate.outputs.exit-code != '0'
+        env:
+          GATE_EXIT: ${{ steps.gate.outputs.exit-code }}
+        run: |
+          echo "::error::The evaluation gate failed (azd exit code $GATE_EXIT). Read the job summary and the evidence artifact."
+          exit 1
+
+      # Runs after success, failure and cancellation. A runner that is killed skips it, so
+      # sweep leftovers by name prefix now and then. Deleting the evaluation also deletes its runs.
+      - name: Delete the temporary agent and evaluation
+        if: always()
+        timeout-minutes: 5
+        run: |
+          set +e
+          rm -f "$RUNNER_TEMP/export.json" "$RUNNER_TEMP/gate.json" "$RUNNER_TEMP/eval-start.json" "$RUNNER_TEMP/eval-create.json"
+          if [ -n "${EVAL_NAME:-}" ]; then
+            if (cd "$EVAL_DIR" && azd ai eval delete "$EVAL_NAME" --force \
+                --project-endpoint "$FOUNDRY_PROJECT_ENDPOINT" --no-prompt > "$RUNNER_TEMP/eval-delete.out" 2>&1); then
+              echo "Deleted evaluation $EVAL_NAME"
+            else
+              echo "::warning::Could not delete evaluation $EVAL_NAME. Delete it by name."
+              cat "$RUNNER_TEMP/eval-delete.out"
+            fi
+          fi
+          if [ -n "${CI_AGENT_NAME:-}" ]; then
+            if (cd "$AGENT_DIR" && azd ai agent delete "$SERVICE" --force --no-prompt); then
+              echo "Deleted agent $CI_AGENT_NAME"
+            else
+              echo "::warning::Could not delete agent $CI_AGENT_NAME. Delete it by name."
+            fi
+          fi
+          exit 0

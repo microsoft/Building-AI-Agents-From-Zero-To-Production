@@ -1,0 +1,8 @@
+.azure/
+.env
+.venv/
+__pycache__/
+*.pyc
+kubeconfig*
+*.kubeconfig
+cluster.json

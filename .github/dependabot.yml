@@ -9,3 +9,42 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7
+  # The pinned SDK families move together, so each manifest gets one grouped pull request and
+  # the course validation workflow exercises the whole set before it merges.
+  - package-ecosystem: "pip"
+    directories:
+      - "/"
+      - "/lesson-4-agentdeployment/hosted-agent"
+      - "/lesson-4-agentdeployment/chatkit-server"
+      - "/lesson-8-hosted-agents-on-aks/agent"
+      - "/lesson-9-agent-optimizer/onboarding-agent"
+      - "/lesson-11-voice-agents"
+      - "/lesson-12-production-monitoring"
+    groups:
+      python-samples:
+        patterns: ["*"]
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+  - package-ecosystem: "npm"
+    directory: "/lesson-4-agentdeployment/chatkit-server/frontend"
+    groups:
+      chatkit-frontend:
+        patterns: ["*"]
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+  - package-ecosystem: "docker"
+    directories:
+      - "/.devcontainer"
+      - "/lesson-4-agentdeployment/hosted-agent"
+      - "/lesson-8-hosted-agents-on-aks/agent"
+    groups:
+      base-images:
+        patterns: ["*"]
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7

@@ -16,6 +16,13 @@ so assistant guidance stays consistent with the lessons.
 | [`hosted-agent-deployment`](./hosted-agent-deployment/SKILL.md) | Deploy hosted agents, Capability Hosts | Lessons 4–5 |
 | [`microsoft-toolbox`](./microsoft-toolbox/SKILL.md) | Define and govern tools centrally | Lesson 6 |
 | [`multi-agent-a2a`](./multi-agent-a2a/SKILL.md) | Compose agents over the A2A protocol | Lesson 7 |
+| [`aks-hosted-agents`](./aks-hosted-agents/SKILL.md) | Run hosted agents on your own AKS cluster (preview) | Lesson 8 |
+| [`agent-optimizer`](./agent-optimizer/SKILL.md) | Optimize an agent with the Agent Optimizer (preview) | Lesson 9 |
+| [`foundry-routines`](./foundry-routines/SKILL.md) | Run agents on a schedule or an event (preview) | Lesson 10 |
+| [`voice-agents`](./voice-agents/SKILL.md) | Create and test Foundry voice agents | Lesson 11 |
+| [`production-monitoring`](./production-monitoring/SKILL.md) | Tracing, KQL and continuous evaluation | Lesson 12 |
+| [`agent-cicd`](./agent-cicd/SKILL.md) | Evaluation and smoke-test gates in CI/CD | Lesson 13 |
+| [`agent-memory-skills`](./agent-memory-skills/SKILL.md) | Long-term memory and reusable skills (preview) | Lesson 14 |
 
 These skills are documentation for humans and assistants; they do not change how the samples run.
 See [`AGENTS.md`](../../AGENTS.md) for repository-wide contributor and agent rules.

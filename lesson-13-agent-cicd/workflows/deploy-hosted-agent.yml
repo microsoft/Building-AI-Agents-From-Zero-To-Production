@@ -1,0 +1,441 @@
+# Deploy a hosted agent with azd: build and test, deploy to staging, smoke test the new
+# version, then promote it to production after a manual approval.
+#
+# This is a template. It lives in lesson-13-agent-cicd/workflows/ so it never runs in the
+# course repository. Copy it to .github/workflows/ in your own repository and read
+# lesson-13-agent-cicd/README.md first. Before you use it:
+#   1. Change the env values below, and the literal paths: filters (filters cannot read env).
+#   2. Create the "staging" and "production" environments. Add required reviewers to
+#      "production" and limit it to the main branch.
+#   3. Add the identity values and Foundry variables the README lists to each environment.
+#
+# Every action is pinned to a full commit SHA. Let Dependabot update the pins.
+
+name: Deploy hosted agent
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "lesson-4-agentdeployment/hosted-agent/**"
+      - "lesson-13-agent-cicd/smoke-cases.json"
+      - ".github/workflows/deploy-hosted-agent.yml"
+  workflow_dispatch:
+
+permissions: {}
+
+env:
+  AGENT_DIR: lesson-4-agentdeployment/hosted-agent
+  SERVICE: dev-onboarding
+  SMOKE_CASES: lesson-13-agent-cicd/smoke-cases.json
+  AZD_VERSION: "1.40.2"
+  AGENTS_EXTENSION_VERSION: "1.3.1"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build-test:
+    name: Build and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install the agent's dependencies
+        working-directory: ${{ env.AGENT_DIR }}
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip check
+
+      - name: Run the agent's unit tests
+        working-directory: ${{ env.AGENT_DIR }}
+        run: |
+          if ! compgen -G 'tests/test_*.py' > /dev/null; then
+            echo "::error::No tests/test_*.py in $AGENT_DIR. A pipeline without tests gates nothing."
+            exit 1
+          fi
+          python -m unittest discover -v -s tests
+
+      - name: Validate the smoke cases
+        run: |
+          jq -e '
+            (.tests | type == "array" and length > 0)
+            and all(.tests[]; (.id | type == "string") and (.prompt | type == "string") and (.assertions | type == "object"))
+            and ([.tests[].id] | length == (unique | length))
+          ' "$SMOKE_CASES" > /dev/null
+          echo "Smoke cases: $(jq '.tests | length' "$SMOKE_CASES")"
+
+      - name: Install azd
+        uses: Azure/setup-azd@413f112a14d9b57e38ed09d704c451124cd4ff08 # v2.4.1
+        with:
+          version: ${{ env.AZD_VERSION }}
+
+      - name: Install the azd agents extension
+        run: azd extension install azure.ai.agents --version "$AGENTS_EXTENSION_VERSION" --no-prompt
+
+      # No Azure sign-in here. Local checks only: the project definition, the entry point
+      # and the packaging files. Placeholder values stand in for the real Foundry project.
+      - name: Check the agent project offline
+        working-directory: ${{ env.AGENT_DIR }}
+        run: |
+          azd env new offline --no-prompt
+          azd env set FOUNDRY_PROJECT_ENDPOINT https://offline.invalid/api/projects/sample
+          azd env set MODEL_DEPLOYMENT offline-model
+          azd env set VECTOR_STORE_ID vs_offline
+          azd ai agent doctor --local-only --no-prompt
+
+  deploy-staging:
+    name: Deploy to staging
+    needs: build-test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: staging
+    permissions:
+      contents: read
+      id-token: write
+    # One staging deployment at a time. A newer run waits instead of cancelling a deploy.
+    concurrency:
+      group: hosted-agent-staging
+      cancel-in-progress: false
+    env:
+      FOUNDRY_PROJECT_ENDPOINT: ${{ vars.FOUNDRY_PROJECT_ENDPOINT }}
+      AZURE_AI_PROJECT_ID: ${{ vars.AZURE_AI_PROJECT_ID }}
+      AZURE_LOCATION: ${{ vars.AZURE_LOCATION }}
+      MODEL_DEPLOYMENT: ${{ vars.MODEL_DEPLOYMENT }}
+      VECTOR_STORE_ID: ${{ vars.VECTOR_STORE_ID }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install azd
+        uses: Azure/setup-azd@413f112a14d9b57e38ed09d704c451124cd4ff08 # v2.4.1
+        with:
+          version: ${{ env.AZD_VERSION }}
+
+      - name: Install the azd agents extension
+        run: azd extension install azure.ai.agents --version "$AGENTS_EXTENSION_VERSION" --no-prompt
+
+      # The identity values are not credentials. The federated credential's subject decides
+      # who can sign in. Read them from secrets or variables, whichever you configured.
+      - name: Sign in to Azure with OIDC
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID || vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID || vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID || vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Prepare the azd environment
+        working-directory: ${{ env.AGENT_DIR }}
+        env:
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID || vars.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID || vars.AZURE_SUBSCRIPTION_ID }}
+        run: |
+          azd config set auth.useAzCliAuth true
+          # azd packages azure.yaml with the code unless .agentignore lists it. Later steps
+          # edit azure.yaml in this workspace, so keep it out of the package. Then a routing
+          # change never creates a new agent version.
+          if [ -f .agentignore ]; then
+            grep -qxF 'azure.yaml' .agentignore || printf '\nazure.yaml\n' >> .agentignore
+          else
+            printf '%s\n' '.azure/' '.venv/' '__pycache__/' '.env' '.env.*' 'infra/' 'tests/' 'azure.yaml' > .agentignore
+          fi
+          azd env new staging --subscription "$AZURE_SUBSCRIPTION_ID" --location "$AZURE_LOCATION" --no-prompt
+          azd env set AZURE_TENANT_ID "$AZURE_TENANT_ID"
+          azd env set FOUNDRY_PROJECT_ENDPOINT "$FOUNDRY_PROJECT_ENDPOINT"
+          azd env set AZURE_AI_PROJECT_ID "$AZURE_AI_PROJECT_ID"
+          azd env set AZURE_AI_MODEL_DEPLOYMENT_NAME "$MODEL_DEPLOYMENT"
+          azd env set MODEL_DEPLOYMENT "$MODEL_DEPLOYMENT"
+          azd env set VECTOR_STORE_ID "$VECTOR_STORE_ID"
+
+      - name: Deploy the agent to staging
+        working-directory: ${{ env.AGENT_DIR }}
+        run: azd deploy --no-prompt
+
+      # agent show prints ids. Keep its output in a file and print only the two fields you need.
+      - name: Read the deployed version
+        id: version
+        working-directory: ${{ env.AGENT_DIR }}
+        run: |
+          azd ai agent show "$SERVICE" -o json > "$RUNNER_TEMP/agent-show.json"
+          version="$(jq -r '.version' "$RUNNER_TEMP/agent-show.json")"
+          status="$(jq -r '.status' "$RUNNER_TEMP/agent-show.json")"
+          agent_name="$(jq -r '.name' "$RUNNER_TEMP/agent-show.json")"
+          if [ "$status" != "active" ]; then
+            echo "::error::Version $version of $agent_name is $status, not active."
+            exit 1
+          fi
+          echo "agent-name=$agent_name" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Deployed $agent_name version $version"
+
+      - name: Smoke test the new version
+        uses: JFolberth/ai-smoketest@47c223a7eb2721569ca04c85aafc8bd331b6511a # v1.1.1
+        with:
+          project_endpoint: ${{ vars.FOUNDRY_PROJECT_ENDPOINT }}
+          agent_name: ${{ steps.version.outputs.agent-name }}
+          agent_version: ${{ steps.version.outputs.version }}
+          tests_file: ${{ env.SMOKE_CASES }}
+          timeout: "120"
+
+      - name: Write the job summary
+        env:
+          AGENT_NAME: ${{ steps.version.outputs.agent-name }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          {
+            echo "### Staging"
+            echo
+            echo "Agent \`$AGENT_NAME\`, version \`$VERSION\`: deployed, active and smoke tested."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  promote-production:
+    name: Promote to production
+    needs: deploy-staging
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    # Required reviewers on this environment are the manual approval gate.
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: hosted-agent-production
+      cancel-in-progress: false
+    env:
+      FOUNDRY_PROJECT_ENDPOINT: ${{ vars.FOUNDRY_PROJECT_ENDPOINT }}
+      AZURE_AI_PROJECT_ID: ${{ vars.AZURE_AI_PROJECT_ID }}
+      AZURE_LOCATION: ${{ vars.AZURE_LOCATION }}
+      MODEL_DEPLOYMENT: ${{ vars.MODEL_DEPLOYMENT }}
+      VECTOR_STORE_ID: ${{ vars.VECTOR_STORE_ID }}
+    steps:
+      # This job starts only after a reviewer approves, which can be hours after the push.
+      # Refuse to promote a commit that is no longer the head of the branch.
+      - name: Stop if a newer commit has landed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)"
+          if [ "$latest" != "$GITHUB_SHA" ]; then
+            echo "::error::$GITHUB_REF_NAME has a newer commit than the one this run built. Approve the newer run instead."
+            exit 1
+          fi
+
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install azd
+        uses: Azure/setup-azd@413f112a14d9b57e38ed09d704c451124cd4ff08 # v2.4.1
+        with:
+          version: ${{ env.AZD_VERSION }}
+
+      - name: Install the azd agents extension
+        run: azd extension install azure.ai.agents --version "$AGENTS_EXTENSION_VERSION" --no-prompt
+
+      - name: Sign in to Azure with OIDC
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID || vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID || vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID || vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Prepare the azd environment
+        working-directory: ${{ env.AGENT_DIR }}
+        env:
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID || vars.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID || vars.AZURE_SUBSCRIPTION_ID }}
+        run: |
+          azd config set auth.useAzCliAuth true
+          if [ -f .agentignore ]; then
+            grep -qxF 'azure.yaml' .agentignore || printf '\nazure.yaml\n' >> .agentignore
+          else
+            printf '%s\n' '.azure/' '.venv/' '__pycache__/' '.env' '.env.*' 'infra/' 'tests/' 'azure.yaml' > .agentignore
+          fi
+          azd env new production --subscription "$AZURE_SUBSCRIPTION_ID" --location "$AZURE_LOCATION" --no-prompt
+          azd env set AZURE_TENANT_ID "$AZURE_TENANT_ID"
+          azd env set FOUNDRY_PROJECT_ENDPOINT "$FOUNDRY_PROJECT_ENDPOINT"
+          azd env set AZURE_AI_PROJECT_ID "$AZURE_AI_PROJECT_ID"
+          azd env set AZURE_AI_MODEL_DEPLOYMENT_NAME "$MODEL_DEPLOYMENT"
+          azd env set MODEL_DEPLOYMENT "$MODEL_DEPLOYMENT"
+          azd env set VECTOR_STORE_ID "$VECTOR_STORE_ID"
+
+      # A fresh runner has no azd state for this agent, so ask the Foundry REST API which
+      # version the endpoint serves. A 404 means this is the first release.
+      - name: Find the version production serves now
+        id: stable
+        working-directory: ${{ env.AGENT_DIR }}
+        run: |
+          agent_name="$(yq '.services[strenv(SERVICE)].name' azure.yaml)"
+          if [ -z "$agent_name" ] || [ "$agent_name" = "null" ]; then
+            echo "::error::azure.yaml has no services.$SERVICE.name."
+            exit 1
+          fi
+          token="$(az account get-access-token --resource https://ai.azure.com/ --query accessToken --output tsv)"
+          echo "::add-mask::$token"
+          http_code="$(curl --silent --show-error --max-time 60 \
+            --output "$RUNNER_TEMP/agent.json" --write-out '%{http_code}' \
+            --header @- "$FOUNDRY_PROJECT_ENDPOINT/agents/$agent_name?api-version=v1" \
+            <<< "Authorization: Bearer $token")"
+          stable=""
+          case "$http_code" in
+            200)
+              selector="$(jq -r '.agent_endpoint.version_selector.version_selection_rules[0].agent_version // "@latest"' "$RUNNER_TEMP/agent.json")"
+              latest="$(jq -r '.versions.latest.version // empty' "$RUNNER_TEMP/agent.json")"
+              if [[ "$selector" =~ ^[0-9]+$ ]]; then
+                stable="$selector"
+              elif [ "$selector" = "@latest" ]; then
+                stable="$latest"
+              else
+                echo "::error::Unrecognized version selector '$selector'."
+                exit 1
+              fi
+              echo "Production serves version ${stable:-none}."
+              ;;
+            404)
+              echo "No agent named $agent_name in production yet. This is the first release."
+              ;;
+            *)
+              echo "::error::Reading the agent returned HTTP $http_code."
+              exit 1
+              ;;
+          esac
+          echo "agent-name=$agent_name" >> "$GITHUB_OUTPUT"
+          echo "version=$stable" >> "$GITHUB_OUTPUT"
+
+      # The endpoint follows the newest version unless you pin one, and azd deploy applies
+      # the route in azure.yaml. Pin the version that serves traffic now, then deploy.
+      - name: Pin production to its current version
+        if: steps.stable.outputs.version != ''
+        working-directory: ${{ env.AGENT_DIR }}
+        env:
+          ROUTE_VERSION: ${{ steps.stable.outputs.version }}
+        run: |
+          yq -i '.services[strenv(SERVICE)].agentEndpoint.versionSelector.versionSelectionRules = [{"type": "FixedRatio", "agentVersion": strenv(ROUTE_VERSION), "trafficPercentage": 100}]' azure.yaml
+          azd ai agent endpoint update "$SERVICE" --force --no-prompt
+          azd ai agent endpoint show "$SERVICE" -o json \
+            | jq -e --arg v "$ROUTE_VERSION" '.agent_endpoint.version_selector.version_selection_rules | length == 1 and .[0].agent_version == $v and .[0].traffic_percentage == 100' > /dev/null
+          echo "Production is pinned to version $ROUTE_VERSION."
+
+      - name: Deploy the candidate version
+        id: candidate
+        working-directory: ${{ env.AGENT_DIR }}
+        env:
+          STABLE_VERSION: ${{ steps.stable.outputs.version }}
+        run: |
+          azd deploy --no-prompt
+          azd ai agent show "$SERVICE" -o json > "$RUNNER_TEMP/agent-show.json"
+          version="$(jq -r '.version' "$RUNNER_TEMP/agent-show.json")"
+          status="$(jq -r '.status' "$RUNNER_TEMP/agent-show.json")"
+          if [ "$status" != "active" ]; then
+            echo "::error::Version $version is $status, not active."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "$version" = "$STABLE_VERSION" ]; then
+            echo "Version $version is already live. Nothing to promote."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Candidate is version $version."
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Smoke test the candidate in production
+        if: steps.candidate.outputs.changed == 'true'
+        uses: JFolberth/ai-smoketest@47c223a7eb2721569ca04c85aafc8bd331b6511a # v1.1.1
+        with:
+          project_endpoint: ${{ vars.FOUNDRY_PROJECT_ENDPOINT }}
+          agent_name: ${{ steps.stable.outputs.agent-name }}
+          agent_version: ${{ steps.candidate.outputs.version }}
+          tests_file: ${{ env.SMOKE_CASES }}
+          timeout: "120"
+
+      - name: Promote the candidate
+        id: promote
+        if: steps.candidate.outputs.changed == 'true'
+        working-directory: ${{ env.AGENT_DIR }}
+        env:
+          ROUTE_VERSION: ${{ steps.candidate.outputs.version }}
+        run: |
+          yq -i '.services[strenv(SERVICE)].agentEndpoint.versionSelector.versionSelectionRules = [{"type": "FixedRatio", "agentVersion": strenv(ROUTE_VERSION), "trafficPercentage": 100}]' azure.yaml
+          azd ai agent endpoint update "$SERVICE" --force --no-prompt
+          azd ai agent endpoint show "$SERVICE" -o json \
+            | jq -e --arg v "$ROUTE_VERSION" '.agent_endpoint.version_selector.version_selection_rules | length == 1 and .[0].agent_version == $v and .[0].traffic_percentage == 100' > /dev/null
+          echo "Production is pinned to version $ROUTE_VERSION."
+
+      # A new request without a session must come back from the promoted version.
+      - name: Check which version production serves
+        if: steps.candidate.outputs.changed == 'true'
+        env:
+          AGENT_NAME: ${{ steps.stable.outputs.agent-name }}
+          EXPECTED_VERSION: ${{ steps.candidate.outputs.version }}
+        run: |
+          token="$(az account get-access-token --resource https://ai.azure.com/ --query accessToken --output tsv)"
+          echo "::add-mask::$token"
+          served="$(curl --silent --show-error --fail-with-body --max-time 300 \
+            --header @- --header 'Content-Type: application/json' \
+            --data '{"input":"Reply with one short sentence."}' \
+            "$FOUNDRY_PROJECT_ENDPOINT/agents/$AGENT_NAME/endpoint/protocols/openai/responses?api-version=v1" \
+            <<< "Authorization: Bearer $token" | jq -r '.agent_reference.version // "unknown"')"
+          if [ "$served" != "$EXPECTED_VERSION" ]; then
+            echo "::error::Production served version $served, expected $EXPECTED_VERSION."
+            exit 1
+          fi
+          echo "Production serves version $served."
+
+      - name: Smoke test production as clients see it
+        if: steps.candidate.outputs.changed == 'true'
+        uses: JFolberth/ai-smoketest@47c223a7eb2721569ca04c85aafc8bd331b6511a # v1.1.1
+        with:
+          project_endpoint: ${{ vars.FOUNDRY_PROJECT_ENDPOINT }}
+          agent_name: ${{ steps.stable.outputs.agent-name }}
+          tests_file: ${{ env.SMOKE_CASES }}
+          timeout: "120"
+
+      # Roll the route back if anything after the promotion fails. This does not delete
+      # the candidate version. See lesson-13-agent-cicd/rollback.md.
+      - name: Put the previous version back
+        if: failure() && steps.promote.outcome != 'skipped' && steps.stable.outputs.version != ''
+        working-directory: ${{ env.AGENT_DIR }}
+        env:
+          ROUTE_VERSION: ${{ steps.stable.outputs.version }}
+        run: |
+          yq -i '.services[strenv(SERVICE)].agentEndpoint.versionSelector.versionSelectionRules = [{"type": "FixedRatio", "agentVersion": strenv(ROUTE_VERSION), "trafficPercentage": 100}]' azure.yaml
+          azd ai agent endpoint update "$SERVICE" --force --no-prompt
+          echo "::warning::Production is pinned to version $ROUTE_VERSION again."
+
+      - name: Write the job summary
+        if: always()
+        env:
+          AGENT_NAME: ${{ steps.stable.outputs.agent-name }}
+          PREVIOUS: ${{ steps.stable.outputs.version }}
+          CANDIDATE: ${{ steps.candidate.outputs.version }}
+          CHANGED: ${{ steps.candidate.outputs.changed }}
+          PROMOTE: ${{ steps.promote.outcome }}
+        run: |
+          {
+            echo "### Production"
+            echo
+            echo "Agent \`$AGENT_NAME\`. Previous version: \`${PREVIOUS:-none}\`. Candidate: \`${CANDIDATE:-not deployed}\`."
+            if [ "$CHANGED" = "false" ]; then
+              echo "The candidate is the version that already serves traffic. Nothing changed."
+            else
+              echo "Promotion step: ${PROMOTE:-not reached}."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

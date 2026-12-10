@@ -14,7 +14,7 @@
     },
     {
       "id": "employee-search",
-      "description": "Employee search domain: agent invokes the file-search tool. Reply text is data-dependent, so only assert a healthy 200 (non-empty text is enforced by the runner).",
+      "description": "Employee search domain: assert a successful request. Status alone does not verify tool invocation or retrieval quality.",
       "prompt": "Who should I connect with about Azure Functions?",
       "assertions": {
         "status": 200

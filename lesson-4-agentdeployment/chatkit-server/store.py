@@ -6,7 +6,8 @@ It includes proper thread safety, user isolation, and follows the ChatKit Store 
 """
 
 import sqlite3
-import uuid
+from contextlib import closing, contextmanager
+from datetime import datetime, timezone
 from typing import Any
 
 from chatkit.store import NotFoundError, Store
@@ -51,11 +52,12 @@ class SQLiteStore(Store[dict[str, Any]]):
         self.db_path = db_path or "chatkit_onboarding.db"
         self._create_tables()
 
+    @contextmanager
     def _create_connection(self):
         """Create a new database connection with proper settings."""
-        conn = sqlite3.connect(self.db_path, check_same_thread=False)
-        conn.execute("PRAGMA journal_mode=WAL")
-        return conn
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
+            conn.execute("PRAGMA journal_mode=WAL")
+            yield conn
 
     def _create_tables(self):
         """Initialize the database schema."""
@@ -111,26 +113,6 @@ class SQLiteStore(Store[dict[str, Any]]):
 
             conn.commit()
 
-    def generate_thread_id(self, context: dict[str, Any]) -> str:
-        """Generate a unique thread ID."""
-        return f"thr_{uuid.uuid4().hex[:8]}"
-
-    def generate_item_id(
-        self,
-        item_type: str,
-        thread: ThreadMetadata,
-        context: dict[str, Any],
-    ) -> str:
-        """Generate a unique item ID based on type."""
-        prefix_map = {
-            "message": "msg",
-            "tool_call": "tc",
-            "task": "tsk",
-            "workflow": "wf",
-        }
-        prefix = prefix_map.get(item_type, "itm")
-        return f"{prefix}_{uuid.uuid4().hex[:8]}"
-
     async def load_thread(self, thread_id: str, context: dict[str, Any]) -> ThreadMetadata:
         """Load a thread by ID."""
         user_id = context.get("user_id", "demo_user")
@@ -180,17 +162,18 @@ class SQLiteStore(Store[dict[str, Any]]):
     ) -> Page[ThreadItem]:
         """Load messages from a thread with pagination."""
         user_id = context.get("user_id", "demo_user")
+        if order not in ("asc", "desc"):
+            raise ValueError("order must be asc or desc")
 
         with self._create_connection() as conn:
-            created_after: str | None = None
+            after_cursor = None
             if after:
                 after_cursor = conn.execute(
-                    "SELECT created_at FROM items WHERE id = ? AND user_id = ?",
-                    (after, user_id),
+                    "SELECT created_at, rowid FROM items WHERE id = ? AND thread_id = ? AND user_id = ?",
+                    (after, thread_id, user_id),
                 ).fetchone()
                 if after_cursor is None:
                     raise NotFoundError(f"Item {after} not found")
-                created_after = after_cursor[0]
 
             query = """
                 SELECT data FROM items
@@ -198,11 +181,12 @@ class SQLiteStore(Store[dict[str, Any]]):
             """
             params: list[Any] = [thread_id, user_id]
 
-            if created_after:
-                query += " AND created_at > ?" if order == "asc" else " AND created_at < ?"
-                params.append(created_after)
+            if after_cursor:
+                op = ">" if order == "asc" else "<"
+                query += f" AND (created_at, rowid) {op} (?, ?)"
+                params.extend(after_cursor)
 
-            query += f" ORDER BY created_at {order} LIMIT ?"
+            query += f" ORDER BY created_at {order}, rowid {order} LIMIT ?"
             params.append(limit + 1)
 
             items_cursor = conn.execute(query, params).fetchall()
@@ -227,6 +211,8 @@ class SQLiteStore(Store[dict[str, Any]]):
     ) -> Page[ThreadMetadata]:
         """Load all threads with pagination."""
         user_id = context.get("user_id", "demo_user")
+        if order not in ("asc", "desc"):
+            raise ValueError("order must be asc or desc")
 
         with self._create_connection() as conn:
             created_after: str | None = None
@@ -243,10 +229,11 @@ class SQLiteStore(Store[dict[str, Any]]):
             params: list[Any] = [user_id]
 
             if created_after:
-                query += " AND created_at > ?" if order == "asc" else " AND created_at < ?"
-                params.append(created_after)
+                op = ">" if order == "asc" else "<"
+                query += f" AND (created_at, id) {op} (?, ?)"
+                params.extend([created_after, after])
 
-            query += f" ORDER BY created_at {order} LIMIT ?"
+            query += f" ORDER BY created_at {order}, id {order} LIMIT ?"
             params.append(limit + 1)
 
             threads_cursor = conn.execute(query, params).fetchall()
@@ -404,7 +391,7 @@ class SQLiteStore(Store[dict[str, Any]]):
                 (
                     attachment.id,
                     user_id,
-                    attachment.created_at.isoformat() if attachment.created_at else "",
+                    datetime.now(timezone.utc).isoformat(),
                     attachment_data.model_dump_json(),
                 ),
             )

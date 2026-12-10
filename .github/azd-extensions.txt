@@ -1,0 +1,13 @@
+# azd extensions the lessons use, pinned to the versions the course was validated against.
+# Pull requests install exactly these. The weekly run installs the newest of each as well,
+# so raise a pin here once that run shows the newer release still matches the lessons.
+# Dependencies come first so each pin is honoured. Format: <extension id> <version>
+azure.ai.connections 1.0.3
+azure.ai.toolboxes 1.1.1
+azure.ai.projects 1.1.3
+azure.ai.inspector 1.0.0
+azure.ai.agents 1.3.1
+azure.ai.routines 1.0.0
+azure.ai.skills 1.0.1
+azure.ai.evaluations 1.0.0-beta.2
+azure.ai.dataset 1.0.0-beta.2

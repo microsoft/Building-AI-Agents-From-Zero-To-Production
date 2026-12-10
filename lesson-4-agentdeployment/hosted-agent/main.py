@@ -1,37 +1,33 @@
 # Copyright (c) Microsoft. All rights reserved.
 
 import os
+from pathlib import Path
 
+from agent_framework import Agent
 from agent_framework.foundry import FoundryChatClient
-# pyright: ignore[reportUnknownVariableType]
-from azure.ai.agentserver.agentframework import from_agent_framework
+from agent_framework_foundry_hosting import ResponsesHostServer
 from azure.identity import DefaultAzureCredential
-
-# Configuration from environment (set by the deployment; see .env.example)
-PROJECT_ENDPOINT = os.environ.get("AZURE_AI_PROJECT_ENDPOINT")
-MODEL_DEPLOYMENT = os.environ.get("MODEL_DEPLOYMENT", "gpt-5.1")
-VECTOR_STORE_ID = os.environ.get("VECTOR_STORE_ID")
+from dotenv import load_dotenv
 
 
-def main():
-    # Create the Microsoft Foundry chat client. Endpoint and model are read from
-    # the same environment variables the deployment provides (AZURE_AI_PROJECT_ENDPOINT,
-    # MODEL_DEPLOYMENT) so local runs and hosted runs stay consistent.
+def create_agent(credential):
+    endpoint = os.getenv("FOUNDRY_PROJECT_ENDPOINT") or os.getenv("AZURE_AI_PROJECT_ENDPOINT")
+    if not endpoint or not os.getenv("VECTOR_STORE_ID"):
+        raise ValueError("Set the Foundry project endpoint and VECTOR_STORE_ID before starting the agent")
     client = FoundryChatClient(
-        project_endpoint=PROJECT_ENDPOINT,
-        model=MODEL_DEPLOYMENT,
-        credential=DefaultAzureCredential(),
+        project_endpoint=endpoint,
+        model=os.getenv("MODEL_DEPLOYMENT", "gpt-5.1"),
+        credential=credential,
     )
-
-    # Create the hosted file search tool for the employee directory
-    file_search_tool = client.get_file_search_tool(
-        vector_store_ids=[VECTOR_STORE_ID]
-    )
-
-    # Create a single Developer Onboarding Agent with MCP and File Search tools
-    agent = client.as_agent(
+    return Agent(
+        client=client,
         name="DevOnboardingAgent",
-        instructions="""You are a comprehensive Developer Onboarding Assistant. You help new developers with three key areas:
+        default_options={"store": False},  # The hosting adapter manages Responses history.
+        instructions="""You are the Developer Onboarding Assistant. Answer only questions about connecting with
+colleagues, technical learning, or software development. For an unrelated request, do not fulfill any part
+of it. Instead, briefly explain what onboarding help you can offer and invite a relevant question.
+
+For in-scope requests, help new developers in these three areas:
 
 ## 1. Employee Search & Connections
 Use the file search tool to find information about employees when asked questions like:
@@ -60,17 +56,20 @@ Use the Microsoft Learn MCP tool for:
 
 Always be welcoming, helpful, and provide actionable recommendations.""",
         tools=[
-            file_search_tool,
+            client.get_file_search_tool(vector_store_ids=[os.environ["VECTOR_STORE_ID"]]),
             client.get_mcp_tool(
-                name="Microsoft Learn MCP",
+                name="microsoft_learn",
                 url="https://learn.microsoft.com/api/mcp",
                 approval_mode="never_require",
             ),
         ],
     )
 
-    # Run the agent as a hosted agent
-    from_agent_framework(agent).run()
+
+def main():
+    load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+    with DefaultAzureCredential() as credential:
+        ResponsesHostServer(create_agent(credential)).run()
 
 
 if __name__ == "__main__":

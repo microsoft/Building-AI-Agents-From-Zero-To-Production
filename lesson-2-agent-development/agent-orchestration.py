@@ -14,8 +14,8 @@ specialist agent based on the user's needs.
 
 Prerequisites:
 1. Ensure you have Azure CLI credentials configured (run `az login`)
-2. Azure AI Project endpoint configured in environment variables:
-   - AZURE_AI_PROJECT_ENDPOINT
+2. Configure the Foundry deployments and employee directory in .env:
+   - FOUNDRY_PROJECT_ENDPOINT, FOUNDRY_MODEL, FOUNDRY_CODING_MODEL
    - VECTOR_STORE_ID
 
 Usage:
@@ -33,12 +33,11 @@ from dotenv import load_dotenv
 from agent_framework.orchestrations import HandoffBuilder
 from agent_framework.foundry import FoundryChatClient
 
-# Enable logging to see orchestration activity
-logging.basicConfig(level=logging.INFO)
-logging.getLogger("agent_framework").setLevel(logging.DEBUG)
-
 # Load environment variables
 load_dotenv()
+vector_store_id = os.getenv("VECTOR_STORE_ID")
+if not vector_store_id:
+    raise ValueError("Run python setup_vector_store.py and set VECTOR_STORE_ID in your .env.")
 
 # Create credential at module level (same pattern as coding-agent.py)
 credential = AzureCliCredential()
@@ -48,7 +47,7 @@ credential = AzureCliCredential()
 triage_client = FoundryChatClient(credential=credential)
 employee_client = FoundryChatClient(credential=credential)
 learning_client = FoundryChatClient(credential=credential)
-coding_client = FoundryChatClient(credential=credential, model="gpt-5-codex")
+coding_client = FoundryChatClient(credential=credential, model=os.getenv("FOUNDRY_CODING_MODEL") or "gpt-5-codex")
 
 # TRIAGE AGENT - The Coordinator
 triage_agent = triage_client.as_agent(
@@ -86,15 +85,14 @@ When you receive a request:
 Always be encouraging and helpful - remember, this person is new and might feel overwhelmed!
 
 Handoff tools available:
-- handoff_to_employee_search_agent - For organizational and people questions
-- handoff_to_learning_agent - For training, documentation, AND coding help
-- handoff_to_coding_agent - Only for direct code generation
+- handoff_to_employee-search-agent - For organizational and people questions
+- handoff_to_learning-agent - For training, documentation, AND coding help
 """,
 )
 
 # EMPLOYEE SEARCH AGENT - Organizational Knowledge Specialist
 file_search_tool = employee_client.get_file_search_tool(
-    vector_store_ids=[os.environ["VECTOR_STORE_ID"]]
+    vector_store_ids=[vector_store_id]
 )
 
 employee_search_agent = employee_client.as_agent(
@@ -158,7 +156,7 @@ When a user asks for code samples or coding assistance:
    - Key best practices and patterns from documentation
    - Relevant API signatures, parameters, and examples
    - Any configuration or setup requirements
-3. Hand off to coding_agent with this complete context
+3. Write the context summary in the conversation, then call handoff_to_coding-agent (no arguments).
 
 **IMPORTANT: Provide COMPLETE context in your handoff.**
 The coding agent will generate the code and respond directly to the user.
@@ -186,7 +184,7 @@ coding_agent = coding_client.as_agent(
 
 You generate high-quality code samples to help new developers get started quickly.
 
-Before generating any code, context provided by the learning_agent to understand the user's coding request.
+Before generating code, read the learning agent's summary to understand the user's request.
 
 Use correct product names, API signatures, and best practices from the documentation provided.
 
@@ -229,7 +227,6 @@ Remember: You're helping new developers, so be clear and educational!""",
 # Routing graph:
 #   triage_agent -> employee_search_agent (end - responds to user)
 #   triage_agent -> learning_agent -> coding_agent (end - responds to user)
-#   triage_agent -> coding_agent (end - responds to user, for direct code requests)
 #
 # Note: coding_agent is the END of the chain, never hands back to learning_agent
 workflow = (
@@ -238,7 +235,8 @@ workflow = (
         participants=[triage_agent, employee_search_agent, learning_agent, coding_agent],
     )
     .with_start_agent(triage_agent)
-    .add_handoff(triage_agent, [employee_search_agent, learning_agent, coding_agent])
+    .enable_return_to_previous(False)  # Route the next user turn through triage again.
+    .add_handoff(triage_agent, [employee_search_agent, learning_agent])
     .add_handoff(learning_agent, [coding_agent])  # Learning -> Coding (one-way, coding is END)
     # NO reverse handoff: coding_agent does NOT hand back to learning_agent
     .with_termination_condition(
@@ -252,6 +250,7 @@ workflow = (
 if __name__ == "__main__":
     from agent_framework.devui import serve
 
+    logging.basicConfig(level=logging.INFO)
     print("\n" + "=" * 60)
     print("Developer Onboarding Assistant")
     print("=" * 60)

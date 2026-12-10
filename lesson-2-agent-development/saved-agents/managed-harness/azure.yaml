@@ -1,0 +1,23 @@
+name: onboarding-checklist
+services:
+  onboarding-checklist:
+    host: azure.ai.agent
+    kind: prompt
+    project: .
+    name: onboarding-checklist
+    model: ${FOUNDRY_MODEL}
+    instructions: >-
+      Help a new developer plan their first pull request. When asked to save a
+      checklist, write checklist.md in the conversation workspace. Read it back
+      when asked; don't claim it was saved if the file operation failed.
+    harness:
+      type: microsoft_copilot_preview
+    tools:
+      - type: microsoft_copilot_toolset_preview
+        defaultConfig:
+          enabled: false
+        configs:
+          - name: filesystem_write
+            enabled: true
+          - name: filesystem_read
+            enabled: true

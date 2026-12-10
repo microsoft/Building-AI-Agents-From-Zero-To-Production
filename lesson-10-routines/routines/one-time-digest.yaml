@@ -1,0 +1,13 @@
+# One-time routine: fires once at `at`, then never again. The date is a far-future placeholder.
+# Pass --run-in-minutes N to manage_routines.py to replace it with "now + N minutes",
+# or edit it (ISO 8601, with an explicit UTC offset such as Z).
+description: One-time standup digest (course sample).
+enabled: true
+triggers:
+  once:
+    type: timer
+    at: "2099-01-01T09:00:00Z"
+action:
+  type: invoke_agent_responses_api
+  agentName: standup-digest
+  input: "Yesterday: fixed a flaky test. Today: write release notes. Blockers: waiting on a review."

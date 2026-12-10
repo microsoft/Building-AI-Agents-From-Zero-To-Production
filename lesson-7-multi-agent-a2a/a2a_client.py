@@ -21,31 +21,24 @@ import asyncio
 import os
 import sys
 
+import httpx
+from a2a.client import A2ACardResolver
 from dotenv import load_dotenv
 
 from agent_framework.a2a import A2AAgent
 
-load_dotenv()
 
-SERVER_URL = os.environ.get("A2A_SERVER_URL", "http://localhost:9000")
-
-
-async def main() -> None:
-    query = (
-        " ".join(sys.argv[1:])
-        if len(sys.argv) > 1
-        else "Write a Python function that reverses a string."
-    )
-
-    # Discover and connect to the remote agent by URL (fetches its Agent Card).
-    remote_agent = A2AAgent(name="remote-coding-assistant", url=SERVER_URL)
-
-    print(f"Calling remote agent at {SERVER_URL} ...\n")
-    result = await remote_agent.run(query)
-
-    # AgentRunResponse exposes .text; fall back to str() for safety.
-    print(getattr(result, "text", None) or str(result))
+async def ask_agent(url: str, query: str) -> str:
+    async with httpx.AsyncClient(timeout=60) as http:
+        card = await A2ACardResolver(http, url).get_agent_card()
+        async with A2AAgent(agent_card=card, http_client=http) as remote_agent:
+            result = await remote_agent.run(query)
+            return result.text
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    load_dotenv()
+    url = os.getenv("A2A_SERVER_URL", "http://localhost:9000")
+    query = " ".join(sys.argv[1:]) or "Write a Python function that reverses a string."
+    print(f"Calling remote agent at {url} ...\n")
+    print(asyncio.run(ask_agent(url, query)))

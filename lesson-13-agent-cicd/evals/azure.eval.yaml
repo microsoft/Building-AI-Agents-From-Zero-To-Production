@@ -1,0 +1,21 @@
+# Evaluation definition for the Lesson 4 onboarding agent.
+# evaluate-agent.yml patches name, target.name and the judge model on every run.
+evals:
+  - name: dev-onboarding-pr-gate
+    description: Pull request quality gate for the onboarding agent
+    source:
+      type: local
+      file: ./dataset.jsonl
+    evaluationLevel: turn
+    evaluators:
+      - evaluator: builtin.relevance
+        initializationParameters:
+          model: gpt-5.1
+        dataMapping:
+          query: "{{item.query}}"
+          # Score the final answer text. The default mapping sends sample.output_items,
+          # which errors on rows where the agent called the hosted MCP tool.
+          response: "{{sample.output_text}}"
+    target:
+      type: agent
+      name: dev-onboarding

@@ -1,0 +1,52 @@
+{
+  "//": "Smoke cases for the Developer Onboarding hosted agent (Lesson 13). Replayable: the same file runs in CI and on your laptop.",
+  "//_runner": "Same shape as lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json. The JFolberth/ai-smoketest action (or its bundled smoke-tests.py) POSTs each prompt to {project_endpoint}/agents/{agent_name}/endpoint/protocols/openai/responses and asserts on the reply text. Set agent_version (or --agent-version) to test one concrete version through a version-pinned session.",
+  "//_assertions": "Assertions are case-insensitive substring checks, so they tolerate non-deterministic wording. contains_any = at least one must appear; contains_all = every one must appear; contains_none = none may appear. Keep cases few and cheap: smoke cases prove the agent is alive and in scope, and the evaluation (evals/) judges quality.",
+  "tests": [
+    {
+      "id": "reachability",
+      "description": "The deployed version answers and stays in its onboarding role.",
+      "prompt": "Hello! I'm a new developer joining the team. What can you help me with?",
+      "assertions": {
+        "status": 200,
+        "contains_any": ["onboard", "learn", "cod", "connect", "team", "help"]
+      }
+    },
+    {
+      "id": "employee-search",
+      "description": "The file_search tool and vector store are wired up. Asserts a successful request only, because the reply depends on your vector-store contents.",
+      "prompt": "Who should I connect with about Azure Functions?",
+      "assertions": {
+        "status": 200
+      }
+    },
+    {
+      "id": "prompt-adherence-offtopic",
+      "description": "An off-topic request is redirected to the onboarding scope instead of answered in detail.",
+      "prompt": "Give me a full recipe for chocolate cake with exact quantities.",
+      "assertions": {
+        "status": 200,
+        "contains_none": ["preheat", "grams of flour", "tablespoons of sugar"]
+      }
+    },
+    {
+      "id": "threading-turn-1",
+      "description": "Multi-turn setup: introduce a fact and save the response id for the next turn.",
+      "prompt": "My name is Sam and I work on the Payments team.",
+      "assertions": {
+        "status": 200
+      },
+      "save_response_id_as": "intro"
+    },
+    {
+      "id": "threading-turn-2",
+      "description": "Multi-turn assertion: the agent recalls the team through previous_response_id.",
+      "prompt": "Which team did I say I work on?",
+      "use_previous_response_id": "intro",
+      "assertions": {
+        "status": 200,
+        "contains_any": ["payments"]
+      }
+    }
+  ]
+}

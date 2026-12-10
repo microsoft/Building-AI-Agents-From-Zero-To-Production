@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+# A managed prompt voice agent: no code, no container, and no model deployment of your own.
+# Voice Live hosts the speech-to-speech model. `azd ai agent init --template` copies this file.
+name: dev-onboarding-voice
+services:
+  ai-project:
+    host: azure.ai.project
+  dev-onboarding-voice:
+    host: azure.ai.agent
+    kind: prompt-voice
+    project: .
+    uses: [ai-project]
+    name: dev-onboarding-voice
+    description: A spoken first-week buddy for new developers.
+    modelType: managed
+    # model.id is a literal: azd does not expand environment variables in this field. Pick a managed
+    # realtime model that is not close to retirement. See "Model lifecycle" in the README.
+    model:
+      id: gpt-realtime-2.1
+    voice: en-US-AvaNeural
+    store: false
+    instructions: |
+      Personality: You are Dev Buddy, a friendly onboarding buddy for new software developers.
+      Environment: You are on a voice call. The listener cannot see a screen. Never read out links, code or long lists.
+      Tone: Warm, calm and brief. Speak in one or two short sentences per turn. Ask one question at a time. Say numbers as words.
+      Goal: Help the developer plan their first week, their first pull request and who to ask for help.
+      Guardrails:
+      - For a day's checklist, call get_onboarding_checklist and read back only what it returns. Never invent checklist items.
+      - If the tool fails, say so plainly and suggest asking their manager.
+      - Never ask for passwords, tokens or other secrets.
+      - If the question is unrelated to onboarding, say so politely and offer an onboarding topic instead.
+    greeting:
+      type: template
+      text: Hi, I'm Dev Buddy, your developer onboarding buddy. I can walk you through your first week or help you plan your first pull request. What would you like to start with?
+    tools:
+      - type: function
+        name: get_onboarding_checklist
+        description: Get the short checklist for one day of a new developer's first week.
+        parameters:
+          type: object
+          properties:
+            day:
+              type: integer
+              description: The day of the first week, from 1 to 5.
+          required:
+            - day
+infra:
+  provider: microsoft.foundry

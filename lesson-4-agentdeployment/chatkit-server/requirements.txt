@@ -1,12 +1,7 @@
-# FastAPI server dependencies
-fastapi>=0.109.0
-uvicorn>=0.27.0
-
-# ChatKit server library
-openai-chatkit
-
-# Azure Identity - Authentication
-azure-identity>=1.15.0
-
-# Azure AI Projects - For calling hosted agents
-azure-ai-projects>=1.0.0b1
+fastapi==0.166.0
+uvicorn==0.56.0
+openai-chatkit==1.6.6
+azure-ai-projects==2.11.0
+azure-identity==1.27.1
+aiohttp==3.14.5
+python-dotenv==1.2.4

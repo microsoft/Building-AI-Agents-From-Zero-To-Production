@@ -1,31 +1,29 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
-
-name: devagent
+name: dev-onboarding
 services:
-    dev-onboarding:
-        project: .
-        host: azure.ai.agent
-        language: docker
-        docker:
-            remoteBuild: true
-        config:
-            container:
-                resources:
-                    cpu: "1"
-                    memory: 2Gi
-                scale:
-                    maxReplicas: 3
-                    minReplicas: 1
-            deployments:
-                - model:
-                    format: OpenAI
-                    name: gpt-5.1
-                    version: "2025-11-13"
-                  name: gpt-5.1
-                  sku:
-                    capacity: 10
-                    name: GlobalStandard
+  ai-project:
+    host: azure.ai.project
+  dev-onboarding:
+    host: azure.ai.agent
+    project: .
+    language: python
+    uses: [ai-project]
+    kind: hosted
+    name: dev-onboarding
+    description: Search the employee directory and help developers learn and write code.
+    codeConfiguration:
+      runtime: python_3_13
+      entryPoint: main.py
+    protocols:
+      - protocol: responses
+        version: 2.0.0
+    env:
+      MODEL_DEPLOYMENT: ${MODEL_DEPLOYMENT}
+      VECTOR_STORE_ID: ${VECTOR_STORE_ID}
+      PYTHONNOUSERSITE: "1"
+    container:
+      resources:
+        cpu: "1"
+        memory: 2Gi
 infra:
-    provider: bicep
-    path: infra
-    module: main
+  provider: microsoft.foundry

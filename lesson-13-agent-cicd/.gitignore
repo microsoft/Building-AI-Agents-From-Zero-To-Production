@@ -1,0 +1,9 @@
+# azd environments hold project endpoints and ids. Never commit them.
+.azure/
+.env
+.env.*
+!.env.example
+
+# Evaluation exports carry the agent's full responses. Keep them out of git.
+evals/export*.json
+evals/evidence.json
