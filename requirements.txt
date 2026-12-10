@@ -1,31 +1,24 @@
-# =============================================================================
-# Building AI Agents From Zero To Production — Python dependencies
-# =============================================================================
-# Pinned for reproducibility. Unpinned prereleases ("--pre") caused the course
-# to drift onto an incompatible SDK surface for new learners. See
-# MIGRATION-GUIDE.md for the Microsoft Foundry API mapping used by the samples.
-#
-# Microsoft Agent Framework — the "foundry" extra brings the Microsoft Foundry
-# client surface (FoundryChatClient, FoundryAgent, Toolbox helpers,
-# FoundryMemoryProvider, FoundryEvals). "devui" provides the local dev server.
-agent-framework==1.13.0
-agent-framework-foundry==1.10.4
-agent-framework-devui
+# Install the Agent Framework components the course uses, not the omnibus
+# agent-framework package (which installs every provider's integrations).
+agent-framework-core==1.27.0
+agent-framework-foundry==2.0.0
+agent-framework-openai==1.18.2
+agent-framework-orchestrations==1.4.2
+agent-framework-devui==1.0.0b261208
+# Lesson 6: the preview hosting integration provides the governed Toolbox client.
+agent-framework-foundry-hosting==1.0.0b261208
 
-# Azure identity for AzureCliCredential / DefaultAzureCredential
-azure-identity
+# Foundry project client, Responses API, developer sign-in and configuration.
+azure-ai-projects==2.11.0
+openai==3.66.0
+azure-identity==1.27.1
+python-dotenv==1.2.4
 
-# Azure AI Projects + Agents SDK (evaluations, vector-store setup, hosted deploy)
-azure-ai-projects
-azure-ai-agents
+# Offline contract tests parse the azd definitions and the CI workflow.
+PyYAML==6.0.4
 
-# Environment variable management
-python-dotenv
-
-# Lesson 7 (Agent-to-Agent) — expose/consume agents over the open A2A protocol.
-# The A2A extra is currently a PREVIEW build, so it is pinned exactly. It brings
-# agent_framework.a2a (A2AAgent, A2AExecutor); a2a-sdk provides the server app and
-# Agent Card types; uvicorn serves the A2A HTTP application.
-agent-framework-a2a==1.0.0b260730
-a2a-sdk
-uvicorn
+# Lesson 7: the framework's A2A adapter is a preview. The HTTP extra supplies
+# the A2A server dependencies; uvicorn serves the local example.
+agent-framework-a2a==1.0.0b261112
+a2a-sdk[http-server]==1.4.1
+uvicorn==0.56.0

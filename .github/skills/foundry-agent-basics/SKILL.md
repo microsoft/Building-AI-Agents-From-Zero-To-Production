@@ -13,7 +13,7 @@ Guidance for building a first agent in this course (Lessons 1–2).
 ## Guardrails (always apply)
 - **Platform:** Microsoft Foundry (never say "Azure AI Foundry"). Framework: Microsoft Agent
   Framework (MAF).
-- **SDK:** use the pinned `agent-framework` from `requirements.txt` with **`FoundryChatClient`** and
+- **SDK:** use the pinned Agent Framework components from `requirements.txt` with **`FoundryChatClient`** and
   the **Responses API**. Do not use `AzureAIClient`, `AzureAIAgentClient`, or `AzureOpenAIChatClient`.
 - **Model:** `gpt-5.1` for chat. Never `gpt-4o` / `gpt-4.1` (retired) and never GitHub Models.
 - **Auth:** `az login` + `AzureCliCredential`; endpoint/model come from `.env` (never hardcoded).
@@ -35,6 +35,9 @@ Guidance for building a first agent in this course (Lessons 1–2).
 ## How to help
 - Point the learner at the closest existing sample in `lesson-2-agent-development/` and adapt it,
   rather than writing from scratch.
+- For a saved service-managed prompt agent rather than a local MAF agent, use the
+  [default runtime and Copilot harness lab](../../../lesson-2-agent-development/saved-agents/README.md).
+  The harness is a creation-time preview choice for a prompt agent, not a container.
 - Keep instructions specific and scoped; show how to test with a couple of representative prompts.
 - Remind them to `pip install -r requirements.txt`, `az login`, and populate `.env` first.
 
@@ -44,4 +47,4 @@ Guidance for building a first agent in this course (Lessons 1–2).
 
 ## References
 - `lesson-1-agent-design/README.md`, `lesson-2-agent-development/README.md`
-- `MIGRATION-GUIDE.md` for the current SDK patterns.
+- `MIGRATION-GUIDE.md` for historical SDK migration examples; use the installed pins for current signatures.

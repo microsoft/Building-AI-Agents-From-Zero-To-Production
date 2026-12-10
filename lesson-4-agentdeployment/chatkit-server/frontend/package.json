@@ -9,11 +9,11 @@
     "preview": "vite preview"
   },
   "engines": {
-    "node": ">=18.18",
+    "node": "^20.19.0 || >=22.12.0",
     "npm": ">=9"
   },
   "dependencies": {
-    "@openai/chatkit-react": "^0",
+    "@openai/chatkit-react": "1.6.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

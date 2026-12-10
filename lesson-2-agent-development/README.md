@@ -1,41 +1,30 @@
 # Lesson 2 Agent Development
 
-Welcome to the second lesson of the  "Building AI Agent from Zero to Production Course"!
-
-In this lesson we will cover:
-
-- The Tools to Create our AI Agents
-  
-- Setup Instructions for our Development Resources
-
-- AI Agent Development Best Practices
-  
-- Code Walkthorough for Creating our AI Agents
-  
-Let's start by looking at the tools we will use to create our AI Agents.
+In Lesson 1 you mapped onboarding questions to tools. Here you'll configure your first local agent, verify an answer against the employee directory, and see how a coordinator hands a request to a specialist.
 
 ## Tools and Setup Instructions
 
 ### Microsoft Foundry
 
-For access to Large Langauge Models (LLMs) we will be using [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry). There are costs associated with using Foundry so please make sure to follow the instructions for account setup if you do not already have access.
+The samples run in your Python process and use [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) for model inference and hosted tools. Opening their DevUI does not deploy an agent. Sending messages and storing files can incur charges.
 
 ### OpenAI Models
 
 The agent code samples in this course are setup to use OpenAI models through [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry).
 
-Use this guide to learn how to deploy a model using Foundry: [Deploy Microsoft Foundry Models in the Foundry portal](https://learn.microsoft.com/azure/ai-foundry/foundry-models/how-to/deploy-foundry-models?view=foundry-classic)
-
-Choose one GPT-5 series model (for example `gpt-5.1`) for this course. Avoid retired models such as GPT-4o and GPT-4.1, which reach end of life in 2026.
+Follow [Set up Microsoft Foundry resources](https://learn.microsoft.com/en-us/azure/foundry/tutorials/quickstart-create-foundry-resources) to deploy `gpt-5.1` for chat. For coding requests, also deploy `gpt-5-codex` in the same project. Record the **deployment names**, which need not be the model names.
 
 ### Microsoft Agent Framework
 
 As mentioned earlier, we will be using the [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) to both create and orchestrate our AI Agents.
 
-You will need **Python 3.12 or later**. To install the Microsoft Agent Framework and other required packages, run the following command while in the root directory of this project:
+From the repository root, create a virtual environment with **Python 3.12 or later** and activate it. Then install the pinned course packages:
 
 ```bash
-pip install -r requirements.txt
+python -m venv .venv
+# macOS/Linux: source .venv/bin/activate
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
 ### Authenticate with Azure
@@ -64,23 +53,25 @@ To make it easier, you can copy the provided `.env.example` file:
 cp .env.example .env
 ``` 
 
-Then fill in the two variables the agents read (the `FoundryChatClient` picks these up
-automatically):
+Fill in these deployment settings:
 
 | Variable | What it is | Where to find it |
 |----------|------------|------------------|
 | `FOUNDRY_PROJECT_ENDPOINT` | Your Foundry **project** endpoint, ending in `/api/projects/<project>` | Foundry portal → your project → **Overview** → *Endpoints* |
 | `FOUNDRY_MODEL` | The model deployment name your agents run on (for example `gpt-5.1`) | Foundry portal → **Models + endpoints** |
+| `FOUNDRY_CODING_MODEL` | Deployment used for coding (defaults to `gpt-5-codex`) | Same project → **Models + endpoints** |
 
 ### Create the employee vector store
 
-One sample — the **Employee Search Agent** — searches an employee directory held in a
+The employee agent, the handoff workflow and Lesson 3 search an employee directory held in a
 Microsoft Foundry **vector store**. Create it once and copy the ID it prints into your `.env`
 as `VECTOR_STORE_ID` (run from the repository root so it picks up your `.env`):
 
 ```bash
-python lesson-2-agent-development/setup_vector_store.py
+python setup_vector_store.py
 ```
+
+Both setup entry points upload the same [`data/employees.md`](../data/employees.md) to a new store; run only one. If you use your own storage account, check the [file search permissions](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/file-search#prerequisites), including **Storage Blob Data Contributor** for uploads.
 
 ### Run a sample
 
@@ -90,7 +81,7 @@ Each agent runs its own local DevUI. For example:
 python lesson-2-agent-development/employee-search-agent.py
 ```
 
-Then open the printed `http://localhost:<port>` URL in your browser to chat with the agent.
+Open `http://localhost:8090`. If DevUI asks for a bearer token, paste the **local DevUI token** from the terminal, not your Azure or GitHub credentials. Try “Who manages the AI Engineering Team?” and check the answer against [`data/employees.md`](../data/employees.md). Stop the server with Ctrl+C. Reuse the vector store for Lesson 3; remove it and the uploaded file from the project when you finish the course.
 
 ## The agents in this lesson
 
@@ -104,13 +95,18 @@ implement the scenarios you designed in [Lesson 1](../lesson-1-agent-design/READ
 | `azure-learning-agent.py` | Scenario 3 — Code Assistant (research) | **Microsoft Learn MCP** server (hosted MCP tool) | 8092 |
 | `coding-agent.py` | Scenario 3 — Code Assistant (code) | Coding model directly; no Code Interpreter tool | 8093 |
 | `learning-recommendation-agent.py` | Supporting agent | Learn MCP + reasoning | 8091 |
-| `agent-orchestration.py` | Ties the scenarios together | Multi-agent **handoff** orchestration | 8094 |
+| `agent-orchestration.py` | Routes people, learning and coding questions (does not call GitHub) | Multi-agent **handoff** orchestration | 8094 |
+
+To try a handoff, start `python lesson-2-agent-development/agent-orchestration.py` and open port 8094. Ask “Show me a Python example of an HTTP-triggered Azure Function.” Look for triage to hand off to the learning agent for documentation, then to the coding agent for a snippet. Review the generated code before running it yourself.
 
 > **Note on the Task Recommendation Agent.** `task-recommendation-agent.py` needs a
 > `GITHUB_PERSONAL_ACCESS_TOKEN` in your `.env` (create one at
 > <https://github.com/settings/personal-access-tokens/new>). It reads a developer's recent
-> GitHub activity and recommends 1–3 open issues that match — exactly the Scenario 2 design.
-> This is the only sample that calls GitHub; the others need only your Foundry project.
+> GitHub commits and open issues in the repository you specify. Use a fine-grained, short-lived
+> token with read-only **Contents** and **Issues** access to only the desired repositories.
+> The agent forwards the token through Foundry to GitHub. Do not paste it into DevUI.
+
+To compare these in-process agents with a versioned resource in Foundry, continue to the [saved prompt agent and Microsoft Copilot harness examples](./saved-agents/README.md). To let a user talk to an agent instead of typing, see [Lesson 11: voice agents](../lesson-11-voice-agents/README.md).
 
 ## Resources
 

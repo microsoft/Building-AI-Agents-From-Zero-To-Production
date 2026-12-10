@@ -7,8 +7,9 @@ const backendTarget = process.env.BACKEND_URL ?? "http://127.0.0.1:8001";
 export default defineConfig({
   plugins: [react()],
   server: {
-    host: "0.0.0.0",
+    host: "localhost",
     port: 3000,
+    strictPort: true,
     proxy: {
       // Proxy ChatKit requests to the backend server
       "/chatkit": {

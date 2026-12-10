@@ -26,10 +26,6 @@ from dotenv import load_dotenv
 
 from agent_framework.foundry import FoundryChatClient
 
-# Enable logging to see tool calls
-logging.basicConfig(level=logging.INFO)
-logging.getLogger("agent_framework").setLevel(logging.DEBUG)
-
 # Load environment variables from .env file
 load_dotenv()
 
@@ -50,7 +46,7 @@ You have access to the GitHub MCP Server. Use it to build a picture of the devel
 
 When the user gives you a GitHub username and a repository (owner/repo), follow these steps:
 
-1. **Build a developer profile**: Use the GitHub MCP tools to read the developer's most recent activity - look at their last ~5 commits and the languages/technologies they appear in. Summarise their apparent experience level and areas of strength.
+1. **Build a developer profile**: List up to five recent commits by this developer in the supplied repository. Use only visible evidence. If there are too few commits, ask about their interests rather than guessing their experience level.
 
 2. **List candidate work**: Use the GitHub MCP tools to list the OPEN issues on the target repository. Prefer issues labelled things like "good first issue", "help wanted", "bug", or "documentation" when they exist.
 
@@ -76,12 +72,14 @@ agent = client.as_agent(
         name="GitHub MCP",
         url=GITHUB_MCP_URL,
         approval_mode="never_require",
-        headers={"Authorization": f"Bearer {github_pat}"},
+        allowed_tools=["list_commits", "get_commit", "list_issues"],
+        headers={"Authorization": f"Bearer {github_pat}", "X-MCP-Readonly": "true"},
     ),
 )
 
 if __name__ == "__main__":
     from agent_framework.devui import serve
 
+    logging.basicConfig(level=logging.INFO)
     print("Starting DevUI server at http://localhost:8095")
     serve(entities=[agent], port=8095)

@@ -16,15 +16,12 @@ Then open http://localhost:8093 in your browser.
 """
 
 import logging
+import os
 
 from azure.identity.aio import AzureCliCredential
 from dotenv import load_dotenv
 
 from agent_framework.foundry import FoundryChatClient
-
-# Enable logging to see agent activity
-logging.basicConfig(level=logging.INFO)
-logging.getLogger("agent_framework").setLevel(logging.DEBUG)
 
 # Load environment variables from .env file
 load_dotenv()
@@ -75,7 +72,7 @@ Always prioritize code correctness, readability, and maintainability."""
 # Create credential and Microsoft Foundry chat client.
 # The model is set on the client (GPT-5-Codex, optimised for code generation).
 credential = AzureCliCredential()
-client = FoundryChatClient(credential=credential, model="gpt-5-codex")
+client = FoundryChatClient(credential=credential, model=os.getenv("FOUNDRY_CODING_MODEL") or "gpt-5-codex")
 
 # Create the coding agent
 agent = client.as_agent(
@@ -86,6 +83,7 @@ agent = client.as_agent(
 if __name__ == "__main__":
     from agent_framework.devui import serve
 
+    logging.basicConfig(level=logging.INFO)
     print("Starting Coding Agent with GPT-5-Codex model")
     print("DevUI server at http://localhost:8093")
     serve(entities=[agent], port=8093)

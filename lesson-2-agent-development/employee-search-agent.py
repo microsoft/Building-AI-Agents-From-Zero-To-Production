@@ -14,6 +14,7 @@ Usage:
 Then open http://localhost:8090 in your browser.
 """
 
+import logging
 import os
 
 from azure.identity.aio import AzureCliCredential
@@ -22,17 +23,21 @@ from dotenv import load_dotenv
 from agent_framework.foundry import FoundryChatClient
 
 load_dotenv()
+vector_store_id = os.getenv("VECTOR_STORE_ID")
+if not vector_store_id:
+    raise ValueError("Run python setup_vector_store.py and set VECTOR_STORE_ID in your .env.")
 
 # Create the Microsoft Foundry chat client
 client = FoundryChatClient(credential=AzureCliCredential())
 
 # Create the hosted file search tool bound to the pre-created vector store
 file_search_tool = client.get_file_search_tool(
-    vector_store_ids=[os.environ["VECTOR_STORE_ID"]]
+    vector_store_ids=[vector_store_id]
 )
 
 # Create the agent
 agent = client.as_agent(
+    name="EmployeeSearchAgent",
     instructions="""You are an employee search assistant for Zava, a software company.
 
 Use the file search tool to find information about employees when asked questions like:
@@ -52,4 +57,5 @@ Always provide helpful, detailed responses based on the employee data.""",
 if __name__ == "__main__":
     from agent_framework.devui import serve
 
+    logging.basicConfig(level=logging.INFO)
     serve(entities=[agent], port=8090)

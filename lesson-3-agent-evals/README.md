@@ -39,7 +39,7 @@ These are not competing techniques — a production agent uses all three:
 | Layer | Question it answers | Cost | When it runs | Covered in |
 |-------|--------------------|------|--------------|------------|
 | **Observability / tracing** | *What did the agent do, step by step?* | Telemetry ingestion and retention can incur charges | Continuously in prod, after configuration | This lesson |
-| **Smoke tests** | *Is the agent reachable and following its basic prompt?* | Cheap, seconds | Every deploy | [Lesson 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
+| **Smoke tests** | *Is the agent reachable and following its basic prompt?* | One or more live model calls | Manually after deployment in this course | [Lesson 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
 | **Evaluations** | *How **good** are the responses?* | Slower, model-metered | On demand / nightly / pre-release | This lesson |
 
 Smoke tests answer "did it break?"; evaluations answer "is it good?". You want both.
@@ -49,29 +49,24 @@ Smoke tests answer "did it break?"; evaluations answer "is it good?". You want b
 ## Prerequisites
 
 1. Completed [Lesson 2](../lesson-2-agent-development/README.md) (agents + vector store).
-2. A **Microsoft Foundry** project.
+2. A **Microsoft Foundry** project with the **Foundry User** role and a chat deployment for the judge. Check the [cloud evaluation prerequisites](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation#prerequisites).
 3. **Azure CLI** authenticated: `az login`.
-4. **Python 3.12+** and the course dependencies installed:
+4. **Python 3.12+** and the Lesson 2 virtual environment activated. From the repository root:
 
    ```bash
-   pip install -r ../requirements.txt
+   python -m pip install -r requirements.txt
    ```
 
-5. Environment variables (create a `.env` file in this folder or export them):
+5. Reuse your repository-root `.env`:
 
    | Variable | Purpose |
    |----------|---------|
    | `FOUNDRY_PROJECT_ENDPOINT` | Your Foundry project endpoint (`https://<account>.services.ai.azure.com/api/projects/<project>`). Read by the agents' `FoundryChatClient` **and** the evaluation helper. |
    | `FOUNDRY_MODEL` | Model deployment the **agents** run on (e.g. `gpt-5.1`). |
+   | `FOUNDRY_CODING_MODEL` | Deployment for coding requests (defaults to `gpt-5-codex`). |
    | `VECTOR_STORE_ID` | The employee-directory vector store created in Lesson 2 |
    | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | Model deployment used **by the evaluators** (defaults to `FOUNDRY_MODEL`, then `gpt-5.1`) |
 
-> The agents use `FoundryChatClient`, which reads config from the `FOUNDRY_`-prefixed
-> variables (`FOUNDRY_PROJECT_ENDPOINT`, `FOUNDRY_MODEL`). The cloud evaluation helper
-> uses the `azure-ai-projects` SDK and will fall back to `FOUNDRY_PROJECT_ENDPOINT` if
-> `AZURE_AI_PROJECT_ENDPOINT` is not set — so the two `FOUNDRY_` variables are enough to
-> run the whole lesson.
->
 > The evaluators are themselves powered by a model, so `AZURE_AI_MODEL_DEPLOYMENT_NAME`
 > controls which deployment does the judging — it does not have to be the same model your
 > agents use.
@@ -109,8 +104,7 @@ and why.
 
 ### Step 1 — Run the workflow and track response IDs
 
-The workflow is executed with `run_stream(...)`, and as events stream back the code records the
-`response_id` and `conversation_id` produced by each agent. Persisted responses are the raw
+The sample passes `store=True` in each agent's default options and runs `workflow.run(query, stream=True)`. For each agent, it records each distinct `AgentResponseUpdate.response_id`. A response ID identifies one stored model response, not an entire conversation. Persisted responses are the raw
 material for evaluation — you are grading *real* production-shaped responses, not re-generated
 ones.
 
@@ -149,21 +143,20 @@ service replays each stored response through every evaluator.
 
 ### Step 6 — Monitor and read results
 
-The code polls the run until it is `completed` or `failed`, then prints the result counts and a
+On completion, the sample prints the result counts and a
 **`report_url`** — a deep link into the Foundry portal where you can inspect per-metric scores,
-pass/fail counts, and individual judged responses.
+pass/fail counts, and individual judged responses. A failed or canceled run raises an error. The sample stops polling after 15 minutes; this does **not** cancel the cloud run. Use its printed ID to check the portal.
 
 ---
 
 ## Run it
 
 ```bash
-cd lesson-3-agent-evals
-python agent-evals.py
+python lesson-3-agent-evals/agent-evals.py
 ```
 
 By default it evaluates the first example query
-(`"I'm new here! Has anyone worked at Microsoft here?"`). Two more multi-intent example queries
+(`"I'm new here! Has anyone worked at Microsoft here?"`). Two more example queries for learning and coding
 are included in `run_evaluation_workflow()` — swap the `query` variable to try routing scenarios
 that exercise more agents in a single run.
 
@@ -186,20 +179,17 @@ Step 6: Monitoring Evaluation
 ## Observability and tracing
 
 Evaluations tell you *how good* the responses were; **observability** tells you *what happened*
-to produce them — every agent hop, tool call, token count, and latency. In Microsoft Foundry,
-agent runs emit OpenTelemetry traces you can view in the portal, and the Agent Framework can
-export them to Azure Monitor / Application Insights with a single call:
+to produce them. The evaluation script uses stored response IDs and does not enable tracing or need an Application Insights resource. To opt in, connect Application Insights to the project, install the optional exporter in your virtual environment, and enable it once in `create_agents`, just after constructing `triage_client`:
 
-```python
-from agent_framework.foundry import FoundryChatClient
-
-client = FoundryChatClient()
-client.configure_azure_monitor()   # export traces + metrics to Application Insights
+```bash
+python -m pip install "azure-monitor-opentelemetry>=1.8.10,<2"
 ```
 
-Use tracing to **debug** a bad evaluation score: when groundedness drops, the trace shows you
-whether the file-search tool returned nothing, or returned data the agent then ignored (which is
-exactly what tool-output utilization is scoring).
+```python
+await triage_client.configure_azure_monitor(enable_sensitive_data=False)
+```
+
+Use tracing to investigate a bad score: for example, did the employee agent call file search at all? Leave sensitive content recording off for real employee data. Telemetry ingestion and retention can incur charges.
 
 ---
 
@@ -210,21 +200,22 @@ exactly what tool-output utilization is scoring).
   regression.
 - **Nightly quality signal.** Schedule the evaluation to catch drift from data or dependency
   changes.
-- **Pair with smoke tests.** The [Lesson 4 smoke test](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
-  is your fast per-deploy gate; evaluations are the slower, deeper quality gate. Run the cheap
-  one on every merge and the expensive one on a schedule or before release.
+- **Pair with smoke tests.** Run the [Lesson 4 smoke test](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
+  against a deployed endpoint. Use evaluations on a schedule or before release for the deeper quality check; neither live check runs automatically on each merge in this course.
 
 ---
 
 ## SDK compatibility note
 
-This sample already uses `agent_framework.foundry.FoundryChatClient` and hosted-tool factories.
-The repository-root [`MIGRATION-GUIDE.md`](../MIGRATION-GUIDE.md) records the July 2026 SDK
-migration against the course's pinned packages; it isn't a promise that every snippet matches
-the latest SDK release. Keep those dependencies for the course, and consult the current
-[Foundry integration guidance](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
-before upgrading. Configure tracing and its Application Insights resource explicitly; telemetry
-ingestion and retention can incur costs.
+The sample uses the project-scoped OpenAI client and the [stored response evaluation contract](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation-deployed-interactions). Keep the course's pinned dependencies when following the walkthrough. If a tool-specific metric has no score, check whether that response actually contained a tool call or its output; a handoff-only reply is not a complete answer.
+
+The OpenAI client library may emit a deprecation warning about OpenAI's Evals API. This sample calls **your Foundry project endpoint**, not `api.openai.com`; use the Microsoft Foundry guide above for the Azure service contract.
+
+---
+
+## Where to go next
+
+Evaluation does not stop at launch. [Lesson 12](../lesson-12-production-monitoring/README.md) scores live traffic with continuous evaluation, [Lesson 9](../lesson-9-agent-optimizer/README.md) uses an evaluation dataset to improve an agent automatically (preview), and [Lesson 13](../lesson-13-agent-cicd/README.md) turns evaluations and smoke tests into pull request gates.
 
 ---
 

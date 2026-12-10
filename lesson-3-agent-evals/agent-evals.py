@@ -13,15 +13,14 @@ Routing Scenarios:
 
 Evaluation Workflow:
 1. Execute the multi-agent handoff workflow
-2. Track response IDs and conversation IDs for each agent
+2. Track stored response IDs for each agent
 3. Create evaluations using Azure AI evaluators (relevance, groundedness, etc.)
 4. Run evaluations and monitor progress
 5. Display evaluation results and report URL
 
 Prerequisites:
 1. Ensure you have Azure CLI credentials configured (run `az login`)
-2. Azure AI Project endpoint configured in environment variables:
-   - AZURE_AI_PROJECT_ENDPOINT
+2. Set FOUNDRY_PROJECT_ENDPOINT, FOUNDRY_MODEL and VECTOR_STORE_ID as in lesson 2.
 
 Usage:
     python agent-evals.py
@@ -31,11 +30,10 @@ import asyncio
 import os
 import time
 from collections import defaultdict
+from contextlib import AsyncExitStack
 
-from azure.ai.projects import AIProjectClient
-from azure.ai.projects.aio import AIProjectClient as AsyncAIProjectClient
-from azure.identity import DefaultAzureCredential
-from azure.identity.aio import DefaultAzureCredential as AsyncDefaultAzureCredential
+from azure.ai.projects.aio import AIProjectClient
+from azure.identity.aio import AzureCliCredential
 from dotenv import load_dotenv
 
 from agent_framework import AgentResponseUpdate
@@ -52,48 +50,31 @@ def print_section(title: str):
     print(f"{'='*80}")
 
 
-async def create_agents(project_client, credential):
-    """Create all specialized agents for the onboarding workflow.
+async def create_agents(project_client, stack):
+    """Build the four agents and close their HTTP clients when the workflow ends."""
 
-    Each agent gets its own FoundryChatClient instance. Handoff participants are
-    created with require_per_service_call_history_persistence=True so responses are
-    persisted server-side in Microsoft Foundry for later evaluation.
-    """
-
-    default_model = os.environ.get("FOUNDRY_MODEL", "gpt-5.1")
+    default_model = os.getenv("FOUNDRY_MODEL") or "gpt-5.1"
+    vector_store_id = os.getenv("VECTOR_STORE_ID")
+    if not vector_store_id:
+        raise ValueError("Run python setup_vector_store.py and set VECTOR_STORE_ID in your .env.")
 
     # Create a separate Microsoft Foundry chat client for each agent
     # (required for proper per-agent response tracking). The coding client uses
     # GPT-5-Codex; the model is set on the client.
-    triage_client = FoundryChatClient(
-        project_client=project_client,
-        credential=credential,
-        model=default_model,
-    )
+    async def client_for(model):
+        return await stack.enter_async_context(FoundryChatClient(project_client=project_client, model=model))
 
-    employee_client = FoundryChatClient(
-        project_client=project_client,
-        credential=credential,
-        model=default_model,
-    )
-
-    learning_client = FoundryChatClient(
-        project_client=project_client,
-        credential=credential,
-        model=default_model,
-    )
-
-    coding_client = FoundryChatClient(
-        project_client=project_client,
-        credential=credential,
-        model="gpt-5-codex",
-    )
+    triage_client = await client_for(default_model)
+    employee_client = await client_for(default_model)
+    learning_client = await client_for(default_model)
+    coding_client = await client_for(os.getenv("FOUNDRY_CODING_MODEL") or "gpt-5-codex")
 
     # TRIAGE AGENT - The Coordinator
     triage_agent = triage_client.as_agent(
         id="triage-agent",
         name="triage-agent",
         require_per_service_call_history_persistence=True,
+        default_options={"store": True},
         instructions="""You are the Developer Onboarding Assistant - a friendly coordinator helping new developers get settled at their new company.
 
 Your role is to understand what the new developer needs and route them to the right specialist:
@@ -125,15 +106,14 @@ When you receive a request:
 Always be encouraging and helpful - remember, this person is new and might feel overwhelmed!
 
 Handoff tools available:
-- handoff_to_employee_search_agent - For organizational and people questions
-- handoff_to_learning_agent - For training, documentation, AND coding help
-- handoff_to_coding_agent - Only for direct code generation
+- handoff_to_employee-search-agent - For organizational and people questions
+- handoff_to_learning-agent - For training, documentation, AND coding help
 """,
     )
 
     # Create the file search tool with pre-created vector store
     file_search_tool = employee_client.get_file_search_tool(
-        vector_store_ids=[os.environ["VECTOR_STORE_ID"]]
+        vector_store_ids=[vector_store_id]
     )
 
     # EMPLOYEE SEARCH AGENT - Organizational Knowledge Specialist
@@ -141,6 +121,7 @@ Handoff tools available:
         id="employee-search-agent",
         name="employee-search-agent",
         require_per_service_call_history_persistence=True,
+        default_options={"store": True},
         instructions="""You are the Employee Search Specialist for the Developer Onboarding program at Zava, a software company.
 
 You help new developers learn about their coworkers and the organization structure.
@@ -178,6 +159,7 @@ After answering organizational questions, ask if they need help with anything el
         id="learning-agent",
         name="learning-agent",
         require_per_service_call_history_persistence=True,
+        default_options={"store": True},
         instructions="""You are the Learning Path Specialist for the Developer Onboarding program.
 
 You help new developers create personalized training plans and find relevant documentation.
@@ -196,7 +178,7 @@ When a user asks for code samples or coding assistance:
 1. FIRST gather context about what they need
 2. Identify relevant documentation and best practices
 3. Then hand off to coding_agent with context about what they need
-4. Call handoff_to_coding_agent and include a summary of the requirements
+4. Write the requirements in the conversation, then call handoff_to_coding-agent (no arguments).
 
 Example flow for coding requests:
 - User: "Show me how to create an Azure Function"
@@ -219,6 +201,7 @@ Be encouraging and adapt to the user's stated experience level!""",
         id="coding-agent",
         name="coding-agent",
         require_per_service_call_history_persistence=True,
+        default_options={"store": True},
         instructions="""You are the Code Generation Specialist for the Developer Onboarding program.
 
 You generate high-quality code samples to help new developers get started quickly.
@@ -260,8 +243,7 @@ Use this context to generate the best possible code sample.
 Remember: You're helping new developers, so be clear and educational!""",
     )
 
-    clients = [triage_client, employee_client, learning_client, coding_client]
-    return triage_agent, employee_search_agent, learning_agent, coding_agent, clients
+    return triage_agent, employee_search_agent, learning_agent, coding_agent
 
 
 def build_handoff_workflow(triage, employee_search, learning, coding):
@@ -272,7 +254,8 @@ def build_handoff_workflow(triage, employee_search, learning, coding):
             participants=[triage, employee_search, learning, coding],
         )
         .with_start_agent(triage)
-        .add_handoff(triage, [employee_search, learning, coding])
+        .enable_return_to_previous(False)
+        .add_handoff(triage, [employee_search, learning])
         .add_handoff(learning, [coding])
         .with_termination_condition(
             lambda conv: sum(
@@ -284,181 +267,26 @@ def build_handoff_workflow(triage, employee_search, learning, coding):
     return workflow
 
 
-def _track_agent_ids(event, agent: str, response_ids: dict, conversation_ids: dict):
-    """Track agent response and conversation IDs from an AgentResponseUpdate event.
-
-    In Microsoft Agent Framework 1.x the workflow emits ``WorkflowEvent`` objects
-    whose ``.data`` is an ``AgentResponseUpdate``. The underlying OpenAI Responses
-    API object is reachable via ``update.raw_representation.raw_representation.response``.
-    """
-    update = event.data
-    if not isinstance(update, AgentResponseUpdate):
-        return
-
-    raw = getattr(update, "raw_representation", None)
-    if raw is None:
-        return
-
-    conversation_id = getattr(raw, "conversation_id", None)
-    if conversation_id and conversation_id not in conversation_ids[agent]:
-        conversation_ids[agent].append(conversation_id)
-
-    openai_event = getattr(raw, "raw_representation", None)
-    response = getattr(openai_event, "response", None) if openai_event is not None else None
-    response_id = getattr(response, "id", None) if response is not None else None
-    if response_id and response_id not in response_ids[agent]:
-        response_ids[agent].append(response_id)
-
-
-async def run_workflow_with_response_tracking(query: str) -> dict:
-    """Execute the multi-agent onboarding workflow and track response IDs."""
+async def run_workflow_with_response_tracking(workflow, query: str) -> dict[str, list[str]]:
+    """Collect distinct stored Responses API IDs, not message or conversation IDs."""
     print_section("Step 1: Running Developer Onboarding Workflow")
     print(f"Query: {query}")
-    print("Executing multi-agent handoff workflow...\n")
-    
-    conversation_ids = defaultdict(list)
     response_ids = defaultdict(list)
-    workflow_output = None
-    conversation_messages = []
-    
-    async with AsyncDefaultAzureCredential() as credential:
-        project_client = AsyncAIProjectClient(
-            endpoint=os.environ.get("FOUNDRY_PROJECT_ENDPOINT") or os.environ["AZURE_AI_PROJECT_ENDPOINT"],
-            credential=credential,
-            api_version="2025-11-15-preview",
-        )
-        
-        async with project_client:
-            triage, employee_search, learning, coding, clients = await create_agents(
-                project_client, credential
-            )
-            workflow = build_handoff_workflow(triage, employee_search, learning, coding)
+    async for event in workflow.run(query, stream=True):
+        update = event.data
+        if isinstance(update, HandoffSentEvent):
+            print(f"[Handoff]: {update.source} -> {update.target}")
+        elif isinstance(update, AgentResponseUpdate) and update.response_id and event.executor_id:
+            ids = response_ids[event.executor_id]
+            if update.response_id not in ids:
+                ids.append(update.response_id)
 
-            # Stream workflow events. run(..., stream=True) returns a ResponseStream
-            # that yields WorkflowEvent objects and exposes get_final_response().
-            stream = workflow.run(query, stream=True, include_status_events=True)
-
-            async for event in stream:
-                update = getattr(event, "data", None)
-
-                if isinstance(update, AgentResponseUpdate):
-                    # executor_id identifies which agent produced this update
-                    try:
-                        agent_name = event.executor_id
-                    except Exception:
-                        agent_name = getattr(update, "author_name", None) or "unknown"
-                    _track_agent_ids(event, agent_name, response_ids, conversation_ids)
-
-                elif isinstance(update, HandoffSentEvent):
-                    print(f"[Handoff]: {getattr(update, 'source_id', '?')} -> {getattr(update, 'target_id', '?')}")
-
-            # Collect the final workflow output (list of conversation messages)
-            result = await stream.get_final_response()
-            try:
-                outputs = result.get_outputs()
-            except Exception:
-                outputs = list(result)
-
-            for item in outputs:
-                if isinstance(item, list):
-                    conversation_messages = item
-                    workflow_output = item
-                else:
-                    workflow_output = item
-
-            if conversation_messages:
-                for msg in reversed(conversation_messages):
-                    role = getattr(msg, "role", None)
-                    role = getattr(role, "value", role)
-                    text = getattr(msg, "text", None)
-                    if role == "assistant" and text:
-                        print(f"\n[Workflow Output]: {text[:500]}...")
-                        break
-    
-    output_data = {
-        "agents": {},
-        "query": query,
-        "output": workflow_output,
-        "conversation": conversation_messages
-    }
-    
-    all_agents = set(conversation_ids.keys()) | set(response_ids.keys())
-    
-    for agent_name in all_agents:
-        output_data["agents"][agent_name] = {
-            "conversation_ids": conversation_ids.get(agent_name, []),
-            "response_ids": response_ids.get(agent_name, []),
-            "response_count": len(response_ids.get(agent_name, []))
-        }
-    
-    print(f"\nWorkflow execution completed")
-    print(f"Total agents tracked: {len(output_data['agents'])}")
-    
-    print("\n=== Response Summary ===")
-    for agent_name, agent_data in output_data["agents"].items():
-        response_count = agent_data["response_count"]
-        print(f"{agent_name}: {response_count} response(s)")
-    
-    return output_data
+    if not response_ids:
+        raise RuntimeError("No stored response IDs were captured; no evaluation was submitted.")
+    return dict(response_ids)
 
 
-def display_response_summary(workflow_data: dict):
-    """Display summary of response data from the workflow."""
-    print_section("Step 2: Response Data Summary")
-    
-    print(f"Query: {workflow_data['query']}")
-    print(f"\nAgents tracked: {len(workflow_data['agents'])}")
-    
-    for agent_name, agent_data in workflow_data['agents'].items():
-        response_count = agent_data['response_count']
-        print(f"  {agent_name}: {response_count} response(s)")
-        if agent_data['response_ids']:
-            for i, resp_id in enumerate(agent_data['response_ids'][:3], 1):
-                print(f"    Response {i}: {resp_id}")
-
-
-def fetch_agent_responses(openai_client, workflow_data: dict, agent_names: list):
-    """Fetch and display final responses from specified agents."""
-    print_section("Step 3: Fetching Agent Responses")
-    
-    for agent_name in agent_names:
-        if agent_name not in workflow_data['agents']:
-            continue
-            
-        agent_data = workflow_data['agents'][agent_name]
-        if not agent_data['response_ids']:
-            continue
-        
-        final_response_id = agent_data['response_ids'][-1]
-        print(f"\n{agent_name}")
-        print(f"  Response ID: {final_response_id}")
-        
-        try:
-            response = openai_client.responses.retrieve(response_id=final_response_id)
-            # A response's output may contain tool/function-call items (e.g. a
-            # handoff) as well as text. Find the first item that carries text.
-            content = None
-            for item in reversed(getattr(response, "output", []) or []):
-                parts = getattr(item, "content", None)
-                if not parts:
-                    continue
-                for part in reversed(parts):
-                    text = getattr(part, "text", None)
-                    if text:
-                        content = text
-                        break
-                if content:
-                    break
-            if content:
-                truncated = content[:300] + "..." if len(content) > 300 else content
-                print(f"  Content preview: {truncated}")
-            else:
-                print("  (no text output - agent emitted a tool/handoff call)")
-        except Exception as e:
-            print(f"  Error: {e}")
-
-
-def create_evaluation(openai_client, model_deployment: str):
+async def create_evaluation(openai_client, model_deployment: str):
     """Create evaluation with Azure AI evaluators."""
     print_section("Step 4: Creating Evaluation")
     
@@ -467,31 +295,14 @@ def create_evaluation(openai_client, model_deployment: str):
     testing_criteria = [
         {
             "type": "azure_ai_evaluator",
-            "name": "relevance",
-            "evaluator_name": "builtin.relevance",
-            "initialization_parameters": {"deployment_name": model_deployment}
-        },
-        {
-            "type": "azure_ai_evaluator",
-            "name": "groundedness",
-            "evaluator_name": "builtin.groundedness",
-            "initialization_parameters": {"deployment_name": model_deployment}
-        },
-        {
-            "type": "azure_ai_evaluator",
-            "name": "tool_call_accuracy",
-            "evaluator_name": "builtin.tool_call_accuracy",
-            "initialization_parameters": {"deployment_name": model_deployment}
-        },
-        {
-            "type": "azure_ai_evaluator",
-            "name": "tool_output_utilization",
-            "evaluator_name": "builtin.tool_output_utilization",
-            "initialization_parameters": {"deployment_name": model_deployment}
-        },
+            "name": name,
+            "evaluator_name": f"builtin.{name}",
+            "initialization_parameters": {"model": model_deployment},
+        }
+        for name in ("relevance", "groundedness", "tool_call_accuracy", "tool_output_utilization")
     ]
-    
-    eval_object = openai_client.evals.create(
+
+    eval_object = await openai_client.evals.create(
         name="Developer Onboarding Workflow Evaluation",
         data_source_config=data_source_config,
         testing_criteria=testing_criteria,
@@ -504,16 +315,9 @@ def create_evaluation(openai_client, model_deployment: str):
     return eval_object
 
 
-def run_evaluation(openai_client, eval_object, workflow_data: dict, agent_names: list):
+async def run_evaluation(openai_client, eval_object, selected_response_ids: list[str]):
     """Run evaluation on selected agent responses."""
     print_section("Step 5: Running Evaluation")
-    
-    selected_response_ids = []
-    for agent_name in agent_names:
-        if agent_name in workflow_data['agents']:
-            agent_data = workflow_data['agents'][agent_name]
-            if agent_data['response_ids']:
-                selected_response_ids.append(agent_data['response_ids'][-1])
     
     print(f"Selected {len(selected_response_ids)} responses for evaluation")
     
@@ -529,7 +333,7 @@ def run_evaluation(openai_client, eval_object, workflow_data: dict, agent_names:
         },
     }
     
-    eval_run = openai_client.evals.runs.create(
+    eval_run = await openai_client.evals.runs.create(
         eval_id=eval_object.id,
         name="Developer Onboarding Evaluation Run",
         data_source=data_source
@@ -540,26 +344,29 @@ def run_evaluation(openai_client, eval_object, workflow_data: dict, agent_names:
     return eval_run
 
 
-def monitor_evaluation(openai_client, eval_object, eval_run):
+async def monitor_evaluation(openai_client, eval_object, eval_run, timeout_seconds=900):
     """Monitor evaluation progress and display results."""
     print_section("Step 6: Monitoring Evaluation")
     
     print("Waiting for evaluation to complete...")
     
-    while eval_run.status not in ["completed", "failed"]:
-        eval_run = openai_client.evals.runs.retrieve(
+    deadline = time.monotonic() + timeout_seconds
+    while eval_run.status not in {"completed", "failed", "canceled", "cancelled"}:
+        if time.monotonic() >= deadline:
+            raise TimeoutError(f"Stopped polling run {eval_run.id}; check the Foundry portal for its status.")
+        await asyncio.sleep(5)
+        eval_run = await openai_client.evals.runs.retrieve(
             run_id=eval_run.id,
             eval_id=eval_object.id
         )
         print(f"Status: {eval_run.status}")
-        time.sleep(5)
     
     if eval_run.status == "completed":
         print("\nEvaluation completed successfully")
         print(f"Result counts: {eval_run.result_counts}")
         print(f"\nReport URL: {eval_run.report_url}")
     else:
-        print("\nEvaluation failed")
+        raise RuntimeError(f"Evaluation {eval_run.id} {eval_run.status}: {eval_run.error}")
 
 
 async def run_evaluation_workflow():
@@ -567,40 +374,39 @@ async def run_evaluation_workflow():
     
     example_queries = [
         "I'm new here! Has anyone worked at Microsoft here?",
-        "Can you help me find colleagues who came from Google and create a learning path for Python development?",
-        "Who manages the platform team? Also, I need to learn about Azure Functions - can you create a training plan?",
+        "Find Microsoft Learn resources for learning Python on Azure.",
+        "Use Microsoft Learn to research HTTP-triggered Azure Functions, then show me a Python code sample.",
     ]
     
     query = example_queries[0]
     
-    workflow_data = await run_workflow_with_response_tracking(query)
-    
-    display_response_summary(workflow_data)
-    
-    project_client = AIProjectClient(
-        endpoint=os.environ.get("FOUNDRY_PROJECT_ENDPOINT") or os.environ["AZURE_AI_PROJECT_ENDPOINT"],
-        credential=DefaultAzureCredential(),
-        api_version="2025-11-15-preview"
-    )
-    openai_client = project_client.get_openai_client()
-    
-    agents_to_evaluate = ["triage-agent", "employee-search-agent", "learning-agent", "coding-agent"]
-    
-    fetch_agent_responses(openai_client, workflow_data, agents_to_evaluate)
-    
-    model_deployment = (
-        os.environ.get("AZURE_AI_MODEL_DEPLOYMENT_NAME")
-        or os.environ.get("FOUNDRY_MODEL", "gpt-5.1")
-    )
-    eval_object = create_evaluation(openai_client, model_deployment)
-    
-    eval_run = run_evaluation(openai_client, eval_object, workflow_data, agents_to_evaluate)
-    
-    monitor_evaluation(openai_client, eval_object, eval_run)
-    
-    print_section("Evaluation Complete")
-    
-    return workflow_data
+    endpoint = os.getenv("FOUNDRY_PROJECT_ENDPOINT") or os.getenv("AZURE_AI_PROJECT_ENDPOINT")
+    if not endpoint:
+        raise ValueError("Set FOUNDRY_PROJECT_ENDPOINT in the repository-root .env first.")
+    async with (
+        AzureCliCredential() as credential,
+        AIProjectClient(endpoint=endpoint, credential=credential) as project,
+        project.get_openai_client() as client,
+        AsyncExitStack() as stack,
+    ):
+        agents = await create_agents(project, stack)
+        workflow = build_handoff_workflow(*agents)
+        response_ids = await run_workflow_with_response_tracking(workflow, query)
+
+        print_section("Step 2: Response Data Summary")
+        for agent_name, ids in response_ids.items():
+            print(f"{agent_name}: {len(ids)} stored response(s)")
+
+        print_section("Step 3: Fetching Agent Responses")
+        selected = [ids[-1] for ids in response_ids.values()]
+        for response_id in selected:
+            response = await client.responses.retrieve(response_id)
+            print(f"{response_id}: {response.output_text[:300] or '(tool or handoff call)'}")
+
+        judge = os.getenv("AZURE_AI_MODEL_DEPLOYMENT_NAME") or os.getenv("FOUNDRY_MODEL") or "gpt-5.1"
+        evaluation = await create_evaluation(client, judge)
+        run = await run_evaluation(client, evaluation, selected)
+        await monitor_evaluation(client, evaluation, run)
 
 
 if __name__ == "__main__":

@@ -12,8 +12,8 @@ Guidance for measuring and improving agents (Lesson 3).
 
 ## Guardrails (always apply)
 - Platform: Microsoft Foundry; framework: Microsoft Agent Framework.
-- Use the **evaluation/observability APIs from the current `agent-framework` surface** (Foundry
-  evals + tracing). Model for any judge/eval step: **`gpt-5.1`** (never `gpt-4o` / `gpt-4.1`).
+- Use the pinned Foundry project client for the evaluation service and Agent Framework for the
+  workflow that produces the responses to score. Use **`gpt-5.1`** for model-based judges.
 - Endpoints/models from `.env`; `az login` for auth.
 
 ## Concepts a learner should grasp
@@ -36,4 +36,4 @@ Guidance for measuring and improving agents (Lesson 3).
 
 ## References
 - `lesson-3-agent-evals/README.md`
-- `MIGRATION-GUIDE.md` (current SDK patterns)
+- `MIGRATION-GUIDE.md` (historical SDK migration patterns)

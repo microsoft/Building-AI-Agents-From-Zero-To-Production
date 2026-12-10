@@ -1,53 +1,38 @@
-"""
-One-time setup script to upload the employees file and create a vector store.
-Run this once, then copy the VECTOR_STORE_ID to your .env file.
+"""Upload the course employee directory to a project-scoped Foundry vector store."""
 
-Usage:
-    python setup_vector_store.py
-"""
-
-import asyncio
 import os
 from pathlib import Path
 
-from azure.ai.agents.aio import AgentsClient
-from azure.identity.aio import AzureCliCredential
+from azure.ai.projects import AIProjectClient
+from azure.identity import AzureCliCredential
 from dotenv import load_dotenv
 
-load_dotenv()
+DATA_FILE = Path(__file__).resolve().parent / "data" / "employees.md"
 
 
-async def setup():
-    """Upload file and create vector store, print the ID for .env"""
-    
-    endpoint = os.environ.get("FOUNDRY_PROJECT_ENDPOINT") or os.environ["AZURE_AI_PROJECT_ENDPOINT"]
-    
-    async with AzureCliCredential() as creds:
-        async with AgentsClient(endpoint=endpoint, credential=creds) as client:
-            
-            # Upload the employees file
-            file_path = Path(__file__).parent / "data" / "employees.md"
-            print(f"Uploading {file_path}...")
-            
-            file = await client.files.upload_and_poll(
-                file_path=file_path,
-                purpose="assistants"
+def main() -> None:
+    load_dotenv()
+    endpoint = os.getenv("FOUNDRY_PROJECT_ENDPOINT") or os.getenv("AZURE_AI_PROJECT_ENDPOINT")
+    if not endpoint:
+        raise ValueError("Set FOUNDRY_PROJECT_ENDPOINT in the repository-root .env first.")
+
+    with (
+        DATA_FILE.open("rb") as directory,
+        AzureCliCredential() as credential,
+        AIProjectClient(endpoint=endpoint, credential=credential) as project,
+        project.get_openai_client() as client,
+    ):
+        store = client.vector_stores.create(name="zava-employee-directory")
+        print(f"Created vector store {store.id}. Uploading {DATA_FILE.name}...")
+        batch = client.vector_stores.file_batches.upload_and_poll(
+            vector_store_id=store.id, files=[directory]
+        )
+        if batch.status != "completed" or batch.file_counts.completed != 1:
+            raise RuntimeError(
+                f"Indexing did not complete in store {store.id}: {batch.status}, {batch.file_counts}"
             )
-            print(f"  File ID: {file.id}")
-            
-            # Create vector store with the file
-            print("Creating vector store...")
-            vector_store = await client.vector_stores.create_and_poll(
-                file_ids=[file.id],
-                name="Employee Directory"
-            )
-            print(f"  Vector Store ID: {vector_store.id}")
-            
-            print("\n" + "=" * 60)
-            print("Setup complete! Add this to your .env file:")
-            print("=" * 60)
-            print(f"\nVECTOR_STORE_ID={vector_store.id}\n")
+        print(f"Add this line to your .env file:\nVECTOR_STORE_ID={store.id}")
 
 
 if __name__ == "__main__":
-    asyncio.run(setup())
+    main()

@@ -12,9 +12,13 @@ Guidance for composing agents over the **Agent-to-Agent (A2A)** protocol (Lesson
 
 ## Guardrails (always apply)
 - Terminology: **A2A (Agent-to-Agent)** — an open protocol for agents to call each other as peers.
-- Uses **preview** packages: `agent-framework-a2a`, `a2a-sdk`, and `uvicorn` (pinned in
-  `requirements.txt` with a preview note). Present these as preview, not GA.
-- Config via `.env`: `A2A_HOST`, `A2A_PORT`, `A2A_SERVER_URL`. Models `gpt-5.1` / `gpt-5-codex`.
+- The Python **adapter** `agent-framework-a2a` is prerelease. Use the pinned 1.x
+  `a2a-sdk[http-server]` and Uvicorn. Don't use the 0.3 `A2AStarletteApplication` pattern.
+- The [Foundry managed A2A tool](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/agent-to-agent)
+  is a separate integration: `a2a` (protocol 1.0) is GA; `a2a_preview` (0.3) remains preview.
+- Set `A2A_HOST`, `A2A_PORT`, `A2A_SERVER_URL` for local HTTP. The server uses
+  `FOUNDRY_PROJECT_ENDPOINT`, `az login`, and `FOUNDRY_CODING_MODEL` (default `gpt-5-codex`).
+  Keep the unauthenticated sample on loopback.
 
 ## Concepts a learner should grasp
 1. **Agents as services:** instead of one process holding every agent, each agent can be exposed
@@ -23,10 +27,11 @@ Guidance for composing agents over the **Agent-to-Agent (A2A)** protocol (Lesson
    discovers and calls it as a peer using `A2AAgent`.
 3. **Orchestration:** a coordinating agent can delegate sub-tasks to specialised remote agents.
 
-## Worked example in this repo (validated live)
-- `lesson-7-multi-agent-a2a/a2a_server.py` — exposes a Foundry agent over A2A (default port 9000).
+## Worked example in this repo
+- `lesson-7-multi-agent-a2a/a2a_server.py` — publishes a card with a JSON-RPC 1.0 interface
+  and serves the agent with `A2AExecutor(agent, stream=True)` (default port 9000).
 - `lesson-7-multi-agent-a2a/a2a_client.py` — consumes the remote agent as a peer and prints its
-  response. This pair was validated end-to-end against a live Foundry agent.
+  response. It doesn't need Azure credentials for the local demo.
 
 ## How to help
 - Start the server, then run the client; confirm `A2A_SERVER_URL` matches the server's host/port.
@@ -34,8 +39,10 @@ Guidance for composing agents over the **Agent-to-Agent (A2A)** protocol (Lesson
 - Keep the preview caveat visible when advising on production use.
 
 ## Validate
-- `python -m py_compile` on both server and client.
-- Client should reach the running server and return a real model response.
+- Offline: `python -m unittest discover -s tests -p test_toolbox_a2a.py`. The A2A test exercises
+  card discovery, JSON-RPC, and the returned text artifact with a local deterministic agent.
+- With an authorized Foundry project: start the sample server, then run the client in another
+  terminal to verify Azure authentication and model output separately.
 
 ## References
 - `lesson-7-multi-agent-a2a/README.md`

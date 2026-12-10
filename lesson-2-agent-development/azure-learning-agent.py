@@ -22,10 +22,6 @@ from dotenv import load_dotenv
 
 from agent_framework.foundry import FoundryChatClient
 
-# Enable logging to see tool calls
-logging.basicConfig(level=logging.INFO)
-logging.getLogger("agent_framework").setLevel(logging.DEBUG)
-
 # Load environment variables from .env file
 load_dotenv()
 
@@ -75,5 +71,6 @@ agent = client.as_agent(
 if __name__ == "__main__":
     from agent_framework.devui import serve
 
+    logging.basicConfig(level=logging.INFO)
     print("Starting DevUI server at http://localhost:8092")
     serve(entities=[agent], port=8092)

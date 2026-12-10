@@ -23,22 +23,25 @@ Guidance for taking an agent to production (Lessons 4–5).
   resources** instead of Microsoft-managed storage.
   - Happy with default Microsoft-managed storage, vector search and conversation persistence?
     **No Capability Host configuration is required.**
-  - Need data sovereignty, private networking, compliance controls, or storage in **your own**
-    Azure Cosmos DB, Azure Storage Account and Azure AI Search? Configure Capability Hosts to
-    connect Agent Service to those resources.
+  - Need storage in **your own** Azure Cosmos DB, Azure Storage Account and Azure AI Search?
+    Configure Capability Hosts to connect Agent Service to those resources. Private networking
+    is a separate decision, not by itself a reason to switch storage setups.
 
 ## Concepts a learner should grasp
 1. **Basic vs standard setup:** basic = Microsoft-managed; standard = bring-your-own resources via
    Capability Hosts + connections.
-2. **Persistence:** hosted agents persist threads and memory server-side (long-running conversations).
+2. **Persistence:** distinguish conversation history, hosted sessions and optional cross-conversation
+   memory. Hosting Python code does not make its in-process state durable.
 3. **Governance:** identity, private networking, Hosted MCP approval workflows, cost controls.
 
 ## How to help
 - Start from `lesson-4-agentdeployment/` for the deploy + ChatKit front end, then
   `lesson-5-hosted-agents-production/` for enterprise/BYO-storage and governance.
-- Before recommending Capability Hosts, ask whether the learner actually needs customer-owned
-  storage/networking — if not, keep the basic setup.
-- Remind them of **cost & cleanup**: delete the resource group when finished.
+- Before recommending Capability Hosts, ask whether the learner needs customer-owned storage.
+- If the learner must run agent compute inside their own Kubernetes boundary, point them to the
+  **preview** AKS hosting option (`lesson-8-hosted-agents-on-aks/`, skill `aks-hosted-agents`).
+  It needs a container image, not source deployment, and moves cluster operations to the learner.
+- Remind them of **cost & cleanup**: remove the sample's resources, not a shared resource group.
 
 ## Validate
 - `python -m py_compile` on any deploy scripts.

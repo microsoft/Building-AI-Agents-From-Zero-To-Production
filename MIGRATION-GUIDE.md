@@ -11,6 +11,13 @@ signature below was verified at that time by introspecting the installed package
 > and [model-provider reference](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
 > before updating SDK calls. The before/after snippets below are historical migration examples.
 
+For the current course, install the component packages in [requirements.txt](./requirements.txt).
+In particular, don't port the old `client.get_toolbox()` call from the table below:
+use the [runnable Toolbox consumer](./lesson-6-toolbox/toolbox_agent.py).
+For versioned agent resources rather than local framework agents, compare the
+[saved prompt and managed harness examples](./lesson-2-agent-development/saved-agents/README.md)
+with the [hosted runtime](./lesson-4-agentdeployment/README.md).
+
 > **Why this matters:** with the rebrand to **Microsoft Foundry**, the client surface moved
 > from `agent_framework.azure` (the old `AzureAI*` classes) to **`agent_framework.foundry`**
 > (`FoundryChatClient`, `FoundryAgent`). The old top-level hosted-tool classes
@@ -150,7 +157,7 @@ in `asyncio.run(...)` or an `async with` context.
 
 ---
 
-## 6. Advanced surfaces this course now uses
+## 6. Advanced surfaces at the time of migration
 
 | Capability | Import |
 |-----------|--------|

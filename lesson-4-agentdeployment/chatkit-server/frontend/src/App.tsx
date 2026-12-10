@@ -2,12 +2,12 @@ import { ChatKit, useChatKit } from "@openai/chatkit-react";
 import "./App.css";
 
 const CHATKIT_API_URL = "/chatkit";
-const CHATKIT_API_DOMAIN_KEY = "domain_pk_localhost_dev";
+const CHATKIT_API_DOMAIN_KEY = import.meta.env.VITE_CHATKIT_API_DOMAIN_KEY || "domain_pk_localhost_dev";
 
 /**
  * Developer Onboarding Assistant
  *
- * This ChatKit-based UI connects to the hosted multi-agent workflow
+ * This ChatKit-based UI connects to the hosted onboarding agent
  * on Microsoft Foundry. Users can:
  * - Search for colleagues and team members
  * - Get personalized learning recommendations

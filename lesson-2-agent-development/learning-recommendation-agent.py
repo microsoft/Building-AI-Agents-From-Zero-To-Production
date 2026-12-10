@@ -16,6 +16,8 @@ Usage:
 Then open http://localhost:8091 in your browser.
 """
 
+import logging
+
 from azure.identity.aio import AzureCliCredential
 from dotenv import load_dotenv
 
@@ -74,5 +76,6 @@ agent = client.as_agent(
 if __name__ == "__main__":
     from agent_framework.devui import serve
 
+    logging.basicConfig(level=logging.INFO)
     print("\nStarting DevUI server at http://localhost:8091")
     serve(entities=[agent], port=8091)
