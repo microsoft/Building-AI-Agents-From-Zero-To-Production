@@ -1,0 +1,4 @@
+# Optional: only for voice_mic.py (microphone and speaker mode). That mode is NOT VALIDATED in this course.
+# Windows and macOS wheels bundle PortAudio; on Linux install your distribution's PortAudio package first.
+-r requirements.txt
+sounddevice==0.5.6

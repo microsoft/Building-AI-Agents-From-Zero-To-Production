@@ -1,0 +1,60 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "find_colleagues",
+      "description": "Search the directory.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "skill": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "skill"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "find_learning_path",
+      "description": "Look up learning material.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_onboarding_checklist",
+      "description": "Get onboarding tasks.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string"
+          },
+          "week": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "role",
+          "week"
+        ]
+      }
+    }
+  }
+]

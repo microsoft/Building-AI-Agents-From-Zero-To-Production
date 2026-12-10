@@ -1,0 +1,16 @@
+# Dispatch identity "creator": the routine runs as the person who creates it. Use this only
+# when the agent's tools need delegated user access. It is accepted only at create time;
+# to change it later, delete and recreate the routine. Disabled so it is safe to inspect.
+description: Creator-identity example (course sample, disabled by default).
+enabled: false
+authorization:
+  identity: creator
+triggers:
+  weekday-evening:
+    type: schedule
+    cronExpression: "0 18 * * 1-5"
+    timeZone: UTC
+action:
+  type: invoke_agent_responses_api
+  agentName: standup-digest
+  input: "Summarise today. Yesterday: n/a. Today: n/a. Blockers: none."

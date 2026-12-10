@@ -1,0 +1,13 @@
+# Created disabled: it never fires until you run `enable`. Use this shape for anything you
+# want to review before it starts spending tokens. Friday 17:00, every week.
+description: Friday wrap-up digest (course sample, disabled by default).
+enabled: false
+triggers:
+  friday-wrap-up:
+    type: schedule
+    cronExpression: "0 17 * * 5"
+    timeZone: UTC
+action:
+  type: invoke_agent_responses_api
+  agentName: standup-digest
+  input: "Write the weekly wrap-up. Yesterday: demo done. Today: retro. Blockers: none."

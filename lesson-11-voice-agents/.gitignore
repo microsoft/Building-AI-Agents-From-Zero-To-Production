@@ -1,0 +1,7 @@
+.azure/
+.env
+.venv/
+__pycache__/
+*.pyc
+# Audio you record or save with --save-audio can contain a real voice; keep it out of git.
+*.wav

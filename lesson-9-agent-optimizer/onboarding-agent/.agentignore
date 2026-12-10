@@ -1,0 +1,10 @@
+# Keep these out of the code-deploy ZIP (.gitignore syntax). The evaluation dataset and
+# configuration stay on your machine; the optimizer reads them from the Foundry project.
+.azure/
+.venv/
+__pycache__/
+.env
+.env.*
+azure.yaml
+data/
+evals/

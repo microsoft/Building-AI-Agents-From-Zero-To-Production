@@ -1,0 +1,4 @@
+.env
+.azure/
+__pycache__/
+*.pyc

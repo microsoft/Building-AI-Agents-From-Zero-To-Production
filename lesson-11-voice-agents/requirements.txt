@@ -1,0 +1,4 @@
+# Lesson 11: the course stack plus the WebSocket library the Voice Live client needs.
+# azure-ai-projects 2.11.0 (pinned in the root file) provides project.voice_agents.realtime.
+-r ../requirements.txt
+websockets==17.4

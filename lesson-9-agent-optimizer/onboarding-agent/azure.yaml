@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+name: onboarding-optimizer
+services:
+  ai-project:
+    host: azure.ai.project
+  onboarding-optimizer:
+    host: azure.ai.agent
+    project: .
+    language: python
+    uses: [ai-project]
+    kind: hosted
+    name: onboarding-optimizer
+    description: Developer onboarding assistant that you improve with the agent optimizer.
+    codeConfiguration:
+      runtime: python_3_13
+      entryPoint: main.py
+    protocols:
+      - protocol: responses
+        version: 2.0.0
+    env:
+      OPTIMIZATION_LOCAL_DIR: .agent_configs
+      PYTHONNOUSERSITE: "1"
+    container:
+      resources:
+        cpu: "1"
+        memory: 2Gi
+infra:
+  provider: microsoft.foundry
