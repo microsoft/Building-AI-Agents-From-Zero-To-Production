@@ -1,56 +1,118 @@
-# Lekce 2 Vývoj agentů
+# Lekce 2: Vývoj agentů
 
-Vítejte v druhé lekci kurzu "Budování AI agenta od nuly do produkce"!
+Vítejte ve druhé lekci kurzu „Tvorba AI agentů od nuly až po produkční nasazení“!
 
-V této lekci pokryjeme:
+V této lekci se budeme věnovat:
 
-- Nástroje pro vytváření našich AI agentů
+- Nástrojům pro tvorbu našich AI agentů
   
-- Instrukce pro nastavení našich vývojových zdrojů
+- Pokynům k nastavení vývojových prostředků
 
-- Nejlepší postupy pro vývoj AI agentů
+- Osvědčeným postupům při vývoji AI agentů
   
-- Procházení kódu pro vytváření našich AI agentů
+- Podrobnému průchodu kódem pro tvorbu našich AI agentů
   
-Začněme pohledem na nástroje, které použijeme k tvorbě našich AI agentů.
+Začněme tím, že se podíváme na nástroje, které použijeme k tvorbě našich AI agentů.
 
-## Nástroje a instrukce k nastavení
+## Nástroje a pokyny k nastavení
 
 ### Microsoft Foundry
 
-Pro přístup k velkým jazykovým modelům (LLM) budeme používat [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry). Používání Foundry je spojeno s náklady, proto se ujistěte, že jste postupovali podle pokynů pro nastavení účtu, pokud již nemáte přístup.
+Pro přístup k velkým jazykovým modelům (LLM) budeme používat [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry). Používání Foundry je zpoplatněné, proto pokud k němu ještě nemáte přístup, postupujte podle pokynů k nastavení účtu.
 
-### OpenAI modely
+### Modely OpenAI
 
-Ukázky kódu agentů v tomto kurzu jsou nastaveny pro použití OpenAI modelů přes [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry).
+Ukázky kódu agentů v tomto kurzu jsou nastavené tak, aby používaly modely OpenAI prostřednictvím [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry).
 
-Použijte tuto příručku, jak nasadit model pomocí Foundry: [Nasazení Microsoft Foundry modelů v portálu Foundry](https://learn.microsoft.com/azure/ai-foundry/foundry-models/how-to/deploy-foundry-models?view=foundry-classic)
+V tomto průvodci se dozvíte, jak nasadit model pomocí Foundry: [Nasazení modelů Microsoft Foundry na portálu Foundry](https://learn.microsoft.com/azure/ai-foundry/foundry-models/how-to/deploy-foundry-models?view=foundry-classic)
 
-Pro tento kurz vyberte jeden model GPT-4.1 nebo novější.
+Vyberte jeden model řady GPT-5 (například `gpt-5.1`) pro tento kurz. Nepoužívejte vyřazené modely, jako jsou GPT-4o a GPT-4.1, jejichž životní cyklus končí v roce 2026.
 
 ### Microsoft Agent Framework
 
-Jak bylo zmíněno dříve, budeme používat [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) k vytvoření i orchestraci našich AI agentů.
+Jak už bylo zmíněno, budeme používat [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) k vytváření i orchestraci našich AI agentů.
 
-Pro instalaci Microsoft Agent Framework a dalších požadovaných balíčků spusťte následující příkaz v kořenovém adresáři tohoto projektu:
+Budete potřebovat **Python 3.12 nebo novější**. Chcete-li nainstalovat Microsoft Agent Framework a další požadované balíčky, spusťte následující příkaz v kořenovém adresáři tohoto projektu:
 
 ```bash
 pip install -r requirements.txt
 ```
 
+### Ověření v Azure
+
+Agenti se ověřují v Microsoft Foundry pomocí vašich přihlašovacích údajů Azure CLI
+(`AzureCliCredential`), proto se před spuštěním jakékoli ukázky musíte přihlásit:
+
+```bash
+az login
+# If you have more than one subscription, select the one with your Foundry project:
+az account set --subscription "<your-subscription-id>"
+```
+
+Ujistěte se, že váš účet má přiřazenou roli **Azure AI User** roli (nebo ekvivalentní roli) v projektu Foundry
+aby mohl volat rozhraní API modelů a agentů.
+
 ### Nastavení proměnných .env
 
-Pro spuštění ukázek kódu v tomto kurzu budete muset vytvořit soubor `.env` v kořenovém adresáři tohoto projektu.
+Chcete-li spustit ukázky kódu v tomto kurzu, musíte vytvořit `.env` soubor v kořenovém adresáři tohoto projektu. 
 
-Pro usnadnění můžete zkopírovat poskytnutý soubor `.env.example`:
+Pro usnadnění můžete zkopírovat poskytnutý `.env.example` soubor:
 
 ```bash
 cp .env.example .env
+``` 
+
+Pak vyplňte dvě proměnné, které agenti načítají (ze souboru `FoundryChatClient` se načtou
+automaticky):
+
+| Proměnná | Co označuje | Kde ji najít |
+|----------|------------|------------------|
+| `FOUNDRY_PROJECT_ENDPOINT` | Váš **projekt** koncový bod končící na `/api/projects/<project>` | portál Foundry → váš projekt → **Přehled** → *Koncové body* |
+| `FOUNDRY_MODEL` | Název nasazení modelu, na kterém běží vaši agenti (například `gpt-5.1`) | portál Foundry → **Modely + koncové body** |
+
+### Vytvoření vektorového úložiště zaměstnanců
+
+Jedna ukázka — **Agent pro vyhledávání zaměstnanců** — prohledává adresář zaměstnanců uložený ve
+Microsoft Foundry **vektorovém úložišti**. Vytvořte jej jednou a zkopírujte vypsané ID do svého `.env`
+jako `VECTOR_STORE_ID` (Spusťte z kořenového adresáře úložiště, aby načetl váš `.env`):
+
+```bash
+python lesson-2-agent-development/setup_vector_store.py
 ```
+
+### Spuštění ukázky
+
+Každý agent spouští vlastní místní DevUI. Například:
+
+```bash
+python lesson-2-agent-development/employee-search-agent.py
+```
+
+Poté otevřete vypsanou `http://localhost:<port>` adresu URL v prohlížeči a chatujte s agentem.
+
+## Agenti v této lekci
+
+Každá ukázka je samostatný agent vytvořený pomocí Microsoft Agent Framework. Dohromady
+implementují scénáře, které jste navrhli v [Lekci 1](../lesson-1-agent-design/README.md):
+
+| Ukázka | Scénář z lekce 1 | Použitý nástroj | Port |
+|--------|-------------------|-----------|------|
+| `employee-search-agent.py` | Scénář 1 — Vyhledávání zaměstnanců | Hostované ve Foundry **vyhledávání souborů** nad vektorovým úložištěm | 8090 |
+| `task-recommendation-agent.py` | Scénář 2 — Doporučení úkolů | **GitHub MCP** server (hostovaný nástroj MCP) | 8095 |
+| `azure-learning-agent.py` | Scénář 3 — Asistent pro práci s kódem (výzkum) | **Microsoft Learn MCP** server (hostovaný nástroj MCP) | 8092 |
+| `coding-agent.py` | Scénář 3 — Asistent pro práci s kódem (kód) | **Code Interpreter** | 8093 |
+| `learning-recommendation-agent.py` | Podpůrný agent | Learn MCP + uvažování | 8091 |
+| `agent-orchestration.py` | Propojuje scénáře | Víceagentní **předávání** orchestrace | 8094 |
+
+> **Poznámka k agentovi pro doporučování úkolů.** `task-recommendation-agent.py` potřebuje
+> `GITHUB_PERSONAL_ACCESS_TOKEN` ve vašem `.env` (vytvořte jej na
+> <https://github.com/settings/personal-access-tokens/new>). Čte nedávnou
+> aktivitu vývojáře na GitHubu a doporučuje 1–3 otevřené issues, které odpovídají požadavkům — přesně podle návrhu scénáře 2.
+> Toto je jediná ukázka, která volá GitHub; ostatním stačí váš projekt Foundry.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Upozornění**:
-Tento dokument byl přeložen pomocí AI překladatelské služby [Co-op Translator](https://github.com/Azure/co-op-translator). Přestože usilujeme o přesnost, mějte prosím na paměti, že automatické překlady mohou obsahovat chyby nebo nepřesnosti. Původní dokument v jeho mateřském jazyce by měl být považován za závazný zdroj. Pro zásadní informace se doporučuje profesionální lidský překlad. Nejsme odpovědni za jakákoliv nedorozumění nebo chybné výklady vzniklé použitím tohoto překladu.
+**Prohlášení o omezení odpovědnosti**:
+Tento dokument byl přeložen pomocí AI překladatelské služby [Co-op Translator](https://github.com/Azure/co-op-translator). Přestože usilujeme o co největší přesnost, mějte prosím na paměti, že automatizované překlady mohou obsahovat chyby nebo nepřesnosti. Originální dokument v jeho mateřském jazyce by měl být považován za autoritativní zdroj. Pro kritické informace se doporučuje profesionální lidský překlad. Nejsme odpovědní za jakékoli nedorozumění nebo nesprávné interpretace vzniklé použitím tohoto překladu.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->
