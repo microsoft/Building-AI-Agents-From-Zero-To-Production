@@ -1,113 +1,118 @@
-# レッスン2 エージェント開発
+# レッスン2：エージェント開発
 
-「ゼロからプロダクションまでの AI エージェント構築コース」の第2回レッスンへようこそ！
+「AIエージェントをゼロから本番環境まで構築するコース」の第2レッスンへようこそ!
 
-このレッスンでは以下を扱います：
+このレッスンでは、次の内容を扱います。
 
-- AIエージェント作成に使うツール
-
-- 開発用リソースのセットアップ手順
+- AIエージェントを作成するためのツール
+  
+- 開発環境のセットアップ手順
 
 - AIエージェント開発のベストプラクティス
-
+  
 - AIエージェント作成のコード解説
-
-まずは、AIエージェントを作成するためのツールを見ていきましょう。
+  
+まず、AIエージェントの作成に使用するツールを見ていきましょう。
 
 ## ツールとセットアップ手順
 
 ### Microsoft Foundry
 
-大規模言語モデル（LLM）へのアクセスには [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry) を使用します。Foundryの利用には費用が発生するため、まだアクセス権を持っていない場合はアカウント設定の指示に従ってください。
+大規模言語モデルへのアクセスには (LLM) を使用します [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry)Foundryの使用には費用がかかるため、まだアクセス権がない場合は、アカウントのセットアップ手順に従ってください。
 
-### OpenAI Models
+### OpenAIモデル
 
-このコースのエージェントコードのサンプルは、[Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry) を通じてOpenAIモデルを使用するよう設定されています。
+このコースのエージェントのコードサンプルは、OpenAIモデルを次のサービス経由で使用するように設定されています。 [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry).
 
-Foundryでモデルをデプロイする方法はこちらのガイドを参照してください: [Deploy Microsoft Foundry Models in the Foundry portal](https://learn.microsoft.com/azure/ai-foundry/foundry-models/how-to/deploy-foundry-models?view=foundry-classic)
+Foundryを使用してモデルをデプロイする方法については、こちらのガイドをご覧ください。 [FoundryポータルでMicrosoft Foundryモデルをデプロイする](https://learn.microsoft.com/azure/ai-foundry/foundry-models/how-to/deploy-foundry-models?view=foundry-classic)
 
-本コースではGPT-4.1以上のモデルを1つ選択してください。
+GPT-5シリーズのモデルを1つ選択してください (たとえば `gpt-5.1`) このコースではそのモデルを使用します。2026年にサポート終了となるGPT-4oやGPT-4.1など、廃止予定のモデルは避けてください。
 
 ### Microsoft Agent Framework
 
-前述の通り、AIエージェントの作成とオーケストレーションには [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) を使用します。
+先述のとおり、ここでは [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) を使用して、AIエージェントの作成とオーケストレーションの両方を行います。
 
-Microsoft Agent Frameworkおよびその他必要なパッケージをインストールするには、このプロジェクトのルートディレクトリで次のコマンドを実行してください：
+必要なものは **Python 3.12以降**. Microsoft Agent Frameworkやその他の必要なパッケージをインストールするには、このプロジェクトのルートディレクトリで次のコマンドを実行してください。
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Azureでの認証
+### Azureで認証する
 
-エージェントはAzure CLIの資格情報（`AzureCliCredential`）を使用してMicrosoft Foundryに対する認証を行います。そのため、サンプルを実行する前にサインインする必要があります。
+エージェントはAzure CLIの認証情報を使用してMicrosoft Foundryに対して認証するため
+(`AzureCliCredential`)、サンプルを実行する前にサインインする必要があります。
 
 ```bash
 az login
-# 複数のサブスクリプションがある場合は、Foundryプロジェクトが含まれるサブスクリプションを選択してください：
+# If you have more than one subscription, select the one with your Foundry project:
 az account set --subscription "<your-subscription-id>"
 ```
 
-モデルやエージェントのAPIを呼び出せるよう、使用するアカウントにFoundryプロジェクトでの**Azure AI User**ロール（または同等の権限）が割り当てられていることを確認してください。
+アカウントに次のロールが割り当てられていることを確認してください。 **Azure AI User** ロール (または同等のロール) Foundryの
+プロジェクトでモデルとエージェントのAPIを呼び出せるようにします。
 
-### .env変数の設定
+### .env変数を設定する
 
-このコースのコードサンプルを実行するには、このプロジェクトのルートディレクトリに `.env` ファイルを作成する必要があります。
+このコースのコードサンプルを実行するには、次のファイルを作成する必要があります。 `.env` このプロジェクトのルートディレクトリにある 
 
-簡単にするために、用意された `.env.example` ファイルをコピーしてください：
+簡単に設定できるよう、用意されている `.env.example` ファイルをコピーできます。
 
 ```bash
 cp .env.example .env
-```
+``` 
 
-次に、エージェントが読み取る2つの変数を設定します（`FoundryChatClient` がこれらを自動的に認識します）：
+次に、エージェントが読み込む2つの変数を入力します (なお、 `FoundryChatClient` がこれらを
+自動的に取得します):
 
 | 変数 | 内容 | 確認場所 |
 |----------|------------|------------------|
-| `FOUNDRY_PROJECT_ENDPOINT` | Foundry **プロジェクト**のエンドポイント（`/api/projects/<project>` で終わるもの） | Foundryポータル → 対象プロジェクト → **Overview** → *Endpoints* |
-| `FOUNDRY_MODEL` | エージェントが実行されるモデルのデプロイ名（例: `gpt-5.1`） | Foundryポータル → **Models + endpoints** |
+| `FOUNDRY_PROJECT_ENDPOINT` | Foundryの <strong>プロジェクト</strong> エンドポイント（末尾が `/api/projects/<project>` | Foundryポータル → プロジェクト → <strong>概要</strong> → <em>エンドポイント</em> |
+| `FOUNDRY_MODEL` | エージェントが実行するモデルのデプロイ名 (たとえば `gpt-5.1`) | Foundryポータル → **モデル + エンドポイント** |
 
-### 従業員用ベクトルストアの作成
+### 従業員ベクトルストアを作成する
 
-サンプルの一つである**従業員検索エージェント（Employee Search Agent）**は、Microsoft Foundryの**ベクトルストア**に格納された従業員ディレクトリを検索します。ベクトルストアを一度作成し、出力されたIDをコピーして、`.env` ファイルに `VECTOR_STORE_ID` として設定してください（`.env` ファイルを読み込めるよう、リポジトリのルートディレクトリから実行してください）：
+サンプルの1つである <strong>従業員検索エージェント</strong> は、次の場所に保存されている従業員ディレクトリを検索します。
+Microsoft Foundry <strong>ベクトルストア</strong>. 一度作成し、表示されたIDを次の場所にコピーします。 `.env`
+次の変数として `VECTOR_STORE_ID` (リポジトリのルートから実行すると、指定した設定が読み込まれます。 `.env`):
 
 ```bash
 python lesson-2-agent-development/setup_vector_store.py
 ```
 
-### サンプルの実行
+### サンプルを実行する
 
-各エージェントは、それぞれ独自のローカルDevUI（開発用UI）で動作します。例：
+各エージェントは独自のローカルDevUIを起動します。例：
 
 ```bash
 python lesson-2-agent-development/employee-search-agent.py
 ```
 
-その後、表示された `http://localhost:<port>` というURLをブラウザで開き、エージェントとチャットを行います。
+次に、表示された `http://localhost:<port>` URLをブラウザーで開くと、エージェントとチャットできます。
 
-## 本レッスンのエージェント
+## このレッスンのエージェント
 
-各サンプルは、Microsoft Agent Frameworkを使用して構築された独立したエージェントです。これらを組み合わせることで、[レッスン1](../lesson-1-agent-design/README.md)で設計したシナリオが実装されます：
+各サンプルは、Microsoft Agent Frameworkで構築されたスタンドアロンのエージェントです。これらを組み合わせて、次の内容を
+設計したシナリオとして実装します。 [レッスン1](../lesson-1-agent-design/README.md):
 
 | サンプル | レッスン1のシナリオ | 使用するツール | ポート |
 |--------|-------------------|-----------|------|
-| `employee-search-agent.py` | シナリオ1 — 従業員検索 | ベクターストアに対するFoundryホスト型**ファイル検索** | 8090 |
-| `task-recommendation-agent.py` | シナリオ2 — タスク推奨 | **GitHub MCP**サーバー（ホスト型MCPツール） | 8095 |
-| `azure-learning-agent.py` | シナリオ3 — コードアシスタント（調査） | **Microsoft Learn MCP**サーバー（ホスト型MCPツール） | 8092 |
-| `coding-agent.py` | シナリオ3 — コードアシスタント（コーディング） | **Code Interpreter** | 8093 |
-| `learning-recommendation-agent.py` | サポート用エージェント | Learn MCP + 推論 | 8091 |
-| `agent-orchestration.py` | シナリオの統合 | マルチエージェント**ハンドオフ**・オーケストレーション | 8094 |
+| `employee-search-agent.py` | シナリオ1 — 従業員検索 | Foundryでホストされた <strong>ファイル検索</strong> ベクトルストアを使用 | 8090 |
+| `task-recommendation-agent.py` | シナリオ2 — タスクのレコメンデーション | **GitHub MCP** サーバー (ホストされたMCPツール) | 8095 |
+| `azure-learning-agent.py` | シナリオ3 — コードアシスタント (調査) | **Microsoft Learn MCP** サーバー (ホストされたMCPツール) | 8092 |
+| `coding-agent.py` | シナリオ3 — コードアシスタント (コード) | <strong>コードインタープリター</strong> | 8093 |
+| `learning-recommendation-agent.py` | サポートエージェント | Learn MCP + 推論 | 8091 |
+| `agent-orchestration.py` | シナリオ全体をつなぐ | マルチエージェント <strong>ハンドオフ</strong> オーケストレーション | 8094 |
 
-> **タスク推奨エージェントに関する注記:** `task-recommendation-agent.py` を動作させるには、
-> `.env` ファイルに `GITHUB_PERSONAL_ACCESS_TOKEN` を設定する必要があります
-> （トークンは <https://github.com/settings/personal-access-tokens/new> で作成してください）。
-> このエージェントは、開発者の最近のGitHubアクティビティを読み取り、
-> それに合致するオープンなIssueを1〜3件推奨します。これはまさにシナリオ2の設計そのものです。
-> GitHubを呼び出すサンプルはこれだけであり、他のサンプルはFoundryプロジェクトのみを必要とします。
+> **タスクのレコメンデーションエージェントに関する注意.** `task-recommendation-agent.py` 次のものが必要です。
+> `GITHUB_PERSONAL_ACCESS_TOKEN` アカウントに `.env` (こちらで作成してください
+> <https://github.com/settings/personal-access-tokens/new>)。エージェントは開発者の最近の
+> GitHubのアクティビティを読み取り、一致する未解決のIssueを1～3件おすすめします。これはシナリオ2で設計した内容そのものです。
+> GitHubを呼び出すサンプルはこれだけです。それ以外のサンプルに必要なのは、Foundryプロジェクトのみです。
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**免責事項**：  
-本書類はAI翻訳サービス「[Co-op Translator](https://github.com/Azure/co-op-translator)」を使用して翻訳されました。正確性を期していますが、自動翻訳には誤りや不正確な部分が含まれる場合があります。原文の言語による文書が公式の情報源として優先されるべきです。重要な情報については、専門の人間による翻訳を推奨します。本翻訳の使用により生じた誤解や誤訳について、当方は一切責任を負いかねます。
+**免責事項**：
+本書類は AI 翻訳サービス [Co-op Translator](https://github.com/Azure/co-op-translator) を使用して翻訳されています。正確性を期していますが、自動翻訳には誤りや不正確な部分が含まれる可能性があることをご承知おきください。原文の原語版が正式な情報源とみなされるべきです。重要な情報については、専門の人間による翻訳を推奨します。本翻訳の利用により生じたいかなる誤解や解釈違いについても、当方は責任を負いかねます。
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

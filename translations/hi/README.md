@@ -4,14 +4,14 @@
 
 ### 🌐 बहुभाषी समर्थन
 
-#### GitHub एक्शन के माध्यम से समर्थित (स्वचालित और हमेशा अपडेट)
+#### अनुवादों का रखरखाव [Co-op Translator द्वारा किया जाता है](https://github.com/Azure/co-op-translator)
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
-[Arabic](../ar/README.md) | [Bengali](../bn/README.md) | [Bulgarian](../bg/README.md) | [Burmese (Myanmar)](../my/README.md) | [Chinese (Simplified)](../zh-CN/README.md) | [Chinese (Traditional, Hong Kong)](../zh-HK/README.md) | [Chinese (Traditional, Macau)](../zh-MO/README.md) | [Chinese (Traditional, Taiwan)](../zh-TW/README.md) | [Croatian](../hr/README.md) | [Czech](../cs/README.md) | [Danish](../da/README.md) | [Dutch](../nl/README.md) | [Estonian](../et/README.md) | [Finnish](../fi/README.md) | [French](../fr/README.md) | [German](../de/README.md) | [Greek](../el/README.md) | [Hebrew](../he/README.md) | [Hindi](./README.md) | [Hungarian](../hu/README.md) | [Indonesian](../id/README.md) | [Italian](../it/README.md) | [Japanese](../ja/README.md) | [Kannada](../kn/README.md) | [Khmer](../km/README.md) | [Korean](../ko/README.md) | [Lithuanian](../lt/README.md) | [Malay](../ms/README.md) | [Malayalam](../ml/README.md) | [Marathi](../mr/README.md) | [Nepali](../ne/README.md) | [Nigerian Pidgin](../pcm/README.md) | [Norwegian](../no/README.md) | [Persian (Farsi)](../fa/README.md) | [Polish](../pl/README.md) | [Portuguese (Brazil)](../pt-BR/README.md) | [Portuguese (Portugal)](../pt-PT/README.md) | [Punjabi (Gurmukhi)](../pa/README.md) | [Romanian](../ro/README.md) | [Russian](../ru/README.md) | [Serbian (Cyrillic)](../sr/README.md) | [Slovak](../sk/README.md) | [Slovenian](../sl/README.md) | [Spanish](../es/README.md) | [Swahili](../sw/README.md) | [Swedish](../sv/README.md) | [Tagalog (Filipino)](../tl/README.md) | [Tamil](../ta/README.md) | [Telugu](../te/README.md) | [Thai](../th/README.md) | [Turkish](../tr/README.md) | [Ukrainian](../uk/README.md) | [Urdu](../ur/README.md) | [Vietnamese](../vi/README.md)
+[अरबी](../ar/README.md) | [बंगाली](../bn/README.md) | [बल्गेरियाई](../bg/README.md) | [बर्मी (म्यांमार)](../my/README.md) | [चीनी (सरलीकृत)](../zh-CN/README.md) | [चीनी (पारंपरिक, हांगकांग)](../zh-HK/README.md) | [चीनी (पारंपरिक, मकाऊ)](../zh-MO/README.md) | [चीनी (पारंपरिक, ताइवान)](../zh-TW/README.md) | [क्रोएशियाई](../hr/README.md) | [चेक](../cs/README.md) | [डेनिश](../da/README.md) | [डच](../nl/README.md) | [एस्टोनियाई](../et/README.md) | [फ़िनिश](../fi/README.md) | [फ़्रेंच](../fr/README.md) | [जर्मन](../de/README.md) | [यूनानी](../el/README.md) | [हिब्रू](../he/README.md) | [हिंदी](./README.md) | [हंगेरियन](../hu/README.md) | [इंडोनेशियाई](../id/README.md) | [इतालवी](../it/README.md) | [जापानी](../ja/README.md) | [कन्नड़](../kn/README.md) | [खमेर](../km/README.md) | [कोरियाई](../ko/README.md) | [लिथुआनियाई](../lt/README.md) | [मलय](../ms/README.md) | [मलयालम](../ml/README.md) | [मराठी](../mr/README.md) | [नेपाली](../ne/README.md) | [नाइजीरियाई पिजिन](../pcm/README.md) | [नॉर्वेजियन](../no/README.md) | [फ़ारसी (फ़ारसी)](../fa/README.md) | [पोलिश](../pl/README.md) | [पुर्तगाली (ब्राज़ील)](../pt-BR/README.md) | [पुर्तगाली (पुर्तगाल)](../pt-PT/README.md) | [पंजाबी (गुरुमुखी)](../pa/README.md) | [रोमानियाई](../ro/README.md) | [रूसी](../ru/README.md) | [सर्बियाई (सिरिलिक)](../sr/README.md) | [स्लोवाक](../sk/README.md) | [स्लोवेनियाई](../sl/README.md) | [स्पैनिश](../es/README.md) | [स्वाहिली](../sw/README.md) | [स्वीडिश](../sv/README.md) | [टैगलॉग (फ़िलिपीनो)](../tl/README.md) | [तमिल](../ta/README.md) | [तेलुगु](../te/README.md) | [थाई](../th/README.md) | [तुर्की](../tr/README.md) | [यूक्रेनी](../uk/README.md) | [उर्दू](../ur/README.md) | [वियतनामी](../vi/README.md)
 
 > **स्थानीय रूप से क्लोन करना पसंद है?**
 >
-> यह रिपॉजिटरी 50+ भाषा अनुवाद शामिल करती है जो डाउनलोड आकार को काफी बढ़ा देती है। अनुवादों के बिना क्लोन करने के लिए, sparse checkout का उपयोग करें:
+> इस रिपॉज़िटरी में 50 से अधिक भाषाओं में अनुवाद शामिल हैं, जिससे डाउनलोड का आकार काफ़ी बढ़ जाता है। अनुवादों के बिना क्लोन करने के लिए स्पार्स चेकआउट का उपयोग करें:
 >
 > **Bash / macOS / Linux:**
 > ```bash
@@ -27,154 +27,152 @@
 > git sparse-checkout set --no-cone "/*" "!translations" "!translated_images"
 > ```
 >
-> इससे आपको आवश्यक सब कुछ मिलता है जिससे कोर्स पूरा करना बहुत तेजी से डाउनलोड के साथ संभव होता है।
+> इससे आपको पाठ्यक्रम पूरा करने के लिए आवश्यक सब कुछ बहुत तेज़ डाउनलोड के साथ मिल जाएगा।
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE END -->
 
-## AI एजेंट विकास जीवनचक्र की मूल बातें सिखाने वाला कोर्स
+## AI एजेंट विकास जीवनचक्र की मूल बातें सिखाने वाला पाठ्यक्रम
 
-[![GitHub license](https://img.shields.io/github/license/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/blob/master/LICENSE?WT.mc_id=academic-105485-koreyst)
-[![GitHub contributors](https://img.shields.io/github/contributors/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/graphs/contributors/?WT.mc_id=academic-105485-koreyst)
-[![GitHub issues](https://img.shields.io/github/issues/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/issues/?WT.mc_id=academic-105485-koreyst)
-[![GitHub pull-requests](https://img.shields.io/github/issues-pr/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/pulls/?WT.mc_id=academic-105485-koreyst)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com?WT.mc_id=academic-105485-koreyst)
+[![GitHub लाइसेंस](https://img.shields.io/github/license/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/blob/master/LICENSE?WT.mc_id=academic-105485-koreyst)
+[![GitHub योगदानकर्ता](https://img.shields.io/github/contributors/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/graphs/contributors/?WT.mc_id=academic-105485-koreyst)
+[![GitHub समस्याएँ](https://img.shields.io/github/issues/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/issues/?WT.mc_id=academic-105485-koreyst)
+[![GitHub पुल अनुरोध](https://img.shields.io/github/issues-pr/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/pulls/?WT.mc_id=academic-105485-koreyst)
+[![पुल अनुरोधों का स्वागत है](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com?WT.mc_id=academic-105485-koreyst)
 
 [![Microsoft Foundry Discord](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/Kuaw3ktsu6)
 
-## 🌱 शुरुआत करना
+## 🌱 शुरुआत करें
 
-इस कोर्स में AI एजेंट बनाने और तैनात करने के मूलभूत पाठ शामिल हैं।
+इस पाठ्यक्रम में AI एजेंट बनाने और तैनात करने की मूल बातें सिखाने वाले पाठ शामिल हैं।
 
-प्रत्येक पाठ पिछली कड़ी पर आधारित है, इसलिए हम अनुशंसा करते हैं कि आप शुरुआत से शुरू करें और अंत तक काम करें।
+हर पाठ पिछले पाठ पर आधारित है, इसलिए हमारा सुझाव है कि शुरुआत से शुरू करें और अंत तक क्रम से आगे बढ़ें।
 
-यदि आप AI एजेंट विषयों के बारे में और जानना चाहते हैं, तो आप [AI एजेंट्स फॉर बिगिनर्स कोर्स](https://aka.ms/ai-agents-beginners) देख सकते हैं।
+यदि आप AI एजेंट के विषयों के बारे में और जानना चाहते हैं, तो आप यह पाठ्यक्रम देख सकते हैं: [शुरुआती लोगों के लिए AI एजेंट पाठ्यक्रम](https://aka.ms/ai-agents-beginners).
 
-### अन्य शिक्षार्थियों से मिलें, अपने सवालों के जवाब पाएं
+### अन्य शिक्षार्थियों से मिलें और अपने सवालों के जवाब पाएँ
 
-यदि आप फंसे हैं या AI एजेंट बनाने के संबंध में कोई प्रश्न है, तो हमारे समर्पित Discord चैनल में शामिल हों [Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6)।
+यदि आप अटक जाएँ या AI एजेंट बनाने के बारे में कोई सवाल हो, तो हमारे समर्पित Discord चैनल से जुड़ें: [Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6).
 
 ### आपको क्या चाहिए
 
+हर पाठ का अपना कोड नमूना है, जिसे आप स्थानीय रूप से चला सकते हैं। आप [इस रिपॉज़िटरी का फ़ोर्क बना सकते हैं](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/fork) ताकि अपनी प्रति बना सकें।
 
-प्रत्येक पाठ का अपना कोड नमूना होता है जिसे आप स्थानीय रूप से चला सकते हैं। आप अपनी खुद की कॉपी बनाने के लिए [इस रिपॉ को फोर्क कर सकते हैं](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/fork)।
-
-यह कोर्स वर्तमान में निम्नलिखित उपयोग करता है:
+इस पाठ्यक्रम में फ़िलहाल निम्नलिखित का उपयोग किया जाता है:
 
 - [Microsoft Agent Framework (MAF)](https://aka.ms/ai-agents-beginners/agent-framework)
-- [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry) — एक प्रोजेक्ट जिसमें **GPT-5 सीरीज** मॉडल तैनात है (उदाहरण के लिए `gpt-5.1`)। कृपया खोए हुए GPT-4o / GPT-4.1 मॉडलों का उपयोग **नहीं** करें।
+- [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry) — ऐसा प्रोजेक्ट जिसमें तैनात **GPT-5 श्रृंखला का** मॉडल हो (उदाहरण के लिए `gpt-5.1`)। **नहीं** सेवानिवृत्त GPT-4o / GPT-4.1 मॉडल का उपयोग करें।
 - [Azure OpenAI Service](https://azure.microsoft.com/products/ai-foundry/models/openai)
-- [Azure CLI](https://learn.microsoft.com/cli/azure/authenticate-azure-cli?view=azure-cli-latest) — किसी भी नमूना को चलाने से पहले `az login` के साथ साइन इन करें
+- [Azure CLI](https://learn.microsoft.com/cli/azure/authenticate-azure-cli?view=azure-cli-latest) — नमूना चलाने से पहले `az login` से साइन इन करें
 - **Python 3.12 या बाद का संस्करण**
 
-कृपया सुनिश्चित करें कि आपके पास शुरू करने से पहले इन सेवाओं तक पहुंच है।
+शुरू करने से पहले सुनिश्चित करें कि आपको इन सेवाओं का उपयोग करने की अनुमति है।
 
-> **💰 लागत और सफाई।** हैंड्स-ऑन पाठ वास्तविक Azure संसाधन बनाते हैं — एक Microsoft Foundry
-> प्रोजेक्ट, एक मॉडल तैनाती, एक वेक्टर स्टोर, और (पाठ 4–6 में) होस्ट किए गए एजेंट और टूलबॉक्स।
-> ये होते हुए लागत उत्पन्न कर सकते हैं। जब आप एक पाठ — या पूरा कोर्स — समाप्त कर लें, तो
-> उन संसाधनों को हटा दें जिनकी आपको अब आवश्यकता नहीं है। सबसे सरल तरीका यह है कि सब कुछ एक समर्पित संसाधन
-> समूह में रखें और जब आप समाप्त कर लें तो पूरे समूह को हटा दें:
+> **💰 लागत और सफ़ाई.** व्यावहारिक पाठों में वास्तविक Azure संसाधन बनाए जाते हैं — Microsoft Foundry
+> प्रोजेक्ट, मॉडल परिनियोजन, वेक्टर स्टोर, और (पाठ 4–6 में) होस्ट किए गए एजेंट और टूलबॉक्स।
+> इनके मौजूद रहने के दौरान लागत लग सकती है। कोई पाठ — या पूरा पाठ्यक्रम — पूरा करने पर उन
+> संसाधनों को हटा दें जिनकी अब आपको आवश्यकता नहीं है। सबसे आसान तरीका है कि सब कुछ एक समर्पित संसाधन
+> समूह में रखें और काम पूरा होने पर पूरा समूह हटा दें:
 >
 > ```bash
 > az group delete --name <your-resource-group> --yes --no-wait
 > ```
 >
-> आप Foundry पोर्टल से व्यक्तिगत एजेंट, वेक्टर स्टोर, और टूलबॉक्स भी हटा सकते हैं।
+> आप Foundry पोर्टल से अलग-अलग एजेंट, वेक्टर स्टोर और टूलबॉक्स भी हटा सकते हैं।
 
-> **मॉडल पर नोट।** यह कोर्स सभी मॉडलों को **Microsoft Foundry** के माध्यम से सेवा देता है। यह **GitHub Models** का उपयोग **नहीं** करता है, जिसे **30 जुलाई, 2026** को रिटायर किया जा रहा है — Microsoft Foundry आधिकारिक माइग्रेशन मार्ग है। यदि आपके पास पुराना कोड है जो GitHub Models को कॉल करता है, तो इसे Foundry मॉडल तैनाती की ओर निर्देशित करें।
+> **मॉडलों के बारे में टिप्पणी.** इस पाठ्यक्रम में सभी मॉडल इनके माध्यम से उपलब्ध कराए जाते हैं: **Microsoft Foundry**. यह **नहीं**
+> करता *GitHub Models का उपयोग*, जो 30 जुलाई, 2026 को **सेवानिवृत्त हो रहा है** — Microsoft Foundry
+> आधिकारिक माइग्रेशन मार्ग है। यदि आपके पास GitHub Models को कॉल करने वाला पुराना कोड है, तो उसे इसके बजाय Foundry के
+> मॉडल परिनियोजन की ओर निर्देशित करें।
 
-
-
-
-मॉडल होस्टिंग और सेवाओं के आसपास अधिक विकल्प जल्द ही आएंगे।
+मॉडल होस्टिंग और सेवाओं के बारे में और विकल्प जल्द आ रहे हैं। 
 
 ## 🗃️ पाठ
 
-| **पाठ**          | **विवरण**                                                                                      |
+| **पाठ**         | **विवरण**                                                                                  |
 |--------------------|--------------------------------------------------------------------------------------------------|
-| [एजेंट डिज़ाइन](./lesson-1-agent-design/README.md)       | हमारे "डेवलपर ऑनबोर्डिंग" एजेंट उपयोग मामले का परिचय और प्रभावी एजेंट डिजाइन कैसे करें              |
-| [एजेंट विकास](./lesson-2-agent-development/README.md)    | Microsoft Agent Framework (MAF) का उपयोग करते हुए, नए डेवलपर्स की मदद के लिए विशिष्ट एजेंट बनाएं।       |
-| [एजेंट मूल्यांकन](./lesson-3-agent-evals/README.md)  | Microsoft Foundry का उपयोग करके पता लगाएं कि हमारे AI एजेंट किस प्रकार प्रदर्शन कर रहे हैं और उन्हें कैसे बेहतर बनाया जाए। |
-| [एजेंट तैनाती](./lesson-4-agentdeployment/README.md)   | Microsoft Foundry होस्ट किए गए एजेंट और OpenAI ChatKit का उपयोग करके AI एजेंट को प्रोडक्शन में तैनात करना देखें।       |
-| [प्रोडक्शन होस्टेड एजेंट](./lesson-5-hosted-agents-production/README.md)   | एक होस्टेड एजेंट को उद्यम प्रोडक्शन में ले जाएं: होस्टेड एजेंट vs कैपेबिलिटी होस्ट, अपना खुद का स्टोरेज, मेमोरी, और गवर्नेंस लेकर आएं।       |
-| [Microsoft टूलबॉक्स](./lesson-6-toolbox/README.md)   | उपकरणों को एक बार परिभाषित करें और उन्हें केंद्रीकृत रूप से शासन करें: एक टूलबॉक्स बनाएं, इसे एक एजेंट से एक MCP एंडपॉइंट के माध्यम से उपभोग करें, और सुरक्षित रूप से संस्करण नियंत्रित करें।       |
-| [मल्टी-एजेंट और A2A](./lesson-7-multi-agent-a2a/README.md)   | एजेंटों को नेटवर्क सेवाओं के रूप में संयोजित करें: एक एजेंट को खुले Agent-to-Agent (A2A) प्रोटोकॉल पर एक्सपोज़ करें और एक दूरस्थ एजेंट को एक समकक्ष के रूप में उपभोग करें।       |
+| [एजेंट डिज़ाइन](./lesson-1-agent-design/README.md)       | हमारे "डेवलपर ऑनबोर्डिंग" एजेंट उपयोग मामले और प्रभावी एजेंट डिज़ाइन करने के तरीके का परिचय  |
+| [एजेंट विकास](./lesson-2-agent-development/README.md)  | Microsoft Agent Framework का उपयोग करके (MAF)नए डेवलपरों को ऑनबोर्ड करने में मदद के लिए विशेषज्ञ एजेंटों का एक समूह बनाएँ।       |
+| [एजेंट मूल्यांकन](./lesson-3-agent-evals/README.md)  | Microsoft Foundry का उपयोग करके पता लगाएँ कि हमारे AI एजेंट कितना अच्छा प्रदर्शन कर रहे हैं और उन्हें कैसे बेहतर बनाया जाए। |
+| [एजेंट परिनियोजन](./lesson-4-agentdeployment/README.md)   | Microsoft Foundry के होस्ट किए गए एजेंट और OpenAI ChatKit का उपयोग करके देखें कि AI एजेंट को प्रोडक्शन में कैसे तैनात किया जाता है।       |
+| [प्रोडक्शन में होस्ट किए गए एजेंट](./lesson-5-hosted-agents-production/README.md)   | होस्ट किए गए एजेंट को एंटरप्राइज़ प्रोडक्शन तक ले जाएँ: होस्ट किए गए एजेंट बनाम क्षमता होस्ट, अपना स्टोरेज लाएँ, मेमोरी और गवर्नेंस।       |
+| [Microsoft Toolbox](./lesson-6-toolbox/README.md)   | टूल एक बार परिभाषित करें और उन्हें केंद्र में नियंत्रित करें: एक टूलबॉक्स बनाएँ, एक MCP एंडपॉइंट के ज़रिए उसे किसी एजेंट से उपयोग करें और टूल को सुरक्षित रूप से संस्करणित करें।       |
+| [मल्टी-एजेंट और A2A](./lesson-7-multi-agent-a2a/README.md)   | एजेंटों को नेटवर्क वाली सेवाओं के रूप में संयोजित करें: किसी एजेंट को खुले Agent-to-Agent (A2A) प्रोटोकॉल पर उपलब्ध कराएँ और किसी दूरस्थ एजेंट को समकक्ष के रूप में उपयोग करें।       |
 
 
 ## 🎒 अन्य पाठ्यक्रम
 
-हमारी टीम अन्य कोर्स भी बनाती है! देखें:
+हमारी टीम अन्य पाठ्यक्रम तैयार करती है! इन्हें देखें:
 
 <!-- CO-OP TRANSLATOR OTHER COURSES START -->
 ### LangChain
-[![LangChain4j for Beginners](https://img.shields.io/badge/LangChain4j%20for%20Beginners-22C55E?style=for-the-badge&&labelColor=E5E7EB&color=0553D6)](https://aka.ms/langchain4j-for-beginners)
-[![LangChain.js for Beginners](https://img.shields.io/badge/LangChain.js%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=0553D6)](https://aka.ms/langchainjs-for-beginners?WT.mc_id=m365-94501-dwahlin)
-[![LangChain for Beginners](https://img.shields.io/badge/LangChain%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=0553D6)](https://github.com/microsoft/langchain-for-beginners?WT.mc_id=m365-94501-dwahlin)
+[![शुरुआती लोगों के लिए LangChain4j](https://img.shields.io/badge/LangChain4j%20for%20Beginners-22C55E?style=for-the-badge&&labelColor=E5E7EB&color=0553D6)](https://aka.ms/langchain4j-for-beginners)
+[![शुरुआती लोगों के लिए LangChain.js](https://img.shields.io/badge/LangChain.js%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=0553D6)](https://aka.ms/langchainjs-for-beginners?WT.mc_id=m365-94501-dwahlin)
+[![शुरुआती लोगों के लिए LangChain](https://img.shields.io/badge/LangChain%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=0553D6)](https://github.com/microsoft/langchain-for-beginners?WT.mc_id=m365-94501-dwahlin)
 ---
 
-### Azure / एज / MCP / एजेंट
-[![AZD for Beginners](https://img.shields.io/badge/AZD%20for%20Beginners-0078D4?style=for-the-badge&labelColor=E5E7EB&color=0078D4)](https://github.com/microsoft/AZD-for-beginners?WT.mc_id=academic-105485-koreyst)
-[![Edge AI for Beginners](https://img.shields.io/badge/Edge%20AI%20for%20Beginners-00B8E4?style=for-the-badge&labelColor=E5E7EB&color=00B8E4)](https://github.com/microsoft/edgeai-for-beginners?WT.mc_id=academic-105485-koreyst)
-[![MCP for Beginners](https://img.shields.io/badge/MCP%20for%20Beginners-009688?style=for-the-badge&labelColor=E5E7EB&color=009688)](https://github.com/microsoft/mcp-for-beginners?WT.mc_id=academic-105485-koreyst)
-[![AI Agents for Beginners](https://img.shields.io/badge/AI%20Agents%20for%20Beginners-00C49A?style=for-the-badge&labelColor=E5E7EB&color=00C49A)](https://github.com/microsoft/ai-agents-for-beginners?WT.mc_id=academic-105485-koreyst)
-
----
- 
-### जनरेटिव AI सीरीज
-
-[![शुरुआती के लिए जेनेरेटिव एआई](https://img.shields.io/badge/Generative%20AI%20for%20Beginners-8B5CF6?style=for-the-badge&labelColor=E5E7EB&color=8B5CF6)](https://github.com/microsoft/generative-ai-for-beginners?WT.mc_id=academic-105485-koreyst)
-[![जेनेरेटिव एआई (.NET)](https://img.shields.io/badge/Generative%20AI%20(.NET)-9333EA?style=for-the-badge&labelColor=E5E7EB&color=9333EA)](https://github.com/microsoft/Generative-AI-for-beginners-dotnet?WT.mc_id=academic-105485-koreyst)
-[![जेनेरेटिव एआई (जावा)](https://img.shields.io/badge/Generative%20AI%20(Java)-C084FC?style=for-the-badge&labelColor=E5E7EB&color=C084FC)](https://github.com/microsoft/generative-ai-for-beginners-java?WT.mc_id=academic-105485-koreyst)
-[![जेनेरेटिव एआई (जावास्क्रिप्ट)](https://img.shields.io/badge/Generative%20AI%20(JavaScript)-E879F9?style=for-the-badge&labelColor=E5E7EB&color=E879F9)](https://github.com/microsoft/generative-ai-with-javascript?WT.mc_id=academic-105485-koreyst)
+### Azure / Edge / MCP / एजेंट
+[![शुरुआती लोगों के लिए AZD](https://img.shields.io/badge/AZD%20for%20Beginners-0078D4?style=for-the-badge&labelColor=E5E7EB&color=0078D4)](https://github.com/microsoft/AZD-for-beginners?WT.mc_id=academic-105485-koreyst)
+[![शुरुआती लोगों के लिए Edge AI](https://img.shields.io/badge/Edge%20AI%20for%20Beginners-00B8E4?style=for-the-badge&labelColor=E5E7EB&color=00B8E4)](https://github.com/microsoft/edgeai-for-beginners?WT.mc_id=academic-105485-koreyst)
+[![शुरुआती लोगों के लिए MCP](https://img.shields.io/badge/MCP%20for%20Beginners-009688?style=for-the-badge&labelColor=E5E7EB&color=009688)](https://github.com/microsoft/mcp-for-beginners?WT.mc_id=academic-105485-koreyst)
+[![शुरुआती लोगों के लिए AI एजेंट](https://img.shields.io/badge/AI%20Agents%20for%20Beginners-00C49A?style=for-the-badge&labelColor=E5E7EB&color=00C49A)](https://github.com/microsoft/ai-agents-for-beginners?WT.mc_id=academic-105485-koreyst)
 
 ---
  
-### कोर लर्निंग
-[![शुरुआती के लिए एमएल](https://img.shields.io/badge/ML%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=22C55E)](https://aka.ms/ml-beginners?WT.mc_id=academic-105485-koreyst)
-[![शुरुआती के लिए डेटा साइंस](https://img.shields.io/badge/Data%20Science%20for%20Beginners-84CC16?style=for-the-badge&labelColor=E5E7EB&color=84CC16)](https://aka.ms/datascience-beginners?WT.mc_id=academic-105485-koreyst)
-[![शुरुआती के लिए एआई](https://img.shields.io/badge/AI%20for%20Beginners-A3E635?style=for-the-badge&labelColor=E5E7EB&color=A3E635)](https://aka.ms/ai-beginners?WT.mc_id=academic-105485-koreyst)
-[![शुरुआती के लिए साइबरसिक्योरिटी](https://img.shields.io/badge/Cybersecurity%20for%20Beginners-F97316?style=for-the-badge&labelColor=E5E7EB&color=F97316)](https://github.com/microsoft/Security-101?WT.mc_id=academic-96948-sayoung)
-[![शुरुआती के लिए वेब विकास](https://img.shields.io/badge/Web%20Dev%20for%20Beginners-EC4899?style=for-the-badge&labelColor=E5E7EB&color=EC4899)](https://aka.ms/webdev-beginners?WT.mc_id=academic-105485-koreyst)
-[![शुरुआती के लिए आईओटी](https://img.shields.io/badge/IoT%20for%20Beginners-14B8A6?style=for-the-badge&labelColor=E5E7EB&color=14B8A6)](https://aka.ms/iot-beginners?WT.mc_id=academic-105485-koreyst)
-[![शुरुआती के लिए एक्सआर विकास](https://img.shields.io/badge/XR%20Development%20for%20Beginners-38BDF8?style=for-the-badge&labelColor=E5E7EB&color=38BDF8)](https://github.com/microsoft/xr-development-for-beginners?WT.mc_id=academic-105485-koreyst)
+### जनरेटिव AI शृंखला
+[![शुरुआती लोगों के लिए जनरेटिव AI](https://img.shields.io/badge/Generative%20AI%20for%20Beginners-8B5CF6?style=for-the-badge&labelColor=E5E7EB&color=8B5CF6)](https://github.com/microsoft/generative-ai-for-beginners?WT.mc_id=academic-105485-koreyst)
+[![जनरेटिव AI (.NET)](https://img.shields.io/badge/Generative%20AI%20(.NET)-9333EA?style=for-the-badge&labelColor=E5E7EB&color=9333EA)](https://github.com/microsoft/Generative-AI-for-beginners-dotnet?WT.mc_id=academic-105485-koreyst)
+[![जनरेटिव AI (Java)](https://img.shields.io/badge/Generative%20AI%20(Java)-C084FC?style=for-the-badge&labelColor=E5E7EB&color=C084FC)](https://github.com/microsoft/generative-ai-for-beginners-java?WT.mc_id=academic-105485-koreyst)
+[![जनरेटिव AI (JavaScript)](https://img.shields.io/badge/Generative%20AI%20(JavaScript)-E879F9?style=for-the-badge&labelColor=E5E7EB&color=E879F9)](https://github.com/microsoft/generative-ai-with-javascript?WT.mc_id=academic-105485-koreyst)
 
 ---
  
-### कोपिलट सीरीज
-[![एआई जोड़ी प्रोग्रामिंग के लिए कोपिलट](https://img.shields.io/badge/Copilot%20for%20AI%20Paired%20Programming-FACC15?style=for-the-badge&labelColor=E5E7EB&color=FACC15)](https://aka.ms/GitHubCopilotAI?WT.mc_id=academic-105485-koreyst)
-[![C#/.NET के लिए कोपिलट](https://img.shields.io/badge/Copilot%20for%20C%23/.NET-FBBF24?style=for-the-badge&labelColor=E5E7EB&color=FBBF24)](https://github.com/microsoft/mastering-github-copilot-for-dotnet-csharp-developers?WT.mc_id=academic-105485-koreyst)
-[![कोपिलट एडवेंचर](https://img.shields.io/badge/Copilot%20Adventure-FDE68A?style=for-the-badge&labelColor=E5E7EB&color=FDE68A)](https://github.com/microsoft/CopilotAdventures?WT.mc_id=academic-105485-koreyst)
+### मुख्य शिक्षण सामग्री
+[![शुरुआती लोगों के लिए मशीन लर्निंग](https://img.shields.io/badge/ML%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=22C55E)](https://aka.ms/ml-beginners?WT.mc_id=academic-105485-koreyst)
+[![शुरुआती लोगों के लिए डेटा साइंस](https://img.shields.io/badge/Data%20Science%20for%20Beginners-84CC16?style=for-the-badge&labelColor=E5E7EB&color=84CC16)](https://aka.ms/datascience-beginners?WT.mc_id=academic-105485-koreyst)
+[![शुरुआती लोगों के लिए AI](https://img.shields.io/badge/AI%20for%20Beginners-A3E635?style=for-the-badge&labelColor=E5E7EB&color=A3E635)](https://aka.ms/ai-beginners?WT.mc_id=academic-105485-koreyst)
+[![शुरुआती लोगों के लिए साइबर सुरक्षा](https://img.shields.io/badge/Cybersecurity%20for%20Beginners-F97316?style=for-the-badge&labelColor=E5E7EB&color=F97316)](https://github.com/microsoft/Security-101?WT.mc_id=academic-96948-sayoung)
+[![शुरुआती लोगों के लिए वेब डेवलपमेंट](https://img.shields.io/badge/Web%20Dev%20for%20Beginners-EC4899?style=for-the-badge&labelColor=E5E7EB&color=EC4899)](https://aka.ms/webdev-beginners?WT.mc_id=academic-105485-koreyst)
+[![शुरुआती लोगों के लिए IoT](https://img.shields.io/badge/IoT%20for%20Beginners-14B8A6?style=for-the-badge&labelColor=E5E7EB&color=14B8A6)](https://aka.ms/iot-beginners?WT.mc_id=academic-105485-koreyst)
+[![शुरुआती लोगों के लिए XR विकास](https://img.shields.io/badge/XR%20Development%20for%20Beginners-38BDF8?style=for-the-badge&labelColor=E5E7EB&color=38BDF8)](https://github.com/microsoft/xr-development-for-beginners?WT.mc_id=academic-105485-koreyst)
+
+---
+ 
+### Copilot शृंखला
+[![AI-सहायित प्रोग्रामिंग के लिए Copilot](https://img.shields.io/badge/Copilot%20for%20AI%20Paired%20Programming-FACC15?style=for-the-badge&labelColor=E5E7EB&color=FACC15)](https://aka.ms/GitHubCopilotAI?WT.mc_id=academic-105485-koreyst)
+[![C के लिए Copilot#/.NET](https://img.shields.io/badge/Copilot%20for%20C%23/.NET-FBBF24?style=for-the-badge&labelColor=E5E7EB&color=FBBF24)](https://github.com/microsoft/mastering-github-copilot-for-dotnet-csharp-developers?WT.mc_id=academic-105485-koreyst)
+[![Copilot एडवेंचर](https://img.shields.io/badge/Copilot%20Adventure-FDE68A?style=for-the-badge&labelColor=E5E7EB&color=FDE68A)](https://github.com/microsoft/CopilotAdventures?WT.mc_id=academic-105485-koreyst)
 <!-- CO-OP TRANSLATOR OTHER COURSES END -->
 
-## योगदान करें
+## योगदान
 
-यह परियोजना योगदान और सुझावों का स्वागत करती है। अधिकांश योगदानों के लिए आपको एक
-योगदानकर्ता लाइसेंस समझौते (CLA) से सहमत होना होगा जो घोषित करता है कि आपके पास अधिकार है, और वास्तव में आप अनुमति देते हैं,
-हमें आपके योगदान का उपयोग करने के अधिकार। विवरण के लिए, कृपया देखें <https://cla.opensource.microsoft.com>।
+यह प्रोजेक्ट योगदानों और सुझावों का स्वागत करता है। अधिकांश योगदानों के लिए आपको एक
+योगदानकर्ता लाइसेंस अनुबंध (CLA) पर सहमति देनी होगी, जिसमें यह घोषित किया जाता है कि आपके पास हमें अपने योगदान का उपयोग करने के अधिकार देने का अधिकार है और आप वास्तव में ये अधिकार प्रदान करते हैं। विवरण के लिए देखें
+अपने योगदान के उपयोग के अधिकार। विवरण के लिए यहाँ जाएँ <https://cla.opensource.microsoft.com>.
 
-जब आप एक पुल अनुरोध सबमिट करते हैं, तो एक CLA बोट स्वतः यह निर्धारित करेगा कि आपको CLA प्रदान करना है या नहीं
-और पीआर को उपयुक्त रूप से सजाएगा (जैसे स्थिति जांच, टिप्पणी)। बस बोट द्वारा प्रदान किए गए निर्देशों का पालन करें।
-आपको यह केवल एक बार हमारे CLA का उपयोग करने वाले सभी रेपो में करना होगा।
+जब आप पुल अनुरोध सबमिट करते हैं, तो CLA बॉट अपने आप तय करेगा कि आपको
+CLA प्रदान करना है या नहीं, और पुल अनुरोध को उचित रूप से चिह्नित करेगा (जैसे, स्थिति जाँच, टिप्पणी)। बस निर्देशों का पालन करें
+जो बॉट द्वारा दिए जाते हैं। हमारे CLA का उपयोग करने वाले सभी रिपॉज़िटरी में आपको यह केवल एक बार करना होगा।
 
-इस परियोजना ने [Microsoft Open Source कोड ऑफ कंडक्ट](https://opensource.microsoft.com/codeofconduct/) को अपनाया है।
-अधिक जानकारी के लिए देखें [कोड ऑफ कंडक्ट FAQ](https://opensource.microsoft.com/codeofconduct/faq/) या
-किसी भी अतिरिक्त प्रश्न या टिप्पणी के लिए संपर्क करें [opencode@microsoft.com](mailto:opencode@microsoft.com)।
+इस प्रोजेक्ट ने [Microsoft ओपन सोर्स आचार संहिता](https://opensource.microsoft.com/codeofconduct/).
+अपनाई है। अधिक जानकारी के लिए देखें [आचार संहिता के अक्सर पूछे जाने वाले प्रश्न](https://opensource.microsoft.com/codeofconduct/faq/) या
+संपर्क करें [opencode@microsoft.com](mailto:opencode@microsoft.com) यदि आपके कोई अन्य सवाल या टिप्पणियाँ हों।
 
 ## ट्रेडमार्क
 
-इस परियोजना में परियोजनाओं, उत्पादों या सेवाओं के ट्रेडमार्क या लोगो हो सकते हैं। Microsoft के
-ट्रेडमार्क या लोगो के अधिकृत उपयोग के लिए और उनका पालन करना आवश्यक है
-[Microsoft के ट्रेडमार्क और ब्रांड दिशानिर्देश](https://www.microsoft.com/legal/intellectualproperty/trademarks/usage/general)।
-इस परियोजना के संशोधित संस्करणों में Microsoft ट्रेडमार्क या लोगो का उपयोग भ्रम पैदा नहीं करना चाहिए या Microsoft की प्रायोजन का संकेत नहीं देना चाहिए।
-तीसरे पक्ष के ट्रेडमार्क या लोगो का कोई भी उपयोग संबंधित तृतीय पक्ष की नीतियों के अधीन है।
+इस प्रोजेक्ट में परियोजनाओं, उत्पादों या सेवाओं के ट्रेडमार्क या लोगो शामिल हो सकते हैं। Microsoft के ट्रेडमार्क या लोगो का अधिकृत उपयोग
+के अधीन है और उसका पालन करना आवश्यक है
+[Microsoft के ट्रेडमार्क और ब्रांड दिशानिर्देशों का](https://www.microsoft.com/legal/intellectualproperty/trademarks/usage/general).
+इस परियोजना के संशोधित संस्करणों में Microsoft ट्रेडमार्क या लोगो का उपयोग भ्रम पैदा नहीं करना चाहिए या Microsoft के प्रायोजन का संकेत नहीं देना चाहिए।
+तीसरे पक्ष के ट्रेडमार्क या लोगो का कोई भी उपयोग उन तीसरे पक्षों की नीतियों के अधीन है।
 
 ## सहायता प्राप्त करना
 
-यदि आप अटक जाते हैं या AI एप्लिकेशन बनाने के बारे में कोई प्रश्न हैं, तो जुड़ें:
+यदि आप अटक जाएँ या AI ऐप बनाने के बारे में आपके कोई प्रश्न हों, तो यहाँ शामिल हों:
 
-[![Microsoft Foundry डिस्कॉर्ड](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/Kuaw3ktsu6)
+[![Microsoft Foundry Discord](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/Kuaw3ktsu6)
 
-यदि आपके पास उत्पाद प्रतिक्रिया है या निर्माण में त्रुटियां हैं तो जाएं:
+यदि आपको उत्पाद संबंधी प्रतिक्रिया देनी हो या निर्माण के दौरान कोई त्रुटि आए, तो यहाँ जाएँ:
 
-[![Microsoft Foundry डेवलपर फोरम](https://img.shields.io/badge/GitHub-Microsoft_Foundry_Developer_Forum-blue?style=for-the-badge&logo=github&color=000000&logoColor=fff)](https://aka.ms/foundry/forum)
+[![Microsoft Foundry Developer Forum](https://img.shields.io/badge/GitHub-Microsoft_Foundry_Developer_Forum-blue?style=for-the-badge&logo=github&color=000000&logoColor=fff)](https://aka.ms/foundry/forum)
 
 ---
 

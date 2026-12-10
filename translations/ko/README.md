@@ -1,17 +1,17 @@
-# AI 에이전트 처음부터 프로덕션까지 구축하기
+# AI 에이전트: 기초부터 프로덕션까지
 
-![Building AI Agents from Zero to Production](../../translated_images/ko/repo-thumbnail.083b24afed61b6dd.webp)
+![AI 에이전트: 기초부터 프로덕션까지](../../translated_images/ko/repo-thumbnail.083b24afed61b6dd.webp)
 
 ### 🌐 다국어 지원
 
-#### GitHub 액션을 통한 지원 (자동화 및 항상 최신 상태 유지)
+#### 번역 유지 관리: [Co-op Translator](https://github.com/Azure/co-op-translator)
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
-[Arabic](../ar/README.md) | [Bengali](../bn/README.md) | [Bulgarian](../bg/README.md) | [Burmese (Myanmar)](../my/README.md) | [Chinese (Simplified)](../zh-CN/README.md) | [Chinese (Traditional, Hong Kong)](../zh-HK/README.md) | [Chinese (Traditional, Macau)](../zh-MO/README.md) | [Chinese (Traditional, Taiwan)](../zh-TW/README.md) | [Croatian](../hr/README.md) | [Czech](../cs/README.md) | [Danish](../da/README.md) | [Dutch](../nl/README.md) | [Estonian](../et/README.md) | [Finnish](../fi/README.md) | [French](../fr/README.md) | [German](../de/README.md) | [Greek](../el/README.md) | [Hebrew](../he/README.md) | [Hindi](../hi/README.md) | [Hungarian](../hu/README.md) | [Indonesian](../id/README.md) | [Italian](../it/README.md) | [Japanese](../ja/README.md) | [Kannada](../kn/README.md) | [Khmer](../km/README.md) | [Korean](./README.md) | [Lithuanian](../lt/README.md) | [Malay](../ms/README.md) | [Malayalam](../ml/README.md) | [Marathi](../mr/README.md) | [Nepali](../ne/README.md) | [Nigerian Pidgin](../pcm/README.md) | [Norwegian](../no/README.md) | [Persian (Farsi)](../fa/README.md) | [Polish](../pl/README.md) | [Portuguese (Brazil)](../pt-BR/README.md) | [Portuguese (Portugal)](../pt-PT/README.md) | [Punjabi (Gurmukhi)](../pa/README.md) | [Romanian](../ro/README.md) | [Russian](../ru/README.md) | [Serbian (Cyrillic)](../sr/README.md) | [Slovak](../sk/README.md) | [Slovenian](../sl/README.md) | [Spanish](../es/README.md) | [Swahili](../sw/README.md) | [Swedish](../sv/README.md) | [Tagalog (Filipino)](../tl/README.md) | [Tamil](../ta/README.md) | [Telugu](../te/README.md) | [Thai](../th/README.md) | [Turkish](../tr/README.md) | [Ukrainian](../uk/README.md) | [Urdu](../ur/README.md) | [Vietnamese](../vi/README.md)
+[아랍어](../ar/README.md) | [벵골어](../bn/README.md) | [불가리아어](../bg/README.md) | [버마어 (미얀마)](../my/README.md) | [중국어 (간체)](../zh-CN/README.md) | [중국어 (번체, 홍콩)](../zh-HK/README.md) | [중국어 (번체, 마카오)](../zh-MO/README.md) | [중국어 (번체, 대만)](../zh-TW/README.md) | [크로아티아어](../hr/README.md) | [체코어](../cs/README.md) | [덴마크어](../da/README.md) | [네덜란드어](../nl/README.md) | [에스토니아어](../et/README.md) | [핀란드어](../fi/README.md) | [프랑스어](../fr/README.md) | [독일어](../de/README.md) | [그리스어](../el/README.md) | [히브리어](../he/README.md) | [힌디어](../hi/README.md) | [헝가리어](../hu/README.md) | [인도네시아어](../id/README.md) | [이탈리아어](../it/README.md) | [일본어](../ja/README.md) | [칸나다어](../kn/README.md) | [크메르어](../km/README.md) | [한국어](./README.md) | [리투아니아어](../lt/README.md) | [말레이어](../ms/README.md) | [말라얄람어](../ml/README.md) | [마라티어](../mr/README.md) | [네팔어](../ne/README.md) | [나이지리아 피진어](../pcm/README.md) | [노르웨이어](../no/README.md) | [페르시아어 (파르시어)](../fa/README.md) | [폴란드어](../pl/README.md) | [포르투갈어 (브라질)](../pt-BR/README.md) | [포르투갈어 (포르투갈)](../pt-PT/README.md) | [펀자브어 (구르무키 문자)](../pa/README.md) | [루마니아어](../ro/README.md) | [러시아어](../ru/README.md) | [세르비아어 (키릴 문자)](../sr/README.md) | [슬로바키아어](../sk/README.md) | [슬로베니아어](../sl/README.md) | [스페인어](../es/README.md) | [스와힐리어](../sw/README.md) | [스웨덴어](../sv/README.md) | [타갈로그어 (필리핀어)](../tl/README.md) | [타밀어](../ta/README.md) | [텔루구어](../te/README.md) | [태국어](../th/README.md) | [터키어](../tr/README.md) | [우크라이나어](../uk/README.md) | [우르두어](../ur/README.md) | [베트남어](../vi/README.md)
 
-> **로컬 클론을 선호하나요?**
+> **로컬에서 직접 클론하기?**
 >
-> 이 저장소에는 50개 이상의 언어 번역이 포함되어 있어 다운로드 크기가 크게 증가합니다. 번역 없이 클론하려면 스패어 체크아웃을 사용하세요:
+> 이 저장소에는 50개 이상의 언어 번역이 포함되어 있어 다운로드 크기가 크게 늘어납니다. 번역 파일을 제외하고 클론하려면 sparse checkout을 사용하세요:
 >
 > **Bash / macOS / Linux:**
 > ```bash
@@ -27,81 +27,80 @@
 > git sparse-checkout set --no-cone "/*" "!translations" "!translated_images"
 > ```
 >
-> 이 방법으로 훨씬 빠른 다운로드로 코스 완료에 필요한 모든 것을 얻을 수 있습니다.
+> 이렇게 하면 다운로드 시간을 크게 줄이면서 과정을 완료하는 데 필요한 모든 파일을 받을 수 있습니다.
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE END -->
 
-## AI 에이전트 개발 라이프사이클의 기본을 가르치는 강좌
+## AI 에이전트 개발 수명 주기의 기본을 가르치는 과정
 
-[![GitHub license](https://img.shields.io/github/license/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/blob/master/LICENSE?WT.mc_id=academic-105485-koreyst)
-[![GitHub contributors](https://img.shields.io/github/contributors/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/graphs/contributors/?WT.mc_id=academic-105485-koreyst)
-[![GitHub issues](https://img.shields.io/github/issues/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/issues/?WT.mc_id=academic-105485-koreyst)
-[![GitHub pull-requests](https://img.shields.io/github/issues-pr/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/pulls/?WT.mc_id=academic-105485-koreyst)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com?WT.mc_id=academic-105485-koreyst)
+[![GitHub 라이선스](https://img.shields.io/github/license/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/blob/master/LICENSE?WT.mc_id=academic-105485-koreyst)
+[![GitHub 기여자](https://img.shields.io/github/contributors/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/graphs/contributors/?WT.mc_id=academic-105485-koreyst)
+[![GitHub 이슈](https://img.shields.io/github/issues/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/issues/?WT.mc_id=academic-105485-koreyst)
+[![GitHub 풀 리퀘스트](https://img.shields.io/github/issues-pr/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/pulls/?WT.mc_id=academic-105485-koreyst)
+[![PR 환영](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com?WT.mc_id=academic-105485-koreyst)
 
 [![Microsoft Foundry Discord](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/Kuaw3ktsu6)
 
 ## 🌱 시작하기
 
-이 강좌는 AI 에이전트 구축 및 배포의 기초를 다루는 수업들로 구성되어 있습니다.
+이 과정에는 AI 에이전트를 빌드하고 배포하는 기본 내용을 다루는 강의가 포함되어 있습니다.
 
-각 수업은 이전 수업을 기반으로 하므로 처음부터 시작하여 끝까지 진행하는 것을 권장합니다.
+각 강의는 이전 강의 내용을 바탕으로 구성되므로 처음부터 시작해 끝까지 차례대로 진행하는 것을 권장합니다.
 
-AI 에이전트 주제에 대해 더 탐구하고 싶다면 [AI Agents For Beginners Course](https://aka.ms/ai-agents-beginners)를 확인하세요.
+AI 에이전트 관련 주제를 더 살펴보고 싶다면 다음을 확인해 보세요: [초보자를 위한 AI 에이전트 과정](https://aka.ms/ai-agents-beginners).
 
-### 다른 학습자 만나기, 질문 답변 받기
+### 다른 학습자와 만나고 질문에 대한 답변을 받아 보세요
 
-AI 에이전트 구축에 막히거나 질문이 있으면 [Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6)의 전용 디스코드 채널에 참여하세요.
+AI 에이전트 구축 중 막히거나 궁금한 점이 있으면 다음의 전용 Discord 채널에 참여하세요: [Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6).
 
-### 필요한 것
+### 필요한 항목
 
+각 강의에는 로컬에서 실행할 수 있는 코드 샘플이 있습니다. 다음을 할 수 있습니다: [이 저장소를 포크하여](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/fork) 자신만의 복사본을 만들 수 있습니다.
 
-각 레슨에는 로컬에서 실행할 수 있는 코드 샘플이 있습니다. [이 저장소를 포크](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/fork)하여 자신의 복사본을 만들 수 있습니다.
-
-이 과정에서 현재 다음을 사용합니다:
+이 과정에서는 현재 다음을 사용합니다:
 
 - [Microsoft Agent Framework (MAF)](https://aka.ms/ai-agents-beginners/agent-framework)
-- [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry) — 배포된 **GPT-5 시리즈** 모델(예: `gpt-5.1`)이 포함된 프로젝트입니다. 폐기된 GPT-4o / GPT-4.1 모델은 사용하지 마십시오.
+- [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry) — 배포된 **GPT-5 시리즈** 모델이 포함된 프로젝트 (예를 들어 `gpt-5.1`). 다음은 **사용하지 마세요** 지원이 종료된 GPT-4o 및 / GPT-4.1 모델을 사용하지 마세요.
 - [Azure OpenAI Service](https://azure.microsoft.com/products/ai-foundry/models/openai)
-- [Azure CLI](https://learn.microsoft.com/cli/azure/authenticate-azure-cli?view=azure-cli-latest) — 샘플을 실행하기 전에 `az login`으로 로그인하세요.
+- [Azure CLI](https://learn.microsoft.com/cli/azure/authenticate-azure-cli?view=azure-cli-latest) — 실행 전에 다음을 사용해 로그인하세요: `az login` 샘플을 실행하기 전에
 - **Python 3.12 이상**
 
-시작하기 전에 이 서비스들에 접근할 수 있는지 확인해주세요.
+시작하기 전에 이러한 서비스에 액세스할 수 있는지 확인하세요.
 
-> **💰 비용 및 정리.** 실습 레슨은 실제 Azure 리소스를 만듭니다 — Microsoft Foundry
-> 프로젝트, 모델 배포, 벡터 저장소 및 (레슨 4–6에서) 호스팅되는 에이전트와 툴박스를 포함합니다.
-> 이러한 리소스들은 존재하는 동안 비용이 발생할 수 있습니다. 레슨이나 과정을 마친 후에는 더 이상 필요 없는
-> 리소스를 삭제하세요. 가장 간단한 방법은 모든 것을 전용 리소스
-> 그룹에 넣고 완료 후 해당 그룹을 삭제하는 것입니다:
+> **💰 비용 및 정리.** 실습 강의에서는 실제 Azure 리소스, 즉 Microsoft Foundry
+> 프로젝트, 모델 배포, 벡터 저장소와 (4~6강에서) 호스팅 에이전트 및 도구 상자를 생성합니다.
+> 이러한 리소스가 존재하는 동안 비용이 발생할 수 있습니다. 강의나 과정을 마치면 더 이상 필요하지 않은
+> 리소스를 삭제하세요. 가장 간단한 방법은 모든 리소스를 전용 리소스
+> 그룹에 넣고 완료한 후 그룹 전체를 삭제하는 것입니다:
 >
 > ```bash
 > az group delete --name <your-resource-group> --yes --no-wait
 > ```
 >
-> 또한 Foundry 포털에서 개별 에이전트, 벡터 저장소 및 툴박스를 삭제할 수 있습니다.
+> Foundry 포털에서 개별 에이전트, 벡터 저장소 및 도구 상자도 삭제할 수 있습니다.
 
-> **모델 관련 참고.** 이 과정은 모든 모델을 <strong>Microsoft Foundry</strong>를 통해 제공합니다. <em>GitHub Models</em>는
-> 2026년 7월 30일에 종료되므로 사용하지 않습니다 — Microsoft Foundry가
-> 공식 마이그레이션 경로입니다. 이전 코드가 GitHub Models를 호출하는 경우 대신 Foundry
+> **모델 관련 참고 사항.** 이 과정에서는 모든 모델을 **Microsoft Foundry를 통해 제공합니다.**. 이 과정은 <strong>사용하지</strong>
+> 않습니다 *지원이 종료되는 GitHub Models를*, 2026년 7월 30일에 <strong>종료됩니다</strong> — Microsoft Foundry가
+> 공식적인 마이그레이션 경로입니다. GitHub Models를 호출하는 기존 코드가 있다면 해당 코드를 Foundry의
 > 모델 배포를 가리키도록 변경하세요.
 
-모델 호스팅 및 서비스 관련 더 많은 옵션이 곧 제공될 예정입니다. 
+모델 호스팅 및 서비스와 관련한 더 많은 옵션이 곧 제공될 예정입니다. 
 
-## 🗃️ 레슨
+## 🗃️ 강의
 
-| <strong>레슨</strong>         | <strong>설명</strong>                                                                                  |
+| <strong>강의</strong>         | <strong>설명</strong>                                                                                  |
 |--------------------|--------------------------------------------------------------------------------------------------|
-| [에이전트 디자인](./lesson-1-agent-design/README.md)       | "개발자 온보딩" 에이전트 사용 사례 소개 및 효과적인 에이전트 설계 방법                                |
-| [에이전트 개발](./lesson-2-agent-development/README.md)  | Microsoft Agent Framework (MAF)를 사용하여 새 개발자를 지원하는 특화된 에이전트 세트 구축          |
-| [에이전트 평가](./lesson-3-agent-evals/README.md)  | Microsoft Foundry를 사용하여 AI 에이전트의 성능 평가 및 개선 방법 학습                              |
-| [에이전트 배포](./lesson-4-agentdeployment/README.md)   | Microsoft Foundry 호스팅 에이전트 및 OpenAI ChatKit을 활용해 AI 에이전트를 프로덕션에 배포하기       |
-| [프로덕션 호스팅 에이전트](./lesson-5-hosted-agents-production/README.md)   | 호스팅 에이전트를 엔터프라이즈 프로덕션에 적용: 호스팅 에이전트 대 능력 호스트, 사용자 저장소, 메모리 및 거버넌스 적용   |
-| [Microsoft 툴박스](./lesson-6-toolbox/README.md)   | 도구를 한 번 정의하고 중앙에서 관리: 툴박스를 구축하고 에이전트가 하나의 MCP 엔드포인트를 통해 사용하며 도구 버전을 안전하게 관리  |
-| [멀티 에이전트 & A2A](./lesson-7-multi-agent-a2a/README.md)   | 네트워크된 서비스로 에이전트를 구성: 오픈 에이전트-투-에이전트(A2A) 프로토콜로 에이전트를 노출하고 원격 에이전트를 피어로 사용  |
+| [에이전트 설계](./lesson-1-agent-design/README.md)       | "개발자 온보딩" 에이전트 사용 사례와 효과적인 에이전트 설계 방법을 소개합니다.  |
+| [에이전트 개발](./lesson-2-agent-development/README.md)  | Microsoft Agent Framework를 사용하여 (MAF)신규 개발자의 온보딩을 지원하는 여러 전문 에이전트를 빌드합니다.       |
+| [에이전트 평가](./lesson-3-agent-evals/README.md)  | Microsoft Foundry를 사용하여 AI 에이전트의 성능과 개선 방법을 알아봅니다. |
+| [에이전트 배포](./lesson-4-agentdeployment/README.md)   | Microsoft Foundry 호스팅 에이전트와 OpenAI ChatKit을 사용하여 AI 에이전트를 프로덕션에 배포하는 방법을 알아봅니다.       |
+| [프로덕션 호스팅 에이전트](./lesson-5-hosted-agents-production/README.md)   | 호스팅 에이전트를 엔터프라이즈 프로덕션 환경으로 가져갑니다. 호스팅 에이전트와 기능 호스트 비교, 자체 스토리지 사용, 메모리 및 거버넌스를 다룹니다.       |
+| [Microsoft Toolbox](./lesson-6-toolbox/README.md)   | 도구를 한 번 정의하고 중앙에서 관리하세요. 도구 상자를 빌드하고, 하나의 MCP 엔드포인트를 통해 에이전트에서 사용하며, 도구 버전을 안전하게 관리합니다.       |
+| [다중 에이전트 및 A2A](./lesson-7-multi-agent-a2a/README.md)   | 에이전트를 네트워크 서비스로 구성합니다. 개방형 Agent-to-Agent를 통해 에이전트를 노출하고 (A2A) 프로토콜을 통해 원격 에이전트를 피어로 사용합니다.       |
 
 
-## 🎒 기타 과정
+## 🎒 다른 과정
 
-저희 팀은 다른 과정도 제작합니다! 확인해 보세요:
+저희 팀에서 제작한 다른 과정도! 확인해 보세요:
 
 <!-- CO-OP TRANSLATOR OTHER COURSES START -->
 ### LangChain
@@ -118,12 +117,11 @@ AI 에이전트 구축에 막히거나 질문이 있으면 [Microsoft Foundry Di
 
 ---
  
-### 생성 AI 시리즈
-
-[![초보자를 위한 생성 AI](https://img.shields.io/badge/Generative%20AI%20for%20Beginners-8B5CF6?style=for-the-badge&labelColor=E5E7EB&color=8B5CF6)](https://github.com/microsoft/generative-ai-for-beginners?WT.mc_id=academic-105485-koreyst)
-[![생성 AI (.NET)](https://img.shields.io/badge/Generative%20AI%20(.NET)-9333EA?style=for-the-badge&labelColor=E5E7EB&color=9333EA)](https://github.com/microsoft/Generative-AI-for-beginners-dotnet?WT.mc_id=academic-105485-koreyst)
-[![생성 AI (Java)](https://img.shields.io/badge/Generative%20AI%20(Java)-C084FC?style=for-the-badge&labelColor=E5E7EB&color=C084FC)](https://github.com/microsoft/generative-ai-for-beginners-java?WT.mc_id=academic-105485-koreyst)
-[![생성 AI (JavaScript)](https://img.shields.io/badge/Generative%20AI%20(JavaScript)-E879F9?style=for-the-badge&labelColor=E5E7EB&color=E879F9)](https://github.com/microsoft/generative-ai-with-javascript?WT.mc_id=academic-105485-koreyst)
+### 생성형 AI 시리즈
+[![초보자를 위한 생성형 AI](https://img.shields.io/badge/Generative%20AI%20for%20Beginners-8B5CF6?style=for-the-badge&labelColor=E5E7EB&color=8B5CF6)](https://github.com/microsoft/generative-ai-for-beginners?WT.mc_id=academic-105485-koreyst)
+[![생성형 AI (.NET)](https://img.shields.io/badge/Generative%20AI%20(.NET)-9333EA?style=for-the-badge&labelColor=E5E7EB&color=9333EA)](https://github.com/microsoft/Generative-AI-for-beginners-dotnet?WT.mc_id=academic-105485-koreyst)
+[![생성형 AI (Java)](https://img.shields.io/badge/Generative%20AI%20(Java)-C084FC?style=for-the-badge&labelColor=E5E7EB&color=C084FC)](https://github.com/microsoft/generative-ai-for-beginners-java?WT.mc_id=academic-105485-koreyst)
+[![생성형 AI (JavaScript)](https://img.shields.io/badge/Generative%20AI%20(JavaScript)-E879F9?style=for-the-badge&labelColor=E5E7EB&color=E879F9)](https://github.com/microsoft/generative-ai-with-javascript?WT.mc_id=academic-105485-koreyst)
 
 ---
  
@@ -132,52 +130,49 @@ AI 에이전트 구축에 막히거나 질문이 있으면 [Microsoft Foundry Di
 [![초보자를 위한 데이터 과학](https://img.shields.io/badge/Data%20Science%20for%20Beginners-84CC16?style=for-the-badge&labelColor=E5E7EB&color=84CC16)](https://aka.ms/datascience-beginners?WT.mc_id=academic-105485-koreyst)
 [![초보자를 위한 AI](https://img.shields.io/badge/AI%20for%20Beginners-A3E635?style=for-the-badge&labelColor=E5E7EB&color=A3E635)](https://aka.ms/ai-beginners?WT.mc_id=academic-105485-koreyst)
 [![초보자를 위한 사이버 보안](https://img.shields.io/badge/Cybersecurity%20for%20Beginners-F97316?style=for-the-badge&labelColor=E5E7EB&color=F97316)](https://github.com/microsoft/Security-101?WT.mc_id=academic-96948-sayoung)
-
-[![Web Dev for Beginners](https://img.shields.io/badge/Web%20Dev%20for%20Beginners-EC4899?style=for-the-badge&labelColor=E5E7EB&color=EC4899)](https://aka.ms/webdev-beginners?WT.mc_id=academic-105485-koreyst)
-[![IoT for Beginners](https://img.shields.io/badge/IoT%20for%20Beginners-14B8A6?style=for-the-badge&labelColor=E5E7EB&color=14B8A6)](https://aka.ms/iot-beginners?WT.mc_id=academic-105485-koreyst)
-[![XR Development for Beginners](https://img.shields.io/badge/XR%20Development%20for%20Beginners-38BDF8?style=for-the-badge&labelColor=E5E7EB&color=38BDF8)](https://github.com/microsoft/xr-development-for-beginners?WT.mc_id=academic-105485-koreyst)
+[![초보자를 위한 웹 개발](https://img.shields.io/badge/Web%20Dev%20for%20Beginners-EC4899?style=for-the-badge&labelColor=E5E7EB&color=EC4899)](https://aka.ms/webdev-beginners?WT.mc_id=academic-105485-koreyst)
+[![초보자를 위한 IoT](https://img.shields.io/badge/IoT%20for%20Beginners-14B8A6?style=for-the-badge&labelColor=E5E7EB&color=14B8A6)](https://aka.ms/iot-beginners?WT.mc_id=academic-105485-koreyst)
+[![초보자를 위한 XR 개발](https://img.shields.io/badge/XR%20Development%20for%20Beginners-38BDF8?style=for-the-badge&labelColor=E5E7EB&color=38BDF8)](https://github.com/microsoft/xr-development-for-beginners?WT.mc_id=academic-105485-koreyst)
 
 ---
  
-### 코파일럿 시리즈
-[![Copilot for AI Paired Programming](https://img.shields.io/badge/Copilot%20for%20AI%20Paired%20Programming-FACC15?style=for-the-badge&labelColor=E5E7EB&color=FACC15)](https://aka.ms/GitHubCopilotAI?WT.mc_id=academic-105485-koreyst)
+### Copilot 시리즈
+[![AI 페어 프로그래밍을 위한 Copilot](https://img.shields.io/badge/Copilot%20for%20AI%20Paired%20Programming-FACC15?style=for-the-badge&labelColor=E5E7EB&color=FACC15)](https://aka.ms/GitHubCopilotAI?WT.mc_id=academic-105485-koreyst)
 [![Copilot for C#/.NET](https://img.shields.io/badge/Copilot%20for%20C%23/.NET-FBBF24?style=for-the-badge&labelColor=E5E7EB&color=FBBF24)](https://github.com/microsoft/mastering-github-copilot-for-dotnet-csharp-developers?WT.mc_id=academic-105485-koreyst)
-[![Copilot Adventure](https://img.shields.io/badge/Copilot%20Adventure-FDE68A?style=for-the-badge&labelColor=E5E7EB&color=FDE68A)](https://github.com/microsoft/CopilotAdventures?WT.mc_id=academic-105485-koreyst)
+[![Copilot 어드벤처](https://img.shields.io/badge/Copilot%20Adventure-FDE68A?style=for-the-badge&labelColor=E5E7EB&color=FDE68A)](https://github.com/microsoft/CopilotAdventures?WT.mc_id=academic-105485-koreyst)
 <!-- CO-OP TRANSLATOR OTHER COURSES END -->
 
 ## 기여하기
 
-이 프로젝트는 기여와 제안을 환영합니다. 대부분의 기여는 당신이 권리를 가지고 있으며 실제로
-우리의 기여물 사용 권리를 부여한다는 것을 선언하는
-기여자 라이선스 계약서(CLA)에 동의해야 합니다. 자세한 내용은 <https://cla.opensource.microsoft.com>을 방문하세요.
+이 프로젝트는 기여와 제안을 환영합니다. 대부분의 기여를 하려면 다음 내용에 동의해야 합니다:
+기여자 라이선스 계약 (CLA) 기여물을 사용할 권리가 있으며 실제로 그 권리를 당사에 부여함을 명시하는
+권리입니다. 자세한 내용은 다음을 참조하세요: <https://cla.opensource.microsoft.com>.
 
-풀 리퀘스트를 제출할 때, CLA 봇이 자동으로 CLA 제공 필요 여부를 판별하고 PR에 적절히 표시합니다(예: 상태 검사, 댓글).
-봇이 안내하는 지침을 따르기만 하면 됩니다.
-우리 CLA를 사용하는 모든 저장소에서 이 작업은 한 번만 하면 됩니다.
+풀 리퀘스트를 제출하면 CLA 봇이 제공해야 하는 항목이 있는지 자동으로 확인하고
+CLA를 적절히 표시합니다. (예: 상태 확인, 댓글)안내를 따르기만 하면 됩니다.
+봇이 제공합니다. CLA를 사용하는 모든 저장소에서 이 절차는 한 번만 수행하면 됩니다.
 
-이 프로젝트는 [Microsoft 오픈 소스 행동 강령](https://opensource.microsoft.com/codeofconduct/)을 채택했습니다.
-자세한 내용은 [행동 강령 FAQ](https://opensource.microsoft.com/codeofconduct/faq/)를 참조하거나
-추가 질문이나 의견이 있으면 [opencode@microsoft.com](mailto:opencode@microsoft.com)으로 연락해 주세요.
+이 프로젝트는 다음을 채택했습니다: [Microsoft 오픈 소스 행동 강령](https://opensource.microsoft.com/codeofconduct/).
+자세한 내용은 다음을 참조하세요: [행동 강령 FAQ](https://opensource.microsoft.com/codeofconduct/faq/) 또는
+문의하세요: [opencode@microsoft.com](mailto:opencode@microsoft.com) 추가 질문이나 의견이 있으면 연락해 주세요.
 
 ## 상표
 
-
-이 프로젝트에는 프로젝트, 제품 또는 서비스의 상표나 로고가 포함될 수 있습니다. Microsoft 상표 또는 로고의 허가된 사용은 
-[Microsoft의 상표 및 브랜드 가이드라인](https://www.microsoft.com/legal/intellectualproperty/trademarks/usage/general)을
-준수해야 하며, 이에 따라야 합니다.
-수정된 버전의 프로젝트에서 Microsoft 상표나 로고를 사용하는 경우 혼동을 일으키거나 Microsoft 후원을 암시해서는 안 됩니다.
-
-타사 상표 또는 로고의 사용은 해당 타사의 정책에 따릅니다.
+이 프로젝트에는 프로젝트, 제품 또는 서비스의 상표나 로고가 포함되어 있을 수 있습니다. Microsoft 상표나 로고를 승인받아 사용하는 경우
+상표 또는 로고의 사용은 다음을 따르고 준수해야 합니다:
+[Microsoft 상표 및 브랜드 지침](https://www.microsoft.com/legal/intellectualproperty/trademarks/usage/general).
+이 프로젝트의 수정된 버전에서 Microsoft 상표나 로고를 사용하여 혼동을 일으키거나 Microsoft의 후원을 암시해서는 안 됩니다.
+타사 상표나 로고를 사용하는 경우 해당 타사의 정책을 따라야 합니다.
 
 ## 도움 받기
 
-AI 앱 개발 중에 막히거나 질문이 있는 경우, 다음에 참여하세요:
+AI 앱을 빌드하는 데 어려움을 겪거나 궁금한 점이 있으면 다음에 참여하세요:
 
 [![Microsoft Foundry Discord](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/Kuaw3ktsu6)
 
-제품 피드백이나 빌드 중 오류가 있는 경우 방문하세요:
+제품에 대한 의견이 있거나 빌드 중 오류가 발생하면 다음을 방문하세요:
 
-[![Microsoft Foundry Developer Forum](https://img.shields.io/badge/GitHub-Microsoft_Foundry_Developer_Forum-blue?style=for-the-badge&logo=github&color=000000&logoColor=fff)](https://aka.ms/foundry/forum)
+[![Microsoft Foundry 개발자 포럼](https://img.shields.io/badge/GitHub-Microsoft_Foundry_Developer_Forum-blue?style=for-the-badge&logo=github&color=000000&logoColor=fff)](https://aka.ms/foundry/forum)
 
 ---
 
