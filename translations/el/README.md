@@ -1,17 +1,17 @@
-# Δημιουργία Πρακτόρων AI από το Μηδέν έως την Παραγωγή
+# Δημιουργία πρακτόρων ΤΝ από το μηδέν έως την παραγωγή
 
-![Δημιουργία Πρακτόρων AI από το Μηδέν έως την Παραγωγή](../../translated_images/el/repo-thumbnail.083b24afed61b6dd.webp)
+![Δημιουργία πρακτόρων ΤΝ από το μηδέν έως την παραγωγή](../../translated_images/el/repo-thumbnail.083b24afed61b6dd.webp)
 
-### 🌐 Υποστήριξη σε Πολλαπλές Γλώσσες
+### 🌐 Υποστήριξη πολλών γλωσσών
 
-#### Υποστηρίζεται μέσω GitHub Action (Αυτοματοποιημένο & Πάντα Ενημερωμένο)
+#### Μεταφράσεις που συντηρούνται με το [Co-op Translator](https://github.com/Azure/co-op-translator)
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
-[Arabic](../ar/README.md) | [Bengali](../bn/README.md) | [Bulgarian](../bg/README.md) | [Burmese (Myanmar)](../my/README.md) | [Chinese (Simplified)](../zh-CN/README.md) | [Chinese (Traditional, Hong Kong)](../zh-HK/README.md) | [Chinese (Traditional, Macau)](../zh-MO/README.md) | [Chinese (Traditional, Taiwan)](../zh-TW/README.md) | [Croatian](../hr/README.md) | [Czech](../cs/README.md) | [Danish](../da/README.md) | [Dutch](../nl/README.md) | [Estonian](../et/README.md) | [Finnish](../fi/README.md) | [French](../fr/README.md) | [German](../de/README.md) | [Greek](./README.md) | [Hebrew](../he/README.md) | [Hindi](../hi/README.md) | [Hungarian](../hu/README.md) | [Indonesian](../id/README.md) | [Italian](../it/README.md) | [Japanese](../ja/README.md) | [Kannada](../kn/README.md) | [Khmer](../km/README.md) | [Korean](../ko/README.md) | [Lithuanian](../lt/README.md) | [Malay](../ms/README.md) | [Malayalam](../ml/README.md) | [Marathi](../mr/README.md) | [Nepali](../ne/README.md) | [Nigerian Pidgin](../pcm/README.md) | [Norwegian](../no/README.md) | [Persian (Farsi)](../fa/README.md) | [Polish](../pl/README.md) | [Portuguese (Brazil)](../pt-BR/README.md) | [Portuguese (Portugal)](../pt-PT/README.md) | [Punjabi (Gurmukhi)](../pa/README.md) | [Romanian](../ro/README.md) | [Russian](../ru/README.md) | [Serbian (Cyrillic)](../sr/README.md) | [Slovak](../sk/README.md) | [Slovenian](../sl/README.md) | [Spanish](../es/README.md) | [Swahili](../sw/README.md) | [Swedish](../sv/README.md) | [Tagalog (Filipino)](../tl/README.md) | [Tamil](../ta/README.md) | [Telugu](../te/README.md) | [Thai](../th/README.md) | [Turkish](../tr/README.md) | [Ukrainian](../uk/README.md) | [Urdu](../ur/README.md) | [Vietnamese](../vi/README.md)
+[Αραβικά](../ar/README.md) | [Μπενγκάλι](../bn/README.md) | [Βουλγαρικά](../bg/README.md) | [Βιρμανικά (Μιανμάρ)](../my/README.md) | [Κινεζικά (Απλοποιημένα)](../zh-CN/README.md) | [Κινεζικά (Παραδοσιακά, Χονγκ Κονγκ)](../zh-HK/README.md) | [Κινεζικά (Παραδοσιακά, Μακάο)](../zh-MO/README.md) | [Κινεζικά (Παραδοσιακά, Ταϊβάν)](../zh-TW/README.md) | [Κροατικά](../hr/README.md) | [Τσεχικά](../cs/README.md) | [Δανικά](../da/README.md) | [Ολλανδικά](../nl/README.md) | [Εσθονικά](../et/README.md) | [Φινλανδικά](../fi/README.md) | [Γαλλικά](../fr/README.md) | [Γερμανικά](../de/README.md) | [Ελληνικά](./README.md) | [Εβραϊκά](../he/README.md) | [Χίντι](../hi/README.md) | [Ουγγρικά](../hu/README.md) | [Ινδονησιακά](../id/README.md) | [Ιταλικά](../it/README.md) | [Ιαπωνικά](../ja/README.md) | [Κανάντα](../kn/README.md) | [Χμερ](../km/README.md) | [Κορεατικά](../ko/README.md) | [Λιθουανικά](../lt/README.md) | [Μαλαϊκά](../ms/README.md) | [Μαλαγιαλάμ](../ml/README.md) | [Μαράθι](../mr/README.md) | [Νεπαλικά](../ne/README.md) | [Νιγηριανά πιτζίν](../pcm/README.md) | [Νορβηγικά](../no/README.md) | [Περσικά (Φαρσί)](../fa/README.md) | [Πολωνικά](../pl/README.md) | [Πορτογαλικά (Βραζιλία)](../pt-BR/README.md) | [Πορτογαλικά (Πορτογαλία)](../pt-PT/README.md) | [Παντζάμπι (Γκουρμούχι)](../pa/README.md) | [Ρουμανικά](../ro/README.md) | [Ρωσικά](../ru/README.md) | [Σερβικά (Κυριλλικά)](../sr/README.md) | [Σλοβακικά](../sk/README.md) | [Σλοβενικά](../sl/README.md) | [Ισπανικά](../es/README.md) | [Σουαχίλι](../sw/README.md) | [Σουηδικά](../sv/README.md) | [Ταγκαλόγκ (Φιλιππινέζικα)](../tl/README.md) | [Ταμίλ](../ta/README.md) | [Τελούγκου](../te/README.md) | [Ταϊλανδικά](../th/README.md) | [Τουρκικά](../tr/README.md) | [Ουκρανικά](../uk/README.md) | [Ουρντού](../ur/README.md) | [Βιετναμέζικα](../vi/README.md)
 
-> **Προτιμάτε να κάνετε το Αντίγραφο τοπικά;**
+> **Προτιμάτε να κάνετε κλωνοποίηση τοπικά;**
 >
-> Αυτό το αποθετήριο περιλαμβάνει πάνω από 50 μεταφράσεις γλωσσών που αυξάνουν σημαντικά το μέγεθος λήψης. Για να αντιγράψετε χωρίς μεταφράσεις, χρησιμοποιήστε sparse checkout:
+> Αυτό το αποθετήριο περιλαμβάνει μεταφράσεις σε περισσότερες από 50 γλώσσες, γεγονός που αυξάνει σημαντικά το μέγεθος της λήψης. Για να κάνετε κλωνοποίηση χωρίς τις μεταφράσεις, χρησιμοποιήστε μερική ανάκτηση:
 >
 > **Bash / macOS / Linux:**
 > ```bash
@@ -27,153 +27,152 @@
 > git sparse-checkout set --no-cone "/*" "!translations" "!translated_images"
 > ```
 >
-> Αυτό σας παρέχει όλα όσα χρειάζεστε για να ολοκληρώσετε το μάθημα με πολύ πιο γρήγορη λήψη.
+> Έτσι θα έχετε όλα όσα χρειάζεστε για να ολοκληρώσετε το μάθημα, με πολύ ταχύτερη λήψη.
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE END -->
 
-## Ένα μάθημα που σας διδάσκει τις βασικές αρχές του κύκλου ζωής ανάπτυξης Πρακτόρων AI
+## Ένα μάθημα που διδάσκει τις βασικές αρχές του κύκλου ζωής ανάπτυξης πρακτόρων ΤΝ
 
-[![GitHub license](https://img.shields.io/github/license/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/blob/master/LICENSE?WT.mc_id=academic-105485-koreyst)
-[![GitHub contributors](https://img.shields.io/github/contributors/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/graphs/contributors/?WT.mc_id=academic-105485-koreyst)
-[![GitHub issues](https://img.shields.io/github/issues/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/issues/?WT.mc_id=academic-105485-koreyst)
-[![GitHub pull-requests](https://img.shields.io/github/issues-pr/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/pulls/?WT.mc_id=academic-105485-koreyst)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com?WT.mc_id=academic-105485-koreyst)
+[![Άδεια χρήσης GitHub](https://img.shields.io/github/license/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/blob/master/LICENSE?WT.mc_id=academic-105485-koreyst)
+[![Συντελεστές GitHub](https://img.shields.io/github/contributors/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/graphs/contributors/?WT.mc_id=academic-105485-koreyst)
+[![Ζητήματα GitHub](https://img.shields.io/github/issues/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/issues/?WT.mc_id=academic-105485-koreyst)
+[![Pull request GitHub](https://img.shields.io/github/issues-pr/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/pulls/?WT.mc_id=academic-105485-koreyst)
+[![Καλώς ήρθαν τα PR](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com?WT.mc_id=academic-105485-koreyst)
 
-[![Microsoft Foundry Discord](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/Kuaw3ktsu6)
+[![Discord Microsoft Foundry](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/Kuaw3ktsu6)
 
 ## 🌱 Ξεκινώντας
 
-Αυτό το μάθημα περιλαμβάνει μαθήματα που καλύπτουν τα βασικά της δημιουργίας και ανάπτυξης Πρακτόρων AI.
+Αυτό το μάθημα περιλαμβάνει ενότητες που καλύπτουν τις βασικές αρχές δημιουργίας και ανάπτυξης πρακτόρων ΤΝ.
 
-Κάθε μάθημα χτίζει πάνω στο προηγούμενο, οπότε συνιστούμε να ξεκινήσετε από την αρχή και να προχωρήσετε μέχρι το τέλος.
+Κάθε ενότητα βασίζεται στην προηγούμενη, γι' αυτό συνιστούμε να ξεκινήσετε από την αρχή και να προχωρήσετε μέχρι το τέλος.
 
-Αν θέλετε να εξερευνήσετε περισσότερα για τα θέματα των Πρακτόρων AI, μπορείτε να δείτε το [Μάθημα Πρακτόρων AI για Αρχάριους](https://aka.ms/ai-agents-beginners).
+Αν θέλετε να εξερευνήσετε περισσότερα θέματα σχετικά με τους πράκτορες ΤΝ, μπορείτε να δείτε το [Μάθημα Πρακτόρων ΤΝ για Αρχάριους](https://aka.ms/ai-agents-beginners).
 
-### Γνωρίστε Άλλους Μαθητές, Λάβετε Απαντήσεις στις Ερωτήσεις σας
+### Γνωρίστε άλλους εκπαιδευόμενους και λάβετε απαντήσεις στις ερωτήσεις σας
 
-Αν κολλήσετε ή έχετε ερωτήσεις σχετικά με τη δημιουργία Πρακτόρων AI, συμμετάσχετε στο ειδικό μας κανάλι Discord στο [Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6).
+Αν αντιμετωπίσετε δυσκολίες ή έχετε ερωτήσεις σχετικά με τη δημιουργία πρακτόρων ΤΝ, εγγραφείτε στο ειδικό μας κανάλι Discord στο [Discord Microsoft Foundry](https://discord.gg/Kuaw3ktsu6).
 
-### Τι Χρειάζεστε
+### Τι θα χρειαστείτε
 
-Κάθε μάθημα έχει το δικό του δείγμα κώδικα που μπορείτε να εκτελέσετε τοπικά. Μπορείτε να [κάνετε fork αυτό το αποθετήριο](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/fork) για να δημιουργήσετε το δικό σας αντίγραφο.
+Κάθε ενότητα έχει το δικό της δείγμα κώδικα, το οποίο μπορείτε να εκτελέσετε τοπικά. Μπορείτε να [κάνετε fork αυτού του αποθετηρίου](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/fork) για να δημιουργήσετε το δικό σας αντίγραφο.
 
-Αυτό το μάθημα αυτή τη στιγμή χρησιμοποιεί τα εξής:
+Αυτό το μάθημα χρησιμοποιεί προς το παρόν τα εξής:
 
 - [Microsoft Agent Framework (MAF)](https://aka.ms/ai-agents-beginners/agent-framework)
-- [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry) — ένα έργο με αναπτυγμένο μοντέλο **σειράς GPT-5** (για παράδειγμα `gpt-5.1`). Μην χρησιμοποιείτε τα αποσυρμένα μοντέλα GPT-4o / GPT-4.1.
+- [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry) — ένα έργο με αναπτυγμένο μοντέλο της σειράς **GPT-5** (για παράδειγμα `gpt-5.1`). **Μην** χρησιμοποιείτε τα αποσυρμένα μοντέλα GPT-4o / GPT-4.1.
 - [Azure OpenAI Service](https://azure.microsoft.com/products/ai-foundry/models/openai)
-- [Azure CLI](https://learn.microsoft.com/cli/azure/authenticate-azure-cli?view=azure-cli-latest) — συνδεθείτε με `az login` πριν τρέξετε οποιοδήποτε δείγμα
-- **Python 3.12 ή νεότερο**
+- [Azure CLI](https://learn.microsoft.com/cli/azure/authenticate-azure-cli?view=azure-cli-latest) — συνδεθείτε με `az login` πριν εκτελέσετε οποιοδήποτε δείγμα
+- **Python 3.12 ή νεότερη έκδοση**
 
 Βεβαιωθείτε ότι έχετε πρόσβαση σε αυτές τις υπηρεσίες πριν ξεκινήσετε.
 
-> **💰 Κόστος & καθαρισμός.** Τα πρακτικά μαθήματα δημιουργούν πραγματικούς πόρους Azure — ένα έργο Microsoft Foundry,
-> αναπτύξεις μοντέλων, αποθήκη διανυσμάτων και (στα Μαθήματα 4–6) φιλοξενούμενους πράκτορες και εργαλειοθήκες.
-> Αυτοί μπορούν να επιφέρουν κόστος όσο υπάρχουν. Όταν ολοκληρώσετε ένα μάθημα — ή το μάθημα — διαγράψτε
-> τους πόρους που δεν χρειάζεστε πλέον. Η απλούστερη μέθοδος είναι να βάλετε τα πάντα σε μια αφιερωμένη ομάδα πόρων
+> **💰 Κόστος και εκκαθάριση.** Οι πρακτικές ενότητες δημιουργούν πραγματικούς πόρους Azure — ένα έργο Microsoft Foundry
+> , μια ανάπτυξη μοντέλου, ένα διανυσματικό αποθετήριο και (στις Ενότητες 4–6) φιλοξενούμενους πράκτορες και εργαλειοθήκες.
+> Αυτοί ενδέχεται να έχουν κόστος όσο παραμένουν ενεργοί. Όταν ολοκληρώσετε μια ενότητα — ή ολόκληρο το μάθημα — διαγράψτε τους
+> πόρους που δεν χρειάζεστε πλέον. Η απλούστερη προσέγγιση είναι να τοποθετήσετε τα πάντα σε μια ειδική ομάδα πόρων
 > και να διαγράψετε ολόκληρη την ομάδα όταν τελειώσετε:
 >
 > ```bash
 > az group delete --name <your-resource-group> --yes --no-wait
 > ```
 >
-> Μπορείτε επίσης να διαγράψετε μεμονωμένους πράκτορες, αποθήκες διανυσμάτων και εργαλειοθήκες από την πύλη Foundry.
+> Μπορείτε επίσης να διαγράψετε μεμονωμένους πράκτορες, διανυσματικά αποθετήρια και εργαλειοθήκες από την πύλη Foundry.
 
-> **Σημείωση για τα μοντέλα.** Αυτό το μάθημα σερβίρει όλα τα μοντέλα μέσω **Microsoft Foundry**. Δεν
-> χρησιμοποιεί *GitHub Models*, τα οποία αποσύρονται στις **30 Ιουλίου 2026** — το Microsoft Foundry είναι
-> η επίσημη διαδρομή μετανάστευσης. Αν έχετε παλαιότερο κώδικα που καλεί GitHub Models, δείξτε τον σε μια
-> ανάπτυξη μοντέλου Foundry αντίστοιχα.
+> **Σημείωση σχετικά με τα μοντέλα.** Αυτό το μάθημα εξυπηρετεί όλα τα μοντέλα μέσω του **Microsoft Foundry**. **Δεν**
+> χρησιμοποιεί τα *GitHub Models*, τα οποία θα αποσυρθούν στις **30 Ιουλίου 2026** — το Microsoft Foundry είναι η
+> επίσημη διαδρομή μετάβασης. Αν έχετε παλαιότερο κώδικα που καλεί το GitHub Models, συνδέστε τον με μια ανάπτυξη μοντέλου Foundry
+> αντί γι' αυτό.
 
-Περισσότερες επιλογές για φιλοξενία μοντέλων και υπηρεσίες έρχονται σύντομα. 
+Περισσότερες επιλογές για τη φιλοξενία μοντέλων και τις υπηρεσίες θα είναι σύντομα διαθέσιμες. 
 
-## 🗃️ Μαθήματα
+## 🗃️ Ενότητες
 
-| **Μάθημα**         | **Περιγραφή**                                                                                    |
+| **Ενότητα**         | **Περιγραφή**                                                                                  |
 |--------------------|--------------------------------------------------------------------------------------------------|
-| [Agent Design](./lesson-1-agent-design/README.md)       | Μια εισαγωγή στη χρήση περίπτωσης "Εισαγωγή Προγραμματιστή" και πώς να σχεδιάζετε αποτελεσματικούς πράκτορες  |
-| [Agent Development](./lesson-2-agent-development/README.md)  | Χρησιμοποιώντας το Microsoft Agent Framework (MAF), δημιουργήστε μια σειρά εξειδικευμένων πρακτόρων για να βοηθήσουν νέους προγραμματιστές στην εισαγωγή.       |
-| [Agent Evaluations](./lesson-3-agent-evals/README.md)  | Χρησιμοποιώντας το Microsoft Foundry, μάθετε πόσο καλά αποδίδουν οι Πράκτορες AI μας και πώς να τους βελτιώσετε. |
-| [Agent Deployment](./lesson-4-agentdeployment/README.md)   | Χρησιμοποιώντας το Microsoft Foundry φιλοξενούμενους πράκτορες και το OpenAI ChatKit, δείτε πώς να αναπτύξετε ένα Πράκτορα AI σε παραγωγή.       |
-| [Production Hosted Agents](./lesson-5-hosted-agents-production/README.md)   | Μεταφέρετε έναν φιλοξενούμενο πράκτορα σε παραγωγή επιχειρήσεων: Φιλοξενούμενοι Πράκτορες έναντι Κεντρικών Φιλοξενητών, φέρε-το-δικό-σου αποθήκευση, μνήμη και διακυβέρνηση.       |
-| [Microsoft Toolbox](./lesson-6-toolbox/README.md)   | Καθορίστε εργαλεία μία φορά και ελέγξτε τα κεντρικά: δημιουργήστε μια εργαλειοθήκη, χρησιμοποιήστε την μέσω ενός σημείου πρόσβασης MCP από έναν πράκτορα, και διαχειριστείτε τις εκδόσεις με ασφάλεια.       |
-| [Multi-Agent & A2A](./lesson-7-multi-agent-a2a/README.md)   | Συνθέστε πράκτορες ως δικτυακές υπηρεσίες: εκθέστε έναν πράκτορα μέσω του ανοικτού πρωτοκόλλου Agent-to-Agent (A2A) και χρησιμοποιήστε έναν απομακρυσμένο πράκτορα ως συνομήλικο.       |
+| [Σχεδιασμός πρακτόρων](./lesson-1-agent-design/README.md)       | Εισαγωγή στην περίπτωση χρήσης πράκτορα «Εισαγωγή προγραμματιστών» και στον σχεδιασμό αποτελεσματικών πρακτόρων  |
+| [Ανάπτυξη πρακτόρων](./lesson-2-agent-development/README.md)  | Χρησιμοποιήστε το Microsoft Agent Framework (MAF) για να δημιουργήσετε ένα σύνολο εξειδικευμένων πρακτόρων που βοηθούν νέους προγραμματιστές να ενταχθούν.       |
+| [Αξιολόγηση πρακτόρων](./lesson-3-agent-evals/README.md)  | Χρησιμοποιήστε το Microsoft Foundry για να μάθετε πόσο καλά αποδίδουν οι πράκτορες ΤΝ μας και πώς να τους βελτιώσετε. |
+| [Ανάπτυξη πρακτόρων](./lesson-4-agentdeployment/README.md)   | Χρησιμοποιήστε φιλοξενούμενους πράκτορες του Microsoft Foundry και το OpenAI ChatKit για να δείτε πώς αναπτύσσεται ένας πράκτορας ΤΝ σε περιβάλλον παραγωγής.       |
+| [Φιλοξενούμενοι πράκτορες σε περιβάλλον παραγωγής](./lesson-5-hosted-agents-production/README.md)   | Μεταφέρετε έναν φιλοξενούμενο πράκτορα σε παραγωγή επιχείρησης: φιλοξενούμενοι πράκτορες έναντι φορέων δυνατοτήτων, χρήση δικού σας χώρου αποθήκευσης, μνήμη και διακυβέρνηση.       |
+| [Microsoft Toolbox](./lesson-6-toolbox/README.md)   | Ορίστε εργαλεία μία φορά και διαχειριστείτε τα κεντρικά: δημιουργήστε μια εργαλειοθήκη, χρησιμοποιήστε την από έναν πράκτορα μέσω ενός τελικού σημείου MCP και διαχειριστείτε με ασφάλεια τις εκδόσεις των εργαλείων.       |
+| [Πολλαπλοί πράκτορες και A2A](./lesson-7-multi-agent-a2a/README.md)   | Συνθέστε πράκτορες ως δικτυωμένες υπηρεσίες: εκθέστε έναν πράκτορα μέσω του ανοικτού πρωτοκόλλου Agent-to-Agent (A2A) και χρησιμοποιήστε έναν απομακρυσμένο πράκτορα ως ομότιμο.       |
 
 
-## 🎒 Άλλα Μαθήματα
+## 🎒 Άλλα μαθήματα
 
-Η ομάδα μας παράγει και άλλα μαθήματα! Δείτε:
+Η ομάδα μας δημιουργεί και άλλα μαθήματα! Δείτε:
 
 <!-- CO-OP TRANSLATOR OTHER COURSES START -->
 ### LangChain
-[![LangChain4j for Beginners](https://img.shields.io/badge/LangChain4j%20for%20Beginners-22C55E?style=for-the-badge&&labelColor=E5E7EB&color=0553D6)](https://aka.ms/langchain4j-for-beginners)
-[![LangChain.js for Beginners](https://img.shields.io/badge/LangChain.js%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=0553D6)](https://aka.ms/langchainjs-for-beginners?WT.mc_id=m365-94501-dwahlin)
-[![LangChain for Beginners](https://img.shields.io/badge/LangChain%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=0553D6)](https://github.com/microsoft/langchain-for-beginners?WT.mc_id=m365-94501-dwahlin)
+[![LangChain4j για αρχάριους](https://img.shields.io/badge/LangChain4j%20for%20Beginners-22C55E?style=for-the-badge&&labelColor=E5E7EB&color=0553D6)](https://aka.ms/langchain4j-for-beginners)
+[![LangChain.js για αρχάριους](https://img.shields.io/badge/LangChain.js%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=0553D6)](https://aka.ms/langchainjs-for-beginners?WT.mc_id=m365-94501-dwahlin)
+[![LangChain για αρχάριους](https://img.shields.io/badge/LangChain%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=0553D6)](https://github.com/microsoft/langchain-for-beginners?WT.mc_id=m365-94501-dwahlin)
 ---
 
 ### Azure / Edge / MCP / Πράκτορες
-[![AZD for Beginners](https://img.shields.io/badge/AZD%20for%20Beginners-0078D4?style=for-the-badge&labelColor=E5E7EB&color=0078D4)](https://github.com/microsoft/AZD-for-beginners?WT.mc_id=academic-105485-koreyst)
-[![Edge AI for Beginners](https://img.shields.io/badge/Edge%20AI%20for%20Beginners-00B8E4?style=for-the-badge&labelColor=E5E7EB&color=00B8E4)](https://github.com/microsoft/edgeai-for-beginners?WT.mc_id=academic-105485-koreyst)
-[![MCP for Beginners](https://img.shields.io/badge/MCP%20for%20Beginners-009688?style=for-the-badge&labelColor=E5E7EB&color=009688)](https://github.com/microsoft/mcp-for-beginners?WT.mc_id=academic-105485-koreyst)
-[![AI Agents for Beginners](https://img.shields.io/badge/AI%20Agents%20for%20Beginners-00C49A?style=for-the-badge&labelColor=E5E7EB&color=00C49A)](https://github.com/microsoft/ai-agents-for-beginners?WT.mc_id=academic-105485-koreyst)
+[![AZD για αρχάριους](https://img.shields.io/badge/AZD%20for%20Beginners-0078D4?style=for-the-badge&labelColor=E5E7EB&color=0078D4)](https://github.com/microsoft/AZD-for-beginners?WT.mc_id=academic-105485-koreyst)
+[![Edge AI για αρχάριους](https://img.shields.io/badge/Edge%20AI%20for%20Beginners-00B8E4?style=for-the-badge&labelColor=E5E7EB&color=00B8E4)](https://github.com/microsoft/edgeai-for-beginners?WT.mc_id=academic-105485-koreyst)
+[![MCP για αρχάριους](https://img.shields.io/badge/MCP%20for%20Beginners-009688?style=for-the-badge&labelColor=E5E7EB&color=009688)](https://github.com/microsoft/mcp-for-beginners?WT.mc_id=academic-105485-koreyst)
+[![Πράκτορες ΤΝ για αρχάριους](https://img.shields.io/badge/AI%20Agents%20for%20Beginners-00C49A?style=for-the-badge&labelColor=E5E7EB&color=00C49A)](https://github.com/microsoft/ai-agents-for-beginners?WT.mc_id=academic-105485-koreyst)
 
 ---
  
-### Σειρά για Γενετική Τεχνητή Νοημοσύνη
-
-[![Generative AI for Beginners](https://img.shields.io/badge/Generative%20AI%20for%20Beginners-8B5CF6?style=for-the-badge&labelColor=E5E7EB&color=8B5CF6)](https://github.com/microsoft/generative-ai-for-beginners?WT.mc_id=academic-105485-koreyst)
-[![Generative AI (.NET)](https://img.shields.io/badge/Generative%20AI%20(.NET)-9333EA?style=for-the-badge&labelColor=E5E7EB&color=9333EA)](https://github.com/microsoft/Generative-AI-for-beginners-dotnet?WT.mc_id=academic-105485-koreyst)
-[![Generative AI (Java)](https://img.shields.io/badge/Generative%20AI%20(Java)-C084FC?style=for-the-badge&labelColor=E5E7EB&color=C084FC)](https://github.com/microsoft/generative-ai-for-beginners-java?WT.mc_id=academic-105485-koreyst)
-[![Generative AI (JavaScript)](https://img.shields.io/badge/Generative%20AI%20(JavaScript)-E879F9?style=for-the-badge&labelColor=E5E7EB&color=E879F9)](https://github.com/microsoft/generative-ai-with-javascript?WT.mc_id=academic-105485-koreyst)
+### Σειρά Παραγωγικής ΤΝ
+[![Παραγωγική ΤΝ για αρχάριους](https://img.shields.io/badge/Generative%20AI%20for%20Beginners-8B5CF6?style=for-the-badge&labelColor=E5E7EB&color=8B5CF6)](https://github.com/microsoft/generative-ai-for-beginners?WT.mc_id=academic-105485-koreyst)
+[![Παραγωγική ΤΝ (.NET)](https://img.shields.io/badge/Generative%20AI%20(.NET)-9333EA?style=for-the-badge&labelColor=E5E7EB&color=9333EA)](https://github.com/microsoft/Generative-AI-for-beginners-dotnet?WT.mc_id=academic-105485-koreyst)
+[![Παραγωγική ΤΝ (Java)](https://img.shields.io/badge/Generative%20AI%20(Java)-C084FC?style=for-the-badge&labelColor=E5E7EB&color=C084FC)](https://github.com/microsoft/generative-ai-for-beginners-java?WT.mc_id=academic-105485-koreyst)
+[![Παραγωγική ΤΝ (JavaScript)](https://img.shields.io/badge/Generative%20AI%20(JavaScript)-E879F9?style=for-the-badge&labelColor=E5E7EB&color=E879F9)](https://github.com/microsoft/generative-ai-with-javascript?WT.mc_id=academic-105485-koreyst)
 
 ---
  
-### Βασική Μάθηση
-[![ML for Beginners](https://img.shields.io/badge/ML%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=22C55E)](https://aka.ms/ml-beginners?WT.mc_id=academic-105485-koreyst)
-[![Data Science for Beginners](https://img.shields.io/badge/Data%20Science%20for%20Beginners-84CC16?style=for-the-badge&labelColor=E5E7EB&color=84CC16)](https://aka.ms/datascience-beginners?WT.mc_id=academic-105485-koreyst)
-[![AI for Beginners](https://img.shields.io/badge/AI%20for%20Beginners-A3E635?style=for-the-badge&labelColor=E5E7EB&color=A3E635)](https://aka.ms/ai-beginners?WT.mc_id=academic-105485-koreyst)
-[![Cybersecurity for Beginners](https://img.shields.io/badge/Cybersecurity%20for%20Beginners-F97316?style=for-the-badge&labelColor=E5E7EB&color=F97316)](https://github.com/microsoft/Security-101?WT.mc_id=academic-96948-sayoung)
-[![Web Dev for Beginners](https://img.shields.io/badge/Web%20Dev%20for%20Beginners-EC4899?style=for-the-badge&labelColor=E5E7EB&color=EC4899)](https://aka.ms/webdev-beginners?WT.mc_id=academic-105485-koreyst)
-[![IoT for Beginners](https://img.shields.io/badge/IoT%20for%20Beginners-14B8A6?style=for-the-badge&labelColor=E5E7EB&color=14B8A6)](https://aka.ms/iot-beginners?WT.mc_id=academic-105485-koreyst)
-[![XR Development for Beginners](https://img.shields.io/badge/XR%20Development%20for%20Beginners-38BDF8?style=for-the-badge&labelColor=E5E7EB&color=38BDF8)](https://github.com/microsoft/xr-development-for-beginners?WT.mc_id=academic-105485-koreyst)
+### Βασική εκμάθηση
+[![Μηχανική μάθηση για αρχάριους](https://img.shields.io/badge/ML%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=22C55E)](https://aka.ms/ml-beginners?WT.mc_id=academic-105485-koreyst)
+[![Επιστήμη δεδομένων για αρχάριους](https://img.shields.io/badge/Data%20Science%20for%20Beginners-84CC16?style=for-the-badge&labelColor=E5E7EB&color=84CC16)](https://aka.ms/datascience-beginners?WT.mc_id=academic-105485-koreyst)
+[![ΤΝ για αρχάριους](https://img.shields.io/badge/AI%20for%20Beginners-A3E635?style=for-the-badge&labelColor=E5E7EB&color=A3E635)](https://aka.ms/ai-beginners?WT.mc_id=academic-105485-koreyst)
+[![Κυβερνοασφάλεια για αρχάριους](https://img.shields.io/badge/Cybersecurity%20for%20Beginners-F97316?style=for-the-badge&labelColor=E5E7EB&color=F97316)](https://github.com/microsoft/Security-101?WT.mc_id=academic-96948-sayoung)
+[![Ανάπτυξη ιστού για αρχάριους](https://img.shields.io/badge/Web%20Dev%20for%20Beginners-EC4899?style=for-the-badge&labelColor=E5E7EB&color=EC4899)](https://aka.ms/webdev-beginners?WT.mc_id=academic-105485-koreyst)
+[![IoT για αρχάριους](https://img.shields.io/badge/IoT%20for%20Beginners-14B8A6?style=for-the-badge&labelColor=E5E7EB&color=14B8A6)](https://aka.ms/iot-beginners?WT.mc_id=academic-105485-koreyst)
+[![Ανάπτυξη XR για αρχάριους](https://img.shields.io/badge/XR%20Development%20for%20Beginners-38BDF8?style=for-the-badge&labelColor=E5E7EB&color=38BDF8)](https://github.com/microsoft/xr-development-for-beginners?WT.mc_id=academic-105485-koreyst)
 
 ---
  
 ### Σειρά Copilot
-[![Copilot for AI Paired Programming](https://img.shields.io/badge/Copilot%20for%20AI%20Paired%20Programming-FACC15?style=for-the-badge&labelColor=E5E7EB&color=FACC15)](https://aka.ms/GitHubCopilotAI?WT.mc_id=academic-105485-koreyst)
-[![Copilot for C#/.NET](https://img.shields.io/badge/Copilot%20for%20C%23/.NET-FBBF24?style=for-the-badge&labelColor=E5E7EB&color=FBBF24)](https://github.com/microsoft/mastering-github-copilot-for-dotnet-csharp-developers?WT.mc_id=academic-105485-koreyst)
-[![Copilot Adventure](https://img.shields.io/badge/Copilot%20Adventure-FDE68A?style=for-the-badge&labelColor=E5E7EB&color=FDE68A)](https://github.com/microsoft/CopilotAdventures?WT.mc_id=academic-105485-koreyst)
+[![Copilot για προγραμματισμό με υποστήριξη ΤΝ](https://img.shields.io/badge/Copilot%20for%20AI%20Paired%20Programming-FACC15?style=for-the-badge&labelColor=E5E7EB&color=FACC15)](https://aka.ms/GitHubCopilotAI?WT.mc_id=academic-105485-koreyst)
+[![Copilot για C#/.NET](https://img.shields.io/badge/Copilot%20for%20C%23/.NET-FBBF24?style=for-the-badge&labelColor=E5E7EB&color=FBBF24)](https://github.com/microsoft/mastering-github-copilot-for-dotnet-csharp-developers?WT.mc_id=academic-105485-koreyst)
+[![Περιπέτεια Copilot](https://img.shields.io/badge/Copilot%20Adventure-FDE68A?style=for-the-badge&labelColor=E5E7EB&color=FDE68A)](https://github.com/microsoft/CopilotAdventures?WT.mc_id=academic-105485-koreyst)
 <!-- CO-OP TRANSLATOR OTHER COURSES END -->
 
 ## Συνεισφορά
 
-Αυτό το έργο καλωσορίζει συνεισφορές και προτάσεις. Οι περισσότερες συνεισφορές απαιτούν να συμφωνήσετε με μια
-Συμφωνία Άδειας Συνεισφέροντος (CLA) που δηλώνει ότι έχετε το δικαίωμα, και όντως παρέχετε, τα δικαιώματα για
-τη χρήση της συνεισφοράς σας. Για λεπτομέρειες, επισκεφθείτε <https://cla.opensource.microsoft.com>.
+Αυτό το έργο καλωσορίζει συνεισφορές και προτάσεις.  Για τις περισσότερες συνεισφορές απαιτείται να συμφωνήσετε με μια
+Συμφωνία Άδειας Χρήσης Συνεισφέροντα (CLA), η οποία δηλώνει ότι έχετε το δικαίωμα να μας παραχωρήσετε —και πράγματι μας παραχωρείτε—
+τα δικαιώματα χρήσης της συνεισφοράς σας. Για λεπτομέρειες, επισκεφθείτε τη διεύθυνση <https://cla.opensource.microsoft.com>.
 
-Όταν υποβάλετε ένα αίτημα έλξης (pull request), ένα bot για το CLA θα καθορίσει αυτόματα αν χρειάζεται να παρέχετε
-ένα CLA και θα διακοσμήσει το PR αναλόγως (π.χ., έλεγχος κατάστασης, σχόλιο). Απλώς ακολουθήστε τις οδηγίες
-που παρέχει το bot. Θα χρειαστεί να το κάνετε μόνο μία φορά σε όλα τα αποθετήρια που χρησιμοποιούν το CLA μας.
+Όταν υποβάλετε ένα αίτημα έλξης (pull request), ένα bot CLA θα καθορίσει αυτόματα αν χρειάζεται να υποβάλετε
+CLA και θα επισημάνει κατάλληλα το PR (π.χ. έλεγχος κατάστασης, σχόλιο). Απλώς ακολουθήστε τις οδηγίες
+που παρέχει το bot. Θα χρειαστεί να το κάνετε μόνο μία φορά για όλα τα αποθετήρια που χρησιμοποιούν το CLA μας.
 
 Αυτό το έργο έχει υιοθετήσει τον [Κώδικα Δεοντολογίας Ανοικτού Κώδικα της Microsoft](https://opensource.microsoft.com/codeofconduct/).
-Για περισσότερες πληροφορίες, δείτε τις [Συχνές Ερωτήσεις για τον Κώδικα Δεοντολογίας](https://opensource.microsoft.com/codeofconduct/faq/) ή
-επικοινωνήστε με [opencode@microsoft.com](mailto:opencode@microsoft.com) για επιπλέον ερωτήσεις ή σχόλια.
+Για περισσότερες πληροφορίες, δείτε τις [Συχνές ερωτήσεις για τον Κώδικα Δεοντολογίας](https://opensource.microsoft.com/codeofconduct/faq/) ή
+επικοινωνήστε με τη διεύθυνση [opencode@microsoft.com](mailto:opencode@microsoft.com) για τυχόν πρόσθετες ερωτήσεις ή σχόλια.
 
-## Εμπορικά Σήματα
+## Εμπορικά σήματα
 
-Αυτό το έργο μπορεί να περιέχει εμπορικά σήματα ή λογότυπα για έργα, προϊόντα ή υπηρεσίες. Η εξουσιοδοτημένη χρήση των εμπορικών σημάτων ή λογότυπων της Microsoft
-υπόκειται και πρέπει να ακολουθεί
-[Τις Οδηγίες Χρήσης Εμπορικών Σημάτων & Μάρκας της Microsoft](https://www.microsoft.com/legal/intellectualproperty/trademarks/usage/general).
-Η χρήση εμπορικών σημάτων ή λογότυπων της Microsoft σε τροποποιημένες εκδόσεις αυτού του έργου δεν πρέπει να προκαλεί σύγχυση ή να υπονοεί χορηγία από τη Microsoft.
-Οποιαδήποτε χρήση εμπορικών σημάτων ή λογότυπων τρίτων υπόκειται στις πολιτικές αυτών των τρίτων.
+Αυτό το έργο ενδέχεται να περιέχει εμπορικά σήματα ή λογότυπα έργων, προϊόντων ή υπηρεσιών. Η εξουσιοδοτημένη χρήση εμπορικών σημάτων ή λογοτύπων της Microsoft
+υπόκειται στους
+[Οδηγούς εμπορικών σημάτων και επωνυμίας της Microsoft](https://www.microsoft.com/legal/intellectualproperty/trademarks/usage/general) και πρέπει να συμμορφώνεται με αυτούς.
+Η χρήση εμπορικών σημάτων ή λογοτύπων της Microsoft σε τροποποιημένες εκδόσεις αυτού του έργου δεν πρέπει να προκαλεί σύγχυση ή να υποδηλώνει χορηγία από τη Microsoft.
+Κάθε χρήση εμπορικών σημάτων ή λογοτύπων τρίτων υπόκειται στις πολιτικές αυτών των τρίτων.
 
-## Λήψη Βοήθειας
+## Λήψη βοήθειας
 
-Εάν κολλήσετε ή έχετε ερωτήσεις σχετικά με την κατασκευή εφαρμογών AI, συμμετάσχετε σε:
+Αν αντιμετωπίσετε δυσκολίες ή έχετε ερωτήσεις σχετικά με τη δημιουργία εφαρμογών AI, γίνετε μέλος:
 
-[![Microsoft Foundry Discord](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/Kuaw3ktsu6)
+[![Discord του Microsoft Foundry](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/Kuaw3ktsu6)
 
-Εάν έχετε σχόλια για το προϊόν ή σφάλματα κατά την κατασκευή, επισκεφθείτε:
+Αν έχετε σχόλια για το προϊόν ή αντιμετωπίσετε σφάλματα κατά τη δημιουργία, επισκεφθείτε:
 
-[![Microsoft Foundry Developer Forum](https://img.shields.io/badge/GitHub-Microsoft_Foundry_Developer_Forum-blue?style=for-the-badge&logo=github&color=000000&logoColor=fff)](https://aka.ms/foundry/forum)
+[![Φόρουμ προγραμματιστών του Microsoft Foundry](https://img.shields.io/badge/GitHub-Microsoft_Foundry_Developer_Forum-blue?style=for-the-badge&logo=github&color=000000&logoColor=fff)](https://aka.ms/foundry/forum)
 
 ---
 
