@@ -1,17 +1,17 @@
-# Building AI Agents from Zero to Production
+# Build AI Agents from Zero reach Production
 
-![Building AI Agents from Zero to Production](../../translated_images/pcm/repo-thumbnail.083b24afed61b6dd.webp)
+![Build AI Agents from Zero reach Production](../../translated_images/pcm/repo-thumbnail.083b24afed61b6dd.webp)
 
-### 🌐 Multi-Language Support
+### 🌐 Support for Plenty Languages
 
-#### Supported via GitHub Action (Automated & Always Up-to-Date)
+#### Translations wey [Co-op Translator](https://github.com/Azure/co-op-translator)
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
 [Arabic](../ar/README.md) | [Bengali](../bn/README.md) | [Bulgarian](../bg/README.md) | [Burmese (Myanmar)](../my/README.md) | [Chinese (Simplified)](../zh-CN/README.md) | [Chinese (Traditional, Hong Kong)](../zh-HK/README.md) | [Chinese (Traditional, Macau)](../zh-MO/README.md) | [Chinese (Traditional, Taiwan)](../zh-TW/README.md) | [Croatian](../hr/README.md) | [Czech](../cs/README.md) | [Danish](../da/README.md) | [Dutch](../nl/README.md) | [Estonian](../et/README.md) | [Finnish](../fi/README.md) | [French](../fr/README.md) | [German](../de/README.md) | [Greek](../el/README.md) | [Hebrew](../he/README.md) | [Hindi](../hi/README.md) | [Hungarian](../hu/README.md) | [Indonesian](../id/README.md) | [Italian](../it/README.md) | [Japanese](../ja/README.md) | [Kannada](../kn/README.md) | [Khmer](../km/README.md) | [Korean](../ko/README.md) | [Lithuanian](../lt/README.md) | [Malay](../ms/README.md) | [Malayalam](../ml/README.md) | [Marathi](../mr/README.md) | [Nepali](../ne/README.md) | [Nigerian Pidgin](./README.md) | [Norwegian](../no/README.md) | [Persian (Farsi)](../fa/README.md) | [Polish](../pl/README.md) | [Portuguese (Brazil)](../pt-BR/README.md) | [Portuguese (Portugal)](../pt-PT/README.md) | [Punjabi (Gurmukhi)](../pa/README.md) | [Romanian](../ro/README.md) | [Russian](../ru/README.md) | [Serbian (Cyrillic)](../sr/README.md) | [Slovak](../sk/README.md) | [Slovenian](../sl/README.md) | [Spanish](../es/README.md) | [Swahili](../sw/README.md) | [Swedish](../sv/README.md) | [Tagalog (Filipino)](../tl/README.md) | [Tamil](../ta/README.md) | [Telugu](../te/README.md) | [Thai](../th/README.md) | [Turkish](../tr/README.md) | [Ukrainian](../uk/README.md) | [Urdu](../ur/README.md) | [Vietnamese](../vi/README.md)
 
-> **Prefer to Clone Locally?**
+> **You Prefer Clone Am Locally?**
 >
-> Dis repository get 50+ language translations wey dey make di download size big. To clone without translations, use sparse checkout:
+> Dis repository get more than 50 language translations, wey dey make the download size big well-well. To clone am without translations, use sparse checkout:
 >
 > **Bash / macOS / Linux:**
 > ```bash
@@ -27,81 +27,80 @@
 > git sparse-checkout set --no-cone "/*" "!translations" "!translated_images"
 > ```
 >
-> Dis one go give you everything wey you need to finish di course with faster download.
+> Dis go give you everything wey you need to finish the course, and e go download much faster.
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE END -->
 
-## Course wey go teach you di fundamentals of AI Agent Development Lifecycle
+## Course wey dey teach you the basics of AI Agent Development Lifecycle
 
 [![GitHub license](https://img.shields.io/github/license/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/blob/master/LICENSE?WT.mc_id=academic-105485-koreyst)
 [![GitHub contributors](https://img.shields.io/github/contributors/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/graphs/contributors/?WT.mc_id=academic-105485-koreyst)
 [![GitHub issues](https://img.shields.io/github/issues/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/issues/?WT.mc_id=academic-105485-koreyst)
-[![GitHub pull-requests](https://img.shields.io/github/issues-pr/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/pulls/?WT.mc_id=academic-105485-koreyst)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com?WT.mc_id=academic-105485-koreyst)
+[![GitHub pull requests](https://img.shields.io/github/issues-pr/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/pulls/?WT.mc_id=academic-105485-koreyst)
+[![We welcome PRs](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com?WT.mc_id=academic-105485-koreyst)
 
 [![Microsoft Foundry Discord](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/Kuaw3ktsu6)
 
 ## 🌱 How to Start
 
-Dis course get lessons wey cover di basics of building and deploying AI Agents.
+Dis course get lessons wey cover the basics of how to build and deploy AI Agents.
 
-Every lesson de build on top di one wey come before, so we recommend make you start from di beginning and waka go till di end.
+Each lesson build on top the one before am, so we recommend say make you start from the beginning and continue reach the end.
 
-If you want explore more about AI Agent palava, fit check di [AI Agents For Beginners Course](https://aka.ms/ai-agents-beginners).
+If you wan learn more about AI Agent topics, you fit check [AI Agents For Beginners Course](https://aka.ms/ai-agents-beginners).
 
-### Meet Other Learners, Get Your Questions Answered
+### Meet Other Learners, Get Answers to Your Questions
 
-If you jam any wahala or get questions about building AI Agents, join our dedicated Discord Channel for di [Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6).
+If you jam problem or get any question about how to build AI Agents, join our special Discord Channel inside [Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6).
 
 ### Wetin You Need
 
+Each Lesson get im own code sample wey you fit run for your computer. You fit [make fork of dis repo](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/fork) to create your own copy.
 
-Each Lesson get im own code sample wey you fit run for your local machine. You fit [fork this repo](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/fork) to create your own copy.
-
-Dis course dey use dis tins now:
+Dis course dey use these things for now:
 
 - [Microsoft Agent Framework (MAF)](https://aka.ms/ai-agents-beginners/agent-framework)
-- [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry) — na project wey get deployed **GPT-5 series** model (for example `gpt-5.1`). No use retired GPT-4o / GPT-4.1 models.
+- [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry) — a project wey get deployed **GPT-5 series** model (for example `gpt-5.1`). No **ever** use the old GPT-4o / GPT-4.1 models.
 - [Azure OpenAI Service](https://azure.microsoft.com/products/ai-foundry/models/openai)
 - [Azure CLI](https://learn.microsoft.com/cli/azure/authenticate-azure-cli?view=azure-cli-latest) — sign in with `az login` before you run any sample
-- **Python 3.12 or later**
+- **Python 3.12 or newer**
 
-Make sure say you get access to these services before you start.
+Abeg make sure say you fit use these services before you start.
 
-> **💰 Cost & cleanup.** Di hands-on lessons dey create real Azure resources — one Microsoft Foundry
+> **💰 Cost and cleanup.** The practical lessons go create real Azure resources — one Microsoft Foundry
 > project, one model deployment, one vector store, and (for Lessons 4–6) hosted agents and toolboxes.
-> Dem fit cause cost while e still dey. When you finish any lesson — or di whole course — delete di
-> resources wey you no need again. Di easiest way na to put everything for one dedicated resource
-> group and delete di whole group when you don finish:
+> These fit cost money as long as dem dey there. When you finish one lesson — or the whole course — delete the
+> resources wey you no need again. The easiest way na to put everything inside one special resource
+> group, then delete the whole group when you don finish:
 >
 > ```bash
 > az group delete --name <your-resource-group> --yes --no-wait
 > ```
 >
-> You fit also delete individual agents, vector stores, and toolboxes from the Foundry portal.
+> You fit also delete agents, vector stores, and toolboxes one by one from the Foundry portal.
 
-> **Note on models.** Dis course dey serve all models through **Microsoft Foundry**. E no
-> dey use *GitHub Models*, wey dem go retire on **July 30, 2026** — Microsoft Foundry na di
-> official migration path. If you get old code wey dey call GitHub Models, make you point am to one Foundry
+> **Note about models.** Dis course dey serve all models through **Microsoft Foundry**. E no **dey**
+> use *GitHub Models*, wey dem go retire on **July 30, 2026** — Microsoft Foundry na the
+> official way to migrate. If you get old code wey dey call GitHub Models, point am to one Foundry
 > model deployment instead.
 
-More options on top model hosting and services go show soon.
+More options about model hosting and services go come soon. 
 
 ## 🗃️ Lessons
 
 | **Lesson**         | **Description**                                                                                  |
 |--------------------|--------------------------------------------------------------------------------------------------|
-| [Agent Design](./lesson-1-agent-design/README.md)       | Na introduction to our "Developer Onboarding" Agent Use Case and how to design better agents  |
-| [Agent Development](./lesson-2-agent-development/README.md)  | Using Microsoft Agent Framework (MAF), build set of special agents to help new developers onboard.       |
-| [Agent Evaluations](./lesson-3-agent-evals/README.md)  | Using Microsoft Foundry, find out how well our AI Agents dey perform and how to make dem beta. |
-| [Agent Deployment](./lesson-4-agentdeployment/README.md)   | Using Microsoft Foundry hosted agents and OpenAI ChatKit, see how to deploy AI Agent for production.       |
-| [Production Hosted Agents](./lesson-5-hosted-agents-production/README.md)   | Take hosted agent go enterprise production: Hosted Agents vs Capability Hosts, bring-your-own storage, memory, and governance.       |
-| [Microsoft Toolbox](./lesson-6-toolbox/README.md)   | Define tools one time and control dem centrally: build toolbox, use am from agent via one MCP endpoint, and version tools safely.       |
-| [Multi-Agent & A2A](./lesson-7-multi-agent-a2a/README.md)   | Arrange agents as networked services: expose agent over open Agent-to-Agent (A2A) protocol and use remote agent as peer.       |
+| [Agent Design](./lesson-1-agent-design/README.md)       | Introduction to our "Developer Onboarding" Agent use case and how to design agents wey go work well  |
+| [Agent Development](./lesson-2-agent-development/README.md)  | Using the Microsoft Agent Framework (MAF), build some specialised agents to help new developers settle in.       |
+| [Agent Evaluations](./lesson-3-agent-evals/README.md)  | Use Microsoft Foundry to check how well our AI Agents dey perform and how to make dem better. |
+| [Agent Deployment](./lesson-4-agentdeployment/README.md)   | Use Microsoft Foundry hosted agents and OpenAI ChatKit to see how to deploy an AI Agent for production.       |
+| [Production Hosted Agents](./lesson-5-hosted-agents-production/README.md)   | Take one hosted agent into enterprise production: Hosted Agents vs Capability Hosts, bring-your-own storage, memory, and governance.       |
+| [Microsoft Toolbox](./lesson-6-toolbox/README.md)   | Define tools one time and govern dem from one central place: build a toolbox, use am from an agent through one MCP endpoint, and version tools safely.       |
+| [Multi-Agent & A2A](./lesson-7-multi-agent-a2a/README.md)   | Join agents together as network services: make one agent available through the open Agent-to-Agent (A2A) protocol and use one remote agent as a peer.       |
 
 
 ## 🎒 Other Courses
 
-Our team dey produce oda courses! Check am out:
+Our team dey make other courses too! Check dem out:
 
 <!-- CO-OP TRANSLATOR OTHER COURSES START -->
 ### LangChain
@@ -119,7 +118,6 @@ Our team dey produce oda courses! Check am out:
 ---
  
 ### Generative AI Series
-
 [![Generative AI for Beginners](https://img.shields.io/badge/Generative%20AI%20for%20Beginners-8B5CF6?style=for-the-badge&labelColor=E5E7EB&color=8B5CF6)](https://github.com/microsoft/generative-ai-for-beginners?WT.mc_id=academic-105485-koreyst)
 [![Generative AI (.NET)](https://img.shields.io/badge/Generative%20AI%20(.NET)-9333EA?style=for-the-badge&labelColor=E5E7EB&color=9333EA)](https://github.com/microsoft/Generative-AI-for-beginners-dotnet?WT.mc_id=academic-105485-koreyst)
 [![Generative AI (Java)](https://img.shields.io/badge/Generative%20AI%20(Java)-C084FC?style=for-the-badge&labelColor=E5E7EB&color=C084FC)](https://github.com/microsoft/generative-ai-for-beginners-java?WT.mc_id=academic-105485-koreyst)
@@ -146,33 +144,33 @@ Our team dey produce oda courses! Check am out:
 
 ## Contributing
 
-Dis projek dey welcome contributions and suggestions. Most contributions require say you go agree to
-Contributor License Agreement (CLA) wey talk say you get right, and you really don, grant us
-di rights to use your contribution. For details, waka go <https://cla.opensource.microsoft.com>.
+Dis project dey welcome contributions and suggestions. Most contributions go need you to agree to one
+Contributor License Agreement (CLA) wey dey confirm say you get the right to give us, and say you really dey give us
+the rights to use wetin you contribute. For more details, visit <https://cla.opensource.microsoft.com>.
 
-When you submit pull request, CLA bot go automatically sabi whether you need to provide
-CLA and go put the correct decoration for di PR (like status check, comment). Just follow
-di instructions wey bot give you. You go only need to do this once for all repos wey dey use our CLA.
+When you send pull request, one CLA bot go automatically check whether you need to provide
+one CLA and mark the PR the right way (for example, status check or comment). Just follow the instructions
+wey the bot give you. You go only need to do this once for all repos wey dey use our CLA.
 
-Dis projek don adopt [Microsoft Open Source Code of Conduct](https://opensource.microsoft.com/codeofconduct/).
-For more info see [Code of Conduct FAQ](https://opensource.microsoft.com/codeofconduct/faq/) or
-contact [opencode@microsoft.com](mailto:opencode@microsoft.com) if you get any other questions or comments.
+Dis project don adopt the [Microsoft Open Source Code of Conduct](https://opensource.microsoft.com/codeofconduct/).
+For more information, see the [Code of Conduct FAQ](https://opensource.microsoft.com/codeofconduct/faq/) or
+contact [opencode@microsoft.com](mailto:opencode@microsoft.com) if you get any other question or comment.
 
 ## Trademarks
 
-Dis projek fit get trademarks or logos for projects, products, or services. Authorized way to use Microsoft
-trademarks or logos dey based on and you must follow
+Dis project fit get trademarks or logos for projects, products, or services. Any approved use of Microsoft
+trademarks or logos must follow
 [Microsoft's Trademark & Brand Guidelines](https://www.microsoft.com/legal/intellectualproperty/trademarks/usage/general).
-Use of Microsoft trademarks or logos for changed versions of dis projek must no cause confusion or make people think say Microsoft be sponsor.
-Any way to use third-party trademarks or logos e depend on those third parties own policies.
+Make sure say using Microsoft trademarks or logos for modified versions of this project no go cause confusion or make am look like say Microsoft dey sponsor am.
+Any use of third-party trademarks or logos must follow the policies of those third parties.
 
-## Getting Help
+## How to Get Help
 
-If you jam wahala or get any question about how to build AI apps, join:
+If you get stuck or get any questions about building AI apps, join:
 
 [![Microsoft Foundry Discord](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/Kuaw3ktsu6)
 
-If you get product feedback or you meet errors while you dey build,
+If you get feedback about the product or encounter errors while building, visit:
 
 [![Microsoft Foundry Developer Forum](https://img.shields.io/badge/GitHub-Microsoft_Foundry_Developer_Forum-blue?style=for-the-badge&logo=github&color=000000&logoColor=fff)](https://aka.ms/foundry/forum)
 
