@@ -50,7 +50,7 @@ jobs:
           git ls-files -- '*.md' ':!translations' ':!translated_images' > "$RUNNER_TEMP/course-docs.txt"
 
       - name: Check local files and anchors in every source document
-        uses: lycheeverse/lychee-action@8646ba30535128ac92d33dfc9133794bfdd9b411 # v2.8.0
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           lycheeVersion: v0.24.2
           args: --no-progress --offline --include-fragments --files-from "${{ runner.temp }}/course-docs.txt"
@@ -104,7 +104,7 @@ jobs:
             --env FOUNDRY_PROJECT_ENDPOINT=https://offline.invalid/api/projects/sample \
             --env MODEL_DEPLOYMENT=offline-model --env VECTOR_STORE_ID=vs_offline course-onboarding:ci
           trap 'docker rm --force course-host >/dev/null' EXIT
-          curl --fail --silent --show-error --retry 40 --retry-delay 1 --retry-connrefused \
+          curl --fail --silent --show-error --retry 40 --retry-delay 1 --retry-all-errors \
             --retry-max-time 60 --max-time 5 http://127.0.0.1:8088/readiness || { docker logs course-host; exit 1; }
 
   frontend:
@@ -139,7 +139,7 @@ jobs:
             --env FOUNDRY_PROJECT_ENDPOINT=https://offline.invalid/api/projects/sample \
             --env AZURE_AI_MODEL_DEPLOYMENT_NAME=offline-model course-aks-agent:ci
           trap 'docker rm --force course-aks-agent >/dev/null' EXIT
-          curl --fail --silent --show-error --retry 40 --retry-delay 1 --retry-connrefused \
+          curl --fail --silent --show-error --retry 40 --retry-delay 1 --retry-all-errors \
             --retry-max-time 60 --max-time 5 http://127.0.0.1:8088/readiness || { docker logs course-aks-agent; exit 1; }
 
   manifests:

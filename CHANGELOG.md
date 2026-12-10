@@ -32,6 +32,10 @@ by the date a set of changes landed rather than by a semantic version number.
   Pull requests and weekly runs need no Azure credentials. A separate manual smoke test can
   target an existing hosted, default prompt, or managed harness deployment. GitHub Actions
   workflows are linted with actionlint, including the Lesson 13 deployment and evaluation templates.
+  The first GitHub-hosted run found two defects that local runs could not: lychee 0.24 repackaged
+  its archive, so the link checker moved to `lychee-action` 2.9.0, and the container probes
+  now retry any connection error, because Docker on Linux resets a connection to a published port
+  until the server inside the container is listening.
 - Extended Dependabot beyond GitHub Actions to the seven pinned Python requirement sets, the ChatKit
   frontend and the container base images. Updates are grouped into weekly pull requests, after a
   seven-day cooldown, so the course validation workflow tests them before they merge.
