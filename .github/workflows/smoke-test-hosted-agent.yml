@@ -30,7 +30,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Go for actionlint
-        uses: actions/setup-go@44694675825211faa026b3c33043df3e48a5fa00 # v6.0.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "1.25.x"
 
@@ -115,7 +115,7 @@ jobs:
         working-directory: lesson-4-agentdeployment/chatkit-server/frontend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
           cache: npm
@@ -226,7 +226,7 @@ jobs:
 
       - name: Smoke-test the Developer Onboarding hosted agent
         if: inputs.agent_runtime == 'hosted'
-        uses: JFolberth/ai-smoketest@83e32c1378c704046f99f8edcc50704f9bb50103 # v1.0.1
+        uses: JFolberth/ai-smoketest@47c223a7eb2721569ca04c85aafc8bd331b6511a # v1.1.1
         with:
           # e.g. https://<account>.services.ai.azure.com/api/projects/<project>
           project_endpoint: ${{ vars.FOUNDRY_PROJECT_ENDPOINT }}
