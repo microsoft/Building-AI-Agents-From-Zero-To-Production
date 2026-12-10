@@ -1,44 +1,41 @@
-name: Agent CI (static + smoke)
-
-# This workflow has two jobs:
-#   1. static  — a fast, no-Azure gate (py_compile + Markdown link check) that runs
-#      on every pull request and push so contributors get feedback without any secrets.
-#   2. smoke   — the Azure-connected smoke test that POSTs the prompts in
-#      lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json to the agent's
-#      Foundry Responses endpoint. It runs on demand (workflow_dispatch) because it
-#      needs a deployed hosted agent and OIDC credentials.
-#
-# The smoke test complements (does not replace) the full agent evaluations in Lesson 3.
-#
-# Docs: https://github.com/marketplace/actions/ai-smoke-test
+name: Foundry course validation
 
 on:
-  # Fast static gate for contributors — no Azure required.
   pull_request:
   push:
     branches: [main]
-  # Azure-connected smoke test, on demand from the Actions tab.
+  schedule:
+    - cron: "23 7 * * 1"
   workflow_dispatch:
     inputs:
+      agent_runtime:
+        description: "Live smoke test (existing deployment only)"
+        type: choice
+        options: [hosted, prompt, harness]
+        default: hosted
       agent_name:
-        description: "Deployed hosted agent name (must match your Foundry deployment)."
+        description: "Existing agent name (required for prompt/harness; hosted defaults to HOSTED_AGENT_NAME or dev-onboarding)"
+        type: string
         required: false
-        default: "dev-onboarding"
-  # Optionally chain the smoke test after your deploy workflow completes, e.g.:
-  # workflow_run:
-  #   workflows: ["Deploy Hosted Agent"]
-  #   types: [completed]
 
 permissions:
   contents: read
 
 jobs:
   static:
-    name: Static gate (py_compile + link check)
+    name: Python syntax and source documentation
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go for actionlint
+        uses: actions/setup-go@44694675825211faa026b3c33043df3e48a5fa00 # v6.0.0
+        with:
+          go-version: "1.25.x"
+
+      - name: Lint GitHub Actions workflows
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 .github/workflows/*.yml lesson-13-agent-cicd/workflows/*.yml
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -49,29 +46,170 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t files < <(find . -type f -name '*.py' \
-            -not -path './translations/*' \
-            -not -path '*/__pycache__/*')
-          echo "Compiling ${#files[@]} Python file(s):"
-          printf '  %s\n' "${files[@]}"
-          python -m py_compile "${files[@]}"
+          git ls-files -z -- '*.py' ':!translations' | xargs -0 python -m py_compile
+          git ls-files -- '*.md' ':!translations' ':!translated_images' > "$RUNNER_TEMP/course-docs.txt"
 
-      - name: Check Markdown links
-        uses: gaurav-nelson/github-action-markdown-link-check@5c5dfc0ac2e225883c0e5f03a85311ec2830d368 # v1
+      - name: Check local files and anchors in every source document
+        uses: lycheeverse/lychee-action@8646ba30535128ac92d33dfc9133794bfdd9b411 # v2.8.0
         with:
-          use-quiet-mode: "yes"
-          use-verbose-mode: "yes"
-          config-file: ".github/workflows/markdown-link-check-config.json"
-          # On PRs only re-check changed Markdown — keeps the gate fast and
-          # naturally skips the untouched translations/ tree.
-          check-modified-files-only: "yes"
-          base-branch: "main"
+          lycheeVersion: v0.24.2
+          args: --no-progress --offline --include-fragments --files-from "${{ runner.temp }}/course-docs.txt"
+
+      - name: Check public links (including unchanged lessons)
+        run: |
+          lychee --config .github/lychee.toml --files-from "$RUNNER_TEMP/course-docs.txt"
+
+      - name: Check that the models the course names are not about to retire
+        if: github.event_name != 'pull_request'
+        run: python3 .github/scripts/check_model_lifecycle.py
+
+  python-samples:
+    name: Python sample contracts (${{ matrix.component }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - component: course
+            directory: .
+            python: "3.12"
+          - component: hosted
+            directory: lesson-4-agentdeployment/hosted-agent
+            python: "3.13"
+          - component: chatkit
+            directory: lesson-4-agentdeployment/chatkit-server
+            python: "3.12"
+    defaults:
+      run:
+        working-directory: ${{ matrix.directory }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: ${{ matrix.directory }}/requirements.txt
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pip check
+      - run: python -m unittest discover -v -s tests
+      - name: Compile the hosted sample's infrastructure template without provisioning
+        if: matrix.component == 'hosted'
+        run: az bicep build --file infra/main.bicep --outfile "$RUNNER_TEMP/course-template.json"
+      - name: Build the optional container and probe its real entry point
+        if: matrix.component == 'hosted'
+        run: |
+          docker build --tag course-onboarding:ci .
+          docker run --detach --name course-host --publish 127.0.0.1:8088:8088 \
+            --env FOUNDRY_PROJECT_ENDPOINT=https://offline.invalid/api/projects/sample \
+            --env MODEL_DEPLOYMENT=offline-model --env VECTOR_STORE_ID=vs_offline course-onboarding:ci
+          trap 'docker rm --force course-host >/dev/null' EXIT
+          curl --fail --silent --show-error --retry 40 --retry-delay 1 --retry-connrefused \
+            --retry-max-time 60 --max-time 5 http://127.0.0.1:8088/readiness || { docker logs course-host; exit 1; }
+
+  frontend:
+    name: ChatKit frontend build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lesson-4-agentdeployment/chatkit-server/frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: lesson-4-agentdeployment/chatkit-server/frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  aks-agent-image:
+    name: Lesson 8 agent container image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: lesson-8-hosted-agents-on-aks/agent
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the image from its pinned requirements and probe its real entry point
+        run: |
+          docker build --tag course-aks-agent:ci .
+          docker run --detach --name course-aks-agent --publish 127.0.0.1:8088:8088 \
+            --env FOUNDRY_PROJECT_ENDPOINT=https://offline.invalid/api/projects/sample \
+            --env AZURE_AI_MODEL_DEPLOYMENT_NAME=offline-model course-aks-agent:ci
+          trap 'docker rm --force course-aks-agent >/dev/null' EXIT
+          curl --fail --silent --show-error --retry 40 --retry-delay 1 --retry-connrefused \
+            --retry-max-time 60 --max-time 5 http://127.0.0.1:8088/readiness || { docker logs course-aks-agent; exit 1; }
+
+  manifests:
+    name: azd definitions and documented commands (${{ matrix.toolchain }} toolchain, no Azure)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Pull requests use the pinned toolchain so an upstream release never blocks a merge.
+        # The weekly schedule also runs the newest azd and extensions, which is what a learner gets today.
+        include: ${{ fromJSON(github.event_name == 'schedule' && '[{"toolchain":"pinned","azd":"1.40.2"},{"toolchain":"latest","azd":"latest"}]' || '[{"toolchain":"pinned","azd":"1.40.2"}]') }}
+    env:
+      AZD_ALPHA_ENABLE_AGENTS_MANAGED_HARNESS: "true"
+      AZD_ALPHA_ENABLE_AGENTS_BYO_AKS: "true"
+      TOOLCHAIN: ${{ matrix.toolchain }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: Azure/setup-azd@413f112a14d9b57e38ed09d704c451124cd4ff08 # v2.4.1
+        with:
+          version: ${{ matrix.azd }}
+      - name: Install the Foundry azd extensions
+        run: |
+          set -euo pipefail
+          if [ "$TOOLCHAIN" = "latest" ]; then
+            azd extension install microsoft.foundry
+          fi
+          while read -r id version; do
+            if [ "$TOOLCHAIN" = "pinned" ]; then
+              azd extension install "$id" --version "$version"
+            else
+              azd extension install "$id"
+            fi
+          done < <(grep -Ev '^[[:space:]]*(#|$)' .github/azd-extensions.txt)
+          azd version
+          azd extension list --installed
+      - name: Check that every azd command shown in the lessons exists
+        run: python3 .github/scripts/check_azd_docs.py
+      - name: Validate every azd definition in the course
+        run: |
+          set -uo pipefail
+          mapfile -d '' manifests < <(git ls-files -z -- '*/azure.yaml' ':!translations')
+          [ "${#manifests[@]}" -gt 0 ] || { echo "No azure.yaml files found"; exit 1; }
+          failed=0
+          for manifest in "${manifests[@]}"; do
+            directory=$(dirname "$manifest")
+            echo "::group::azd ai agent doctor --local-only ($directory)"
+            if ! (
+              set -e
+              cd "$directory"
+              azd env new offline --no-prompt
+              azd env set FOUNDRY_PROJECT_ENDPOINT https://offline.invalid/api/projects/sample
+              azd env set FOUNDRY_MODEL offline-model
+              azd env set MODEL_DEPLOYMENT offline-model
+              azd env set VECTOR_STORE_ID vs_offline
+              azd env set AKS_RESOURCE_ID /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/offline/providers/Microsoft.ContainerService/managedClusters/offline
+              azd ai agent doctor --local-only --no-prompt
+            ); then
+              echo "::error title=azd doctor failed::$directory"
+              failed=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "$failed"
 
   smoke:
-    name: Smoke test hosted agent (Azure)
-    # Only run the Azure-connected smoke test on demand — PRs from forks have no secrets.
-    if: github.event_name == 'workflow_dispatch'
+    name: Live ${{ inputs.agent_runtime }} smoke test (Azure)
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: [static, python-samples, frontend, aks-agent-image, manifests]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       id-token: write   # required for azure/login OIDC
       contents: read
@@ -79,8 +217,6 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # Acquires a Foundry data-plane token (audience https://ai.azure.com/) via OIDC.
-      # The federated identity needs the "Azure AI User" role at Foundry project scope.
       - name: Azure login (OIDC)
         uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
         with:
@@ -89,6 +225,7 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Smoke-test the Developer Onboarding hosted agent
+        if: inputs.agent_runtime == 'hosted'
         uses: JFolberth/ai-smoketest@83e32c1378c704046f99f8edcc50704f9bb50103 # v1.0.1
         with:
           # e.g. https://<account>.services.ai.azure.com/api/projects/<project>
@@ -96,3 +233,18 @@ jobs:
           agent_name: ${{ inputs.agent_name || vars.HOSTED_AGENT_NAME || 'dev-onboarding' }}
           tests_file: lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json
           timeout: "120"
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: inputs.agent_runtime != 'hosted'
+        with:
+          python-version: "3.12"
+      - name: Invoke an existing saved prompt or harness agent
+        if: inputs.agent_runtime != 'hosted'
+        env:
+          FOUNDRY_PROJECT_ENDPOINT: ${{ vars.FOUNDRY_PROJECT_ENDPOINT }}
+          AGENT_NAME: ${{ inputs.agent_name }}
+          AGENT_RUNTIME: ${{ inputs.agent_runtime }}
+        run: |
+          : "${AGENT_NAME:?Specify an existing agent_name for the selected runtime}"
+          python -m pip install -r requirements.txt
+          python lesson-2-agent-development/saved-agents/prompt_agent.py --existing "$AGENT_NAME" --runtime "$AGENT_RUNTIME"

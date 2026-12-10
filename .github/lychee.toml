@@ -1,0 +1,8 @@
+no_progress = true
+exclude_all_private = true
+max_retries = 2
+max_concurrency = 8
+timeout = 30
+scheme = ["http", "https"]
+# Programmatic URLs in examples are not public web pages.
+exclude = ['(?i)example\.com', '(?i)\.azurecr\.io', '(?i)services\.ai\.azure\.com/api/projects', '%3C', '%3E']
