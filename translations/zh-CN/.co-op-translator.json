@@ -41,19 +41,6 @@
     "source_file": "SUPPORT.md",
     "language_code": "zh-CN"
   },
-  "__translation_failures__": {
-    "lesson-3-agent-evals/README.md": {
-      "original_hash": "38e7ffd3083d4be9c1a7b7dc1bc6de39",
-      "source_file": "lesson-3-agent-evals/README.md",
-      "language_code": "zh-CN",
-      "failure_date": "2026-12-10T07:49:16+00:00",
-      "status": "failed",
-      "error_type": "MarkdownRecoveryError",
-      "error_message": "Markdown recovery failed for chunk 1 of 'README.md' on deployment 'localizeflow-markdown-terra': Markdown translation for chunk 1 of 'README.md' could not rebuild the protected Markdown layout: Prose fragment 68 was empty or not a string.",
-      "translator_version": "0.24.3",
-      "failure_policy_version": 1
-    }
-  },
   "data/employees.md": {
     "original_hash": "d29cdaa139788b02f8b4d8fbb7ed7b6b",
     "translation_date": "2025-12-12T17:24:00+00:00",
@@ -73,8 +60,8 @@
     "language_code": "zh-CN"
   },
   "lesson-3-agent-evals/README.md": {
-    "original_hash": "d41d8cd98f00b204e9800998ecf8427e",
-    "translation_date": "2026-01-29T14:54:15+00:00",
+    "original_hash": "38e7ffd3083d4be9c1a7b7dc1bc6de39",
+    "translation_date": "2026-12-10T14:07:39+00:00",
     "source_file": "lesson-3-agent-evals/README.md",
     "language_code": "zh-CN"
   },
