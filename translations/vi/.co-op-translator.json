@@ -24,8 +24,8 @@
     "language_code": "vi"
   },
   "README.md": {
-    "original_hash": "23cd701286d472214a288c29cc065ecb",
-    "translation_date": "2026-07-13T14:25:16+00:00",
+    "original_hash": "a726579f2bed9362fdb2ff00ea4cdf42",
+    "translation_date": "2026-12-10T13:36:20+00:00",
     "source_file": "README.md",
     "language_code": "vi"
   },
@@ -41,52 +41,6 @@
     "source_file": "SUPPORT.md",
     "language_code": "vi"
   },
-  "__translation_failures__": {
-    "lesson-2-agent-development/README.md": {
-      "original_hash": "1a8fdc7dd1e2544bbb5d29392dc364db",
-      "source_file": "lesson-2-agent-development/README.md",
-      "language_code": "vi",
-      "failure_date": "2026-08-24T13:06:30+00:00",
-      "status": "failed",
-      "error_type": "TranslationIncompleteError",
-      "error_message": "Markdown translation remained incomplete for chunk 1 of 'README.md', and the chunk could not be split further.",
-      "translator_version": "0.20.0",
-      "failure_policy_version": 1
-    },
-    "lesson-6-toolbox/README.md": {
-      "original_hash": "220b874e98bee8615d2033460688d29a",
-      "source_file": "lesson-6-toolbox/README.md",
-      "language_code": "vi",
-      "failure_date": "2026-07-13T14:53:01+00:00",
-      "status": "failed",
-      "error_type": "TranslationIncompleteError",
-      "error_message": "Markdown translation remained incomplete for chunk 1.2.2 of 'README.md', and the chunk could not be split further.",
-      "translator_version": "0.20.0",
-      "failure_policy_version": 1
-    },
-    "lesson-5-hosted-agents-production/README.md": {
-      "original_hash": "f208b35e2bd4cbc540d98df1a3649d67",
-      "source_file": "lesson-5-hosted-agents-production/README.md",
-      "language_code": "vi",
-      "failure_date": "2026-07-13T15:05:13+00:00",
-      "status": "failed",
-      "error_type": "TranslationIncompleteError",
-      "error_message": "Markdown translation remained incomplete for chunk 1.1.2 of 'README.md', and the chunk could not be split further.",
-      "translator_version": "0.20.0",
-      "failure_policy_version": 1
-    },
-    "lesson-7-multi-agent-a2a/README.md": {
-      "original_hash": "6454e3754f81331cf79a1d998e6e4491",
-      "source_file": "lesson-7-multi-agent-a2a/README.md",
-      "language_code": "vi",
-      "failure_date": "2026-07-13T15:14:32+00:00",
-      "status": "failed",
-      "error_type": "TranslationIncompleteError",
-      "error_message": "Markdown translation remained incomplete for chunk 1.2 of 'README.md', and the chunk could not be split further.",
-      "translator_version": "0.20.0",
-      "failure_policy_version": 1
-    }
-  },
   "data/employees.md": {
     "original_hash": "d29cdaa139788b02f8b4d8fbb7ed7b6b",
     "translation_date": "2025-12-12T17:49:18+00:00",
@@ -100,8 +54,8 @@
     "language_code": "vi"
   },
   "lesson-2-agent-development/README.md": {
-    "original_hash": "5990c2d40039586841ab255e3395d805",
-    "translation_date": "2026-01-27T11:21:24+00:00",
+    "original_hash": "1a8fdc7dd1e2544bbb5d29392dc364db",
+    "translation_date": "2026-12-10T13:37:18+00:00",
     "source_file": "lesson-2-agent-development/README.md",
     "language_code": "vi"
   },
@@ -121,6 +75,24 @@
     "original_hash": "c66e79243b2f1c2bd8ba0105275c427e",
     "translation_date": "2025-12-12T19:39:41+00:00",
     "source_file": "lesson-4-agentdeployment/hosted-agent/next-steps.md",
+    "language_code": "vi"
+  },
+  "lesson-5-hosted-agents-production/README.md": {
+    "original_hash": "f208b35e2bd4cbc540d98df1a3649d67",
+    "translation_date": "2026-12-10T13:47:46+00:00",
+    "source_file": "lesson-5-hosted-agents-production/README.md",
+    "language_code": "vi"
+  },
+  "lesson-6-toolbox/README.md": {
+    "original_hash": "220b874e98bee8615d2033460688d29a",
+    "translation_date": "2026-12-10T13:52:34+00:00",
+    "source_file": "lesson-6-toolbox/README.md",
+    "language_code": "vi"
+  },
+  "lesson-7-multi-agent-a2a/README.md": {
+    "original_hash": "6454e3754f81331cf79a1d998e6e4491",
+    "translation_date": "2026-12-10T13:44:04+00:00",
+    "source_file": "lesson-7-multi-agent-a2a/README.md",
     "language_code": "vi"
   }
 }
