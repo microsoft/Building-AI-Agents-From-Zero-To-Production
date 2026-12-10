@@ -24,8 +24,8 @@
     "language_code": "hr"
   },
   "README.md": {
-    "original_hash": "23cd701286d472214a288c29cc065ecb",
-    "translation_date": "2026-07-13T16:47:42+00:00",
+    "original_hash": "a726579f2bed9362fdb2ff00ea4cdf42",
+    "translation_date": "2026-12-10T14:33:25+00:00",
     "source_file": "README.md",
     "language_code": "hr"
   },
@@ -40,19 +40,6 @@
     "translation_date": "2025-12-12T16:29:53+00:00",
     "source_file": "SUPPORT.md",
     "language_code": "hr"
-  },
-  "__translation_failures__": {
-    "README.md": {
-      "original_hash": "a726579f2bed9362fdb2ff00ea4cdf42",
-      "source_file": "README.md",
-      "language_code": "hr",
-      "failure_date": "2026-12-04T21:45:52+00:00",
-      "status": "failed",
-      "error_type": "TranslationIncompleteError",
-      "error_message": "Markdown translation remained incomplete for chunk 1.2.1.1.1.1.1.1.1 of 'README.md', and the chunk could not be split further.",
-      "translator_version": "0.24.1",
-      "failure_policy_version": 1
-    }
   },
   "data/employees.md": {
     "original_hash": "d29cdaa139788b02f8b4d8fbb7ed7b6b",
