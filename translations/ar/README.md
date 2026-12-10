@@ -1,17 +1,17 @@
-# بناء وكلاء الذكاء الاصطناعي من الصفر حتى الإنتاج
+# بناء وكلاء الذكاء الاصطناعي من الصفر إلى مرحلة الإنتاج
 
-![بناء وكلاء الذكاء الاصطناعي من الصفر حتى الإنتاج](../../translated_images/ar/repo-thumbnail.083b24afed61b6dd.webp)
+![بناء وكلاء الذكاء الاصطناعي من الصفر إلى مرحلة الإنتاج](../../translated_images/ar/repo-thumbnail.083b24afed61b6dd.webp)
 
 ### 🌐 دعم متعدد اللغات
 
-#### مدعوم عبر GitHub Action (آلي ودائم التحديث)
+#### الترجمات التي يتولى صيانتها [Co-op Translator](https://github.com/Azure/co-op-translator)
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
-[العربية](./README.md) | [البنغالية](../bn/README.md) | [البلغارية](../bg/README.md) | [البورمية (ميانمار)](../my/README.md) | [الصينية (المبسطة)](../zh-CN/README.md) | [الصينية (التيشينية، هونغ كونغ)](../zh-HK/README.md) | [الصينية (التيشينية، ماكاو)](../zh-MO/README.md) | [الصينية (التيشينية، تايوان)](../zh-TW/README.md) | [الكرواتية](../hr/README.md) | [التشيكية](../cs/README.md) | [الدانماركية](../da/README.md) | [الهولندية](../nl/README.md) | [الإستونية](../et/README.md) | [الفنلندية](../fi/README.md) | [الفرنسية](../fr/README.md) | [الألمانية](../de/README.md) | [اليونانية](../el/README.md) | [العبرية](../he/README.md) | [الهندية](../hi/README.md) | [الهنغارية](../hu/README.md) | [الإندونيسية](../id/README.md) | [الإيطالية](../it/README.md) | [اليابانية](../ja/README.md) | [الكانادا](../kn/README.md) | [الخمير](../km/README.md) | [الكورية](../ko/README.md) | [الليتوانية](../lt/README.md) | [الماليزية](../ms/README.md) | [المالايالامية](../ml/README.md) | [الماراثية](../mr/README.md) | [النيبالية](../ne/README.md) | [النيجيرية بيدجين](../pcm/README.md) | [النرويجية](../no/README.md) | [الفارسية (فارسي)](../fa/README.md) | [البولندية](../pl/README.md) | [البرتغالية (البرازيل)](../pt-BR/README.md) | [البرتغالية (البرتغال)](../pt-PT/README.md) | [البنجابية (غورموخي)](../pa/README.md) | [الرومانية](../ro/README.md) | [الروسية](../ru/README.md) | [الصربية (السيريلية)](../sr/README.md) | [السلوفاكية](../sk/README.md) | [السلوفينية](../sl/README.md) | [الإسبانية](../es/README.md) | [السواحيلية](../sw/README.md) | [السويدية](../sv/README.md) | [التاغالوغية (الفلبينية)](../tl/README.md) | [التاميلية](../ta/README.md) | [التيلجو](../te/README.md) | [التايلاندية](../th/README.md) | [التركية](../tr/README.md) | [الأوكرانية](../uk/README.md) | [الأردية](../ur/README.md) | [الفيتنامية](../vi/README.md)
+[العربية](./README.md) | [البنغالية](../bn/README.md) | [البلغارية](../bg/README.md) | [البورمية (ميانمار)](../my/README.md) | [الصينية (المبسطة)](../zh-CN/README.md) | [الصينية (التقليدية، هونغ كونغ)](../zh-HK/README.md) | [الصينية (التقليدية، ماكاو)](../zh-MO/README.md) | [الصينية (التقليدية، تايوان)](../zh-TW/README.md) | [الكرواتية](../hr/README.md) | [التشيكية](../cs/README.md) | [الدنماركية](../da/README.md) | [الهولندية](../nl/README.md) | [الإستونية](../et/README.md) | [الفنلندية](../fi/README.md) | [الفرنسية](../fr/README.md) | [الألمانية](../de/README.md) | [اليونانية](../el/README.md) | [العبرية](../he/README.md) | [الهندية](../hi/README.md) | [المجرية](../hu/README.md) | [الإندونيسية](../id/README.md) | [الإيطالية](../it/README.md) | [اليابانية](../ja/README.md) | [الكانادا](../kn/README.md) | [الخميرية](../km/README.md) | [الكورية](../ko/README.md) | [الليتوانية](../lt/README.md) | [الملايوية](../ms/README.md) | [المالايالامية](../ml/README.md) | [الماراثية](../mr/README.md) | [النيبالية](../ne/README.md) | [الإنجليزية النيجيرية العامية](../pcm/README.md) | [النرويجية](../no/README.md) | [الفارسية (الفارسية)](../fa/README.md) | [البولندية](../pl/README.md) | [البرتغالية (البرازيل)](../pt-BR/README.md) | [البرتغالية (البرتغال)](../pt-PT/README.md) | [البنجابية (غورموخي)](../pa/README.md) | [الرومانية](../ro/README.md) | [الروسية](../ru/README.md) | [الصربية (السيريلية)](../sr/README.md) | [السلوفاكية](../sk/README.md) | [السلوفينية](../sl/README.md) | [الإسبانية](../es/README.md) | [السواحيلية](../sw/README.md) | [السويدية](../sv/README.md) | [التاغالوغية (الفلبينية)](../tl/README.md) | [التاميلية](../ta/README.md) | [التيلوغوية](../te/README.md) | [التايلاندية](../th/README.md) | [التركية](../tr/README.md) | [الأوكرانية](../uk/README.md) | [الأردية](../ur/README.md) | [الفيتنامية](../vi/README.md)
 
-> **هل تفضل الاستنساخ محليًا؟**
+> **تفضّل استنساخ المستودع محليًا?**
 >
-> يحتوي هذا المستودع على ترجمات لأكثر من 50 لغة مما يزيد بشكل كبير من حجم التنزيل. لاستنساخ بدون الترجمات، استخدم الفحص النطاقي:
+> يحتوي هذا المستودع على ترجمات لأكثر من 50 لغة، ما يزيد حجم التنزيل بشكل ملحوظ. لاستنساخه دون الترجمات، استخدم الخروج المتناثر:
 >
 > **Bash / macOS / Linux:**
 > ```bash
@@ -20,88 +20,87 @@
 > git sparse-checkout set --no-cone '/*' '!translations' '!translated_images'
 > ```
 >
-> **CMD (ويندوز):**
+> **CMD (Windows):**
 > ```cmd
 > git clone --filter=blob:none --sparse https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production.git
 > cd Building-AI-Agents-From-Zero-To-Production
 > git sparse-checkout set --no-cone "/*" "!translations" "!translated_images"
 > ```
 >
-> هذا يمنحك كل ما تحتاجه لإكمال الدورة مع تحميل أسرع بكثير.
+> يوفّر لك هذا كل ما تحتاج إليه لإكمال الدورة، مع تنزيل أسرع بكثير.
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE END -->
 
-## دورة تعلمك أساسيات دورة حياة تطوير وكلاء الذكاء الاصطناعي
+## دورة تعلّمك أساسيات دورة حياة تطوير وكلاء الذكاء الاصطناعي
 
-[![رخصة GitHub](https://img.shields.io/github/license/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/blob/master/LICENSE?WT.mc_id=academic-105485-koreyst)
-[![مساهمو GitHub](https://img.shields.io/github/contributors/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/graphs/contributors/?WT.mc_id=academic-105485-koreyst)
-[![مشاكل GitHub](https://img.shields.io/github/issues/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/issues/?WT.mc_id=academic-105485-koreyst)
-[![طلبات السحب في GitHub](https://img.shields.io/github/issues-pr/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/pulls/?WT.mc_id=academic-105485-koreyst)
-[![نرحب بطلبات السحب](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com?WT.mc_id=academic-105485-koreyst)
+[![ترخيص GitHub](https://img.shields.io/github/license/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/blob/master/LICENSE?WT.mc_id=academic-105485-koreyst)
+[![المساهمون على GitHub](https://img.shields.io/github/contributors/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/graphs/contributors/?WT.mc_id=academic-105485-koreyst)
+[![المشكلات على GitHub](https://img.shields.io/github/issues/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/issues/?WT.mc_id=academic-105485-koreyst)
+[![طلبات السحب على GitHub](https://img.shields.io/github/issues-pr/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/pulls/?WT.mc_id=academic-105485-koreyst)
+[![نرحّب بطلبات السحب](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com?WT.mc_id=academic-105485-koreyst)
 
-[![ديسكورد Microsoft Foundry](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/Kuaw3ktsu6)
+[![Discord الخاص بـ Microsoft Foundry](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/Kuaw3ktsu6)
 
 ## 🌱 البدء
 
-تحتوي هذه الدورة على دروس تغطي أساسيات بناء ونشر وكلاء الذكاء الاصطناعي.
+تتضمن هذه الدورة دروسًا تغطي أساسيات إنشاء وكلاء الذكاء الاصطناعي ونشرهم.
 
-كل درس يبني على الدرس السابق، لذا نوصي بالبدء من البداية والعمل حتى النهاية.
+يبني كل درس على الدرس السابق، لذا نوصي بالبدء من البداية ومتابعة الدروس حتى النهاية.
 
-إذا كنت ترغب في استكشاف المزيد حول موضوعات وكلاء الذكاء الاصطناعي، يمكنك الاطلاع على [دورة وكلاء الذكاء الاصطناعي للمبتدئين](https://aka.ms/ai-agents-beginners).
+إذا أردت استكشاف المزيد من موضوعات وكلاء الذكاء الاصطناعي، يمكنك الاطّلاع على [دورة وكلاء الذكاء الاصطناعي للمبتدئين](https://aka.ms/ai-agents-beginners).
 
-### قابل متعلمين آخرين، واحصل على إجابات لأسئلتك
+### تعرّف على متعلمين آخرين واحصل على إجابات لأسئلتك
 
-إذا واجهت صعوبة أو كان لديك أي أسئلة حول بناء وكلاء الذكاء الاصطناعي، انضم إلى قناتنا المخصصة على ديسكورد في [Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6).
+إذا واجهتك مشكلة أو كانت لديك أسئلة حول إنشاء وكلاء الذكاء الاصطناعي، فانضم إلى قناة Discord المخصصة لنا في [Discord الخاص بـ Microsoft Foundry](https://discord.gg/Kuaw3ktsu6).
 
-### ما تحتاجه
+### ما تحتاج إليه
 
+يتضمن كل درس نموذجًا برمجيًا يمكنك تشغيله محليًا. يمكنك [عمل نسخة متفرعة من هذا المستودع](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/fork) لإنشاء نسختك الخاصة.
 
-لكل درس عينة كود خاصة به يمكنك تشغيلها محليًا. يمكنك [فورك هذا الريبو](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/fork) لإنشاء نسختك الخاصة.
+تستخدم هذه الدورة حاليًا ما يلي:
 
-يستخدم هذا الدورة حاليًا ما يلي:
+- [Microsoft Agent Framework (MAF)](https://aka.ms/ai-agents-beginners/agent-framework)
+- [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry) — وهو مشروع يتضمن نموذجًا منشورًا من **سلسلة GPT-5** من النماذج (على سبيل المثال `gpt-5.1`). لا **تستخدم** نماذج GPT-4o المتقاعدة / وGPT-4.1.
+- [Azure OpenAI Service](https://azure.microsoft.com/products/ai-foundry/models/openai)
+- [Azure CLI](https://learn.microsoft.com/cli/azure/authenticate-azure-cli?view=azure-cli-latest) — سجّل الدخول باستخدام `az login` قبل تشغيل أي نموذج
+- **Python 3.12 أو إصدار أحدث**
 
-- [إطار عمل الوكيل من مايكروسوفت (MAF)](https://aka.ms/ai-agents-beginners/agent-framework)
-- [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry) — مشروع مع نموذج **سلسلة GPT-5** منشور (على سبيل المثال `gpt-5.1`). لا تستخدم نماذج GPT-4o / GPT-4.1 المتقاعدة.
-- [خدمة Azure OpenAI](https://azure.microsoft.com/products/ai-foundry/models/openai)
-- [واجهة سطر أوامر Azure](https://learn.microsoft.com/cli/azure/authenticate-azure-cli?view=azure-cli-latest) — سجّل الدخول باستخدام الأمر `az login` قبل تشغيل أي نموذج
-- **بايثون 3.12 أو أحدث**
+يُرجى التأكد من إمكانية الوصول إلى هذه الخدمات قبل البدء.
 
-يرجى التأكد من حصولك على إمكانية الوصول إلى هذه الخدمات قبل البدء.
-
-> **💰 التكلفة والتنظيف.** الدروس العملية تنشئ موارد Azure حقيقية — مشروع Microsoft Foundry،
-> نشر نموذج، مخزن متجهات، و (في الدروس 4-6) وكلاء وأدوات مستضافة.
-> قد تتكبد تكلفة طالما هذه الموارد موجودة. عندما تنهي درسًا — أو الدورة — احذف
-> الموارد التي لم تعد تحتاج إليها. أبسط نهج هو وضع كل شيء في مجموعة موارد مخصصة
-> وحذف المجموعة بأكملها عندما تنتهي:
+> **💰 التكاليف والتنظيف.** تنشئ الدروس التطبيقية موارد Azure حقيقية — مشروعًا في Microsoft Foundry،
+> ونشرًا لنموذج، ومخزنًا متجهيًا، و (في الدروس من 4 إلى 6،) وكلاء وصناديق أدوات مستضافة.
+> قد تترتب على هذه الموارد تكاليف ما دامت موجودة. عند إكمال درس — أو الدورة — احذف
+> الموارد التي لم تعد بحاجة إليها. أسهل طريقة هي وضع كل شيء في مجموعة موارد مخصصة
+> وحذف المجموعة بأكملها عند الانتهاء:
 >
 > ```bash
 > az group delete --name <your-resource-group> --yes --no-wait
 > ```
 >
-> يمكنك أيضًا حذف وكلاء فرديين، مخازن المتجهات، وأدوات من بوابة Foundry.
+> يمكنك أيضًا حذف الوكلاء الفرديين ومخازن المتجهات وصناديق الأدوات من مدخل Foundry.
 
-> **ملاحظة حول النماذج.** تقدم هذه الدورة كل النماذج من خلال **Microsoft Foundry**. ولا
-> تستخدم *نماذج GitHub* التي سيتم إيقافها في **30 يوليو 2026** — Microsoft Foundry هو
-> المسار الرسمي للترحيل. إذا كان لديك كود قديم يستدعي نماذج GitHub، وجهه إلى
-> نشر نموذج في Foundry بدلاً من ذلك.
+> **ملاحظة حول النماذج.** تقدّم هذه الدورة جميع النماذج من خلال **Microsoft Foundry**. ولا **تستخدم**
+> خدمة *GitHub Models*, التي سيُتخلّى عنها في **30 يوليو 2026** — إذ إن Microsoft Foundry هو
+> مسار الترحيل الرسمي. إذا كان لديك تعليمات برمجية قديمة تستدعي GitHub Models، فوجّهها إلى نشر نموذج في Foundry
+> بدلًا من ذلك.
 
-المزيد من الخيارات حول استضافة النماذج والخدمات قادمة قريبًا.
+سنضيف قريبًا المزيد من الخيارات لاستضافة النماذج والخدمات. 
 
 ## 🗃️ الدروس
 
 | **الدرس**         | **الوصف**                                                                                  |
 |--------------------|--------------------------------------------------------------------------------------------------|
-| [تصميم الوكيل](./lesson-1-agent-design/README.md)       | مقدمة إلى حالة استخدام وكيل "توجيه المطورين" وكيفية تصميم وكلاء فعالين  |
-| [تطوير الوكيل](./lesson-2-agent-development/README.md)  | باستخدام إطار عمل الوكيل من مايكروسوفت (MAF)، بنِ مجموعة من الوكلاء المتخصصين لمساعدة المطورين الجدد على البدء.       |
-| [تقييم الوكلاء](./lesson-3-agent-evals/README.md)  | باستخدام Microsoft Foundry، اكتشف مدى أداء وكلاء الذكاء الاصطناعي لدينا وكيفية تحسينهم. |
-| [نشر الوكيل](./lesson-4-agentdeployment/README.md)   | باستخدام وكلاء مستضافين في Microsoft Foundry وOpenAI ChatKit، تعرف على كيفية نشر وكيل ذكاء اصطناعي في الإنتاج.       |
-| [وكلاء الإنتاج المستضافين](./lesson-5-hosted-agents-production/README.md)   | خذ وكيلًا مستضافًا إلى بيئة إنتاج المؤسسات: الفرق بين الوكلاء المستضافين والمستضيفين القادرين، وإعداد التخزين والذاكرة والحكم الخاص بك.       |
-| [أدوات مايكروسوفت](./lesson-6-toolbox/README.md)   | عرّف الأدوات مرة واحدة وتحكم بها مركزيًا: أنشئ صندوق أدوات، واستهلكه من وكيل عبر نقطة نهاية MCP واحدة، ونسخ الأدوات بأمان.       |
-| [الوكلاء المتعددون والبروتوكول بين الوكلاء (A2A)](./lesson-7-multi-agent-a2a/README.md)   | كوّن الوكلاء كخدمات مترابطة: اكشف عن وكيل عبر بروتوكول الوكيل-إلى-الوكيل المفتوح واطلب وكيلًا بعيدًا كندّ.       |
+| [تصميم الوكلاء](./lesson-1-agent-design/README.md)       | مقدمة إلى حالة استخدام وكيل «تهيئة المطورين الجدد» وكيفية تصميم وكلاء فعّالين  |
+| [تطوير الوكلاء](./lesson-2-agent-development/README.md)  | باستخدام Microsoft Agent Framework (MAF)، أنشئ مجموعة من الوكلاء المتخصصين لمساعدة المطورين الجدد على الانضمام.       |
+| [تقييم الوكلاء](./lesson-3-agent-evals/README.md)  | اكتشف باستخدام Microsoft Foundry مدى كفاءة وكلاء الذكاء الاصطناعي وكيفية تحسين أدائهم. |
+| [نشر الوكلاء](./lesson-4-agentdeployment/README.md)   | تعرّف على كيفية نشر وكيل ذكاء اصطناعي في بيئة الإنتاج باستخدام الوكلاء المستضافين في Microsoft Foundry وOpenAI ChatKit.       |
+| [الوكلاء المستضافون في بيئة الإنتاج](./lesson-5-hosted-agents-production/README.md)   | انقل وكيلًا مستضافًا إلى بيئة إنتاج مؤسسية: الوكلاء المستضافون مقابل مضيفي الإمكانات، والتخزين الخاص بك، والذاكرة، والحوكمة.       |
+| [Microsoft Toolbox](./lesson-6-toolbox/README.md)   | عرّف الأدوات مرة واحدة وأدرها مركزيًا: أنشئ صندوق أدوات، واستخدمه من وكيل عبر نقطة نهاية MCP واحدة، وأصدر إصدارات الأدوات بأمان.       |
+| [الوكلاء المتعددون وA2A](./lesson-7-multi-agent-a2a/README.md)   | ركّب الوكلاء كخدمات مترابطة عبر الشبكة: أتح إتاحة وكيل عبر بروتوكول Agent-to-Agent المفتوح (A2A) واستخدم وكيلًا بعيدًا بوصفه وكيلًا نظيرًا.       |
 
 
 ## 🎒 دورات أخرى
 
-ينتج فريقنا دورات أخرى! تفقد:
+يقدّم فريقنا دورات أخرى! اطّلع على:
 
 <!-- CO-OP TRANSLATOR OTHER COURSES START -->
 ### LangChain
@@ -112,14 +111,13 @@
 
 ### Azure / Edge / MCP / الوكلاء
 [![AZD للمبتدئين](https://img.shields.io/badge/AZD%20for%20Beginners-0078D4?style=for-the-badge&labelColor=E5E7EB&color=0078D4)](https://github.com/microsoft/AZD-for-beginners?WT.mc_id=academic-105485-koreyst)
-[![Edge AI للمبتدئين](https://img.shields.io/badge/Edge%20AI%20for%20Beginners-00B8E4?style=for-the-badge&labelColor=E5E7EB&color=00B8E4)](https://github.com/microsoft/edgeai-for-beginners?WT.mc_id=academic-105485-koreyst)
+[![الذكاء الاصطناعي الطرفي للمبتدئين](https://img.shields.io/badge/Edge%20AI%20for%20Beginners-00B8E4?style=for-the-badge&labelColor=E5E7EB&color=00B8E4)](https://github.com/microsoft/edgeai-for-beginners?WT.mc_id=academic-105485-koreyst)
 [![MCP للمبتدئين](https://img.shields.io/badge/MCP%20for%20Beginners-009688?style=for-the-badge&labelColor=E5E7EB&color=009688)](https://github.com/microsoft/mcp-for-beginners?WT.mc_id=academic-105485-koreyst)
 [![وكلاء الذكاء الاصطناعي للمبتدئين](https://img.shields.io/badge/AI%20Agents%20for%20Beginners-00C49A?style=for-the-badge&labelColor=E5E7EB&color=00C49A)](https://github.com/microsoft/ai-agents-for-beginners?WT.mc_id=academic-105485-koreyst)
 
 ---
  
 ### سلسلة الذكاء الاصطناعي التوليدي
-
 [![الذكاء الاصطناعي التوليدي للمبتدئين](https://img.shields.io/badge/Generative%20AI%20for%20Beginners-8B5CF6?style=for-the-badge&labelColor=E5E7EB&color=8B5CF6)](https://github.com/microsoft/generative-ai-for-beginners?WT.mc_id=academic-105485-koreyst)
 [![الذكاء الاصطناعي التوليدي (.NET)](https://img.shields.io/badge/Generative%20AI%20(.NET)-9333EA?style=for-the-badge&labelColor=E5E7EB&color=9333EA)](https://github.com/microsoft/Generative-AI-for-beginners-dotnet?WT.mc_id=academic-105485-koreyst)
 [![الذكاء الاصطناعي التوليدي (Java)](https://img.shields.io/badge/Generative%20AI%20(Java)-C084FC?style=for-the-badge&labelColor=E5E7EB&color=C084FC)](https://github.com/microsoft/generative-ai-for-beginners-java?WT.mc_id=academic-105485-koreyst)
@@ -127,8 +125,8 @@
 
 ---
  
-### التعلم الأساسي
-[![تعلم الآلة للمبتدئين](https://img.shields.io/badge/ML%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=22C55E)](https://aka.ms/ml-beginners?WT.mc_id=academic-105485-koreyst)
+### التعلّم الأساسي
+[![التعلّم الآلي للمبتدئين](https://img.shields.io/badge/ML%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=22C55E)](https://aka.ms/ml-beginners?WT.mc_id=academic-105485-koreyst)
 [![علم البيانات للمبتدئين](https://img.shields.io/badge/Data%20Science%20for%20Beginners-84CC16?style=for-the-badge&labelColor=E5E7EB&color=84CC16)](https://aka.ms/datascience-beginners?WT.mc_id=academic-105485-koreyst)
 [![الذكاء الاصطناعي للمبتدئين](https://img.shields.io/badge/AI%20for%20Beginners-A3E635?style=for-the-badge&labelColor=E5E7EB&color=A3E635)](https://aka.ms/ai-beginners?WT.mc_id=academic-105485-koreyst)
 [![الأمن السيبراني للمبتدئين](https://img.shields.io/badge/Cybersecurity%20for%20Beginners-F97316?style=for-the-badge&labelColor=E5E7EB&color=F97316)](https://github.com/microsoft/Security-101?WT.mc_id=academic-96948-sayoung)
@@ -138,41 +136,41 @@
 
 ---
  
-### سلسلة المساعد الذكي
-[![المساعد الذكي للبرمجة الزوجية بالذكاء الاصطناعي](https://img.shields.io/badge/Copilot%20for%20AI%20Paired%20Programming-FACC15?style=for-the-badge&labelColor=E5E7EB&color=FACC15)](https://aka.ms/GitHubCopilotAI?WT.mc_id=academic-105485-koreyst)
-[![المساعد الذكي لـ C#/.NET](https://img.shields.io/badge/Copilot%20for%20C%23/.NET-FBBF24?style=for-the-badge&labelColor=E5E7EB&color=FBBF24)](https://github.com/microsoft/mastering-github-copilot-for-dotnet-csharp-developers?WT.mc_id=academic-105485-koreyst)
-[![مغامرة المساعد الذكي](https://img.shields.io/badge/Copilot%20Adventure-FDE68A?style=for-the-badge&labelColor=E5E7EB&color=FDE68A)](https://github.com/microsoft/CopilotAdventures?WT.mc_id=academic-105485-koreyst)
+### سلسلة Copilot
+[![Copilot للبرمجة بمساعدة الذكاء الاصطناعي](https://img.shields.io/badge/Copilot%20for%20AI%20Paired%20Programming-FACC15?style=for-the-badge&labelColor=E5E7EB&color=FACC15)](https://aka.ms/GitHubCopilotAI?WT.mc_id=academic-105485-koreyst)
+[![Copilot للغة C#/.NET](https://img.shields.io/badge/Copilot%20for%20C%23/.NET-FBBF24?style=for-the-badge&labelColor=E5E7EB&color=FBBF24)](https://github.com/microsoft/mastering-github-copilot-for-dotnet-csharp-developers?WT.mc_id=academic-105485-koreyst)
+[![مغامرة Copilot](https://img.shields.io/badge/Copilot%20Adventure-FDE68A?style=for-the-badge&labelColor=E5E7EB&color=FDE68A)](https://github.com/microsoft/CopilotAdventures?WT.mc_id=academic-105485-koreyst)
 <!-- CO-OP TRANSLATOR OTHER COURSES END -->
 
 ## المساهمة
 
-يرحب هذا المشروع بالمساهمات والاقتراحات. تتطلب معظم المساهمات موافقتك على
-اتفاقية ترخيص المساهمين (CLA) التي تعلن فيها أنك تمتلك الحق، وأنك فعلاً تمنحنا
-حقوق استخدام مساهمتك. لمزيد من التفاصيل، زوروا <https://cla.opensource.microsoft.com>.
+يرحّب هذا المشروع بالمساهمات والاقتراحات. وتتطلب معظم المساهمات موافقتك على
+اتفاقية ترخيص المساهم (CLA) التي تقرّ بأن لديك الحق في منحنا، وأنك تمنحنا فعليًا،
+الحقوق اللازمة لاستخدام مساهمتك. للاطّلاع على التفاصيل، تفضّل بزيارة <https://cla.opensource.microsoft.com>.
 
-عند تقديم طلب سحب، سيقوم روبوت CLA تلقائياً بتحديد ما إذا كنت بحاجة إلى تقديم
-اتفاقية CLA وتزيين طلب السحب بشكل مناسب (مثل، تحقق الحالة، تعليق). ببساطة اتبع التعليمات
-المقدمة من الروبوت. ستحتاج إلى القيام بهذا مرة واحدة فقط في جميع المستودعات التي تستخدم CLA الخاص بنا.
+عند إرسال طلب سحب، سيحدد روبوت CLA تلقائيًا ما إذا كان عليك تقديم
+اتفاقية CLA، وسيضبط طلب السحب بما يناسب (مثلًا، فحص الحالة أو تعليق). ما عليك سوى اتباع التعليمات
+التي يقدمها الروبوت. لن تحتاج إلى القيام بذلك إلا مرة واحدة عبر جميع المستودعات التي تستخدم اتفاقية CLA الخاصة بنا.
 
-اعتمد هذا المشروع [مدونة قواعد السلوك للمصدر المفتوح من مايكروسوفت](https://opensource.microsoft.com/codeofconduct/).
+اعتمد هذا المشروع [مدونة قواعد السلوك للمصادر المفتوحة من Microsoft](https://opensource.microsoft.com/codeofconduct/).
 لمزيد من المعلومات، راجع [الأسئلة الشائعة حول مدونة قواعد السلوك](https://opensource.microsoft.com/codeofconduct/faq/) أو
-تواصل مع [opencode@microsoft.com](mailto:opencode@microsoft.com) لأي استفسارات أو تعليقات إضافية.
+تواصل مع [opencode@microsoft.com](mailto:opencode@microsoft.com) لطرح أي أسئلة أو إبداء أي تعليقات إضافية.
 
 ## العلامات التجارية
 
-قد يحتوي هذا المشروع على علامات تجارية أو شعارات لمشاريع أو منتجات أو خدمات. يخضع الاستخدام المصرح به لعلامات مايكروسوفت التجارية أو الشعارات
-ويجب أن يتبع
-[إرشادات العلامات التجارية والهوية لمايكروسوفت](https://www.microsoft.com/legal/intellectualproperty/trademarks/usage/general).
-يجب ألا يؤدي استخدام علامات مايكروسوفت التجارية أو الشعارات في نسخ معدلة من هذا المشروع إلى أي لبس أو التباس أو إيحاء برعاية مايكروسوفت.
-يخضع أي استخدام لعلامات تجارية أو شعارات طرف ثالث لسياسات تلك الأطراف الثالثة.
+قد يحتوي هذا المشروع على علامات تجارية أو شعارات لمشاريع أو منتجات أو خدمات. ويخضع الاستخدام المصرّح به لعلامات Microsoft التجارية
+أو شعاراتها، ويجب أن يلتزم بـ
+[إرشادات العلامات التجارية والهوية الخاصة بـ Microsoft](https://www.microsoft.com/legal/intellectualproperty/trademarks/usage/general).
+يجب ألا يتسبب استخدام العلامات التجارية أو الشعارات الخاصة بشركة Microsoft في إصدارات معدّلة من هذا المشروع في حدوث التباس أو الإيحاء برعاية Microsoft.
+يخضع أي استخدام للعلامات التجارية أو الشعارات التابعة لأطراف ثالثة لسياسات تلك الأطراف.
 
 ## الحصول على المساعدة
 
-إذا واجهت صعوبة أو كان لديك أي أسئلة حول بناء تطبيقات الذكاء الاصطناعي، انضم إلى:
+إذا واجهتك مشكلة أو كانت لديك أي أسئلة حول إنشاء تطبيقات الذكاء الاصطناعي، فانضم إلى:
 
-[![Microsoft Foundry Discord](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/Kuaw3ktsu6)
+[![مجتمع Microsoft Foundry على Discord](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/Kuaw3ktsu6)
 
-إذا كان لديك ملاحظات على المنتج أو أخطاء أثناء البناء، قم بزيارة:
+إذا كانت لديك ملاحظات على المنتج أو واجهت أخطاء أثناء الإنشاء، فتفضل بزيارة:
 
 [![منتدى مطوري Microsoft Foundry](https://img.shields.io/badge/GitHub-Microsoft_Foundry_Developer_Forum-blue?style=for-the-badge&logo=github&color=000000&logoColor=fff)](https://aka.ms/foundry/forum)
 

@@ -1,74 +1,74 @@
 # Änderungsprotokoll
 
-Alle bemerkenswerten Änderungen an **Building AI Agents from Zero to Production** sind hier dokumentiert.
+Alle wesentlichen Änderungen an **Building AI Agents from Zero to Production** werden hier dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-Dieser Kurs ist ein lebender Lehrplan und kein versioniertes Softwarepaket, daher sind die Einträge nach dem Datum gruppiert,
-an dem eine Änderung eingespielt wurde, statt nach einer semantischen Versionsnummer.
+Dieser Kurs ist ein laufend weiterentwickelter Lehrplan und kein versioniertes Softwarepaket. Daher werden Einträge
+nach dem Datum der Änderungen und nicht nach einer semantischen Versionsnummer gruppiert.
 
-## [Unveröffentlicht]
-
-### Hinzugefügt
-- **Repository-Hygiene für öffentliche Freigabe** — verbessertes `.gitignore` mit einem eigenen
-  Abschnitt für Python / Notebooks / Secrets / Betriebssystem (env-Datei-Varianten, `.pytest_cache/`, `.mypy_cache/`,
-  `.ruff_cache/`, `.ipynb_checkpoints/`, `*.egg-info/`), während jede `*.env.example`-
-  Datei weiterhin nachverfolgt wird. Dieses `CHANGELOG.md`, eine `AGENTS.md`-Leitfaden für Mitwirkende/Agenten
-  und Kursfähigkeitsdateien wurden hinzugefügt.
-
-### Geändert
-- Repository für öffentliche Freigabe vorbereitet: persönliche und Live-Umgebungs-Identifikatoren
-  (Konto-, Projekt-, Ressourcen-Gruppen- und Identitätsnamen) aus veröffentlichten Dokumenten entfernt
-  und den internen Modernisierungs-/Lückenanalyse-Bericht aus dem Repository ausgelagert
-  (seine lernerorientierte Zusammenfassung befindet sich in diesem Änderungsprotokoll).
-
-## [2026 Foundry Modernisierung]
-
-Eine vollständige technische, terminologische und curriculare Erneuerung zur Angleichung des Kurses an die
-**Microsoft Foundry 2026** Plattform. Details zur Code-Migration siehe `MIGRATION-GUIDE.md`.
+## 13. Juli 2026
 
 ### Hinzugefügt
-- **Lektion 5 – Produktions-Hosting von Agenten** (`lesson-5-hosted-agents-production/`): Gehostete Agenten vs.
-  Capability Hosts, eigenes Cosmos DB / Storage / AI Search, Speicher- und Thread-Persistenz,
-  genehmigte Abläufe für gehostete MCPs und eine Governance-Checkliste.
-- **Lektion 6 – Microsoft Toolbox** (`lesson-6-toolbox/`): Werkzeuge einmal definieren und zentral verwalten,
-  plus ein ausführbares Beispiel zum Konsumieren (`toolbox_agent.py`), das über einen
-  einzigen MCP-Endpunkt auf eine Toolbox zugreift.
-- **Lektion 7 – Multi-Agent & A2A** (`lesson-7-multi-agent-a2a/`): Einen Agenten über das offene
-  Agent-zu-Agent (A2A) Protokoll (`a2a_server.py`) bereitstellen und einen entfernten Agenten als Peer
-  konsumieren (`a2a_client.py`). Live-Ende-zu-Ende validiert.
-- **Aufgaben-Empfehlungs-Agent** (`lesson-2-agent-development/task-recommendation-agent.py`):
-  implementiert Szenario 2 aus Lektion 1 mit dem GitHub Remote MCP Server als Werkzeug.
-- **Vector-Store Setup Skript** (`setup_vector_store.py`): erstellt und füllt den Vector Store,
-  auf den der Mitarbeiter-Such-Agent angewiesen ist (zuvor referenziert, aber fehlend).
-- **CI Smoke + statisches Gate** (`.github/workflows/smoke-test-hosted-agent.yml`): Ein `static`-Job führt
-  `py_compile` und markdown-link-check bei jedem PR/Push aus; ein `smoke`-Job führt die AI Smoke Test
-  Aktion gegen einen bereitgestellten gehosteten Agenten aus (OIDC, `workflow_dispatch`).
-- **Voraussetzungen und Einrichtungshinweise** wurden zu jeder Lektion und zum Root-README hinzugefügt
-  (Python 3.12+, `az login`, Modellhinweise, Kosten & Aufräumen).
-- **Neues Flaggschiff-Dokument**: `MIGRATION-GUIDE.md`.
+- **Repository-Hygiene für die öffentliche Freigabe** – `.gitignore` durch einen eigenen Abschnitt für
+  Python / Notebooks / Geheimnisse / Betriebssysteme abgesichert (Umgebungsdatei-Varianten, `.pytest_cache/`, `.mypy_cache/`,
+  `.ruff_cache/`, `.ipynb_checkpoints/`, `*.egg-info/`), wobei jede `*.env.example`
+  weiterhin nachverfolgt wird. Hinzugefügt wurden diese `CHANGELOG.md`, ein `AGENTS.md` Leitfaden für Mitwirkende/Agenten sowie Kurs-Skill-
+  Dateien.
 
 ### Geändert
-- **Neubenennung**: *Azure AI Foundry* → **Microsoft Foundry** im gesamten Kurs.
-- **SDK-Migration** zur aktuellen Microsoft Agent Framework Oberfläche — Samples verwenden nun
-  `agent-framework` `1.2.0` mit `FoundryChatClient` und der **Responses API**, ersetzt die früheren
-  Muster `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient`.
-- **Abhängigkeiten festgelegt**: `requirements.txt` setzt jetzt `agent-framework`, `agent-framework-foundry`
-  und verwandte Pakete fest, anstatt ungebundene Vorabversionen zu installieren, was die Reproduzierbarkeit verbessert.
-- **Umgebungsvariablen** werden über `deploy.py`, `agent.yaml`, `main.py` und
-  `.env.example` Dateien hinweg vereinheitlicht.
-- Architekturdiagramme im README und der Agent-/Szenarien-Katalog wurden umgeschrieben, um den ausgelieferten Code widerzuspiegeln.
+- Das Repository für die öffentliche Freigabe vorbereitet: persönliche und Live-Umgebungskennungen
+  (Konto-, Projekt-, Ressourcengruppen- und Identitätsnamen) aus veröffentlichten Dokumenten entfernt und den internen
+  Modernisierungs-/Lückenanalysebericht aus dem Repository verschoben (seine Zusammenfassung für Lernende steht in diesem
+  Änderungsprotokoll).
+
+## [2026 Foundry modernisation]
+
+Eine vollständige technische, terminologische und didaktische Überarbeitung, die den Kurs an die
+**Microsoft Foundry 2026** -Plattform anpasst. Siehe `MIGRATION-GUIDE.md` für Einzelheiten zur Migration auf Codeebene.
+
+### Hinzugefügt
+- **Lektion 5 – Production Hosted Agents** (`lesson-5-hosted-agents-production/`): Hosted Agents im Vergleich zu
+  Capability Hosts, selbst bereitgestelltes Cosmos DB / Storage / AI Search, Speicher- und Thread-Persistenz,
+  Hosted-MCP-Genehmigungsworkflows und eine Governance-Checkliste.
+- **Lektion 6 – Microsoft Toolbox** (`lesson-6-toolbox/`): Tools einmal definieren und
+  zentral verwalten, plus ein ausführbares Beispiel zur Nutzung (`toolbox_agent.py`) das über einen einzelnen MCP-Endpunkt auf eine
+  Toolbox zugreift.
+- **Lektion 7 – Multi-Agent & A2A** (`lesson-7-multi-agent-a2a/`): einen Agenten über das offene
+  Agent-to-Agent (A2A) -Protokoll (`a2a_server.py`) bereitstellen und einen Remote-Agenten als gleichrangigen Partner nutzen
+  (`a2a_client.py`). Live Ende zu Ende validiert.
+- **Task Recommendation Agent** (`lesson-2-agent-development/task-recommendation-agent.py`):
+  implementiert Szenario 2 aus Lektion 1 und nutzt den GitHub-Remote-MCP-Server als Tool.
+- **Einrichtungsskript für den Vektorspeicher** (`setup_vector_store.py`): erstellt und befüllt den Vektorspeicher,
+  von dem der Agent für die Mitarbeitersuche abhängt (zuvor erwähnt, aber nicht vorhanden).
+- **CI-Smoke-Test und statische Prüfung** (`.github/workflows/smoke-test-hosted-agent.yml`): Ein `static` -Job führt
+  `py_compile` und markdown-link-check bei jedem PR/Push aus; ein `smoke` -Job führt die AI Smoke Test
+  -Action gegen einen bereitgestellten Hosted Agent aus (OIDC, `workflow_dispatch`).
+- **Voraussetzungen und Einrichtungsanleitung** zu jeder Lektion und zur README im Stammverzeichnis hinzugefügt
+  (Python 3.12+, `az login`, Modellhinweise, Kosten und Bereinigung).
+- **Neues Hauptdokument**: `MIGRATION-GUIDE.md`.
+
+### Geändert
+- **Umbenennung**: *Azure AI Foundry* → **Microsoft Foundry** im gesamten Kurs.
+- **SDK-Migration** auf die aktuelle Microsoft Agent Framework-Schnittstelle – Beispiele verwenden jetzt
+  `agent-framework` `1.2.0` mit `FoundryChatClient` und der **Responses API**, anstelle der
+  bisherigen `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` Muster.
+- **Festgelegte Abhängigkeiten**: `requirements.txt` legt jetzt `agent-framework`, `agent-framework-foundry`
+  und zugehörige Pakete fest, statt Vorabversionen ohne Versionsbindung zu installieren, und macht Beispiele so reproduzierbar.
+- **Umgebungsvariablen** zwischen `deploy.py`, `agent.yaml`, `main.py` und den
+  `.env.example` -Dateien vereinheitlicht.
+- README-Architekturdiagramme und der Agenten-/Szenarienkatalog wurden an den ausgelieferten Code angepasst.
 
 ### Behoben
-- Korrigierter defekter Link im Root-README zu Lektion 4 (`lesson-4-agentdeployment`).
-- Ausgearbeitetes zuvor leeres README der Lektion 3 (Bewertungen + Beobachtbarkeit).
-- Ersetzt das veraltete `asyncio.get_event_loop().run_until_complete`-Muster im
-  Lernempfehlungs-Agent.
+- Den fehlerhaften Link in der README im Stammverzeichnis zu Lektion 4 korrigiert (`lesson-4-agentdeployment`).
+- Die zuvor leere README für Lektion 3 verfasst (Evaluierungen und Beobachtbarkeit).
+- Das veraltete `asyncio.get_event_loop().run_until_complete` -Muster im
+  Agenten für Lernempfehlungen ersetzt.
 
-### Abgekündigt / Entfernt
-- Alle Verwendungen der eingestellten **GPT-4o / GPT-4.1** Modelle entfernt. Chat- und Bewertungssamples verwenden nun
-  **gpt-5.1**; Coding-Samples nutzen **gpt-5-codex**.
-- Dokumentiert, dass **GitHub Models** eingestellt wird (30. Juli 2026); der Kurs bedient alle Modelle
-  über Microsoft Foundry und ist nicht von GitHub Models abhängig.
+### Veraltet / Entfernt
+- Jegliche Verwendung der eingestellten Modelle **GPT-4o / GPT-4.1** entfernt. Chat- und Evaluierungsbeispiele verwenden jetzt
+  **gpt-5.1**; Coding-Beispiele verwenden **gpt-5-codex**.
+- Dokumentiert, dass **GitHub Models** eingestellt wird (30. Juli 2026); der Kurs stellt alle Modelle
+  über Microsoft Foundry bereit und ist nicht von GitHub Models abhängig.
 
 ---
 
