@@ -16,10 +16,11 @@ You review the winner, apply it, and redeploy.
 
 > **What is validated in this repository.** Run live on 10 December 2026 with `azd` 1.40.2 and
 > `azure.ai.agents` 1.3.1: init, deploy, invoke, `optimize` (direct flags, `gpt-5.1` for both
-> models, 2 candidates), `status`, `status --candidate`, `list`, `download`, `apply`, and a
-> redeploy plus invoke of the winner. **Not live-verified:** `optimize deploy`, `--target-model`,
-> `--goal reduce_cost`, `--eval`/`--eval-config`, and `cancel` on a running job (cancel on a
-> finished job returns an error). Offline tests check the commands, flags and sample files.
+> models, 2 candidates), `status`, `status --candidate`, `list`, `download`, `apply`, a
+> redeploy plus invoke of the winner, and the clean-up commands (`azd ai agent delete`,
+> `azd ai eval delete`, `azd ai dataset delete`). **Not live-verified:** `optimize deploy`,
+> `--target-model`, `--goal reduce_cost`, `--eval`/`--eval-config`, and `cancel` on a running job
+> (cancel on a finished job returns an error). Offline tests check the commands, flags and sample files.
 
 ## Learning objectives
 
@@ -323,15 +324,36 @@ Practical findings from the validation:
 Optimizer runs leave resources in your project. Delete them when you finish:
 
 ```bash
-azd ai agent delete <agent-name> --force --no-prompt
+azd ai agent delete <service-name> --force --no-prompt
 ```
 
-Run it from the azd project folder; the name must match the service in `azure.yaml`.
-The agent is not the only thing created: each run also registers **datasets** (names starting
-`opt-inline-` or `eval-data-`), **evaluations** (`agent_optimization_eval_...`) and the
-optimization jobs. List and delete them with `azd ai dataset list --all`,
-`azd ai dataset delete <name> --version <v> --force` and `azd ai eval list`. There is no
-`optimize delete` command in 1.3.1, so jobs stay in `optimize list` history.
+Run it from the azd project folder. `<service-name>` is the key under `services:` in `azure.yaml`,
+which can differ from the deployed agent's `name:`. azd rejects an agent name that is not also a
+service name. Keep `--force` once the agent has been invoked: without it the service can answer
+HTTP 409 because sessions block the deletion.
+
+The agent is not the only thing created. Each job also registers an **evaluation**
+(`agent_optimization_eval_...`), one `opt-inline-...` **dataset**, and one `eval-data-<timestamp>`
+dataset for every evaluation run. In this lesson's validation, three jobs left 3 evaluations and
+43 datasets (40 evaluation runs). The evaluation commands come from the `azure.ai.evaluations`
+extension and the dataset commands from the separate `azure.ai.dataset` extension. Both are
+**Beta**, and the `microsoft.foundry` package includes neither. Install them, then delete the
+leftovers from the azd project folder:
+
+```bash
+azd extension install azure.ai.evaluations --version 1.0.0-beta.2
+azd extension install azure.ai.dataset --version 1.0.0-beta.2
+azd ai eval list
+azd ai eval delete <eval-id> --force --no-prompt
+azd ai dataset list --all
+azd ai dataset delete <name> --version <v> --force --no-prompt
+```
+
+Deleting an evaluation removes its runs but not its datasets, so delete both. The `eval-data-`
+prefix is also used for datasets that other `azd ai eval` workflows leave behind, for example in
+[Lesson 13](../lesson-13-agent-cicd/README.md), so open a dataset and check its rows and creation
+time before you delete by prefix. There is no `optimize delete` command in 1.3.1, so jobs stay in
+`optimize list` history.
 
 ---
 

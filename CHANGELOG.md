@@ -40,7 +40,10 @@ by the date a set of changes landed rather than by a semantic version number.
   the newest azd and `azd ext install microsoft.foundry`, which is the install path the lessons
   teach, so a new upstream release shows up there before it reaches learners. The
   `microsoft.foundry` bundle does not include the Beta evaluations extension
-  (`azure.ai.evaluations`, used by `azd ai eval`); lessons that need it install it explicitly.
+  (`azure.ai.evaluations`, used by `azd ai eval`) or the Beta dataset extension
+  (`azure.ai.dataset`, used by `azd ai dataset`); lessons that need them install them explicitly.
+  A clean-install run showed that the dataset commands in the Lesson 9 clean-up failed the
+  documentation check until that extension was pinned.
 - Added offline repository contract tests (`tests/test_repository_contracts.py`). Running the CI
   check against a deliberately broken manifest showed that `azd ai agent doctor --local-only` does
   not verify that a code-deploy entry point exists, so the tests check each azd definition's project
@@ -51,8 +54,9 @@ by the date a set of changes landed rather than by a semantic version number.
   Markdown examples and GitHub Actions `run:` blocks against the installed CLI's `--help`, and fails
   on an unknown subcommand or flag. It runs in CI against the extension versions pinned in
   `.github/azd-extensions.txt`, and weekly against the newest release, so a renamed flag is caught
-  before a learner hits it. The final local run checked 329 commands (64 distinct) with no stale
-  commands and reported all six seeded errors in a probe document.
+  before a learner hits it. The final local run, in a clean azd configuration holding only the
+  pinned extensions, checked 337 commands (64 distinct) with no stale commands. An earlier probe
+  document with six seeded errors had all six reported.
 - Documented the model lifecycle and added a weekly guard. Microsoft Learn lists `gpt-5-codex` retiring
   on 17 March 2027 and `gpt-5.1` on 13 July 2027, so the root README and `AGENTS.md` now say so and
   explain how to move to a newer model. `.github/scripts/check_model_lifecycle.py` reads Learn's

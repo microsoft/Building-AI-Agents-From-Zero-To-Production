@@ -439,7 +439,7 @@ A required job that is **skipped** reports `Success` and does not block the merg
 | A row cap | `MAX_ROWS` (25) fails the offline job before any tokens are spent. |
 | Small datasets | A five-row evaluation used about 10 to 12 thousand judge tokens and took 50 to 75 seconds. |
 
-Judge calls count against the deployment's tokens-per-minute quota, so two pull requests evaluating at once can get HTTP 429 on a small deployment. Use a separate deployment for CI if that happens. If a runner dies before the cleanup step, the temporary agent and evaluation stay behind. Sweep leftovers now and then: agents are named `<agent>-pr<number>-<run id>`, evaluations `pr<number>-<run id>-<attempt>`. Do not re-run pull request gates on a schedule. Continuous evaluation of production is [Lesson 12](../lesson-12-production-monitoring/README.md).
+Judge calls count against the deployment's tokens-per-minute quota, so two pull requests evaluating at once can get HTTP 429 on a small deployment. Use a separate deployment for CI if that happens. If a runner dies before the cleanup step, the temporary agent and evaluation stay behind. Sweep leftovers now and then: agents are named `<agent>-pr<number>-<run id>`, evaluations `pr<number>-<run id>-<attempt>`. Deleting an evaluation does not delete the dataset it read: after this lesson's commands were replayed, datasets named `eval-data-<timestamp>` that matched `evals/dataset.jsonl` were still in the project, so sweep those too (see [Clean up](#clean-up)). Do not re-run pull request gates on a schedule. Continuous evaluation of production is [Lesson 12](../lesson-12-production-monitoring/README.md).
 
 ## Roll back
 
@@ -500,7 +500,7 @@ azd ai eval delete dev-onboarding-pr-gate --force --project-endpoint "$FOUNDRY_P
 az ad app delete --id <client-id>
 ```
 
-The first command deletes the agent that the `dev-onboarding` service in `azure.yaml` describes, with all its versions. Run it in the agent folder: azd looks the service name up in `azure.yaml`, so an agent name that differs from the service name is rejected. Add `--version <number>` to delete one version. Then delete the environments in **Settings** > **Environments** and the `AGENT_EVAL_ENABLED` variable, and remove the copied workflows. Deleting the app registration removes its federated credentials.
+The first command deletes the agent that the `dev-onboarding` service in `azure.yaml` describes, with all its versions. Run it in the agent folder: azd looks the service name up in `azure.yaml`, so an agent name that differs from the service name is rejected. Add `--version <number>` to delete one version. `azd ai eval delete` removes the evaluation and its runs, not the dataset it read. Datasets named `eval-data-<timestamp>` whose rows match your `evals/dataset.jsonl` stay in the project, so list and delete them too. The dataset commands come from the separate Beta `azure.ai.dataset` extension, and [Lesson 9](../lesson-9-agent-optimizer/README.md#clean-up) shows how to install it, the commands, and why to check a dataset's rows before deleting by its prefix. Then delete the environments in **Settings** > **Environments** and the `AGENT_EVAL_ENABLED` variable, and remove the copied workflows. Deleting the app registration removes its federated credentials.
 
 ## What is validated
 
