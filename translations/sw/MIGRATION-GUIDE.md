@@ -1,21 +1,34 @@
-# Mwongozo wa Uhamiaji — Mfumo wa Wakala wa Microsoft Foundry (Julai 2026)
+# Mwongozo wa Uhamishaji — Microsoft Foundry Agent Framework (Julai 2026)
 
-Mwongozo huu unaonesha meza ya uso wa SDK ambapo mifano ya kozi iliolewa awali
-juu ya vifurushi vya **Microsoft Agent Framework** vilivyotolewa hivi karibuni. Kila picha na
-saini zilithibitishwa kwa kuchunguza vifurushi vilivyowekwa
+Mwongozo huu unaoanisha sehemu za SDK ambazo sampuli za kozi ziliandikwa awali kwa kuzingatia
+na vifurushi vya Microsoft Agent Framework vinavyotumiwa kwa **uhamishaji wa Julai 2026**. Kila ulinganifu na
+sahihi zilithibitishwa wakati huo kwa kukagua vifurushi vilivyosakinishwa
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **Kwa nini hii ni muhimu:** kwa mabadiliko ya jina kuwa **Microsoft Foundry**, uso wa mteja ulisogezwa
-> kutoka `agent_framework.azure` (darasa za zamani `AzureAI*`) hadi **`agent_framework.foundry`**
-> (`FoundryChatClient`, `FoundryAgent`). Madarasa ya zana zilizokuwa juu kabisa ya zamani
-> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) yalifutwa; zana zilizohudumiwa sasa
-> hutengenezwa **kutoka kwa mteja** kupitia njia za kiwanda `get_*_tool(...)`.
+> **Muhtasari wa SDK, si marejeleo ya API ya sasa.** Faili kuu `requirements.txt` sasa huchagua matoleo mapya zaidi ya vifurushi
+> kuliko uhamishaji huu uliorekodiwa. Itumie kwa mazingira ya kozi, na urejee
+> kwenye [marejeleo ya sasa ya ujumuishaji wa Foundry](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> na [marejeleo ya watoa huduma za modeli](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
+> kabla ya kusasisha miito ya SDK. Vijisehemu vya kabla ya/baada vilivyo hapa chini ni mifano ya kihistoria ya uhamishaji.
+
+Kwa kozi ya sasa, sakinisha vifurushi vya vipengele katika [requirements.txt](../../requirements.txt).
+Hasa, usihamishe `client.get_toolbox()` mwito wa zamani kutoka kwenye jedwali hapa chini:
+tumia [mteja wa Toolbox unaoweza kuendeshwa](../../lesson-6-toolbox/toolbox_agent.py).
+Kwa rasilimali za agent zenye matoleo badala ya agent za framework za ndani, linganisha
+[mifano ya prompt zilizohifadhiwa na harness zinazodhibitiwa](./lesson-2-agent-development/saved-agents/README.md)
+na [runtime iliyopangishwa](./lesson-4-agentdeployment/README.md).
+
+> **Kwa nini hili ni muhimu:** pamoja na kubadilishwa kwa jina kuwa **Microsoft Foundry**, uso wa mteja ulihamia
+> kutoka `agent_framework.azure` (za zamani `AzureAI*` madarasa) kwenda **`agent_framework.foundry`**
+> (`FoundryChatClient`, `FoundryAgent`). Madarasa ya zamani ya zana zilizopangishwa katika kiwango cha juu
+> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) yaliondolewa; zana zilizopangishwa
+> sasa huundwa **kutoka kwa mteja** kupitia `get_*_tool(...)` mbinu za kiwandani.
 
 ---
 
-## 1. Uingizaji & meza ya mteja
+## 1. Ulinganifu wa uingizaji na mteja
 
-| Zamani (mifano ya kozi) | Mpya (Microsoft Foundry) |
+| Ya zamani (sampuli za kozi) | Mpya (Microsoft Foundry) |
 |----------------------|-------------------------|
 | `from agent_framework.azure import AzureAIClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureAIAgentClient` | `from agent_framework.foundry import FoundryChatClient` |
@@ -24,20 +37,20 @@ saini zilithibitishwa kwa kuchunguza vifurushi vilivyowekwa
 | `from agent_framework import HostedMCPTool` | `client.get_mcp_tool(...)` |
 | `from agent_framework import HostedFileSearchTool, HostedVectorStoreContent` | `client.get_file_search_tool(vector_store_ids=[...])` |
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
-| `MCPStreamableHTTPTool` (MCP upande wa mteja) | haijabadilika — bado `from agent_framework import MCPStreamableHTTPTool` |
+| `MCPStreamableHTTPTool` (MCP ya upande wa mteja) | bila mabadiliko — bado `from agent_framework import MCPStreamableHTTPTool` |
 
-**Kigezo cha usahihi kimebadilika:** wateja wa zamani walichukua `async_credential=...`;
-`FoundryChatClient` huchukua `credential=...`.
+**Kigezo cha kitambulisho kimepewa jina jipya:** wateja wa zamani walipokea `async_credential=...`;
+`FoundryChatClient` hupokea `credential=...`.
 
 ---
 
-## 2. Sahihi zilizo thibitishwa
+## 2. Saini zilizothibitishwa
 
 ```python
 FoundryChatClient(
-    *, project_endpoint: str | None = None,   # au weka AZURE_AI_PROJECT_ENDPOINT
+    *, project_endpoint: str | None = None,   # or set AZURE_AI_PROJECT_ENDPOINT
     project_client: AIProjectClient | None = None,
-    model: str | None = None,                 # au weka variable ya mazingira ya mfano
+    model: str | None = None,                 # or set the model env var
     credential=None, ...
 )
 
@@ -51,15 +64,15 @@ client.get_mcp_tool(*, name: str, url: str | None = None,
                     approval_mode: "always_require" | "never_require" | dict | None = None,
                     allowed_tools: list[str] | None = None, ...)
 
-client.get_toolbox(name: str, *, version: str | None = None)   # Sanduku la Zana la Microsoft
-client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Ufuatiliaji
+client.get_toolbox(name: str, *, version: str | None = None)   # Microsoft Toolbox
+client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observability
 ```
 
 ---
 
-## 3. Kabla / baada — wakala mmoja na zana ya MCP iliyohudumiwa
+## 3. Kabla / baada — agent moja yenye zana ya MCP iliyopangishwa
 
-**Kablica** (`azure-learning-agent.py`):
+**Kabla** (`azure-learning-agent.py`):
 
 ```python
 from azure.identity.aio import AzureCliCredential
@@ -98,9 +111,9 @@ agent = client.as_agent(
 
 ---
 
-## 4. Kabla / baada — utafutaji wa faili uliohudumiwa (hifadhi ya vector)
+## 4. Kabla / baada — utafutaji wa faili uliopangishwa (hifadhi ya vekta)
 
-**Kablica** (`employee-search-agent.py`):
+**Kabla** (`employee-search-agent.py`):
 
 ```python
 from agent_framework import ChatAgent, HostedFileSearchTool, HostedVectorStoreContent
@@ -130,34 +143,34 @@ agent = client.as_agent(
 
 ---
 
-## 5. Msururu wa async uliodhoofishwa
+## 5. Muundo wa async uliopitwa na wakati
 
-**Kablica** (`learning-recommendation-agent.py`):
+**Kabla** (`learning-recommendation-agent.py`):
 
 ```python
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` imedhoofishwa. Tumia zana iliyohudumiwa `client.get_mcp_tool(...)`
-(hamna connect ya mkono), au kama lazima utumie upande wa mteja `MCPStreamableHTTPTool`, izungushe
-ndani ya `asyncio.run(...)` au muktadha wa `async with`.
+`asyncio.get_event_loop()` umepitwa na wakati. Pendelea ile iliyopangishwa `client.get_mcp_tool(...)`
+(hakuna muunganisho wa mkono), au ikiwa ni lazima utumie ya upande wa mteja `MCPStreamableHTTPTool`, ifunge
+ndani ya `asyncio.run(...)` au muktadha wa `async with` .
 
 ---
 
-## 6. Uso wa juu ambao kozi hii sasa inatumia
+## 6. Vipengele vya hali ya juu wakati wa uhamishaji
 
-| Uwezo | Ingiza |
+| Uwezo | Uingizaji |
 |-----------|--------|
-| **Sanduku la Zana la Microsoft** | `client.get_toolbox("<name>")`, `from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
-| **Kumbukumbu ya Foundry** | `from agent_framework.foundry import FoundryMemoryProvider` |
-| **Uangalizi / tathmini** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
+| **Microsoft Toolbox** | `client.get_toolbox("<name>")`, `from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
+| **Foundry Memory** | `from agent_framework.foundry import FoundryMemoryProvider` |
+| **Uangalizi / eval** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
 | **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
-| **Uendeshaji wa wakala uliohudumiwa** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
+| **runtime ya agent iliyopangishwa** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **Kumbuka.** Vidokezo hivi vimeangaliwa usahihi wa uingizaji na saini dhidi ya vifurushi vya sasa.
-> Kutekeleza kutoka mwanzo hadi mwisho pia kunahitaji mradi wa Microsoft Foundry, mfano wa mazungumzo uliowekwa,
-> na (kwa utafutaji wa faili) hifadhi ya vector iliyojaa.
+> **Kumbuka.** Vijisehemu hivi vilithibitishwa kwa uingizaji na sahihi dhidi ya vifurushi vya Julai 2026 vilivyo hapo juu.
+> Uendeshaji wa mwisho hadi mwisho pia unahitaji mradi wa Microsoft Foundry, chat
+> modeli, na (kwa utafutaji wa faili) hifadhi ya vekta iliyo na data.
 
 ---
 
