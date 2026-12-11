@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This course is a living curriculum rather than a versioned software package, so entries are grouped
 by the date a set of changes landed rather than by a semantic version number.
 
+## 11 December 2026
+
+- Refreshed the public dev-container base image to
+  `mcr.microsoft.com/devcontainers/python:3-3.12-bookworm`, retaining the course's
+  Python 3.12 runtime and the explicit image-major pin.
+- Added CI coverage that builds the complete dev container, runs its setup command,
+  checks dependencies and runs the root test suite as the non-root `vscode` user.
+  An offline contract test prevents image updates from silently changing Python
+  without updating the course CI matrix.
+
 ## 10 December 2026
 
 - Added [Lesson 8: Hosted Agents on Your Own AKS Cluster](./lesson-8-hosted-agents-on-aks/README.md)

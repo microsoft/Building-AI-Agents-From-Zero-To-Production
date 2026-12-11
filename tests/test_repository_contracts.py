@@ -227,6 +227,20 @@ class ContinuousIntegrationTests(unittest.TestCase):
         self.assertIsNotNone(tests_file, "the smoke test lost its tests_file")
         self.assertTrue((ROOT / tests_file.group(1)).is_file())
 
+    def test_devcontainer_python_matches_the_course_matrix(self):
+        dockerfile = (ROOT / ".devcontainer" / "Dockerfile").read_text(encoding="utf-8")
+        image = re.search(
+            r"^FROM mcr\.microsoft\.com/devcontainers/python:(?:\d+-)?(\d+\.\d+)-",
+            dockerfile, re.MULTILINE,
+        )
+        self.assertIsNotNone(image, "cannot determine the dev container's Python version")
+        matrix = self.workflow["jobs"]["python-samples"]["strategy"]["matrix"]["include"]
+        course = next(entry for entry in matrix if entry["component"] == "course")
+        self.assertEqual(
+            image.group(1), course["python"],
+            "change the dev container's Python version and the course CI matrix together",
+        )
+
 
 class SourcePolicyTests(unittest.TestCase):
     def test_sources_keep_to_the_course_policy(self):
