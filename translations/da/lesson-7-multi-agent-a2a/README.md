@@ -1,209 +1,238 @@
-# Lektion 7: Multi-agent Orkestrering & Agent-til-Agent (A2A)
+# Lektion 7: Orkestrering af flere agenter og agent-til-agent (A2A)
 
-Med [Lektion 6](../lesson-6-toolbox/README.md) kan du bygge styrede værktøjer og hostede agenter.
-Men reelle systemer bruger sjældent **én** agent. Når du skalerer, sætter du **mange** agenter sammen — nogle du
-ejer, nogle ejet af andre teams, nogle der kører i helt andre organisationer. Denne lektion handler om,
+Med [Lektion 6](../lesson-6-toolbox/README.md) kan du opbygge styrede værktøjer og hostede agenter.
+Men virkelige systemer bruger sjældent **én** agent. Når du skalerer, sammensætter du **mange** agenter — nogle
+ejer du, nogle ejes af andre teams, og nogle kører i helt andre organisationer. Denne lektion handler om
 hvordan agenter arbejder **sammen**.
 
-Du mødte allerede en form for multi-agent design i
-[Lektion 2's `agent-orchestration.py`](../lesson-2-agent-development/README.md): **handoff**
-mønsteret, hvor en triage-agent ruter til specialister **inden for en enkelt proces**. Denne lektion går
-et niveau op — til **Agent-til-Agent (A2A)**, den åbne protokol for agenter, der kører som uafhængige
-**netværkede tjenester** og kalder hinanden på tværs af proces-, team- og organisationsgrænser.
+Du har allerede mødt én form for design med flere agenter i
+[Lektion 2's `agent-orchestration.py`](../lesson-2-agent-development/README.md): **overdragelsesmønsteret**
+, hvor en triageagent videresender til specialister **i én og samme proces**. Denne lektion går
+ét niveau op — til **agent-til-agent (A2A)**, , den åbne protokol for agenter, der kører som uafhængige
+**netværksbaserede tjenester** og kalder hinanden på tværs af proces-, team- og organisationsgrænser.
 
 ## Læringsmål
 
-Ved slutningen af denne lektion vil du kunne:
+Når du har gennemført denne lektion, kan du:
 
-- Forklare forskellen mellem **in-process orkestrering** (handoff/workflows) og
-  **Agent-til-Agent (A2A)** kommunikation, og vælge den rette.
-- Beskrive A2A byggeklodserne: **Agent Card**, **færdigheder**, **opgaver** og **opdagelse**.
-- **Eksponere** en Microsoft Agent Framework agent som en A2A service med `A2AExecutor`.
-- **Forbruge** en fjernagent som en netværkspeer med `A2AAgent`.
-- Anvende virksomhedshensyn til A2A: **sikkerhed, identitet, styring, observerbarhed og omkostning**.
+- Forklare forskellen mellem **orkestrering i processen** (overdragelses/arbejdsgange) og
+  **agent-til-agent (A2A)** kommunikation og vælge den rigtige løsning.
+- Beskrive A2A-byggestenene: **Agent Card**, **færdigheder**, **opgaver**, og **opdagelse**.
+- **Eksponere** en Microsoft Agent Framework-agent som en A2A-tjeneste med `A2AExecutor`.
+- **Forbruge** en ekstern agent som en netværksbaseret peer med `A2AAgent`.
+- Anvende virksomhedshensyn på A2A: **sikkerhed, identitet, styring, observerbarhed og omkostninger**.
 
 ---
 
 ## Forudsætninger
 
-1. Afsluttet [Lektion 2](../lesson-2-agent-development/README.md) (agentudvikling & orkestrering).
-2. Et **Microsoft Foundry** projekt med en aktuel modeludrulning (for eksempel `gpt-5.1` og
-   `gpt-5-codex` for kodningseksemplet). Undgå pensionerede GPT-4o / GPT-4.1.
-3. **Azure CLI** autentificeret: `az login`.
-4. **Python 3.12+** med kursusafhængigheder installeret (`pip install -r ../requirements.txt`).
-   Lektion 7 tilføjer preview-pakkerne `agent-framework-a2a`, `a2a-sdk` og `uvicorn`.
-5. `FOUNDRY_PROJECT_ENDPOINT` og `FOUNDRY_MODEL` sat i din `.env` (se kursus-README).
+1. Gennemført [Lektion 2](../lesson-2-agent-development/README.md) (udvikling og orkestrering af agenter).
+2. Til **serveren**, et **Microsoft Foundry** projekt med en `gpt-5-codex` installation, og
+   **Azure CLI** godkendt med `az login`. Den lokale klient behøver ikke Azure-legitimationsoplysninger.
+3. **Python 3.12+** med kursets afhængigheder installeret (`python -m pip install -r requirements.txt`
+   fra rodmappen i lageret). `agent-framework-a2a` **Adapteren** er en forhåndsudgave; eksemplet bruger
+   A2A Python SDK 1.x med dens `http-server` ekstraudstyr samt Uvicorn til at levere HTTP.
+4. Angiv `FOUNDRY_PROJECT_ENDPOINT` i roden `.env`. Hvis din kodeinstallation har et brugerdefineret
+   navn, skal du angive `FOUNDRY_CODING_MODEL` til det navn; standarden er `gpt-5-codex`.
 
 ---
 
-## 1. To måder agenter arbejder sammen på
+## 1. To måder, agenter arbejder sammen på
 
-Der findes ikke ét enkelt "multi-agent" mønster. Vælg det der passer til din **grænse**:
+Der findes ikke ét enkelt mønster for flere agenter. Vælg det, der passer til din **grænse**:
 
-| Mønster | Hvor agenter kører | Hvordan de forbinder | Brug når |
+| Mønster | Hvor agenterne kører | Hvordan de forbindes | Bruges når |
 |---------|------------------|------------------|----------|
-| **Handoff / Workflow** (Lektion 2) | En proces, én kodebase | In-memory graf (`HandoffBuilder`, `WorkflowBuilder`) | Du ejer alle agenterne og deployer dem sammen. |
-| **Agent-til-Agent (A2A)** (denne lektion) | Separate tjenester, separate livscyklusser | Åben **A2A protokol** over HTTP, opdaget via **Agent Cards** | Agenter ejes af forskellige teams/orgs, skalerer uafhængigt, eller er skrevet i forskellige frameworks. |
+| **Overdragelses / arbejdsgang** (Lektion 2) | Én proces, én kodebase | Graf i hukommelsen (`HandoffBuilder`, `WorkflowBuilder`) | Du ejer alle agenterne og udruller dem samlet. |
+| **Agent-til-agent (A2A)** (denne lektion) | Separate tjenester, separate livscyklusser | Åben **A2A-protokol** via HTTP, opdaget gennem **Agent Cards** | Agenter ejes af forskellige teams/eller organisationer, skaleres uafhængigt eller er skrevet i forskellige frameworks. |
 
-Handoff handler om **routing inden for en applikation**. A2A handler om **at sammensætte agenter som
-uafhængige services** — agent-ækvivalenten til at gå fra funktionskald til mikrotjenester.
+Overdragelse handler om **routing i en applikation**. A2A handler om **at sammensætte agenter som
+uafhængige tjenester** — agenternes pendant til at gå fra funktionskald til mikrotjenester.
+
+Den brugerdefinerede orkestrering af flere agenter og de netværksbaserede A2A-peers, du bygger her, passer ind i
+**stien for hostede agenter** i Foundry; Microsoft 365 Copilots **agenter med brugerdefineret engine** understøtter også
+agent-til-agent-scenarier.
+Microsoft Copilot-harnessen **(forhåndsvisning)** i Foundry kan delegere til indbyggede underagenter, men
+det er ikke den samme grænse som uafhængigt udrullede, netværksbaserede A2A-peers.
+Foundrys [administrerede A2A-værktøj](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/agent-to-agent)
+er en separat måde at **kalde** eksterne agenter på: `a2a` for protokol 1.0 er generelt tilgængelig;
+`a2a_preview` for protokol 0.3 er fortsat i forhåndsvisning. Her kører du selv **serveren og klienten**;
+ingen af dem udrulles af eksemplet.
 
 ```mermaid
 flowchart LR
-    subgraph INPROC["I-process orkestrering (Lektion 2)"]
-        T[Triage] --> E[Medarbejdersøgning]
-        T --> L[Læring]
-        L --> C[Kodning]
+    subgraph INPROC["In-process orchestration (Lesson 2)"]
+        T[Triage] --> E[Employee Search]
+        T --> L[Learning]
+        L --> C[Coding]
     end
 
-    subgraph A2A["Agent-til-Agent (denne lektion)"]
-        O[Orkestrator Agent] -->|A2A protokol| S1[Kodningsassistent<br/>Team A · egen URL]
-        O -->|A2A protokol| S2[HR Agent<br/>Team B · egen URL]
-        O -->|A2A protokol| S3[Partner Agent<br/>anden organisation]
-        S1 -.publishes.-> AC[(Agent Kort)]
+    subgraph A2A["Agent-to-Agent (this lesson)"]
+        O[Orchestrator Agent] -->|A2A protocol| S1[Coding Assistant<br/>Team A · own URL]
+        O -->|A2A protocol| S2[HR Agent<br/>Team B · own URL]
+        O -->|A2A protocol| S3[Partner Agent<br/>another org]
+        S1 -.publishes.-> AC[(Agent Card)]
     end
 ```
 
-> **De sammensætter.** En orkestrator du bygger med `HandoffBuilder` kan have **fjern A2A agenter**
-> som deltagere — in-process routing til services, der selv kører hvor som helst.
+> **De kan sammensættes.** En orkestrator, du bygger med `HandoffBuilder` kan have **eksterne A2A-agenter**
+> som deltagere — routing i processen til tjenester, der selv kan køre hvor som helst.
 
 ---
 
-## 2. A2A byggeklodserne
+## 2. A2A-byggestenene
 
-A2A er en **åben protokol** (ikke Microsoft-specifik), så en A2A agent kan forbruges af Microsoft
-Agent Framework, LangGraph, custom kode eller en anden virksomheds stack. Fire begreber er vigtige:
+A2A er en **åben protokol** (ikke specifik for Microsoft), så en A2A-agent kan bruges af Microsoft
+Agent Framework, LangGraph, brugerdefineret kode eller en anden virksomheds stack. Fire begreber er vigtige:
 
-- **Agent Card** — et lille JSON-dokument, publiceret på
-  `/.well-known/agent-card.json`, der annoncerer agentens **navn, beskrivelse, URL, version,
-  færdigheder og kapabiliteter**. Det er sådan en klient **opdager** hvad en fjern agent kan.
-- **Færdigheder** — de erklærede ting agenten kan (`id`, `navn`, `beskrivelse`, `tags`,
-  `eksempler`). Klienter (og modeller) bruger disse til at afgøre, om de skal kalde den.
-- **Opgaver** — et kald til en A2A agent er en **opgave** med livscyklus (indsendt → arbejde →
-  fuldført/fejlet). Serveren følger opgaver i et **opgave-lager**; streaming-opdateringer understøttes.
-- **Opdagelse** — en klient, der kun får en URL, henter Agent Card og ved, hvordan agenten kaldes.
+- **Agent Card** — et lille JSON-dokument, udgivet på
+  `/.well-known/agent-card.json`, som annoncerer agentens **navn, beskrivelse, URL, version,
+  færdigheder og funktioner**. Sådan **opdager** en klient, hvad en ekstern agent kan gøre.
+- **Færdigheder** — det, agenten erklæret kan udføre (`id`, `name`, `description`, `tags`,
+  `examples`). Klienter (og modeller) bruger disse til at afgøre, om de skal kalde agenten.
+- **Opgaver** — en tjeneste kan returnere en meddelelse direkte eller følge en anmodning som en **opgave** (indsendt →
+  igangværende → fuldført/mislykkedes). Denne server holder styr på opgaver i hukommelsen og udgiver agentens
+  streamede tekst som et **artefakt**: det output, klienten læser fra den fuldførte opgave.
+- **Opdagelse** — en klient, der kun får en URL, henter Agent Card og finder ud af, hvordan agenten skal kaldes.
 
 ---
 
-## 3. Eksponer en agent som en A2A service — `a2a_server.py`
+## 3. Eksponér en agent som en A2A-tjeneste — `a2a_server.py`
 
-**Bygge/serve**-siden pakker enhver Microsoft Agent Framework agent ind med `A2AExecutor` og monterer den
-på en A2A HTTP applikation. Se [`a2a_server.py`](../../../lesson-7-multi-agent-a2a/a2a_server.py). Den centrale sammenkobling:
+Siden **til opbygning/og servering** indpakker kodningsassistenten med `A2AExecutor`. I
+[`a2a_server.py`](../../../lesson-7-multi-agent-a2a/a2a_server.py), `create_app(agent, url)` gør to ting. Først
+erklærer `AgentInterface(url=url, protocol_binding="JSONRPC", protocol_version="1.0")`dets Agent Card
+: klienten får både at vide, hvor en meddelelse skal sendes, og hvordan den skal kodes. Dernæst monterer serveren to ruter:
 
 ```python
-from agent_framework.a2a import A2AExecutor
-from a2a.server.apps import A2AStarletteApplication
 from a2a.server.request_handlers import DefaultRequestHandler
+from a2a.server.routes import create_agent_card_routes, create_jsonrpc_routes
 from a2a.server.tasks import InMemoryTaskStore
-from a2a.types import AgentCapabilities, AgentCard, AgentSkill
+from starlette.applications import Starlette
 
-agent = client.as_agent(name="coding-assistant", instructions="...")
-
-agent_card = AgentCard(
-    name="Coding Assistant",
-    description="Generates runnable code samples...",
-    url="http://localhost:9000/",
-    version="1.0.0",
-    capabilities=AgentCapabilities(streaming=True),
-    default_input_modes=["text"],
-    default_output_modes=["text"],
-    skills=[AgentSkill(id="generate-code", name="Generate code",
-                       description="Write a runnable code snippet.", tags=["code"])],
-)
-
-request_handler = DefaultRequestHandler(
-    agent_executor=A2AExecutor(agent),
+# `agent`, `card`, and `FoundryTextExecutor` come from the server sample.
+handler = DefaultRequestHandler(
+    agent_executor=FoundryTextExecutor(agent, stream=True),
     task_store=InMemoryTaskStore(),
+    agent_card=card,
 )
-app = A2AStarletteApplication(agent_card=agent_card, http_handler=request_handler).build()
-# serveret med uvicorn på port 9000
+app = Starlette(routes=[*create_agent_card_routes(card), *create_jsonrpc_routes(handler, "/")])
 ```
 
-Bemærk at agent-koden er **uændret** — `A2AExecutor` tilpasser din eksisterende agent til protokollen.
-Agent Card er det, der gør den **opdagelig** for enhver A2A klient.
+Bemærk, at agentkoden er **uændret** — `A2AExecutor` tilpasser din eksisterende agent til protokollen.
+Eksemplets `FoundryTextExecutor` bevarer én detalje fra Responses-streamen: det endelige
+øjebliksbillede af teksten **erstatter** de streamede fragmenter i stedet for at tilføje svaret endnu en gang.
+Agent Card gør den **mulig at opdage** for enhver A2A-klient.
 
 ---
 
-## 4. Forbrug en fjern agent — `a2a_client.py`
+## 4. Forbrug en ekstern agent — `a2a_client.py`
 
-**Forbruge**-siden forbinder til en fjern agent **via URL**, henter dens Agent Card og kalder den
+Siden **til forbrug** forbinder til en ekstern agent **via URL**, henter dens Agent Card og kalder den
 præcis som en lokal agent. Se [`a2a_client.py`](../../../lesson-7-multi-agent-a2a/a2a_client.py):
 
 ```python
+import httpx
+from a2a.client import A2ACardResolver
 from agent_framework.a2a import A2AAgent
 
-remote_agent = A2AAgent(name="remote-coding-assistant", url="http://localhost:9000")
-result = await remote_agent.run("Write a Python function that reverses a string.")
-print(result.text)
+async with httpx.AsyncClient(timeout=60) as http:
+    card = await A2ACardResolver(http, url).get_agent_card()
+    async with A2AAgent(agent_card=card, http_client=http) as remote_agent:
+        result = await remote_agent.run("Write a Python function that reverses a string.")
+        print(result.text)
 ```
 
-Det er hele pointen med A2A: fra kaldersiden opfører en fjern agent sig som enhver anden
-`agent_framework` agent, så du kan droppe den ind i en workflow eller videresende til den — selvom
-den kører i en anden proces, på en anden maskine, ejet af et andet team.
+Her `url` er basis-URL'en for den betroede server. Hvis du kun angiver `url` til `A2AAgent` ville der blive oprettet
+et minimalt kort i stedet for at hente det offentliggjorte.
 
-### Kør det end-to-end
+Det er hele pointen med A2A: set fra den kaldende parts side opfører en ekstern agent sig som enhver anden
+`agent_framework` agent, så du kan føje den til en arbejdsgang eller overdrage en opgave til den — selvom den kører
+i en anden proces, på en anden maskine og ejes af et andet team.
+
+### Kør det fra start til slut
+
+Kør disse kommandoer fra **roden af lageret**, med kursusmiljøet i begge terminaler.
 
 ```bash
-# Terminal 1 — start A2A-tjenesten
-python a2a_server.py
+# Terminal 1 — leave the server running
+python lesson-7-multi-agent-a2a/a2a_server.py
 
-# Terminal 2 — kald den
-python a2a_client.py "Write a Python function that reverses a string."
+# Terminal 2 — discover and call it
+python lesson-7-multi-agent-a2a/a2a_client.py "Write a Python function that reverses a string."
 ```
 
-Du vil se svar fra kodningsassistenten ankomme over A2A protokollen. Åbn
-`http://localhost:9000/.well-known/agent-card.json` i en browser for at se den publicerede Agent Card.
+Du vil se kodningsassistentens svar ankomme via A2A-protokollen. Åbn
+`http://localhost:9000/.well-known/agent-card.json` i en browser for at se det offentliggjorte Agent Card.
+Hvis port 9000 er optaget, skal du ændre både `A2A_PORT` og `A2A_SERVER_URL` i `.env`. Behold `A2A_HOST`
+på loopback: Demonstrationen har **ingen godkendelse**. Stop serveren med Ctrl+C.
+
+**Uden Azure:** kør `python -m unittest discover -s tests -p test_toolbox_a2a.py`. A2A-
+testen starter en server på en tilgængelig loopback-port, opdager Agent Card og sender en reel
+JSON-RPC-anmodning via `A2AAgent`. Kun den modelbaserede agent erstattes af en deterministisk agent.
 
 ---
 
-## 5. Virksomhedsbekymringer
+## 5. Hensyn i virksomheden
 
-At gøre agenter til netværkede tjenester medfører de samme bekymringer som ethvert distribueret system —
-plus nogle AI-specifikke:
+Når agenter bliver netværksbaserede tjenester, opstår de samme hensyn som i ethvert distribueret system —
+samt nogle få, der er særlige for AI:
 
-- **Identitet & autentifikation.** Aldrig eksponer en A2A agent uden autentifikation. Agent Card bærer
-  `sikkerhed` / `security_schemes`, og `A2AAgent` accepterer en `auth_interceptor`, så kaldere tilføjer
-  legitimationsoplysninger (OAuth bearer tokens, API-nøgler). Brug Entra ID / managed identities til
-  service-til-service autentifikation i produktion; sæt servicen bag en gateway.
-- **Styring.** Kombiner A2A med [Lektion 6's Toolbox](../lesson-6-toolbox/README.md): en fjern
-  agent kan publiceres som et **A2A værktøj** inde i en styret toolbox, så RBAC, legitimationsinjektion
-  og guardrail-politikker anvendes centralt.
-- **Observerbarhed.** Et kald krydser nu procesgrænser, så propagér tracing over kaldet.
-  Aktivér [Foundry Observability / OpenTelemetry](../lesson-3-agent-evals/README.md) på **både**
-  orkestratoren og hver fjern agent, så du får et end-to-end trace.
-- **Versionering.** Agent Card har en `version`. Behandl det som et API: additive ændringer er sikre;
-  at bryde en færdigheds kontrakt kræver en ny version og et migrationsvindue for forbrugere.
-- **Pålidelighed.** Fjernagenter kan fejle uafhængigt. Indstil timeouts (`A2AAgent(timeout=...)`), håndtér
-  delvise fejl, og lad ikke én langsom peer blokere hele orkestreringen.
-- **Omkostning.** Hvert fjernagentkald er et eget modelkald. Fan-out multiplicerer tokenforbruget —
-  budgetter til det, og foretræk routing til **én** bedste agent frem for broadcast til mange.
+- **Identitet og godkendelse.** Agent Cards `security_schemes` og `security_requirements`
+  **beskriver**, godkendelse, men håndhæver den ikke. Før udrulning skal du håndhæve godkendelse og
+  godkende hver opkalders opgave- og kontekst-id'er. Klienter kan vedhæfte legitimationsoplysninger med en
+  `auth_interceptor`; brug HTTPS og betroede agent-URL'er til netværksbaserede peers.
+- **Styring.** Kombinér A2A med [Værktøjskassen fra lektion 6](../lesson-6-toolbox/README.md): en ekstern
+  agent kan udgives som et **A2A-værktøj** i en styret værktøjskasse, så RBAC, indsættelse af legitimationsoplysninger
+  og politikker for sikkerhedsforanstaltninger anvendes centralt.
+- **Observerbarhed.** En anmodning krydser nu procesgrænser, så viderefør sporing på tværs af kaldet.
+  Aktivér [Foundry-observerbarhed / OpenTelemetry](../lesson-3-agent-evals/README.md) på **både** både
+  orkestratoren og hver ekstern agent, så du får én samlet sporing fra start til slut.
+- **Versionering.** Agent Card har en `version`. Behandl det som et API: tilføjelser er sikre;
+  hvis en færdigheds kontrakt ændres på en måde, der bryder kompatibiliteten, kræves en ny version og en migrationsperiode for brugerne.
+- **Pålidelighed.** Eksterne agenter fejler uafhængigt af hinanden. Angiv tidsgrænser (`A2AAgent(timeout=...)`) og
+  håndtér delvise fejl. `InMemoryTaskStore` mister opgaver ved genstart; produktionsreplikaer har brug for
+  et fælles, holdbart lager med ejerskabskontrol.
+- **Omkostninger.** En ekstern agent kan foretage nul, ét eller flere modelkald. Udsendelse til flere agenter kan mangedoble token-
+  forbruget; foretræk routing til **én** egnet agent frem for at udsende til mange.
+
+Hvis en agent skal køre senere efter en tidsplan eller hændelse i stedet for straks at kalde en peer, kan du se
+[Lektion 10: rutiner](../lesson-10-routines/README.md) (forhåndsvisning).
 
 ---
 
 ## Praktiske øvelser
 
-1. **Tilføj en anden service.** Kopiér `a2a_server.py` for at eksponere **employee-search** agenten på port
-   9001 med sit eget Agent Card og færdigheder. Kør begge, og lad en klient kalde hver.
-2. **Orkestrer fjernpeers.** Byg en lille `HandoffBuilder` (eller almindelig router), hvis deltagere
-   inkluderer to `A2AAgent`s rettet mod dine to services. Ruter en forespørgsel til den rette.
-3. **Sikre det.** Tilføj en `auth_interceptor` til klienten og kræv en bearer token på serveren.
-   Hvad går i stykker, hvis token mangler? Hvor ville du opbevare token i produktion?
-4. **Handoff vs A2A.** Skriv to korte afsnit: hvornår ville du beholde Lektion 2's in-process
-   handoff, og hvornår er den ekstra kompleksitet ved A2A berettiget? Giv et konkret eksempel på begge.
+1. **Tilføj en tjeneste mere.** Kopiér `a2a_server.py` for at eksponere **medarbejdersøgnings** agenten på port
+   9001 med sit eget Agent Card og sine egne færdigheder. Kør begge, og få en klient til at kalde hver af dem.
+2. **Orkestrér eksterne peers.** Byg en lille `HandoffBuilder` (eller almindelig router) hvis deltagere
+   omfatter to `A2AAgent`s, der peger på dine to tjenester. Send en forespørgsel til den rette.
+3. **Sikr den.** Tilføj en `auth_interceptor` til klienten, og kræv et bearer-token på serveren.
+   Hvad går galt, hvis tokenet mangler? Hvor ville du opbevare tokenet i produktion?
+4. **Overdragelse kontra A2A.** Skriv to korte afsnit: Hvornår ville du beholde overdragelsen i processen fra lektion 2, og hvornår er den ekstra kompleksitet ved
+   A2A berettiget? Giv et konkret eksempel på begge dele.
 
 ---
 
 ## Ressourcer
 
-- [Agent-til-Agent (A2A) — Microsoft Agent Framework](https://learn.microsoft.com/agent-framework/user-guide/agent-orchestration/a2a)
-- [Multi-agent orkestrering — Microsoft Agent Framework](https://learn.microsoft.com/agent-framework/user-guide/agent-orchestration/)
-- [A2A protokol specifikation](https://a2a-protocol.org/)
+- [Selvhostede A2A-agenter — Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/hosting/self-hosting/a2a/)
+- [Arbejdsgangsfunktioner og orkestrering af flere agenter — Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/workflows/)
+- [A2A-protokolspecifikation](https://a2a-protocol.org/)
 - [A2A Python SDK (`a2a-sdk`)](https://github.com/a2aproject/a2a-python)
-- [Foundry Agent Service — multi-agent mønstre](https://learn.microsoft.com/azure/ai-foundry/agents/concepts/connected-agents)
+- [Opret forbindelse til et A2A-slutpunkt fra Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/agent-to-agent)
+- [Oversigt over Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Prompt-agenter i Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Brug Microsoft Copilot-harnessen med prompt-agenter (forhåndsvisning)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Meddelelse om Microsoft Copilot-harnessen og modstandsdygtighed for hostede agenter](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agenter, der drives af Microsoft Copilot-harnessen i Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Sammenlign deklarative agenter og agenter med brugerdefineret engine til Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Microsoft Agent Framework-integration med Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Opret forbindelse til eksterne A2A-agenter med Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/a2a)
 
 ---
 
-**Forrige:** [Lektion 6 — Microsoft Toolbox](../lesson-6-toolbox/README.md)
+**Forrige:** [Lektion 6 — Microsoft-værktøjskassen](../lesson-6-toolbox/README.md)
 
 ---
 

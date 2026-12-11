@@ -1,21 +1,34 @@
-# Migrasjonsveiledning — Microsoft Foundry Agent Framework (juli 2026)
+# Migreringsveiledning — Microsoft Foundry Agent Framework (juli 2026)
 
-Denne veiledningen kartlegger SDK-flaten som kursprøvene opprinnelig ble skrevet mot
-til de **nåværende, publiserte** Microsoft Agent Framework-pakkene. Hver kartlegging og
-signatur nedenfor ble verifisert ved å inspisere de installerte pakkene
+Denne veiledningen knytter SDK-overflaten som kursprøvene opprinnelig ble skrevet for
+til Microsoft Agent Framework-pakkene som brukes for **migreringen i juli 2026**. Hver tilordning og
+signatur nedenfor ble verifisert på det tidspunktet ved å inspisere de installerte pakkene
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **Hvorfor dette er viktig:** med rebrandingen til **Microsoft Foundry** flyttet klientflaten
-> fra `agent_framework.azure` (de gamle `AzureAI*`-klassene) til **`agent_framework.foundry`**
-> (`FoundryChatClient`, `FoundryAgent`). De gamle toppnivå klassene for hosted-verktøy
-> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) ble fjernet; hosted
-> verktøy opprettes nå **fra klienten** via fabrikkmetoder `get_*_tool(...)`.
+> **SDK-øyeblikksbilde, ikke en aktuell API-referanse.** Roten `requirements.txt` velger nå nyere
+> pakkeversjoner enn denne registrerte migreringen. Bruk den for kursmiljøet, og se
+> i den [gjeldende Foundry-integrasjonsreferansen](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> og [modelltilbyderreferansen](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
+> før du oppdaterer SDK-kall. Før-/etter-kodeutdragene nedenfor er historiske migreringseksempler.
+
+For det gjeldende kurset installerer du komponentpakkene i [requirements.txt](../../requirements.txt).
+Spesielt bør du ikke overføre det gamle `client.get_toolbox()` kallet fra tabellen nedenfor:
+bruk [den kjørbare Toolbox-konsumenten](../../lesson-6-toolbox/toolbox_agent.py).
+For versjonerte agentressurser i stedet for lokale rammeverksagenter kan du sammenligne
+[eksemplene med lagrede ledetekster og administrerte kjøremiljøer](./lesson-2-agent-development/saved-agents/README.md)
+med [det vertsbaserte kjøremiljøet](./lesson-4-agentdeployment/README.md).
+
+> **Hvorfor dette er viktig:** med omprofileringen til **Microsoft Foundry**, flyttet klientoverflaten seg
+> fra `agent_framework.azure` (de gamle `AzureAI*` klassene) til **`agent_framework.foundry`**
+> (`FoundryChatClient`, `FoundryAgent`). De gamle toppnivåklassene for vertsbaserte verktøy
+> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) ble fjernet; vertsbaserte
+> verktøy opprettes nå **fra klienten** via `get_*_tool(...)` fabrikkmetoder.
 
 ---
 
-## 1. Import & klientkartlegging
+## 1. Import og klienttilordning
 
-| Gammel (kursprøver) | Ny (Microsoft Foundry) |
+| Gammel (kursprøve) | Ny (Microsoft Foundry) |
 |----------------------|-------------------------|
 | `from agent_framework.azure import AzureAIClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureAIAgentClient` | `from agent_framework.foundry import FoundryChatClient` |
@@ -24,10 +37,10 @@ signatur nedenfor ble verifisert ved å inspisere de installerte pakkene
 | `from agent_framework import HostedMCPTool` | `client.get_mcp_tool(...)` |
 | `from agent_framework import HostedFileSearchTool, HostedVectorStoreContent` | `client.get_file_search_tool(vector_store_ids=[...])` |
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
-| `MCPStreamableHTTPTool` (klient-side MCP) | uendret — fortsatt `from agent_framework import MCPStreamableHTTPTool` |
+| `MCPStreamableHTTPTool` (klientbasert MCP) | uendret — fortsatt `from agent_framework import MCPStreamableHTTPTool` |
 
-**Legitimasjonsparameter omdøpt:** de gamle klientene brukte `async_credential=...`;
-`FoundryChatClient` bruker `credential=...`.
+**Legitimasjonsparameteren har fått nytt navn:** de gamle klientene tok `async_credential=...`;
+`FoundryChatClient` tar `credential=...`.
 
 ---
 
@@ -35,9 +48,9 @@ signatur nedenfor ble verifisert ved å inspisere de installerte pakkene
 
 ```python
 FoundryChatClient(
-    *, project_endpoint: str | None = None,   # eller sett AZURE_AI_PROJECT_ENDPOINT
+    *, project_endpoint: str | None = None,   # or set AZURE_AI_PROJECT_ENDPOINT
     project_client: AIProjectClient | None = None,
-    model: str | None = None,                 # eller sett modellens miljøvariabel
+    model: str | None = None,                 # or set the model env var
     credential=None, ...
 )
 
@@ -51,13 +64,13 @@ client.get_mcp_tool(*, name: str, url: str | None = None,
                     approval_mode: "always_require" | "never_require" | dict | None = None,
                     allowed_tools: list[str] | None = None, ...)
 
-client.get_toolbox(name: str, *, version: str | None = None)   # Microsoft verktøykasse
-client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observabilitet
+client.get_toolbox(name: str, *, version: str | None = None)   # Microsoft Toolbox
+client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observability
 ```
 
 ---
 
-## 3. Før / etter — en enkelt agent med hosted MCP-verktøy
+## 3. Før / etter — én agent med et vertsbasert MCP-verktøy
 
 **Før** (`azure-learning-agent.py`):
 
@@ -98,7 +111,7 @@ agent = client.as_agent(
 
 ---
 
-## 4. Før / etter — hosted fil-søk (vektorlager)
+## 4. Før / etter — vertsbasert filsøk (vektorlager)
 
 **Før** (`employee-search-agent.py`):
 
@@ -130,7 +143,7 @@ agent = client.as_agent(
 
 ---
 
-## 5. Utdødd asynkron mønster
+## 5. Foreldet asynkront mønster
 
 **Før** (`learning-recommendation-agent.py`):
 
@@ -138,26 +151,26 @@ agent = client.as_agent(
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` er utdatert. Foretrekk det hostede `client.get_mcp_tool(...)`
-(ingen manuell tilkobling), eller hvis du må bruke klient-side `MCPStreamableHTTPTool`, pakk det
-inn i `asyncio.run(...)` eller en `async with`-kontekst.
+`asyncio.get_event_loop()` er foreldet. Foretrekk det vertsbaserte `client.get_mcp_tool(...)`
+((ingen manuell tilkobling)), eller hvis du må bruke den klientbaserte `MCPStreamableHTTPTool`pakk det inn
+i `asyncio.run(...)` eller en `async with` kontekst.
 
 ---
 
-## 6. Avanserte flater kurset nå bruker
+## 6. Avanserte overflater på migreringstidspunktet
 
-| Mulighet | Import |
+| Funksjonalitet | Import |
 |-----------|--------|
 | **Microsoft Toolbox** | `client.get_toolbox("<name>")`, `from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
 | **Foundry Memory** | `from agent_framework.foundry import FoundryMemoryProvider` |
-| **Observabilitet / eval** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
+| **Observerbarhet / evaluering** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
 | **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
-| **Hosted-agent runtime** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
+| **vertsbasert agentkjøretid** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **Merk.** Disse utsnittene er import- og signaturverifisert mot de nåværende pakkene.
-> End-to-end kjøring krever i tillegg et Microsoft Foundry-prosjekt, en distribuert chat
-> modell, og (for filsøk) et fylt vektorlager.
+> **Merk.** Disse utdragene ble verifisert med hensyn til import og signaturer mot pakkene fra juli 2026 ovenfor.
+> Kjøring fra ende til ende krever i tillegg et Microsoft Foundry-prosjekt, en distribuert chat-
+> modell og (for filsøk) et fylt vektorlager.
 
 ---
 

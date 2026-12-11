@@ -1,41 +1,30 @@
 # Oppitunti 2 Agenttien kehitys
 
-Tervetuloa "Rakennetaan AI-agentti nollasta tuotantoon" -kurssin toiseen oppituntiin!
-
-Tässä oppitunnissa käsittelemme:
-
-- Työkaluja AI-agenttiemme luomiseen
-  
-- Kehitysympäristön asetukset
-
-- Parhaat käytännöt AI-agenttien kehitykseen
-  
-- Koodikävely agenttien luomiseksi
-  
-Aloitetaan katsomalla työkaluja, joita aiomme käyttää AI-agenttiemme luomiseen.
+Oppitunnissa 1 yhdistit perehdytyskysymykset työkaluihin. Tässä määrität ensimmäisen paikallisen agenttisi, tarkistat vastauksen työntekijähakemistosta ja näet, miten koordinaattori välittää pyynnön asiantuntijalle.
 
 ## Työkalut ja asennusohjeet
 
 ### Microsoft Foundry
 
-Suurten kielimallien (LLM) käyttöä varten käytämme [Microsoft Foundrya](https://azure.microsoft.com/products/ai-foundry). Foundryn käyttöön liittyy kustannuksia, joten varmista, että seuraat tilin perustamisohjeita, jos sinulla ei vielä ole pääsyä.
+Esimerkit suoritetaan Python-prosessissasi, ja ne käyttävät [Microsoft Foundrya](https://azure.microsoft.com/en-us/products/ai-foundry) mallien päättelyyn ja isännöityihin työkaluihin. Niiden DevUI:n avaaminen ei ota agenttia käyttöön. Viestien lähettämisestä ja tiedostojen tallentamisesta voi aiheutua kuluja.
 
 ### OpenAI-mallit
 
-Kurssin agenttikoodiesimerkit on asetettu käyttämään OpenAI-malleja [Microsoft Foundryn](https://azure.microsoft.com/products/ai-foundry) kautta.
+Tämän kurssin agenttikoodiesimerkit on määritetty käyttämään OpenAI-malleja käyttäen [Microsoft Foundrya](https://azure.microsoft.com/en-us/products/ai-foundry).
 
-Käytä tätä opasta oppiaksesi mallin käyttöönoton Foundryn avulla: [Deploy Microsoft Foundry Models in the Foundry portal](https://learn.microsoft.com/azure/ai-foundry/foundry-models/how-to/deploy-foundry-models?view=foundry-classic)
-
-Valitse tälle kurssille jokin GPT-5 -sarjan malli (esimerkiksi `gpt-5.1`). Vältä elinkaarensa päättäneitä malleja, kuten GPT-4o ja GPT-4.1, jotka poistuvat käytöstä vuonna 2026.
+Noudata [Microsoft Foundry -resurssien määritysohjeita](https://learn.microsoft.com/en-us/azure/foundry/tutorials/quickstart-create-foundry-resources) ottaaksesi käyttöön `gpt-5.1` keskustelua varten. Koodauspyyntöjä varten ota käyttöön myös `gpt-5-codex` samassa projektissa. Merkitse muistiin **käyttöönottojen nimet**, joiden ei tarvitse olla mallien nimiä.
 
 ### Microsoft Agent Framework
 
 Kuten aiemmin mainittiin, käytämme [Microsoft Agent Frameworkia](https://github.com/microsoft/agent-framework) AI-agenttiemme luomiseen ja orkestrointiin.
 
-Tarvitset **Python 3.12 tai uudemman**. Asentaaksesi Microsoft Agent Frameworkin ja muut vaaditut paketit, aja seuraava komento tämän projektin juurihakemistossa:
+Luo tietovaraston juuressa virtuaaliympäristö, jossa käytetään **Python 3.12:ta tai uudempaa** versiota, ja aktivoi se. Asenna sitten kurssin lukitut paketit:
 
 ```bash
-pip install -r requirements.txt
+python -m venv .venv
+# macOS/Linux: source .venv/bin/activate
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
 ### Todentuminen Azureen
@@ -49,8 +38,10 @@ az login
 az account set --subscription "<your-subscription-id>"
 ```
 
-Varmista, että tililläsi on **Azure AI User** -rooli (tai vastaava) Foundryn
-projektissa, jotta se voi kutsua mallin ja agenttien API:t.
+Varmista, että tililläsi on **Foundry User** rooli Foundry-projektissa, jotta se voi luoda
+ja testata agentteja. Tätä roolia kutsuttiin aiemmin nimellä **Azure AI User**; sen roolitunnus ja keskeiset
+käyttöoikeudet ovat ennallaan. Katso [Foundryn roolipohjainen käyttöoikeuksien hallinta](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
+jos portaalissa näkyy edelleen vanha nimi uudelleennimeämisen käyttöönoton aikana.
 
 ### .env-muuttujien asetus
 
@@ -62,23 +53,25 @@ Helpottaaksesi voit kopioida valmiin `.env.example` -tiedoston:
 cp .env.example .env
 ``` 
 
-Täytä sitten ne kaksi muuttujaa, joita agentit lukevat (FoundryChatClient
-poimii ne automaattisesti):
+Täytä nämä käyttöönoton asetukset:
 
 | Muuttuja | Mikä se on | Mistä sen löytää |
 |----------|------------|------------------|
-| `FOUNDRY_PROJECT_ENDPOINT` | Foundry-projektisi **projektin** päätepiste, joka päättyy `/api/projects/<project>` | Foundry-portaali → projektisi → **Overview** → *Endpoints* |
-| `FOUNDRY_MODEL` | Agenttisi käyttämän mallin käyttöönoton nimi (esim. `gpt-5.1`) | Foundry-portaali → **Models + endpoints** |
+| `FOUNDRY_PROJECT_ENDPOINT` | Foundry- **projektisi** päätepiste, joka päättyy merkkiin `/api/projects/<project>` | Foundry-portaali → projektisi → **Yleiskatsaus** → *Päätepisteet* |
+| `FOUNDRY_MODEL` | Mallin käyttöönoton nimi, jota agenttisi käyttävät (esimerkiksi `gpt-5.1`) | Foundry-portaali → **Mallit + päätepisteet** |
+| `FOUNDRY_CODING_MODEL` | Koodaukseen käytettävä käyttöönotto (oletusarvo on `gpt-5-codex`) | Sama projekti → **Mallit + päätepisteet** |
 
 ### Luo työntekijöiden vektoritietovarasto
 
-Yksi esimerkeistä — **Employee Search Agent** — etsii työntekijöiden hakemistoa, joka sijaitsee
-Microsoft Foundryn **vektorivarastossa**. Luo se kerran ja kopioi sen tulostama ID `.env`-tiedostoosi
-muuttujalla `VECTOR_STORE_ID` (ajettu juurihakemistosta, jotta se löytää `.env`-tiedoston):
+Työntekijäagentti, handoff-työnkulku ja oppitunnin 3 haku etsivät työntekijähakemistoa, joka sijaitsee
+Microsoft Foundryn **vektoritietovarastossa**. Luo se kerran ja kopioi sen tulostama tunnus omaan `.env`
+arvolla `VECTOR_STORE_ID` (suorita repositorion juuresta, jotta se löytää käyttämäsi `.env`):
 
 ```bash
-python lesson-2-agent-development/setup_vector_store.py
+python setup_vector_store.py
 ```
+
+Molemmat määrityksen käynnistystavat lataavat saman [`data/employees.md`](../data/employees.md) uuteen tietovarastoon; suorita vain toinen. Jos käytät omaa tallennustiliäsi, tarkista [tiedostohakuun tarvittavat käyttöoikeudet](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/file-search#prerequisites), mukaan lukien **Storage Blob Data Contributor** latauksia varten.
 
 ### Suorita esimerkki
 
@@ -88,27 +81,43 @@ Jokainen agentti ajaa oman paikallisen DevUI:nsa. Esimerkiksi:
 python lesson-2-agent-development/employee-search-agent.py
 ```
 
-Avaa sen jälkeen tulostettu `http://localhost:<port>`-osoite selaimessasi keskustellaksesi agentin kanssa.
+Avaa `http://localhost:8090`. Jos DevUI pyytää bearer-tunnusta, liitä **paikallinen DevUI-tunnus** päätteestä, älä Azure- tai GitHub-tunnuksiasi. Kokeile kysymystä ”Kuka johtaa AI Engineering -tiimiä?” ja tarkista vastaus [`data/employees.md`](../data/employees.md). Pysäytä palvelin painamalla Ctrl+C. Käytä vektoritietovarastoa uudelleen oppitunnilla 3; poista se ja ladattu tiedosto projektista, kun olet suorittanut kurssin.
 
 ## Tässä oppitunnissa esitellyt agentit
 
 Jokainen esimerkki on itsenäinen agentti, joka on rakennettu Microsoft Agent Frameworkilla. Yhdessä ne
 toteuttavat [Oppitunti 1](../lesson-1-agent-design/README.md) suunnittelemat skenaariot:
 
-| Esimerkki | Oppitunti 1 skenaario | Käytetty työkalu | Portti |
+| Esimerkki | Oppitunnin 1 skenaario | Käytetty työkalu | Portti |
 |--------|-------------------|-----------|------|
-| `employee-search-agent.py` | Skenaario 1 — Työntekijähaku | Foundryn ylläpitämä **tiedostohaku** vektorivarastossa | 8090 |
-| `task-recommendation-agent.py` | Skenaario 2 — Tehtäväsuositus | **GitHub MCP** -palvelin (isännöity MCP-työkalu) | 8095 |
-| `azure-learning-agent.py` | Skenaario 3 — Koodiapuri (tutkimus) | **Microsoft Learn MCP** -palvelin (isännöity MCP-työkalu) | 8092 |
-| `coding-agent.py` | Skenaario 3 — Koodiapuri (koodaus) | **Code Interpreter** | 8093 |
-| `learning-recommendation-agent.py` | Tukirobotti | Learn MCP + päättely | 8091 |
-| `agent-orchestration.py` | Yhdistää skenaariot | Moni-agenttien **siirto**-orkestrointi | 8094 |
+| `employee-search-agent.py` | Skenaario 1 — työntekijähaku | Foundryn isännöimä **tiedostohaku** vektorivaraston päällä | 8090 |
+| `task-recommendation-agent.py` | Skenaario 2 — tehtäväsuositus | **GitHub MCP** palvelin (isännöity MCP-työkalu) | 8095 |
+| `azure-learning-agent.py` | Skenaario 3 — koodiassistentti (tutkimus) | **Microsoft Learn MCP** palvelin (isännöity MCP-työkalu) | 8092 |
+| `coding-agent.py` | Skenaario 3 — koodiassistentti (koodi) | Koodausmalli suoraan; ei Code Interpreter -työkalua | 8093 |
+| `learning-recommendation-agent.py` | Tukiagentti | Learn MCP + päättely | 8091 |
+| `agent-orchestration.py` | Reitittää henkilöihin, oppimiseen ja koodaukseen liittyvät kysymykset (ei kutsu GitHubia) | Usean agentin **siirtojen** orkestrointi | 8094 |
 
-> **Huomio Tehtäväsuositus-agentista.** `task-recommendation-agent.py` tarvitsee
-> `GITHUB_PERSONAL_ACCESS_TOKEN` -muuttujan `.env`-tiedostossasi (luo token osoitteessa
-> <https://github.com/settings/personal-access-tokens/new>). Se lukee kehittäjän viimeisimmän
-> GitHub-toiminnan ja suosittelee 1–3 avoinna olevaa issuea, jotka vastaavat - juuri Oppitunti 2:n suunnitelmaa.
-> Tämä on ainoa esimerkki, joka kutsuu GitHubia; muut tarvitsevat vain Foundry-projektisi.
+Kokeillaksesi tehtävän luovutusta, käynnistä `python lesson-2-agent-development/agent-orchestration.py` ja avaa portti 8094. Pyydä: ”Näytä minulle Python-esimerkki HTTP-käynnisteisestä Azure Functionista.” Tarkista, että tehtävän ohjaus luovuttaa sen dokumentaatiota varten oppimisagentille ja sitten koodikatkelmaa varten koodausagentille. Tarkista luotu koodi ennen kuin suoritat sen itse.
+
+> **Huomautus Task Recommendation Agentista.** `task-recommendation-agent.py` tarvitsee
+> `GITHUB_PERSONAL_ACCESS_TOKEN` tililläsi `.env` (luo sellainen osoitteessa
+> <https://github.com/settings/personal-access-tokens/new>). Se lukee kehittäjän viimeaikaisia
+> GitHub-commit-teja ja avoimia ongelmia määrittämässäsi repositoriossa. Käytä tarkkarajaista, lyhytikäistä
+> tunnusta, jonka käyttöoikeudet kohteisiin **Contents** ja **Issues** ovat vain lukuoikeudet, ja ne on rajattu haluttuihin repositorioihin.
+> Agentti välittää tunnuksen Foundryn kautta GitHubiin. Älä liitä sitä DevUI:hin.
+
+Jos haluat verrata näitä prosessin sisäisiä agentteja Foundryn versioituun resurssiin, jatka kohtaan [tallennetun kehotteen agentin ja Microsoft Copilot -testikehyksen esimerkit](./saved-agents/README.md). Jos haluat antaa käyttäjän puhua agentille kirjoittamisen sijaan, katso [Oppitunti 11: ääniagentit](../lesson-11-voice-agents/README.md).
+
+## Resurssit
+
+- [Foundry Agent Servicen yleiskatsaus](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Kehoteagentit Foundry Agent Servicessä](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Käytä Microsoft Copilot -harnessia kehotteisiin perustuvien agenttien kanssa (esiversio)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Microsoft Copilot -harnessin julkistus ja isännöityjen agenttien vikasietoisuus](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Microsoft Copilot -harnessin käyttämät agentit Copilot Studiossa](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Vertaa Microsoft 365 Copilotin deklaratiivisia ja mukautetun moottorin agentteja](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Microsoft Agent Frameworkin integrointi Foundry Agent Serviceen](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Roolipohjainen käyttöoikeuksien hallinta Microsoft Foundryssa](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
 
 ---
 
