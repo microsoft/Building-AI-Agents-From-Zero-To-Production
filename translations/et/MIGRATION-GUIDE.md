@@ -1,21 +1,34 @@
-# Migratsioonijuhend — Microsoft Foundry Agent Framework (juuli 2026)
+# Üleviimisjuhend — Microsoft Foundry Agent Framework (juuli 2026)
 
-See juhend kaardistab SDK pinna, mille vastu kursusenäited algselt kirjutati,
-vastavusse **praeguste, avaldatud** Microsoft Agent Frameworki pakettidega. Kõik alljärgnevad
-vastavused ja signatuurid on kinnitatud paigaldatud pakettide
-(`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`) introspektiivsel kontrollimisel.
+See juhend seostab kursuse näidete algselt kasutatud SDK-liidese
+Microsoft Agent Frameworki pakettidega, mida kasutatakse **2026. aasta juuli üleviimisel**. Kõik vastendused ja
+allpool toodud signatuurid kontrolliti sel ajal installitud pakette uurides
+(`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **Miks see oluline on:** Microsoft Foundry kaubamärgi alla minekuga liikus kliendi pind
-> `agent_framework.azure` juurest (vanad `AzureAI*` klassid) üle **`agent_framework.foundry`**
-> (`FoundryChatClient`, `FoundryAgent`). Vanad tipptasemel hostitud tööriistaklassid
-> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) eemaldati; hostitud
-> tööriistad luuakse nüüd **kliendi kaudu** `get_*_tool(...)` tehase meetoditega.
+> **SDK hetktõmmis, mitte ajakohane API-viide.** Projekti juur `requirements.txt` valib nüüd uuemad
+> paketiversioonid kui selles dokumenteeritud üleviimises. Kasuta seda kursuse keskkonnas ning tutvu
+> praeguse [Foundry integratsiooni juhendiga](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> ja [mudelipakkuja juhendiga](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
+> enne SDK-kutsete uuendamist. Allpool toodud enne-/ja pärast-üleviimise näited on ajaloolised üleviimisnäited.
+
+Praeguse kursuse jaoks paigalda komponendipaketid failis [requirements.txt](../../requirements.txt).
+Eelkõige ära vii üle allolevas tabelis toodud vana `client.get_toolbox()` kutset:
+kasuta selle asemel [käivitatavat Toolboxi tarbijat](../../lesson-6-toolbox/toolbox_agent.py).
+Versioonitud agendiressursside, mitte kohalike raamistikupõhiste agentide puhul võrdle
+[salvestatud prompti ja hallatava harness'i näiteid](./lesson-2-agent-development/saved-agents/README.md)
+koos [majutatud käituskeskkonnaga](./lesson-4-agentdeployment/README.md).
+
+> **Miks see oluline on:** seoses kaubamärgi muutmisega nimeks **Microsoft Foundry**, muutus kliendiliides
+> vanadest `agent_framework.azure` (vanadest `AzureAI*` klassidest) asemele **`agent_framework.foundry`**
+> (`FoundryChatClient`, `FoundryAgent`). Vanad tipptaseme majutatud tööriistaklassid
+> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) eemaldati; majutatud
+> tööriistad luuakse nüüd **kliendist** kaudu `get_*_tool(...)` tehasemeetodite abil.
 
 ---
 
-## 1. Impordi- ja kliendikaardistus
+## 1. Impordi- ja kliendivastendused
 
-| Vana (kursuse näited) | Uus (Microsoft Foundry) |
+| Vana (kursuse näidised) | Uus (Microsoft Foundry) |
 |----------------------|-------------------------|
 | `from agent_framework.azure import AzureAIClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureAIAgentClient` | `from agent_framework.foundry import FoundryChatClient` |
@@ -24,20 +37,20 @@ vastavused ja signatuurid on kinnitatud paigaldatud pakettide
 | `from agent_framework import HostedMCPTool` | `client.get_mcp_tool(...)` |
 | `from agent_framework import HostedFileSearchTool, HostedVectorStoreContent` | `client.get_file_search_tool(vector_store_ids=[...])` |
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
-| `MCPStreamableHTTPTool` (kliendi MCP) | muutmata — ikka `from agent_framework import MCPStreamableHTTPTool` |
+| `MCPStreamableHTTPTool` (kliendipoolne MCP) | muutmata — endiselt `from agent_framework import MCPStreamableHTTPTool` |
 
-**Tunnuse parameetri ümbernimetamine:** vanad kliendid kasutasid `async_credential=...`;
+**Voliparameetri nimi muutus:** vanad kliendid kasutasid `async_credential=...`;
 `FoundryChatClient` kasutab `credential=...`.
 
 ---
 
-## 2. Kinnitatud signatuurid
+## 2. Kontrollitud signatuurid
 
 ```python
 FoundryChatClient(
-    *, project_endpoint: str | None = None,   # või määra AZURE_AI_PROJECT_ENDPOINT
+    *, project_endpoint: str | None = None,   # or set AZURE_AI_PROJECT_ENDPOINT
     project_client: AIProjectClient | None = None,
-    model: str | None = None,                 # või määra mudeli keskkonnamuutuja
+    model: str | None = None,                 # or set the model env var
     credential=None, ...
 )
 
@@ -51,13 +64,13 @@ client.get_mcp_tool(*, name: str, url: str | None = None,
                     approval_mode: "always_require" | "never_require" | dict | None = None,
                     allowed_tools: list[str] | None = None, ...)
 
-client.get_toolbox(name: str, *, version: str | None = None)   # Microsofti tööriistakomplekt
-client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Jälgitavus
+client.get_toolbox(name: str, *, version: str | None = None)   # Microsoft Toolbox
+client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observability
 ```
 
 ---
 
-## 3. Enne / pärast — üks agent hostitud MCP tööriistaga
+## 3. Enne / pärast — üks agent majutatud MCP-tööriistaga
 
 **Enne** (`azure-learning-agent.py`):
 
@@ -98,7 +111,7 @@ agent = client.as_agent(
 
 ---
 
-## 4. Enne / pärast — hostitud failide otsing (vektori pood)
+## 4. Enne / pärast — majutatud failiotsing (vektorsalv)
 
 **Enne** (`employee-search-agent.py`):
 
@@ -138,26 +151,26 @@ agent = client.as_agent(
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` on aegunud. Eelistada tuleks hostitud `client.get_mcp_tool(...)`
-(manuaalne ühendamine puudub), või kui peab kasutama kliendipoolset `MCPStreamableHTTPTool`i, katta see
-`asyncio.run(...)` või `async with` kontekstiga.
+`asyncio.get_event_loop()` on aegunud. Eelista majutatud `client.get_mcp_tool(...)`
+(ilma käsitsi ühendamata)või kui pead kasutama kliendipoolset `MCPStreamableHTTPTool`siis ümbritse see
+kontekstiga `asyncio.run(...)` või `async with` kontekstiga.
 
 ---
 
-## 6. Selle kursuse täiendavad kasutatavad pinnad
+## 6. Täpsemad liidesed üleviimise ajal
 
 | Võimekus | Import |
 |-----------|--------|
 | **Microsoft Toolbox** | `client.get_toolbox("<name>")`, `from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
 | **Foundry Memory** | `from agent_framework.foundry import FoundryMemoryProvider` |
-| **Jälgitavus / hindamine** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
+| **Vaadeldavus / hindamine** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
 | **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
-| **Hosted-agent runtime** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
+| **Majutatud agendi käituskeskkond** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **Märkus.** Need lõigud on impordi- ja signatuurikinnitusega vastavuses praeguste pakettidega.
-> Täiskohaliku täitmise jaoks on lisaks vajalik Microsoft Foundry projekt, juurutatud vestlusmudel,
-> ja (failiotsingu puhul) täidetud vektori pood.
+> **Märkus.** Ülaltoodud näidete import ja signatuurid kontrolliti 2026. aasta juuli pakettide põhjal.
+> Otsast lõpuni käivitamiseks on lisaks vaja Microsoft Foundry projekti ja juurutatud vestlusmudelit
+> ning (failiotsingu jaoks) täidetud vektorsalve.
 
 ---
 
