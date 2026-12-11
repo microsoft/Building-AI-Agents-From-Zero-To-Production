@@ -107,6 +107,24 @@ jobs:
           curl --fail --silent --show-error --retry 40 --retry-delay 1 --retry-all-errors \
             --retry-max-time 60 --max-time 5 http://127.0.0.1:8088/readiness || { docker logs course-host; exit 1; }
 
+  devcontainer:
+    name: Dev container setup and course tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the dev container, run postCreateCommand and test
+        uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3
+        with:
+          push: never
+          runCmd: |
+            set -euo pipefail
+            test "$(id -un)" = vscode
+            python -c "import sys; assert sys.prefix == '/home/vscode/.venvs/course', sys.prefix"
+            python --version
+            python -m pip check
+            python -m unittest discover -v -s tests
+
   frontend:
     name: ChatKit frontend build
     runs-on: ubuntu-latest
@@ -207,7 +225,7 @@ jobs:
   smoke:
     name: Live ${{ inputs.agent_runtime }} smoke test (Azure)
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-    needs: [static, python-samples, frontend, aks-agent-image, manifests]
+    needs: [static, python-samples, devcontainer, frontend, aks-agent-image, manifests]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

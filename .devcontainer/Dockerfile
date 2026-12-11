@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/devcontainers/python:1-3.12-bookworm
+FROM mcr.microsoft.com/devcontainers/python:3-3.12-bookworm
 
 RUN rm -f /etc/apt/sources.list.d/yarn.list
 

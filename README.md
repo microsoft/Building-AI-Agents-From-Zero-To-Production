@@ -69,9 +69,12 @@ Please ensure you have access to these services before getting started.
 
 ### Develop in a Container
 
-The [devcontainer configuration](./.devcontainer/devcontainer.json) provides Python 3.12,
+The [devcontainer configuration](./.devcontainer/devcontainer.json) uses the public
+`mcr.microsoft.com/devcontainers/python:3-3.12-bookworm` image and provides Python 3.12,
 Node.js 22, Azure CLI, Azure Developer CLI (`azd`), Docker CLI, and Python and Bicep
-extensions for VS Code. It also works in GitHub Codespaces.
+extensions for VS Code. It also works in GitHub Codespaces. The `3-` prefix pins the
+image's major version; `3.12` pins Python to the version used by the course CI.
+Container setup needs no private registry or Azure sign-in.
 
 1. For local development, install Docker Desktop (or another Docker-compatible runtime) and the VS Code **Dev Containers** extension, then start Docker.
 2. Open this repository in VS Code and run **Dev Containers: Reopen in Container** from the Command Palette, or create a Codespace for the repository.
@@ -153,6 +156,7 @@ The [course validation workflow](./.github/workflows/smoke-test-hosted-agent.yml
 | Check | Reproduce locally |
 | --- | --- |
 | Python sample behavior and SDK compatibility | Use a **separate virtual environment** in the repository root (Python 3.12), `lesson-4-agentdeployment/hosted-agent` (3.13, matching its runtime), and `lesson-4-agentdeployment/chatkit-server` (3.12). In each, run `python -m pip install -r requirements.txt`, `python -m pip check`, then `python -m unittest discover -v -s tests`. |
+| Dev container | CI builds the full `.devcontainer` configuration, including its features and `postCreateCommand`, then runs `python -m pip check` and the root test suite as `vscode` in the course virtual environment. To reproduce, rebuild the dev container in VS Code or Codespaces and run those checks in its terminal. The repository contract tests also require its Python version to match the course CI matrix. |
 | Repository contracts | Part of the root suite (`tests/test_repository_contracts.py`). It fails when an azd definition points at a missing entry point, Dockerfile or project folder, reads an undocumented variable, or has a test suite that CI does not run. It also scans sources for retired models, legacy clients and live identifiers or secrets. |
 | ChatKit frontend | From `lesson-4-agentdeployment/chatkit-server/frontend`, run `npm ci` and `npm run build` with Node.js 22. |
 | Deployment packaging | CI compiles the optional registry Bicep, builds the Lesson 4 hosted and Lesson 8 AKS agent Docker images from their pinned requirements, and probes `/readiness` on each. It runs `azd ai agent doctor --local-only` with a non-routable test endpoint on every `azure.yaml` in the course (hosted, managed harness and [AKS-hosted](./lesson-8-hosted-agents-on-aks/README.md) today). Pull requests use pinned azd and extension versions (`.github/azd-extensions.txt`); the weekly run also installs the newest with `azd ext install microsoft.foundry`. It does not deploy an agent. |
