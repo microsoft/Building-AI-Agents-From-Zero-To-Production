@@ -1,99 +1,191 @@
-# Lekcija 1: Oblikovanje AI Agenta
+# Lekcija 1: Načrtovanje agentov umetne inteligence
 
-Dobrodošli na prvo lekcijo tečaja "Gradnja AI Agenta od začetka do produkcije"!
+V tej lekciji boste zasnovali pomočnika za prvi delovni teden razvijalca. Izbrali boste vrsto agenta, odločili, kdo upravlja usmerjanje med specialisti, ter vsako uvajalno nalogo povezali z orodji in podatki, ki jih potrebuje.
 
-V tej lekciji bomo obravnavali:
+> **Pred začetkom tečaja.** Prva lekcija je konceptualna — ne vsebuje kode za izvajanje.
+> Od [2. lekcije](../lesson-2-agent-development/README.md) naprej boste potrebovali: **naročnino Azure
+> za** dostop do **Microsoft Foundry**, uveden **`gpt-5.1` model**
+> (`gpt-5-codex` za naloge programiranja), **Python 3.12+**, in **Azure CLI**
+> (`az login`). Celoten [seznam potrebščin](../README.md#what-you-need) in povezave najdete v datoteki README
+> tečaja.
 
-- Določitev, kaj so AI Agenti
-  
-- Pogovor o AI Agent aplikaciji, ki jo bomo gradili  
+## Kaj so agenti umetne inteligence?
 
-- Identifikacijo potrebnih orodij in storitev za vsak agent
-  
-- Arhitekturo naše Agent aplikacije
-  
-Začnimo z določitvijo kaj agenti so in zakaj jih uporabljamo v aplikaciji.
+![Kaj so agenti umetne inteligence?](../../../translated_images/sl/what-are-ai-agents.47a544a1d03481ab.webp)
 
-> **Preden začnete tečaj.** Ta prva lekcija je konceptualna — ni potrebno zagnati nobene kode.
-> Od [Lekcije 2](../lesson-2-agent-development/README.md) naprej boste potrebovali: **Azure naročnino** z dostopom do **Microsoft Foundry**, nameščen **GPT-5 serijski model** (na primer `gpt-5.1` — izogibajte se upokojenima GPT-4o / GPT-4.1), **Python 3.12+** in **Azure CLI** (`az login`). Oglejte si [Kaj potrebujete](../README.md#what-you-need) v predstavitvi tečaja za celoten seznam in povezave.
+Agent uporablja model in navodila, da se odloči, kako bo opravil nalogo. Ko na primer novozaposleni vpraša »Kdo vodi mojo ekipo?«, mora agent za zaposlene poiskati odgovor, ne pa ugibati.
 
+- **Model in navodila:** Model razlaga zahtevo; navodila mu pojasnjujejo njegovo nalogo in kdaj naj preveri imenik.
+- **Orodja:** Orodje agentu omogoča izvajanje dejanj zunaj modela, na primer iskanje po datoteki ali poizvedovanje o odprtih zahtevkih prek API-ja.
+- **Stanje pogovora:** Stanje ohranja kontekst med izmenjavami. Pomnjenje med ločenimi pogovori zahteva izrecno zasnovo shranjevanja in pridobivanja podatkov; ne poteka samodejno.
 
+## Izbira vrste agenta
 
+Pred izbiro orodij se odločite, koliko odgovornosti za agenta želite prevzeti. Microsoft opisuje vrste
+agentov znotraj posamezne platforme, zato promptni agent Foundry in deklarativni agent Microsoft 365
+nista zamenljiva izraza. Začnite s tem vprašanjem za produkcijsko okolje: **kdo upravlja orkestracijo
+in izvajalno okolje — Microsoft ali vi?** Orkestracija je logika, ki izbere naslednji klic modela,
+orodje, specialista ali korak odobritve. Upravljano gostovanje ne pomeni nujno, da Microsoft upravlja tudi to
+logiko: gostovani agent izvaja vašo kodo na infrastrukturi, ki jo upravlja Foundry.
 
+### Začnite s platformo in razmejitvijo odgovornosti
 
-## Kaj so AI Agenti?
+S tem pregledom prilagodite raven nadzora svojemu uvajalnemu scenariju, namesto da bi
+privzeto izbrali najprilagodljivejšo možnost.
 
-![Kaj so AI Agenti?](../../../translated_images/sl/what-are-ai-agents.47a544a1d03481ab.webp)
+| Platforma in možnost | Kaj zagotovite vi | Kdo upravlja orkestracijo in izvajanje? | Izberite, ko |
+|---|---|---|---|
+| **Foundry Agent Service: promptni agent** | Model, navodila in podprta orodja, shranjena kot različica konfiguracije | Foundry izvaja agenta in usklajuje njegov model in orodja; vi ga prikličete prek Responses API | Navodila in podprta orodja zadostujejo za nalogo, brez kode izvajalnega okolja po meri |
+| **Foundry Agent Service: glasovni promptni agent** | Konfiguracijo glasovnega agenta | Foundry upravlja orkestracijo; odjemalci se povezujejo prek Voice Live | Potrebujete govorno interakcijo v realnem času brez gostovanja glasovne orkestracije |
+| **Foundry Agent Service: gostovani agent** | Svojo kodo in ogrodje, zapakirana v vsebnik | Vi upravljate logiko aplikacije; Foundry zagotavlja končno točko, identiteto, skaliranje, seje in opazljivost | Potrebujete orkestracijo po meri, vmesno programsko opremo, stanje, razvejanje, človeške odobritve ali tokove z več agenti |
+| **Microsoft 365 Copilot: deklarativni agent** | Navodila, znanje in dejanja | Copilot zagotavlja svoj orkestrator in modele brez dodatnega gostovanja mehanizma | Želite razširiti Copilot znotraj njegove obstoječe orkestracije in kontrolnikov Microsoft 365 |
+| **Microsoft 365 Copilot: agent z mehanizmom po meri** | Svoje modele in orkestracijo | Vi upravljate mehanizem in uredite gostovanje zunaj Microsoft 365 | Potrebujete zapletene ali avtonomne delovne tokove ali sodelovanje med agenti |
 
-Če prvič raziskujete, kako zgraditi AI Agent, boste morda imeli vprašanja, kako natančno opredeliti, kaj AI Agent pravzaprav je.
+Ta tečaj uporablja **Microsoft Foundry**. Gostovani agent lahko uporablja Microsoft Agent Framework,
+LangGraph, OpenAI Agents SDK ali drugo ogrodje; vsebnik je enota uvajanja,
+ne pa zahteva po uporabi določene knjižnice za orkestracijo. Odpornost dolgotrajno izvajanih gostovanih
+agentov je postala splošno dostopna **28. oktobra 2026**. Ta dostopnost ne zagotavlja samodejne odpornosti vsake
+aplikacije: v zasnovi še vedno predvidite obnovitev in obravnavo podvojenih dejanj.
 
-Enostaven način za definicijo AI Agenta je preko komponent, ki ga sestavljajo:
+Neposreden klic **Responses API** je še ena možnost, kadar vaša aplikacija upravlja
+definicijo in ne potrebuje shranjenega vira agenta. Tega vzorca ne zamenjujte z uvajanjem
+promptnega agenta z različicami ali gostovane aplikacije. Deklarativni delovni tokovi Foundry (predogled) so bili ukinjeni
+dne **1. decembra 2026**; za nove delovne tokove po meri uporabite orkestracijo na osnovi kode z Microsoft
+Agent Framework v gostovanem agentu.
 
-**Velik jezikovni model (LLM)** - LLM bo napajal tako zmožnost obdelave naravnega jezika od uporabnika, da interpretira nalogo, ki jo želi opraviti, kot tudi interpretacijo opisov orodij, ki so na voljo za izvedbo teh nalog.
+### Ogrodje Microsoft Copilot obravnavajte kot izbiro izvajalnega okolja
 
-**Orodja** - To so funkcije, API-ji, zbirke podatkov in druge storitve, ki jih lahko LLM izbira za izvedbo nalog, ki jih zahteva uporabnik.
+Ogrodje **Microsoft Copilot** zagotavlja agentsko zanko, ki jo upravlja Microsoft. Med napredovanjem
+dela izbira korake, kliče orodja, uporablja veščine za večkratno uporabo, dela z datotekami v peskovniku in
+omejene naloge dodeljuje vgrajenim podagentom. Ne gre za četrto vrsto agenta Foundry.
 
-**Pomnilnik** - Tako shranjujemo tako kratkoročne kot dolgoročne interakcije med AI Agentom in uporabnikom. Shranjevanje in pridobivanje teh informacij je pomembno za izboljšave in ohranjanje uporabniških nastavitev skozi čas.
+V Foundry je ogrodje prešlo v **javni predogled 28. oktobra 2026**. Izberite ga za
+**promptnega agenta** ki potrebuje večstopenjsko delo z orodji, veščinami, datotekami ali ukazi, ne da bi morala vaša
+ekipa upravljati zanko. Vir ostane promptni agent, ki ga prikličete prek njemu namenjene
+končne točke Responses API. Njegove zmogljivosti vključujejo orodja za datotečni sistem, lupino, pridobivanje spletnih vsebin in podagente,
+veščine, zapakirane v mapah `SKILL.md` ter združljiva orodja MCP. Vsak pogovor ima
+ločen delovni prostor v peskovniku.
 
-## Naš primer uporabe AI Agenta
+> **Ključna točka:** V Foundry izberite ogrodje Microsoft Copilot **(predogled)** samo ob
+> ustvarjanju agenta; preklop obstoječega agenta ni podprt. Uporaba lastnega modela v tem
+> izvajalnem okolju ni podprta. Microsoft ne priporoča uporabe predogleda za produkcijske delovne obremenitve.
 
-![Kaj gradimo?](../../../translated_images/sl/what-are-we-building.1ff3b9a752eb8570.webp)
+Primerjajte izvajalni okolji v [vaji s shranjenim agentom](../lesson-2-agent-development/saved-agents/README.md):
+najprej prosite privzetega promptnega agenta za kontrolni seznam, nato pa prosite ogrodje, naj ga shrani in prebere v naslednji izmenjavi.
 
-Za ta tečaj bomo zgradili AI Agent aplikacijo, ki novim razvijalcem pomaga pri vključitvi v našo ekipo za razvoj AI Agentov!
+Copilot Studio poleg standardnega ogrodja ponuja tudi ogrodje Microsoft Copilot.
+Ustvarjanje v naravnem jeziku **(predogled)** nadomešča izrecno ustvarjanje tem; veščine nadomeščajo
+promptna orodja, kljuke pa nadomeščajo teme za vedenje v življenjskem ciklu. Vključuje vgrajeni Code
+Interpreter in pomnilnik **(predogled)**, z obračunavanjem glede na porabo v **Copilot Credits**.
+Nadgradnja v Studio **(predogled)** lahko iz standardnega agenta ustvari novega agenta z ogrodjem; ne
+predpostavljajte, da omejitve izbire v Foundry enako veljajo na vseh platformah.
 
-Preden začnemo z razvojnim delom, je prvi korak pri ustvarjanju uspešne AI Agent aplikacije določiti jasne scenarije, kako pričakujemo, da bodo naši uporabniki sodelovali z našimi AI Agenti.
+### Odločitve za produkcijsko okolje obravnavajte ločeno
 
-Za to aplikacijo bomo delali s temi scenariji:
+Izberite zanko, ki jo upravlja Microsoft, kadar podprto vedenje zadostuje. Izberite gostovanega agenta,
+kadar morate sami upravljati ogrodje, orkestracijo, vmesno programsko opremo, odvisnosti ali procesni model.
+V obeh primerih pred uvedbo preverite identitete, dovoljenja orodij, meje odobritev, sledenje in
+stroške. Upravljano izvajalno okolje vas ne odvezuje odgovornosti za dejanja vaših orodij.
 
-**Scenarij 1**: Novi zaposleni se pridruži naši organizaciji in želi izvedeti več o ekipi, ki ji je priključena, in kako jih kontaktirati.
+Za uporabnike Microsoft 365 deklarativni agenti podedujejo varnostne in skladnostne kontrolnike ter
+kontrolnike odgovorne umetne inteligence Microsoft 365. Agenti z mehanizmom po meri vam dajejo nadzor, vendar odgovornost za varnost
+in skladnost mehanizma ostane vaša. Agente Foundry je mogoče objaviti tudi v Microsoft
+Teams in Microsoft 365 Copilot: mesto, kjer uporabniki dostopajo do agenta, ne določa, kdo upravlja njegov mehanizem.
 
-**Scenarij 2:** Novi zaposleni želi vedeti, katera je najboljša prva naloga, da začne delati.
+> **Ključna točka:** Želite, da Microsoft izvaja odločitveno zanko? Izberite deklarativnega agenta ali
+> promptnega agenta Foundry; o ogrodju Copilot **(predogled)** v Foundry razmislite šele po sprejetju
+> pogojev predogleda. Morate sami upravljati to zanko? Izberite agenta z mehanizmom po meri ali gostovanega agenta Foundry.
 
-**Scenarij 3:** Novi zaposleni želi zbrati učne vire in primere kode za pomoč pri začetku pri dokončanju naloge.
+### Zakaj ta tečaj uporablja gostovanega agenta
 
-## Identifikacija orodij in storitev
+Vaš agent za uvajanje razvijalcev združuje naloge **iskanja zaposlenih**, **priporočanja nalog** in
+**pomočnika za kodo** Microsoft Agent Framework vam omogoča, da sami upravljate njihovo usmerjanje,
+predaje in orkestracijo več agentov, namesto da bi bili odvisni od fiksne upravljane zanke. **Zato
+4. lekcija uvede gostovanega agenta.** Ta uvedba se namenoma začne z enim agentom, ki uporablja orodja
+za iskanje zaposlenih, učenje in programiranje, ne pa s celotnim delovnim tokom specialistov; 2. in 3. lekcija
+obravnavata predaje, 7. lekcija pa doda povezane agente. Gostovani agent omogoča pot do orkestracije
+po meri, ne da bi morali sami upravljati infrastrukturo za gostovanje.
 
-Ko imamo te scenarije, je naslednji korak, da jih preslikamo na orodja in storitve, ki jih bodo naši AI agenti potrebovali za dokončanje teh nalog.
+## Naš primer uporabe agenta umetne inteligence
 
-Ta postopek spada pod kontekstno inženirstvo, saj se bomo osredotočili na zagotavljanje, da imajo naši AI Agenti pravi kontekst ob pravem času za dokončanje nalog.
+![Kaj bomo ustvarili?](../../../translated_images/sl/what-are-we-building.1ff3b9a752eb8570.webp)
 
-Pojdimo scenario po scenariju in izvedimo dobro oblikovanje agenta tako, da našteto naloge, orodja in želene rezultate za vsakega agenta.
+V tem tečaju bomo ustvarili aplikacijo z agentom umetne inteligence, ki novim razvijalcem pomaga pri uvajanju v našo ekipo za razvoj agentov umetne inteligence!
 
-![Oblikovanje agenta](../../../translated_images/sl/agent-design.07edb7ae37f47803.webp)
+Preden začnemo z razvojem, je prvi korak k uspešni aplikaciji z agenti umetne inteligence opredelitev jasnih scenarijev, kako naj bi uporabniki delali z našimi agenti.
+
+V tej aplikaciji bomo obravnavali naslednje scenarije:
+
+**Scenarij 1**:  Novozaposleni se pridruži naši organizaciji in želi izvedeti več o svoji novi ekipi ter o tem, kako se lahko poveže z njenimi člani.
+
+**Scenarij 2:** Novozaposleni želi izvedeti, katera prva naloga bi bila zanj najprimernejša.
+
+**Scenarij 3:** Novozaposleni želi zbrati učne vire in primere kode, ki mu bodo pomagali začeti izvajati to nalogo.
+
+## Prepoznavanje orodij in storitev
+
+Zdaj, ko smo pripravili scenarije, jih moramo povezati z orodji in storitvami, ki jih bodo naši agenti umetne inteligence potrebovali za izvedbo nalog.
+
+Ta postopek spada na področje kontekstnega inženirstva, saj se bomo osredotočili na to, da imajo naši agenti pravi kontekst ob pravem času za izvedbo nalog.
+
+Obravnavajmo posamezne scenarije in zasnujmo agente tako, da za vsakega navedemo nalogo, orodja in želene rezultate.
+
+![Zasnova agentov](../../../translated_images/sl/agent-design.07edb7ae37f47803.webp)
 
 ### Scenarij 1 - Agent za iskanje zaposlenih
 
-**Naloga** - Odgovarjati na vprašanja o zaposlenih v organizaciji, kot so datum zaposlitve, trenutna ekipa, lokacija in zadnja pozicija.
+**Naloga** - Odgovarjanje na vprašanja o zaposlenih v organizaciji, kot so datum zaposlitve, trenutna ekipa, lokacija in prejšnji položaj.
 
-**Orodja** - Zbirka podatkov trenutnega seznama zaposlenih in organigram
+**Orodja** - Shramba podatkov s trenutnim seznamom zaposlenih in organizacijsko shemo
 
-**Rezultati** - Zmožnost pridobiti informacije iz zbirke podatkov za odgovore na splošna organizacijska vprašanja in specifična vprašanja o zaposlenih.
+**Rezultati** - Pridobivanje informacij iz shrambe podatkov za odgovarjanje na splošna vprašanja o organizaciji in konkretna vprašanja o zaposlenih.
 
 ### Scenarij 2 - Agent za priporočanje nalog
 
-**Naloga** - Glede na izkušnje novega zaposlenega razvijalca predlagati 1-3 probleme, na katerih lahko novi zaposleni dela.
+**Naloga** - Na podlagi razvijalskih izkušenj novozaposlenega predlagati 1–3 zahtevke, na katerih lahko dela.
 
-**Orodja** - GitHub MCP Strežnik za pridobivanje odprtih problemov in izgradnjo profila razvijalca
+**Orodja** - GitHub MCP Server za pridobivanje odprtih zahtevkov in oblikovanje profila razvijalca
 
-**Rezultati** - Zmožnost prebrati zadnjih 5 commitov GitHub profila in odprte probleme na GitHub projektu ter podati priporočila na podlagi ujemanja
+**Rezultati** - Povezovanje nedavnih vidnih prispevkov razvijalca z odprtimi zahtevki v repozitoriju, ki ga določi. Če je razpoložljiva zgodovina prekratka za priporočilo, pojasnilo, kaj manjka.
 
 ### Scenarij 3 - Agent pomočnik za kodo
 
-**Naloga** - Na podlagi odprtih problemov, ki jih je priporočil "Agent za priporočanje nalog", raziskati in zagotoviti vire ter ustvariti kode segmente za pomoč zaposlenemu.
+**Naloga** - Na podlagi odprtih zahtevkov, ki jih je priporočil agent za priporočanje nalog, raziskati in zagotoviti vire ter ustvariti izseke kode za pomoč zaposlenemu.
 
-**Orodja** - Microsoft Learn MCP za iskanje virov in Code Interpreter za generiranje prilagojenih kode segmentov.
+**Orodja** - Microsoft Learn MCP za iskanje virov; model za programiranje za ustvarjanje izsekov kode po meri.
 
-**Rezultati** - Če uporabnik zahteva dodatno pomoč, naj delovni proces uporabi Learn MCP strežnik za zagotavljanje povezav in delčkov virov ter nato preda nalogo agentu Code Interpreter za generiranje majhnih kode segmentov z razlagami.
+**Rezultati** - Če zaprosite za dodatno pomoč pri programiranju, delovni tok uporabi Microsoft Learn MCP za
+iskanje virov, nato pa preda nalogo agentu za programiranje, ki ustvari izseke kode s pojasnili.
+Priloženi primer za programiranje ustvari kodo z modelom; te kode ne izvaja v Code
+Interpreter.
 
-## Arhitektura naše Agent aplikacije
+## Zasnova arhitekture naše agentske aplikacije
 
-Zdaj, ko smo določili vsak naš agent, naredimo arhitekturni diagram, ki nam bo pomagal razumeti, kako bodo agenti delovali skupaj in ločeno glede na nalogo:
+Zdaj, ko smo opredelili posamezne agente, ustvarimo arhitekturni diagram, ki nam bo pomagal razumeti, kako agenti glede na nalogo sodelujejo in delujejo ločeno:
 
-![Arhitektura agenta](../../../translated_images/sl/agent-architecture.4fd5efa371e77a3c.webp)
+![Arhitektura agentov](../../../translated_images/sl/agent-architecture.4fd5efa371e77a3c.webp)
+
+V 2. lekciji se GitHubov agent za priporočanje nalog izvaja ločeno. Če želite pomoč pri raziskovanju ali programiranju priporočenega zahtevka, ga kopirajte v uvajalni delovni tok. Ta usmerja delo med specialisti za zaposlene, učenje in programiranje.
 
 ## Naslednji koraki
 
-Ko smo zasnovali vsakega agenta in naš agenstski sistem, pojdimo na naslednjo lekcijo, kjer bomo razvili vsak od teh agentov!
+Zdaj, ko smo zasnovali posamezne agente in naš agentski sistem, nadaljujmo z naslednjo lekcijo, v kateri bomo razvili vsakega od teh agentov!
+
+## Viri
+
+- [Pregled Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Promptni agenti v Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Uporaba ogrodja Microsoft Copilot s promptnimi agenti (predogled)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Najava ogrodja Microsoft Copilot in odpornost gostovanih agentov](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agenti, ki jih poganja ogrodje Microsoft Copilot v Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Primerjava deklarativnih agentov in agentov z mehanizmom po meri za Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Integracija Microsoft Agent Framework s Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Ukinitev deklarativnih delovnih tokov Foundry in selitev](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/workflow#migration-guide)
+- [Odpornost dolgotrajno izvajanih gostovanih agentov](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/long-running-agent-resilience)
+
+---
+
+**Naprej:** [Lekcija 2 — Razvoj agentov](../lesson-2-agent-development/README.md)
 
 ---
 

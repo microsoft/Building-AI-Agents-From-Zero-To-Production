@@ -1,173 +1,166 @@
-# Lekcija 3: Evaluacije agenata s Microsoft Foundry
+# Lekcija 3: Evaluacije agenata uz Microsoft Foundry
 
-Dobrodošli u treću lekciju tečaja **"Izgradnja AI agenata od nule do produkcije"**!
+Dobro došli na treću lekciju tečaja **"Izgradnja AI agenata od nule do produkcije"** tečaja!
 
-U [Lekciji 2](../lesson-2-agent-development/README.md) ste izrađivali agente. U ovoj lekciji
-naučit ćete kako odgovoriti na puno teže pitanje: **jesu li uopće dobri?** Isporučiti agenta
-koji radi je lako; znati radi li pravilno usmjeravanje, ostaje li utemeljen u vašim podacima i koristi li pravilno svoje
-alate ono je što razlikuje demo od produkcijskog sustava.
+U [lekciji 2](../lesson-2-agent-development/README.md) izradili ste agente. U ovoj ćete lekciji
+naučiti odgovoriti na mnogo teže pitanje: **jesu li uopće dobri?** Lako je objaviti agenta koji
+radi; znati usmjerava li pravilno, oslanja li se na vaše podatke i upotrebljava li svoje
+alate na odgovarajući način ono je što razlikuje demonstraciju od produkcijskog sustava.
 
-U ovoj lekciji ćemo obraditi:
+U ovoj ćemo lekciji obraditi:
 
-- Zašto je evaluacija agenata bitna i kako se razlikuje od tradicionalnog testiranja
-- Razliku između **promatrivosti**, **smoke testova** i **evaluacija**
-- Višeagentski tijek rada koji ćemo mjeriti
-- Ugrađene **Microsoft Foundry evaluatore** (relevantnost, utemeljenost, točnost poziva alata, korištenje izlaza iz alata)
-- Vodič korak-po-korak kroz evaluacijski pipeline u [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py)
-- Kako ga pokrenuti i čitati rezultate
+- Zašto je evaluacija agenata važna i po čemu se razlikuje od tradicionalnog testiranja
+- Razliku između **opažljivosti**, **brzih testova**, i **evaluacija**
+- Tijek rada s više agenata koji ćemo mjeriti
+- Ugrađene **evaluatore usluge Microsoft Foundry** (relevantnost, utemeljenost, točnost poziva alata, iskorištenost izlaza alata)
+- Postupni prikaz cjevovoda evaluacije u [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py)
+- Kako ga pokrenuti i protumačiti rezultate
 
 ---
 
 ## Zašto evaluirati agente?
 
-Tradicionalni jedinični test tvrdi da je `add(2, 2) == 4`. Agenti ne funkcioniraju tako — isti
-upit može proizvesti različite formulacije svaki put, alati se mogu aktivirati u različitim redoslijedima, a
-"točno" je često stvar stupnja, a ne booleovske vrijednosti. Ne možete tvrditi o točnim nizovima znakova.
+Tradicionalni jedinični test provjerava je li `add(2, 2) == 4`. Agenti ne funkcioniraju tako — isti
+upit može svaki put proizvesti drukčije formuliran odgovor, alati se mogu pozivati različitim redoslijedom, a
+„točno” je često stvar stupnja, a ne Booleove vrijednosti. Ne možete provjeravati podudaranje točnih nizova znakova.
 
-Umjesto toga, agente evaluirate po **dimenzijama kvalitete** koristeći modele *evaluatora* (također
-nazvanih "LLM-kao-suci") plus determinističke provjere korištenja alata. To vam govori stvari poput:
+Umjesto toga, agente procjenjujete prema **dimenzijama kvalitete** pomoću evaluatora temeljenih na *modelima* (koji se nazivaju i
+„LLM kao sudac”) uz determinističke provjere upotrebe alata. To vam govori, primjerice:
 
-- Je li odgovor stvarno odgovorio na pitanje? (**relevantnost**)
-- Je li odgovor podržan dohvaćenim podacima ili je agent halucinirao? (**utemeljenost**)
-- Je li agent pozvao pravi alat s pravim argumentima? (**točnost poziva alata**)
-- Je li agent stvarno iskoristio ono što je alat vratio? (**korištenje izlaza alata**)
+- Je li odgovor doista odgovorio na pitanje? (**relevantnost**)
+- Podržavaju li odgovor dohvaćeni podaci ili je agent halucinirao? (**utemeljenost**)
+- Je li agent pozvao pravi alat s ispravnim argumentima? (**točnost poziva alata**)
+- Je li agent doista upotrijebio ono što je alat vratio? (**iskorištenost izlaza alata**)
 
 ### Tri komplementarne razine kvalitete
 
-Ovo nisu konkurentne tehnike — produkcijski agent koristi sve tri:
+Ovo nisu konkurentske tehnike — produkcijski agent upotrebljava sve tri:
 
-| Razine | Pitanje na koje odgovara | Trošak | Kada se izvodi | Obrađeno u |
-|--------|-------------------------|--------|---------------|------------|
-| **Promatrivost / praćenje** | *Što je agent napravio, korak po korak?* | Besplatno (uvijek uključeno) | Kontinuirano u produkciji | Ova lekcija |
-| **Smoke testovi** | *Je li agent dostupan i slijedi osnovni upit?* | Jeftino, sekunde | Svako implementiranje | [Lekcija 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
-| **Evaluacije** | *Koliko su **dobri** odgovori?* | Sporije, mjereno po modelu | Na zahtjev / noćno / prije izdanja | Ova lekcija |
+| Razina | Pitanje na koje odgovara | Trošak | Kada se izvodi | Obrađeno u |
+|-------|--------------------|------|--------------|------------|
+| **Opažljivost / i praćenje** | *Što je agent učinio, korak po korak?* | Unos i zadržavanje telemetrijskih podataka mogu se naplaćivati | Kontinuirano u produkciji, nakon konfiguracije | Ova lekcija |
+| **Brzi testovi** | *Može li se agent dohvatiti i slijedi li osnovni upit?* | Jedan ili više poziva aktivnog modela | Ručno nakon implementacije u ovom tečaju | [Lekcija 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
+| **Evaluacije** | *Koliko su **dobri** odgovori?* | Sporije, naplaćuje se prema upotrebi modela | Na zahtjev / noću / prije izdanja | Ova lekcija |
 
-Smoke testovi odgovaraju "je li se srušilo?"; evaluacije odgovaraju "je li dobro?". Trebate oba.
+Brzi testovi odgovaraju na pitanje „je li se pokvarilo?”, a evaluacije na pitanje „je li dobro?”. Potrebno vam je oboje.
 
 ---
 
 ## Preduvjeti
 
-1. Završena [Lekcija 2](../lesson-2-agent-development/README.md) (agenti + vektor trgovina).
-2. **Microsoft Foundry** projekt.
-3. Autentifikacija s **Azure CLI**: `az login`.
-4. Instaliran **Python 3.12+** i ovisnosti tečaja:
+1. Dovršena [lekcija 2](../lesson-2-agent-development/README.md) (agenti + vektorska pohrana).
+2. Projekt **Microsoft Foundry** s dodijeljenom ulogom **Korisnik usluge Foundry** i implementiranim modelom za suca. Provjerite [preduvjete za evaluaciju u oblaku](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation#prerequisites).
+3. **Azure CLI** autentificiran: `az login`.
+4. **Python 3.12+** i aktivirano virtualno okruženje iz lekcije 2. Iz korijena repozitorija:
 
    ```bash
-   pip install -r ../requirements.txt
+   python -m pip install -r requirements.txt
    ```
 
-5. Varijable okoline (kreirajte `.env` datoteku u ovoj mapi ili ih eksportirajte):
+5. Ponovno upotrijebite varijable iz korijena repozitorija `.env`:
 
-   | Varijabla | Svrha |
-   |----------|--------|
-   | `FOUNDRY_PROJECT_ENDPOINT` | Endpoint vašeg Foundry projekta (`https://<račun>.services.ai.azure.com/api/projects/<projekt>`). Čita ga `FoundryChatClient` agenata **i** pomoćnik za evaluaciju. |
-   | `FOUNDRY_MODEL` | Model raspoređen na kojem **agenti** rade (npr. `gpt-5.1`). |
-   | `VECTOR_STORE_ID` | Vektor trgovina direktorija zaposlenika kreirana u Lekciji 2 |
-   | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | Model raspoređen koji koriste **evaluatori** (default je `FOUNDRY_MODEL`, zatim `gpt-5.1`) |
+   | Varijabla | Namjena |
+   |----------|---------|
+   | `FOUNDRY_PROJECT_ENDPOINT` | Krajnja točka vašeg projekta Foundry (`https://<account>.services.ai.azure.com/api/projects/<project>`). Čitaju ga agenti `FoundryChatClient` **i** pomoćnik za evaluaciju. |
+   | `FOUNDRY_MODEL` | Implementacija modela na kojoj se **agenti** izvode (npr. `gpt-5.1`). |
+   | `FOUNDRY_CODING_MODEL` | Implementacija za zahtjeve kodiranja (zadana je na `gpt-5-codex`). |
+   | `VECTOR_STORE_ID` | Vektorska pohrana imenika zaposlenika, izrađena u lekciji 2 |
+   | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | Implementacija modela koju upotrebljavaju **evaluatori** (zadana je na `FOUNDRY_MODEL`, a zatim `gpt-5.1`) |
 
-> Agenti koriste `FoundryChatClient` koji čita konfiguraciju iz varijabli s prefiksom `FOUNDRY_`
-> (`FOUNDRY_PROJECT_ENDPOINT`, `FOUNDRY_MODEL`). Pomoćnik za evaluaciju u oblaku
-> koristi `azure-ai-projects` SDK i vraća se na `FOUNDRY_PROJECT_ENDPOINT` ako
-> `AZURE_AI_PROJECT_ENDPOINT` nije postavljen — tako da su dvije `FOUNDRY_` varijable dovoljne za
-> pokretanje cijele lekcije.
->
-> Evaluatori su sami pokretani modelom, pa `AZURE_AI_MODEL_DEPLOYMENT_NAME`
-> kontrolira koji raspored izvršava ocjenjivanje — ne mora nužno biti isti model koji vaši
-> agenti koriste.
+> I sami se evaluatori pokreću pomoću modela, pa `AZURE_AI_MODEL_DEPLOYMENT_NAME`
+> određuje koja se implementacija upotrebljava za procjenjivanje — ne mora biti riječ o istom modelu koji upotrebljavaju vaši
+> agenti.
 
 ---
 
 ## Tijek rada koji evaluiramo
 
-Da biste nešto evaluirali, prvo ga morate pokrenuti. Ova lekcija ponovno koristi tijek rada višestrukih agenata za **uvođenje programera**:
-koordinacija **triage** predaje tri specijalista.
+Da biste nešto evaluirali, prvo to morate pokrenuti. U ovoj se lekciji ponovno upotrebljava tijek rada **Developer Onboarding**
+s više agenata: koordinator za **trijažu** predaje zadatke trima stručnjacima.
 
 ```mermaid
 flowchart TD
-    User([Novi programer]) --> Triage[Agent za trijažu<br/>koordinator]
-    Triage -->|pitanja o organizaciji / ljudima| Employee[Agent za pretraživanje zaposlenika<br/>alat za pretraživanje datoteka]
-    Triage -->|obuka / učenje| Learning[Agent za učenje<br/>Microsoft Learn MCP]
-    Triage -->|pomoć kod kodiranja| Learning
-    Learning -->|bez dodira s kontekstom| Coding[Agent za kodiranje<br/>generiranje koda]
-    Employee -. captured responses .-> Evals[(Foundry<br/>Evaluacije)]
+    User([New developer]) --> Triage[Triage Agent<br/>coordinator]
+    Triage -->|org / people questions| Employee[Employee Search Agent<br/>file-search tool]
+    Triage -->|training / learning| Learning[Learning Agent<br/>Microsoft Learn MCP]
+    Triage -->|coding help| Learning
+    Learning -->|hands off with context| Coding[Coding Agent<br/>code generation]
+    Employee -. captured responses .-> Evals[(Foundry<br/>Evaluations)]
     Learning -. captured responses .-> Evals
     Coding -. captured responses .-> Evals
     Triage -. captured responses .-> Evals
 ```
 
-Tijek rada je izgrađen s Microsoft Agent Framework-ovom orkestracijom **handoff**. Ključna
-ideja za evaluaciju je da se **svaki potez agenta pohranjuje na poslužitelju** i identificira s
-`response_id`. Ti ID-ovi su oni koje predajemo evaluacijskom servisu.
+Tijek rada izrađen je pomoću **predaje kontrole** u orkestraciji Microsoft Agent Frameworka. Ključna
+ideja evaluacije jest da **svaki potez agenta bude pohranjen na poslužiteljskoj strani** i identificiran pomoću
+`response_id`. Te ID-ove prosljeđujemo servisu za evaluaciju.
 
 ---
 
-## Evaluacijski pipeline, korak po korak
+## Cjevovod evaluacije, korak po korak
 
-[`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py) implementira pipeline u šest koraka. Evo što svaki korak radi
+[`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py) implementira cjevovod od šest koraka. Evo što svaki korak radi
 i zašto.
 
-### Korak 1 — Pokreni tijek rada i prati ID-ove odgovora
+### 1. korak — Pokrenite tijek rada i pratite ID-ove odgovora
 
-Tijek rada se izvršava s `run_stream(...)`, i dok događaji stignu, kod zapisuje
-`response_id` i `conversation_id` generirane od svakog agenta. Pohranjeni odgovori su sirovi
-materijal za evaluaciju — ocjenjujete *stvarne* odgovore iz produkcije, a ne generirane ponovo.
+Primjer prosljeđuje `store=True` u zadanim mogućnostima svakog agenta i pokreće `workflow.run(query, stream=True)`. Za svakog agenta bilježi svaki jedinstveni `AgentResponseUpdate.response_id`. ID odgovora identificira jedan pohranjeni odgovor modela, a ne cijeli razgovor. Pohranjeni odgovori predstavljaju sirovi
+materijal za evaluaciju — ocjenjujete *stvarne* odgovore oblikovane kao u produkciji, a ne ponovno generirane
+odgovore.
 
+### 2. korak — Sažmite prikupljene podatke
 
-### Korak 2 — Sažmi što je zabilježeno
+U kratkom se sažetku ispisuje koliko je odgovora proizveo svaki agent kako biste mogli potvrditi da je tijek rada
+doista aktivirao agente koje namjeravate ocjenjivati.
 
-Brzi sažetak ispisuje koliko je odgovora svaki agent napravio, tako da možete potvrditi da je tijek rada
-zaista upotrijebio agente koje želite ocijeniti.
+### 3. korak — Dohvatite završne odgovore
 
-### Korak 3 — Dohvati konačne odgovore
-
-Za svakog agenta, zadnji `response_id` se dohvaća preko OpenAI-kompatibilnog klijenta projekta
-(`project_client.get_openai_client().responses.retrieve(...)`) kako biste mogli pregledati
+Posljednji odgovor svakog agenta `response_id` dohvaća se putem klijenta projekta kompatibilnog s OpenAI
+API-jem (`project_client.get_openai_client().responses.retrieve(...)`) kako biste mogli pregledati
 tekst koji će se ocjenjivati.
 
-### Korak 4 — Kreiraj evaluaciju
+### 4. korak — Izradite evaluaciju
 
-Evaluacija se kreira s četiri **ugrađena Foundry evaluatora**:
+Evaluacija se izrađuje s pomoću četiri **ugrađena evaluatora usluge Foundry**:
 
 | Evaluator | `evaluator_name` | Što mjeri |
-|-----------|------------------|-----------|
-| Relevantnost | `builtin.relevance` | Odgovara li odgovor na korisnički zahtjev? |
-| Utemeljenost | `builtin.groundedness` | Je li odgovor podržan dohvaćenim/pomoćnim podacima (nije haluciniran)? |
-| Točnost poziva alata | `builtin.tool_call_accuracy` | Jesu li pozvani pravi alati s pravim argumentima? |
-| Korištenje izlaza alata | `builtin.tool_output_utilization` | Je li agent zapravo iskoristio rezultate alata u svom odgovoru? |
+|-----------|------------------|------------------|
+| Relevantnost | `builtin.relevance` | Odgovara li odgovor na korisnikov zahtjev? |
+| Utemeljenost | `builtin.groundedness` | Podržavaju li odgovor dohvaćeni/podaci alata (i nije li haluciniran?)? |
+| Točnost poziva alata | `builtin.tool_call_accuracy` | Jesu li pozvani pravi alati s ispravnim argumentima? |
+| Iskorištenost izlaza alata | `builtin.tool_output_utilization` | Je li agent doista upotrijebio rezultate alata u svom odgovoru? |
 
-Svaki evaluator se inicijalizira s implementacijom nazvanom `AZURE_AI_MODEL_DEPLOYMENT_NAME`.
+Svaki se evaluator inicijalizira implementacijom navedenom u `AZURE_AI_MODEL_DEPLOYMENT_NAME`.
 
-> **Zašto ova četiri?** Relevantnost i utemeljenost mjere *kvalitetu odgovora*; dva evaluatora alata
-> mjere *agencijsko ponašanje* — dio koji tradicionalne NLP metrike u potpunosti propuštaju. Za
-> sustav s više agenata koji koristi alate, metričke vrijednosti alata često otkrivaju stvarne regresije.
+> **Zašto baš ova četiri evaluatora?** Relevantnost i utemeljenost mjere *kvalitetu odgovora*; Dva evaluatora alata mjere
+> ponašanje *agenata* — ono što tradicionalne metrike NLP-a posve propuštaju. U sustavu koji upotrebljava alate i uključuje više agenata
+> metrike alata često su mjesto na kojem se kriju stvarna nazadovanja.
 
-### Korak 5 — Pokrenite evaluaciju
+### 5. korak — Pokrenite evaluaciju
 
-Uhvaćeni `response_id` se prosljeđuje u `evals.runs.create(...)` kao izvor podataka. Servis zatim
-reproducira svaki pohranjeni odgovor kroz svakog evaluatora.
+Prikupljeni `response_id`ID-ovi prosljeđuju se u `evals.runs.create(...)` kao izvor podataka. Servis
+ponovno obrađuje svaki pohranjeni odgovor kroz svaki evaluator.
 
-### Korak 6 — Pratite i pročitajte rezultate
+### 6. korak — Pratite i pregledajte rezultate
 
-Kod prati izvođenje dok ne postane `completed` ili `failed`, a zatim ispisuje broj rezultata i
-**`report_url`** — dubinsku poveznicu u Foundry portal gdje možete pregledati ocjene po metriki,
-broj prolaza/padova i pojedinačne ocijenjene odgovore.
+Po završetku primjer ispisuje broj rezultata i
+**`report_url`** — izravnu poveznicu na portal Foundry na kojem možete pregledati rezultate po pojedinim metrikama,
+broj prolazaka/i neuspjeha te pojedinačne ocijenjene odgovore. Neuspješno ili otkazano pokretanje izaziva pogrešku. Primjer prekida provjeru statusa nakon 15 minuta; time se **ne** otkazuje pokretanje u oblaku. Za provjeru na portalu upotrijebite ispisani ID.
 
 ---
 
-## Pokreni to
+## Pokrenite ga
 
 ```bash
-cd lesson-3-agent-evals
-python agent-evals.py
+python lesson-3-agent-evals/agent-evals.py
 ```
 
-Po zadanim postavkama evaluira prvi primjer upita
-(`"I'm new here! Has anyone worked at Microsoft here?"`). Dva dodatna višekonceptna primjera
-nalaze se u `run_evaluation_workflow()` — zamijenite varijablu `query` da probate scenarije usmjeravanja
-koji aktiviraju više agenata u jednom izvođenju.
+Prema zadanim postavkama evaluira se prvi primjer upita
+(`"I'm new here! Has anyone worked at Microsoft here?"`). Uključena su još dva ogledna upita za učenje i kodiranje
+u `run_evaluation_workflow()` — zamijenite varijablu `query` kako biste isprobali scenarije usmjeravanja
+koji aktiviraju više agenata u jednom pokretanju.
 
-Očekivani tijek konzole:
+Očekivani tijek u konzoli:
 
 ```
 Step 1: Running Developer Onboarding Workflow
@@ -183,58 +176,64 @@ Step 6: Monitoring Evaluation
 
 ---
 
-## Promatranje i praćenje
+## Opažljivost i praćenje
 
-Evaluacije vam govore *koliko su dobri* bili odgovori; **promatranje** vam pokazuje *što se dogodilo*
-da ih proizvede — svaki preskok agenta, poziv alata, broj tokena i kašnjenje. U Microsoft Foundry-u,
-izvođenja agenata emitiraju OpenTelemetry tragove koje možete pregledati u portalu, a Agent Framework ih
-može izvesti u Azure Monitor / Application Insights jednim pozivom:
+Evaluacije vam govore *koliko su dobri* bili odgovori; **opažljivost** govori vam *što se dogodilo*
+da bi nastali. Skripta za evaluaciju upotrebljava pohranjene ID-ove odgovora te ne omogućuje praćenje niti zahtijeva resurs Application Insights. Da biste ga uključili, povežite Application Insights s projektom, instalirajte neobavezni izvoznik u virtualno okruženje i omogućite ga jednom u `create_agents`, odmah nakon izrade `triage_client`:
 
-```python
-from agent_framework.foundry import FoundryChatClient
-
-client = FoundryChatClient()
-client.configure_azure_monitor()   # izvoz tragova + metrika u Application Insights
+```bash
+python -m pip install "azure-monitor-opentelemetry>=1.8.10,<2"
 ```
 
-Koristite praćenje da **otklonite pogreške** loše evaluacijske ocjene: kad utemeljenost padne, trag vam pokazuje
-je li alat za pretraživanje datoteka vratio ništa, ili je vratio podatke koje je agent zatim ignorirao (što je
-upravo ono što mjeri korištenje izlaza alata).
+```python
+await triage_client.configure_azure_monitor(enable_sensitive_data=False)
+```
+
+Praćenjem istražite lošu ocjenu: primjerice, je li agent za zaposlenike uopće pozvao pretraživanje datoteka? Isključite bilježenje osjetljivog sadržaja pri radu sa stvarnim podacima zaposlenika. Unos i zadržavanje telemetrijskih podataka mogu se naplaćivati.
 
 ---
 
-## Od "izvođenja" do "dobro": kako ovo koristiti u praksi
+## Od „pokretanja” do „kvalitete”: kako ovo primijeniti u praksi
 
-- **Pre-release vrata.** Pokrenite evaluacije na fiksnom skupu reprezentativnih upita prije
-  promocije novog prompta ili modela. Usporedite rezultate s prethodnom verzijom — pad tretirajte kao
-  regresiju.
-- **Noćni signal kvalitete.** Rasporedite evaluaciju za hvatanje pomaka u podacima ili promjenama ovisnosti.
-
-- **Uparite s testovima dima.** [Lesson 4 smoke test](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
-  je vaš brzi prijelazni test po implementaciji; evaluacije su sporija i dublja kvalitativna vrata. Pokrenite jeftini
-  test na svakom spajanju i skuplji po rasporedu ili prije izdanja.
+- **Uvjet prije izdanja.** Pokrenite evaluacije nad fiksnim skupom reprezentativnih upita prije
+  promicanja novog upita ili modela. Usporedite rezultate s prethodnom verzijom — pad tretirajte kao
+  nazadovanje.
+- **Noćni pokazatelj kvalitete.** Zakažite evaluaciju da biste otkrili odstupanja uzrokovana promjenama podataka ili
+  ovisnosti.
+- **Uparite s brzim testovima.** Pokrenite [brzi test iz lekcije 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
+  nad implementiranom krajnjom točkom. Za dublju provjeru kvalitete upotrebljavajte evaluacije prema rasporedu ili prije izdanja; u ovom se tečaju nijedna od tih provjera uživo ne pokreće automatski pri svakom spajanju promjena.
 
 ---
 
-## Napomena o modernizaciji
+## Napomena o kompatibilnosti SDK-a
 
-Ovaj primjer se prebacuje na trenutačni Microsoft Agent Framework Foundry API
-(`agent_framework.foundry`). Ako ažurirate kôd, pogledajte korijen repozitorija
+Primjer upotrebljava klijent OpenAI vezan uz projekt i [ugovor za evaluaciju pohranjenih odgovora](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation-deployed-interactions). Pri praćenju postupka zadržite ovisnosti zaključane na verzije navedene u tečaju. Ako metrika specifična za alat nema rezultat, provjerite je li taj odgovor doista sadržavao poziv alata ili njegov izlaz; odgovor koji sadrži samo predaju kontrole nije potpun odgovor.
 
-[`MIGRATION-GUIDE.md`](../MIGRATION-GUIDE.md) za potvrđene prije/nakon uvoza i klijentske
-preslikavanja (na primjer `AzureAIClient` -> `FoundryChatClient`, i konstrukciju alata za hostiranje putem
-`client.get_file_search_tool(...)` / `client.get_mcp_tool(...)`). Koncepti evaluacije i
-šestostupanjski tijek rada gore ostaju nepromijenjeni tom migracijom.
+Biblioteka klijenta OpenAI može prikazati upozorenje o zastarijevanju OpenAI-jeva API-ja Evals. Ovaj primjer poziva **krajnju točku vašeg projekta Foundry**, a ne `api.openai.com`; za ugovor usluge Azure pogledajte gornji vodič za Microsoft Foundry.
+
+---
+
+## Što dalje
+
+Evaluacija ne završava pokretanjem u produkciji. [Lekcija 12](../lesson-12-production-monitoring/README.md) ocjenjuje promet uživo kontinuiranom evaluacijom, [lekcija 9](../lesson-9-agent-optimizer/README.md) upotrebljava skup podataka za evaluaciju radi automatskog poboljšanja agenta u (pretpregledu), a [lekcija 13](../lesson-13-agent-cicd/README.md) pretvara evaluacije i brze testove u uvjete za zahtjeve za povlačenje.
 
 ---
 
 ## Resursi
 
 - [Evaluacija generativnih AI modela i aplikacija (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-approach-gen-ai)
-- [Ugrađene evaluatore za generativnu AI](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-evaluators/agent-evaluators)
-- [Promatranje u Microsoft Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/observability)
+- [Ugrađeni evaluatori za generativnu umjetnu inteligenciju](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-evaluators/agent-evaluators)
+- [Opažljivost u usluzi Microsoft Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/observability)
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
-- [Orkestracija predaje agenta](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff)
+- [Orkestracija predaje kontrole agenata](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff)
+- [Pregled usluge Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Agenti s upitima u usluzi Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Upotreba okruženja Microsoft Copilot s agentima s upitima (pretpregled)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Najava okruženja Microsoft Copilot i otpornost agenata s hostingom](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agenti utemeljeni na okruženju Microsoft Copilot u usluzi Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Usporedba deklarativnih agenata i agenata s prilagođenim mehanizmom za Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Integracija okvira Microsoft Agent Framework s uslugom Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Pregled praćenja agenata i razmatranja troškova](https://learn.microsoft.com/en-us/azure/foundry/observability/concepts/trace-agent-concept)
 
 ---
 
