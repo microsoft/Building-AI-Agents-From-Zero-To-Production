@@ -27,12 +27,13 @@ By the end of this lesson you will be able to:
 ## Prerequisites
 
 1. Completed [Lesson 2](../lesson-2-agent-development/README.md) (agent development & orchestration).
-2. A **Microsoft Foundry** project with a current model deployment (for example `gpt-5.1`, and
-   `gpt-5-codex` for the coding sample). Avoid retired GPT-4o / GPT-4.1.
-3. **Azure CLI** authenticated: `az login`.
-4. **Python 3.12+** with the course dependencies installed (`pip install -r ../requirements.txt`).
-   Lesson 7 adds the preview `agent-framework-a2a`, `a2a-sdk`, and `uvicorn` packages.
-5. `FOUNDRY_PROJECT_ENDPOINT` and `FOUNDRY_MODEL` set in your `.env` (see the course README).
+2. For the **server**, a **Microsoft Foundry** project with a `gpt-5-codex` deployment, and
+   **Azure CLI** authenticated with `az login`. The local client doesn't need Azure credentials.
+3. **Python 3.12+** with the course dependencies installed (`python -m pip install -r requirements.txt`
+   from the repository root). The `agent-framework-a2a` **adapter** is prerelease; the sample uses
+   the 1.x A2A Python SDK with its `http-server` extra and Uvicorn to serve HTTP.
+4. Set `FOUNDRY_PROJECT_ENDPOINT` in the root `.env`. If your coding deployment has a custom
+   name, set `FOUNDRY_CODING_MODEL` to that name; the default is `gpt-5-codex`.
 
 ---
 
@@ -47,6 +48,16 @@ There is no single "multi-agent" pattern. Pick the one that matches your **bound
 
 Handoff is about **routing inside an application**. A2A is about **composing agents as
 independent services** — the agent equivalent of moving from function calls to microservices.
+
+The custom multi-agent orchestration and networked A2A peers you build here fit the
+**hosted-agent** path in Foundry; Microsoft 365 Copilot **custom engine agents** also support
+agent-to-agent scenarios.
+The Microsoft Copilot harness **(preview)** in Foundry can delegate to built-in subagents, but
+that isn't the same boundary as independently deployed, networked A2A peers.
+Foundry's [managed A2A tool](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/agent-to-agent)
+is a separate way to **call** remote agents: `a2a` for protocol 1.0 is generally available;
+`a2a_preview` for protocol 0.3 remains preview. Here you run the **server and client yourself**;
+neither is deployed by the sample.
 
 ```mermaid
 flowchart LR
@@ -79,47 +90,38 @@ Agent Framework, LangGraph, custom code, or another company's stack. Four concep
   skills, and capabilities**. This is how a client **discovers** what a remote agent can do.
 - **Skills** — the declared things the agent can do (`id`, `name`, `description`, `tags`,
   `examples`). Clients (and models) use these to decide whether to call it.
-- **Tasks** — a call to an A2A agent is a **task** with a lifecycle (submitted → working →
-  completed/failed). The server tracks tasks in a **task store**; streaming updates are supported.
+- **Tasks** — a service can return a message directly or track a request as a **task** (submitted →
+  working → completed/failed). This server tracks tasks in memory and publishes the agent's
+  streamed text as an **artifact**: the output the client reads from the completed task.
 - **Discovery** — a client given only a URL fetches the Agent Card and knows how to call the agent.
 
 ---
 
 ## 3. Expose an agent as an A2A service — `a2a_server.py`
 
-The **Build/serve** side wraps any Microsoft Agent Framework agent with `A2AExecutor` and mounts it
-on an A2A HTTP application. See [`a2a_server.py`](../../../lesson-7-multi-agent-a2a/a2a_server.py). The key wiring:
+The **Build/serve** side wraps the coding assistant with `A2AExecutor`. In
+[`a2a_server.py`](../../../lesson-7-multi-agent-a2a/a2a_server.py), `create_app(agent, url)` does two things. First, its Agent Card
+declares `AgentInterface(url=url, protocol_binding="JSONRPC", protocol_version="1.0")`: the client
+learns both where to send a message and how to encode it. Second, the server mounts two routes:
 
 ```python
-from agent_framework.a2a import A2AExecutor
-from a2a.server.apps import A2AStarletteApplication
 from a2a.server.request_handlers import DefaultRequestHandler
+from a2a.server.routes import create_agent_card_routes, create_jsonrpc_routes
 from a2a.server.tasks import InMemoryTaskStore
-from a2a.types import AgentCapabilities, AgentCard, AgentSkill
+from starlette.applications import Starlette
 
-agent = client.as_agent(name="coding-assistant", instructions="...")
-
-agent_card = AgentCard(
-    name="Coding Assistant",
-    description="Generates runnable code samples...",
-    url="http://localhost:9000/",
-    version="1.0.0",
-    capabilities=AgentCapabilities(streaming=True),
-    default_input_modes=["text"],
-    default_output_modes=["text"],
-    skills=[AgentSkill(id="generate-code", name="Generate code",
-                       description="Write a runnable code snippet.", tags=["code"])],
-)
-
-request_handler = DefaultRequestHandler(
-    agent_executor=A2AExecutor(agent),
+# `agent`, `card`, and `FoundryTextExecutor` come from the server sample.
+handler = DefaultRequestHandler(
+    agent_executor=FoundryTextExecutor(agent, stream=True),
     task_store=InMemoryTaskStore(),
+    agent_card=card,
 )
-app = A2AStarletteApplication(agent_card=agent_card, http_handler=request_handler).build()
-# served with uvicorn on port 9000
+app = Starlette(routes=[*create_agent_card_routes(card), *create_jsonrpc_routes(handler, "/")])
 ```
 
 Notice the agent code is **unchanged** — `A2AExecutor` adapts your existing agent to the protocol.
+The sample's `FoundryTextExecutor` preserves one detail of the Responses stream: the final
+text snapshot **replaces** the streamed fragments rather than appending the answer a second time.
 The Agent Card is what makes it **discoverable** to any A2A client.
 
 ---
@@ -130,12 +132,19 @@ The **Consume** side connects to a remote agent **by URL**, fetches its Agent Ca
 exactly like a local agent. See [`a2a_client.py`](../../../lesson-7-multi-agent-a2a/a2a_client.py):
 
 ```python
+import httpx
+from a2a.client import A2ACardResolver
 from agent_framework.a2a import A2AAgent
 
-remote_agent = A2AAgent(name="remote-coding-assistant", url="http://localhost:9000")
-result = await remote_agent.run("Write a Python function that reverses a string.")
-print(result.text)
+async with httpx.AsyncClient(timeout=60) as http:
+    card = await A2ACardResolver(http, url).get_agent_card()
+    async with A2AAgent(agent_card=card, http_client=http) as remote_agent:
+        result = await remote_agent.run("Write a Python function that reverses a string.")
+        print(result.text)
 ```
+
+Here `url` is the trusted server's base URL. Passing only `url` to `A2AAgent` would construct
+a minimal card rather than fetch the published one.
 
 That's the whole point of A2A: from the caller's side a remote agent behaves like any other
 `agent_framework` agent, so you can drop it into a workflow or hand off to it — even though it runs
@@ -143,16 +152,24 @@ in a different process, on a different machine, owned by a different team.
 
 ### Run it end to end
 
-```bash
-# Terminal 1 — launch the A2A service
-python a2a_server.py
+Run these commands from the **repository root**, using the course environment in both terminals.
 
-# Terminal 2 — call it
-python a2a_client.py "Write a Python function that reverses a string."
+```bash
+# Terminal 1 — leave the server running
+python lesson-7-multi-agent-a2a/a2a_server.py
+
+# Terminal 2 — discover and call it
+python lesson-7-multi-agent-a2a/a2a_client.py "Write a Python function that reverses a string."
 ```
 
 You'll see the coding assistant's response arrive over the A2A protocol. Open
 `http://localhost:9000/.well-known/agent-card.json` in a browser to see the published Agent Card.
+If port 9000 is busy, change both `A2A_PORT` and `A2A_SERVER_URL` in `.env`. Keep `A2A_HOST`
+on loopback: the demo has **no authentication**. Stop the server with Ctrl+C.
+
+**Without Azure:** run `python -m unittest discover -s tests -p test_toolbox_a2a.py`. The A2A
+test starts a server on an available loopback port, discovers the Agent Card, and sends a real
+JSON-RPC request through `A2AAgent`. A deterministic agent replaces only the model-backed agent.
 
 ---
 
@@ -161,10 +178,10 @@ You'll see the coding assistant's response arrive over the A2A protocol. Open
 Turning agents into networked services introduces the same concerns as any distributed system —
 plus a few AI-specific ones:
 
-- **Identity & authentication.** Never expose an A2A agent unauthenticated. The Agent Card carries
-  `security` / `security_schemes`, and `A2AAgent` accepts an `auth_interceptor` so callers attach
-  credentials (OAuth bearer tokens, API keys). Use Entra ID / managed identities for
-  service-to-service auth in production; put the service behind a gateway.
+- **Identity & authentication.** The Agent Card's `security_schemes` and `security_requirements`
+  **describe**, but do not enforce, authentication. Before deploying, enforce authentication and
+  authorize each caller's task and context IDs. Clients can attach credentials with an
+  `auth_interceptor`; use HTTPS and trusted agent URLs for networked peers.
 - **Governance.** Combine A2A with [Lesson 6's Toolbox](../lesson-6-toolbox/README.md): a remote
   agent can be published as an **A2A tool** inside a governed toolbox so RBAC, credential injection,
   and guardrail policies apply centrally.
@@ -173,10 +190,14 @@ plus a few AI-specific ones:
   orchestrator and each remote agent so you get one end-to-end trace.
 - **Versioning.** The Agent Card has a `version`. Treat it like an API: additive changes are safe;
   breaking a skill's contract needs a new version and a migration window for consumers.
-- **Reliability.** Remote agents fail independently. Set timeouts (`A2AAgent(timeout=...)`), handle
-  partial failure, and don't let one slow peer block the whole orchestration.
-- **Cost.** Every remote agent call is its own model invocation. Fan-out multiplies token spend —
-  budget for it, and prefer routing to **one** best agent over broadcasting to many.
+- **Reliability.** Remote agents fail independently. Set timeouts (`A2AAgent(timeout=...)`) and
+  handle partial failure. `InMemoryTaskStore` loses tasks on restart; production replicas need
+  a shared, durable store with ownership checks.
+- **Cost.** A remote agent can make zero, one, or several model calls. Fan-out can multiply token
+  spend; prefer routing to **one** suitable agent over broadcasting to many.
+
+For an agent that should run later on a schedule or event rather than call a peer immediately, see
+[Lesson 10: routines](../lesson-10-routines/README.md) (preview).
 
 ---
 
@@ -195,11 +216,19 @@ plus a few AI-specific ones:
 
 ## Resources
 
-- [Agent-to-Agent (A2A) — Microsoft Agent Framework](https://learn.microsoft.com/agent-framework/user-guide/agent-orchestration/a2a)
-- [Multi-agent orchestration — Microsoft Agent Framework](https://learn.microsoft.com/agent-framework/user-guide/agent-orchestration/)
+- [Self-host A2A agents — Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/hosting/self-hosting/a2a/)
+- [Workflow capabilities and multi-agent orchestration — Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/workflows/)
 - [A2A protocol specification](https://a2a-protocol.org/)
 - [A2A Python SDK (`a2a-sdk`)](https://github.com/a2aproject/a2a-python)
-- [Foundry Agent Service — multi-agent patterns](https://learn.microsoft.com/azure/ai-foundry/agents/concepts/connected-agents)
+- [Connect to an A2A endpoint from Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/agent-to-agent)
+- [Foundry Agent Service overview](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Prompt agents in Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Use the Microsoft Copilot harness with prompt agents (preview)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Microsoft Copilot harness announcement and hosted-agent resilience](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agents powered by the Microsoft Copilot harness in Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Compare declarative and custom engine agents for Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Microsoft Agent Framework integration with Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Connect to remote A2A agents with Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/a2a)
 
 ---
 
