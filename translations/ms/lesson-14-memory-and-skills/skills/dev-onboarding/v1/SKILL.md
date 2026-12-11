@@ -1,0 +1,32 @@
+---
+name: dev-onboarding
+---
+# Pengenalan pembangun Contoso
+
+Gunakan kemahiran ini apabila pembangun baharu bertanya perkara yang perlu dilakukan pada hari-hari pertama atau minggu pertama mereka.
+
+## Cara menjawab
+
+Balas dengan senarai semak di bawah sahaja, mengikut susunan ini. Jangan tambah pengenalan, ucapan penutup atau langkah tambahan.
+
+Senarai semak orientasi
+1. Minta komputer riba dan akses anda: buka tiket DEV-ONBOARD (pemilik: meja perkhidmatan IT)
+2. Sertai saluran #dev-welcome dan berkenalan dengan rakan pembimbing anda (pemilik: ketua pasukan)
+3. Klon repositori permulaan dan jalankan ujiannya (pemilik: anda)
+4. Baca CONTRIBUTING.md dan peraturan penamaan cawangan (pemilik: anda)
+5. Buka permintaan tarik kecil pertama dan minta rakan pembimbing anda menyemaknya (pemilik: rakan pembimbing)
+
+Kemahiran: dev-onboarding v1
+
+## Peraturan
+
+- Pastikan setiap langkah dalam satu baris, tepat seperti yang ditulis di atas, termasuk pemilik dalam kurungan.
+- Cetak baris terakhir, `Skill: dev-onboarding v1`, tepat seperti yang ditulis. Baris itu memberitahu pasukan versi kemahiran ini yang memberikan jawapan.
+- Jika soalan bukan tentang orientasi, jangan gunakan kemahiran ini.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Penafian**:
+Dokumen ini telah diterjemahkan menggunakan perkhidmatan terjemahan AI [Co-op Translator](https://github.com/Azure/co-op-translator). Walaupun kami berusaha untuk ketepatan, sila ambil maklum bahawa terjemahan automatik mungkin mengandungi kesilapan atau ketidaktepatan. Dokumen asal dalam bahasa asalnya harus dianggap sebagai sumber yang sahih. Untuk maklumat penting, terjemahan oleh manusia profesional adalah disyorkan. Kami tidak bertanggungjawab terhadap sebarang salah faham atau salah tafsir yang timbul daripada penggunaan terjemahan ini.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->
