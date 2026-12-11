@@ -1,41 +1,30 @@
 # Μάθημα 2 Ανάπτυξη Πρακτόρων
 
-Καλώς ήρθατε στο δεύτερο μάθημα του "Μαθήματος Δημιουργίας Πρακτόρων AI από το Μηδέν έως την Παραγωγή"!
-
-Σε αυτό το μάθημα θα καλύψουμε:
-
-- Τα Εργαλεία για τη Δημιουργία των Πρακτόρων AI μας
-  
-- Οδηγίες Ρυθμίσεων για τους Πόρους Ανάπτυξής μας
-
-- Καλύτερες Πρακτικές Ανάπτυξης Πρακτόρων AI
-  
-- Περιήγηση Κώδικα για τη Δημιουργία των Πρακτόρων AI μας
-  
-Ας ξεκινήσουμε κοιτάζοντας τα εργαλεία που θα χρησιμοποιήσουμε για να δημιουργήσουμε τους Πράκτορες AI μας.
+Στο Μάθημα 1 αντιστοιχίσατε ερωτήσεις ένταξης στο δυναμικό με εργαλεία. Εδώ θα διαμορφώσετε τον πρώτο σας τοπικό agent, θα επαληθεύσετε μια απάντηση με βάση τον κατάλογο εργαζομένων και θα δείτε πώς ένας συντονιστής αναθέτει ένα αίτημα σε έναν ειδικό.
 
 ## Εργαλεία και Οδηγίες Ρύθμισης
 
 ### Microsoft Foundry
 
-Για πρόσβαση σε Μεγάλα Μοντέλα Γλώσσας (LLMs) θα χρησιμοποιήσουμε το [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry). Υπάρχουν κόστη που σχετίζονται με τη χρήση του Foundry, οπότε βεβαιωθείτε ότι ακολουθείτε τις οδηγίες για τη ρύθμιση λογαριασμού αν δεν έχετε ήδη πρόσβαση.
+Τα δείγματα εκτελούνται στη διεργασία Python σας και χρησιμοποιούν [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) για την εκτέλεση συμπερασμάτων από μοντέλα και τη χρήση φιλοξενούμενων εργαλείων. Το άνοιγμα του DevUI τους δεν αναπτύσσει έναν agent. Η αποστολή μηνυμάτων και η αποθήκευση αρχείων ενδέχεται να επιφέρουν χρεώσεις.
 
 ### Μοντέλα OpenAI
 
-Τα δείγματα κώδικα πρακτόρων σε αυτό το μάθημα είναι ρυθμισμένα να χρησιμοποιούν μοντέλα OpenAI μέσω του [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry).
+Τα δείγματα κώδικα agent σε αυτό το μάθημα έχουν ρυθμιστεί ώστε να χρησιμοποιούν μοντέλα OpenAI μέσω [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry).
 
-Χρησιμοποιήστε αυτόν τον οδηγό για να μάθετε πώς να αναπτύξετε ένα μοντέλο χρησιμοποιώντας το Foundry: [Deploy Microsoft Foundry Models in the Foundry portal](https://learn.microsoft.com/azure/ai-foundry/foundry-models/how-to/deploy-foundry-models?view=foundry-classic)
-
-Επιλέξτε ένα μοντέλο της σειράς GPT-5 (για παράδειγμα `gpt-5.1`) για αυτό το μάθημα. Αποφύγετε μοντέλα που έχουν αποσυρθεί όπως GPT-4o και GPT-4.1, τα οποία φτάνουν στο τέλος ζωής το 2026.
+Ακολουθήστε [Ρυθμίστε τους πόρους του Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/tutorials/quickstart-create-foundry-resources) για να αναπτύξετε `gpt-5.1` για συνομιλία. Για αιτήματα προγραμματισμού, αναπτύξτε επίσης `gpt-5-codex` στο ίδιο έργο. Καταγράψτε τα **ονόματα των αναπτύξεων**, , τα οποία δεν χρειάζεται να είναι τα ονόματα των μοντέλων.
 
 ### Microsoft Agent Framework
 
 Όπως αναφέρθηκε προηγουμένως, θα χρησιμοποιήσουμε το [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) για να δημιουργήσουμε και να οργανώσουμε τους Πράκτορες AI μας.
 
-Θα χρειαστείτε **Python 3.12 ή μεταγενέστερη έκδοση**. Για να εγκαταστήσετε το Microsoft Agent Framework και άλλα απαιτούμενα πακέτα, εκτελέστε την ακόλουθη εντολή ενώ βρίσκεστε στον ριζικό φάκελο αυτού του έργου:
+Από τη ρίζα του αποθετηρίου, δημιουργήστε ένα εικονικό περιβάλλον με **Python 3.12 ή νεότερη έκδοση** και ενεργοποιήστε το. Στη συνέχεια, εγκαταστήστε τα πακέτα του μαθήματος με κλειδωμένες εκδόσεις:
 
 ```bash
-pip install -r requirements.txt
+python -m venv .venv
+# macOS/Linux: source .venv/bin/activate
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
 ### Πιστοποίηση με το Azure
@@ -49,8 +38,10 @@ az login
 az account set --subscription "<your-subscription-id>"
 ```
 
-Βεβαιωθείτε ότι ο λογαριασμός σας έχει τον ρόλο **Azure AI User** (ή ισοδύναμο) στο έργο Foundry
-ώστε να μπορεί να καλεί τα APIs μοντέλων και πρακτόρων.
+Βεβαιωθείτε ότι ο λογαριασμός σας διαθέτει τον **Foundry User** ρόλο στο έργο Foundry, ώστε να μπορεί να δημιουργεί
+και να δοκιμάζει πράκτορες. Αυτός ο ρόλος ονομαζόταν προηγουμένως **Azure AI User**; · το αναγνωριστικό του ρόλου και οι βασικές
+άδειές του παραμένουν αμετάβλητες. Ανατρέξτε στον [Έλεγχο πρόσβασης βάσει ρόλων του Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
+αν η πύλη εξακολουθεί να εμφανίζει το παλιό όνομα κατά τη σταδιακή διάθεση της μετονομασίας.
 
 ### Ρύθμιση μεταβλητών .env
 
@@ -62,23 +53,25 @@ az account set --subscription "<your-subscription-id>"
 cp .env.example .env
 ``` 
 
-Στη συνέχεια συμπληρώστε τις δύο μεταβλητές που διαβάζουν οι πράκτορες (οι `FoundryChatClient` τις παίρνουν
-αυτόματα):
+Συμπληρώστε αυτές τις ρυθμίσεις ανάπτυξης:
 
-| Μεταβλητή | Τι είναι | Πού να τη βρείτε |
+| Μεταβλητή | Τι είναι | Πού θα το βρείτε |
 |----------|------------|------------------|
-| `FOUNDRY_PROJECT_ENDPOINT` | Το endpoint του έργου Foundry σας, που τελειώνει σε `/api/projects/<project>` | Πύλη Foundry → το έργο σας → **Σύνοψη** → *Endpoints* |
-| `FOUNDRY_MODEL` | Το όνομα ανάπτυξης μοντέλου που χρησιμοποιούν οι πράκτορές σας (για παράδειγμα `gpt-5.1`) | Πύλη Foundry → **Μοντέλα + endpoints** |
+| `FOUNDRY_PROJECT_ENDPOINT` | Το Foundry σας **έργο** τελικό σημείο, που τελειώνει σε `/api/projects/<project>` | Πύλη Foundry → το έργο σας → **Επισκόπηση** → *Τελικά σημεία* |
+| `FOUNDRY_MODEL` | Το όνομα της ανάπτυξης μοντέλου στην οποία εκτελούνται οι πράκτορές σας (για παράδειγμα `gpt-5.1`) | Πύλη Foundry → **Μοντέλα + τελικά σημεία** |
+| `FOUNDRY_CODING_MODEL` | Ανάπτυξη που χρησιμοποιείται για προγραμματισμό (από προεπιλογή είναι `gpt-5-codex`) | Το ίδιο έργο → **Μοντέλα + τελικά σημεία** |
 
 ### Δημιουργήστε το vector store των υπαλλήλων
 
-Ένα δείγμα — ο **Πράκτορας Αναζήτησης Υπαλλήλων** — ψάχνει σε έναν κατάλογο υπαλλήλων που βρίσκεται σε
-ένα Microsoft Foundry **vector store**. Δημιουργήστε το μία φορά και αντιγράψτε το ID που θα εμφανίσει στο `.env`
-ως `VECTOR_STORE_ID` (εκτελέστε από τη ρίζα του repository ώστε να πιάσει το `.env` σας):
+Ο πράκτορας εργαζομένου, η ροή εργασίας παράδοσης και το Μάθημα 3 αναζητούν έναν κατάλογο εργαζομένων που βρίσκεται σε ένα
+Microsoft Foundry **διανυσματικό αποθετήριο**. Δημιουργήστε το μία φορά και αντιγράψτε το αναγνωριστικό που εμφανίζει στο `.env`
+ως `VECTOR_STORE_ID` (εκτελέστε το από τη ρίζα του αποθετηρίου, ώστε να εντοπίσει το `.env`):
 
 ```bash
-python lesson-2-agent-development/setup_vector_store.py
+python setup_vector_store.py
 ```
+
+Και τα δύο σημεία εισόδου ρύθμισης ανεβάζουν το ίδιο [`data/employees.md`](../data/employees.md) σε ένα νέο χώρο αποθήκευσης· εκτελέστε μόνο ένα. Αν χρησιμοποιείτε τον δικό σας λογαριασμό αποθήκευσης, ελέγξτε τα [δικαιώματα αναζήτησης αρχείων](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/file-search#prerequisites), συμπεριλαμβανομένου του **Storage Blob Data Contributor** για τις μεταφορτώσεις.
 
 ### Εκτέλεση ενός δείγματος
 
@@ -88,27 +81,43 @@ python lesson-2-agent-development/setup_vector_store.py
 python lesson-2-agent-development/employee-search-agent.py
 ```
 
-Στη συνέχεια, ανοίξτε το εκτυπωμένο URL `http://localhost:<port>` στον browser σας για να συνομιλήσετε με τον πράκτορα.
+Ανοίξτε `http://localhost:8090`. Αν το DevUI σάς ζητήσει διακριτικό bearer, επικολλήστε **το τοπικό διακριτικό του DevUI** από το τερματικό, όχι τα διαπιστευτήρια Azure ή GitHub. Δοκιμάστε «Ποιος διαχειρίζεται την ομάδα AI Engineering;» και ελέγξτε την απάντηση συγκρίνοντάς την με [`data/employees.md`](../data/employees.md). Διακόψτε τον διακομιστή με Ctrl+C. Επαναχρησιμοποιήστε το διανυσματικό αποθετήριο για το Μάθημα 3· αφαιρέστε το και το μεταφορτωμένο αρχείο από το έργο όταν ολοκληρώσετε το μάθημα.
 
 ## Οι πράκτορες αυτού του μαθήματος
 
 Κάθε δείγμα είναι ένας αυτόνομος πράκτορας που έχει δημιουργηθεί με το Microsoft Agent Framework. Μαζί 
 υλοποιούν τα σενάρια που σχεδιάσατε στο [Μάθημα 1](../lesson-1-agent-design/README.md):
 
-| Δείγμα | Σενάριο Μαθήματος 1 | Χρησιμοποιούμενο Εργαλείο | Θύρα |
+| Δείγμα | Σενάριο μαθήματος 1 | Εργαλείο που χρησιμοποιήθηκε | Θύρα |
 |--------|-------------------|-----------|------|
-| `employee-search-agent.py` | Σενάριο 1 — Αναζήτηση Υπαλλήλου | Αναζήτηση αρχείων με Foundry πάνω σε vector store | 8090 |
-| `task-recommendation-agent.py` | Σενάριο 2 — Πρόταση Εργασιών | Διακομιστής **GitHub MCP** (φιλοξενούμενο εργαλείο MCP) | 8095 |
-| `azure-learning-agent.py` | Σενάριο 3 — Βοηθός Κώδικα (έρευνα) | Διακομιστής **Microsoft Learn MCP** (φιλοξενούμενο εργαλείο MCP) | 8092 |
-| `coding-agent.py` | Σενάριο 3 — Βοηθός Κώδικα (κώδικας) | **Code Interpreter** | 8093 |
-| `learning-recommendation-agent.py` | Υποστηρικτικός πράκτορας | Learn MCP + λογική | 8091 |
-| `agent-orchestration.py` | Συνδέει τα σενάρια μαζί | Πολλαπλοί πράκτορες για **handoff** ορχήστρα | 8094 |
+| `employee-search-agent.py` | Σενάριο 1 — Αναζήτηση εργαζομένων | φιλοξενούμενη στο Foundry **αναζήτηση αρχείων** σε διανυσματικό χώρο αποθήκευσης | 8090 |
+| `task-recommendation-agent.py` | Σενάριο 2 — Σύσταση εργασιών | **GitHub MCP** διακομιστής (φιλοξενούμενο εργαλείο MCP) | 8095 |
+| `azure-learning-agent.py` | Σενάριο 3 — Βοηθός κώδικα (έρευνας) | **Microsoft Learn MCP** διακομιστής (φιλοξενούμενο εργαλείο MCP) | 8092 |
+| `coding-agent.py` | Σενάριο 3 — Βοηθός κώδικα (κώδικα) | Μοντέλο προγραμματισμού απευθείας· χωρίς εργαλείο Code Interpreter | 8093 |
+| `learning-recommendation-agent.py` | Βοηθητικός πράκτορας | Learn MCP + συλλογισμός | 8091 |
+| `agent-orchestration.py` | Δρομολογεί ερωτήματα σχετικά με ανθρώπους, μάθηση και προγραμματισμό (δεν καλεί το GitHub) | πολλαπλών πρακτόρων **παράδοση** ενορχήστρωση | 8094 |
 
-> **Σημείωση για τον Πράκτορα Πρότασης Εργασιών.** Το `task-recommendation-agent.py` χρειάζεται
-> `GITHUB_PERSONAL_ACCESS_TOKEN` στο `.env` σας (δημιουργήστε ένα στο
-> <https://github.com/settings/personal-access-tokens/new>). Διαβάζει τη πρόσφατη
-> δραστηριότητα GitHub ενός προγραμματιστή και προτείνει 1–3 ανοιχτά ζητήματα που ταιριάζουν — ακριβώς το σενάριο 2.
-> Αυτό είναι το μόνο δείγμα που καλεί το GitHub· τα υπόλοιπα χρειάζονται μόνο το έργο Foundry σας.
+Για να δοκιμάσετε μια μεταβίβαση, ξεκινήστε `python lesson-2-agent-development/agent-orchestration.py` και ανοίξτε τη θύρα 8094. Ζητήστε «Δείξε μου ένα παράδειγμα Python μιας Azure Function που ενεργοποιείται μέσω HTTP». Παρατηρήστε τη διαλογή να παραπέμπει στον εκπαιδευτικό agent για τεκμηρίωση και έπειτα στον agent κωδικοποίησης για ένα απόσπασμα κώδικα. Ελέγξτε τον παραγόμενο κώδικα προτού τον εκτελέσετε μόνοι σας.
+
+> **Σημείωση σχετικά με τον Πράκτορα Προτάσεων Εργασιών.** `task-recommendation-agent.py` χρειάζεται ένα
+> `GITHUB_PERSONAL_ACCESS_TOKEN` στο `.env` (δημιουργήστε ένα στη διεύθυνση
+> <https://github.com/settings/personal-access-tokens/new>). Διαβάζει τις πρόσφατες
+> δεσμεύσεις GitHub και ανοιχτά ζητήματα στο αποθετήριο που καθορίζετε. Χρησιμοποιήστε ένα λεπτομερούς εμβέλειας και βραχύβιο
+> διακριτικό με δικαιώματα μόνο για ανάγνωση στα **Contents** και **Issues** των επιθυμητών αποθετηρίων.
+> Ο πράκτορας προωθεί το διακριτικό μέσω του Foundry στο GitHub. Μην το επικολλήσετε στο DevUI.
+
+Για να συγκρίνετε αυτούς τους πράκτορες που εκτελούνται εντός της διεργασίας με έναν πόρο με εκδόσεις στο Foundry, συνεχίστε στα [παραδείγματα πράκτορα με αποθηκευμένη προτροπή και περιβάλλοντος δοκιμών του Microsoft Copilot](./saved-agents/README.md). Για να επιτρέψετε σε έναν χρήστη να συνομιλήσει με έναν πράκτορα αντί να πληκτρολογεί, δείτε [Μάθημα 11: φωνητικοί πράκτορες](../lesson-11-voice-agents/README.md).
+
+## Πόροι
+
+- [Επισκόπηση του Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Agents προτροπών στο Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Χρήση του Microsoft Copilot harness με agents προτροπών (προεπισκόπηση)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Ανακοίνωση του Microsoft Copilot harness και ανθεκτικότητα φιλοξενούμενων agents](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agents με την υποστήριξη του Microsoft Copilot harness στο Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Σύγκριση δηλωτικών agents και agents προσαρμοσμένης μηχανής για το Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Ενσωμάτωση του Microsoft Agent Framework με το Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Έλεγχος πρόσβασης βάσει ρόλων στο Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
 
 ---
 
