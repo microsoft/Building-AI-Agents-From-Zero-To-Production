@@ -32,6 +32,7 @@ class ChatKitTests(IsolatedAsyncioTestCase):
         await self.enterAsyncContext(app.router.lifespan_context(app))
         self.client = await self.enterAsyncContext(httpx2.AsyncClient(
             transport=httpx2.ASGITransport(app=app), base_url="http://test",
+            headers={"Origin": "http://localhost:3000"},
         ))
         self.store: SQLiteStore = app.state.server.store
         self.responses = app.state.server.openai_client.responses
@@ -64,6 +65,78 @@ class ChatKitTests(IsolatedAsyncioTestCase):
         self.assertTrue(error["allow_retry"])
         self.assertNotIn("private detail", error["message"])
         self.assertNotIn("assistant_message", [event.get("item", {}).get("type") for event in events])
+
+    async def test_untrusted_origins_are_rejected_before_chatkit_processing(self):
+        body = json.dumps({"type": "threads.create", "params": {"input": user_input("Hello")}})
+        origins = (
+            [], [("Origin", "null")], [("Origin", "https://attacker.invalid")],
+            [("Origin", "http://localhost:3000.attacker.invalid")],
+            [("Origin", "http://localhost:3001")], [("Origin", "https://localhost:3000")],
+            [("Origin", "http://localhost:3000"), ("Origin", "https://attacker.invalid")],
+        )
+        with patch.object(app.state.server, "process", new_callable=AsyncMock) as process:
+            for headers in origins:
+                with self.subTest(headers=headers):
+                    request = self.client.build_request(
+                        "POST", "/chatkit", content=body,
+                        headers=[*headers, ("Content-Type", "application/json")],
+                    )
+                    if not headers:
+                        del request.headers["origin"]
+                    response = await self.client.send(request)
+                    self.assertEqual(response.status_code, 403)
+            process.assert_not_awaited()
+
+    async def test_non_json_requests_are_rejected_before_chatkit_processing(self):
+        body = json.dumps({"type": "threads.create", "params": {"input": user_input("Hello")}})
+        content_types = (
+            [], [("Content-Type", "text/plain")],
+            [("Content-Type", "application/x-www-form-urlencoded")],
+            [("Content-Type", "multipart/form-data; boundary=test")],
+            [("Content-Type", "application/json"), ("Content-Type", "text/plain")],
+        )
+        with patch.object(app.state.server, "process", new_callable=AsyncMock) as process:
+            for headers in content_types:
+                with self.subTest(headers=headers):
+                    response = await self.client.post("/chatkit", content=body, headers=headers)
+                    self.assertEqual(response.status_code, 415)
+            process.assert_not_awaited()
+
+    async def test_trusted_origin_json_with_parameters_preserves_json_response(self):
+        response = await self.client.post(
+            "/chatkit", content=json.dumps({"type": "threads.list", "params": {}}),
+            headers={"Content-Type": "application/json; charset=utf-8"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("application/json", response.headers["content-type"])
+        self.assertEqual(response.json()["data"], [])
+
+    async def test_trusted_origin_can_create_read_list_and_delete_threads(self):
+        with patch.object(self.responses, "create", AsyncMock(return_value=SimpleNamespace(output_text="Hello"))):
+            events = await self.send("threads.create", input=user_input("Hello"))
+        thread_id = next(event["thread"]["id"] for event in events if event["type"] == "thread.created")
+        for kind, params in (
+            ("threads.get_by_id", {"thread_id": thread_id}),
+            ("threads.list", {}),
+            ("threads.delete", {"thread_id": thread_id}),
+        ):
+            with self.subTest(kind=kind):
+                response = await self.client.post("/chatkit", json={"type": kind, "params": params})
+                self.assertEqual(response.status_code, 200)
+                self.assertIn("application/json", response.headers["content-type"])
+                if kind == "threads.get_by_id":
+                    self.assertEqual(response.json()["id"], thread_id)
+                elif kind == "threads.list":
+                    self.assertEqual([thread["id"] for thread in response.json()["data"]], [thread_id])
+        with self.assertRaises(NotFoundError):
+            await self.store.load_thread(thread_id, {"user_id": "demo_user"})
+
+    async def test_health_does_not_require_origin(self):
+        request = self.client.build_request("GET", "/health")
+        del request.headers["origin"]
+        response = await self.client.send(request)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"status": "healthy"})
 
     async def test_item_cursor_keeps_tied_timestamps_and_is_scoped_to_thread(self):
         context = {"user_id": "alice"}

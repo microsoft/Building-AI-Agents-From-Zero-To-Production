@@ -130,6 +130,10 @@ npm run dev
 
 Open `http://localhost:3000`. Vite proxies `/chatkit` to `127.0.0.1:8001`; if you change the
 backend port, set `BACKEND_URL` when starting Vite. Both servers are **single-user local demos**.
+The backend accepts `/chatkit` requests only from the exact browser origin
+`http://localhost:3000` with an `application/json` content type. Requests with a missing,
+`null`, or different Origin are rejected, including origin-less command-line API calls.
+These browser request checks are not authentication.
 Do not expose the proxy or backend to other users. Production needs authentication, a user-specific
 store context, a same-origin `/chatkit` route, and a registered public `VITE_CHATKIT_API_DOMAIN_KEY`
 at frontend build time. The browser also needs access to the OpenAI ChatKit CDN.

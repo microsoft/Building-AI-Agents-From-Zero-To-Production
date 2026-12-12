@@ -16,7 +16,7 @@ from chatkit.types import (
     AssistantMessageItem, ErrorEvent, ThreadItemDoneEvent, ThreadMetadata, ThreadStreamEvent, UserMessageItem,
 )
 from dotenv import load_dotenv
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import Response, StreamingResponse
 
 from store import SQLiteStore
@@ -99,6 +99,11 @@ async def health():
 
 @app.post("/chatkit")
 async def chatkit_endpoint(request: Request):
+    if request.headers.getlist("origin") != ["http://localhost:3000"]:
+        raise HTTPException(status_code=403, detail="Requests must come from the local ChatKit frontend.")
+    content_types = request.headers.getlist("content-type")
+    if len(content_types) != 1 or content_types[0].split(";", 1)[0].strip().lower() != "application/json":
+        raise HTTPException(status_code=415, detail="ChatKit requests must use application/json.")
     context = {"request": request, "user_id": "demo_user"}
     result = await request.app.state.server.process(await request.body(), context)
     if isinstance(result, StreamingResult):
