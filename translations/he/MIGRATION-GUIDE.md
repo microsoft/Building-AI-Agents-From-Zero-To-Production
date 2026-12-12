@@ -1,21 +1,34 @@
 # מדריך הגירה — Microsoft Foundry Agent Framework (יולי 2026)
 
-מדריך זה ממפה את ממשק ה-SDK שלמדגמי הקורס נכתבו במקור מולו
-אל חבילות **Microsoft Agent Framework המעודכנות והמפוברקות**. כל המיפוי וה
-החתימה שלהלן אומתו באמצעות התבוננות פנימית בחבילות המותקנות
+המדריך הזה ממפה את ממשק ה-SDK שעליו נכתבו במקור דוגמאות הקורס
+לחבילות Microsoft Agent Framework המשמשות עבור **ההגירה של יולי 2026**. כל מיפוי ו
+חתימה שלהלן אומתו באותה עת באמצעות בדיקת החבילות המותקנות
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **מדוע זה חשוב:** עם השם החדש **Microsoft Foundry**, ממשק הלקוח הועבר
-> מ-`agent_framework.azure` (מחלקות ה-`AzureAI*` הישנות) אל **`agent_framework.foundry`**
-> (`FoundryChatClient`, `FoundryAgent`). מחלקות הכלים המארחים הישנות
-> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) הוסרו; כלים
-> שהיו מארחים כיום נוצרים **מהלקוח** באמצעות פונקציות מפעל `get_*_tool(...)`.
+> **תמונת מצב של ה-SDK, ולא תיעוד עדכני של ה-API.** השורש `requirements.txt` בוחר כעת
+> גרסאות חבילה חדשות יותר מאלה של ההגירה המתועדת הזו. השתמשו בו עבור סביבת הקורס, ועיינו ב
+> ב [מסמך העזר העדכני לשילוב עם Foundry](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> וב [מסמך העזר לספקי מודלים](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
+> לפני עדכון קריאות ה-SDK. קטעי הקוד שלפני/ואחרי שלהלן הם דוגמאות היסטוריות להגירה.
+
+עבור הקורס הנוכחי, התקינו את חבילות הרכיבים שבקובץ [requirements.txt](../../requirements.txt).
+בפרט, אל תעבירו את הקריאה הישנה `client.get_toolbox()` מהטבלה שלהלן:
+השתמשו ב [צרכן Toolbox שניתן להריץ](../../lesson-6-toolbox/toolbox_agent.py).
+עבור משאבי סוכנים מנוהלים עם גרסאות, במקום סוכני framework מקומיים, השוו בין
+[דוגמאות של הנחיות שמורות ושל סביבת הרצה מנוהלת](./lesson-2-agent-development/saved-agents/README.md)
+לבין [סביבת הריצה המתארחת](./lesson-4-agentdeployment/README.md).
+
+> **למה זה חשוב:** עם המיתוג מחדש ל- **Microsoft Foundry**, ממשק הלקוח השתנה
+> מ- `agent_framework.azure` (המחלקות הישנות `AzureAI*` אל המחלקות) אל **`agent_framework.foundry`**
+> (`FoundryChatClient`, `FoundryAgent`). המחלקות הישנות של כלים מתארחים ברמה העליונה
+> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) הוסרו; כלים מתארחים
+> נוצרים כעת **מהלקוח** באמצעות `get_*_tool(...)` שיטות מפעל.
 
 ---
 
 ## 1. מיפוי ייבוא ולקוח
 
-| ישן (דגימות קורס) | חדש (Microsoft Foundry) |
+| ישן (דוגמאות הקורס) | חדש (Microsoft Foundry) |
 |----------------------|-------------------------|
 | `from agent_framework.azure import AzureAIClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureAIAgentClient` | `from agent_framework.foundry import FoundryChatClient` |
@@ -24,20 +37,20 @@
 | `from agent_framework import HostedMCPTool` | `client.get_mcp_tool(...)` |
 | `from agent_framework import HostedFileSearchTool, HostedVectorStoreContent` | `client.get_file_search_tool(vector_store_ids=[...])` |
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
-| `MCPStreamableHTTPTool` (לקוח צד MCP) | ללא שינוי — עדיין `from agent_framework import MCPStreamableHTTPTool` |
+| `MCPStreamableHTTPTool` (MCP בצד הלקוח) | ללא שינוי — עדיין `from agent_framework import MCPStreamableHTTPTool` |
 
-**פרמטר האימות שונה:** הלקוחות הישנים קיבלו `async_credential=...`;
+**שינוי שם של פרמטר האישורים:** הלקוחות הישנים קיבלו `async_credential=...`;
 `FoundryChatClient` מקבל `credential=...`.
 
 ---
 
-## 2. חתימות מאומתות
+## 2. חתימות שאומתו
 
 ```python
 FoundryChatClient(
-    *, project_endpoint: str | None = None,   # או קבע את AZURE_AI_PROJECT_ENDPOINT
+    *, project_endpoint: str | None = None,   # or set AZURE_AI_PROJECT_ENDPOINT
     project_client: AIProjectClient | None = None,
-    model: str | None = None,                 # או קבע את משתנה הסביבה של הדגם
+    model: str | None = None,                 # or set the model env var
     credential=None, ...
 )
 
@@ -52,12 +65,12 @@ client.get_mcp_tool(*, name: str, url: str | None = None,
                     allowed_tools: list[str] | None = None, ...)
 
 client.get_toolbox(name: str, *, version: str | None = None)   # Microsoft Toolbox
-client.configure_azure_monitor(enable_sensitive_data: bool = False)  # יכולת תצפית
+client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observability
 ```
 
 ---
 
-## 3. לפני / אחרי — סוכן יחיד עם כלי MCP מארח
+## 3. לפני / אחרי — סוכן יחיד עם כלי MCP מתארח
 
 **לפני** (`azure-learning-agent.py`):
 
@@ -98,7 +111,7 @@ agent = client.as_agent(
 
 ---
 
-## 4. לפני / אחרי — חיפוש קבצים מארח (מאגר וקטורים)
+## 4. לפני / אחרי — חיפוש קבצים מתארח (מאגר וקטורי)
 
 **לפני** (`employee-search-agent.py`):
 
@@ -130,7 +143,7 @@ agent = client.as_agent(
 
 ---
 
-## 5. דפוס אסינכרוני מיושן
+## 5. תבנית אסינכרונית שהוצאה משימוש
 
 **לפני** (`learning-recommendation-agent.py`):
 
@@ -138,26 +151,26 @@ agent = client.as_agent(
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` מיושן. עדיף להשתמש בלקוח המארח `client.get_mcp_tool(...)`
-(ללא התחברות ידנית), או אם חייבים להשתמש בלקוח צד `MCPStreamableHTTPTool`, לעטוף אותו
-ב-`asyncio.run(...)` או הקשר `async with`.
+`asyncio.get_event_loop()` הוצא משימוש. העדיפו את המתארח `client.get_mcp_tool(...)`
+(ללא צורך בחיבור ידני), או אם חייבים להשתמש ב `MCPStreamableHTTPTool`, עטפו אותו
+בתוך `asyncio.run(...)` או בהקשר `async with` המתאים.
 
 ---
 
-## 6. ממשקים מתקדמים שהקורס הזה משתמש בהם כעת
+## 6. ממשקים מתקדמים בזמן ההגירה
 
 | יכולת | ייבוא |
 |-----------|--------|
 | **Microsoft Toolbox** | `client.get_toolbox("<name>")`, `from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
 | **Foundry Memory** | `from agent_framework.foundry import FoundryMemoryProvider` |
-| **Observability / eval** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
+| **יכולת תצפית / הערכה** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
 | **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
-| **Hosted-agent runtime** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
+| **סביבת ריצה של סוכן מתארח** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **הערה.** קטעי הקוד האלה אומתו בנוגע לייבוא וחתימה מול החבילות הנוכחיות.
-> הפעלה מקצה לקצה דורשת בנוסף פרויקט Microsoft Foundry, מודל שיחה פרוס,
-> ו(לצורך חיפוש קבצים) מאגר וקטורים מאוכלס.
+> **הערה.** קטעי הקוד האלה אומתו מבחינת ייבוא וחתימות מול חבילות יולי 2026 שלעיל.
+> כדי להריץ מקצה לקצה נדרשים בנוסף פרויקט Microsoft Foundry, מודל צ'אט פרוס
+> וכן (עבור חיפוש קבצים) מאגר וקטורי מאוכלס.
 
 ---
 

@@ -1,22 +1,35 @@
 # Vodič za migraciju — Microsoft Foundry Agent Framework (srpanj 2026.)
 
-Ovaj vodič preslikava SDK sučelje na kojem su izvornici tečaja prvotno napisani
-na **trenutne, objavljene** Microsoft Agent Framework pakete. Svako preslikavanje i
-potpis u nastavku potvrđen je pregledavanjem instaliranih paketa
+Ovaj vodič prikazuje SDK sučelje za koje su izvorno pisani primjeri u tečaju
+i pakete Microsoft Agent Frameworka koji se upotrebljavaju za **migraciju iz srpnja 2026.**. Svako mapiranje i
+potpis u nastavku provjereni su tada introspekcijom instaliranih paketa
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **Zašto je ovo važno:** s rebrendingom u **Microsoft Foundry**, klijentsko sučelje se premjestilo
-> s `agent_framework.azure` (stare klase `AzureAI*`) na **`agent_framework.foundry`**
-> (`FoundryChatClient`, `FoundryAgent`). Stare glavne klase hostiranih alata
-> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) uklonjene su; hostirani
-> alati se sada stvaraju **iz klijenta** pomoću tvorničkih metoda `get_*_tool(...)`.
+> **snimka stanja SDK-a, a ne aktualna referenca API-ja.** Korijenski `requirements.txt` sada odabire novije
+> verzije paketa od onih iz ove zabilježene migracije. Upotrijebite ga za okruženje tečaja i pogledajte
+> aktualnu [referencu integracije Foundryja](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> i [referencu davatelja modela](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
+> prije/poslije isječci u nastavku povijesni su primjeri migracije.
+
+Za aktualni tečaj instalirajte pakete komponenti navedene u [requirements.txt](../../requirements.txt).
+Konkretno, nemojte prenijeti stari `client.get_toolbox()` poziv iz tablice u nastavku:
+upotrijebite [izvršivog klijenta Toolbox](../../lesson-6-toolbox/toolbox_agent.py).
+Za verzionirane resurse agenta umjesto lokalnih agenata okvira usporedite
+[primjere spremljenih promptova i upravljanog okruženja](./lesson-2-agent-development/saved-agents/README.md)
+s [hostanim okruženjem za izvođenje](./lesson-4-agentdeployment/README.md).
+
+> **Zašto je to važno:** s promjenom brenda u **Microsoft Foundry**, promijenilo se klijentsko sučelje
+> s `agent_framework.azure` (starih `AzureAI*` klasa) na **`agent_framework.foundry`**
+> (`FoundryChatClient`, `FoundryAgent`). Uklonjene su stare klase hostanih alata najviše razine; hostani
+> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) su uklonjeni; hostani
+> alati sada se stvaraju **iz klijenta** putem `get_*_tool(...)` tvorničkih metoda.
 
 ---
 
-## 1. Uvoz i preslikavanje klijenta
+## 1. Mapiranje uvoza i klijenta
 
-| Staro (primjeri tečaja) | Novo (Microsoft Foundry) |
-|------------------------|--------------------------|
+| Staro (primjeri iz tečaja) | Novo (Microsoft Foundry) |
+|----------------------|-------------------------|
 | `from agent_framework.azure import AzureAIClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureAIAgentClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureOpenAIChatClient` | `from agent_framework.foundry import FoundryChatClient` |
@@ -24,20 +37,20 @@ potpis u nastavku potvrđen je pregledavanjem instaliranih paketa
 | `from agent_framework import HostedMCPTool` | `client.get_mcp_tool(...)` |
 | `from agent_framework import HostedFileSearchTool, HostedVectorStoreContent` | `client.get_file_search_tool(vector_store_ids=[...])` |
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
-| `MCPStreamableHTTPTool` (MCP na strani klijenta) | nepromijenjeno — još uvijek `from agent_framework import MCPStreamableHTTPTool` |
+| `MCPStreamableHTTPTool` (MCP na strani klijenta) | nepromijenjeno — i dalje `from agent_framework import MCPStreamableHTTPTool` |
 
-**Parametar vjerodajnica preimenovan:** stari klijenti su koristili `async_credential=...`;
-`FoundryChatClient` koristi `credential=...`.
+**Preimenovan parametar vjerodajnica:** stari klijenti primali su `async_credential=...`;
+`FoundryChatClient` prima `credential=...`.
 
 ---
 
-## 2. Potvrđeni potpisi
+## 2. Provjereni potpisi
 
 ```python
 FoundryChatClient(
-    *, project_endpoint: str | None = None,   # ili postavite AZURE_AI_PROJECT_ENDPOINT
+    *, project_endpoint: str | None = None,   # or set AZURE_AI_PROJECT_ENDPOINT
     project_client: AIProjectClient | None = None,
-    model: str | None = None,                 # ili postavite varijablu okoline modela
+    model: str | None = None,                 # or set the model env var
     credential=None, ...
 )
 
@@ -51,13 +64,13 @@ client.get_mcp_tool(*, name: str, url: str | None = None,
                     approval_mode: "always_require" | "never_require" | dict | None = None,
                     allowed_tools: list[str] | None = None, ...)
 
-client.get_toolbox(name: str, *, version: str | None = None)   # Microsoftova alatna traka
-client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Promatranje
+client.get_toolbox(name: str, *, version: str | None = None)   # Microsoft Toolbox
+client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observability
 ```
 
 ---
 
-## 3. Prije / poslije — jedan agent s hostiranim MCP alatom
+## 3. Prije / poslije — jedan agent s hostanim MCP alatom
 
 **Prije** (`azure-learning-agent.py`):
 
@@ -98,7 +111,7 @@ agent = client.as_agent(
 
 ---
 
-## 4. Prije / poslije — hostirano pretraživanje datoteka (vektorska pohrana)
+## 4. Prije / poslije — hostano pretraživanje datoteka (vektorska baza)
 
 **Prije** (`employee-search-agent.py`):
 
@@ -130,7 +143,7 @@ agent = client.as_agent(
 
 ---
 
-## 5. Zastarjeli async obrazac
+## 5. Zastarjeli asinkroni obrazac
 
 **Prije** (`learning-recommendation-agent.py`):
 
@@ -138,26 +151,26 @@ agent = client.as_agent(
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` je zastarjelo. Preporučajte hostirani `client.get_mcp_tool(...)`
-(bez ručnog povezivanja), ili ako morate koristiti `MCPStreamableHTTPTool` na strani klijenta,
-omotajte ga u `asyncio.run(...)` ili unutar `async with` konteksta.
+`asyncio.get_event_loop()` zastarjelo je. Dajte prednost hostanom `client.get_mcp_tool(...)`
+(bez ručnog povezivanja), ili ako morate upotrebljavati MCP na strani klijenta `MCPStreamableHTTPTool`, omotajte ga
+u `asyncio.run(...)` ili `async with` kontekst.
 
 ---
 
-## 6. Napredna sučelja koja ovaj tečaj sada koristi
+## 6. Napredna sučelja u vrijeme migracije
 
 | Mogućnost | Uvoz |
-|----------|-------|
+|-----------|--------|
 | **Microsoft Toolbox** | `client.get_toolbox("<name>")`, `from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
-| **Foundry Memorija** | `from agent_framework.foundry import FoundryMemoryProvider` |
-| **Promatranje / evaluacija** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
-| **Foundry Lokalni** | `from agent_framework.foundry import FoundryLocalClient` |
+| **Foundry Memory** | `from agent_framework.foundry import FoundryMemoryProvider` |
+| **opažljivost / eval** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
+| **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
-| **Pokretanje hostiranog agenta** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
+| **okruženje za izvođenje hostanog agenta** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **Napomena.** Ovi isječci su provjereni uvozi i potpisima u skladu s trenutnim paketima.
-> End-to-end izvršavanje dodatno zahtijeva Microsoft Foundry projekt, raspoređeni chat
-> model i (za pretraživanje datoteka) popunjenu vektorsku pohranu.
+> **Napomena.** Isječci u nastavku provjereni su u pogledu uvoza i potpisa u odnosu na gore navedene pakete iz srpnja 2026.
+> Za izvršavanje od početka do kraja potreban je i projekt Microsoft Foundry, implementirani chat
+> model i (za pretraživanje datoteka) popunjena vektorska baza.
 
 ---
 

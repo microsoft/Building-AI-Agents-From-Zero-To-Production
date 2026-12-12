@@ -1,297 +1,305 @@
-# ਪਾਠ 6: Microsoft Toolbox — ਏਜੰਟਾਂ ਲਈ ਸ਼ਾਸਿਤ ਟੂਲ
+# ਪਾਠ 6: Microsoft Toolbox — ਏਜੰਟਾਂ ਲਈ ਨਿਯੰਤਰਿਤ ਟੂਲ
 
-ਪਿਛਲੇ [ਪਾਠ 5](../lesson-5-hosted-agents-production/README.md) ਦੇ ਅਨੁਸਾਰ ਤੁਹਾਡਾ ਹੋਸਟਡ ਏਜੰਟ ਚੱਲਦਾ ਹੈ
-ਉਤਪਾਦਨ ਵਿੱਚ, ਉਹ ਸਟੋਰੇਜ ਅਤੇ ਗਵਰਨੈਂਸ ਪੋਜ਼ਚਰ ਜਿਸਦੀ ਤੁਹਾਡੇ ਸੰਗਠਨ ਨੂੰ ਲੋੜ ਹੈ।
-ਪਰ ਪਾਠ 4 ਦੇ ਏਜੰਟ ਨੂੰ ਵਾਪਸ ਵੇਖੋ: ਹਰ ਟੂਲ `main.py` ਵਿੱਚ **ਸਖ਼ਤੀ ਨਾਲ ਕੋਡ ਕੀਤਾ ਗਿਆ** ਸੀ — Microsoft Learn MCP URL, the
-file-search vector store, ਆਦਿ। ਇਹ ਇੱਕ ਏਜੰਟ ਲਈ ਠੀਕ ਹੈ। ਇਹ **ਨਹੀਂ** ਸਕੇਲ ਹੁੰਦਾ ਇੱਕ
-ਸੰਸਥਾ ਲਈ ਜਿਸਦੇ ਦਰਜਨਾਂ ਏਜੰਟ ਅਤੇ ਟੀਮਾਂ ਹਨ।
+ਵੱਲੋਂ [ਪਾਠ 5](../lesson-5-hosted-agents-production/README.md) ਵਿੱਚ ਤੁਹਾਡਾ ਹੋਸਟ ਕੀਤਾ ਏਜੰਟ ਚੱਲਦਾ ਹੈ
+ਉਤਪਾਦਨ ਵਿੱਚ, ਤੁਹਾਡੀ ਸੰਸਥਾ ਦੀਆਂ ਲੋੜਾਂ ਅਨੁਸਾਰ ਸਟੋਰੇਜ ਅਤੇ ਗਵਰਨੈਂਸ ਪ੍ਰਬੰਧਾਂ ਨਾਲ। ਪਰ
+ਪਾਠ 4 ਦੇ ਏਜੰਟ ਨੂੰ ਯਾਦ ਕਰੋ: ਹਰ ਟੂਲ **ਹਾਰਡਕੋਡ ਕੀਤਾ ਗਿਆ ਸੀ** ਵਿੱਚ `main.py` — Microsoft Learn MCP URL,
+ਫ਼ਾਈਲ-ਖੋਜ ਵੈਕਟਰ ਸਟੋਰ ਆਦਿ। ਇਹ ਇੱਕ ਏਜੰਟ ਲਈ ਠੀਕ ਹੈ। ਪਰ ਇਹ **ਨਹੀਂ** ਵੱਡੇ ਪੱਧਰ 'ਤੇ ਕਈ ਏਜੰਟਾਂ ਅਤੇ ਟੀਮਾਂ ਵਾਲੀ
+ਸੰਸਥਾ ਲਈ ਕਾਰਗਰ ਨਹੀਂ।
 
-This lesson introduces **Microsoft Toolbox**: the way Foundry lets you define a curated set of
-ਟੂਲਾਂ ਨੂੰ **ਇੱਕ ਵਾਰੀ**, ਉਹਨਾਂ ਨੂੰ **ਕੇਂਦਰੀ ਤੌਰ 'ਤੇ** ਪ੍ਰਬੰਧਿਤ ਕਰੋ, ਅਤੇ ਕਿਸੇ ਵੀ ਏਜੰਟ ਲਈ ਉਨ੍ਹਾਂ ਦੀ ਪਹੁੰਚ **ਇੱਕ,
-ਸ਼ਾਸਿਤ ਐਂਡਪਾਇੰਟ**.
+ਇਸ ਪਾਠ ਵਿੱਚ **Microsoft Toolbox**: ਦੀ ਜਾਣ-ਪਛਾਣ ਕਰਾਈ ਗਈ ਹੈ—ਇਹ Foundry ਦਾ ਉਹ ਤਰੀਕਾ ਹੈ ਜਿਸ ਨਾਲ ਤੁਸੀਂ ਚੁਣੇ ਹੋਏ
+ਟੂਲਾਂ **ਨੂੰ ਇੱਕ ਵਾਰ ਪਰਿਭਾਸ਼ਿਤ ਕਰਦੇ ਹੋ,**, ਉਨ੍ਹਾਂ ਦਾ ਪ੍ਰਬੰਧਨ **ਕੇਂਦਰੀ ਤੌਰ 'ਤੇ ਕਰਦੇ ਹੋ,**, ਅਤੇ ਕਿਸੇ ਵੀ ਏਜੰਟ ਲਈ ਉਨ੍ਹਾਂ ਨੂੰ ਇੱਕ **ਸਾਂਝੇ
+ਨਿਯੰਤਰਿਤ ਐਂਡਪੌਇੰਟ ਰਾਹੀਂ ਉਪਲਬਧ ਕਰਾਉਂਦੇ ਹੋ।**. ਇਹ [Toolbox ਸੇਵਾ ਆਮ ਤੌਰ 'ਤੇ ਉਪਲਬਧ ਹੈ](https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-july-august-2026/);
+ਵਿਅਕਤੀਗਤ ਟੂਲਾਂ ਅਤੇ ਕਲਾਇੰਟ ਇੰਟੀਗ੍ਰੇਸ਼ਨਾਂ ਦੀ ਰਿਲੀਜ਼ ਸਥਿਤੀ ਵੱਖਰੀ ਹੋ ਸਕਦੀ ਹੈ।
 
 ## ਸਿੱਖਣ ਦੇ ਉਦੇਸ਼
 
-ਇਸ ਪਾਠ ਦੇ ਅੰਤ ਤੱਕ ਤੁਸੀਂ ਸਮਰੱਥ ਹੋਵੋਗੇ:
+ਇਸ ਪਾਠ ਦੇ ਅੰਤ ਤੱਕ ਤੁਸੀਂ ਇਹ ਕਰ ਸਕੋਗੇ:
 
-- Toolbox ਦੁਆਰਾ ਹੱਲ ਕੀਤੀ ਜਾਣ ਵਾਲੀ ਟੂਲ-ਫੈਲਾਅ ਸਮੱਸਿਆ ਦੀ ਵਿਆਖਿਆ ਕਰੋ।
-- **Build** ਅਤੇ **Consume** ਅਸੂਲਾਂ ਅਤੇ ਉਹ ਟੂਲ ਕਿਸਮਾਂ ਜੋ ਇੱਕ ਟੂਲਬੌਕਸ ਵਿੱਚ ਹੋ ਸਕਦੀਆਂ ਹਨ, ਦਾ ਵਰਣਨ ਕਰੋ।
-- Foundry SDK ਨਾਲ **Build** ਕਰਕੇ ਇੱਕ ਟੂਲਬੌਕਸ ਵਰਜਨ ਬਣਾਉਣਾ।
-- ਇੱਕ Microsoft Agent Framework ਹੋਸਟਡ ਏਜੰਟ ਤੋਂ ਇੱਕ ਸਿੰਗਲ MCP ਐਂਡਪਾਇੰਟ ਰਾਹੀਂ **Consume** ਕਰੋ।
-- **versioning** ਦੀ ਵਰਤੋਂ ਕਰੋ ਤਾਂ ਜੋ ਟੂਲ ਬਦਲਾਅ ਐਜੰਟ ਕੋਡ ਵਿੱਚ ਕੋਈ ਤਬਦੀਲੀ ਜਾਂ ਰਿਡਿਪਲੋਏ ਕੀਤੇ ਬਿਨਾਂ ਭੇਜੇ ਜਾ ਸਕਣ।
-- **governance** ਨੂੰ ਲਾਗੂ ਕਰੋ: RBAC, credential injection, ਅਤੇ guardrail (RAI) ਨੀਤੀਆਂ।
+- ਸਮਝਾਉਣਾ ਕਿ Toolbox ਕਿਹੜੀ ਟੂਲ-ਭੀੜ ਦੀ ਸਮੱਸਿਆ ਹੱਲ ਕਰਦਾ ਹੈ।
+- ਦੱਸਣਾ ਕਿ Toolbox ਟੂਲ ਕਿਵੇਂ ਬਣਾਉਣੇ, ਖੋਜਣੇ, ਵਰਤਣੇ ਅਤੇ ਨਿਯੰਤਰਿਤ ਕਰਨੇ ਹਨ।
+- **ਬਣਾਓ** Foundry SDK ਨਾਲ Toolbox ਦਾ ਇੱਕ ਵਰਜਨ।
+- **ਵਰਤੋ** ਇੱਕ MCP ਐਂਡਪੌਇੰਟ ਰਾਹੀਂ ਸਥਾਨਕ Microsoft Agent Framework ਏਜੰਟ ਤੋਂ Toolbox।
+- ਵਰਤੋਂ **ਵਰਜਨਿੰਗ** ਏਜੰਟ ਕੋਡ ਵਿੱਚ ਬਦਲਾਅ ਜਾਂ ਮੁੜ ਤੈਨਾਤੀ ਤੋਂ ਬਿਨਾਂ ਟੂਲ ਬਦਲਾਅ ਜਾਰੀ ਕਰਨ ਲਈ।
+- ਲਾਗੂ ਕਰੋ **ਗਵਰਨੈਂਸ**: RBAC, ਪ੍ਰਮਾਣ-ਪੱਤਰ ਇੰਜੈਕਸ਼ਨ ਅਤੇ ਸੁਰੱਖਿਆ-ਸੀਮਾ (RAI) ਨੀਤੀਆਂ।
 
 ---
 
-## ਪੂਰਵ-ਅਵਸ਼ਕਤਾਵਾਂ
+## ਪੂਰਵ-ਲੋੜਾਂ
 
-1. [ਪਾਠ 4](../lesson-4-agentdeployment/README.md) ਪੂਰਾ ਕੀਤਾ ਹੋਇਆ ਅਤੇ ਸੰਭਵ ਹੋਵੇ ਤਾਂ
+1. ਪੂਰਾ ਕੀਤਾ ਹੋਵੇ [ਪਾਠ 4](../lesson-4-agentdeployment/README.md) ਅਤੇ ਆਦਰਸ਼ ਤੌਰ 'ਤੇ
    [ਪਾਠ 5](../lesson-5-hosted-agents-production/README.md).
-2. ਇੱਕ **Microsoft Foundry** ਪ੍ਰੋਜੈਕਟ ਜਿਸਨੂੰ ਟੂਲਬੌਕਸ ਰਿਸੋਰਸ ਬਣਾਉਣ ਅਤੇ ਪ੍ਰਬੰਧਿਤ ਕਰਨ ਦੀ ਇਜਾਜ਼ਤ ਹੈ।
-3. **Azure CLI** authenticated: `az login`. Foundry toolbox APIs ਲਈ ਲੋੜ ਹੈ ਕਿ
-   `https://ai.azure.com/.default` token ਸਕੋਪ (ਹੇਠਾਂ ਕੋਡ ਵਿੱਚ ਦਿਖਾਇਆ ਗਿਆ).
-4. **Python 3.12+** ਅਤੇ ਕੋਰਸ ਦੀਆਂ ਡਿਪੇਂਡੰਸੀਜ਼ ਇੰਸਟਾਲ ਕੀਤੀਆਂ ਹੋਈਆਂ (`pip install -r ../requirements.txt`)।
-5. ਇੱਕ ਮੌਜੂਦਾ, ਗੈਰ-ਰਿਟਾਇਰਡ ਮਾਡਲ ਡਿਪਲੋਇਮੈਂਟ (ਉਦਾਹਰਨ ਵਜੋਂ `gpt-5.1`). ਰਿਟਾਇਰਡ GPT-4o / GPT-4.1 ਤੋਂ ਬਚੋ।
+2. ਇੱਕ **Microsoft Foundry** ਪ੍ਰੋਜੈਕਟ, ਜਿਸ ਵਿੱਚ Toolbox ਸਰੋਤ ਬਣਾਉਣ ਅਤੇ ਪ੍ਰਬੰਧਨ ਦੀ ਇਜਾਜ਼ਤ ਹੋਵੇ।
+3. **Azure CLI** ਪ੍ਰਮਾਣਿਤ ਹੋਵੇ: `az login`. ਨਮੂਨਾ ਇਸ ਲਈ ਟੋਕਨ ਮੰਗਦਾ ਹੈ
+   `https://ai.azure.com/.default` ਤੁਹਾਡੀ ਡਿਵੈਲਪਰ ਪਛਾਣ ਦੀ ਵਰਤੋਂ ਕਰਕੇ।
+4. **Python 3.12+** ਕੋਰਸ ਦੀਆਂ ਨਿਰਭਰਤਾਵਾਂ ਇੰਸਟਾਲ ਕੀਤੀਆਂ ਹੋਣ (`python -m pip install -r requirements.txt`
+   ਰਿਪੋਜ਼ਟਰੀ ਦੇ ਰੂਟ ਤੋਂ).
+5. ਇੱਕ ਮਾਡਲ ਤੈਨਾਤੀ (ਉਦਾਹਰਨ ਲਈ `gpt-5.1`). ਰੂਟ ਵਿੱਚ `.env`ਨੂੰ ਸੈੱਟ ਕਰੋ `FOUNDRY_PROJECT_ENDPOINT`
+   ਆਪਣੇ ਪ੍ਰੋਜੈਕਟ ਐਂਡਪੌਇੰਟ 'ਤੇ ਅਤੇ `FOUNDRY_MODEL` ਨੂੰ **ਤੈਨਾਤੀ ਦੇ ਨਾਮ 'ਤੇ**.
 
 ---
 
-## 1. ਸਮੱਸਿਆ: ਟੂਲ-ਫੈਲਾਅ
+## 1. ਸਮੱਸਿਆ: ਟੂਲਾਂ ਦੀ ਭੀੜ
 
-ਇੱਕ ਏਜੰਟ ਕਈ ਟੂਲਾਂ 'ਤੇ ਨਿਰਭਰ ਹੋ ਸਕਦਾ ਹੈ — REST APIs, MCP ਸਰਵਰ, ਕਨੈਕਟਰ ਅਤੇ ਫਲੋਜ਼ — ਹਰ ਇੱਕ
-ਆਪਣਾ ਪ੍ਰਮਾਣਿਕਤਾ ਮਾਡਲ ਅਤੇ ਮਾਲਕ ਟੀਮ ਹੁੰਦੀ ਹੈ। ਜਿਵੇਂ ਤੁਸੀਂ ਆਪਣੇ ਸੰਗਠਨ ਵਿੱਚ ਪੈਮਾਨਾ ਵਧਾਉਂਦੇ ਹੋ:
+ਇੱਕ ਏਜੰਟ ਕਈ ਟੂਲਾਂ—REST API, MCP ਸਰਵਰਾਂ, ਕਨੈਕਟਰਾਂ ਅਤੇ ਫ਼ਲੋਆਂ—'ਤੇ ਨਿਰਭਰ ਹੋ ਸਕਦਾ ਹੈ; ਹਰ ਇੱਕ
+ਦਾ ਆਪਣਾ ਪ੍ਰਮਾਣੀਕਰਨ ਤਰੀਕਾ ਅਤੇ ਮਾਲਕ ਟੀਮ ਹੁੰਦੀ ਹੈ। ਜਦੋਂ ਤੁਸੀਂ ਸੰਸਥਾ ਵਿੱਚ ਇਸਨੂੰ ਵਧਾਉਂਦੇ ਹੋ:
 
-- ਟੀਮਾਂ **ਉਹੀ ਟੂਲਾਂ ਨੂੰ ਦੁਬਾਰਾ ਅਲੱਗ-ਅਲੱਗ ਤਰੀਕੇ ਨਾਲ ਲਾਗੂ** ਕਰਦੀਆਂ ਹਨ।
-- ਏਜੰਟਾਂ ਅਤੇ ਰਿਪੋਜ਼ ਵਿੱਚ **ਕ੍ਰੈਡੇਨਸ਼ੀਅਲ ਨਕਲ ਹੋ ਜਾਂਦੇ ਹਨ**।
-- **ਗਵਰਨੈਂਸ ਅਸੰਗਤ ਹੋ ਜਾਂਦੀ ਹੈ** — ਹਰ ਏਜੰਟ ਆਪਣੀ ਤਰ੍ਹਾਂ ਨੀਤੀ ਲਾਗੂ ਕਰਦਾ (ਜਾਂ ਭੁੱਲ ਜਾਂਦਾ) ਹੈ।
-- ਉਨ੍ਹਾਂ ਟੂਲਾਂ ਬਾਰੇ ਜਾਂ ਉਨ੍ਹਾਂ ਨੂੰ ਕੌਣ ਵਰਤ ਰਿਹਾ ਹੈ, ਇਸ ਬਾਰੇ **ਘੱਟ ਦਿੱਖ** ਹੁੰਦੀ ਹੈ।
+- ਟੀਮਾਂ **ਉਹੀ ਟੂਲ ਮੁੜ ਲਾਗੂ ਕਰਦੀਆਂ ਹਨ** ਆਪਣੇ ਤੌਰ 'ਤੇ।
+- **ਪ੍ਰਮਾਣ-ਪੱਤਰਾਂ ਦੀ ਨਕਲ** ਏਜੰਟਾਂ ਅਤੇ ਰਿਪੋਜ਼ਟਰੀਆਂ ਵਿੱਚ ਬਣ ਜਾਂਦੀ ਹੈ।
+- **ਗਵਰਨੈਂਸ ਅਸੰਗਤ ਹੋ ਜਾਂਦੀ ਹੈ** — ਹਰ ਏਜੰਟ ਆਪਣੇ ਤੌਰ 'ਤੇ ਨੀਤੀ ਲਾਗੂ ਕਰਦਾ ਹੈ (ਜਾਂ ਭੁੱਲ ਜਾਂਦਾ ਹੈ) .
+- ਇਸ ਤੋਂ ਇਲਾਵਾ, **ਬਹੁਤ ਘੱਟ ਦਿੱਖ** ਹੁੰਦੀ ਹੈ ਕਿ ਕਿਹੜੇ ਟੂਲ ਮੌਜੂਦ ਹਨ ਜਾਂ ਉਨ੍ਹਾਂ ਨੂੰ ਕੌਣ ਵਰਤ ਰਿਹਾ ਹੈ।
 
-ਡਿਵੈਲਪਰ ਰੁਕ ਜਾਂਦੇ ਹਨ — ਨਾ ਕਿ ਇਸ ਲਈ ਕਿ ਮਾਡਲ ਸਮਰੱਥ ਨਹੀਂ ਹਨ, ਪਰ ਕਿਉਂਕਿ **ਟੂਲ ਇੰਟੀਗ੍ਰੇਸ਼ਨ ਬਣ ਜਾਂਦਾ ਹੈ
-ਬੋਟਲਨੇਕ।
+ਡਿਵੈਲਪਰਾਂ ਦਾ ਕੰਮ ਅਟਕ ਜਾਂਦਾ ਹੈ—ਮਾਡਲਾਂ ਦੀ ਸਮਰੱਥਾ ਕਰਕੇ ਨਹੀਂ, ਸਗੋਂ ਇਸ ਲਈ ਕਿ **ਟੂਲ ਇੰਟੀਗ੍ਰੇਸ਼ਨ
+ਰੁਕਾਵਟ ਬਣ ਜਾਂਦੀ ਹੈ**.
 
 ```mermaid
 flowchart LR
-    subgraph BEFORE["❌ ਟੂਲਬਾਕਸ ਦੇ ਬਿਨਾਂ"]
-        A1[ਏਜੰਟ A] --> W1[Web API + ਕ੍ਰੈਡੈਂਸ਼ਲ]
-        A1 --> M1[MCP ਸਰਵਰ + ਕ੍ਰੈਡੈਂਸ਼ਲ]
-        A2[ਏਜੰਟ B] --> W2[Web API + ਕ੍ਰੈਡੈਂਸ਼ਲ ਦੁਬਾਰਾ]
-        A2 --> S1[AI ਖੋਜ + ਕ੍ਰੈਡੈਂਸ਼ਲ]
-        A3[ਏਜੰਟ C] --> M2[MCP ਸਰਵਰ + ਕ੍ਰੈਡੈਂਸ਼ਲ ਦੁਬਾਰਾ]
+    subgraph BEFORE["❌ Without Toolbox"]
+        A1[Agent A] --> W1[Web API + creds]
+        A1 --> M1[MCP server + creds]
+        A2[Agent B] --> W2[Web API + creds again]
+        A2 --> S1[AI Search + creds]
+        A3[Agent C] --> M2[MCP server + creds again]
     end
 
-    subgraph AFTER["✅ ਟੂਲਬਾਕਸ ਨਾਲ"]
-        B1[ਏਜੰਟ A] --> TB
-        B2[ਏਜੰਟ B] --> TB
-        B3[ਏਜੰਟ C] --> TB
-        TB["ਟੂਲਬਾਕਸ<br/>(ਇੱਕ MCP ਐਂਡਪੌਇੰਟ)"] --> T1[Web ਖੋਜ]
-        TB --> T2[MCP ਸਰਵਰ]
-        TB --> T3[Azure AI ਖੋਜ]
-        TB -.governed by default.-> G[(ਕ੍ਰੈਡੈਂਸ਼ਲ · ਨੀਤੀ · ਨਿਰੀਖਣਯੋਗਤਾ)]
+    subgraph AFTER["✅ With Toolbox"]
+        B1[Agent A] --> TB
+        B2[Agent B] --> TB
+        B3[Agent C] --> TB
+        TB["Toolbox<br/>(single MCP endpoint)"] --> T1[Web Search]
+        TB --> T2[MCP server]
+        TB --> T3[Azure AI Search]
+        TB -.governed by default.-> G[(Credentials · Policy · Observability)]
     end
 ```
 
-ਐਂਟਰਪ੍ਰਾਈਜ਼ਾਂ ਕੋਲ ਪਹਿਲਾਂ ਹੀ ਢਾਂਚਾ ਮੌਜੂਦ ਹੈ — ਗੇਟਵੇਜ਼, ਕ੍ਰੈਡੈਂਸ਼ੀਅਲ ਵੌਲਟ, ਨੀਤੀਆਂ, ਨਿਰੀਖਣਯੋਗਤਾ।
-ਜੋ ਘੱਟ ਸੀ ਉਹ ਇੱਕ ਡਿਵੈਲਪਰ ਅਨੁਭਵ ਸੀ ਜੋ ਇਸਨੂੰ ਕਿਸੇ ਚੀਜ਼ ਵਿੱਚ ਪੈਕੇਜ ਕਰਦਾ ਹੈ ਜੋ **ਪੁਨਰ-ਉਪਯੋਗਯੋਗ,
-**ਖੋਜਯੋਗ, ਅਤੇ ਡਿਫਾਲਟ ਤੌਰ 'ਤੇ ਸ਼ਾਸਿਤ**। ਇਹੀ Toolbox ਹੈ।
+ਉਦਯੋਗਾਂ ਕੋਲ ਪਹਿਲਾਂ ਹੀ ਗੇਟਵੇ, ਪ੍ਰਮਾਣ-ਪੱਤਰ ਵਾਲਟ, ਨੀਤੀਆਂ ਅਤੇ ਨਿਗਰਾਨੀ ਵਰਗਾ ਬੁਨਿਆਦੀ ਢਾਂਚਾ ਹੁੰਦਾ ਹੈ।
+ਜਿਸ ਚੀਜ਼ ਦੀ ਕਮੀ ਸੀ, ਉਹ ਡਿਵੈਲਪਰ ਅਨੁਭਵ ਸੀ ਜੋ ਇਸਨੂੰ ਕਿਸੇ **ਮੁੜ ਵਰਤਣਯੋਗ,
+ਖੋਜਣਯੋਗ ਅਤੇ ਮੂਲ ਰੂਪ ਵਿੱਚ ਨਿਯੰਤਰਿਤ ਚੀਜ਼ ਵਿੱਚ ਸਮੇਟੇ**. ਇਹੀ Toolbox ਹੈ।
 
 ---
 
-## 2. ਟੂਲਬੌਕਸ ਕੀ ਹੈ
+## 2. Toolbox ਕੀ ਹੈ
 
-ਇੱਕ **Toolbox** ਇੱਕ **managed Foundry resource** ਹੈ। ਤੁਸੀਂ ਇੱਕ ਚੁਣੀ ਹੋਈ ਟੂਲਾਂ ਦੀ ਸੈੱਟ ਇੱਕ ਵਾਰੀ ਪਰਿਭਾਸ਼ਿਤ ਕਰਦੇ ਹੋ, ਕੇਂਦਰੀ ਤੌਰ 'ਤੇ Foundry ਵਿੱਚ ਪ੍ਰਬੰਧ ਕਰਦੇ ਹੋ, ਅਤੇ ਉਨ੍ਹਾਂ ਨੂੰ
-Foundry ਵਿੱਚ ਕੇਂਦਰੀ ਤੌਰ 'ਤੇ ਪ੍ਰਬੰਧ ਕਰਦੇ ਹੋ, ਅਤੇ ਉਹਨਾਂ ਨੂੰ **ਇੱਕ MCP-ਅਨੁਕੂਲ ਐਂਡਪਾਇੰਟ** ਰਾਹੀਂ ਐਕਸਪੋਜ਼ ਕਰਦੇ ਹੋ ਜੋ ਕੋਈ ਵੀ
+ਇੱਕ **Toolbox** ਇੱਕ **ਪ੍ਰਬੰਧਿਤ Foundry ਸਰੋਤ**. ਹੈ। ਤੁਸੀਂ ਚੁਣੇ ਹੋਏ ਟੂਲਾਂ ਦਾ ਸਮੂਹ ਇੱਕ ਵਾਰ ਪਰਿਭਾਸ਼ਿਤ ਕਰਦੇ ਹੋ, ਉਨ੍ਹਾਂ ਦਾ ਪ੍ਰਬੰਧਨ
+Foundry ਵਿੱਚ ਕੇਂਦਰੀ ਤੌਰ 'ਤੇ ਕਰਦੇ ਹੋ ਅਤੇ ਉਨ੍ਹਾਂ ਨੂੰ **ਇੱਕ MCP-ਅਨੁਕੂਲ ਐਂਡਪੌਇੰਟ ਰਾਹੀਂ ਉਪਲਬਧ ਕਰਾਉਂਦੇ ਹੋ** ਜਿਸਨੂੰ ਕੋਈ ਵੀ
+ਏਜੰਟ ਵਰਤ ਸਕਦਾ ਹੈ। ਰਨਟਾਈਮ 'ਤੇ ਪਲੇਟਫਾਰਮ **ਪ੍ਰਮਾਣ-ਪੱਤਰ ਇੰਜੈਕਸ਼ਨ, ਟੋਕਨ ਤਾਜ਼ਾ ਕਰਨਾ ਅਤੇ
+ਉਦਯੋਗਿਕ ਨੀਤੀਆਂ ਲਾਗੂ ਕਰਨਾ ਸੰਭਾਲਦਾ ਹੈ**.
 
-ਏਜੰਟ ਖਪਤ ਕਰ ਸਕਦਾ ਹੈ। ਰਨ-ਟਾਈਮ ਦੌਰਾਨ ਪਲੇਟਫਾਰਮ **ਪ੍ਰਮਾਣ-ਪੱਤਰ ਇੰਜੈਕਸ਼ਨ, ਟੋਕਨ ਰੀਫ੍ਰੈਸ਼, ਅਤੇ
-ਐਂਟਰਪ੍ਰਾਈਜ਼ ਨੀਤੀਆਂ ਦੀ ਲਾਗੂਵਾਈ**.
+ਕਿਉਂਕਿ Toolbox ਇੱਕ ਪ੍ਰਬੰਧਿਤ ਸਰੋਤ ਹੈ, ਤੁਸੀਂ ਟੂਲ ਜੋੜ, ਹਟਾ ਜਾਂ ਮੁੜ ਸੰਰਚਿਤ ਕਰ ਸਕਦੇ ਹੋ **ਬਿਨਾਂ
+ਆਪਣੇ ਏਜੰਟ ਦਾ ਕੋਡ ਬਦਲੇ** — ਏਜੰਟ ਹਮੇਸ਼ਾ ਉਸੇ ਐਂਡਪੌਇੰਟ ਨਾਲ ਜੁੜਦਾ ਹੈ।
 
-ਕਿਉਂਕਿ ਟੂਲਬਾਕਸ ਇੱਕ ਪ੍ਰਬੰਧਿਤ ਰਿਸੋਰਸ ਹੈ, ਤੁਸੀਂ ਟੂਲ ਜੋੜ, ਹਟਾ, ਜਾਂ ਦੁਬਾਰਾ ਸੰਰਚਿਤ ਕਰ ਸਕਦੇ ਹੋ **ਬਿਨਾਂ
-ਤੁਹਾਡੇ ਏਜੰਟ ਵਿੱਚ ਕੋਡ ਬਦਲੇ** — ਏਜੰਟ ਹਮੇਸ਼ਾ ਇੱਕੋ endpoint ਨਾਲ ਜੁੜਦਾ ਹੈ.
+ਇਹ [Toolbox ਬਾਰੇ ਜਾਣਕਾਰੀ](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/toolbox-overview)
+ਟੂਲਾਂ ਨਾਲ ਕੰਮ ਕਰਨ ਦੇ ਚਾਰ ਤਰੀਕੇ ਦੱਸਦੀ ਹੈ:
 
-ਟੂਲਬਾਕਸ ਟੂਲ ਦੇ ਜੀਵਨਚੱਕਰ ਨੂੰ ਚਾਰ ਪਿਲਰਾਂ ਰਾਹੀਂ ਕਵਰ ਕਰਦਾ ਹੈ; **Build** ਅਤੇ **Consume** ਅੱਜ
-ਉਪਲਬਧ ਹਨ:
+| ਮੁੱਖ ਕੰਮ | ਇਹ ਕੀ ਸਮਰੱਥ ਕਰਦਾ ਹੈ |
+|--------|-----------------|
+| **ਬਣਾਉਣਾ** | ਟੂਲ ਚੁਣੋ, ਉਨ੍ਹਾਂ ਦੇ ਕਨੈਕਸ਼ਨ ਸੰਰਚਿਤ ਕਰੋ ਅਤੇ ਇੱਕ ਵਰਜਨ ਪ੍ਰਕਾਸ਼ਿਤ ਕਰੋ। |
+| **ਖੋਜਣਾ** | ਹਰ ਮਾਡਲ ਬੇਨਤੀ ਵਿੱਚ ਹਰ ਪਰਿਭਾਸ਼ਾ ਦੀ ਸੂਚੀ ਦਿੱਤੇ ਬਿਨਾਂ ਢੁਕਵੇਂ ਟੂਲ ਲੱਭਣ ਲਈ ਟੂਲ ਖੋਜ ਵਰਤੋ। |
+| **ਵਰਤਣਾ** | ਟੂਲ ਖੋਜਣ ਅਤੇ ਕਾਲ ਕਰਨ ਲਈ ਇੱਕ MCP-ਅਨੁਕੂਲ ਐਂਡਪੌਇੰਟ ਨਾਲ ਏਜੰਟ ਜੋੜੋ। |
+| **ਨਿਯੰਤਰਿਤ ਕਰਨਾ** | ਪਹੁੰਚ, ਨੀਤੀਆਂ ਅਤੇ ਵਰਜਨ ਤਰੱਕੀ ਦਾ ਕੇਂਦਰੀ ਪ੍ਰਬੰਧਨ ਕਰੋ। |
 
-| ਪਿਲਰ | ਸਥਿਤੀ | ਇਹ ਕੀ ਯੋਗ ਬਣਾਉਂਦਾ ਹੈ |
-|--------|--------|-----------------|
-| **Build** | Available today | ਟੂਲ ਚੁਣੋ, ਪ੍ਰਮਾਣਿਕਤਾ ਨੂੰ ਕੇਂਦ੍ਰਿਤ ਤੌਰ 'ਤੇ ਸੰਰਚਿਤ ਕਰੋ, ਇੱਕ ਦੁਬਾਰਾ ਵਰਤਣਯੋਗ ਟੂਲਬਾਕਸ ਪ੍ਰਕਾਸ਼ਿਤ ਕਰੋ ਜਿਸਨੂੰ ਕੋਈ ਵੀ ਟੀਮ ਖਪਤ ਕਰ ਸਕਦੀ ਹੈ. |
-| **Consume** | Available today | ਕਿਸੇ ਵੀ ਏਜੰਟ ਨੂੰ ਇੱਕ MCP-compatible endpoint ਨਾਲ ਜੋੜੋ ਤਾਂ ਜੋ ਟੂਲਬਾਕਸ ਦੇ ਸਾਰੇ ਟੂਲਾਂ ਨੂੰ ਡਾਇਨੈਮਿਕ ਤਰੀਕੇ ਨਾਲ ਖੋਜਿਆ ਅਤੇ ਕਾਲ ਕੀਤਾ ਜਾ ਸਕੇ. |
+ਵਰਤੋਂ ਦਾ ਇੰਟਰਫੇਸ **ਖੁੱਲ੍ਹਾ ਹੈ**: ਕੋਈ ਵੀ MCP-ਅਨੁਕੂਲ ਰਨਟਾਈਮ ਜਾਂ ਕਲਾਇੰਟ Toolbox ਵਰਤ ਸਕਦਾ ਹੈ—
+Microsoft Agent Framework, LangGraph, GitHub Copilot, Claude Code, Microsoft Copilot Studio ਜਾਂ
+ਕਸਟਮ ਕੋਡ।
 
-ਖਪਤ ਸਤਹ **ਖੁੱਲੀ** ਹੈ: ਕੋਈ ਵੀ MCP-compatible ਰਨਟਾਈਮ ਜਾਂ ਕਲਾਇੰਟ ਇੱਕ ਟੂਲਬਾਕਸ ਵਰਤ ਸਕਦਾ ਹੈ —
-Microsoft Agent Framework, LangGraph, GitHub Copilot, Claude Code, Microsoft Copilot Studio, or
-custom code.
+Toolbox ਵੱਖ-ਵੱਖ ਕਿਸਮਾਂ ਦੇ ਏਜੰਟਾਂ ਨਾਲ ਸਾਂਝੇ ਕੀਤੇ ਜਾ ਸਕਦੇ ਹਨ; ਇਹ ਸਿਰਫ਼ ਹੋਸਟ ਕੀਤੇ ਏਜੰਟਾਂ ਲਈ ਨਹੀਂ ਹਨ।
+Microsoft Copilot harness ਵਰਤਣ ਵਾਲਾ prompt agent **(ਪ੍ਰੀਵਿਊ)** Toolbox ਨੂੰ ਕਾਲ ਕਰ ਸਕਦਾ ਹੈ, ਪਰ ਉਸਦੀ ਆਪਣੀ
+ਇੰਸਟੈਂਸ ਪਛਾਣ ਲਈ ਪ੍ਰੋਜੈਕਟ 'ਤੇ **Foundry User** ਭੂਮਿਕਾ ਲੋੜੀਂਦੀ ਹੈ, ਤੁਹਾਡੀ ਵਰਤੋਂਕਾਰ ਭੂਮਿਕਾ ਤੋਂ ਵੱਖਰੇ ਤੌਰ 'ਤੇ।
+ਇਹ ਭੂਮਿਕਾ ਏਜੰਟ ਬਣਨ ਤੋਂ ਬਾਅਦ ਹੀ ਦਿਓ; ਵੇਖੋ
+[harness ਪਛਾਣ ਦੀਆਂ ਪੂਰਵ-ਲੋੜਾਂ](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness#prerequisites).
 
-### ਟੂਲ ਕਿਸਮਾਂ ਜੋ ਟੂਲਬਾਕਸ ਵਿੱਚ ਹੋ ਸਕਦੀਆਂ ਹਨ
+### Toolbox ਵਿੱਚ ਸ਼ਾਮਲ ਹੋ ਸਕਣ ਵਾਲੀਆਂ ਟੂਲ ਕਿਸਮਾਂ
 
 Web Search · MCP · Azure AI Search · Code Interpreter · File Search · OpenAPI · **Agent-to-Agent
-(A2A)** · Fabric IQ · Tool Search · Work IQ · Browser Automation · Skill references, plus a
-**Guardrail (RAI) policy** applied at the toolbox layer.
+(A2A)** · Fabric IQ · Tool Search · Work IQ · Browser Automation · Skill ਹਵਾਲੇ (ਪ੍ਰੀਵਿਊ), ਨਾਲ ਹੀ
+**Guardrail (RAI) ਨੀਤੀ** ਜੋ Toolbox ਪੱਧਰ 'ਤੇ ਲਾਗੂ ਕੀਤੀ ਜਾਂਦੀ ਹੈ।
 
-> **ਸੁਝਾਅ:** ਹਰ ਇੱਕ ਟੂਲ ਲਈ ਇੱਕ `description` ਜੋੜੋ ਤਾਂ ਕਿ ਮਾਡਲ ਸਹੀ ਟੂਲ ਚੁਣ ਸਕੇ। ਇੱਕ ਟੂਲਬਾਕਸ
-> ਵੱਧ ਤੋਂ ਵੱਧ **one unnamed tool per type** ਦੀ ਆਗਿਆ ਦਿੰਦਾ ਹੈ — ਇੱਕੋ ਕਿਸਮ ਦੇ ਹਰ ਹੋਰ ਨਮੂਨੇ ਨੂੰ ਇੱਕ
-> ਇੱਕ ਵਿਲੱਖਣ `name` ਦਿਓ, ਨਹੀਂ ਤਾਂ ਤੁਹਾਨੂੰ `invalid_payload` ਤ੍ਰੁਟੀ ਮਿਲੇਗੀ।
+> **ਸੁਝਾਅ:** ਮਿਲਦੇ-ਜੁਲਦੇ ਟੂਲਾਂ ਵਿੱਚ ਫ਼ਰਕ ਸਮਝਣ ਲਈ ਮਾਡਲ ਨੂੰ ਸਪਸ਼ਟ ਵਰਣਨ ਅਤੇ ਵੱਖਰੇ ਨਾਮ ਦਿਓ।
+> ਵੇਖੋ [Toolbox ਗਾਈਡ](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/toolbox)
+> ਟੂਲ, ਖੇਤਰ, ਮਾਡਲ ਅਤੇ ਕਲਾਇੰਟ ਅਨੁਸਾਰ ਸਹਾਇਤਾ ਲਈ।
 
 ---
 
-## 3. ਟੂਲਬਾਕਸ ਬਣਾਓ
+## 3. Toolbox ਬਣਾਓ
 
-ਟੂਲਬਾਕਸਾਂ ਦੀ ਪ੍ਰਬੰਧਨਾ Foundry SDKs (Python/.NET/JavaScript), REST API, `azd`, ਅਤੇ the
-**Microsoft Foundry Toolkit for VS Code**. ਇੱਥੇ Python (`azure-ai-projects`) ਪੈਟਰਨ ਹੈ:
+ਕੋਰਸ ਦੇ `azure-ai-projects` ਪੈਕੇਜ ਨਾਲ, ਵਰਤੋ `project.toolboxes.create_version` ਅਤੇ ਇੱਕ
+Toolbox-ਵਿਸ਼ੇਸ਼ ਟੂਲ ਕਲਾਸ। ਹੇਠਾਂ ਦਿੱਤਾ ਉਦਾਹਰਨ ਸਿਰਫ਼ ਪੜ੍ਹਨ-ਯੋਗ
+Microsoft Learn ਦਸਤਾਵੇਜ਼ ਖੋਜ ਸਮੇਤ ਵਰਜਨ ਪ੍ਰਕਾਸ਼ਿਤ ਕਰਦਾ ਹੈ। **ਇਸਨੂੰ ਚਲਾਉਣ ਨਾਲ ਤੁਹਾਡੇ Foundry ਪ੍ਰੋਜੈਕਟ ਵਿੱਚ ਲਿਖਿਆ ਜਾਂਦਾ ਹੈ**. ਜੇ ਤੁਹਾਡੇ ਕੋਲ ਪਹਿਲਾਂ ਹੀ
+Toolbox ਹੈ, ਤਾਂ ਇਹ ਕਦਮ ਛੱਡੋ ਅਤੇ ਉਸਦਾ ਖਪਤਕਾਰ ਐਂਡਪੌਇੰਟ ਵਰਤੋ।
 
 ```python
-from azure.identity import DefaultAzureCredential
+import os
+
 from azure.ai.projects import AIProjectClient
-from azure.ai.projects.models import MCPTool, ToolboxSearchPreviewTool, WebSearchTool
+from azure.ai.projects.models import MCPToolboxTool
+from azure.identity import AzureCliCredential
+from dotenv import load_dotenv
 
-endpoint = "https://<your-foundry-account>.services.ai.azure.com/api/projects/<your-project>"
-project = AIProjectClient(endpoint=endpoint, credential=DefaultAzureCredential())
-
-toolbox_version = project.toolboxes.create_toolbox_version(
-    name="agent-tools",
-    description="Web search + an MCP server + tool search",
-    tools=[
-        WebSearchTool(),
-        MCPTool(
-            server_label="myserver",
-            server_url="https://your-mcp-server.example.com",
-            require_approval="never",
-            project_connection_id="my-key-auth-connection",  # ਕ੍ਰੈਡੈਂਸ਼ਲ Foundry ਵਿੱਚ ਮੌਜੂਦ ਹਨ
-        ),
-        ToolboxSearchPreviewTool(),
-    ],
-)
-print(f"Created toolbox: {toolbox_version.name}, version: {toolbox_version.version}")
+load_dotenv()
+with AzureCliCredential() as credential, AIProjectClient(
+    endpoint=os.environ["FOUNDRY_PROJECT_ENDPOINT"], credential=credential
+) as project:
+    version = project.toolboxes.create_version(
+        name="agent-tools",
+        tools=[
+            MCPToolboxTool(
+                server_label="learn",
+                server_url="https://learn.microsoft.com/api/mcp",
+                allowed_tools=["microsoft_docs_search"],
+                require_approval="always",
+            )
+        ],
+    )
+    print(version.name, version.version)
 ```
 
-ਧਿਆਨ ਦਿਓ ਕਿ ਤੁਸੀਂ ਕੀ **ਨਹੀਂ** ਕਰਦੇ: ਏਜੰਟ ਵਿੱਚ ਕੋਈ ਸੀਕਰੇਟ ਨਹੀਂ। ਪ੍ਰਮਾਣ-ਪੱਤਰ ਇੱਕ Foundry
-**connection** (`project_connection_id`) ਅਤੇ ਕਾਲ ਸਮੇਂ ਪਲੇਟਫਾਰਮ ਵੱਲੋਂ ਇੰਜੈਕਟ ਕੀਤੇ ਜਾਂਦੇ ਹਨ.
-
-> **Preview note.** ਟੂਲਬਾਕਸ **ਪਰਬੰਧਨ** (ਸਿਰਜਣਾ/ਵਰਜਨ ਅੱਪਡੇਟ) ਇੱਕ ਪ੍ਰੀਵਿਊ ਸਮਰੱਥਾ ਹੈ.
-> The `project.toolboxes.*` operations shown above ship in preview SDK builds, the REST API, `azd`,
-> and the **Foundry Toolkit for VS Code** — they are **not** in the pinned `azure-ai-projects` used
-> elsewhere in this course. Treat the snippet above as the shape of the Build step; for a
-> click-through path, create the toolbox in the **Foundry portal** or the **Foundry Toolkit**. The
-> **Consume** step below works with the course's pinned SDK today.
+ਜਨਤਕ Learn MCP ਸਰਵਰ ਨੂੰ ਹੇਠਾਂਲੀ ਸੇਵਾ ਲਈ ਪ੍ਰਮਾਣ-ਪੱਤਰ ਦੀ ਲੋੜ ਨਹੀਂ। ਸੁਰੱਖਿਅਤ ਸਰਵਰ ਲਈ,
+Foundry **ਕਨੈਕਸ਼ਨ** ਸੰਰਚਿਤ ਕਰੋ ਅਤੇ ਉਸਦਾ ਹਵਾਲਾ ਦਿਓ `project_connection_id`; ਆਪਣੇ ਏਜੰਟ ਵਿੱਚ API
+ਕੁੰਜੀ ਨਾ ਰੱਖੋ। ਤੁਸੀਂ REST API ਨਾਲ ਵੀ Toolbox ਦਾ ਪ੍ਰਬੰਧਨ ਕਰ ਸਕਦੇ ਹੋ, `azd`, ਜਾਂ Foundry Toolkit ਨਾਲ।
 
 ---
 
-## 4. ਆਪਣੇ ਏਜੰਟ ਤੋਂ ਟੂਲਬਾਕਸ ਖਪਤ ਕਰੋ
+## 4. ਆਪਣੇ ਏਜੰਟ ਤੋਂ Toolbox ਵਰਤੋ
 
-ਇੱਕ ਟੂਲਬਾਕਸ ਇੱਕ **MCP endpoint** ਉਪਲਬਧ ਕਰਵਾਉਂਦਾ ਹੈ। ਦੋ ਪੈਟਰਨ ਹਨ:
+Toolbox ਇੱਕ **MCP ਐਂਡਪੌਇੰਟ**. ਉਪਲਬਧ ਕਰਾਉਂਦਾ ਹੈ। ਇਸਦੇ ਦੋ ਤਰੀਕੇ ਹਨ:
 
-| ਭੂਮਿਕਾ | Endpoint | ਕਦੋਂ ਵਰਤਣਾ ਹੈ |
+| ਭੂਮਿਕਾ | ਐਂਡਪੌਇੰਟ | ਕਦੋਂ ਵਰਤਣਾ ਹੈ |
 |------|----------|-------------|
-| **Toolbox consumer** | `{project_endpoint}/toolboxes/{name}/mcp?api-version=v1` | ਏਜੰਟਾਂ ਨੂੰ ਕਨੈਕਟ ਕਰੋ। ਹਮੇਸ਼ਾ **default version** ਦੀ ਸੇਵਾ ਕਰਦਾ ਹੈ। |
-| **Toolbox developer** | `{project_endpoint}/toolboxes/{name}/versions/{version}/mcp?api-version=v1` | ਇੱਕ ਵਿਸ਼ੇਸ਼ ਵਰਜਨ ਨੂੰ ਪ੍ਰਮੋਟ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਟੈਸਟ ਕਰੋ। |
+| **Toolbox ਖਪਤਕਾਰ** | `{project_endpoint}/toolboxes/{name}/mcp?api-version=v1` | ਏਜੰਟ ਜੋੜੋ। ਹਮੇਸ਼ਾ **ਮੂਲ ਵਰਜਨ**. |
+| **Toolbox ਡਿਵੈਲਪਰ** | `{project_endpoint}/toolboxes/{name}/versions/{version}/mcp?api-version=v1` | ਤਰੱਕੀ ਦੇਣ ਤੋਂ ਪਹਿਲਾਂ ਕਿਸੇ ਖਾਸ ਵਰਜਨ ਦੀ ਜਾਂਚ ਕਰੋ। |
 
+> **ਏਜੰਟਾਂ ਨੂੰ *ਖਪਤਕਾਰ* ਐਂਡਪੌਇੰਟ ਨਾਲ ਜੋੜੋ.** ਕਿਉਂਕਿ ਇਹ ਹਮੇਸ਼ਾ ਮੂਲ ਵਰਜਨ ਦਿੰਦਾ ਹੈ, ਤੁਸੀਂ
+> ਨਵੇਂ ਵਰਜਨਾਂ ਨੂੰ ਅੱਗੇ ਲਿਆ ਸਕਦੇ ਹੋ **ਏਜੰਟ ਕੋਡ ਬਦਲੇ ਜਾਂ ਮੁੜ ਤੈਨਾਤ ਕੀਤੇ ਬਿਨਾਂ**.
 
-> **ਏਜੰਟਾਂ ਨੂੰ *consumer* ਐਂਡਪੌਇੰਟ ਨਾਲ ਜੁੜੋ।** ਕਿਉਂਕਿ ਇਹ ਹਮੇਸ਼ਾਂ ਡਿਫੌਲਟ ਵਰਜ਼ਨ ਸਰਵ ਕਰਦਾ ਹੈ, ਤੁਸੀਂ
+### ਸਥਾਨਕ ਏਜੰਟ ਨੂੰ ਜੋੜੋ
 
-> ਨਵੇਂ ਵਰਜਨਾਂ ਨੂੰ **ਏਜੰਟ ਕੋਡ ਬਦਲੇ ਬਿਨਾਂ ਜਾਂ ਦੁਬਾਰਾ ਡਿਪਲੋਈ ਕੀਤੇ ਬਿਨਾਂ** ਪ੍ਰਮੋਟ ਕੀਤਾ ਜਾ ਸਕਦਾ ਹੈ।
-
-### Microsoft Agent Framework ਨਾਲ ਹੋਸਟ ਕੀਤੇ ਏਜੰਟ ਨੂੰ ਇੰਟਿਗ੍ਰੇਟ ਕਰਨਾ
-
-ਯਾਦ ਕਰੋ ਕਿ Lesson 4 ਦਾ ਏਜੰਟ ਇੱਕ ਇਕਲ ਸਖਤ-ਕੋਡ ਕੀਤਾ MCP ਟੂਲ `client.get_mcp_tool(...)` ਨਾਲ ਜੋੜਦਾ ਸੀ। ਨਾਲ
-Toolbox, ਤੁਸੀਂ ਇਸ ਦੀ ਥਾਂ ਇੱਕ **`MCPStreamableHTTPTool`** ਨੂੰ toolbox endpoint ਵੱਲ ਨਿਸ਼ਾਨਾ ਕਰਦੇ ਹੋ — ਅਤੇ ਏਜੰਟ
-toolbox ਵਿੱਚ ਮੌਜੂਦ **ਹਰ** ਟੂਲ ਨੂੰ ਕੇਂਦਰੀ ਤੌਰ 'ਤੇ ਗਵਰਨ ਕੀਤਾ ਹੋਇਆ ਪ੍ਰਾਪਤ ਕਰਦਾ ਹੈ:
+[`toolbox_agent.py`](../../../lesson-6-toolbox/toolbox_agent.py) ਵਰਤਦਾ ਹੈ `FoundryToolbox`, ਜੋ
+ਪ੍ਰੀ-ਰਿਲੀਜ਼ `agent-framework-foundry-hosting` ਪੈਕੇਜ ਵੱਲੋਂ ਦਿੱਤਾ ਜਾਂਦਾ ਹੈ। ਮਾਡਲ ਸੇਵਾ ਵੱਲੋਂ ਚਲਾਏ ਜਾਂਦੇ ਹੋਸਟ ਕੀਤੇ MCP ਟੂਲ ਤੋਂ ਵੱਖਰਾ,
+ਇਹ ਅਡੈਪਟਰ ਤੁਹਾਡੇ ਏਜੰਟ ਦੀ ਪ੍ਰਕਿਰਿਆ ਵਿੱਚ ਚੱਲਦਾ ਹੈ। ਇਹ ਪ੍ਰਮਾਣਿਤ ਕਰਦਾ ਹੈ **ਦੋਵਾਂ ਨੂੰ—** ਟੂਲ ਖੋਜ ਅਤੇ ਟੂਲ ਕਾਲਾਂ ਨੂੰ
+ਅਤੇ Toolbox ਦੀ ਹਰ ਟੂਲ ਲਈ ਮਨਜ਼ੂਰੀ ਸੈਟਿੰਗ ਨੂੰ Agent Framework ਦੀਆਂ ਮਨਜ਼ੂਰੀ ਬੇਨਤੀਆਂ ਨਾਲ ਜੋੜਦਾ ਹੈ।
 
 ```python
-import httpx
-from azure.identity import DefaultAzureCredential, get_bearer_token_provider
-from agent_framework import MCPStreamableHTTPTool
+from agent_framework.foundry import FoundryChatClient, FoundryToolbox
 
-# ਪ੍ਰਮਾਣਿਕਤਾ: Foundry toolbox ਨੂੰ https://ai.azure.com/.default ਸਕੋਪ ਦੀ ਲੋੜ ਹੈ
-credential = DefaultAzureCredential()
-token_provider = get_bearer_token_provider(credential, "https://ai.azure.com/.default")
-http_client = httpx.AsyncClient(auth=_ToolboxAuth(token_provider), timeout=120.0)
-
-TOOLBOX_ENDPOINT = os.environ["TOOLBOX_ENDPOINT"]  # ਪਲੇਟਫਾਰਮ ਦੁਆਰਾ ਰਨਟਾਈਮ ਦੌਰਾਨ ਇਨਜੈਕਟ ਕੀਤਾ ਗਿਆ
-
-mcp_tool = MCPStreamableHTTPTool(
-    name="toolbox",
-    url=TOOLBOX_ENDPOINT,
-    http_client=http_client,
-    load_prompts=False,
-)
-
-agent = chat_client.as_agent(
-    name="my-toolbox-agent",
-    instructions="You are a helpful assistant with access to Foundry toolbox tools.",
-    tools=[mcp_tool],
-)
+# In the sample, `credential` is your AzureCliCredential and `endpoint` is TOOLBOX_ENDPOINT.
+toolbox = FoundryToolbox(credential, url=endpoint)
+agent = FoundryChatClient(credential=credential).as_agent(name="ToolboxAgent", tools=[toolbox])
 ```
 
-Corresponding `.env` (ਨੋਟ: ਇੱਕ **ਮੌਜੂਦਾ** ਮਾਡਲ ਜਿਵੇਂ `gpt-5.1` ਵਰਤੋ, **ਨਾ ਕਿ** ਰਿਟਾਇਰਡ
-`gpt-4o`):
+ਇਹ ਵੇਰੀਏਬਲ ਆਪਣੇ ਰੂਟ ਵਿੱਚ ਸੈੱਟ ਕਰੋ `.env`. ਆਪਣੇ Toolbox ਦਾ ਭਰੋਸੇਯੋਗ HTTPS ਐਂਡਪੌਇੰਟ ਵਰਤੋ:
+ਅਡੈਪਟਰ ਉਸ URL ਨੂੰ Foundry bearer ਟੋਕਨ ਭੇਜਦਾ ਹੈ।
 
 ```env
 FOUNDRY_PROJECT_ENDPOINT=https://<account>.services.ai.azure.com/api/projects/<project>
 TOOLBOX_ENDPOINT=https://<account>.services.ai.azure.com/api/projects/<project>/toolboxes/agent-tools/mcp?api-version=v1
-AZURE_AI_MODEL_DEPLOYMENT_NAME=gpt-5.1
+FOUNDRY_MODEL=gpt-5.1
 ```
 
-> **ਪਹਿਲਾਂ ਪ੍ਰਮਾਣਿਤ ਕਰੋ।** ਪੂਰੇ ਏਜੰਟ ਨੂੰ ਵਾਇਰਿੰਗ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ, ਇੱਕ MCP ਕਲਾਇੰਟ SDK (`pip install mcp`) ਨੂੰ
-> ਸੰਸਕਰਣ-ਨਿਰਧਾਰਿਤ endpoint ਨਾਲ ਜੋੜੋ ਅਤੇ ਟੂਲਾਂ ਦੀ ਸੂਚੀ ਬਨਾਓ ਤਾਂ ਜੋ ਉਹ ਉਮੀਦ ਅਨੁਸਾਰ ਲੋਡ ਹੋ ਰਹੇ ਹਨ ਇਹ ਦੀ ਪੁਸ਼ਟੀ ਹੋ ਸਕੇ।
+> **ਪਹਿਲਾਂ ਜਾਂਚੋ.** ਇੱਕ ਪ੍ਰਮਾਣਿਤ MCP ਕਲਾਇੰਟ ਵਰਤੋ, ਜਿਸ ਵਿੱਚ **ਵਰਜਨ-ਵਿਸ਼ੇਸ਼** ਐਂਡਪੌਇੰਟ ਹੋਵੇ ਅਤੇ
+> `tools/list` ਟੂਲ ਨਾਮਾਂ ਦੀ ਜਾਂਚ ਕਰੋ। ਸੂਚੀ ਮਿਲਣ ਨਾਲ ਖੋਜ ਸਾਬਤ ਹੁੰਦੀ ਹੈ, ਹੇਠਾਂਲੀ ਪਹੁੰਚ ਨਹੀਂ: ਵਰਜਨ ਨੂੰ ਅੱਗੇ ਲਿਆਉਣ ਤੋਂ ਪਹਿਲਾਂ
+> ਕਿਸੇ ਸਿਰਫ਼-ਪੜ੍ਹਨ ਵਾਲੇ ਟੂਲ ਦੀ ਕਾਲ ਦੀ ਜਾਂਚ ਕਰੋ।
 
-### ਕਨਸਿਊਮ ਸੈਂਪਲ ਚਲਾਓ
+### ਵਰਤੋਂ ਵਾਲਾ ਨਮੂਨਾ ਚਲਾਓ
 
-ਇਸ ਪਾਠ ਵਿੱਚ ਇੱਕ ਚਲਾਉਣ ਯੋਗ ਕੰਸਿਊਮ-ਸਾਈਡ ਸੈਂਪਲ ਸ਼ਾਮਲ ਹੈ, [`toolbox_agent.py`](../../../lesson-6-toolbox/toolbox_agent.py). ਇਹ ਉਹੀ
-`FoundryChatClient.get_mcp_tool(...)` ਪੈਟਰਨ ਵਰਤਦਾ ਹੈ ਜੋ ਤੁਸੀਂ Lesson 2 ਵਿੱਚ ਸਿੱਖਿਆ ਸੀ, ਪਰ ਇੱਕ
-MCP ਟੂਲ ਨੂੰ ਤੁਹਾਡੇ **toolbox** endpoint ਵੱਲ ਇਸ਼ਾਰਾ ਕਰਦਾ ਹੈ — ਇਸ ਲਈ ਏਜੰਟ toolbox ਵਿੱਚ ਹਰ ਗਵਰਨ ਕੀਤਾ ਟੂਲ ਪ੍ਰਾਪਤ ਕਰਦਾ ਹੈ:
+ਰਿਪੋਜ਼ਟਰੀ ਦੇ ਰੂਟ ਤੋਂ:
 
 ```bash
-# ਆਪਣੇ .env ਵਿੱਚ TOOLBOX_ENDPOINT ਨੂੰ ਆਪਣੇ ਟੂਲਬਾਕਸ ਕੰਜ਼ਿਊਮਰ ਏਂਡਪੌਇੰਟ 'ਤੇ ਸੈਟ ਕਰੋ, ਫਿਰ:
 python lesson-6-toolbox/toolbox_agent.py
 ```
 
-ਪਰਿੰਟ ਕੀਤਾ ਹੋਇਆ `http://localhost:8096` URL ਖੋਲ੍ਹੋ ਅਤੇ ਇੱਕ ਪ੍ਰਸ਼ਨ ਪੁੱਛੋ ਜੋ ਤੁਹਾਡੇ
-toolbox ਦੇ ਟੂਲਾਂ ਵਿੱਚੋਂ ਕਿਸੇ ਇੱਕ ਨੂੰ ਵਰਤਦਾ ਹੋਵੇ। toolbox ਵਿੱਚ ਕੋਈ ਟੂਲ ਸ਼ਾਮਿਲ ਕਰੋ ਜਾਂ ਅਪਗਰੇਡ ਕਰੋ ਅਤੇ ਫਿਰ ਪੁੱਛੋ — **ਇਸ
-ਕੋਡ ਨੂੰ ਬਦਲੇ ਬਿਨਾਂ** — ਤਾਂ ਜੋ ਤੁਸੀਂ ਕੇਂਦਰੀ ਗਵਰਨੈਂਸ ਅਤੇ ਵਰਜਨਿੰਗ ਨੂੰ ਕਾਰਜ ਵਿੱਚ ਦੇਖ ਸਕੋ।
+ਪੋਰਟ ਲਈ ਛਪਿਆ ਸਥਾਨਕ DevUI URL ਖੋਲ੍ਹੋ **8096**. ਜੇ ਪੁੱਛਿਆ ਜਾਵੇ, ਤਾਂ
+ਆਪਣੇ ਟਰਮੀਨਲ ਵਿੱਚ ਛਪਿਆ DevUI ਟੋਕਨ ਵਰਤੋ; ਇਹ ਸਿਰਫ਼ ਇਸ ਸਥਾਨਕ ਸੈਸ਼ਨ ਲਈ ਹੈ। ਉੱਪਰ ਦਿੱਤੇ ਉਦਾਹਰਨ ਲਈ ਪੁੱਛੋ, “Microsoft
+Learn ਵਿੱਚ Foundry Toolbox ਦੀਆਂ ਪੂਰਵ-ਲੋੜਾਂ ਖੋਜੋ।” ਮਨਜ਼ੂਰੀ ਦੇਣ ਤੋਂ ਪਹਿਲਾਂ ਟੂਲ ਦਾ ਨਾਮ ਅਤੇ ਆਰਗੂਮੈਂਟ ਵੇਖੋ। ਜੇ ਖੋਜ ਜਾਂ ਕਾਲ
+ਵਾਪਸ ਕਰੇ, `401` ਜਾਂ `403`ਜਾਂਚੋ ਕਿ ਕਿਹੜੀ ਪਛਾਣ
+Toolbox ਤੱਕ ਪਹੁੰਚਦੀ ਹੈ ਅਤੇ ਵੱਖਰੇ ਤੌਰ 'ਤੇ ਕਿਹੜਾ ਕਨੈਕਸ਼ਨ ਉਸਦੀ ਹੇਠਾਂਲੀ ਸੇਵਾ ਤੱਕ ਪਹੁੰਚਦਾ ਹੈ।
+
+ਨਮੂਨੇ ਦੀ ਵਾਇਰਿੰਗ ਜਾਂਚਣ ਲਈ **Azure ਤੋਂ ਬਿਨਾਂ**, ਚਲਾਓ `python -m unittest discover -s tests -p test_toolbox_a2a.py`.
+ਇਹ loopback MCP ਸਰਵਰ ਅਤੇ ਕਾਲਪਨਿਕ ਟੋਕਨ ਵਰਤਦਾ ਹੈ, Foundry ਪ੍ਰੋਜੈਕਟ ਨਹੀਂ।
 
 ---
 
-## 5. Versioning: ship tool changes safely
+## 5. ਵਰਜਨਿੰਗ: ਟੂਲ ਬਦਲਾਅ ਸੁਰੱਖਿਅਤ ਢੰਗ ਨਾਲ ਜਾਰੀ ਕਰੋ
 
-Toolbox ਦੀ ਵਰਜਨਿੰਗ ਤੁਹਾਨੂੰ ਇਹ ਸਪੱਸ਼ਟ ਨਿਯੰਤਰਣ ਦਿੰਦੀ ਹੈ ਕਿ ਬਦਲਾਅ ਕਦੋਂ ਪ੍ਰਭਾਵੀ ਹੋਣਗੇ:
+Toolbox ਵਰਜਨਿੰਗ ਤੁਹਾਨੂੰ ਇਹ ਸਪਸ਼ਟ ਨਿਯੰਤਰਣ ਦਿੰਦੀ ਹੈ ਕਿ ਬਦਲਾਅ ਕਦੋਂ ਲਾਗੂ ਹੋਣ:
 
-1. **ਬਨਾਓ** ਇੱਕ ਨਵੀਂ Toolbox ਵਰਜਨ ਅਪਡੇਟ ਕੀਤੇ ਟੂਲ ਸੈੱਟ ਨਾਲ।
-2. **ਟੈਸਟ ਕਰੋ** ਇਸ ਨੂੰ ਵਰਜਨ-ਨਿਰਧਾਰਿਤ (ਡਿਵੈਲਪਰ) endpoint ਉੱਤੇ।
-3. **ਪ੍ਰਮੋਟ** ਕਰੋ ਇਸਨੂੰ `default_version` ਵੱਲ ਜਦੋਂ ਤੁਸੀਂ ਤਿਆਰ ਹੋ।
+1. **ਬਣਾਓ** ਅੱਪਡੇਟ ਕੀਤੇ ਟੂਲ-ਸਮੂਹ ਨਾਲ Toolbox ਦਾ ਨਵਾਂ ਵਰਜਨ।
+2. **ਜਾਂਚੋ** ਇਸਨੂੰ ਵਰਜਨ-ਵਿਸ਼ੇਸ਼ (ਡਿਵੈਲਪਰ) ਐਂਡਪੌਇੰਟ 'ਤੇ।
+3. **ਤਰੱਕੀ ਦਿਓ** ਇਸਨੂੰ `default_version` ਜਦੋਂ ਤੁਸੀਂ ਤਿਆਰ ਹੋਵੋ।
 
-ਹਰ ਏਜੰਟ ਜੋ **consumer** endpoint ਵੱਲ ਨਿਰਦੇਸ਼ਿਤ ਹੈ ਉਹ ਪ੍ਰਮੋਟ ਕੀਤਾ ਵਰਜ਼ਨ ਆਪਣੇ ਆਪ ਲੈ ਲੈਂਦਾ ਹੈ — **ਕੋਈ
-ਕੋਡ ਬਦਲਾਅ, ਕੋਈ ਦੁਬਾਰਾ ਡਿਪਲੋਇ ਨਹੀਂ**। (ਜੋ ਪਹਿਲਾ ਵਰਜ਼ਨ ਤੁਸੀਂ ਬਣਾਉਂਦੇ ਹੋ ਉਹ ਆਟੋ-ਪ੍ਰਮੋਟ ਕੀਤਾ ਜਾਂਦਾ ਹੈ default ਵਜੋਂ।)
+ਹਰ ਏਜੰਟ ਜੋ **ਖਪਤਕਾਰ** ਐਂਡਪੌਇੰਟ ਨਾਲ ਜੁੜਿਆ ਹੈ, ਆਪਣੇ ਆਪ ਤਰੱਕੀ ਦਿੱਤੇ ਵਰਜਨ 'ਤੇ ਚਲਾ ਜਾਂਦਾ ਹੈ— **ਕੋਈ
+ਕੋਡ ਬਦਲਾਅ ਨਹੀਂ, ਮੁੜ ਤੈਨਾਤੀ ਨਹੀਂ**. (ਤੁਹਾਡਾ ਬਣਾਇਆ ਪਹਿਲਾ ਵਰਜਨ ਆਪਣੇ ਆਪ ਮੂਲ ਵਰਜਨ ਬਣ ਜਾਂਦਾ ਹੈ।)
 
-ਇਹ ਟੂਲ-ਗਵਰਨੈਂਸ ਦਾ blue/green ਡਿਪਲੋਏ ਦੇ ਸਮਕक्ष ਹੈ: ਤੁਸੀਂ ਇੱਕ ਬਦਲਾਅ ਨੂੰ ਅਲੱਗ ਤੌਰ 'ਤੇ ਵੈਧ ਕਰਦੇ ਹੋ,
-ਫਿਰ ਇੱਕ ਵਾਰੀ ਸਾਰੇ consumer ਲਈ default ਨੂੰ ਬਦਲ ਦਿੰਦੇ ਹੋ।
-
----
-
-## 6. Governance: how Toolbox improves control
-
-Toolbox **ਡਿਫੌਲਟ ਰੂਪ ਵਿੱਚ ਗਵਰਨ ਕੀਤਾ ਜਾਂਦਾ ਹੈ**। ਉਹ ਗਵਰਨੈਂਸ ਲੀਵਰ ਜੋ ਤੁਹਾਨੂੰ ਜਾਣਨੇ ਚਾਹੀਦੇ ਹਨ:
-
-- **RBAC.** ਪ੍ਰੋਜੈਕਟ 'ਤੇ ਹਰ ਆਈਡੈਂਟਿਟੀ ਨੂੰ **Foundry User** ਰੋਲ ਦਿਓ: ਉਹ **developer** ਜੋ
-  toolbox ਵਰਜ਼ਨਾਂ ਨੂੰ ਪ੍ਰਬੰਧਿਤ ਕਰਨ ਵਾਲਾ, **agent's managed identity** (ਉਹ ਹੋਸਟ ਕੀਤੇ ਏਜੰਟ ਜੋ ਰਨਟਾਈਮ 'ਤੇ
-  ਟੂਲਾਂ ਨੂੰ ਕਾਲ ਕਰਦੇ ਹਨ), ਅਤੇ, OAuth ਫਲੋਜ਼ ਲਈ, ਉਹ **end user** ਜਿਸ ਦੀ ਆਈਡੈਂਟਿਟੀ ਪ੍ਰਾਕਸੀ ਕੀਤੀ ਜਾਂਦੀ ਹੈ।
-- **Centralised credentials.** ਟੂਲ ਪ੍ਰਮਾਣ ਪੱਤਰ Foundry **connections** ਵਿੱਚ ਰਹਿੰਦੇ ਹਨ, ਨਾ ਕਿ agent ਕੋਡ
-  ਜਾਂ `.env` ਫਾਇਲਾਂ ਵਿੱਚ। ਪਲੇਟਫਾਰਮ ਉਹਨਾਂ ਨੂੰ ਇੰਜੈਕਟ ਕਰਦਾ ਹੈ ਅਤੇ ਰਨਟਾਈਮ 'ਤੇ ਟੋਕਨ ਰੀਫ੍ਰੈਸ਼ ਕਰਦਾ ਹੈ।
-- **Guardrails (RAI policy).** ਇੱਕ ਨਾਮਿਤ responsible-AI ਨੀਤੀ ਨੂੰ Toolbox ਵਰਜ਼ਨ ਨਾਲ ਜੋੜੋ ਰਾਹੀਂ
-  `policies.rai_config.rai_policy_name`. ਇਹ **toolbox layer** 'ਤੇ ਚਲਦੀ ਹੈ, ਕਿਸੇ ਵੀ
-  ਮਾਡਲ-ਸਤਰੀ ਸਮੱਗਰੀ ਫਿਲਟਰ ਤੋਂ ਸੁਤੰਤਰ ਹੋ ਕੇ, ਟੂਲ ਇਨਪੁੱਟ ਅਤੇ ਆਉਟਪੁੱਟ ਦੀ ਸਕਰੀਨਿੰਗ ਕਰਦੀ ਹੈ।
-- **MCP approval.** ਪ੍ਰਤੀ-ਟੂਲ `require_approval` ਇਹ ਨਿਰਧਾਰਤ ਕਰਦਾ ਹੈ ਕਿ ਕੀ MCP ਟੂਲ ਕਾਲ ਨੂੰ ਮਨਜ਼ੂਰੀ ਦੀ ਲੋੜ ਹੈ —
-  ਉਹੀ approval-workflow ਧਾਰਨਾ ਜੋ ਤੁਸੀਂ [Lesson 5 §7](../lesson-5-hosted-agents-production/README.md#7-hosted-mcp-tools--approval-workflows) ਵਿੱਚ ਵੇਖੀ ਸੀ।
-- **Private networking.** Toolbox ਉਹਨਾਂ ਐਂਟਰਪ੍ਰਾਈਜ਼ ਲਈ ਵਰਚੁਅਲ-ਨੈਟਵਰਕ ਸੰਰਚਨਾਵਾਂ ਦਾ ਸਮਰਥਨ ਕਰਦਾ ਹੈ ਜੋ
-  ਅਪਣੀ ਨੈੱਟਵਰਕ ਦੇ ਅੰਦਰ ਟ੍ਰੈਫਿਕ ਰੱਖਦੇ ਹਨ।
-- **Visibility.** ਕਿਉਂਕਿ ਟੂਲ ਕੇਂਦਰੀ ਤੌਰ 'ਤੇ ਕੈਟਲੌਗ ਕੀਤੇ ਜਾਂਦੇ ਹਨ, ਤੁਹਾਨੂੰ ਆਖ਼ਿਰਕਾਰ ਇਹ ਮਿਲਦਾ ਹੈ ਕਿ ਕੀ
-  ਮੌਜੂਦ ਹੈ ਅਤੇ ਕੌਣ ਇਸਦੀ ਖਪਤ ਕਰਦਾ ਹੈ।
+ਇਹ ਟੂਲ-ਗਵਰਨੈਂਸ ਵਿੱਚ ਨੀਲੇ/-ਹਰੇ ਤੈਨਾਤੀ ਵਰਗਾ ਹੈ: ਤੁਸੀਂ ਬਦਲਾਅ ਨੂੰ ਅਲੱਗ ਤੌਰ 'ਤੇ ਪਰਖਦੇ ਹੋ,
+ਫਿਰ ਸਾਰੇ ਖਪਤਕਾਰਾਂ ਲਈ ਇੱਕੋ ਵਾਰ ਮੂਲ ਵਰਜਨ ਬਦਲ ਦਿੰਦੇ ਹੋ।
 
 ---
 
-## ਪ੍ਰਯੋਗਾਤਮਕ ਅਭਿਆਸ
+## 6. ਗਵਰਨੈਂਸ: Toolbox ਨਿਯੰਤਰਣ ਕਿਵੇਂ ਸੁਧਾਰਦਾ ਹੈ
 
-1. **Refactor Lesson 4.** Lesson 4 ਦਾ ਏਜੰਟ Microsoft Learn MCP ਟੂਲ ਨੂੰ ਹਾਰਡਕੋਡ ਕਰਦਾ ਹੈ। ਰੂਪਰੇਖਾ ਬਣਾਓ ਕਿ ਤੁਸੀਂ
-   ਉਸ ਟੂਲ ਨੂੰ `agent-tools` Toolbox ਵਿੱਚ ਕਿਵੇਂ ਮੂਵ ਕਰੋਗੇ ਅਤੇ `main.py` ਨੂੰ Toolbox consumer
-   endpoint ਵੱਲ ਨਿਰਦੇਸ਼ਤ ਕਰੋਂਗੇ। `main.py` ਵਿੱਚ ਕੀ ਬਦਲੇਗਾ? ਹੁਣ ਉੱਥੇ ਕੀ ਨਹੀਂ ਰਹੇਗਾ?
-2. **Design a version bump.** ਤੁਹਾਨੂੰ ਇੱਕ Web Search ਟੂਲ ਜੋੜਨ ਦੀ ਲੋੜ ਹੈ ਇਕ ਲਾਈਵ Toolbox ਵਿੱਚ ਜਿਸ ਨੂੰ ਪੰਜ
-   ਏਜੰਟ ਵਰਤ ਰਹੇ ਹਨ। ਸਿਰਜੋ → ਟੈਸਟ → ਪ੍ਰਮੋਟ ਦੀ ਕ੍ਰਮਬੱਧਤਾ ਵਰਣਨ ਕਰੋ ਅਤੇ ਸਮਝਾਓ ਕਿਉਂ ਇਨ੍ਹਾਂ ਪੰਜਾਂ ਵਿੱਚੋਂ ਕਿਸੇ ਨੂੰ ਵੀ
-   ਦੁਬਾਰਾ ਡਿਪਲੋਇ ਕਰਨ ਦੀ ਲੋੜ ਨਹੀਂ ਪੈਂਦੀ।
-3. **Pick the auth identities.** ਇਕ ਹੋਸਟ ਕੀਤੇ ਏਜੰਟ ਲਈ ਜੋ OAuth-ਅਧਾਰਿਤ MCP ਟੂਲ ਨੂੰ Toolbox ਰਾਹੀਂ ਕਾਲ ਕਰਦਾ ਹੈ,
-   ਉਹ ਆਈਡੈਂਟਿਟੀਆਂ ਲਿਸਟ ਕਰੋ ਜਿਨ੍ਹਾਂ ਨੂੰ **Foundry User** ਰੋਲ ਦੀ ਲੋੜ ਹੈ ਅਤੇ ਕਿਉਂ।
-4. **Guardrail placement.** ਮਾਡਲ-ਸਤਰੀ ਸਮੱਗਰੀ ਫਿਲਟਰ ਅਤੇ Toolbox ਗਾਰਡਰੇਲ ਵਿੱਚਕਾਰ ਫ਼ਰਕ ਸਮਝਾਓ, ਅਤੇ ਇੱਕ ਸਿਨਾਰੀਓ ਦਿਓ ਜਿੱਥੇ ਤੁਹਾਨੂੰ ਖਾਸ ਤੌਰ 'ਤੇ Toolbox ਗਾਰਡਰੇਲ ਦੀ ਲੋੜ ਹੋਵੇ।
+Toolbox **ਮੂਲ ਰੂਪ ਵਿੱਚ ਨਿਯੰਤਰਿਤ ਹੈ**. ਗਵਰਨੈਂਸ ਦੇ ਉਹ ਸਾਧਨ ਜਿਨ੍ਹਾਂ ਬਾਰੇ ਤੁਹਾਨੂੰ ਪਤਾ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ:
 
+- **RBAC.** ਇਹ ਭੂਮਿਕਾ ਦਿਓ **Foundry User** Toolbox ਦੇ ਪ੍ਰੋਜੈਕਟ 'ਤੇ, ਉਸ **ਡਿਵੈਲਪਰ** ਨੂੰ ਜੋ
+  ਵਰਜਨਾਂ ਦਾ ਪ੍ਰਬੰਧਨ ਕਰਦਾ ਹੈ ਅਤੇ OAuth ਪ੍ਰਵਾਹਾਂ ਲਈ, ਹਰ **ਅੰਤਿਮ ਵਰਤੋਂਕਾਰ** ਨੂੰ, ਜਿਸਦੀ ਪਛਾਣ ਪ੍ਰੌਕਸੀ ਰਾਹੀਂ ਵਰਤੀ ਜਾਂਦੀ ਹੈ।
+  Prompt agentਾਂ ਨੂੰ ਆਪਣੀ ਇੰਸਟੈਂਸ ਪਛਾਣ 'ਤੇ ਵੀ ਇਹ ਭੂਮਿਕਾ ਚਾਹੀਦੀ ਹੈ। ਹੋਸਟ ਕੀਤੇ ਏਜੰਟਾਂ ਲਈ,
+  ਇਹ ਨਾ ਮੰਨੋ ਕਿ ਤੁਹਾਡੀਆਂ ਡਿਵੈਲਪਰ ਇਜਾਜ਼ਤਾਂ ਰਨਟਾਈਮ 'ਤੇ ਵੀ ਲਾਗੂ ਹੋਣਗੀਆਂ; ਕਾਲ ਕਰਨ ਵਾਲੀ ਪਛਾਣ ਅਤੇ ਕਨੈਕਸ਼ਨ ਦੀਆਂ ਪ੍ਰਮਾਣੀਕਰਨ ਲੋੜਾਂ
+  ਜਾਂਚੋ।
+- **ਕੇਂਦਰੀਕ੍ਰਿਤ ਪ੍ਰਮਾਣ-ਪੱਤਰ.** ਟੂਲ ਦੇ ਪ੍ਰਮਾਣ-ਪੱਤਰ Foundry **ਕਨੈਕਸ਼ਨਾਂ**, ਵਿੱਚ ਰਹਿੰਦੇ ਹਨ,
+  ਨਾ ਕਿ `.env` ਏਜੰਟ ਕੋਡ ਜਾਂ ਫ਼ਾਈਲਾਂ ਵਿੱਚ। ਪਲੇਟਫਾਰਮ ਰਨਟਾਈਮ 'ਤੇ ਉਨ੍ਹਾਂ ਨੂੰ ਇੰਜੈਕਟ ਕਰਦਾ ਅਤੇ ਟੋਕਨ ਤਾਜ਼ਾ ਕਰਦਾ ਹੈ।
+- **ਸੁਰੱਖਿਆ-ਸੀਮਾਵਾਂ (RAI ਨੀਤੀ).** ਇਸ ਰਾਹੀਂ Toolbox ਵਰਜਨ ਨਾਲ ਨਾਮ ਵਾਲੀ ਜ਼ਿੰਮੇਵਾਰ-AI ਨੀਤੀ ਜੋੜੋ
+  `policies.rai_config.rai_policy_name`. ਇਹ **Toolbox ਪੱਧਰ**, 'ਤੇ ਲਾਗੂ ਹੁੰਦੀ ਹੈ, ਕਿਸੇ ਵੀ
+  ਮਾਡਲ-ਪੱਧਰੀ ਸਮੱਗਰੀ ਫ਼ਿਲਟਰ ਤੋਂ ਸੁਤੰਤਰ ਹੋ ਕੇ, ਅਤੇ ਟੂਲ ਇਨਪੁੱਟ ਤੇ ਆਉਟਪੁੱਟ ਦੀ ਜਾਂਚ ਕਰਦੀ ਹੈ।
+- **MCP ਮਨਜ਼ੂਰੀ.** `tools/list` ਹਰ ਟੂਲ ਲਈ ਨੀਤੀ ਦੀ ਰਿਪੋਰਟ ਕਰਦੀ ਹੈ। Toolbox ਐਂਡਪੌਇੰਟ **ਨਹੀਂ**
+  ਰੋਕਦਾ `tools/call` ਇਸਨੂੰ `require_approval="always"`ਲਈ: **ਏਜੰਟ ਰਨਟਾਈਮ** ਨੂੰ ਹਰ ਕਾਲ ਤੋਂ ਪਹਿਲਾਂ ਰੁਕ ਕੇ ਉਡੀਕ ਕਰਨੀ
+  ਚਾਹੀਦੀ ਹੈ, ਜਦੋਂ ਤੱਕ ਵਰਤੋਂਕਾਰ ਫ਼ੈਸਲਾ ਨਾ ਕਰੇ। ਅਡੈਪਟਰ ਦੀ ਮੈਟਾਡਾਟਾ ਨੀਤੀ ਨੂੰ “ਕਦੇ ਵੀ ਲੋੜੀਂਦੀ ਨਹੀਂ” ਨਾਲ ਨਾ ਬਦਲੋ। ਵੇਖੋ
+  ਇਹ ਵੀ [ਟੂਲ ਮਨਜ਼ੂਰੀ ਲਾਗੂ ਕਰੋ](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/use-toolbox-hosted-agent#enforce-tool-approval).
+- **ਨਿੱਜੀ ਨੈੱਟਵਰਕਿੰਗ.** Toolbox ਉਦਯੋਗਾਂ ਲਈ ਵਰਚੁਅਲ-ਨੈੱਟਵਰਕ ਸੰਰਚਨਾਵਾਂ ਦਾ ਸਮਰਥਨ ਕਰਦਾ ਹੈ, ਜੋ
+  ਟ੍ਰੈਫ਼ਿਕ ਨੂੰ ਆਪਣੇ ਨੈੱਟਵਰਕ ਦੇ ਅੰਦਰ ਰੱਖਦੇ ਹਨ।
+- **ਦਿੱਖ.** ਕਿਉਂਕਿ ਟੂਲ ਕੇਂਦਰੀ ਤੌਰ 'ਤੇ ਸੂਚੀਬੱਧ ਹੁੰਦੇ ਹਨ, ਹੁਣ ਤੁਹਾਨੂੰ ਇਹ ਪਤਾ ਲੱਗਦਾ ਹੈ ਕਿ ਕੀ
+  ਮੌਜੂਦ ਹੈ ਅਤੇ ਕੌਣ ਇਸਨੂੰ ਵਰਤਦਾ ਹੈ।
+
+---
+
+## ਅਭਿਆਸ
+
+1. **ਪਾਠ 4 ਨੂੰ ਮੁੜ ਤਿਆਰ ਕਰੋ.** ਪਾਠ 4 ਦਾ ਏਜੰਟ Microsoft Learn MCP ਟੂਲ ਨੂੰ ਹਾਰਡਕੋਡ ਕਰਦਾ ਹੈ। ਰੂਪਰੇਖਾ ਬਣਾਓ ਕਿ ਤੁਸੀਂ ਇਸ ਟੂਲ ਨੂੰ ਕਿਵੇਂ
+   ਇੱਕ `agent-tools` Toolbox ਵਿੱਚ ਲਿਜਾ ਕੇ ਮੁੜ ਨਿਰਦੇਸ਼ਿਤ ਕਰੋਗੇ `main.py` Toolbox ਖਪਤਕਾਰ
+   ਐਂਡਪੌਇੰਟ ਵੱਲ। ਕਿਹੜੀਆਂ ਚੀਜ਼ਾਂ ਬਦਲਣਗੀਆਂ `main.py`? ਹੁਣ ਉੱਥੇ ਕੀ ਨਹੀਂ ਰਹੇਗਾ?
+2. **ਵਰਜਨ ਅੱਪਗ੍ਰੇਡ ਦੀ ਯੋਜਨਾ ਬਣਾਓ.** ਤੁਹਾਨੂੰ ਪੰਜ
+   ਏਜੰਟਾਂ ਵੱਲੋਂ ਵਰਤੇ ਜਾ ਰਹੇ ਚਾਲੂ Toolbox ਵਿੱਚ Web Search ਟੂਲ ਜੋੜਨਾ ਹੈ। ਬਣਾਉਣ → ਜਾਂਚਣ → ਤਰੱਕੀ ਦੇਣ ਦੀ ਲੜੀ ਸਮਝਾਓ ਅਤੇ ਦੱਸੋ ਕਿ ਪੰਜਾਂ ਵਿੱਚੋਂ ਕਿਸੇ ਵੀ ਏਜੰਟ ਨੂੰ
+   ਮੁੜ ਤੈਨਾਤ ਕਰਨ ਦੀ ਲੋੜ ਕਿਉਂ ਨਹੀਂ।
+3. **ਪ੍ਰਮਾਣੀਕਰਨ ਪਛਾਣਾਂ ਚੁਣੋ.** OAuth-ਅਧਾਰਿਤ MCP ਟੂਲ ਨੂੰ
+   Toolbox ਰਾਹੀਂ ਕਾਲ ਕਰਨ ਵਾਲੇ ਹੋਸਟ ਕੀਤੇ ਏਜੰਟ ਲਈ, ਉਹਨਾਂ ਪਛਾਣਾਂ ਦੀ ਸੂਚੀ ਦਿਓ ਜਿਨ੍ਹਾਂ ਨੂੰ **Foundry User** ਭੂਮਿਕਾ ਚਾਹੀਦੀ ਹੈ ਅਤੇ ਇਸਦਾ ਕਾਰਨ ਦੱਸੋ।
+4. **ਸੁਰੱਖਿਆ-ਸੀਮਾ ਕਿੱਥੇ ਲਾਗੂ ਹੁੰਦੀ ਹੈ.** ਮਾਡਲ-ਪੱਧਰੀ ਸਮੱਗਰੀ ਫ਼ਿਲਟਰ ਅਤੇ
+   Toolbox ਸੁਰੱਖਿਆ-ਸੀਮਾ ਵਿੱਚ ਫ਼ਰਕ ਸਮਝਾਓ ਅਤੇ ਇੱਕ ਅਜਿਹੀ ਸਥਿਤੀ ਦੱਸੋ ਜਿੱਥੇ ਖਾਸ ਤੌਰ 'ਤੇ Toolbox ਸੁਰੱਖਿਆ-ਸੀਮਾ ਦੀ ਲੋੜ ਹੋਵੇ।
+
+---
+
+## ਸੰਬੰਧਿਤ: skills
+
+Toolbox ਸਾਂਝੇ ਕਰਦਾ ਹੈ **ਟੂਲ** (ਉਹ ਚੀਜ਼ਾਂ ਜਿਨ੍ਹਾਂ ਨੂੰ ਏਜੰਟ ਕਾਲ ਕਰ ਸਕਦਾ ਹੈ). ਇੱਕ **skill** ਸਾਂਝਾ ਕਰਦੀ ਹੈ **ਹਦਾਇਤਾਂ** (ਜਾਣਕਾਰੀ ਦਾ ਵਰਜਨਬੱਧ ਪੈਕੇਜ, ਜਿਸਦੀ ਪਾਲਣਾ ਏਜੰਟ ਕਰਦਾ ਹੈ). [ਪਾਠ 14](../lesson-14-memory-and-skills/README.md) (ਪ੍ਰੀਵਿਊ) ਦੋਵਾਂ ਦੀ ਤੁਲਨਾ ਕਰਦਾ ਹੈ ਅਤੇ skill ਬਣਾਉਣ ਤੇ ਵਰਜਨ ਕਰਨ ਦਾ ਤਰੀਕਾ ਦਿਖਾਉਂਦਾ ਹੈ।
 
 ---
 
 ## ਸਰੋਤ
 
-- [Foundry ਵਿੱਚ Toolbox ਬਣਾਉ, ਟੈਸਟ ਅਤੇ ਡਿਪਲੋਇ ਕਰੋ](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/toolbox)
-- [ਟੂਲ ਕੈਟਾਲੌਗ — Foundry Agent Service](https://learn.microsoft.com/azure/foundry/agents/concepts/tool-catalog)
-- [Microsoft Agent Framework — Microsoft Foundry ਪ੍ਰੋਵਾਈਡਰ (ਟੂਲ)](https://learn.microsoft.com/agent-framework/agents/providers/microsoft-foundry)
-- [Guardrails ਦਾ ਜਾਇਜ਼ਾ](https://learn.microsoft.com/azure/foundry/guardrails/guardrails-overview)
+- [Foundry ਵਿੱਚ Toolbox ਬਣਾਓ, ਜਾਂਚੋ ਅਤੇ ਤੈਨਾਤ ਕਰੋ](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/toolbox)
+- [ਟੂਲ ਕੈਟਾਲਾਗ — Foundry Agent Service](https://learn.microsoft.com/azure/foundry/agents/concepts/tool-catalog)
+- [Microsoft Agent Framework — Microsoft Foundry ਪ੍ਰਦਾਤਾ (ਟੂਲ)](https://learn.microsoft.com/agent-framework/agents/providers/microsoft-foundry)
+- [Guardrails ਬਾਰੇ ਜਾਣਕਾਰੀ](https://learn.microsoft.com/azure/foundry/guardrails/guardrails-overview)
 - [VS Code ਵਿੱਚ Foundry ਨਾਲ ਸ਼ੁਰੂਆਤ ਕਰੋ (Foundry Toolkit)](https://learn.microsoft.com/azure/ai-foundry/how-to/develop/get-started-projects-vs-code)
 - [Model Context Protocol](https://modelcontextprotocol.io/)
+- [Foundry Agent Service ਬਾਰੇ ਜਾਣਕਾਰੀ](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Foundry Agent Service ਵਿੱਚ prompt agent](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Prompt agentਾਂ ਨਾਲ Microsoft Copilot harness ਵਰਤੋ (ਪ੍ਰੀਵਿਊ)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Microsoft Copilot harness ਦਾ ਐਲਾਨ ਅਤੇ ਹੋਸਟ ਕੀਤੇ ਏਜੰਟ ਦੀ ਲਚਕ](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Copilot Studio ਵਿੱਚ Microsoft Copilot harness ਨਾਲ ਸੰਚਾਲਿਤ ਏਜੰਟ](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Microsoft 365 Copilot ਲਈ ਘੋਸ਼ਣਾਤਮਕ ਅਤੇ ਕਸਟਮ ਇੰਜਣ ਏਜੰਟਾਂ ਦੀ ਤੁਲਨਾ ਕਰੋ](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Microsoft Agent Framework ਦਾ Foundry Agent Service ਨਾਲ ਏਕੀਕਰਨ](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 
 ---
 
-**ਪਿਛਲਾ:** [Lesson 5 — Production Hosted Agents](../lesson-5-hosted-agents-production/README.md)
-&nbsp;·&nbsp; **ਅਗਲਾ:** [Lesson 7 — Multi-Agent & A2A](../lesson-7-multi-agent-a2a/README.md)
+**ਪਿਛਲਾ:** [ਪਾਠ 5 — ਪ੍ਰੋਡਕਸ਼ਨ ਵਿੱਚ ਹੋਸਟ ਕੀਤੇ ਏਜੰਟ](../lesson-5-hosted-agents-production/README.md)
+&nbsp;·&nbsp; **ਅਗਲਾ:** [ਪਾਠ 7 — ਬਹੁ-ਏਜੰਟ ਅਤੇ A2A](../lesson-7-multi-agent-a2a/README.md)
 
 ---
 

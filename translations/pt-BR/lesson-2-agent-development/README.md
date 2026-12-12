@@ -1,41 +1,30 @@
 # Lição 2 Desenvolvimento de Agentes
 
-Bem-vindo à segunda lição do curso "Construindo Agentes de IA do Zero à Produção"!
-
-Nesta lição, abordaremos:
-
-- As ferramentas para criar nossos Agentes de IA
-  
-- Instruções de configuração para nossos recursos de desenvolvimento
-
-- Melhores práticas para desenvolvimento de Agentes de IA
-  
-- Passo a passo do código para criar nossos Agentes de IA
-  
-Vamos começar olhando as ferramentas que usaremos para criar nossos Agentes de IA.
+Na Lição 1, você associou perguntas de integração a ferramentas. Aqui, você vai configurar seu primeiro agente local, verificar uma resposta no diretório de funcionários e ver como um coordenador encaminha uma solicitação a um especialista.
 
 ## Ferramentas e Instruções de Configuração
 
 ### Microsoft Foundry
 
-Para acessar Modelos de Linguagem de Grande Escala (LLMs), usaremos [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry). Há custos associados ao uso do Foundry, portanto certifique-se de seguir as instruções de configuração de conta se você ainda não tiver acesso.
+As amostras são executadas no seu processo Python e usam [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) para inferência de modelos e ferramentas hospedadas. Abrir a DevUI não implanta um agente. O envio de mensagens e o armazenamento de arquivos podem gerar cobranças.
 
 ### OpenAI Models
 
-Os exemplos de código dos agentes neste curso estão configurados para usar modelos OpenAI através do [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry).
+Os exemplos de código do agente neste curso estão configurados para usar modelos da OpenAI por meio do [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry).
 
-Use este guia para aprender como implantar um modelo usando o Foundry: [Implantar modelos do Microsoft Foundry no portal Foundry](https://learn.microsoft.com/azure/ai-foundry/foundry-models/how-to/deploy-foundry-models?view=foundry-classic)
-
-Escolha um modelo da série GPT-5 (por exemplo `gpt-5.1`) para este curso. Evite modelos aposentados como GPT-4o e GPT-4.1, que atingem o fim de vida em 2026.
+Siga [Configurar recursos do Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/tutorials/quickstart-create-foundry-resources) para implantar `gpt-5.1` para chat. Para solicitações de programação, implante também `gpt-5-codex` no mesmo projeto. Anote os **nomes das implantações**, que não precisam ser os nomes dos modelos.
 
 ### Microsoft Agent Framework
 
 Como mencionado anteriormente, usaremos o [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) tanto para criar quanto para orquestrar nossos Agentes de IA.
 
-Você precisará de **Python 3.12 ou superior**. Para instalar o Microsoft Agent Framework e outros pacotes necessários, execute o seguinte comando estando no diretório raiz deste projeto:
+Na raiz do repositório, crie um ambiente virtual com **Python 3.12 ou posterior** e ative-o. Em seguida, instale os pacotes do curso com versões fixadas:
 
 ```bash
-pip install -r requirements.txt
+python -m venv .venv
+# macOS/Linux: source .venv/bin/activate
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
 ### Autenticar com o Azure
@@ -49,8 +38,10 @@ az login
 az account set --subscription "<your-subscription-id>"
 ```
 
-Certifique-se de que sua conta tenha a **Azure AI User** função (ou equivalente) no Foundry
-projeto para que ela possa chamar as APIs de modelo e agente.
+Certifique-se de que sua conta tenha a **Foundry User** função no projeto Foundry para que possa criar
+e testar agentes. Essa função era chamada anteriormente de **Azure AI User**; ; seu ID de função e as permissões principais
+permanecem inalterados. Consulte [controle de acesso baseado em função do Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
+se o portal ainda exibir o nome antigo durante a implementação gradual da renomeação.
 
 ### Setup .env Variables
 
@@ -62,23 +53,25 @@ Para facilitar, você pode copiar o arquivo `.env.example` fornecido:
 cp .env.example .env
 ``` 
 
-Em seguida, preencha as duas variáveis que os agentes leem (o `FoundryChatClient` as detecta
-automaticamente):
+Preencha estas configurações de implantação:
 
-| Variável | O que é | Onde encontrá-la |
+| Variável | O que é | Onde encontrar |
 |----------|------------|------------------|
-| `FOUNDRY_PROJECT_ENDPOINT` | Seu endpoint do projeto Foundry, terminando em `/api/projects/<project>` | Portal Foundry → seu projeto → **Overview** → *Endpoints* |
-| `FOUNDRY_MODEL` | O nome da implantação do modelo em que seus agentes são executados (por exemplo `gpt-5.1`) | Portal Foundry → **Models + endpoints** |
+| `FOUNDRY_PROJECT_ENDPOINT` | Seu **projeto** endpoint, terminando em `/api/projects/<project>` | Portal do Foundry → seu projeto → **Visão geral** → *Endpoints* |
+| `FOUNDRY_MODEL` | O nome da implantação do modelo que seus agentes usam (por exemplo `gpt-5.1`) | Portal do Foundry → **Modelos + endpoints** |
+| `FOUNDRY_CODING_MODEL` | Implantação usada para programação (o padrão é `gpt-5-codex`) | Mesmo projeto → **Modelos + endpoints** |
 
 ### Create the employee vector store
 
-One sample — the **Employee Search Agent** — searches an employee directory held in a
-Microsoft Foundry **vector store**. Crie-o uma vez e copie o ID que ele imprimir para o seu `.env`
-como `VECTOR_STORE_ID` (execute a partir da raiz do repositório para que ele leia seu `.env`):
+O agente de funcionários, o fluxo de transferência e a pesquisa da Lição 3 consultam um diretório de funcionários armazenado em um
+Microsoft Foundry **armazenamento vetorial**. Crie-o uma vez e copie o ID exibido para o seu `.env`
+como `VECTOR_STORE_ID` (execute na raiz do repositório para que ele reconheça seu `.env`):
 
 ```bash
-python lesson-2-agent-development/setup_vector_store.py
+python setup_vector_store.py
 ```
+
+Ambos os pontos de entrada de configuração carregam o mesmo [`data/employees.md`](../data/employees.md) para um novo armazenamento; execute apenas um. Se você usar sua própria conta de armazenamento, verifique as [permissões de pesquisa de arquivos](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/file-search#prerequisites), incluindo **Storage Blob Data Contributor** para uploads.
 
 ### Run a sample
 
@@ -88,27 +81,43 @@ Cada agente executa sua própria DevUI local. Por exemplo:
 python lesson-2-agent-development/employee-search-agent.py
 ```
 
-Em seguida, abra a URL impressa `http://localhost:<port>` no seu navegador para conversar com o agente.
+Abra `http://localhost:8090`. Se o DevUI solicitar um token bearer, cole o **token local do DevUI** do terminal, não suas credenciais do Azure ou do GitHub. Experimente “Quem gerencia a equipe de Engenharia de IA?” e confira a resposta com [`data/employees.md`](../data/employees.md). Pare o servidor com Ctrl+C. Reutilize o armazenamento vetorial para a Lição 3; remova-o e o arquivo enviado do projeto ao terminar o curso.
 
 ## Os agentes nesta lição
 
 Cada exemplo é um agente independente construído com o Microsoft Agent Framework. Juntos, eles
 implementam os cenários que você projetou na [Lição 1](../lesson-1-agent-design/README.md):
 
-| Exemplo | Cenário da Lição 1 | Ferramenta usada | Porta |
+| Exemplo | Cenário da lição 1 | Ferramenta usada | Porta |
 |--------|-------------------|-----------|------|
-| `employee-search-agent.py` | Cenário 1 — Pesquisa de Funcionários | Pesquisa de **arquivos** hospedada no Foundry sobre um vector store | 8090 |
-| `task-recommendation-agent.py` | Cenário 2 — Recomendação de Tarefas | servidor **GitHub MCP** (ferramenta MCP hospedada) | 8095 |
-| `azure-learning-agent.py` | Cenário 3 — Assistente de Código (pesquisa) | servidor **Microsoft Learn MCP** (ferramenta MCP hospedada) | 8092 |
-| `coding-agent.py` | Cenário 3 — Assistente de Código (código) | **Code Interpreter** | 8093 |
-| `learning-recommendation-agent.py` | Agente de suporte | Learn MCP + raciocínio | 8091 |
-| `agent-orchestration.py` | Integra os cenários | Orquestração multi-agente de **handoff** | 8094 |
+| `employee-search-agent.py` | Cenário 1 — Pesquisa de funcionários | Hospedado no Foundry **pesquisa de arquivos** em um armazenamento vetorial | 8090 |
+| `task-recommendation-agent.py` | Cenário 2 — Recomendação de tarefas | **GitHub MCP** servidor (ferramenta MCP hospedada) | 8095 |
+| `azure-learning-agent.py` | Cenário 3 — Assistente de código (pesquisa) | **Microsoft Learn MCP** servidor (ferramenta MCP hospedada) | 8092 |
+| `coding-agent.py` | Cenário 3 — Assistente de código (código) | Modelo de codificação diretamente; sem ferramenta Code Interpreter | 8093 |
+| `learning-recommendation-agent.py` | Agente de apoio | Learn MCP + raciocínio | 8091 |
+| `agent-orchestration.py` | Encaminha perguntas sobre pessoas, aprendizado e programação (não chama o GitHub) | Multiagente **encaminhamento** orquestração | 8094 |
 
-> **Nota sobre o Agente de Recomendação de Tarefas.** `task-recommendation-agent.py` precisa de um
-> `GITHUB_PERSONAL_ACCESS_TOKEN` no seu `.env` (crie um em
-> <https://github.com/settings/personal-access-tokens/new>). Ele lê as atividades recentes no GitHub de um desenvolvedor e
-> recomenda 1–3 issues abertas que correspondam — exatamente ao design do Cenário 2.
-> Este é o único exemplo que chama o GitHub; os demais precisam apenas do seu projeto Foundry.
+Para testar um encaminhamento, inicie `python lesson-2-agent-development/agent-orchestration.py` e abra a porta 8094. Peça: “Mostre-me um exemplo em Python de uma Azure Function acionada por HTTP.” Veja se a triagem encaminha a solicitação ao agente de aprendizado para consultar a documentação e, em seguida, ao agente de programação para gerar um trecho de código. Revise o código gerado antes de executá-lo.
+
+> **Observação sobre o Agente de Recomendação de Tarefas.** `task-recommendation-agent.py` precisa de um
+> `GITHUB_PERSONAL_ACCESS_TOKEN` na sua `.env` (crie um em
+> <https://github.com/settings/personal-access-tokens/new>). Ele lê os commits recentes de um desenvolvedor no
+> GitHub e as issues abertas no repositório que você especificar. Use um token granular de curta duração
+> token com acesso somente leitura a **Contents** e **Issues** somente nos repositórios desejados.
+> O agente encaminha o token pelo Foundry para o GitHub. Não o cole no DevUI.
+
+Para comparar esses agentes em processo com um recurso versionado no Foundry, continue para o [exemplos de agentes de prompt salvos e de harness do Microsoft Copilot](./saved-agents/README.md). Para permitir que um usuário converse com um agente em vez de digitar, veja [Lição 11: agentes de voz](../lesson-11-voice-agents/README.md).
+
+## Recursos
+
+- [Visão geral do Serviço de Agentes do Foundry](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Agentes de prompt no Serviço de Agentes do Foundry](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Use o harness do Microsoft Copilot com agentes de prompt (versão prévia)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Anúncio do harness do Microsoft Copilot e resiliência de agentes hospedados](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agentes baseados no harness do Microsoft Copilot no Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Compare agentes declarativos e de mecanismo personalizado para o Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Integração do Microsoft Agent Framework com o Serviço de Agentes do Foundry](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Controle de acesso baseado em função no Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
 
 ---
 

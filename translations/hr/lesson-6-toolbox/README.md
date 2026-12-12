@@ -1,297 +1,305 @@
-# Lekcija 6: Microsoft Toolbox — Upravljani alati za agente
+# Lekcija 6: Microsoft Toolbox — upravljani alati za agente
 
-Prema [Lekciji 5](../lesson-5-hosted-agents-production/README.md) vaš hostirani agent radi u
-produkciji s pohranom i upravljačkim pristupom koji vaša organizacija treba. Ali pogledajte unazad
-Lekciju 4 agenta: svaki je alat bio **ugrađen** u `main.py` — Microsoft Learn MCP URL,
-vektorska pohrana za pretraživanje datoteka i tako dalje. To funkcionira za jednog agenta. To **ne**
-skalira za organizaciju s desecima agenata i timova.
+Autor: [Lekcija 5](../lesson-5-hosted-agents-production/README.md) vaš hostani agent radi u
+produkciji sa spremištem i upravljanjem kakvi su potrebni vašoj organizaciji. No, prisjetite se
+agenta iz Lekcije 4: svaki je alat bio **tvrdo kodiran** u `main.py` — URL poslužitelja Microsoft Learn MCP, vektorsko spremište za pretraživanje datoteka i tako dalje. To funkcionira za jednog agenta. Ali
+vektorsko spremište za pretraživanje datoteka i tako dalje. To funkcionira za jednog agenta. Ali **ne** skalira na
+organizaciju s desecima agenata i timova.
 
-Ova lekcija uvodi **Microsoft Toolbox**: način na koji Foundry omogućuje definiranje kuriranog skupa
-alata **jednom**, njihovo **centralizirano** upravljanje i izlaganje svakom agentu putem **jedinstvene,
-upravljane krajnje točke**.
+Ova lekcija predstavlja **Microsoft Toolbox**: način na koji vam Foundry omogućuje definiranje odabranog skupa
+alata **jednom**, upravljanje njima **centralno**, i njihovo izlaganje bilo kojem agentu putem **jedinstvene
+upravljane krajnje točke**. Usluga [Toolbox općenito je dostupna](https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-july-august-2026/);
+pojedinačni alati i integracije za klijente mogu imati drukčiji status izdanja.
 
 ## Ciljevi učenja
 
 Do kraja ove lekcije moći ćete:
 
-- Objasniti problem širenja alata koje Toolbox rješava.
-- Opišite stupove **Izgradnja** i **Konzumacija** te vrste alata koje toolbox može sadržavati.
-- **Izgraditi** verziju toolboxa koristeći Foundry SDK.
-- **Konzumirati** toolbox iz Microsoft Agent Framework hostiranog agenta preko jedne MCP krajnje točke.
-- Koristiti **verzioniranje** za isporuku promjena alata bez promjena u kodu agenta ili ponovnog implementiranja.
-- Primijeniti **upravljanje**: RBAC, injekciju vjerodajnica i pravila guardrail (RAI).
+- Objasniti problem širenja alata koji Toolbox rješava.
+- Opisati kako izraditi, pronaći, koristiti i upravljati alatima u Toolboxu.
+- **Izraditi** verziju alatnog okvira pomoću Foundry SDK-a.
+- **Koristiti** alatni okvir iz lokalnog agenta Microsoft Agent Framework putem jedne MCP krajnje točke.
+- Koristiti **upravljanje verzijama** za isporuku izmjena alata bez izmjena koda agenta ili ponovne implementacije.
+- Primijeniti **upravljanje**: RBAC-om, umetanjem vjerodajnica i pravilima zaštitnih ograda (RAI) zaštitnih ograda.
 
 ---
 
 ## Preduvjeti
 
-1. Završene [Lekcija 4](../lesson-4-agentdeployment/README.md) i idealno
-   [Lekcija 5](../lesson-5-hosted-agents-production/README.md).
-2. **Microsoft Foundry** projekt s dopuštenjem za stvaranje i upravljanje toolbox resursima.
-3. Autentificiran **Azure CLI**: `az login`. Foundry toolbox API-ji zahtijevaju
-   opseg tokena `https://ai.azure.com/.default` (kako je prikazano u kodu dolje).
-4. **Python 3.12+** s instaliranim ovisnostima tečaja (`pip install -r ../requirements.txt`).
-5. Trenutno, ne zastarjelo implementiranje modela (na primjer `gpt-5.1`). Izbjegavajte zastarjele GPT-4o / GPT-4.1.
+1. Dovršili ste [Lekciju 4](../lesson-4-agentdeployment/README.md) i po mogućnosti
+   [Lekciju 5](../lesson-5-hosted-agents-production/README.md).
+2. Projekt **Microsoft Foundry** s dozvolom za stvaranje resursa alatnog okvira i upravljanje njima.
+3. **Azure CLI** s autentifikacijom: `az login`. Primjer traži tokene za
+   `https://ai.azure.com/.default` pomoću vašeg identiteta razvojnog inženjera.
+4. **Python 3.12+** s instaliranim ovisnostima kolegija (`python -m pip install -r requirements.txt`
+   iz korijenske mape repozitorija).
+5. Implementacija modela (na primjer `gpt-5.1`). U korijenskoj mapi `.env`, postavite `FOUNDRY_PROJECT_ENDPOINT`
+   na krajnju točku svojeg projekta, a `FOUNDRY_MODEL` na **naziv implementacije**.
 
 ---
 
 ## 1. Problem: širenje alata
 
-Jedan agent može ovisiti o mnogim alatima — REST API-jima, MCP poslužiteljima, konektorima i tokovima — svaki
-s vlastitim modelom autentifikacije i odgovarajućim timom. Kako se širimo preko organizacije:
+Pojedinačni agent može ovisiti o mnogim alatima — REST API-jima, MCP poslužiteljima, konektorima i tijekovima rada — od kojih svaki
+ima vlastiti model provjere autentičnosti i tim koji je za njega odgovoran. Kako se širite unutar organizacije:
 
-- Timovi **ponovno neovisno implementiraju iste alate**.
-- **Vjerodajnice se dupliciraju** preko agenata i repozitorija.
-- **Upravljanje postaje nekonzistentno** — svaki agent provodi (ili zaboravlja) pravila samostalno.
-- Postoji **malo vidljivosti** u koji alati postoje ili tko ih koristi.
+- Timovi **ponovno implementiraju iste alate** neovisno jedni o drugima.
+- **Vjerodajnice se dupliciraju** među agentima i repozitorijima.
+- **Upravljanje postaje nedosljedno** — svaki agent sam provodi (ili zanemaruje) pravila.
+- Nedostaje **vidljivost** alata koji postoje i onih koji ih upotrebljavaju.
 
-Razvijači zapinju — ne zato što modeli nisu sposobni, nego zato što **integracija alata postaje
+Razvojni inženjeri zastaju — ne zato što modeli nisu sposobni, nego zato što **integracija alata postaje
 usko grlo**.
 
 ```mermaid
 flowchart LR
-    subgraph BEFORE["❌ Bez Toolboxa"]
-        A1[Agent A] --> W1[Web API + vjerodajnice]
-        A1 --> M1[MCP server + vjerodajnice]
-        A2[Agent B] --> W2[Web API + ponovno vjerodajnice]
-        A2 --> S1[AI pretraživanje + vjerodajnice]
-        A3[Agent C] --> M2[MCP server + ponovno vjerodajnice]
+    subgraph BEFORE["❌ Without Toolbox"]
+        A1[Agent A] --> W1[Web API + creds]
+        A1 --> M1[MCP server + creds]
+        A2[Agent B] --> W2[Web API + creds again]
+        A2 --> S1[AI Search + creds]
+        A3[Agent C] --> M2[MCP server + creds again]
     end
 
-    subgraph AFTER["✅ S Toolboxom"]
+    subgraph AFTER["✅ With Toolbox"]
         B1[Agent A] --> TB
         B2[Agent B] --> TB
         B3[Agent C] --> TB
-        TB["Toolbox<br/>(jedna MCP krajnja točka)"] --> T1[Web pretraživanje]
+        TB["Toolbox<br/>(single MCP endpoint)"] --> T1[Web Search]
         TB --> T2[MCP server]
-        TB --> T3[Azure AI pretraživanje]
-        TB -.governed by default.-> G[(Vjerodajnice · Pravila · Promatranje)]
+        TB --> T3[Azure AI Search]
+        TB -.governed by default.-> G[(Credentials · Policy · Observability)]
     end
 ```
 
-Poduzeća već imaju infrastrukturu — pristupnike, trezore vjerodajnica, pravila, nadzor.
-Ono što je nedostajalo je iskustvo za programere koje to pakira u nešto **ponovno upotrebljivo,
-otkrivajuće i po zadanim postavkama upravljano**. To je Toolbox.
+Poduzeća već imaju infrastrukturu — pristupnike, trezore vjerodajnica, pravila i vidljivost.
+Nedostajalo je razvojno iskustvo koje to objedinjuje u nešto **što se može ponovno upotrijebiti,
+pronaći i kojim se upravlja prema zadanim postavkama**. To je Toolbox.
 
 ---
 
-## 2. Što je Toolbox
+## 2. Što je alatni okvir
 
-**Toolbox** je **upravljani Foundry resurs**. Definirate kurirani skup alata jednom, upravljate njima
-centralno u Foundryju i izlažete ih putem **jedne MCP-kompatibilne krajnje točke** koju bilo koji
+Alatni okvir **Toolbox** jest **upravljani resurs Foundryja**. Jednom definirate odabrani skup alata, centralno upravljate
+njima u Foundryju i izlažete ih putem **jedne krajnje točke kompatibilne s MCP-om** koju može koristiti svaki
+agent. Tijekom izvođenja platforma obrađuje **umetanje vjerodajnica, osvježavanje tokena i
+provedbu pravila za poduzeća**.
 
-agent može koristiti. Tijekom izvođenja platforma upravlja **ubacivanjem vjerodajnica, osvježavanjem tokena i
-provođenjem korporativnih pravila**.
+Budući da je alatni okvir upravljani resurs, možete dodavati, uklanjati ili ponovno konfigurirati alate **bez
+izmjene koda agenta** — agent se uvijek povezuje s istom krajnjom točkom.
 
-Budući da je toolbox upravljani resurs, možete dodavati, uklanjati ili rekonfigurirati alate **bez
-mijenjanja koda u vašem agentu** — agent se uvijek povezuje na isti endpoint.
+Pregled [alata Toolbox](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/toolbox-overview)
+opisuje četiri načina rada s alatima:
 
-Toolbox pokriva životni ciklus alata kroz četiri stupca; **Build** i **Consume** su dostupni
-danas:
+| Stup | Što omogućuje |
+|--------|-----------------|
+| **Izrada** | Odabir alata, konfiguriranje njihovih veza i objava verzije. |
+| **Otkrivanje** | Pretraživanje alata radi pronalaženja relevantnih alata bez navođenja svake definicije u svakom zahtjevu modelu. |
+| **Korištenje** | Povezivanje agenta s jednom krajnjom točkom kompatibilnom s MCP-om radi otkrivanja i pozivanja alata. |
+| **Upravljanje** | Centralno upravljanje pristupom, pravilima i promicanjem verzija. |
 
-| Stupac | Status | Što omogućava |
-|--------|--------|-----------------|
-| **Build** | Dostupno danas | Odaberite alate, centralno konfigurirajte autentifikaciju, objavite ponovo upotrebljivi toolbox kojeg svaki tim može koristiti. |
-| **Consume** | Dostupno danas | Povežite bilo koji agent s jednim MCP-kompatibilnim endpointom kako biste dinamički otkrili i pozvali sve alate u toolboxu. |
-
-Površina potrošnje je **otvorena**: bilo koji runtime ili klijent kompatibilan s MCP može koristiti toolbox —
+Sučelje za korištenje je **otvoreno**: bilo koje okruženje izvođenja ili klijent kompatibilan s MCP-om može koristiti alatni okvir —
 Microsoft Agent Framework, LangGraph, GitHub Copilot, Claude Code, Microsoft Copilot Studio ili
 prilagođeni kod.
 
-### Tipovi alata koje toolbox može sadržavati
+Alatni okviri dijele se među različitim vrstama agenata; nisu rezervirani za hostane agente.
+Prompt agent koji upotrebljava okruženje Microsoft Copilot **(pretpregleda)** može pozivati alatni okvir, no njegov vlastiti
+identitet instance mora imati ulogu **Foundry User** u projektu, neovisno o ulozi vašeg korisnika.
+Dodijelite tu ulogu tek nakon stvaranja agenta; pogledajte
+[preduvjete za identitet okruženja](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness#prerequisites).
+
+### Vrste alata koje alatni okvir može sadržavati
 
 Web Search · MCP · Azure AI Search · Code Interpreter · File Search · OpenAPI · **Agent-to-Agent
-(A2A)** · Fabric IQ · Tool Search · Work IQ · Browser Automation · Reference vještina, plus
-**Guardrail (RAI) pravilo** primijenjeno na razini toolboxa.
+(A2A)** · Fabric IQ · Tool Search · Work IQ · Browser Automation · reference na vještine (pretpregleda), kao i
+**pravilo (RAI) zaštitne ograde** primijenjeno na razini alatnog okvira.
 
-> **Savjet:** Dodajte `description` za **svaki** alat kako bi model mogao odabrati pravi. Toolbox
-> dopušta najviše **jedan alat bez imena po tipu** — dajte svakom dodatnom primjerku istog tipa
-> jedinstveno `name`, inače ćete dobiti `invalid_payload` grešku.
+> **Savjet:** Upotrijebite različite nazive i jasne opise kako bi model mogao razlikovati slične alate.
+> U vodiču za [Toolbox](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/toolbox)
+> provjerite koji su alati podržani po regiji, modelu i klijentu.
 
 ---
 
-## 3. Izgradite toolbox
+## 3. Izrada alatnog okvira
 
-Toolboxi se upravljaju pomoću Foundry SDK-a (Python/.NET/JavaScript), REST API-ja, `azd` i
-**Microsoft Foundry Toolkit za VS Code**. Evo Python (`azure-ai-projects`) obrasca:
+Uz paket `azure-ai-projects` kolegija upotrijebite `project.toolboxes.create_version` i klasu alata namijenjenu alatnom okviru. Sljedeći primjer objavljuje verziju koja sadrži pretraživanje dokumentacije
+Microsoft Learn samo za čitanje.
+Microsoft Learn samo za čitanje. **Pokretanjem se zapisuje u vaš projekt Foundry**. Ako već
+imate alatni okvir, preskočite ovaj korak i upotrijebite njegovu krajnju točku za korištenje.
 
 ```python
-from azure.identity import DefaultAzureCredential
+import os
+
 from azure.ai.projects import AIProjectClient
-from azure.ai.projects.models import MCPTool, ToolboxSearchPreviewTool, WebSearchTool
+from azure.ai.projects.models import MCPToolboxTool
+from azure.identity import AzureCliCredential
+from dotenv import load_dotenv
 
-endpoint = "https://<your-foundry-account>.services.ai.azure.com/api/projects/<your-project>"
-project = AIProjectClient(endpoint=endpoint, credential=DefaultAzureCredential())
-
-toolbox_version = project.toolboxes.create_toolbox_version(
-    name="agent-tools",
-    description="Web search + an MCP server + tool search",
-    tools=[
-        WebSearchTool(),
-        MCPTool(
-            server_label="myserver",
-            server_url="https://your-mcp-server.example.com",
-            require_approval="never",
-            project_connection_id="my-key-auth-connection",  # vjerodajnice se nalaze u Foundryju
-        ),
-        ToolboxSearchPreviewTool(),
-    ],
-)
-print(f"Created toolbox: {toolbox_version.name}, version: {toolbox_version.version}")
+load_dotenv()
+with AzureCliCredential() as credential, AIProjectClient(
+    endpoint=os.environ["FOUNDRY_PROJECT_ENDPOINT"], credential=credential
+) as project:
+    version = project.toolboxes.create_version(
+        name="agent-tools",
+        tools=[
+            MCPToolboxTool(
+                server_label="learn",
+                server_url="https://learn.microsoft.com/api/mcp",
+                allowed_tools=["microsoft_docs_search"],
+                require_approval="always",
+            )
+        ],
+    )
+    print(version.name, version.version)
 ```
 
-Obratite pažnju na ono što **ne radite**: nema tajni u agentu. Vjerodajnice drži Foundry
-**povezivanje** (`project_connection_id`) i platforma ih ubacuje tijekom poziva.
-
-> **Napomena o pregledu.** Upravljanje toolboxom (kreiranje/azuriranje verzija) je značajka u pregledu.
-> Operacije `project.toolboxes.*` prikazane gore dostupne su u preview SDK izdanjima, REST API-ju, `azd`,
-> i **Foundry Toolkitu za VS Code** — **nisu** u fiksiranoj verziji `azure-ai-projects` koja se
-> koristi drugdje u ovom tečaju. Smatrajte ovaj isječak kao oblik faze Build; za
-> vođeni proces, kreirajte toolbox u **Foundry portalu** ili **Foundry Toolkitu**. Faza
-> **Consume** dolje radi s fiksiranim SDK-om tečaja danas.
+Javni MCP poslužitelj Learn ne treba vjerodajnicu za daljnju vezu. Za zaštićeni poslužitelj
+konfigurirajte vezu u Foundryju **vezu** i pozovite je putem `project_connection_id`; nemojte stavljati API
+ključ u svojeg agenta. Alatnim okvirima možete upravljati i putem REST API-ja `azd`, ili Foundry Toolkita.
 
 ---
 
-## 4. Koristite toolbox iz svog agenta
+## 4. Korištenje alatnog okvira iz agenta
 
-Toolbox izlaže **MCP endpoint**. Postoje dva obrasca:
+Alatni okvir izlaže **MCP krajnju točku**. Postoje dva načina:
 
-| Uloga | Endpoint | Kada koristiti |
+| Uloga | Krajnja točka | Kada se koristi |
 |------|----------|-------------|
-| **Korisnik toolboxa** | `{project_endpoint}/toolboxes/{name}/mcp?api-version=v1` | Povežite agente. Uvijek servisira **zadanu verziju**. |
-| **Razvijač toolboxa** | `{project_endpoint}/toolboxes/{name}/versions/{version}/mcp?api-version=v1` | Testirajte određenu verziju prije promocije. |
+| **Korisnik alatnog okvira** | `{project_endpoint}/toolboxes/{name}/mcp?api-version=v1` | Povezivanje agenata. Uvijek poslužuje **zadanu verziju**. |
+| **Razvojni inženjer alatnog okvira** | `{project_endpoint}/toolboxes/{name}/versions/{version}/mcp?api-version=v1` | Testiranje određene verzije prije njezina promicanja. |
 
+> **Povežite agente s *korisničkom* krajnjom točkom.** Budući da uvijek poslužuje zadanu verziju, možete
+> promicati nove verzije **bez izmjene koda agenta ili ponovne implementacije**.
 
-> **Povežite agente s *consumer* endpointom.** Budući da uvijek poslužuje zadanu verziju, vi
+### Povežite lokalnog agenta
 
-> može promovirati nove verzije **bez mijenjanja koda agenta ili ponovnog implementiranja**.
-
-### Integracija s agentom temeljenim na Microsoft Agent Framework
-
-Podsjetimo se da je agent iz Lekcije 4 dodao jedan tvrdo kodirani MCP alat s `client.get_mcp_tool(...)`. S
-Toolboxom umjesto toga usmjeravate **jedan** `MCPStreamableHTTPTool` na krajnju točku toolboxa — i agent
-dobiva **svaki** alat u toolboxu, centralno upravljan:
+[`toolbox_agent.py`](../../../lesson-6-toolbox/toolbox_agent.py) upotrebljava `FoundryToolbox`, koji pruža pretpregledno
+izdanje `agent-framework-foundry-hosting` paketa. Za razliku od hostanog MCP alata koji poziva usluga modela,
+ovaj se adapter izvodi u procesu agenta. Provjeru autentičnosti provodi za **otkrivanje alata i** pozive alata
+te preslikava postavke odobrenja za pojedine alate u alatnom okviru u zahtjeve za odobrenje u Agent Frameworku.
 
 ```python
-import httpx
-from azure.identity import DefaultAzureCredential, get_bearer_token_provider
-from agent_framework import MCPStreamableHTTPTool
+from agent_framework.foundry import FoundryChatClient, FoundryToolbox
 
-# Autentifikacija: Foundry toolbox zahtijeva https://ai.azure.com/.default opseg
-credential = DefaultAzureCredential()
-token_provider = get_bearer_token_provider(credential, "https://ai.azure.com/.default")
-http_client = httpx.AsyncClient(auth=_ToolboxAuth(token_provider), timeout=120.0)
-
-TOOLBOX_ENDPOINT = os.environ["TOOLBOX_ENDPOINT"]  # platforma umetnuta u vrijeme izvođenja
-
-mcp_tool = MCPStreamableHTTPTool(
-    name="toolbox",
-    url=TOOLBOX_ENDPOINT,
-    http_client=http_client,
-    load_prompts=False,
-)
-
-agent = chat_client.as_agent(
-    name="my-toolbox-agent",
-    instructions="You are a helpful assistant with access to Foundry toolbox tools.",
-    tools=[mcp_tool],
-)
+# In the sample, `credential` is your AzureCliCredential and `endpoint` is TOOLBOX_ENDPOINT.
+toolbox = FoundryToolbox(credential, url=endpoint)
+agent = FoundryChatClient(credential=credential).as_agent(name="ToolboxAgent", tools=[toolbox])
 ```
 
-Odgovarajući `.env` (napomena: koristite **trenutni** model poput `gpt-5.1`, **ne** povučeni
-`gpt-4o`):
+Postavite ove varijable u korijenskoj mapi `.env`. Upotrijebite pouzdanu HTTPS krajnju točku vlastitog alatnog okvira:
+adapter toj URL adresi šalje Foundry bearer token.
 
 ```env
 FOUNDRY_PROJECT_ENDPOINT=https://<account>.services.ai.azure.com/api/projects/<project>
 TOOLBOX_ENDPOINT=https://<account>.services.ai.azure.com/api/projects/<project>/toolboxes/agent-tools/mcp?api-version=v1
-AZURE_AI_MODEL_DEPLOYMENT_NAME=gpt-5.1
+FOUNDRY_MODEL=gpt-5.1
 ```
 
-> **Prvo provjerite.** Prije nego što povežete cijelog agenta, spojite MCP klijentski SDK (`pip install mcp`) na
-> **verzijsko specifičnu** krajnju točku i popišite alate da potvrdite da se učitavaju kako treba.
+> **Najprije provjerite.** Upotrijebite MCP klijent s autentifikacijom i **krajnju točku određene** verzije da biste pregledali nazive alata. Popis potvrđuje otkrivanje, ali ne i pristup nizvodnom servisu: isprobajte
+> `tools/list` poziv alata samo za čitanje prije promicanja verzije.
+> poziv alata samo za čitanje prije promicanja verzije.
 
-### Pokrenite primjer za korištenje
+### Pokrenite primjer korištenja
 
-Ova lekcija dolazi s pokretnim primjerom za potrošačku stranu, [`toolbox_agent.py`](../../../lesson-6-toolbox/toolbox_agent.py). Koristi
-isti `FoundryChatClient.get_mcp_tool(...)` obrazac kao što ste naučili u Lekciji 2, ali usmjerava jedan
-MCP alat na vašu **toolbox** krajnju točku — tako agent dobiva svaki centralno upravljani alat u toolboxu:
+Iz korijenske mape repozitorija:
 
 ```bash
-# U vašem .env postavite TOOLBOX_ENDPOINT na vaš krajnji korisnički endpoint alata, zatim:
 python lesson-6-toolbox/toolbox_agent.py
 ```
 
-Otvorite ispisani URL `http://localhost:8096` i postavite pitanje koje koristi jedan od alata u vašem
-toolboxu. Dodajte ili nadogradite alat u toolboxu i pitajte ponovno — **bez mijenjanja ovog
-koda** — da biste vidjeli centralno upravljanje i verzioniranje u akciji.
+Otvorite lokalni DevUI URL koji se ispisuje za priključak **8096**. Ako se to od vas zatraži, upotrijebite DevUI token ispisan u
+terminalu; namijenjen je samo ovoj lokalnoj sesiji. U gornjem primjeru zatražite „Pretraži Microsoft
+Learn i pronađi preduvjete za alatni okvir Foundry.” Pregledajte naziv i argumente alata prije
+odobravanja pretraživanja. Ako otkrivanje ili poziv vrati `401` ili `403`, provjerite koji identitet pristupa alatnom okviru i, zasebno, koja veza pristupa njegovoj nizvodnoj usluzi.
+koja veza pristupa njegovoj nizvodnoj usluzi.
+
+Da biste provjerili povezivanje u primjeru **bez Azurea**, pokrenite `python -m unittest discover -s tests -p test_toolbox_a2a.py`.
+Upotrebljava MCP poslužitelj na povratnoj adresi i sintetički token, a ne projekt Foundry.
 
 ---
 
-## 5. Verzioniranje: sigurno uvodite promjene alata
+## 5. Upravljanje verzijama: sigurna isporuka izmjena alata
 
-Verzioniranje toolboxa daje vam izričitu kontrolu nad trenutkom kada promjene stupaju na snagu:
+Upravljanje verzijama alatnog okvira daje vam izričitu kontrolu nad time kada izmjene stupaju na snagu:
 
-1. **Napravite** novu verziju toolboxa s ažuriranim skupom alata.
-2. **Testirajte** je na verzijsko specifičnoj (razvojnoj) krajnjoj točki.
-3. **Promovirajte** je u `default_version` kad ste spremni.
+1. **Izradite** novu verziju alatnog okvira s ažuriranim skupom alata.
+2. **Testirajte** je putem krajnje točke određene verzije za (razvojne inženjere) .
+3. **Promovirajte** je u `default_version` kada budete spremni.
 
-Svaki agent usmjeren na **potrošačku** krajnju točku automatski preuzima promoviranu verziju — **bez
-promjena koda, bez ponovne implementacije**. (Prva verzija koju napravite automatski se promovira u zadanu.)
+Svaki agent povezan s **korisničkom** krajnjom točkom automatski preuzima promoviranu verziju — **bez
+izmjena koda i ponovne implementacije**. (Prva verzija koju izradite automatski se promiče u zadanu.)
 
-Ovo je ekvivalent upravljanju alatima u blue/green implementaciji: validirate promjenu izolirano,
-zatim istovremeno promijenite zadanu verziju za svakog potrošača.
+Ovo je ekvivalent upravljanja alatima pristupu implementacije/blue-green: izmjenu provjerite u izolaciji,
+a zatim odjednom promijenite zadanu verziju za sve korisnike.
 
 ---
 
 ## 6. Upravljanje: kako Toolbox poboljšava kontrolu
 
-Toolbox je **upravljački po zadanim postavkama**. Poluge upravljanja koje biste trebali znati su:
+Toolboxom se **upravlja prema zadanim postavkama**. Poluge upravljanja koje trebate poznavati:
 
-- **RBAC.** Dodijelite ulogu **Foundry User** na projektu svakom identitetu: **razvojniku** koji
-  upravlja verzijama toolboxa, **upravljanom identitetu agenta** (za hostane agente koji pozivaju alate u
-  runtimeu), te, za OAuth tokove, **krajnjem korisniku** čiji se identitet proxyira.
-- **Centralizirane vjerodajnice.** Vjerodajnice alata nalaze se u Foundry **konekcijama**, ne u agentovom kodu
-  ni u `.env` datotekama. Platforma ih ubrizgava i osvježava tokene u runtimeu.
-- **Zaštitne ograde (RAI politika).** Povežite imenovanu odgovornu AI politiku na verziju toolboxa putem
-  `policies.rai_config.rai_policy_name`. Izvodi se na **razini toolboxa**, neovisno o bilo kakvom
-  filtriranju sadržaja na razini modela, pregledavajući ulaze i izlaze alata.
-- **Odobrenje MCP-a.** Za svaki alat `require_approval` kontrolira treba li poziv MCP alata imati odobrenje —
-  isti koncept tijeka odobrenja kakav ste vidjeli u [Lekcija 5 §7](../lesson-5-hosted-agents-production/README.md#7-hosted-mcp-tools--approval-workflows).
-- **Privatna mreža.** Toolbox podržava konfiguracije virtualne mreže za poduzeća koja
-  drže promet unutar svoje mreže.
-- **Vidljivost.** Budući da su alati centralno katalogizirani, konačno imate inventar što
-  postoji i tko ih koristi.
+- **RBAC.** Dodijelite ulogu **Foundry User** na projektu alatnog okvira **razvojnom inženjeru** koji
+  upravlja verzijama te, za OAuth tijekove, svakom **krajnjem korisniku** čiji se identitet posreduje.
+  Prompt agentima također je potrebno dodijeliti tu ulogu identitetu vlastite instance. Za hostane agente
+  provjerite zahtjeve za autentifikaciju identiteta pozivatelja i veze; nemojte pretpostavljati
+  da se vaše razvojne dozvole prenose na okruženje izvođenja.
+- **Centralizirane vjerodajnice.** Vjerodajnice alata pohranjuju se u **vezama**, Foundryja, a ne u kodu agenta
+  ili `.env` datotekama. Platforma ih umeće i osvježava tokene tijekom izvođenja.
+- **Zaštitne ograde (pravilo RAI).** Priložite imenovano pravilo odgovorne umjetne inteligencije verziji alatnog okvira putem
+  `policies.rai_config.rai_policy_name`. Ono se izvršava na **razini alatnog okvira**, neovisno o bilo kojem
+  filtru sadržaja na razini modela, provjeravajući ulaze i izlaze alata.
+- **Odobravanje MCP-a.** `tools/list` prikazuje pravilo za pojedini alat. Krajnja točka alatnog okvira **ne**
+  blokira `tools/call` za `require_approval="always"`: **okruženje izvođenja agenta** mora zaustaviti izvođenje i pričekati
+  odluku korisnika prije svakog poziva. Nemojte nadjačavati pravila metapodataka adaptera postavkom „nikad ne zahtijevaj”. Pogledajte
+  odluku korisnika prije svakog poziva. Nemojte nadjačavati pravila metapodataka adaptera postavkom „nikad ne zahtijevaj”. Pogledajte [Provođenje odobravanja alata](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/use-toolbox-hosted-agent#enforce-tool-approval).
+- **Privatno umrežavanje.** Toolbox podržava konfiguracije virtualne mreže za poduzeća koja žele
+  zadržati promet unutar svoje mreže.
+- **Vidljivost.** Budući da se alati katalogiziraju centralno, napokon dobivate pregled alata koji
+  postoje i onih koji ih koriste.
 
 ---
 
 ## Praktične vježbe
 
-1. **Preuređivanje Lekcije 4.** Agent iz Lekcije 4 tvrdo kodira Microsoft Learn MCP alat. Nacrtajte kako biste
-   premjestili taj alat u `agent-tools` toolbox i preusmjerili `main.py` na potrošačku krajnju točku toolboxa.
-   Koje se promjene događaju u `main.py`? Što više ne živi tamo?
-2. **Dizajnirajte povećanje verzije.** Trebate dodati Web Search alat u aktivni toolbox koji koriste pet
-   agenata. Opišite redoslijed create → test → promote i objasnite zašto nijedan od pet agenata
-   ne treba ponovno implementiranje.
-3. **Odaberite autentifikacijske identitete.** Za hostanog agenta koji kroz toolbox poziva MCP alat temeljen na OAuth-u,
-   navedite koji identiteti trebaju ulogu **Foundry User** i zašto.
-4. **Postavljanje zaštitne ograde.** Objasnite razliku između filtriranja sadržaja na razini modela i
-   zaštitne ograde toolboxa, i navedite jedan scenarij gdje vam je specifično potrebna zaštitna ograda toolboxa.
+1. **Refaktorirajte Lekciju 4.** Agent iz Lekcije 4 ima tvrdo kodiran MCP alat Microsoft Learn. Skicirajte kako biste
+   premjestili taj alat u `agent-tools` alatni okvir i preusmjerili `main.py` na korisničku krajnju točku
+   alatnog okvira. Što se mijenja u `main.py`? Što se više ne pohranjuje ondje?
+2. **Osmislite promjenu verzije.** Trebate dodati alat Web Search u aktivni alatni okvir koji koristi pet
+   agenata. Opišite slijed izrada → testiranje → promicanje i objasnite zašto nijednog od pet agenata
+   ne treba ponovno implementirati.
+3. **Odaberite identitete za autentifikaciju.** Za hostani agent koji poziva MCP alat temeljen na OAuthu putem
+   alatnog okvira navedite koji identiteti trebaju ulogu **Foundry User** i zašto.
+4. **Mjesto primjene zaštitne ograde.** Objasnite razliku između filtra sadržaja na razini modela i
+   zaštitne ograde alatnog okvira te navedite jedan scenarij u kojemu je posebno potrebna zaštitna ograda alatnog okvira.
+
+---
+
+## Povezano: vještine
+
+Alatni okvir dijeli **alate** (stvari koje agent može pozivati). **Vještina** dijeli **upute** (paket znanja s verzijama koji agent slijedi). [Lekcija 14](../lesson-14-memory-and-skills/README.md) (pretpregleda) uspoređuje ih i pokazuje kako izraditi vještinu i upravljati njezinim verzijama.
 
 ---
 
 ## Resursi
 
-- [Stvorite, testirajte i implementirajte toolbox u Foundryju](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/toolbox)
+- [Stvaranje, testiranje i implementacija alatnog okvira u Foundryju](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/toolbox)
 - [Katalog alata — Foundry Agent Service](https://learn.microsoft.com/azure/foundry/agents/concepts/tool-catalog)
-- [Microsoft Agent Framework — Microsoft Foundry provider (tools)](https://learn.microsoft.com/agent-framework/agents/providers/microsoft-foundry)
+- [Microsoft Agent Framework — davatelj usluge Microsoft Foundry (alati)](https://learn.microsoft.com/agent-framework/agents/providers/microsoft-foundry)
 - [Pregled zaštitnih ograda](https://learn.microsoft.com/azure/foundry/guardrails/guardrails-overview)
-- [Započnite s Foundryjem u VS Code (Foundry Toolkit)](https://learn.microsoft.com/azure/ai-foundry/how-to/develop/get-started-projects-vs-code)
+- [Početak rada s Foundryjem u VS Codeu (Foundry Toolkit)](https://learn.microsoft.com/azure/ai-foundry/how-to/develop/get-started-projects-vs-code)
 - [Model Context Protocol](https://modelcontextprotocol.io/)
+- [Pregled usluge Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Prompt agenti u usluzi Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Korištenje okruženja Microsoft Copilot s prompt agentima (pretpregleda)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Najava okruženja Microsoft Copilot i otpornost hostanih agenata](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agenti koje pokreće okruženje Microsoft Copilot u Copilot Studiju](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Usporedite deklarativne agente i agente prilagođenog mehanizma za Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Integracija Microsoft Agent Frameworka s Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 
 ---
 
-**Prethodno:** [Lekcija 5 — Produkcijski hostani agenti](../lesson-5-hosted-agents-production/README.md)
-&nbsp;·&nbsp; **Sljedeće:** [Lekcija 7 — Više agenata & A2A](../lesson-7-multi-agent-a2a/README.md)
+**Prethodno:** [Lekcija 5 — Agenti s hostingom za produkciju](../lesson-5-hosted-agents-production/README.md)
+&nbsp;·&nbsp; **Sljedeće:** [Lekcija 7 — Više agenata i A2A](../lesson-7-multi-agent-a2a/README.md)
 
 ---
 

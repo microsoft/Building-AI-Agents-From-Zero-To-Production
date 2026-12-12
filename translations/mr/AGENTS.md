@@ -18,25 +18,38 @@ lesson-4-agentdeployment/         Deploy a hosted agent + OpenAI ChatKit front e
 lesson-5-hosted-agents-production/ Hosted Agents vs Capability Hosts, BYO storage, governance
 lesson-6-toolbox/                 Microsoft Toolbox: define + govern tools centrally
 lesson-7-multi-agent-a2a/         Multi-agent orchestration over the A2A protocol
+lesson-8-hosted-agents-on-aks/    Hosted agents on your own AKS cluster (preview) + AKS preflight check
+lesson-9-agent-optimizer/         Improve an agent with the Agent Optimizer (preview)
+lesson-10-routines/               Run agents on a schedule or an event with routines (preview)
+lesson-11-voice-agents/           Voice agents: a managed voice agent and a no-microphone client
+lesson-12-production-monitoring/  Tracing, KQL and continuous evaluation in production
+lesson-13-agent-cicd/             Evaluation and smoke-test gates for agents in GitHub Actions
+lesson-14-memory-and-skills/      Long-term memory and reusable skills (preview)
 ```
 
 मूळ दस्तऐवज: `README.md` (इथे सुरू करा), `MIGRATION-GUIDE.md` (SDK स्थलांतरण तपशील), `CHANGELOG.md`.
 
 ## सुवर्ण नियम
 
-1. **कधीही गुपिते कमिट करू नका.** फक्त `*.env.example` फाइल्स ट्रॅक केल्या जातात; वास्तविक `.env` फाइल्स
-   git-ignored आहेत. नमुन्यांमध्ये किंवा दस्तऐवजांमध्ये एंडपॉइंट्स, कीज, टोकन्स किंवा कनेक्शन स्ट्रिंग्ज हार्डकोड करू नका.
-2. **`translations/` किंवा `translated_images/` स्पर्श करू नका.** हे स्वयंचलितपणे
-   एका ट्रान्सलेशन GitHub Action द्वारा तयार केले जातात. कधीही त्यांना हँड-एडिट करू नका; स्रोत बदल शीर्षस्तरीय धडा
+1. **गुपिते कधीही कमिट करू नका.** फक्त `*.env.example` फाइल्स ट्रॅक केल्या जातात; वास्तविक `.env` फाइल्स
+   git-ignored असतात. नमुने किंवा दस्तऐवजांमध्ये endpoints, keys, tokens किंवा connection strings हार्डकोड करू नका.
+2. **यांना हात लावू नका `translations/` किंवा `translated_images/`.** हे आपोआप एका
+   translation GitHub Action द्वारे तयार केले जातात. त्यांचे संपादन कधीही हाताने करू नका; स्रोतामधील बदल फक्त lesson च्या वरच्या स्तरावरील
    फाइल्समध्येच करा.
-3. **कधीही जुनी मॉडेल वापरू नका.** चॅट/मूल्यमापनासाठी **`gpt-5.1`** आणि कोडिंगसाठी **`gpt-5-codex`** वापरा.
-   `gpt-4o`, `gpt-4.1`, किंवा कोणतेही निवृत्त मॉडेल आणू नका आणि *GitHub मॉडेल्स*
-   (30 जुलै 2026 पासून निवृत्त होणार) वापरु नका — सर्व मॉडेल्स Microsoft Foundry द्वारे सेवा पुरवली जातात.
-4. **सध्याचा SDK इंटरफेस वापरा.** नमुने `agent-framework` (pinned `requirements.txt` मध्ये)
-   वापरतात ज्यात `FoundryChatClient` आणि **Responses API** असते. जुने
-   `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` नमुने पुन्हा वापरू नका.
-5. **टर्मिनॉलॉजी अद्ययावत ठेवा:** *Microsoft Foundry* (नाही "Azure AI Foundry"), *Microsoft Agent
-   Framework*, *Hosted Agents*, *Capability Hosts*, *Microsoft Toolbox*, *MCP / Hosted MCP*, *A2A*.
+3. **अप्रचलित मॉडेल्स नकोत.** वापरा **`gpt-5.1`** चॅटसाठी/eval साठी आणि **`gpt-5-codex`** कोडिंगसाठी.
+   करू **नका** समाविष्ट `gpt-4o`, `gpt-4.1`, किंवा कोणतेही निवृत्त मॉडेल; तसेच *GitHub Models*
+   (30 जुलै 2026 रोजी निवृत्त झाले) — सर्व मॉडेल्स Microsoft Foundry द्वारे उपलब्ध केली जातात. मॉडेल्स निवृत्त होण्याच्या तारखा
+   [Learn च्या प्रकाशित वेळापत्रकानुसार](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule):
+   10 डिसेंबर 2026 पर्यंत, `gpt-5-codex` 17 मार्च 2027 रोजी निवृत्त होईल आणि `gpt-5.1` 13 जुलै 2027 रोजी निवृत्त होईल. साप्ताहिक
+   `check_model_lifecycle.py` रन 180 दिवस आधी इशारा देते आणि 60 दिवस आधी अयशस्वी होते. असे झाल्यास,
+   पर्यायी मॉडेल लागू करा, डीफॉल्ट बदला, `.env.example` फाइल्स `azure.yaml` आणि दस्तऐवजांमध्ये एकत्रितपणे बदल करा, आणि मर्ज करण्यापूर्वी
+   धड्यांमधील थेट तपासण्या पुन्हा करा.
+4. **सध्याचा SDK surface वापरा.** नमुने येथे निश्चित केलेल्या Agent Framework घटक पॅकेजेसना लक्ष्य करतात `requirements.txt`
+   यासह `FoundryChatClient` आणि **Responses API**. जुन्या
+   `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` पद्धती पुन्हा आणू नका.
+5. **सध्याची संज्ञा वापरा**: *Microsoft Foundry* ("Azure AI Foundry" नव्हे), *Microsoft Agent
+   Framework*, *Hosted Agents*, *Capability Hosts*, *Microsoft Toolbox*, *MCP / Hosted MCP*, *A2A*,
+   *तुमच्या स्वतःच्या AKS क्लस्टरवरील hosted agent (BYO AKS, पूर्वावलोकनात)*.
 
 ## सेटअप
 
@@ -62,24 +75,46 @@ cp .env.example .env         # नंतर आपला Foundry प्रकल
 
 ## बदलांची पुष्टी करणे
 
-कोणतीही युनिट-टेस्ट सुइट नाही; पुष्टीकरण statik + live आहे:
+हे वापरा [README मधील पडताळणी आदेश](./README.md#validate-the-samples).
+प्रत्येक Python करार चाचणी संच त्याच्या स्वतःच्या वातावरणात चालवा `requirements.txt`.
 
-- **Static gate (कमिटपूर्वी पास होणे आवश्यक):** प्रत्येक नमुन्याला बाइट-कंपाईल करा.
+- **स्थिर गुणवत्ता तपासणी (कमिट करण्यापूर्वी उत्तीर्ण झाली पाहिजे):** प्रत्येक नमुन्याचे बाइट-कंपाइल करा.
   ```bash
   python -m py_compile $(git ls-files '*.py')
   ```
-  Windows PowerShell वर:
+  Windows PowerShell मध्ये:
   ```powershell
   git ls-files '*.py' | ForEach-Object { python -m py_compile $_ }
   ```
-- **Markdown links:** CI `static` जॉब `markdown-link-check`
-  चालवते (कॉन्फिग: `.github/workflows/markdown-link-check-config.json`). कोणतेही नवीन बाह्य दुवे
-  HTTP 200 रीझॉल्व होतात का ते तपासा.
-- **Smoke test:** `.github/workflows/smoke-test-hosted-agent.yml` AI स्मोक टेस्ट अॅक्शन चालवते
-  एक तैनात होस्टेड एजंटवर (`workflow_dispatch`, OIDC). लाइव्ह एजंट रनसाठी Azure प्रवेश आवश्यक आहे.
+- **Markdown दुवे:** CI lychee वापरून सर्व स्रोत Markdown तपासते. स्थानिक अँकर्स ऑफलाइन तपासा
+  आणि सार्वजनिक दुवे याच्या मदतीने `.github/lychee.toml`.
+- **ऑफलाइन कॉन्ट्रॅक्ट चाचण्या:** `tests/test_repository_contracts.py` एखादे azd
+  `azure.yaml` गहाळ प्रकल्प, एंट्री पॉइंट किंवा Dockerfile कडे निर्देश करते, README किंवा
+  `.env.example` दस्तऐवजांमध्ये नोंद नसलेले व्हेरिएबल वाचते, किंवा CI मॅट्रिक्समध्ये चाचणी संच नसल्यास बिल्ड अयशस्वी करते. हे स्रोतांमध्ये पुढील गोष्टीही शोधते:
+  निवृत्त मॉडेल, जुने क्लायंट, GitHub Models एंडपॉइंट आणि उघड ओळखचिन्हे किंवा सिक्रेट्स. याचे
+  संदेश फाइल आणि नियम सांगतात, पण जुळलेले मूल्य कधीच दाखवत नाहीत.
+- **azd व्याख्या आणि दस्तऐवजीकरण केलेल्या आज्ञा:** हा `manifests` CI जॉब सूचीबद्ध azd एक्स्टेंशन्स स्थापित करतो
+  मध्ये `.github/azd-extensions.txt`चालवतो `azd ai agent doctor --local-only` प्रत्येक `azure.yaml` तो
+  शोधतो, आणि चालवतो `python .github/scripts/check_azd_docs.py`जे Markdown उदाहरणे आणि
+  GitHub Actions `run:` मधील ब्लॉक्सना पुढील गोष्टींसाठी तपासते: `azd` स्थापित
+  CLI मध्ये नसलेल्या आज्ञा, उपआज्ञा आणि फ्लॅग. पुल रिक्वेस्टमध्ये पिन केलेल्या azd आणि
+  एक्स्टेंशन आवृत्त्या वापरल्या जातात; साप्ताहिक वेळापत्रक नवीनतम रिलीजही चालवते (`azd ext install
+  microsoft.foundry`)त्यामुळे अपस्ट्रीममधील बदल शिकणाऱ्यांपर्यंत पोहोचण्यापूर्वीच तिथे दिसतो. मुद्दाम निवृत्त आज्ञेचे उदाहरण वगळण्यासाठी
+  `docs-check: skip` कोड ब्लॉकच्या आधीच्या ओळीवर ठेवा.
+  स्थानिक पातळीवर, तीच एक्स्टेंशन्स स्थापित करा आणि मग रिपॉझिटरीच्या मूळ फोल्डरमधून स्क्रिप्ट चालवा.
+- **मॉडेल जीवनचक्र:** साप्ताहिक वेळापत्रकानुसार आणि मॅन्युअल रनमध्ये (पुल रिक्वेस्टमध्ये नाही, कारण ते वाचते
+  Microsoft Learn), `python .github/scripts/check_model_lifecycle.py` मध्ये वापरलेली प्रत्येक मॉडेलची नावे शोधते
+  स्रोतांमधील नावे आणि Learn च्या निवृत्ती वेळापत्रकाशी त्यांची तुलना करते. निवृत्तीच्या 180 दिवस आधी चेतावणी देते आणि
+  60 दिवस आधी किंवा मॉडेल निवृत्त झाल्यावर अयशस्वी होते. अभ्यासक्रमात मनाई असलेली मॉडेल्स दुर्लक्षित केली जातात.
+- **स्मोक चाचणी:** `.github/workflows/smoke-test-hosted-agent.yml` आधीपासून अस्तित्वात असलेले होस्ट केलेले,
+  डीफॉल्ट प्रॉम्प्ट किंवा व्यवस्थापित harness डिप्लॉयमेंट सुरू करू शकते (`workflow_dispatch` यावर `main`OIDC).
+  PR तपासण्यांसाठी Azure क्रेडेन्शियल्स किंवा डिप्लॉयमेंट्सची आवश्यकता नाही. AKS होस्टिंगचा धडा
+  (धडा 8) फक्त ऑफलाइन समाविष्ट आहे: युनिट चाचण्या आणि `azd ai agent doctor --local-only`.
 
-CI (`static` जॉब) .py फाइल्स आपोआप शोधतो, त्यामुळे नवीन नमुने workflow संपादित न करता कव्हर होतात.
-`py_compile` ला अपयशी करणारे कोड कमिट करू नका.
+CI आपोआप शोधते `.py` फाइल्स आणि `azure.yaml` व्याख्या, त्यामुळे संपादन न करता नवीन नमुने समाविष्ट होतात
+वर्कफ्लो. नवीन चाचणी संच (एक `tests/` फोल्डरच्या शेजारील एक `requirements.txt`) एक नोंद आवश्यक आहे
+`python-samples` मॅट्रिक्समध्ये; कॉन्ट्रॅक्ट चाचणी ते जोडेपर्यंत अयशस्वी होते. अयशस्वी होणारा कोड कमिट करू नका
+`py_compile`.
 
 ## कमिट कन्व्हेन्शन्स
 
@@ -94,12 +129,12 @@ CI (`static` जॉब) .py फाइल्स आपोआप शोधतो, 
 
 | बदल | स्थान |
 |--------|----------|
-| कोर्स वर्णन / धडा मजकूर | `lesson-*/README.md` (फक्त स्रोत — कधीच `translations/` मध्ये नाही) |
+| अभ्यासक्रमाचे कथन / धड्याचा मजकूर | `lesson-*/README.md` (फक्त स्रोत — कधीही नाही `translations/`) |
 | चालवता येणारा कोड | `lesson-*/**.py`, `setup_vector_store.py` |
-| अवलंबित्वे | `requirements.txt` (आवृत्त्या पिन ठेवा) |
-| Env व्हरिएबल दस्तऐवज | `.env.example`, धडा-स्तर `.env.example` |
-| CI / स्थिर गेट | `.github/workflows/` |
-| AI सहाय्यकांसाठी कोर्स कौशल्ये | `.github/skills/` |
+| अवलंबित्वे | `requirements.txt` फाइल्स (आवृत्त्या निश्चित ठेवा). Dependabot साप्ताहिक गटबद्ध अद्यतनांसाठी विनंत्या उघडते; अभ्यासक्रम प्रमाणीकरण वर्कफ्लो यशस्वी झाल्यावरच त्या मर्ज करा |
+| पर्यावरण चलांचे दस्तऐवजीकरण | `.env.example`, धड्याच्या स्तरावरील `.env.example` |
+| CI / स्थिर-तपासणी प्रवेशद्वार | `.github/workflows/` |
+| AI सहाय्यकांसाठी अभ्यासक्रम कौशल्ये | `.github/skills/` |
 
 ---
 

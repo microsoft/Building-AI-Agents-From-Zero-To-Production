@@ -1,122 +1,170 @@
-# الدرس 4: نشر الوكيل مع وكلاء Microsoft Foundry المستضافين + ChatKit
+# الدرس 4: نشر الوكلاء باستخدام وكلاء Microsoft Foundry المستضافين وChatKit
 
-يوضح هذا الدرس كيفية نشر وكيل يستخدم الأدوات في Microsoft Foundry كوكيل مستضاف وإنشاء واجهة أمامية تعتمد على ChatKit للتفاعل معه.
+يوضح هذا الدرس كيفية نشر وكيل يستخدم الأدوات إلى Microsoft Foundry بوصفه وكيلاً مستضافاً، وإنشاء واجهة أمامية قائمة على ChatKit للتفاعل معه.
 
-## البنية الهندسية
+## البنية
 
-الوكيل المستضاف هو **وكيل `DevOnboardingAgent` واحد** (يعمل على `gpt-5.1`) يجيب على أسئلة التهيئة للمطورين باستخدام أداتين مستضافتين: أداة **بحث الملفات** عبر مخزن متجهات دليل الموظفين، وأداة **Microsoft Learn MCP**. تتحدث واجهة React الخاصة بـ ChatKit إلى خلفية FastAPI، التي تستدعي الوكيل عبر واجهة برمجة التطبيقات **Responses API** في Foundry.
+الوكيل المستضاف هو وكيل **مفرد `DevOnboardingAgent`** (يعمل على `gpt-5.1`) ويجيب عن أسئلة تهيئة المطورين الجدد باستخدام أداتين مستضافتين: أداة **البحث في الملفات** على مخزن المتجهات لدليل الموظفين، وأداة **Microsoft Learn MCP** تتصل واجهة React الأمامية المستندة إلى ChatKit بخلفية FastAPI، التي تستدعي الوكيل عبر **واجهة Responses API**.
 
 ```mermaid
 flowchart TD
-    U["User's Browser<br/>ChatKit React frontend<br/>localhost:3000"] -->|HTTP / SSE| B["خلفية ChatKit<br/>FastAPI + مخزن SQLite<br/>localhost:8001"]
-    B -->|واجهة برمجة تطبيقات ردود Foundry| A
+    U["User's Browser<br/>ChatKit React frontend<br/>localhost:3000"] -->|HTTP / SSE| B["ChatKit Backend<br/>FastAPI + SQLite store<br/>localhost:8001"]
+    B -->|Foundry Responses API| A
 
-    subgraph F["مايكروسوفت Foundry (الوكيل المستضاف)"]
+    subgraph F["Microsoft Foundry (Hosted Agent)"]
         A["DevOnboardingAgent<br/>model: gpt-5.1"]
-        A --> T1["أداة البحث في الملفات<br/>مخزن المتجهات لدليل الموظفين"]
-        A --> T2["أداة Microsoft Learn MCP<br/>learn.microsoft.com/api/mcp"]
+        A --> T1["File Search tool<br/>employee-directory vector store"]
+        A --> T2["Microsoft Learn MCP tool<br/>learn.microsoft.com/api/mcp"]
     end
 ```
 
-## المتطلبات المسبقة
+## المتطلبات الأساسية
 
-1. **مشروع Microsoft Foundry** في منطقة شمال وسط الولايات المتحدة
-2. **Azure CLI** مصادق عليه (`az login`)
-3. **Azure Developer CLI** (`azd`) مثبت
-4. **بايثون 3.12+** و **Node.js 18+**
-5. **مخزن متجهات** تم إنشاؤه باستخدام بيانات الموظفين
+1. **مشروع Microsoft Foundry** في منطقة تدعم الوكلاء المستضافين والأدوات التي تستخدمها
+   (شمال وسط الولايات المتحدة هو مثال الدورة؛ تحقّق من [التوفر الحالي](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents))
+2. **Azure CLI** تمت المصادقة عليه (`az login`)
+3. **Azure Developer CLI** (`azd`) مع إضافة Microsoft Foundry الموصى بها للنشر
+4. **Python 3.13** لبيئة التشغيل المستضافة (يدعم ChatKit أيضاً Python 3.12)، و **Node.js 22.12+** لـ Vite
+5. عملية `gpt-5.1` نشر ومخزن متجهات لدليل الموظفين **في المشروع نفسه**. استخدم [البرنامج النصي لإعداد مخزن المتجهات الخاص بالدورة](../../../setup_vector_store.py) إذا لزم الأمر.
+6. دور **مدير مشروع Foundry** للنشر، وإمكانية الوصول المناسبة إلى النموذج والأدوات لهوية الوكيل. راجع [أذونات الوكيل المستضاف](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions).
 
-## بدء سريع
+## البدء السريع
+
+> **لماذا نستخدم وكيلاً مستضافاً?** يتيح وكيل المطالبة لـ Foundry تشغيل إعداد يتألف من نموذج وتعليمات
+> وأدوات مدعومة؛ أما الوكيل المستضاف فيشغّل التعليمات البرمجية وإطار العمل الخاصين بك.
+> تحافظ هذه الدورة على ملكية تنسيق Microsoft Agent Framework والتبعيات وعمليات التسليم المستقبلية،
+> بينما يتولى Foundry الاستضافة.
+> يبدأ النشر أدناه بوكيل واحد للإجابة عن أسئلة تهيئة الموظفين الجدد ويستخدم الأدوات، وليس
+> بسير العمل الكامل متعدد الوكلاء من الدرسين 2–3.
+> راجع [اختيار نوع وكيل في الدرس 1](../lesson-1-agent-design/README.md#choosing-an-agent-type)
+> قبل اختيار بيئة تشغيل لسيناريوك.
 
 ### 1. إعداد متغيرات البيئة
 
 ```bash
 cd lesson-4-agentdeployment
 cp .env.example .env
-# حرر ملف .env بمعلومات مشروع Microsoft Foundry الخاص بك
+# Set AZURE_AI_PROJECT_ENDPOINT, VECTOR_STORE_ID and the actual MODEL_DEPLOYMENT name.
 ```
 
 ### 2. نشر الوكيل المستضاف
 
-**الخيار أ: استخدام Azure Developer CLI (موصى به)**
+**الخيار أ: نشر المصدر باستخدام `azd` (موصى به؛ لا حاجة إلى Docker أو سجل حاويات).** ابدأ من
+`lesson-4-agentdeployment`. يستخدم البيان المشروع والنموذج الحاليين؛ لا تجهّز
+مشروعاً جديداً لمجرد تشغيل هذا المثال. باستخدام `azd` الإصدار 1.40.2 وإضافة `azure.ai.agents` 1.3.1
+، ينشئ قالب Python غير التفاعلي افتراضياً عملية نشر للتعليمات البرمجية. والقالب هنا
+يحددها مسبقاً: `codeConfiguration` يحدد Python 3.13 و `main.py`. `azd deploy` يرفع
+المصدر لإجراء عملية بناء عن بُعد؛ ولا **يقوم** ببناء ملف Dockerfile المجاور. وتستبعد
+[`.agentignore`](../../../lesson-4-agentdeployment/hosted-agent/.agentignore) الخاصة بالخدمة البيئة الافتراضية، `.env` والملفات
+والعناصر المحلية الأخرى من عملية الرفع. قد تترتب رسوم على عمليات النشر والاستدعاء.
 
 ```bash
-cd hosted-agent
+azd ext install microsoft.foundry
 azd auth login
-azd agent deploy
+azd ai agent init --template ./hosted-agent/azure.yaml --src ./onboarding-deploy \
+  --agent-name "<your-unique-agent-name>" --project-id "<existing-foundry-project-ARM-ID>" \
+  --model-deployment "<existing-gpt-5.1-deployment-name>" --no-prompt
+cd onboarding-deploy
+azd env set MODEL_DEPLOYMENT "<existing-gpt-5.1-deployment-name>"
+azd env set VECTOR_STORE_ID "<employee-directory-vector-store-id>"
+azd deploy --no-prompt
+azd ai agent show --output json
+azd ai agent doctor
 ```
 
-**الخيار ب: استخدام Docker + Azure Container Registry**
+استخدم دليلاً مستهدفاً جديداً لـ `init`؛ ونفّذ الأوامر اللاحقة `azd` وأجرِ تغييرات الوكيل في تلك
+النسخة التي تمت تهيئتها. استخدم **معرّف مورد** المشروع لـ `--project-id`، وليس نقطة نهاية API عبر HTTPS الخاصة به.
+تقرأ عملية النشر `azd` البيئة، **وليس** درسَك `.env`. ويحقن Foundry `FOUNDRY_PROJECT_ENDPOINT`;
+القيم الخاصة بالنموذج ومخزن المتجهات من البيان. انتظر حتى تظهر نسختك بالحالة
+**نشط**, ثم عيّن `HOSTED_AGENT_NAME` في الدرس `.env` إلى **اسم الوكيل المنشور**
+من `show`. إن استخدام اسم وكيل شخص آخر سينشئ إصداراً من وكيله.
+للاطّلاع على نقطة النهاية وملفات الجلسة والسجلات، راجع [تشغيل وكيل مستضاف منشور
+ونشره](../lesson-5-hosted-agents-production/README.md#operate-a-deployed-hosted-agent).
+راجع [الاستضافة باستخدام Agent Framework](https://learn.microsoft.com/azure/foundry/how-to/develop/framework-hosted-agents).
+
+**الخيار ب: تسجيل حاوية Linux خاصة بك.** استخدم سجلاً موجوداً. تحتاج إلى صلاحية الدفع إليه،
+وتحتاج الهوية المُدارة لمشروع Foundry إلى دور **AcrPull** (أو دور **قارئ مستودع سجل الحاويات
+على سجل مفعّل باستخدام ABAC** مفعّل بنظام ABAC). راجع [متطلبات الحاوية وأذوناتها](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent).
+عيّن `IMAGE_URI` في الدرس `.env` إلى خادم تسجيل الدخول للسجل والمستودع ووسم فريد.
+من `lesson-4-agentdeployment`:
 
 ```bash
 cd hosted-agent
-
-# بناء الحاوية
-docker build -t developer-onboarding-agent:latest .
-
-# العلامة لـ ACR
-docker tag developer-onboarding-agent:latest <your-acr>.azurecr.io/developer-onboarding-agent:latest
-
-# الدفع إلى ACR
+python -m venv .venv
+source .venv/bin/activate  # PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 az acr login --name <your-acr>
-docker push <your-acr>.azurecr.io/developer-onboarding-agent:latest
-
-# النشر عبر بوابة Microsoft Foundry أو SDK
+python deploy.py --build  # build linux/amd64, push and register; use --deploy if already pushed
+python deploy.py --status <returned-version>
 ```
 
-### 3. بدء خلفية ChatKit
+يجهّز Foundry كل إصدار مسجّل تلقائياً. أما [قالب Bicep الاختياري للسجل](../../../lesson-4-agentdeployment/hosted-agent/infra/main.bicep)
+فلا ينشئ سوى ACR ومجموعة موارد؛ ولا يهيئ Foundry أو يعيّن أدوار السجل.
+
+### 3. تشغيل خلفية ChatKit
+
+في **نافذة طرفية جديدة في جذر المستودع**:
 
 ```bash
-cd chatkit-server
+cd lesson-4-agentdeployment/chatkit-server
 python -m venv .venv
-source .venv/bin/activate  # في ويندوز: .venv\Scripts\activate
-pip install -r requirements.txt
+source .venv/bin/activate  # PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python app.py
 ```
 
-سيبدأ الخادم على `http://localhost:8001`
+يحمّل الخادم `../.env`. انتقل إلى `http://127.0.0.1:8001/health` للتحقق من الجاهزية المحلية
+من دون استدعاء Foundry. ويستخدم هوية المطور وإصدار الوكيل الافتراضي المسمى
+عند إرسال رسالة. يحتفظ ChatKit بنص المحادثة المحلي الخاص به في SQLite ويرسل الرسائل الحديثة
+مع كل دور.
 
-### 4. بدء الواجهة الأمامية لـ ChatKit
+### 4. تشغيل واجهة ChatKit الأمامية
+
+في نافذة طرفية أخرى **في جذر المستودع**:
 
 ```bash
-cd chatkit-server/frontend
-npm install
+cd lesson-4-agentdeployment/chatkit-server/frontend
+npm ci
 npm run dev
 ```
 
-ستبدأ الواجهة الأمامية على `http://localhost:3000`
+افتح `http://localhost:3000`. يمرر Vite الطلبات `/chatkit` إلى `127.0.0.1:8001`؛ إذا غيّرت منفذ
+الخلفية، فعيّن `BACKEND_URL` عند بدء Vite. كلا الخادمين **عرضان تجريبيان محليان لمستخدم واحد**.
+لا تكشف الوكيل الوسيط أو الخلفية لمستخدمين آخرين. يتطلب الإنتاج مصادقة، وسياق مخزن خاصاً بالمستخدم،
+ومساراً من المصدر نفسه، و `/chatkit` عاماً مسجلاً `VITE_CHATKIT_API_DOMAIN_KEY`
+وقت بناء الواجهة الأمامية. يحتاج المتصفح أيضاً إلى الوصول إلى CDN الخاص بـ OpenAI ChatKit.
 
 ### 5. اختبار التطبيق
 
-افتح `http://localhost:3000` في متصفحك وجرب هذه الاستفسارات:
+افتح `http://localhost:3000` في متصفحك وجرّب الاستعلامات التالية:
 
-**بحث الموظفين:**
-- "أنا جديد هنا! هل عمل أحدهم في Microsoft؟"
-- "من لديه خبرة في Azure Functions؟"
+**البحث عن الموظفين:**
+- «أنا جديد هنا! هل سبق لأحد العمل في Microsoft؟»
+- «من لديه خبرة في Azure Functions؟»
 
-**مصادر التعلم:**
-- "إنشاء مسار تعلم لـ Kubernetes"
-- "ما الشهادات التي يجب أن أتابعها لهندسة السحابة؟"
+**موارد التعلّم:**
+- «أنشئ مساراً تعليمياً لـ Kubernetes»
+- «ما الشهادات التي ينبغي أن أسعى إليها في هندسة السحابة؟»
 
-**مساعدة في البرمجة:**
-- "ساعدني في كتابة كود Python للاتصال بـ CosmosDB"
-- "أرني كيف أنشئ Azure Function"
+**المساعدة في البرمجة:**
+- «ساعدني في كتابة تعليمات Python للاتصال بـ CosmosDB»
+- «أرني كيفية إنشاء Azure Function»
 
-**استفسارات متعددة الوكلاء:**
-- "أنا أبدأ كمهندس سحابة. مع من يجب أن أتواصل وماذا يجب أن أتعلم؟"
+**أسئلة تتناول أداتين:**
+- «سأبدأ العمل مهندساً سحابياً. بمن ينبغي أن أتواصل، وماذا ينبغي أن أتعلم؟»
 
-## هيكل المشروع
+## بنية المشروع
 
 ```
 lesson-4-agentdeployment/
 ├── .env.example                 # Environment variables template
-├── implementation-plan.md       # Detailed implementation guide
 ├── README.md                    # This file
 ├── hosted-agent/               # Microsoft Foundry hosted agent
-│   ├── main.py                 # Multi-agent workflow implementation
+│   ├── main.py                 # Single tool-using onboarding agent
 │   ├── requirements.txt        # Python dependencies
 │   ├── Dockerfile              # Container definition
-│   └── agent.yaml              # Agent deployment configuration
+│   ├── deploy.py               # Optional SDK container registration
+│   └── azure.yaml              # azd source deployment and runtime environment
 └── chatkit-server/             # ChatKit server application
     ├── app.py                  # FastAPI backend
     ├── store.py                # SQLite persistence layer
@@ -135,130 +183,166 @@ lesson-4-agentdeployment/
 
 ## الوكيل وأدواته
 
-الوكيل المستضاف هو **وكيل واحد** (`DevOnboardingAgent`، معرف في `hosted-agent/main.py`) يتعامل مع ثلاثة مجالات تهيئة. بدلاً من التنسيق بين وكلاء فرعيين منفصلين، فإنه يكشف عن كل قدرة كأداة (أو يعتمد مباشرة على النموذج):
+الوكيل المستضاف هو وكيل **واحد** (`DevOnboardingAgent`مُعرّف في `hosted-agent/main.py`) ويتعامل مع ثلاثة مجالات لتهيئة الموظفين الجدد. وبدلاً من تنسيق وكلاء فرعيين منفصلين، يتيح كل قدرة على هيئة أداة (أو يعتمد مباشرةً على النموذج):
 
-| القدرة | كيف يتم التعامل معها | الأداة |
+| القدرة | كيفية التعامل معها | الأداة |
 |-----------|------------------|------|
-| **بحث الموظفين والاتصالات** | بحث ملفات مستضاف في Foundry عبر مخزن متجهات دليل الموظفين | `client.get_file_search_tool(vector_store_ids=[...])` |
-| **التعلم والتدريب** | خادم Microsoft Learn MCP (أداة MCP مستضافة) | `client.get_mcp_tool(url="https://learn.microsoft.com/api/mcp")` |
-| **مساعدة البرمجة** | تتم مباشرة بواسطة نموذج `gpt-5.1` — بدون أداة خارجية | — |
+| **البحث عن الموظفين والتواصل معهم** | أداة File Search المستضافة في Foundry على مخزن المتجهات لدليل الموظفين | `client.get_file_search_tool(vector_store_ids=[...])` |
+| **التعلّم والتدريب** | خادم Microsoft Learn MCP (أداة MCP مستضافة) | `client.get_mcp_tool(url="https://learn.microsoft.com/api/mcp")` |
+| **المساعدة في البرمجة** | يتولاها `gpt-5.1` النموذج مباشرةً — من دون أداة خارجية | — |
 
-يتم إنشاء الوكيل باستخدام `client.as_agent(name="DevOnboardingAgent", instructions=..., tools=[file_search_tool, learn_mcp_tool])` ويُشغل بواسطة `from_agent_framework(agent).run()`.
+يُنشأ الوكيل باستخدام `Agent(client=client, ...)` ويُقدَّم على المنفذ 8088 باستخدام
+`ResponsesHostServer(agent).run()`. يتولى محوّل المضيف معالجة سجل Responses؛ أما نموذج
+العميل الداخلي فلا يخزن نسخة مكررة من نص المحادثة.
 
-> **ملاحظة تصميم.** استخدمت مسودات سابقة من هذا الدرس سير عمل وكيل متعدد `HandoffBuilder` (توجيه → المتخصصين). الوكيل المشحون هو وكيل يستخدم أداة واحدة، وهو أبسط للنشر والفهم لأسئلة وأجوبة التهيئة. لمثال على تنسيق الوكلاء المتعددين والتسليمات، راجع الدرس 2 والدرس 3.
+> **ملاحظة تصميمية.** استخدمت المسودات السابقة من هذا الدرس `HandoffBuilder` سير عمل متعدد الوكلاء (الفرز ← الوكلاء المتخصصون). الوكيل المُسلَّم وكيل واحد يستخدم الأدوات، ما يجعل نشره والاستدلال بشأنه أبسط في الأسئلة والأجوبة الخاصة بتهيئة الموظفين الجدد. للاطلاع على مثال لتنسيق الوكلاء المتعددين وعمليات التسليم، راجع الدرسين 2 و3.
 
-## اختبار التدخين للوكيل المستضاف (بوابة CI)
+## اختبار أولي للوكيل المستضاف (بوابة CI)
 
-إن نشر وكيل مستضاف "بنجاح" يثبت فقط أن
-لوحة التحكم قبلت التعريف — لكنه **لا** يثبت أن الوكيل يجيب فعليًا. اعتماد مفقود،
-توجيه نموذج خاطئ، أو اتصال منتهي يمكن أن يترك وكيلًا أخضر لكن صامتًا.
+لا يثبت نشر وكيل مستضاف «بنجاح» سوى أن مستوى التحكم قد قبل
+التعريف — ولا **يثبت** أن الوكيل يجيب فعلياً. فقد يؤدي غياب تبعية،
+أو توجيه نموذج غير سليم، أو اتصال منتهي الصلاحية إلى وكيل يبدو سليماً لكنه لا يستجيب.
 
-يرسل هذا الدرس اختبار تدخين خفيف الوزن يعمل كبوابة
-سريعة ورخيصة بعد النشر. يستخدم إجراءات GitHub [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test)
-لإرسال طلبات POST إلى نقطة نهاية **Responses** للوكيل في Foundry
+يتضمن هذا الدرس **اختباراً أولياً** خفيفاً يعمل كبوابة سريعة ومنخفضة التكلفة بعد النشر
+. ويستخدم [إجراء اختبار AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test)
+من GitHub لإرسال مطالبات POST إلى نقطة نهاية Foundry **الخاصة بـ Responses** واختبار النص المُعاد. ويكشف عمليات النشر المعطلة، ومشكلات المصادقة،
 (`POST {project_endpoint}/agents/{agent_name}/endpoint/protocols/openai/responses`)
-ويؤكد على النص المُعاد. يلتقط نشرات مكسورة، تراجعات المصادقة،
-انحراف موجه النظام، وتعطيل خيوط المحادثة في ثوانٍ.
+وانحراف مطالبة النظام، وتعطل تمرير سياق المحادثة في ثوانٍ.
+ويكشف ذلك مشكلات تمرير السياق في ثوانٍ.
 
-> اختبارات التدخين **ليست** بديلاً عن التقييمات الكاملة في
-> [الدرس 3](../lesson-3-agent-evals/README.md) — إنها مكملة لها. اختبارات التدخين
-> تجيب على *"هل الوكيل متاح، يرد، ويتبع توقعات الموجه الأساسية؟"*;
-> التقييمات تجيب على *"ما مدى جودة الرد؟"*. شغل البوابة الرخيصة عند كل نشر.
+> الاختبارات الأولية **ليست** بديلاً عن التقييمات الكاملة في
+> [الدرس 3](../lesson-3-agent-evals/README.md) — بل هي مكملة لها. تجيب الاختبارات الأولية عن سؤال
+> هل *"يمكن الوصول إلى الوكيل، وهل يستجيب، وهل يتبع التوقعات الأساسية للمطالبة?"*;
+> بينما تجيب التقييمات عن سؤال *"ما مدى جودة الاستجابة?"*. شغّل البوابة منخفضة التكلفة مع كل عملية نشر.
 
-### ما يتم اختباره
+### ما الذي يخضع للاختبار
 
-يعيش الكتالوج في [`hosted-agent/tests/smoke-tests.json`](../../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)
-ويمارس المجالات الثلاثة للوكيل بالإضافة إلى الالتزام بالموجه والخيوط متعددة الأدوار:
+يوجد كتالوج الاختبارات في [`hosted-agent/tests/smoke-tests.json`](../../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)
+ويختبر المجالات الثلاثة للوكيل، بالإضافة إلى الالتزام بالمطالبة وتمرير سياق المحادثة عبر الأدوار:
 
-| الاختبار | ما يتحقق منه |
+| الاختبار | ما الذي يتحقق منه |
 |------|------------------|
-| `reachability` | يرد الوكيل بنص غير فارغ وفي النطاق |
-| `employee-search` | مجال بحث الملفات يعيد حالة `200` سليمة (الرد يعتمد على البيانات) |
-| `learning-path` | مجال التعلم يعكس الموضوع وينتج إجابة بأسلوب مسار |
-| `coding-assistance` | مجال البرمجة يعيد جوابًا كودياً بـ Python |
-| `prompt-adherence-offtopic` | يتم إعادة توجيه طلب خارج الموضوع، لا يتم الرد عليه بالتفصيل |
-| `threading-turn-1/2` | يحتفظ بحالة المحادثة بين الأدوار عبر `previous_response_id` |
+| `reachability` | يستجيب الوكيل بنص غير فارغ ومرتبط بالموضوع |
+| `employee-search` | يعيد مجال البحث في الملفات `200` (استجابة سليمة تعتمد على البيانات) |
+| `learning-path` | يعيد مجال التعلّم الموضوع ويقدم إجابة بأسلوب المسارات التعليمية |
+| `coding-assistance` | يعيد مجال البرمجة إجابة Python تبدو كالتعليمات البرمجية |
+| `prompt-adherence-offtopic` | تتجنب الاستجابة مصطلحات محددة لوصفات الكعك؛ وهذا مؤشر بديل وليس تقييماً للجودة |
+| `threading-turn-1/2` | يُحتفظ بحالة المحادثة عبر الأدوار باستخدام `previous_response_id` |
 
 ### تشغيله في CI
 
-سير العمل في [`.github/workflows/smoke-test-hosted-agent.yml`](../../../.github/workflows/smoke-test-hosted-agent.yml)
-يحتوي على مهمتين:
+يتحقق [سير عمل التحقق من دورة Foundry](../../../.github/workflows/smoke-test-hosted-agent.yml)
+من سلوك Python وبناء الواجهة الأمامية وحزم النشر والوثائق، من دون الحاجة إلى حساب Azure
+. راجع [التحقق من العينات](../README.md#validate-the-samples) للاطلاع على الأوامر المحلية.
+اختبار الدخان المتصل بـ Azure منفصل: من Actions، اختر **التحقق من دورة Foundry ← تشغيل
+سير العمل** على الفرع `main`، وحدد `hosted` ووجّهه إلى وكيل موجود. يرسل مطالبات تُحتسب عليها رسوم؛
+ولا ينشر موارد.
 
-- **`static`** — بوابة سريعة بدون Azure تعمل على كل طلب سحب ودفع:
-  تقوم بتجميع كل مصادر بايثون (`py_compile`) وتتحقق من روابط Markdown. لا تتطلب أسرار،
-  لذلك تعمل على طلبات السحب من الفروع.
-- **`smoke`** — اختبار التدخين المتصل بـ Azure أدناه. يعمل عند الطلب
-  (Actions → **Agent CI (static + smoke)** → تشغيل سير العمل) ويمكن ربطه بعد
-  سير عمل النشر الخاص بك.
-
-قم بتكوين هذه **المتغيرات** و**الأسرار** للمستودع لوظيفة الاختبار التدخيني:
+أعِد متغيرات المستودع **ومتغيراته** و **أسراره** لوظيفة اختبار الدخان:
 
 | النوع | الاسم | القيمة |
 |------|------|-------|
 | متغير | `FOUNDRY_PROJECT_ENDPOINT` | `https://<account>.services.ai.azure.com/api/projects/<project>` |
-| متغير | `HOSTED_AGENT_NAME` | اسم الوكيل المنشور (مثل `dev-onboarding` — يجب أن يتطابق مع نشراتك) |
-| سر | `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | هوية موحدة OIDC لـ `azure/login` |
+| متغير | `HOSTED_AGENT_NAME` | اسم الوكيل المنشور (مثلاً `dev-onboarding` — يجب أن يطابق عملية النشر) |
+| سر | `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | هوية موحدة عبر OIDC لـ `azure/login` |
 
-تحتاج هوية المشغل إلى دور **`Azure AI User`** على **نطاق مشروع Foundry** لكي تتمكن من
-استدعاء نقاط النهاية لبيانات الاستجابات (والمحادثات). امنحه ذلك عبر:
+تحتاج هوية المشغّل إلى دور **مستخدم Foundry** على نطاق **مشروع Foundry** لهذا
+النموذج. كان اسم هذا الدور سابقاً **مستخدم Azure AI**;
+ومعرّف دوره لم يتغير. استخدم معرّف الدور أثناء طرح إعادة التسمية:
 
 ```bash
 az role assignment create \
   --assignee <object-id-or-appId-of-runner-identity> \
-  --role "Azure AI User" \
+  --role "53ca6127-db72-4b80-b1b0-d745d6d5456d" \
   --scope "/subscriptions/<sub>/resourceGroups/<rg>/providers/Microsoft.CognitiveServices/accounts/<account>/projects/<project>"
 ```
 
-### تشغيله محليًا
+### تشغيله محلياً
 
-يمكنك تشغيل نفس الكتالوج قبل الدفع. احصل على رمز مميز لطائرة البيانات بنطاق
-`https://ai.azure.com/` ووجه المشغل إلى نشراتك:
+يمكنك تشغيل الكتالوج نفسه قبل الدفع إلى المستودع. احصل على رمز مميز لطبقة البيانات محدد النطاق إلى
+`https://ai.azure.com/` ووجّه المشغّل إلى عملية النشر لديك:
 
 ```bash
-# يجب أن يكون الجمهور https://ai.azure.com/ (تُرفض رموز cognitiveservices.azure.com)
-export FOUNDRY_TOKEN=$(az account get-access-token --resource https://ai.azure.com/ --query accessToken -o tsv)
-
-git clone https://github.com/JFolberth/ai-smoketest && cd ai-smoketest
-python runner.py \
+# From the course repo root; the runner can obtain a token from your active az login.
+git clone --branch v1.0.1 --depth 1 https://github.com/JFolberth/ai-smoketest
+python ai-smoketest/scripts/smoke-tests.py \
   --project-endpoint "https://<account>.services.ai.azure.com/api/projects/<project>" \
   --agent-name dev-onboarding \
-  --tests-file ../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json
+  --tests-file lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json
 ```
 
-رموز الخروج: `0` كل شيء ناجح، `1` فشل تحقق، `2` خطأ في المشغل (كتالوج/رمز مميز خاطئ).
+رموز الخروج: `0` اجتازت جميع الاختبارات، `1` فشل أحد التأكيدات، `2` خطأ في المشغّل (كتالوج غير صالح / رمز مميز).
+
+## ما الذي تم التحقق منه
+
+تم التحقق في 10 ديسمبر 2026 باستخدام مشروع Microsoft Foundry مؤقت مع عملية نشر `gpt-5.1` للنموذج.
+
+| الخطوة | النتيجة |
+|------|--------|
+| `setup_vector_store.py` ينتظر الفهرسة، ثم يجيب الوكيل عن أسئلة دليل الموظفين | تشغيل مباشر |
+| تشغيل الوكيل المستضاف محلياً: إجابة مستندة إلى الدليل وإجابة برمجية | تشغيل مباشر |
+| نشر المصدر بالخيار أ، `show`, `doctor`استدعاءان في جلسة واحدة يسترجعان معلومات من الدور الأول | تشغيل مباشر باستخدام إصدار أقدم من إضافة `azure.ai.agents` الإضافة (الإصدار التجريبي .22) ثم مرة أخرى باستخدام `azd` الإصدار 1.40.2 و `azure.ai.agents` 1.3.1 |
+| حالات اختبار الدخان في `hosted-agent/tests/smoke-tests.json` مقابل الوكيل المنشور | اجتاز التشغيل الأول 6 من 7 لأن الوكيل أجاب عن طلب خارج الموضوع. وقد شُدّدت تعليمات النطاق في `main.py` ثم اجتازت إعادة التشغيل 7 من 7 على سلسلتي الأدوات |
+| خلفية ChatKit مقابل الوكيل المنشور: استجابة متدفقة وإعادة تشغيل المحادثة بعد إعادة التشغيل | تشغيل مباشر باستخدام إصدار الإضافة الأقدم فقط. تم بناء الواجهة الأمامية، لكن لم يتم اختبارها عبر متصفح |
+| `azd ai agent delete --force` | تشغيل مباشر؛ أُزيل الوكيل وإصداراته |
+| الاختبارات دون اتصال (`hosted-agent` 2, `chatkit-server` 4)، وبناء الحاوية و `/readiness` الفحص | تنجح الاختبارات وبناء الحاوية محليًا؛ `/readiness` ويُرجع الفحص HTTP 200 وينجح فحص سلامة Docker. تم إعداد هذه الفحوصات ضمن فحوصات CI لطلبات السحب؛ ولم يُشغَّل سير العمل المُعاد كتابته على GitHub بعد |
+
+**لم يُشغَّل:** الخيار B (`deploy.py` الدفع إلى سجلّك الخاص وتسجيل الصورة)، فإن
+مهمة اختبار الدخان اليدوية في GitHub Actions، وبناء حاوية CI المستضافة على GitHub.
 
 ## استكشاف الأخطاء وإصلاحها
 
 ### الوكيل لا يستجيب
-- تحقق من أن الوكيل المُستضاف منشور ويعمل في Microsoft Foundry
-- تحقق من تطابق `HOSTED_AGENT_NAME` و `HOSTED_AGENT_VERSION` مع نشراتك
+- تحقّق من نشر الوكيل المستضاف وتشغيله في Microsoft Foundry
+- تحقّق من أن `HOSTED_AGENT_NAME` يطابق عملية النشر لديك، وأن إصدارًا **نشط**
 
-### أخطاء متجر المتجهات
-- تأكد من تعيين `VECTOR_STORE_ID` بشكل صحيح
-- تحقق من أن متجر المتجهات يحتوي على بيانات الموظف
+### أخطاء مخزن المتجهات
+- تأكّد من أن `VECTOR_STORE_ID` مُعدّ بشكل صحيح
+- تحقّق من أن مخزن المتجهات يحتوي على بيانات الموظفين
 
 ### أخطاء المصادقة
 - شغّل `az login` لتحديث بيانات الاعتماد
-- تأكد من أن لديك صلاحية الوصول إلى مشروع Microsoft Foundry
+- تأكّد من أن لديك حق الوصول إلى مشروع Microsoft Foundry
 
 ## الموارد
 
-- [توثيق وكلاء Microsoft Foundry المستضافين](https://learn.microsoft.com/en-us/azure/ai-foundry/agents/concepts/hosted-agents)
-- [إطار عمل الوكيل من مايكروسوفت](https://github.com/microsoft/agent-framework)
-- [مثال التكامل مع ChatKit](https://github.com/microsoft/agent-framework/tree/main/python/samples/demos/chatkit-integration)
-- [واجهة سطر أوامر مطور Azure](https://learn.microsoft.com/en-us/azure/developer/azure-developer-cli/overview)
-- [إجراء اختبار دخان AI على GitHub](https://github.com/marketplace/actions/ai-smoke-test)
-- [مدونة: اختبار دخان وكلاء Microsoft Foundry باستخدام إجراءات GitHub](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
+- [الوكلاء المستضافون في Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents)
+- [إطار عمل الوكلاء من Microsoft](https://github.com/microsoft/agent-framework)
+- [أمثلة OpenAI ChatKit المستضافة ذاتيًا](https://github.com/openai/openai-chatkit-advanced-samples)
+- [Azure Developer CLI](https://learn.microsoft.com/en-us/azure/developer/azure-developer-cli/overview)
+- [إجراء اختبار الدخان للذكاء الاصطناعي على GitHub](https://github.com/marketplace/actions/ai-smoke-test)
+- [اختبار الدخان لوكلاء Microsoft Foundry باستخدام GitHub Actions (مدونة)](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
+- [نظرة عامة على خدمة الوكلاء في Foundry](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [وكلاء المطالبات في خدمة الوكلاء في Foundry](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [استخدام منصة Microsoft Copilot مع وكلاء المطالبات (معاينة)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [إعلان منصة Microsoft Copilot ومرونة الوكلاء المستضافين](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [الوكلاء المدعومون بمنصة Microsoft Copilot في Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [مقارنة الوكلاء التعريفيين ووكلاء المحركات المخصصة لـ Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [تكامل Microsoft Agent Framework مع خدمة الوكلاء في Foundry](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [التحكم في الوصول المستند إلى الأدوار في Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
 
 ---
 
 ## الخطوات التالية
 
-يعمل وكيلك على بنية تحتية تُدار من مايكروسوفت. للانتقال به إلى الإنتاج المؤسسي —
-للتحكم في مكان تخزين بياناته (سيادة البيانات، الشبكات الخاصة، إحضار Azure الخاص بك
-Cosmos DB / Storage / AI Search) والحكم على أدواته — تابع إلى
-**[الدرس 5: الوكلاء المستضافون في الإنتاج](../lesson-5-hosted-agents-production/README.md)**، الذي
-يشرح الفرق الحاسم بين **الوكلاء المستضافين** و **مضيفي القدرات**.
+بالنسبة إلى **وكيل اختبار مخصص**, شغّل `azd ai agent show --output json` في النسخة المُهيّأة
+وأكّد الاسم قبل التشغيل `azd ai agent delete --force`. يؤدي هذا إلى حذف **جميع الإصدارات**
+وإنهاء جلسات الوكيل. احذف أي محادثات اختبار، ومخزن متجهات دليل الموظفين
+وملف المصدر الذي رُفع إليه بشكل منفصل **وملف المصدر الذي رُفع إليه بشكل منفصل** فقط إذا أنشأتهما لهذا التمرين.
+احذف أي صور أنشأتها. لا تحذف مجموعة موارد مخصصة للمختبر
+إلا بعد التأكد من أنها لا تحتوي على مشاريع أو نماذج أو بيانات مشتركة. أوقف
+الخوادم المحلية واحذف `chatkit-server/chatkit_onboarding.db` إذا لم تعد بحاجة إلى نصه.
+
+يعمل وكيلك على بنية تحتية تديرها Microsoft. لنقله إلى بيئة إنتاج مؤسسية —
+مع التحكم في مكان تخزين بياناته (وسيادة البيانات، والشبكات الخاصة، واستخدام Azure الخاص بك
+Cosmos DB / Storage / AI Search) والتحكم في أدواته — تابع إلى
+**[الدرس 5: الوكلاء المستضافون للإنتاج](../lesson-5-hosted-agents-production/README.md)**, حيث
+يُشرح الفرق الجوهري بين **الوكلاء المستضافين** و **مضيفي القدرات**.
+
+بعد نشر الوكيل، يمكنك أيضًا [تشغيله وفق جدول زمني باستخدام الروتينات](../lesson-10-routines/README.md)
+(معاينة) و [مراقبته في بيئة الإنتاج](../lesson-12-production-monitoring/README.md).
+لضبط التغييرات باستخدام اختبارات الدخان والتقييمات، ثم ترقية إصدار اجتاز الاختبارات، راجع
+[الدرس 13: CI/CD للوكلاء](../lesson-13-agent-cicd/README.md).
 
 ---
 

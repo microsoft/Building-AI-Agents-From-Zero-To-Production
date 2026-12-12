@@ -1,99 +1,191 @@
-# Lektion 1: AI Agent Design
+# Lektion 1: Design af AI-agenter
 
-Velkommen til den første lektion i kursuset "Byg AI Agent fra Start til Produktion"!
+I denne lektion designer du en assistent til en udviklers første uge på arbejdet. Du vælger agenttypen, beslutter, hvem der styrer routingen mellem specialister, og knytter hver onboardingopgave til de værktøjer og data, den kræver.
 
-I denne lektion vil vi dække:
-
-- Definere hvad AI Agenter er
-  
-- Diskutere AI Agent Applikationen, som vi bygger  
-
-- Identificere de nødvendige værktøjer og services for hver agent
-  
-- Arkitektere vores Agent Applikation
-  
-Lad os starte med at definere, hvad en agent er, og hvorfor vi ville bruge dem inde i en applikation.
-
-> **Før du starter kurset.** Denne første lektion er konceptuel — der er ingen kode at køre.
-> Fra [Lektion 2](../lesson-2-agent-development/README.md) og frem har du brug for: et **Azure
-> abonnement** med adgang til **Microsoft Foundry**, en deployeret **GPT-5 serie model** (for
-> eksempel `gpt-5.1` — undgå den udfasede GPT-4o / GPT-4.1), **Python 3.12+**, og **Azure CLI**
-> (`az login`). Se [Hvad du behøver](../README.md#what-you-need) i kursusets README for den fulde
+> **Før du starter kurset.** Denne første lektion er konceptuel – der er ingen kode, der skal køres.
+> Fra [Lektion 2](../lesson-2-agent-development/README.md) og frem skal du bruge: et **Azure
+> abonnement** med adgang til **Microsoft Foundry**, en udrullet **`gpt-5.1` model**
+> (`gpt-5-codex` til kodningsopgaver), **Python 3.12+**, og **Azure CLI**
+> (`az login`). Se [Det skal du bruge](../README.md#what-you-need) i kursets README for den fulde
 > liste og links.
 
-## Hvad Er AI Agenter?
+## Hvad er AI-agenter?
 
-![Hvad Er AI Agenter?](../../../translated_images/da/what-are-ai-agents.47a544a1d03481ab.webp)
+![Hvad er AI-agenter?](../../../translated_images/da/what-are-ai-agents.47a544a1d03481ab.webp)
 
-Hvis det er første gang, du udforsker, hvordan man bygger en AI Agent, kan du have spørgsmål om, hvordan man præcist definerer, hvad en AI Agent er.
+En agent bruger en model og instruktioner til at beslutte, hvordan en opgave skal udføres. Når en ny medarbejder for eksempel spørger »Hvem leder mit team?«, skal medarbejderagenten slå svaret op i stedet for at gætte.
 
-En simpel måde at definere, hvad en AI Agent er, er ved de komponenter, der udgør den:
+- **Model og instruktioner:** Modellen fortolker anmodningen, og instruktionerne forklarer dens opgave, og hvornår den skal slå noget op i medarbejderkataloget.
+- **Værktøjer:** Et værktøj lader agenten gøre noget uden for modellen, f.eks. søge i en fil eller bede et API om åbne problemer.
+- **Samtaletilstand:** Tilstanden viderefører konteksten mellem samtaleturene. Det kræver et eksplicit design af lagring og hentning at huske noget på tværs af separate samtaler; det sker ikke automatisk.
 
-**Stor Sprogmodel** - LLM'en driver både evnen til at behandle naturligt sprog fra brugeren for at fortolke den opgave, de ønsker at udføre, samt fortolke beskrivelserne af de værktøjer, der er tilgængelige for at fuldføre disse opgaver.
+## Valg af agenttype
 
-**Værktøjer** - Disse vil være funktioner, API'er, datalagre og andre services, som LLM kan vælge at bruge for at fuldføre de opgaver, som brugeren har bedt om.
+Før du vælger værktøjer, skal du beslutte, hvor meget af agenten du selv skal eje. Microsoft beskriver agent
+typer inden for hver platform, så en promptagent i Foundry og en deklarativ agent i Microsoft 365
+er ikke udskiftelige betegnelser. Start med dette spørgsmål om produktion: **hvem ejer orkestreringen
+og kørselsmiljøet – Microsoft eller dig?** Orkestrering er den logik, der vælger det næste modelkald,
+værktøj, specialist eller godkendelsestrin. Administreret hosting betyder ikke nødvendigvis, at Microsoft ejer den
+logik: En hostet agent kører din kode på infrastruktur, der administreres af Foundry.
 
-**Hukommelse** - Dette er, hvordan vi gemmer både kort- og langtidshukommelse af interaktioner mellem AI Agenten og brugeren. At gemme og hente denne information er vigtigt for at lave forbedringer og gemme brugerpræferencer over tid.
+### Start med platformen og ejerskabsgrænsen
 
-## Vores AI Agent Use Case
+Brug denne oversigt til at matche graden af kontrol med dit onboarding-scenarie i stedet for
+som standard at vælge den mest fleksible mulighed.
 
-![Hvad Bygger Vi?](../../../translated_images/da/what-are-we-building.1ff3b9a752eb8570.webp)
+| Platform og mulighed | Det, du leverer | Hvem ejer orkestreringen og udførelsen? | Vælg den, når |
+|---|---|---|---|
+| **Foundry Agent Service: promptagent** | En model, instruktioner og understøttede værktøjer gemt som en versionsstyret konfiguration | Foundry kører agenten og koordinerer dens model og værktøjer; du kalder den via Responses API | Instruktionerne og de understøttede værktøjer dækker opgaven, og der kræves ingen tilpasset kørselskode |
+| **Foundry Agent Service: stemmebaseret promptagent** | Stemmeagentens konfiguration | Foundry administrerer orkestreringen; klienter opretter forbindelse via Voice Live | Du har brug for taleinteraktion i realtid uden selv at hoste stemmeorkestreringen |
+| **Foundry Agent Service: hostet agent** | Din kode og dit framework pakket som en container | Du ejer applikationslogikken; Foundry leverer endpoint, identitet, skalering, sessioner og observerbarhed | Du har brug for tilpasset orkestrering, middleware, tilstand, forgrening, menneskelige godkendelser eller arbejdsgange med flere agenter |
+| **Microsoft 365 Copilot: deklarativ agent** | Instruktioner, viden og handlinger | Copilot leverer sin orkestrator og sine modeller uden behov for hosting af en ekstra motor | Du vil udvide Copilot inden for dets eksisterende orkestrering og Microsoft 365-kontroller |
+| **Microsoft 365 Copilot: agent med tilpasset motor** | Dine modeller og din orkestrering | Du ejer motoren og sørger for hosting uden for Microsoft 365 | Du har brug for komplekse eller autonome arbejdsgange eller samarbejde mellem agenter |
 
-Til dette kursus skal vi bygge en AI Agent-applikation, der hjælper nye udviklere med at onboarde til vores AI Agent Udviklingsteam!
+Dette kursus bruger **Microsoft Foundry**. En hostet agent kan bruge Microsoft Agent Framework,
+LangGraph, OpenAI Agents SDK eller et andet framework; containeren er grænsen for udrulning,
+ikke et krav om at bruge et bestemt orkestreringsbibliotek. Modstandsdygtighed ved langvarige kørsler for hostede
+agenter blev generelt tilgængelig den **28. oktober 2026**. Denne tilgængelighed gør ikke automatisk alle
+applikationer modstandsdygtige: Sørg for at indarbejde håndtering af genoprettelse og dublerede handlinger i dit design.
 
-Før vi går i gang med udviklingsarbejdet, er det første skridt til at skabe en succesfuld AI Agent-applikation at definere klare scenarier for, hvordan vi forventer, at vores brugere skal arbejde med vores AI Agenter.
+At kalde **Responses API direkte** er en anden mulighed, når din applikation ejer
+definitionen og ikke har brug for en gemt agentressource. Forveksl ikke dette mønster med at udrulle en
+versionsstyret promptagent eller en hostet applikation. Deklarative arbejdsgange i Foundry (forhåndsvisning) udgår
+den **1. december 2026**; Til nye tilpassede arbejdsgange skal du bruge kodebaseret orkestrering med Microsoft
+Agent Framework i en hostet agent.
 
-For denne applikation vil vi arbejde med disse scenarier:
+### Betragt Microsoft Copilot-harnessen som et valg af kørselsmiljø
 
-**Scenario 1**: En ny medarbejder starter i vores organisation og ønsker at vide mere om det team, de er kommet til, og hvordan man kan kontakte dem.
+Den **Microsoft Copilot-harness** leverer en agentløkke, der administreres af Microsoft. Den vælger trin, efterhånden som
+arbejdet skrider frem, kalder værktøjer, anvender genanvendelige færdigheder, arbejder med filer i en sandkasse og
+overdrager afgrænsede opgaver til indbyggede underagenter. Det er ikke en fjerde agenttype i Foundry.
 
-**Scenario 2:** En ny medarbejder ønsker at vide, hvad der ville være den bedste første opgave for dem at begynde på.
+I Foundry gik harnessen ind i **offentlig forhåndsvisning den 28. oktober 2026**. Vælg den til en
+**promptagent** med behov for arbejde i flere trin med værktøjer, færdigheder, filer eller kommandoer, uden at dit
+team selv skal drive løkken. Ressourcen forbliver en promptagent, der kaldes via sit agentspecifikke
+Responses API-endpoint. Dens funktioner omfatter filsystem-, shell-, webhentnings- og underagentværktøjer,
+færdigheder pakket i `SKILL.md` mapper samt kompatible MCP-værktøjer. Hver samtale har et
+separat arbejdsområde i en sandkasse.
 
-**Scenario 3:** En ny medarbejder ønsker at samle læringsressourcer og kodeeksempler for at hjælpe dem med at komme i gang med at fuldføre denne opgave.
+> **Vigtigt:** I Foundry skal du kun vælge Microsoft Copilot-harnessen **(til forhåndsvisning)** når du
+> opretter agenten; det understøttes ikke at skifte en eksisterende agent. Brug af egen model understøttes ikke
+> med dette kørselsmiljø. Microsoft anbefaler ikke forhåndsvisningen til produktionsbelastninger.
 
-## Identificering af Værktøjer og Services
+Sammenlign de to kørselsmiljøer i det [gemte agentlaboratorium](../lesson-2-agent-development/saved-agents/README.md):
+bed først en standardpromptagent om en tjekliste, og bed derefter harnessen om at gemme en og læse den på næste tur.
 
-Nu hvor vi har disse scenarier oprettet, er det næste skridt at kortlægge dem til de værktøjer og services, som vores AI agenter vil have brug for for at fuldføre disse opgaver.
+Copilot Studio tilbyder også Microsoft Copilot-harnessen sammen med sin standardharness.
+Forfatning med naturligt sprog **(forhåndsvisning)** erstatter eksplicit oprettelse af emner; færdigheder erstatter
+promptværktøjer, og hooks erstatter emner til livscyklusadfærd. Den omfatter indbygget Code
+Interpreter og hukommelse **(forhåndsvisning)**, med forbrugsbaseret fakturering i **Copilot Credits**.
+Studios opgradering **(forhåndsvisning)** kan oprette en ny harness-agent ud fra en standardagent; gå ikke
+ud fra, at begrænsningerne for valg i Foundry gælder på samme måde på tværs af platforme.
 
-Denne proces falder under kategorien Kontekstengineering, da vi vil fokusere på at sikre, at vores AI Agenter har den rette kontekst på det rette tidspunkt for at fuldføre opgaverne.
+### Hold produktionsbeslutninger adskilt
 
-Lad os gøre dette scenarie for scenarie og udføre god agentdesign ved at liste hver agents opgave, værktøjer og ønskede resultater.
+Vælg en Microsoft-administreret løkke, når den understøttede adfærd er tilstrækkelig. Vælg en hostet agent,
+når du selv skal eje framework, orkestrering, middleware, afhængigheder eller procesmodel.
+Gennemgå i begge tilfælde identiteter, værktøjstilladelser, godkendelsesgrænser, sporing og omkostninger før
+udrulning. Et administreret kørselsmiljø fritager dig ikke for ansvaret for, hvad dine værktøjer gør.
 
-![Agent Design](../../../translated_images/da/agent-design.07edb7ae37f47803.webp)
+Deklarative agenter til Microsoft 365-brugere arver Microsoft 365's kontroller for sikkerhed, overholdelse og
+ansvarlig AI. Agenter med tilpasset motor giver dig kontrol, men ansvaret for motorens sikkerhed
+og overholdelse ligger hos dig. Foundry-agenter kan også publiceres til Microsoft
+Teams og Microsoft 365 Copilot: Hvor brugerne møder en agent, afgør ikke, hvem der ejer dens motor.
 
-### Scenario 1 - Medarbejdersøgningsagent
+> **Vigtigt:** Vil du have Microsoft til at køre beslutningsløkken? Vælg en deklarativ agent eller en Foundry-
+> promptagent; overvej Copilot-harnessens **(forhåndsvisning)** i Foundry, men kun hvis du accepterer dens
+> vilkår for forhåndsvisning. Skal du selv eje løkken? Vælg en agent med tilpasset motor eller en hostet agent i Foundry.
 
-**Opgave** - Besvare spørgsmål om medarbejdere i organisationen såsom ansættelsesdato, nuværende team, placering og sidste stilling.
+### Hvorfor dette kursus bruger en hostet agent
 
-**Værktøjer** - Datalager over nuværende medarbejderliste og organisationsdiagram
+Din udvikler-onboardingagent spænder over ansvarsområderne **medarbejdersøgning**, **opgaveanbefaling** og
+**kodeassistent.** Microsoft Agent Framework lader dig selv styre deres routing,
+overdragelser og orkestrering af flere agenter i stedet for at være afhængig af en fast administreret løkke. **Det er
+grunden til, at lektion 4 udruller en hostet agent.** Udrulningen starter bevidst med én agent, der bruger værktøjer, og som dækker medarbejdersøgning, læring og kodning – ikke hele specialistarbejdsgangen. Lektion 2–3
+lærer dig om overdragelser, og lektion 7 tilføjer netværksforbundne agenter. En hostet agent bevarer vejen til tilpasset
+orkestrering uden at kræve, at du selv administrerer hostinginfrastrukturen.
+samtidig med at du slipper for selv at administrere hostinginfrastrukturen.
 
-**Resultater** - I stand til at hente information fra datalageret for at besvare generelle organisatoriske spørgsmål og specifikke spørgsmål om medarbejdere.
+## Vores anvendelsesscenarie for AI-agenter
 
-### Scenario 2 - Opgaveanbefalingsagent
+![Hvad bygger vi?](../../../translated_images/da/what-are-we-building.1ff3b9a752eb8570.webp)
 
-**Opgave** - Baseret på den nye medarbejders udviklererfaring, finde 1-3 problemer som den nye medarbejder kan arbejde på.
+I dette kursus bygger vi en AI-agentapplikation, der hjælper nye udviklere med at blive onboardet til vores AI-agentudviklingsteam!
 
-**Værktøjer** - GitHub MCP Server for at få åbne problemer og opbygge en udviklerprofil
+Før vi går i gang med udviklingen, er det første skridt til at skabe en vellykket AI-agentapplikation at definere klare scenarier for, hvordan vi forventer, at brugerne arbejder med vores AI-agenter.
 
-**Resultater** - I stand til at læse de sidste 5 commits af en GitHub-profil og åbne problemer på et GitHub-projekt og komme med anbefalinger baseret på et match
+I denne applikation arbejder vi med følgende scenarier:
 
-### Scenario 3 - Kodeassistentagent
+**Scenarie 1**:  En ny medarbejder starter i vores organisation og vil gerne vide mere om det team, vedkommende er blevet en del af, og hvordan man kommer i kontakt med teamet.
 
-**Opgave** - Baseret på de åbne problemer, der blev anbefalet af "Opgaveanbefalings" agenten, undersøge og levere ressourcer og generere kodeeksempler for at hjælpe medarbejderen.
+**Scenarie 2:** En ny medarbejder vil gerne vide, hvilken opgave det vil være bedst at starte med.
 
-**Værktøjer** - Microsoft Learn MCP til at finde ressourcer og Code Interpreter til at generere tilpassede kodeeksempler.
+**Scenarie 3:** En ny medarbejder vil finde læringsressourcer og kodeeksempler, der kan hjælpe vedkommende med at komme i gang med opgaven.
 
-**Resultater** - Hvis brugeren beder om yderligere hjælp, skal workflowet bruge Learn MCP Server til at give links og uddrag til ressourcer og derefter overdrage til Code Interpreter agenten for at generere små kodeeksempler med forklaringer.
+## Identifikation af værktøjer og tjenester
 
-## Arkitektere vores Agent Applikation
+Nu, hvor vi har oprettet disse scenarier, er næste skridt at knytte dem til de værktøjer og tjenester, som vores AI-agenter skal bruge for at løse opgaverne.
 
-Nu hvor vi har defineret hver af vores Agenter, lad os lave et arkitekturskema, som vil hjælpe os med at forstå, hvordan hver agent vil arbejde sammen og separat afhængigt af opgaven:
+Denne proces hører under kategorien kontekstteknik, da vi vil fokusere på at sikre, at vores AI-agenter har den rette kontekst på det rette tidspunkt til at løse opgaverne.
 
-![Agent Arkitektur](../../../translated_images/da/agent-architecture.4fd5efa371e77a3c.webp)
+Lad os gennemgå scenarierne et ad gangen og udforme agenterne godt ved at angive hver agents opgave, værktøjer og ønskede resultater.
 
-## Næste Skridt
+![Agentdesign](../../../translated_images/da/agent-design.07edb7ae37f47803.webp)
 
-Nu hvor vi har designet hver agent og vores agent system, lad os gå videre til den næste lektion, hvor vi vil udvikle hver af disse agenter!
+### Scenarie 1 – medarbejdersøgningsagent
+
+**Opgave** - Besvar spørgsmål om organisationens medarbejdere, f.eks. ansættelsesdato, nuværende team, placering og seneste stilling.
+
+**Værktøjer** - Datalager med den aktuelle medarbejderliste og organisationsdiagram
+
+**Resultater** - Kan hente oplysninger fra datalageret for at besvare generelle spørgsmål om organisationen og specifikke spørgsmål om medarbejdere.
+
+### Scenarie 2 – opgaveanbefalingsagent
+
+**Opgave** - Foreslå 1-3 problemer, som den nye medarbejder kan arbejde på, baseret på vedkommendes erfaring som udvikler.
+
+**Værktøjer** - GitHub MCP Server til at hente åbne problemer og opbygge en udviklerprofil
+
+**Resultater** - Knyt en udviklers seneste synlige commits til åbne problemer i et repository, som vedkommende angiver. Hvis den tilgængelige historik er for kort til at komme med en anbefaling, skal agenten forklare, hvad der mangler.
+
+### Scenarie 3 – kodeassistentagent
+
+**Opgave** - Undersøg og lever ressourcer, og generér kodestykker for at hjælpe medarbejderen på baggrund af de åbne problemer, som »Opgaveanbefalingsagenten« har anbefalet.
+
+**Værktøjer** - Microsoft Learn MCP til at finde ressourcer; en kodningsmodel til at generere tilpassede kodestykker.
+
+**Resultater** - Hvis du beder om yderligere hjælp til kodning, bruger arbejdsgangen Microsoft Learn MCP til at
+finde ressourcer og overdrager derefter opgaven til kodningsagenten, som genererer kodestykker med forklaringer.
+Det medfølgende kodningseksempel genererer kode med modellen; det kører ikke koden i Code
+Interpreter.
+
+## Arkitektur for vores agentapplikation
+
+Nu, hvor vi har defineret hver af vores agenter, kan vi oprette et arkitekturdiagram, der hjælper os med at forstå, hvordan agenterne arbejder sammen og hver for sig afhængigt af opgaven:
+
+![Agentarkitektur](../../../translated_images/da/agent-architecture.4fd5efa371e77a3c.webp)
+
+I lektion 2 kører GitHub-opgaveanbefaleren separat. Kopiér et anbefalet problem ind i onboardingarbejdsgangen, hvis du vil have hjælp til at undersøge eller kode det. Selve arbejdsgangen ruter mellem medarbejder-, lærings- og kodningsspecialisterne.
+
+## Næste skridt
+
+Nu, hvor vi har designet hver agent og vores agentsystem, går vi videre til næste lektion, hvor vi udvikler hver af disse agenter!
+
+## Ressourcer
+
+- [Oversigt over Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Promptagenter i Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Brug Microsoft Copilot-harnessen med promptagenter (forhåndsvisning)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Meddelelse om Microsoft Copilot-harness og modstandsdygtighed for hostede agenter](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agenter i Copilot Studio, der drives af Microsoft Copilot-harnessen](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Sammenlign deklarative agenter og agenter med tilpasset motor for Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Integration af Microsoft Agent Framework med Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Udfasning og migrering af deklarative arbejdsgange i Foundry](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/workflow#migration-guide)
+- [Modstandsdygtighed for hostede agenter med langvarige kørsler](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/long-running-agent-resilience)
+
+---
+
+**Næste:** [Lektion 2 – Agentudvikling](../lesson-2-agent-development/README.md)
 
 ---
 

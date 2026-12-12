@@ -1,122 +1,170 @@
-# Μάθημα 4: Ανάπτυξη Agent με Microsoft Foundry Hosted Agents + ChatKit
+# Μάθημα 4: Ανάπτυξη agent με Microsoft Foundry Hosted Agents + ChatKit
 
-Αυτό το μάθημα δείχνει πώς να αναπτύξετε έναν agent που χρησιμοποιεί εργαλεία στο Microsoft Foundry ως hosted agent και να δημιουργήσετε ένα frontend βασισμένο σε ChatKit για αλληλεπίδραση μαζί του.
+Σε αυτό το μάθημα παρουσιάζεται πώς να αναπτύξετε έναν agent που χρησιμοποιεί εργαλεία στο Microsoft Foundry ως φιλοξενούμενο agent και να δημιουργήσετε ένα frontend βασισμένο στο ChatKit για την επικοινωνία μαζί του.
 
 ## Αρχιτεκτονική
 
-Ο hosted agent είναι ένα **μοναδικό `DevOnboardingAgent`** (τρέχοντας στο `gpt-5.1`) που απαντά σε ερωτήσεις εισαγωγής προγραμματιστών χρησιμοποιώντας δύο hosted εργαλεία: ένα εργαλείο **Αναζήτησης Αρχείων** πάνω στο vector store του καταλόγου εργαζομένων, και το εργαλείο **Microsoft Learn MCP**. Ένα frontend React με ChatKit επικοινωνεί με ένα backend FastAPI, που καλεί τον agent μέσω του Foundry **Responses API**.
+Ο φιλοξενούμενος agent είναι ένας **μοναδικός `DevOnboardingAgent`** (που εκτελείται στο `gpt-5.1`) και απαντά σε ερωτήσεις σχετικά με την ένταξη νέων προγραμματιστών, χρησιμοποιώντας δύο φιλοξενούμενα εργαλεία: ένα **File Search** εργαλείο στο διανυσματικό χώρο αποθήκευσης καταλόγου εργαζομένων και το εργαλείο **Microsoft Learn MCP** . Ένα frontend React με ChatKit επικοινωνεί με ένα backend FastAPI, το οποίο καλεί τον agent μέσω του **Responses API**.
 
 ```mermaid
 flowchart TD
-    U["User's Browser<br/>ChatKit React frontend<br/>localhost:3000"] -->|HTTP / SSE| B["ChatKit Backend<br/>FastAPI + SQLite αποθήκη<br/>localhost:8001"]
-    B -->|API Απαντήσεων Foundry| A
+    U["User's Browser<br/>ChatKit React frontend<br/>localhost:3000"] -->|HTTP / SSE| B["ChatKit Backend<br/>FastAPI + SQLite store<br/>localhost:8001"]
+    B -->|Foundry Responses API| A
 
-    subgraph F["Microsoft Foundry (Φιλοξενούμενος Πράκτορας)"]
+    subgraph F["Microsoft Foundry (Hosted Agent)"]
         A["DevOnboardingAgent<br/>model: gpt-5.1"]
-        A --> T1["Εργαλείο Αναζήτησης Αρχείων<br/>κατάστημα διανύσματος employee-directory"]
-        A --> T2["Εργαλείο Microsoft Learn MCP<br/>learn.microsoft.com/api/mcp"]
+        A --> T1["File Search tool<br/>employee-directory vector store"]
+        A --> T2["Microsoft Learn MCP tool<br/>learn.microsoft.com/api/mcp"]
     end
 ```
 
 ## Προαπαιτούμενα
 
-1. **Microsoft Foundry Project** στην περιοχή North Central US
-2. **Azure CLI** αυθεντικοποιημένο (`az login`)
-3. **Azure Developer CLI** (`azd`) εγκατεστημένο
-4. **Python 3.12+** και **Node.js 18+**
-5. **Vector Store** δημιουργημένο με δεδομένα εργαζομένων
+1. **Έργο Microsoft Foundry** σε περιοχή που υποστηρίζει hosted agents και τα εργαλεία που χρησιμοποιείτε
+   (Το North Central US είναι το παράδειγμα του μαθήματος· ελέγξτε την [τρέχουσα διαθεσιμότητα](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents))
+2. **Azure CLI** με έγκυρη σύνδεση (`az login`)
+3. **Azure Developer CLI** (`azd`) με την επέκταση Microsoft Foundry για την προτεινόμενη ανάπτυξη
+4. **Python 3.13** για το φιλοξενούμενο περιβάλλον εκτέλεσης (Το ChatKit υποστηρίζει επίσης Python 3.12), καθώς και **Node.js 22.12+** για το Vite
+5. Ένα `gpt-5.1` ανάπτυξη και ένας διανυσματικός χώρος αποθήκευσης καταλόγου εργαζομένων **στο ίδιο έργο**. Χρησιμοποιήστε το [σενάριο ρύθμισης του διανυσματικού χώρου αποθήκευσης του μαθήματος](../../../setup_vector_store.py) αν χρειάζεται.
+6. Ο **ρόλος Foundry Project Manager** για την ανάπτυξη, καθώς και κατάλληλη πρόσβαση στο μοντέλο και στα εργαλεία για την ταυτότητα του agent. Δείτε τις [permissions hosted agent](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions).
 
-## Γρήγορη Εκκίνηση
+## Γρήγορη εκκίνηση
 
-### 1. Ορισμός Μεταβλητών Περιβάλλοντος
+> **Γιατί hosted agent?** Ένας prompt agent επιτρέπει στο Foundry να εκτελεί μια διαμόρφωση μοντέλου, οδηγιών
+> και υποστηριζόμενων εργαλείων· ένας hosted agent εκτελεί τον δικό σας κώδικα και framework.
+> Σε αυτό το μάθημα διατηρείτε τον έλεγχο της ενορχήστρωσης του Microsoft Agent Framework, των εξαρτήσεων και των μελλοντικών
+> παραδόσεων ελέγχου, ενώ το Foundry διαχειρίζεται τη φιλοξενία.
+> Η ανάπτυξη που ακολουθεί ξεκινά με έναν agent ένταξης νέων χρηστών που χρησιμοποιεί ένα εργαλείο, όχι με την πλήρη ροή εργασίας πολλών agent
+> των Μαθημάτων 2–3.
+> Δείτε ξανά την ενότητα [Επιλογή τύπου agent στο Μάθημα 1](../lesson-1-agent-design/README.md#choosing-an-agent-type)
+> προτού επιλέξετε περιβάλλον εκτέλεσης για το δικό σας σενάριο.
+
+### 1. Ρύθμιση μεταβλητών περιβάλλοντος
 
 ```bash
 cd lesson-4-agentdeployment
 cp .env.example .env
-# Επεξεργαστείτε το .env με τις λεπτομέρειες του έργου σας στο Microsoft Foundry
+# Set AZURE_AI_PROJECT_ENDPOINT, VECTOR_STORE_ID and the actual MODEL_DEPLOYMENT name.
 ```
 
-### 2. Ανάπτυξη Hosted Agent
+### 2. Ανάπτυξη του hosted agent
 
-**Επιλογή Α: Χρήση Azure Developer CLI (Συνιστάται)**
+**Επιλογή A: Ανάπτυξη του πηγαίου κώδικα με `azd` (συνιστάται· δεν απαιτούνται Docker ή registry).** Ξεκινήστε από το
+`lesson-4-agentdeployment`. Το manifest χρησιμοποιεί το υπάρχον έργο και μοντέλο· μην προμηθεύεστε
+νέο έργο μόνο και μόνο για να εκτελέσετε αυτό το δείγμα. Με την `azd` 1.40.2 και την `azure.ai.agents` 1.3.1
+επέκταση, ένα μη διαδραστικό Python scaffold ορίζει από προεπιλογή ανάπτυξη κώδικα. Εδώ το πρότυπο
+την επιλέγει ήδη: `codeConfiguration` καθορίζει Python 3.13 και `main.py`. `azd deploy` ανεβάζει
+τον πηγαίο κώδικα για απομακρυσμένη δημιουργία· δεν **δημιουργεί** το παρακείμενο Dockerfile. Το
+[`.agentignore`](../../../lesson-4-agentdeployment/hosted-agent/.agentignore) της υπηρεσίας εξαιρεί το εικονικό περιβάλλον, τα `.env` αρχεία και
+άλλα τοπικά τεχνουργήματα από τη μεταφόρτωση. Οι αναπτύξεις και οι κλήσεις ενδέχεται να επιφέρουν χρεώσεις.
 
 ```bash
-cd hosted-agent
+azd ext install microsoft.foundry
 azd auth login
-azd agent deploy
+azd ai agent init --template ./hosted-agent/azure.yaml --src ./onboarding-deploy \
+  --agent-name "<your-unique-agent-name>" --project-id "<existing-foundry-project-ARM-ID>" \
+  --model-deployment "<existing-gpt-5.1-deployment-name>" --no-prompt
+cd onboarding-deploy
+azd env set MODEL_DEPLOYMENT "<existing-gpt-5.1-deployment-name>"
+azd env set VECTOR_STORE_ID "<employee-directory-vector-store-id>"
+azd deploy --no-prompt
+azd ai agent show --output json
+azd ai agent doctor
 ```
 
-**Επιλογή Β: Χρήση Docker + Azure Container Registry**
+Χρησιμοποιήστε έναν νέο κατάλογο προορισμού για το `init`· εκτελέστε τις επόμενες `azd` εντολές και κάντε αλλαγές στον agent σε αυτό το
+αρχικοποιημένο αντίγραφο. Χρησιμοποιήστε το **αναγνωριστικό πόρου** του έργου για το `--project-id`, όχι το τελικό σημείο API HTTPS του.
+Η ανάπτυξη διαβάζει το `azd` περιβάλλον, **όχι** το μάθημά σας `.env`. Το Foundry εισάγει τις τιμές, ενώ `FOUNDRY_PROJECT_ENDPOINT`;
+το manifest παρέχει τις τιμές μοντέλου και διανυσματικού χώρου αποθήκευσης. Περιμένετε μέχρι η δική σας έκδοση να αναφέρει
+**ενεργή**, και, στη συνέχεια, ορίστε το `HOSTED_AGENT_NAME` στο μάθημα `.env` στο **όνομα του ανεπτυγμένου agent**
+από το `show`. Αν χρησιμοποιήσετε το όνομα agent κάποιου άλλου, θα δημιουργήσετε μια έκδοση του δικού του agent.
+Για να ελέγξετε το τελικό σημείο, τα αρχεία συνεδρίας και τα αρχεία καταγραφής, δείτε την ενότητα [Λειτουργία ανεπτυγμένου hosted
+agent](../lesson-5-hosted-agents-production/README.md#operate-a-deployed-hosted-agent).
+Δείτε [τη φιλοξενία με το Agent Framework](https://learn.microsoft.com/azure/foundry/how-to/develop/framework-hosted-agents).
+
+**Επιλογή B: Καταχώριση δικού σας κοντέινερ Linux.** Χρησιμοποιήστε ένα υπάρχον registry. Χρειάζεστε δικαιώματα push
+και η διαχειριζόμενη ταυτότητα του έργου Foundry χρειάζεται **AcrPull** (ή **Container Registry Repository
+Reader** σε registry με ενεργοποιημένο ABAC). Δείτε τις [απαιτήσεις και τα δικαιώματα κοντέινερ](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent).
+Ορίστε το `IMAGE_URI` στο μάθημα `.env` στον διακομιστή σύνδεσης του registry, στο αποθετήριο και σε μια μοναδική ετικέτα.
+Από το `lesson-4-agentdeployment`:
 
 ```bash
 cd hosted-agent
-
-# Δημιουργήστε το κοντέινερ
-docker build -t developer-onboarding-agent:latest .
-
-# Ετικέτα για ACR
-docker tag developer-onboarding-agent:latest <your-acr>.azurecr.io/developer-onboarding-agent:latest
-
-# Αποστολή σε ACR
+python -m venv .venv
+source .venv/bin/activate  # PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 az acr login --name <your-acr>
-docker push <your-acr>.azurecr.io/developer-onboarding-agent:latest
-
-# Ανάπτυξη μέσω της πύλης ή του SDK του Microsoft Foundry
+python deploy.py --build  # build linux/amd64, push and register; use --deploy if already pushed
+python deploy.py --status <returned-version>
 ```
 
-### 3. Εκκίνηση Backend ChatKit
+το Foundry προμηθεύει αυτόματα κάθε καταχωρισμένη έκδοση. Το προαιρετικό [Bicep του registry](../../../lesson-4-agentdeployment/hosted-agent/infra/main.bicep)
+δημιουργεί μόνο ένα ACR και μια ομάδα πόρων· δεν ρυθμίζει το Foundry ούτε εκχωρεί ρόλους registry.
+
+### 3. Εκκίνηση του backend ChatKit
+
+Σε ένα **νέο τερματικό στη ρίζα του αποθετηρίου**:
 
 ```bash
-cd chatkit-server
+cd lesson-4-agentdeployment/chatkit-server
 python -m venv .venv
-source .venv/bin/activate  # Στα Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+source .venv/bin/activate  # PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python app.py
 ```
 
-Ο διακομιστής θα ξεκινήσει στο `http://localhost:8001`
+Ο διακομιστής φορτώνει το `../.env`. Επισκεφθείτε το `http://127.0.0.1:8001/health` για να ελέγξετε την τοπική ετοιμότητα
+χωρίς να καλέσετε το Foundry. Χρησιμοποιεί την ταυτότητα προγραμματιστή σας και την προεπιλεγμένη έκδοση του ονομασμένου agent
+όταν στέλνετε ένα μήνυμα. Το ChatKit διατηρεί το δικό του τοπικό ιστορικό SQLite και στέλνει τα πρόσφατα μηνύματα
+σε κάθε σειρά συνομιλίας.
 
-### 4. Εκκίνηση Frontend ChatKit
+### 4. Εκκίνηση του frontend ChatKit
+
+Σε ένα άλλο **νέο τερματικό στη ρίζα του αποθετηρίου**:
 
 ```bash
-cd chatkit-server/frontend
-npm install
+cd lesson-4-agentdeployment/chatkit-server/frontend
+npm ci
 npm run dev
 ```
 
-Το frontend θα ξεκινήσει στο `http://localhost:3000`
+Ανοίξτε το `http://localhost:3000`. Το Vite προωθεί `/chatkit` στο `127.0.0.1:8001`· αν αλλάξετε τη θύρα του
+backend, ορίστε το `BACKEND_URL` κατά την εκκίνηση του Vite. Και οι δύο διακομιστές είναι **τοπικές επιδείξεις για έναν χρήστη**.
+Μην εκθέτετε τον proxy ή το backend σε άλλους χρήστες. Για παραγωγική χρήση απαιτούνται έλεγχος ταυτότητας, περιβάλλον χρήστη ειδικό για τον χρήστη,
+διαδρομή same-origin `/chatkit` και καταχωρισμένο δημόσιο `VITE_CHATKIT_API_DOMAIN_KEY`
+κατά τη δημιουργία του frontend. Το πρόγραμμα περιήγησης χρειάζεται επίσης πρόσβαση στο CDN του OpenAI ChatKit.
 
-### 5. Δοκιμή Εφαρμογής
+### 5. Δοκιμή της εφαρμογής
 
-Ανοίξτε το `http://localhost:3000` στον περιηγητή σας και δοκιμάστε αυτές τις ερωτήσεις:
+Ανοίξτε το `http://localhost:3000` στο πρόγραμμα περιήγησής σας και δοκιμάστε τα παρακάτω ερωτήματα:
 
-**Αναζήτηση Εργαζομένων:**
-- "Είμαι καινούριος εδώ! Έχει δουλέψει κανείς στη Microsoft;"
-- "Ποιος έχει εμπειρία με Azure Functions;"
+**Αναζήτηση εργαζομένων:**
+- «Μόλις ξεκίνησα εδώ! Έχει εργαστεί κανείς στη Microsoft;»
+- «Ποιος έχει εμπειρία με το Azure Functions;»
 
-**Πόροι Μάθησης:**
-- "Δημιουργήστε μια διαδρομή μάθησης για Kubernetes"
-- "Ποιες πιστοποιήσεις πρέπει να ακολουθήσω για αρχιτεκτονική cloud;"
+**Εκπαιδευτικοί πόροι:**
+- «Δημιούργησε ένα πρόγραμμα εκμάθησης για το Kubernetes»
+- «Ποιες πιστοποιήσεις θα πρέπει να επιδιώξω για αρχιτεκτονική cloud;»
 
-**Βοήθεια στην Κωδικοποίηση:**
-- "Βοηθήστε με να γράψω κώδικα Python για σύνδεση με CosmosDB"
-- "Δείξε μου πώς να δημιουργήσω μια Azure Function"
+**Βοήθεια στον προγραμματισμό:**
+- «Βοήθησέ με να γράψω κώδικα Python για σύνδεση με το CosmosDB»
+- «Δείξε μου πώς να δημιουργήσω ένα Azure Function»
 
-**Ερωτήσεις Πολλαπλών Agents:**
-- "Ξεκινάω ως μηχανικός cloud. Με ποιους πρέπει να συνδεθώ και τι πρέπει να μάθω;"
+**Ερωτήσεις που καλύπτουν δύο εργαλεία:**
+- «Ξεκινώ ως μηχανικός cloud. Με ποιον θα πρέπει να συνδεθώ και τι θα πρέπει να μάθω;»
 
-## Δομή Έργου
+## Δομή έργου
 
 ```
 lesson-4-agentdeployment/
 ├── .env.example                 # Environment variables template
-├── implementation-plan.md       # Detailed implementation guide
 ├── README.md                    # This file
 ├── hosted-agent/               # Microsoft Foundry hosted agent
-│   ├── main.py                 # Multi-agent workflow implementation
+│   ├── main.py                 # Single tool-using onboarding agent
 │   ├── requirements.txt        # Python dependencies
 │   ├── Dockerfile              # Container definition
-│   └── agent.yaml              # Agent deployment configuration
+│   ├── deploy.py               # Optional SDK container registration
+│   └── azure.yaml              # azd source deployment and runtime environment
 └── chatkit-server/             # ChatKit server application
     ├── app.py                  # FastAPI backend
     ├── store.py                # SQLite persistence layer
@@ -133,132 +181,168 @@ lesson-4-agentdeployment/
             └── index.css
 ```
 
-## Ο Agent και τα Εργαλεία του
+## Ο agent και τα εργαλεία του
 
-Ο hosted agent είναι ένας **μοναδικός agent** (`DevOnboardingAgent`, ορισμένος στο `hosted-agent/main.py`) που διαχειρίζεται τρεις τομείς εισαγωγής. Αντί να οργανώνει χωριστούς υπο-agent, εκθέτει κάθε ικανότητα ως εργαλείο (ή βασίζεται άμεσα στο μοντέλο):
+Ο hosted agent είναι ένας **μεμονωμένος agent** (`DevOnboardingAgent`, ο οποίος ορίζεται στο `hosted-agent/main.py`) και καλύπτει τρεις τομείς ένταξης νέων χρηστών. Αντί να ενορχηστρώνει ξεχωριστούς sub-agent, εκθέτει κάθε δυνατότητα ως εργαλείο (ή βασίζεται απευθείας στο μοντέλο):
 
-| Ικανότητα | Πώς διαχειρίζεται | Εργαλείο |
+| Δυνατότητα | Τρόπος υλοποίησης | Εργαλείο |
 |-----------|------------------|------|
-| **Αναζήτηση & συνδέσεις εργαζομένων** | Αναζήτηση Αρχείων hosted στο Foundry πάνω στο vector store του καταλόγου | `client.get_file_search_tool(vector_store_ids=[...])` |
-| **Μάθηση & εκπαίδευση** | Microsoft Learn MCP server (hosted εργαλείο MCP) | `client.get_mcp_tool(url="https://learn.microsoft.com/api/mcp")` |
-| **Βοήθεια στην κωδικοποίηση** | Διαχειρίζεται άμεσα το μοντέλο `gpt-5.1` — χωρίς εξωτερικό εργαλείο | — |
+| **Αναζήτηση εργαζομένων και συνδέσεις** | File Search που φιλοξενείται στο Foundry, στον διανυσματικό χώρο αποθήκευσης καταλόγου εργαζομένων | `client.get_file_search_tool(vector_store_ids=[...])` |
+| **Μάθηση και κατάρτιση** | Διακομιστής Microsoft Learn MCP (φιλοξενούμενο εργαλείο MCP) | `client.get_mcp_tool(url="https://learn.microsoft.com/api/mcp")` |
+| **Βοήθεια στον προγραμματισμό** | Υλοποιείται απευθείας από το `gpt-5.1` μοντέλο — χωρίς εξωτερικό εργαλείο | — |
 
-Ο agent δημιουργείται με `client.as_agent(name="DevOnboardingAgent", instructions=..., tools=[file_search_tool, learn_mcp_tool])` και εξυπηρετείται με `from_agent_framework(agent).run()`.
+Ο agent δημιουργείται με `Agent(client=client, ...)` και εξυπηρετείται στη θύρα 8088 με
+`ResponsesHostServer(agent).run()`. Ο προσαρμογέας φιλοξενίας διαχειρίζεται το ιστορικό Responses· ο εσωτερικός client μοντέλου
+δεν αποθηκεύει επίσης ένα διπλότυπο ιστορικό συνομιλίας.
 
-> **Σημείωση σχεδιασμού.** Προηγούμενα σχέδια αυτού του μαθήματος χρησιμοποιούσαν ένα workflow πολλαπλών agents `HandoffBuilder` (Triage → ειδικοί). Ο τρέχων agent είναι ένας μοναδικός agent που χρησιμοποιεί εργαλεία, πιο απλός στην ανάπτυξη και ερμηνεία για Q&A εισαγωγής. Για παράδειγμα πολλαπλών agents και handoffs, δείτε τα Μαθήματα 2 και 3.
+> **Σημείωση σχεδιασμού.** Σε προηγούμενα προσχέδια αυτού του μαθήματος χρησιμοποιούνταν μια `HandoffBuilder` ροή εργασίας πολλών agent (Διαλογή → ειδικοί). Η έκδοση του μαθήματος χρησιμοποιεί έναν agent με εργαλεία, που είναι απλούστερος στην ανάπτυξη και τη συλλογιστική για ερωταπαντήσεις τύπου ένταξης νέων χρηστών. Για παράδειγμα ενορχήστρωσης πολλών agent και παραδόσεων ελέγχου, δείτε τα Μαθήματα 2 και 3.
 
-## Έλεγχος Smoke του Hosted Agent (CI Gate)
+## Δοκιμή καπνού του hosted agent (Πύλη CI)
 
-Η επιτυχημένη ανάπτυξη ενός hosted agent αποδεικνύει μόνο ότι το control plane αποδέχθηκε τον
-ορισμό — **δεν** αποδεικνύει ότι ο agent απαντάει πραγματικά. Μια ελλιπής εξάρτηση,
-κακή δρομολόγηση μοντέλου ή ληγμένη σύνδεση μπορεί να αφήσει έναν πράσινο αλλά σιωπηλό agent.
+Η «επιτυχής» ανάπτυξη ενός hosted agent αποδεικνύει μόνο ότι το επίπεδο ελέγχου αποδέχτηκε τον
+ορισμό — δεν **αποδεικνύει** ότι ο agent απαντά πραγματικά. Μια εξάρτηση που λείπει,
+λανθασμένη δρομολόγηση μοντέλου ή ληγμένη σύνδεση μπορεί να αφήσει έναν agent που φαίνεται ενεργός αλλά δεν αποκρίνεται.
 
-Αυτό το μάθημα παρέχει ένα ελαφρύ **smoke test** που λειτουργεί ως γρήγορος, φθηνός έλεγχος μετά την ανάπτυξη.
-Χρησιμοποιεί το GitHub Action [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test)
-για να στείλει POST αιτήματα στο endpoint **Responses** του agent
+Σε αυτό το μάθημα παρέχεται μια ελαφριά **δοκιμή καπνού** που λειτουργεί ως γρήγορη και οικονομική πύλη μετά την ανάπτυξη
+. Χρησιμοποιεί το [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test)
+GitHub Action για POST ερωτημάτων στον agent μέσω του τελικού σημείου Foundry **Responses** και επαληθεύει το κείμενο που επιστρέφεται.
 (`POST {project_endpoint}/agents/{agent_name}/endpoint/protocols/openai/responses`)
-και ελέγχει το κείμενο απάντησης. Εντοπίζει σπασμένες αναπτύξεις, προβλήματα αυθεντικοποίησης,
-απόκλιση prompt του συστήματος, και σφάλματα στην αλληλουχία συζητήσεων μέσα σε λίγα δευτερόλεπτα.
+Εντοπίζει μέσα σε λίγα δευτερόλεπτα προβληματικές αναπτύξεις, παλινδρομήσεις ελέγχου ταυτότητας,
+αποκλίσεις από το system prompt και προβλήματα στη διαχείριση νημάτων συνομιλίας.
 
-> Οι smoke tests **δεν** αντικαθιστούν τις πλήρεις αξιολογήσεις στο
-> [Μάθημα 3](../lesson-3-agent-evals/README.md) — αποτελούν συμπλήρωμα. Οι smoke tests
-> απαντούν *"είναι ο agent προσβάσιμος, απαντά και ακολουθεί βασικά πρότυπα prompt;"*·
-> οι αξιολογήσεις απαντούν *"πόσο καλή είναι η απάντηση;"*. Εκτελέστε το φθηνό έλεγχο σε κάθε ανάπτυξη.
+> Οι δοκιμές καπνού **δεν είναι** υποκατάστατο των πλήρων αξιολογήσεων στο
+> [Μάθημα 3](../lesson-3-agent-evals/README.md) — είναι συμπληρωματικές. Οι δοκιμές καπνού απαντούν στο ερώτημα
+> αν *"ο agent είναι προσβάσιμος, αποκρίνεται και ακολουθεί βασικές προσδοκίες για τα prompts?"*;
+> ενώ οι αξιολογήσεις απαντούν στο ερώτημα *"πόσο καλή είναι η απάντηση?"*. Εκτελείτε αυτήν την οικονομική πύλη σε κάθε ανάπτυξη.
 
 ### Τι ελέγχεται
 
 Ο κατάλογος βρίσκεται στο [`hosted-agent/tests/smoke-tests.json`](../../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)
-και καλύπτει τους τρεις τομείς του agent καθώς και την τήρηση των prompt και τη διαχείριση πολλαπλών γύρων συζήτησης:
+και δοκιμάζει τους τρεις τομείς του agent, καθώς και τη συμμόρφωση με τα prompts και τη διαχείριση νημάτων πολλών σειρών:
 
-| Έλεγχος | Τι επαληθεύει |
+| Δοκιμή | Τι επαληθεύει |
 |------|------------------|
-| `reachability` | Ο agent απαντά με μη κενό, σχετικό κείμενο |
-| `employee-search` | Ο τομέας αναζήτησης αρχείων επιστρέφει υγιές `200` (η απάντηση εξαρτάται από τα δεδομένα) |
-| `learning-path` | Ο τομέας μάθησης αναπαράγει το θέμα και παράγει απάντηση τύπου διαδρομής |
-| `coding-assistance` | Ο τομέας κωδικοποίησης επιστρέφει απάντηση σε μορφή κώδικα Python |
-| `prompt-adherence-offtopic` | Αίτημα εκτός θέματος ανακατευθύνεται, δεν απαντάται με λεπτομέρεια |
-| `threading-turn-1/2` | Κατάσταση συζήτησης διατηρείται ανάμεσα σε γύρους μέσω `previous_response_id` |
+| `reachability` | Ο agent αποκρίνεται με μη κενό κείμενο εντός θέματος |
+| `employee-search` | Ο τομέας αναζήτησης αρχείων επιστρέφει έγκυρη `200` (απάντηση που βασίζεται σε δεδομένα) |
+| `learning-path` | Ο τομέας μάθησης επαναλαμβάνει το θέμα και δίνει απάντηση σε μορφή μαθησιακής διαδρομής |
+| `coding-assistance` | Ο τομέας προγραμματισμού επιστρέφει απάντηση Python που μοιάζει με κώδικα |
+| `prompt-adherence-offtopic` | Η απάντηση αποφεύγει συγκεκριμένους όρους συνταγής για κέικ· αυτό είναι υποκατάστατος δείκτης, όχι αξιολόγηση ποιότητας |
+| `threading-turn-1/2` | Η κατάσταση της συνομιλίας διατηρείται μεταξύ σειρών μέσω του `previous_response_id` |
 
 ### Εκτέλεση στο CI
 
-Το workflow στο [`.github/workflows/smoke-test-hosted-agent.yml`](../../../.github/workflows/smoke-test-hosted-agent.yml)
-περιλαμβάνει δύο εργασίες:
+Η [ροή εργασίας επικύρωσης του μαθήματος Foundry](../../../.github/workflows/smoke-test-hosted-agent.yml)
+ελέγχει τη συμπεριφορά Python, τις δομές του frontend, τη συσκευασία της ανάπτυξης και την τεκμηρίωση χωρίς λογαριασμό
+Azure. Δείτε την ενότητα [Επικύρωση των δειγμάτων](../README.md#validate-the-samples) για τις τοπικές εντολές.
+Η δοκιμή καπνού που συνδέεται με το Azure είναι ξεχωριστή: στις Actions, επιλέξτε **Επικύρωση μαθήματος Foundry → Εκτέλεση
+ροής εργασίας** στο `main`, επιλέξτε το `hosted` και υποδείξτε έναν υπάρχοντα agent. Στέλνει prompts με χρέωση·
+δεν αναπτύσσει πόρους.
 
-- **`static`** — ένας γρήγορος, χωρίς Azure έλεγχος που τρέχει σε κάθε pull request και push:
-  μεταγλωττίζει όλο τον πηγαίο κώδικα Python (`py_compile`) και ελέγχει τους συνδέσμους Markdown. Δεν απαιτούνται κλειδιά,
-  οπότε δουλεύει σε fork PRs.
-- **`smoke`** — ο connected με Azure smoke test παρακάτω. Τρέχει κατά απαίτηση
-  (Actions → **Agent CI (static + smoke)** → Run workflow) και μπορεί να προστεθεί μετά το
-  deployment workflow σας.
-
-Ρυθμίστε αυτές τις αποθετηριακές **μεταβλητές** και **μυστικά** για την εργασία smoke:
+Διαμορφώστε αυτές τις **μεταβλητές** και τα **μυστικά** του αποθετηρίου για την εργασία δοκιμής καπνού:
 
 | Τύπος | Όνομα | Τιμή |
 |------|------|-------|
 | Μεταβλητή | `FOUNDRY_PROJECT_ENDPOINT` | `https://<account>.services.ai.azure.com/api/projects/<project>` |
-| Μεταβλητή | `HOSTED_AGENT_NAME` | Όνομα αναπτυγμένου πράκτορα (π.χ. `dev-onboarding` — πρέπει να ταιριάζει με την ανάπτυξή σας) |
-| Μυστικό | `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | Διαμοιρασμένη ταυτότητα OIDC για `azure/login` |
+| Μεταβλητή | `HOSTED_AGENT_NAME` | Όνομα του ανεπτυγμένου agent (π.χ. `dev-onboarding` — πρέπει να ταιριάζει με την ανάπτυξή σας) |
+| Μυστικό | `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | Ομοσπονδιακή ταυτότητα OIDC για `azure/login` |
 
-Η ταυτότητα του runner χρειάζεται το ρόλο **`Azure AI User`** στο **Foundry project scope** ώστε να
-μπορεί να καλεί τα endpoints δεδομένων Responses (και συνομιλιών). Παρακινείστε το δίνοντάς το με:
+Η ταυτότητα του runner χρειάζεται τον ρόλο **Foundry User** στο εύρος **του έργου Foundry** για τις λειτουργίες Responses και συνομιλιών αυτού του
+δείγματος. Παλαιότερα ο ρόλος αυτός ονομαζόταν **Azure AI User**;
+το αναγνωριστικό ρόλου παραμένει αμετάβλητο. Χρησιμοποιήστε το αναγνωριστικό ρόλου κατά τη σταδιακή μετονομασία:
 
 ```bash
 az role assignment create \
   --assignee <object-id-or-appId-of-runner-identity> \
-  --role "Azure AI User" \
+  --role "53ca6127-db72-4b80-b1b0-d745d6d5456d" \
   --scope "/subscriptions/<sub>/resourceGroups/<rg>/providers/Microsoft.CognitiveServices/accounts/<account>/projects/<project>"
 ```
 
-### Εκτέλεση τοπικά
+### Τοπική εκτέλεση
 
-Μπορείτε να εκτελέσετε τον ίδιο κατάλογο πριν την ώθηση. Αποκτήστε ένα token δεδομένων με scope
-`https://ai.azure.com/` και δείξτε τον runner στην ανάπτυξή σας:
+Μπορείτε να εκτελέσετε τον ίδιο κατάλογο πριν από την αποστολή. Αποκτήστε ένα διακριτικό data-plane με εύρος
+`https://ai.azure.com/` και κατευθύνετε τον runner στην ανάπτυξή σας:
 
 ```bash
-# Το Audience ΠΡΕΠΕΙ να είναι https://ai.azure.com/ (τα tokens cognitiveservices.azure.com απορρίπτονται)
-export FOUNDRY_TOKEN=$(az account get-access-token --resource https://ai.azure.com/ --query accessToken -o tsv)
-
-git clone https://github.com/JFolberth/ai-smoketest && cd ai-smoketest
-python runner.py \
+# From the course repo root; the runner can obtain a token from your active az login.
+git clone --branch v1.0.1 --depth 1 https://github.com/JFolberth/ai-smoketest
+python ai-smoketest/scripts/smoke-tests.py \
   --project-endpoint "https://<account>.services.ai.azure.com/api/projects/<project>" \
   --agent-name dev-onboarding \
-  --tests-file ../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json
+  --tests-file lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json
 ```
 
-Κωδικοί εξόδου: `0` όλα πέρασαν, `1` μια επιβεβαίωση απέτυχε, `2` σφάλμα runner (κακός κατάλογος / token).
+Κωδικοί εξόδου: `0` όλα πέρασαν, `1` απέτυχε ένας ισχυρισμός, `2` σφάλμα runner (εσφαλμένος κατάλογος / διακριτικό).
 
-## Επίλυση προβλημάτων
+## Τι επικυρώνεται
 
-### Ο πράκτορας δεν ανταποκρίνεται
-- Επιβεβαιώστε ότι ο φιλοξενούμενος πράκτορας είναι αναπτυγμένος και λειτουργεί στο Microsoft Foundry
-- Ελέγξτε ότι το `HOSTED_AGENT_NAME` και το `HOSTED_AGENT_VERSION` ταιριάζουν με την ανάπτυξή σας
+Έλεγχος στις 10 Δεκεμβρίου 2026 σε προσωρινό έργο Microsoft Foundry με ανάπτυξη `gpt-5.1` .
 
-### Σφάλματα αποθήκευσης διανυσμάτων (Vector store)
-- Διασφαλίστε ότι το `VECTOR_STORE_ID` έχει οριστεί σωστά
-- Επιβεβαιώστε ότι η αποθήκη διανυσμάτων περιέχει τα δεδομένα υπαλλήλων
+| Βήμα | Αποτέλεσμα |
+|------|--------|
+| `setup_vector_store.py` περιμένει την ευρετηρίαση και έπειτα ο agent απαντά σε ερωτήσεις για τον κατάλογο εργαζομένων | Εκτελέστηκε ζωντανά |
+| Εκτέλεση hosted agent τοπικά: τεκμηριωμένη απάντηση καταλόγου και απάντηση προγραμματισμού | Εκτελέστηκε ζωντανά |
+| Ανάπτυξη πηγαίου κώδικα με την Επιλογή A, `show`, `doctor`, δύο κλήσεις σε μία συνεδρία που ανακαλούν την πρώτη σειρά | Εκτέλεση ζωντανά με παλαιότερη έκδοση της επέκτασης `azure.ai.agents` επέκταση (beta.22) και ξανά με την `azd` 1.40.2 και `azure.ai.agents` 1.3.1 |
+| Περιπτώσεις δοκιμής καπνού στο `hosted-agent/tests/smoke-tests.json` για τον ανεπτυγμένο agent | Η πρώτη εκτέλεση πέρασε 6 από τις 7 δοκιμές, επειδή ο agent απάντησε σε ένα αίτημα εκτός θέματος. Οι οδηγίες πεδίου εφαρμογής στο `main.py` βελτιώθηκαν και η επανάληψη πέρασε έπειτα 7 από τις 7 δοκιμές και στις δύο αλυσίδες εργαλείων |
+| Backend ChatKit με τον ανεπτυγμένο agent: απάντηση σε ροή, επανάληψη συνομιλίας μετά από επανεκκίνηση | Εκτελέστηκε ζωντανά μόνο με την παλαιότερη έκδοση της επέκτασης. Το frontend δημιουργήθηκε, αλλά δεν δοκιμάστηκε μέσω προγράμματος περιήγησης |
+| `azd ai agent delete --force` | Εκτελέστηκε ζωντανά· ο agent και οι εκδόσεις του καταργήθηκαν |
+| Δοκιμές εκτός σύνδεσης (`hosted-agent` 2, `chatkit-server` 4), κατασκευή κοντέινερ και `/readiness` έλεγχος | Οι δοκιμές και η κατασκευή κοντέινερ περνούν τοπικά· `/readiness` ο έλεγχος επιστρέφει HTTP 200 και ο έλεγχος υγείας του Docker περνά. Αυτά έχουν διαμορφωθεί ως έλεγχοι CI για pull request· η αναθεωρημένη ροή εργασιών δεν έχει εκτελεστεί ακόμη στο GitHub |
 
-### Σφάλματα πιστοποίησης
-- Εκτελέστε `az login` για ανανέωση διαπιστευτηρίων
+**Δεν εκτελέστηκε:** Επιλογή B (`deploy.py` ώθηση στο δικό σας μητρώο και καταχώριση της εικόνας), το
+χειροκίνητο smoke job του GitHub Actions και η κατασκευή κοντέινερ CI που φιλοξενείται στο GitHub.
+
+## Αντιμετώπιση προβλημάτων
+
+### Ο agent δεν αποκρίνεται
+- Βεβαιωθείτε ότι ο φιλοξενούμενος agent έχει αναπτυχθεί και εκτελείται στο Microsoft Foundry
+- Ελέγξτε ότι `HOSTED_AGENT_NAME` αντιστοιχεί στην ανάπτυξή σας και ότι μια έκδοση κυκλοφορίας είναι **ενεργή**
+
+### Σφάλματα διανυσματικού χώρου αποθήκευσης
+- Βεβαιωθείτε ότι `VECTOR_STORE_ID` έχει οριστεί σωστά
+- Βεβαιωθείτε ότι ο διανυσματικός χώρος αποθήκευσης περιέχει τα δεδομένα των υπαλλήλων
+
+### Σφάλματα ελέγχου ταυτότητας
+- Εκτελέστε `az login` για να ανανεώσετε τα διαπιστευτήρια
 - Βεβαιωθείτε ότι έχετε πρόσβαση στο έργο Microsoft Foundry
 
 ## Πόροι
 
-- [Τεκμηρίωση Microsoft Foundry Hosted Agents](https://learn.microsoft.com/en-us/azure/ai-foundry/agents/concepts/hosted-agents)
+- [Φιλοξενούμενοι agents του Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents)
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
-- [Παράδειγμα ενσωμάτωσης ChatKit](https://github.com/microsoft/agent-framework/tree/main/python/samples/demos/chatkit-integration)
+- [Παραδείγματα αυτοφιλοξενούμενης ανάπτυξης του OpenAI ChatKit](https://github.com/openai/openai-chatkit-advanced-samples)
 - [Azure Developer CLI](https://learn.microsoft.com/en-us/azure/developer/azure-developer-cli/overview)
-- [AI Smoke Test GitHub Action](https://github.com/marketplace/actions/ai-smoke-test)
-- [Smoke Test Microsoft Foundry Agents with GitHub Actions (blog)](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
+- [Ενέργεια GitHub για δοκιμή καπνού AI](https://github.com/marketplace/actions/ai-smoke-test)
+- [Δοκιμή καπνού των Microsoft Foundry Agents με το GitHub Actions (ιστολόγιο)](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
+- [Επισκόπηση του Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Agents προτροπών στο Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Χρήση του πλαισίου Microsoft Copilot με agents προτροπών (προεπισκόπηση)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Ανακοίνωση του πλαισίου Microsoft Copilot και ανθεκτικότητα φιλοξενούμενων agents](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agents που υποστηρίζονται από το πλαίσιο Microsoft Copilot στο Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Σύγκριση δηλωτικών agents και agents προσαρμοσμένης μηχανής για το Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Ενοποίηση του Microsoft Agent Framework με το Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Έλεγχος πρόσβασης βάσει ρόλων στο Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
 
 ---
 
-## Επόμενα Βήματα
+## Επόμενα βήματα
 
-Ο πράκτοράς σας τρέχει σε υποδομή που διαχειρίζεται η Microsoft. Για να τον φέρετε σε παραγωγή σε εταιρικό επίπεδο —
-ελέγχοντας πού αποθηκεύονται τα δεδομένα του (κυριαρχία δεδομένων, ιδιωτικό δίκτυο, bring-your-own Azure
-Cosmos DB / Storage / AI Search) και ρυθμίζοντας τα εργαλεία του — συνεχίστε στο
-**[Μάθημα 5: Production Hosted Agents](../lesson-5-hosted-agents-production/README.md)**, που
-εξηγεί τη σημαντική διαφορά μεταξύ **Hosted Agents** και **Capability Hosts**.
+Για έναν **ειδικό δοκιμαστικό agent**, εκτελέστε `azd ai agent show --output json` στο αρχικοποιημένο αντίγραφο
+και επιβεβαιώστε το όνομα πριν από την εκτέλεση `azd ai agent delete --force`. Αυτό διαγράφει **όλες τις εκδόσεις**
+και τερματίζει τις συνεδρίες του agent. Αφαιρέστε τυχόν δοκιμαστικές συνομιλίες και το employee-directory
+διανυσματικό αποθετήριο **και το ξεχωριστά μεταφορτωμένο αρχείο προέλευσής του** μόνο αν τα δημιουργήσατε για αυτή την άσκηση.
+Διαγράψτε τυχόν εικόνες που δημιουργήσατε. Διαγράψτε μια αποκλειστική εργαστηριακή
+ομάδα πόρων μόνο αφού επιβεβαιώσετε ότι δεν περιέχει κοινόχρηστα έργα, μοντέλα ή δεδομένα. Διακόψτε τους
+τοπικούς διακομιστές και διαγράψτε `chatkit-server/chatkit_onboarding.db` αν δεν χρειάζεστε πλέον το απομαγνητοφωνημένο περιεχόμενό του.
+
+Ο agent σας εκτελείται σε υποδομή που διαχειρίζεται η Microsoft. Για να τον θέσετε σε παραγωγή για επιχειρήσεις —
+ελέγχοντας πού αποθηκεύονται τα δεδομένα του (κυριαρχία δεδομένων, ιδιωτική δικτύωση και χρήση των δικών σας υπηρεσιών Azure
+Cosmos DB / Storage / AI Search) και διακυβέρνηση των εργαλείων του — συνεχίστε με το
+**[Μάθημα 5: Φιλοξενούμενοι agents για παραγωγή](../lesson-5-hosted-agents-production/README.md)**, το οποίο
+εξηγεί την κρίσιμη διαφορά ανάμεσα στους **Hosted Agents** και στους **Capability Hosts.**.
+
+Αφού αναπτυχθεί ο agent, μπορείτε επίσης να [τον εκτελείτε βάσει προγράμματος με ρουτίνες](../lesson-10-routines/README.md)
+(σε προεπισκόπηση) και να [τον παρακολουθείτε σε περιβάλλον παραγωγής](../lesson-12-production-monitoring/README.md).
+Για να ελέγχετε τις αλλαγές με δοκιμές καπνού και αξιολογήσεις και στη συνέχεια να προωθείτε μια δοκιμασμένη έκδοση, δείτε το
+[Μάθημα 13: CI/CD για agents](../lesson-13-agent-cicd/README.md).
 
 ---
 

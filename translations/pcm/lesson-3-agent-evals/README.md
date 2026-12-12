@@ -1,88 +1,82 @@
-# Lesson 3: Agent Evaluations wit Microsoft Foundry
+# Lesson 3: Agent Evaluation wit Microsoft Foundry
 
 Welcome to di third lesson for di **"Building AI Agents from Zero to Production"** course!
 
-For [Lesson 2](../lesson-2-agent-development/README.md) you build agents. For dis lesson you
-go learn how to answer beta hard question: **dem good?** To ship agent wey
-dey run easy; to sabi if e dey route correct, e dey follow your data, and e dey use im
+For [Lesson 2](../lesson-2-agent-development/README.md) you build agents. For dis lesson, you
+go learn how to answer one question wey hard pass: **dem good at all?** To ship agent wey
+dey run na easy; to know whether e dey route well, stay grounded for your data, and use e
 tools well na wetin separate demo from production system.
 
-For dis lesson we go cover:
+For dis lesson, we go cover:
 
-- Why agent evaluation matter and how e different from traditional testing
+- Why agent evaluation matter and how e different from normal testing
 - Di difference between **observability**, **smoke tests**, and **evaluations**
 - Di multi-agent workflow we go measure
 - Di built-in **Microsoft Foundry evaluators** (relevance, groundedness, tool-call accuracy, tool-output utilization)
-- Step by step walkthrough of evaluation pipeline for [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py)
-- How to run am and read di results
+- Step-by-step walkthrough of di evaluation pipeline for [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py)
+- How to run am and understand di results
 
 ---
 
-## Why you go evaluate agents?
+## Why evaluate agents?
 
-Traditional unit test dey assert say `add(2, 2) == 4`. Agents no dey work like dat — di same
-prompt fit give diferent wording every time, tools fit dey call for different orders, and
-"correct" na usually matter of level, no be just true or false. You no fit assert on exact strings.
+Normal unit test dey check say `add(2, 2) == 4`. Agents no dey work like dat — di same
+prompt fit produce different wording every time, tools fit dey call for different order, and
+"correct" fit get different levels instead of just yes or no. You no fit check exact strings.
 
-Instead, you go evaluate agents on **quality dimensions** using model-based *evaluators* (we also
-dey call "LLM-as-a-judge") plus clear checks on how dem take use tools. Dis go tell you:
+Instead, you evaluate agents based on **quality dimensions** wey use model-based *evaluators* (wey dem
+dey also call "LLM-as-a-judge") plus fixed checks on how dem use tools. Dis one go tell you things like:
 
 - Di answer really answer di question? (**relevance**)
-- Di answer e base on wetin you find for data, or na agent just make am up? (**groundedness**)
-- Di agent call di correct tool wit di correct arguments? (**tool-call accuracy**)
-- Di agent really use wetin di tool return? (**tool-output utilization**)
+- Di retrieved data support di answer, or agent just hallucinate? (**groundedness**)
+- Agent call di correct tool with di correct arguments? (**tool-call accuracy**)
+- Agent really use wetin di tool return? (**tool-output utilization**)
 
-### Three layers of quality wey dey complement each oda
+### Three different layers of quality wey work together
 
-Dem no be competing techniques — production agent dey use all three:
+Dem no be techniques wey dey compete — production agent dey use all three:
 
-| Layer | Question e dey answer | Cost | When e run | Covered in |
+| Layer | Question wey e dey answer | Cost | When e dey run | Wetin dis lesson cover |
 |-------|--------------------|------|--------------|------------|
-| **Observability / tracing** | *Wetin di agent do, step by step?* | Free (always on) | Continuously for prod | Dis lesson |
-| **Smoke tests** | *Agent fit reach and e dey follow im basic prompt?* | Cheap, seconds | Every deploy | [Lesson 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
-| **Evaluations** | *How **good** di responses?* | Slow small, model-metered | On demand / nightly / pre-release | Dis lesson |
+| **Observability / tracing** | *Wetin agent do, step by step?* | Telemetry ingestion and retention fit cost money | Continuously for production, after setup | Dis lesson |
+| **Smoke tests** | *Agent dey reachable and dey follow e basic prompt??* | One or more live model calls | Manually after deployment for dis course | [Lesson 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
+| **Evaluations** | *How **good** di responses dey?* | E dey slower, and model usage dey determine di cost | When you request am / every night / before release | Dis lesson |
 
-Smoke tests dey answer "e break?" ; evaluations dey answer "e good?". You need both.
+Smoke tests answer "e break?"; evaluations answer "e good?" You need both.
 
 ---
 
-## Wetin you need before
+## Wetin you need first
 
 1. Finish [Lesson 2](../lesson-2-agent-development/README.md) (agents + vector store).
-2. Get **Microsoft Foundry** project.
-3. **Azure CLI** don authenticate: `az login`.
-4. **Python 3.12+** and course dependencies install:
+2. One **Microsoft Foundry** project wey get di **Foundry User** role and chat deployment for di judge. Check di [cloud evaluation prerequisites](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation#prerequisites).
+3. **Azure CLI** wey don authenticate: `az login`.
+4. **Python 3.12+** and di Lesson 2 virtual environment don activate. From di repository root:
 
    ```bash
-   pip install -r ../requirements.txt
+   python -m pip install -r requirements.txt
    ```
 
+5. Use again di `.env`:
 
-5. Environment variables (krieyit wan `.env` file for dis folder or export dem):
-
-   | Variable | Purpose |
+   | Variable | Wetin e dey do |
    |----------|---------|
-   | `FOUNDRY_PROJECT_ENDPOINT` | Ya Foundry project endpoint (`https://<account>.services.ai.azure.com/api/projects/<project>`). Na di agents dem `FoundryChatClient` **and** di evaluation helper dey read am. |
-   | `FOUNDRY_MODEL` | Model deployment we di **agents** dey run on (like `gpt-5.1`). |
-   | `VECTOR_STORE_ID` | Di employee-directory vector store we dem create for Lesson 2 |
-   | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | Model deployment we **di evaluators** dey use (default na `FOUNDRY_MODEL`, then `gpt-5.1`) |
+   | `FOUNDRY_PROJECT_ENDPOINT` | Your Foundry project endpoint (`https://<account>.services.ai.azure.com/api/projects/<project>`). Di agents dey read am from `FoundryChatClient` **and** di evaluation helper. |
+   | `FOUNDRY_MODEL` | Model deployment wey di **agents** dey run on (for example, `gpt-5.1`). |
+   | `FOUNDRY_CODING_MODEL` | Deployment for coding requests (wey get default value `gpt-5-codex`). |
+   | `VECTOR_STORE_ID` | Di employee-directory vector store wey you create for Lesson 2 |
+   | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | Model deployment wey **evaluators** (dey use, and e get default value `FOUNDRY_MODEL`, then `gpt-5.1`) |
 
-> Di agents dem use `FoundryChatClient`, we dey read config from di `FOUNDRY_`-prefixed
-> variables (`FOUNDRY_PROJECT_ENDPOINT`, `FOUNDRY_MODEL`). Di cloud evaluation helper
-> dey use di `azure-ai-projects` SDK and if `AZURE_AI_PROJECT_ENDPOINT` no set,
-> e go fallback to `FOUNDRY_PROJECT_ENDPOINT` — so di two `FOUNDRY_` variables na enough
-> to run di whole lesson.
->
-> Di evaluators dem sef powered by wan model, so `AZURE_AI_MODEL_DEPLOYMENT_NAME`
-> dey control which deployment na di judge — e no gree be di same model we your
+> Di evaluators sef dey use model, so `AZURE_AI_MODEL_DEPLOYMENT_NAME`
+> na e dey control which deployment go do di judging — e no need be di same model wey your
 > agents dey use.
 
 ---
 
-## Di workflow we we dey evaluate
+## Di workflow wey we dey evaluate
 
-To evaluate sometin, you first gats run am. Dis lesson dey reuse di **Developer Onboarding**
-multi-agent workflow: wan **triage** coordinator dey hand off to three specialists.
+To evaluate anytin, you first need to run am. Dis lesson use again di **Developer Onboarding**
+multi-agent workflow: one **triage** coordinator dey hand work over to three specialists.
 
 ```mermaid
 flowchart TD
@@ -97,78 +91,76 @@ flowchart TD
     Triage -. captured responses .-> Evals
 ```
 
-Di workflow dem build am wit Microsoft Agent Framework's **handoff** orchestration. Di main
-idea for evaluation na say **every agent turn dey persisted server-side** and di dem get
-`response_id`. Na dis IDs we dey hand to di evaluation service.
+Dem build di workflow with Microsoft Agent Framework **handoff** orchestration. Di main
+idea for evaluation na say **dem dey save every agent turn for server side** and give am one
+`response_id`. Na those IDs we dey give di evaluation service.
 
 ---
 
 ## Di evaluation pipeline, step by step
 
-[`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py) implement six-step pipeline. Dis na wetin each step dey do
+[`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py) dey do six steps. Na dis be wetin each step dey do
 and why.
 
 ### Step 1 — Run di workflow and track response IDs
 
-Di workflow dey execute wit `run_stream(...)`, and as events dey flow back di code dey record
-di `response_id` and `conversation_id` we each agent produce. Persisted responses na di raw
-material for evaluation — you dey grade *real* production-shape responses, no be re-generated
-ones.
+Di sample add `store=True` for each agent default options and run `workflow.run(query, stream=True)`. For every agent, e dey record each different `AgentResponseUpdate.response_id`. Response ID dey identify one saved model response, no be di whole conversation. Di saved responses na di raw
+material for evaluation — you dey grade *real* responses wey resemble production, no be responses wey dem generate again
+.
 
-### Step 2 — Summarise wetin dem capture
+### Step 2 — Summarize wetin dem capture
 
-Quick summary dey print how many responses each agent produce, so you fit confirm di workflow
-actually test di agents we you want grade.
+One quick summary dey show how many responses each agent produce, so you fit confirm say di workflow
+really test di agents wey you plan to grade.
 
 ### Step 3 — Fetch di final responses
 
-For each agent, di last `response_id` go retrieve through di project's OpenAI-compatible
+For each agent, dem dey retrieve di last `response_id` through di project OpenAI-compatible
 client (`project_client.get_openai_client().responses.retrieve(...)`) so you fit preview di
 text wey dem go judge.
 
 ### Step 4 — Create di evaluation
 
-Evaluation go create with four **built-in Foundry evaluators**:
+Dem dey create evaluation with four **built-in Foundry evaluators**:
 
 | Evaluator | `evaluator_name` | Wetin e dey measure |
 |-----------|------------------|------------------|
-| Relevance | `builtin.relevance` | Di response dey answer wetin di user ask? |
-| Groundedness | `builtin.groundedness` | Na di response dey supported by di retrieved/tool data (no be hallucination)? |
-| Tool-call accuracy | `builtin.tool_call_accuracy` | Dem call di correct tools wit di correct arguments? |
-| Tool-output utilization | `builtin.tool_output_utilization` | Di agent really use di tool results for im answer? |
+| Relevance | `builtin.relevance` | Di response answer wetin di user request? |
+| Groundedness | `builtin.groundedness` | Retrieved/tool data (dey support di response, instead of hallucination?)? |
+| Tool-call accuracy | `builtin.tool_call_accuracy` | Dem call di correct tools with di correct arguments? |
+| Tool-output utilization | `builtin.tool_output_utilization` | Agent really use di tool results for e answer? |
 
-Each evaluator dey initialized wit di deployment wey dem name `AZURE_AI_MODEL_DEPLOYMENT_NAME`.
+Dem dey initialize each evaluator with di deployment wey `AZURE_AI_MODEL_DEPLOYMENT_NAME`.
 
 > **Why dis four?** Relevance and groundedness dey measure *answer quality*; di two tool
-> evaluators dey measure *agentic behaviour* — na di part wey traditional NLP metrics no dey show at all. For
-> tool-using, multi-agent system, tool metrics na often where real regressions dey hide.
+> evaluators dey measure *agentic behaviour* — na di part wey traditional NLP metrics no dey catch at all. For
+> system wey dey use tools and get many agents, na tool metrics dey often hide di real regressions.
 
 ### Step 5 — Run di evaluation
 
-Di captured `response_id`s dem dey pass go `evals.runs.create(...)` as di data source. Di
-service dey replay every stored response through every evaluator.
+Dem dey pass di captured `response_id`s to `evals.runs.create(...)` as di data source. Di
+service dey replay each saved response through every evaluator.
 
-### Step 6 — Monitor and read di results
+### Step 6 — Monitor and read results
 
-Di code dey poll di run until e be `completed` or `failed`, den e go print di result counts and
-**`report_url`** — na deep link inside Foundry portal where you fit check per-metric scores,
-pass/fail counts, and individual judged responses.
+When e finish, di sample dey print di result counts and one
+**`report_url`** — direct link go Foundry portal, where you fit check scores for each metric,
+pass/and fail counts, plus each response wey dem judge. If run fail or dem cancel am, e go raise error. Di sample dey stop polling after 15 minutes; dis no **mean** say e cancel di cloud run. Use di ID wey e print to check di portal.
 
 ---
 
 ## Run am
 
 ```bash
-cd lesson-3-agent-evals
-python agent-evals.py
+python lesson-3-agent-evals/agent-evals.py
 ```
 
-By default e dey evaluate di first example query
-(`"I'm new here! Has anyone worked at Microsoft here?"`). Two more multi-intent example queries
-dey inside `run_evaluation_workflow()` — change di `query` variable to try routing scenarios
-wey go exercise more agents for one run.
+By default, e dey evaluate di first example query
+(`"I'm new here! Has anyone worked at Microsoft here?"`). Dem include two more example queries for learning and coding
+inside `run_evaluation_workflow()` — change di `query` variable to try routing scenarios
+wey go test more agents for one run.
 
-Di expected console flow be:
+Wetin to expect for console:
 
 ```
 Step 1: Running Developer Onboarding Workflow
@@ -187,44 +179,43 @@ Step 6: Monitoring Evaluation
 ## Observability and tracing
 
 Evaluations dey tell you *how good* di responses be; **observability** dey tell you *wetin happen*
-to produce dem — every agent jump, tool call, token count, and latency. For Microsoft Foundry,
-agent runs dey emit OpenTelemetry traces wey you fit view for di portal, and di Agent Framework fit
-export dem go Azure Monitor / Application Insights wit only one call:
+wey produce dem. Di evaluation script dey use saved response IDs and no enable tracing or need Application Insights resource. To opt in, connect Application Insights to di project, install di optional exporter for your virtual environment, and enable am once inside `create_agents`, just after you construct `triage_client`:
 
-```python
-from agent_framework.foundry import FoundryChatClient
-
-client = FoundryChatClient()
-client.configure_azure_monitor()   # send traces + metrics go Application Insights
+```bash
+python -m pip install "azure-monitor-opentelemetry>=1.8.10,<2"
 ```
 
-Use tracing to **debug** bad evaluation score: when groundedness drop, di trace go show you
-if di file-search tool return nothing, or if e return data wey di agent then ignore (na
-exactly wetin tool-output utilization dey score).
+```python
+await triage_client.configure_azure_monitor(enable_sensitive_data=False)
+```
+
+Use tracing to investigate bad score: for example, employee agent call file search at all? No record sensitive content when you dey use real employee data. Telemetry ingestion and retention fit cost money.
 
 ---
 
-## From "runs" to "good": how to use dis one for practice
+## From "e dey run" to "e good": how to use dis for real
 
-- **Pre-release gate.** Run evaluations against fixed set of representative queries before
-  you promote new prompt or model. Compare scores wit di previous version — treat any drop as
+- **Gate before release.** Run evaluations against fixed set of queries wey represent real usage before
+  you promote new prompt or model. Compare scores with di previous version — treat any drop as
   regression.
 - **Nightly quality signal.** Schedule di evaluation to catch drift from data or dependency
   changes.
-- **Pair wit smoke tests.** Di [Lesson 4 smoke test](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
-  na your fast per-deploy gate; evaluations na di slower, deeper quality gate. Run di cheap
-  one for every merge and di expensive one for schedule or before release.
+- **Use am with smoke tests.** Run di [Lesson 4 smoke test](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
+  against deployed endpoint. Schedule evaluations or run dem before release for deeper quality check; for dis course, neither live check dey run automatically for every merge.
 
 ---
 
-## Modernisation note
+## SDK compatibility note
 
-Dis sample dey migrate to di current Microsoft Agent Framework Foundry API surface
-(`agent_framework.foundry`). If you dey update di code, check di repository-root
-[`MIGRATION-GUIDE.md`](../MIGRATION-GUIDE.md) for di verified before/after import and client
-mappings (for example `AzureAIClient` -> `FoundryChatClient`, and hosted-tool construction via
-`client.get_file_search_tool(...)` / `client.get_mcp_tool(...)`). Di evaluation concepts and di
-six-step pipeline wey I talk about no change from dat migration.
+Di sample dey use di project-scoped OpenAI client and di [stored response evaluation contract](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation-deployed-interactions). Keep di dependencies wey di course pin when you dey follow di walkthrough. If tool-specific metric no get score, check whether dat response really get tool call or e output; reply wey only hand off work no be complete answer.
+
+Di OpenAI client library fit show deprecation warning about OpenAI Evals API. Dis sample dey call **your Foundry project endpoint**, no be `api.openai.com`; use Microsoft Foundry guide above for di Azure service contract.
+
+---
+
+## Wetin to do next
+
+Evaluation no dey stop after launch. [Lesson 12](../lesson-12-production-monitoring/README.md) dey score live traffic with continuous evaluation, [Lesson 9](../lesson-9-agent-optimizer/README.md) dey use evaluation dataset to improve agent automatically (preview), and [Lesson 13](../lesson-13-agent-cicd/README.md) dey turn evaluations and smoke tests into pull request gates.
 
 ---
 
@@ -235,6 +226,14 @@ six-step pipeline wey I talk about no change from dat migration.
 - [Observability in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/observability)
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
 - [Agent handoff orchestration](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff)
+- [Foundry Agent Service overview](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Prompt agents in Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Use the Microsoft Copilot harness with prompt agents (preview)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Microsoft Copilot harness announcement and hosted-agent resilience](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agents powered by the Microsoft Copilot harness in Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Compare declarative and custom engine agents for Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Microsoft Agent Framework integration with Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Agent tracing overview and cost considerations](https://learn.microsoft.com/en-us/azure/foundry/observability/concepts/trace-agent-concept)
 
 ---
 

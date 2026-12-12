@@ -1,173 +1,166 @@
-# Oppitunti 3: Agenttien arvioinnit Microsoft Foundrylla
+# Oppitunti 3: agenttien arviointi Microsoft Foundrylla
 
-Tervetuloa **"Rakennetaan tekoälyagentteja nollasta tuotantoon"** -kurssin kolmanteen oppituntiin!
+Tervetuloa kurssin **"Building AI Agents from Zero to Production"** kolmannelle oppitunnille!
 
-Oppitunnissa [Oppitunti 2](../lesson-2-agent-development/README.md) rakensit agentteja. Tässä oppitunnissa
-opit vastaamaan paljon vaikeampaan kysymykseen: **ovatko ne hyviä?** Agentin saattaminen
-toimimaan on helppoa; sen tietäminen, ohjaako se oikein, pysyykö se datassasi ja käyttääkö se
-työkalujaan oikein, erottaa demon tuotantojärjestelmästä.
+Oppitunnilla [Oppitunti 2](../lesson-2-agent-development/README.md) rakensit agentteja. Tällä oppitunnilla
+opit vastaamaan paljon vaikeampaan kysymykseen: **ovatko ne oikeasti hyviä?** Toimivan agentin
+julkaiseminen on helppoa. Sen sijaan tieto siitä, reitittääkö se pyynnöt oikein, pysyykö se tietojesi pohjalta ja käyttääkö se
+työkalujaan asianmukaisesti, erottaa demon tuotantojärjestelmästä.
 
-Tässä oppitunnissa käsittelemme:
+Tällä oppitunnilla käsittelemme seuraavia aiheita:
 
 - Miksi agenttien arviointi on tärkeää ja miten se eroaa perinteisestä testauksesta
-- Erot **havaittavuuden**, **savukokeiden** ja **arviointien** välillä
-- Moniagenttityönkulun, jota aiomme mitata
-- Sisäänrakennetut **Microsoft Foundry arvioijat** (relevanssi, perustuminen, työkalukutsun tarkkuus, työkalun tuloksen hyödyntäminen)
-- Vaiheittainen läpikäynti arviointiputkesta tiedostossa [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py)
-- Kuinka suorittaa se ja lukea tulokset
+- Ero seuraavien välillä: **havainnoitavuus**, **sav testit**, ja **arvioinnit**
+- Moniagenttityönkulku, jota mittaamme
+- Sisäänrakennetut **Microsoft Foundryn arvioijat** (relevanssi, perusteltavuus, työkalukutsujen tarkkuus ja työkalujen tulosten hyödyntäminen)
+- Arviointiputken vaiheittainen esittely oppaassa [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py)
+- Sen suorittaminen ja tulosten lukeminen
 
 ---
 
-## Miksi arvioida agentteja?
+## Miksi agentteja arvioidaan?
 
-Perinteinen yksikkötesti toteaa, että `add(2, 2) == 4`. Agentit eivät toimi näin — sama
-kehotus voi tuottaa eri sanamuotoja jokaisella ajokerralla, työkaluja voidaan kutsua eri järjestyksessä, ja
-"oikea" on usein asteikollinen eikä totuusarvoinen. Et voi väittää täsmällisistä merkkijonoista.
+Perinteisessä yksikkötestissä tarkistetaan, että `add(2, 2) == 4`. Agentit eivät toimi näin: sama
+kehote voi tuottaa joka suorituskerralla erilaista sanamuotoa, työkaluja voidaan kutsua eri järjestyksessä, ja
+"oikeellisuus" on usein asteittainen eikä kyllä/ei-vastaus. Tarkkoja merkkijonoja ei voi käyttää tarkistusehtoina.
 
-Sen sijaan arvioit agentteja **laatumittareiden** mukaan mallipohjaisilla *arvioijilla* (myös
-kutsutaan "LLM-tuomariksi") sekä deterministisillä tarkistuksilla työkalujen käytössä. Tämä kertoo sinulle esimerkiksi:
+Sen sijaan agentteja arvioidaan eri **laatu-ulottuvuuksien** perusteella mallipohjaisilla *arvioijilla* ((joita
+kutsutaan myös nimellä "LLM-as-a-judge")) sekä työkalujen käyttöön kohdistuvilla deterministisillä tarkistuksilla. Näin saat vastauksia esimerkiksi seuraaviin kysymyksiin:
 
 - Vastasiko vastaus todella kysymykseen? (**relevanssi**)
-- Tukevatko haetut tiedot vastausta vai keksiikö agentti? (**perustuminen**)
-- Kutsuko agentti oikeaa työkalua oikeilla argumenteilla? (**työkalukutsun tarkkuus**)
-- Käyttikö agentti todella työkalun palauttamaa tulosta? (**työkalun tuloksen hyödyntäminen**)
+- Perustuuko vastaus haettuihin tietoihin vai hallusinoiko agentti? (**perusteltavuus**)
+- Kutsuiko agentti oikeaa työkalua oikeilla argumenteilla? (**työkalukutsujen tarkkuus**)
+- Hyödynsikö agentti oikeasti työkalun palauttamaa tietoa? (**työkalujen tulosten hyödyntäminen**)
 
-### Kolme täydentävää laatutaso
+### Kolme toisiaan täydentävää laatutasoa
 
-Nämä eivät ole kilpailevia menetelmiä — tuotantoagentti käyttää kaikkia kolmea:
+Nämä menetelmät eivät kilpaile keskenään – tuotantoagentti käyttää niitä kaikkia:
 
-| Taso | Kysymys johon vastaa | Kustannus | Milloin suoritetaan | Käsitellään |
+| Taso | Mihin kysymykseen se vastaa | Kustannus | Milloin suoritetaan | Käsitellään oppitunnilla |
 |-------|--------------------|------|--------------|------------|
-| **Havaittavuus / jäljitys** | *Mitä agentti teki, vaihe vaiheelta?* | Ilmainen (aina päällä) | Jatkuvasti tuotannossa | Tässä oppitunnissa |
-| **Savukokeet** | *Onko agentti saavutettavissa ja seuraa peruskehotustaan?* | Halpa, sekunteja | Jokaisessa julkaisuversiossa | [Oppitunti 4](../lesson-4-agentdeployment/README.md#savukokeet-isännöidylle-agentille-ci-portti) |
-| **Arvioinnit** | *Kuinka **hyviä** vastaukset ovat?* | Hitaampi, mallin käytön mukaan laskutettu | Tarvittaessa / yöllä / ennen julkaisua | Tässä oppitunnissa |
+| **Havainnoitavuus / ja jäljitys** | *Mitä agentti teki vaihe vaiheelta??* | Telemetriatietojen keräämisestä ja säilytyksestä voi aiheutua maksuja | Jatkuvasti tuotannossa määrityksen jälkeen | Tämä oppitunti |
+| **Sav testit** | *Onko agenttiin yhteys ja noudattaako se peruskehotettaan??* | Yksi tai useampi reaaliaikainen mallikutsu | Tällä kurssilla manuaalisesti käyttöönoton jälkeen | [Oppitunti 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
+| **Arvioinnit** | *Kuinka **hyviä** vastaukset ovat??* | Hitaampia, mallin käytön mukaan laskutettavia | Tarpeen mukaan / öisin / ennen julkaisua | Tämä oppitunti |
 
-Savukokeet vastaavat "rikkoutuiko se?"; arvioinnit vastaavat "onko se hyvää?". Tarvitset molemmat.
+Sav testeillä vastataan kysymykseen "hajosiko se?"; arvioinneilla kysymykseen "onko se hyvä?". Tarvitset molempia.
 
 ---
 
-## Esivaatimukset
+## Edellytykset
 
-1. Suoritettu [Oppitunti 2](../lesson-2-agent-development/README.md) (agentit + vektorivarasto).
-2. **Microsoft Foundry** -projekti.
-3. **Azure CLI** kirjautunut sisään: `az login`.
-4. **Python 3.12+** ja kurssin riippuvuudet asennettuna:
+1. Suoritettu [Oppitunti 2](../lesson-2-agent-development/README.md) (agentit ja vektoritietovarasto).
+2. Microsoft Foundry **-projekti** ja käyttäjälle määritetty **Foundry User** -rooli sekä tuomaria varten chat-käyttöönotto. Tarkista [pilviarvioinnin edellytykset](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation#prerequisites).
+3. **Azure CLI** on todennettu: `az login`.
+4. **Python 3.12+** ja Oppitunnin 2 virtuaaliympäristö on aktivoitu. Suorita seuraavat komennot repositorion juurihakemistosta:
 
    ```bash
-   pip install -r ../requirements.txt
+   python -m pip install -r requirements.txt
    ```
 
-5. Ympäristömuuttujat (luo `.env` tiedosto tähän kansioon tai aseta ne export-komennolla):
+5. Käytä uudelleen repositorion juurihakemiston `.env`:
 
    | Muuttuja | Tarkoitus |
    |----------|---------|
-   | `FOUNDRY_PROJECT_ENDPOINT` | Foundry-projektin päätepisteesi (`https://<account>.services.ai.azure.com/api/projects/<project>`). Luetaan agenttien `FoundryChatClient`-asiakasohjelmasta **ja myös** arviointiavustajasta. |
-   | `FOUNDRY_MODEL` | Mallin käyttöönotto, jolla **agentit** toimivat (esim. `gpt-5.1`). |
-   | `VECTOR_STORE_ID` | Oppitunnissa 2 luotu työntekijähakemiston vektorivarasto |
-   | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | Mallin käyttöönotto, jota **arvioijat** käyttävät (oletuksena `FOUNDRY_MODEL`, sitten `gpt-5.1`) |
+   | `FOUNDRY_PROJECT_ENDPOINT` | Foundry-projektisi päätepiste (`https://<account>.services.ai.azure.com/api/projects/<project>`). Agentit lukevat sen muuttujasta `FoundryChatClient` **ja** arvioinnin aputoiminto käyttää sitä. |
+   | `FOUNDRY_MODEL` | Mallin käyttöönotto, jossa **agentit** suoritetaan (esim. `gpt-5.1`). |
+   | `FOUNDRY_CODING_MODEL` | Koodaustehtävissä käytettävän mallin käyttöönotto (oletusarvoisesti `gpt-5-codex`). |
+   | `VECTOR_STORE_ID` | Oppitunnilla 2 luotu työntekijähakemiston vektoritietovarasto |
+   | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | Arvioijien käyttämän mallin käyttöönotto **arvioijien** (oletusarvoisesti `FOUNDRY_MODEL`, sitten `gpt-5.1`) |
 
-> Agentit käyttävät `FoundryChatClient`-asiakasta, joka lukee asetukset `FOUNDRY_`-alkuisista
-> muuttujista (`FOUNDRY_PROJECT_ENDPOINT`, `FOUNDRY_MODEL`). Pilviarviointiapu
-> käyttää `azure-ai-projects` SDK:ta ja palaa tarvittaessa `FOUNDRY_PROJECT_ENDPOINT`-arvoon jos
-> `AZURE_AI_PROJECT_ENDPOINT` ei ole asetettu — joten kahdet `FOUNDRY_`-muuttujat riittävät
-> koko oppitunnin suorittamiseen.
->
-> Arvioijat käyttävät itse mallia, joten `AZURE_AI_MODEL_DEPLOYMENT_NAME`
-> ohjaa, mikä käyttöönotto tekee tuomaroinnin — sen ei tarvitse olla sama malli, jota
+> Arvioijatkin käyttävät mallia, joten `AZURE_AI_MODEL_DEPLOYMENT_NAME`
+> määrittää arvioinnissa käytettävän mallin käyttöönoton – sen ei tarvitse olla sama malli, jota
 > agenttisi käyttävät.
 
 ---
 
-## Työnkulku, jota arvioimme
+## Arvioitava työnkulku
 
-Jotta jotain voi arvioida, sitä täytyy ensin käyttää. Tämä oppitunti käyttää uudelleen **Kehittäjän perehdytys**
-moniagenttityönkulkua: **lähetteiden käsittelijä** luovuttaa työn kolmelle asiantuntijalle.
+Jotta voit arvioida jotakin, sinun on ensin suoritettava se. Tällä oppitunnilla käytetään uudelleen **Developer Onboarding**
+-moniagenttityönkulkua: **triage** -koordinaattori luovuttaa tehtävän kolmelle asiantuntijalle.
 
 ```mermaid
 flowchart TD
-    User([Uusi kehittäjä]) --> Triage[Triage-agentti<br/>koordinaattori]
-    Triage -->|organisaation / ihmisten kysymykset| Employee[Työntekijähakuagentti<br/>tiedostohakutyökalu]
-    Triage -->|koulutus / oppiminen| Learning[Oppimisagentti<br/>Microsoft Learn MCP]
-    Triage -->|koodausapu| Learning
-    Learning -->|käsittelee ilman ohjausta kontekstilla| Coding[Koodausagentti<br/>koodin luominen]
-    Employee -. captured responses .-> Evals[(Foundry<br/>Arviot)]
+    User([New developer]) --> Triage[Triage Agent<br/>coordinator]
+    Triage -->|org / people questions| Employee[Employee Search Agent<br/>file-search tool]
+    Triage -->|training / learning| Learning[Learning Agent<br/>Microsoft Learn MCP]
+    Triage -->|coding help| Learning
+    Learning -->|hands off with context| Coding[Coding Agent<br/>code generation]
+    Employee -. captured responses .-> Evals[(Foundry<br/>Evaluations)]
     Learning -. captured responses .-> Evals
     Coding -. captured responses .-> Evals
     Triage -. captured responses .-> Evals
 ```
 
-Työnkulku on rakennettu Microsoft Agent Frameworkin **handoff**-orkestroinnilla. Arvioinnin keskeinen
-idea on, että **jokainen agentin vuoro tallennetaan palvelimelle** ja tunnistetaan
-`response_id`-tunnuksella. Näitä tunnuksia annamme arviointipalvelulle.
+Työnkulku on toteutettu Microsoft Agent Frameworkin **handoff** -orkestroinnilla. Arvioinnin kannalta olennaista on, että
+jokaisen agentin vuoro tallennetaan palvelinpuolella **ja tunnistetaan** tunnisteella
+`response_id`. Nämä tunnisteet välitetään arviointipalvelulle.
 
 ---
 
-## Arviointiputki, vaihe vaiheelta
+## Arviointiputki vaihe vaiheelta
 
-Tiedostossa [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py) on kuuden vaiheen putki. Tässä, mitä kukin vaihe tekee
-ja miksi.
+[`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py) toteuttaa kuusivaiheisen putken. Tässä on kunkin vaiheen kuvaus
+ja tarkoitus.
 
-### Vaihe 1 — Suorita työnkulku ja seuraa vastaustunnuksia
+### Vaihe 1 – Suorita työnkulku ja seuraa vastaustunnisteita
 
-Työnkulku ajetaan komennolla `run_stream(...)` ja tapahtumien virratessa koodi tallentaa
-kutakin agenttia kohti tuotetut `response_id`- ja `conversation_id`-arvot. Tallennetut vastaukset ovat raakamateriaalia
-arviointiin — arvioit *aidosti* tuotannon kaltaisia vastauksia etkä uudelleenluotuja.
+Esimerkissä välitetään `store=True` jokaisen agentin oletusasetuksiin ja suoritetaan `workflow.run(query, stream=True)`. Kunkin agentin kohdalla tallennetaan jokainen yksilöllinen `AgentResponseUpdate.response_id`. Vastaustunniste yksilöi yhden tallennetun mallivastauksen, ei kokonaista keskustelua. Tallennetut vastaukset ovat arvioinnin
+aineistoa – arvioit *todellisia* tuotantotilannetta vastaavia vastauksia, et uudelleen luotuja
+vastauksia.
 
+### Vaihe 2 – Tee yhteenveto kerätyistä tiedoista
 
-### Vaihe 2 — Tiivistä tallennettu materiaali
+Pikayhteenvedossa tulostetaan kunkin agentin tuottamien vastausten määrä, jotta voit varmistaa, että työnkulussa
+käytettiin todella niitä agentteja, joita aiot arvioida.
 
-Nopeasti tulostetaan, kuinka monta vastausta kukin agentti tuotti, jotta voit varmistaa, että työnkulku
-todella käytti arvioitavia agentteja.
+### Vaihe 3 – Nouda lopulliset vastaukset
 
-### Vaihe 3 — Hae lopulliset vastaukset
+Viimeinen `response_id` haetaan kunkin agentin osalta projektin OpenAI-yhteensopivan
+asiakasohjelman (`project_client.get_openai_client().responses.retrieve(...)`) kautta, jotta voit esikatsella
+arvioitavaa tekstiä.
 
-Jokaiselle agentille haetaan viimeinen `response_id` OpenAI-yhteensopivan
-projektin asiakasohjelman kautta (`project_client.get_openai_client().responses.retrieve(...)`), jotta näet arvioitavan
-tekstin.
+### Vaihe 4 – Luo arviointi
 
-### Vaihe 4 — Luo arviointi
+Arviointi luodaan käyttämällä neljää **Foundryn sisäänrakennettua arvioijaa**:
 
-Arviointi luodaan neljällä **sisäänrakennetulla Foundry-arvioijalla**:
-
-| Arvioija | `evaluator_name` | Mitä mittaa |
+| Arvioija | `evaluator_name` | Mitä se mittaa |
 |-----------|------------------|------------------|
-| Relevanssi | `builtin.relevance` | Vastauksiko se käyttäjän pyyntöön? |
-| Perusteltavuus | `builtin.groundedness` | Onko vastaus tuettu haetuilla/työkalun tiedoilla (ei tuotettu keksittynä)? |
-| Työkalukutsun tarkkuus | `builtin.tool_call_accuracy` | Oliko oikeat työkalut kutsuttu oikeilla argumenteilla? |
-| Työkalun tulosten hyödyntäminen | `builtin.tool_output_utilization` | Käyttikö agentti todella työkalun tuloksia vastauksessaan? |
+| Relevanssi | `builtin.relevance` | Vastaako vastaus käyttäjän pyyntöön? |
+| Perusteltavuus | `builtin.groundedness` | Perustuuko vastaus haettuihin tietoihin/tai työkalujen tietoihin (eikä ole hallusinoitu)? |
+| Työkalukutsujen tarkkuus | `builtin.tool_call_accuracy` | Kutsuttiinko oikeita työkaluja oikeilla argumenteilla? |
+| Työkalujen tulosten hyödyntäminen | `builtin.tool_output_utilization` | Hyödynsikö agentti vastauksessaan oikeasti työkalujen tuloksia? |
 
-Jokainen arvioija alustetaan nimetyllä käyttöönottolla `AZURE_AI_MODEL_DEPLOYMENT_NAME`.
+Kukin arvioija alustetaan muuttujassa nimetyn mallin käyttöönotolla `AZURE_AI_MODEL_DEPLOYMENT_NAME`.
 
-> **Miksi nämä neljä?** Relevanssi ja perusteltavuus mittaavat *vastauksen laatua*; kaksi työkalu-
-> arvioijaa mittaavat *agenttikäyttäytymistä* — osaa, jonka perinteiset NLP-mittarit ohittavat kokonaan. Työkaluja käyttä-
-> välle moniotantojärjestelmälle työkaluindikaattorit paljastavat usein todelliset heikennykset.
+> **Miksi juuri nämä neljä??** Relevanssi ja perusteltavuus mittaavat *vastauksen laatua*; ja kaksi työkaluihin liittyvää
+> arvioijaa mittaavat *agenttimaista toimintaa* – osa-aluetta, jota perinteiset NLP-mittarit eivät huomioi lainkaan. Järjestelmässä, joka käyttää
+> työkaluja ja useita agentteja, työkalumittareista löytyvät usein merkittävimmät taantumat.
 
-### Vaihe 5 — Suorita arviointi
+### Vaihe 5 – Suorita arviointi
 
-Kaapatut `response_id` arvot välitetään `evals.runs.create(...)`-funktiolle tietolähteenä. Palvelu toistaa
-jokaisen tallennetun vastauksen jokaisen arvioijan läpi.
+Kerätyt `response_id`vastaus `evals.runs.create(...)` t välitetään tietolähteeksi. Arviointi
+palvelu toistaa jokaisen tallennetun vastauksen kaikkien arvioijien läpi.
 
-### Vaihe 6 — Seuraa ja lue tulokset
+### Vaihe 6 – Seuraa ja lue tuloksia
 
-Koodi kysyy suorituksen tilaa, kunnes se on `completed` tai `failed`, ja tulostaa sitten tulosmäärät sekä
-**`report_url`** — syvälinkin Foundry-portaaliin, jossa voit tarkastella mittareiden pisteitä,
-hyväksytty/hylätty -määriä sekä yksittäisiä arvosteltuja vastauksia.
+Kun suoritus on valmis, esimerkki tulostaa tulosten lukumäärät ja
+**`report_url`** linkin Foundry-portaalin oikealle sivulle, jossa voit tarkastella mittarikohtaisia pisteitä,
+hyväksyttyjen/ja hylättyjen suoritusten määriä sekä yksittäisiä arvioituja vastauksia. Epäonnistunut tai peruutettu suoritus aiheuttaa virheen. Esimerkki lopettaa kyselyn 15 minuutin kuluttua, mutta se ei **peruuta** pilvipalvelussa suoritettavaa ajoa. Tarkista se portaalista tulostetun tunnisteen avulla.
 
 ---
 
 ## Suorita se
 
 ```bash
-cd lesson-3-agent-evals
-python agent-evals.py
+python lesson-3-agent-evals/agent-evals.py
 ```
 
-Oletuksena arvioidaan ensimmäinen esimerkkikysely
-(`"Olen uusi täällä! Onko täällä kukaan, joka on työskennellyt Microsoftilla?"`). Kaksi muuta monintentoista esimerkkikyselyä
-sisältyy `run_evaluation_workflow()` -funktioon — vaihda `query`-muuttujaa kokeillaksesi ohjausvaihtoehtoja,
-joissa useammat agentit osallistuvat yhteen suoritukseen.
+Oletusarvoisesti arvioidaan ensimmäinen esimerkkikysely
+(`"I'm new here! Has anyone worked at Microsoft here?"`)Oppimista ja koodaamista varten on mukana kaksi muuta esimerkkikyselyä
+tiedostossa `run_evaluation_workflow()` – vaihda `query` muuttujan arvoa kokeillaksesi reititystilanteita
+joissa suoritetaan useampia agentteja yhdellä ajokerralla.
 
-Odotettu konsolin eteneminen:
+Odotettu tulostuskomentorivin kulku:
 
 ```
 Step 1: Running Developer Onboarding Workflow
@@ -183,58 +176,64 @@ Step 6: Monitoring Evaluation
 
 ---
 
-## Tarkkailtavuus ja jäljitys
+## Havainnoitavuus ja jäljitys
 
-Arvioinnit kertovat, *kuinka hyviä* vastaukset olivat; **tarkkailtavuus** kertoo *mitä tapahtui*,
-jotta ne syntyivät — jokainen agenttikäynti, työkalukutsu, tokenien määrä ja viive. Microsoft Foundryssa
-agentin suoritukset lähettävät OpenTelemetry-jäljityksiä, joita voit tarkastella portaalissa, ja Agent Framework
-voi viedä ne Azure Monitoriin / Application Insightsiin yhdellä kutsulla:
+Arvioinnit kertovat, *kuinka hyviä* vastaukset olivat; **havainnoitavuus** kertoo, *mitä tapahtui*
+niiden tuottamiseksi. Arviointiskripti käyttää tallennettujen vastausten tunnisteita, eikä se ota jäljitystä käyttöön tai vaadi Application Insights -resurssia. Jos haluat ottaa jäljityksen käyttöön, yhdistä Application Insights projektiin, asenna valinnainen viejä virtuaaliympäristöösi ja ota se käyttöön kerran `create_agents`:n luonnin jälkeen `triage_client`:
 
-```python
-from agent_framework.foundry import FoundryChatClient
-
-client = FoundryChatClient()
-client.configure_azure_monitor()   # vie jäljitykset + mittarit Application Insightsiin
+```bash
+python -m pip install "azure-monitor-opentelemetry>=1.8.10,<2"
 ```
 
-Käytä jäljitystä **debuggaamiseen** huonon arviointipistemäärän yhteydessä: kun perusteltavuus laskee, jäljitys näyttää,
-palauttiko tiedostonhakutyökalu mitään vai palauttiko se tietoa, jonka agentti sitten ohitti (mikä on
-juuri se, mitä työkalun tulosten hyödyntäminen pisteyttää).
+```python
+await triage_client.configure_azure_monitor(enable_sensitive_data=False)
+```
+
+Tutki jäljityksen avulla heikkoa tulosta: kutsuiko esimerkiksi työntekijäagentti tiedostohakua lainkaan? Älä tallenna arkaluonteista sisältöä, jos kyseessä ovat oikeat työntekijätiedot. Telemetriatietojen keräämisestä ja säilytyksestä voi aiheutua maksuja.
 
 ---
 
-## "Suorituksista" "hyviksi": kuinka käyttää tätä käytännössä
+## "Suorittamisesta" "hyvään": näin hyödynnät tätä käytännössä
 
-- **Esijulkaisun portti.** Suorita arvioinnit kiinteällä edustavien kyselyiden joukolla ennen
-  uuden kehotteen tai mallin julkaisua. Vertaa pisteitä edelliseen versioon — suhtaudu laskuun
-  takapakkana.
-- **Yöllinen laatusignaali.** Ajoita arviointi havaitsemaan datan tai riippuvuuksien
-  muutoksista johtuvaa poikkeamaa.
-- **Parita tarkistustestien kanssa.** [Lesson 4 savutesti](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
-  on nopea deploy-porttisi; arvioinnit ovat hitaampi, perusteellisempi laatuportti.
-  Suorita halpa testi jokaisella yhdistämisellä ja kallis testi aikataulun mukaisesti tai ennen julkaisua.
+- **Julkaisua edeltävä tarkistus.** Suorita arvioinnit edustavalla, kiinteällä kyselyjoukolla ennen kuin
+  otat uuden kehotteen tai mallin käyttöön. Vertaa tuloksia edelliseen versioon – suhtaudu tulosten laskuun kuin
+  taantumaan.
+- **Öinen laadunseuranta.** Ajoita arviointi havaitsemaan tietojen tai riippuvuuksien muutoksista johtuva
+  laadun heikkeneminen.
+- **Yhdistä sav testeihin.** Suorita [Oppitunnin 4 sav testi](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
+  käyttöönotetussa päätepisteessä. Käytä arviointeja aikataulun mukaan tai ennen julkaisua perusteellisempaan laadun tarkistukseen. Tällä kurssilla kumpikaan reaaliaikainen tarkistus ei käynnisty automaattisesti jokaisen yhdistämisen yhteydessä.
 
 ---
 
-## Modernisointimuistio
+## SDK-yhteensopivuutta koskeva huomautus
 
-Tämä esimerkki on siirtymässä nykyiseen Microsoft Agent Framework Foundry API -pintaan
-(`agent_framework.foundry`). Jos päivität koodia, katso repositorion juurihakemistosta
+Esimerkissä käytetään projektiin rajattua OpenAI-asiakasohjelmaa ja [tallennettujen vastausten arviointisopimusta](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation-deployed-interactions). Käytä oppaan vaiheissa kurssin lukittuja riippuvuusversioita. Jos työkalukohtainen mittari ei anna tulosta, tarkista, sisälsikö vastaus todella työkalukutsun tai sen tulosteen. Pelkkä tehtävän luovutus ei ole täydellinen vastaus.
 
-[`MIGRATION-GUIDE.md`](../MIGRATION-GUIDE.md) varmennettujen ennen/jälkeen tuonnin ja asiakas
-kartoitusten (esimerkiksi `AzureAIClient` -> `FoundryChatClient` sekä isännöidyn työkalun rakennus
-`client.get_file_search_tool(...)` / `client.get_mcp_tool(...)` kautta). Arviointikäsitteet ja
-yllä oleva kuusivaiheinen putkisto eivät muutu tämän siirtymän myötä.
+OpenAI-asiakasohjelmakirjasto saattaa antaa vanhentumisvaroituksen OpenAI:n Evals API:sta. Tässä esimerkissä kutsutaan **Foundry-projektisi päätepistettä**, eikä `api.openai.com`-palvelua. Käytä yllä olevaa Microsoft Foundry -opasta Azure-palvelusopimukseen.
+
+---
+
+## Mitä seuraavaksi?
+
+Arviointi ei pääty käyttöönottoon. [Oppitunnilla 12](../lesson-12-production-monitoring/README.md) arvioidaan tuotantoliikennettä jatkuvasti, [Oppitunnilla 9](../lesson-9-agent-optimizer/README.md) parannetaan agenttia automaattisesti arviointiaineiston avulla (esikatselussa), ja [Oppitunnilla 13](../lesson-13-agent-cicd/README.md) arvioinnit ja sav testit otetaan käyttöön pull request -tarkistuksina.
 
 ---
 
 ## Resurssit
 
-- [Generatiivisten tekoälymallien ja -sovellusten arviointi (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-approach-gen-ai)
-- [Sisäänrakennetut arvioijat generatiiviselle tekoälylle](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-evaluators/agent-evaluators)
-- [Havaittavuus Microsoft Foundryssa](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/observability)
+- [Generatiivisen tekoälyn mallien ja sovellusten arviointi (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-approach-gen-ai)
+- [Generatiivisen tekoälyn sisäänrakennetut arvioijat](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-evaluators/agent-evaluators)
+- [Havainnoitavuus Microsoft Foundryssa](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/observability)
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
-- [Agentin siirron orkestrointi](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff)
+- [Agenttien handoff-orkestrointi](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff)
+- [Foundry Agent Service -palvelun yleiskatsaus](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Kehoteagentit Foundry Agent Servicessä](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Microsoft Copilot -harnessin käyttäminen kehoteagenttien kanssa (esikatselu)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Microsoft Copilot -harnessin esittely ja isännöityjen agenttien toimintavarmuus](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Microsoft Copilot -harnessin tehostamat agentit Copilot Studiossa](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Microsoft 365 Copilotin deklaratiivisten agenttien ja mukautetun moottorin agenttien vertailu](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Microsoft Agent Frameworkin integrointi Foundry Agent Serviceen](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Agenttien jäljityksen yleiskatsaus ja kustannuksiin liittyviä huomioita](https://learn.microsoft.com/en-us/azure/foundry/observability/concepts/trace-agent-concept)
 
 ---
 

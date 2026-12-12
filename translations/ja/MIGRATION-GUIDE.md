@@ -1,33 +1,46 @@
-# 移行ガイド — Microsoft Foundry Agent Framework（2026年7月）
+# 移行ガイド — Microsoft Foundry Agent Framework (2026年7月)
 
-このガイドは、コースサンプルが最初に対応していたSDKの表面を
-<strong>現在の公開済み</strong> Microsoft Agent Frameworkパッケージにマッピングします。以下のすべてのマッピングと
-シグネチャは、インストール済みパッケージを調査して検証されています
-（`agent-framework 1.2.0`、`agent-framework-foundry 1.2.0`）。
+このガイドでは、コースのサンプルが当初対象としていた SDK の API 範囲を
+Microsoft Agent Framework のパッケージに対応付けます。移行時期は **2026年7月**. 以下の対応関係と
+シグネチャは、インストール済みパッケージを調べ、いずれも当時確認したものです
+(`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **なぜ重要か:** <strong>Microsoft Foundry</strong>へのリブランドにより、クライアントの表面は
-> `agent_framework.azure`（旧 `AzureAI*` クラス）から **`agent_framework.foundry`**
-> （`FoundryChatClient`、`FoundryAgent`）に移行しました。旧トップレベルのホスト型ツールクラス
-> （`HostedMCPTool`、`HostedFileSearchTool`、`HostedVectorStoreContent`）は削除されました。ホスト型
-> ツールは今や `get_*_tool(...)` ファクトリーメソッドを通じて<strong>クライアントから</strong>作成されます。
+> **SDK のスナップショットであり、最新の API リファレンスではありません.** ルートの `requirements.txt` では、より新しい
+> パッケージバージョンが選択されています。この記録にある移行内容より新しいバージョンです。コースの環境ではこれを使用し、SDK 呼び出しを更新する前に
+> 以下を参照してください： [現在の Foundry 統合リファレンス](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> および [モデルプロバイダーのリファレンス](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
+> SDK 呼び出しを更新する前に。以下の変更前・変更後の/スニペットは、過去の移行例です。
+
+現在のコースでは、次のコンポーネントパッケージをインストールしてください： [requirements.txt](../../requirements.txt).
+特に、以下の表にある古い `client.get_toolbox()` 呼び出しを移植するのではなく、
+こちらを [実行可能な Toolbox コンシューマー](../../lesson-6-toolbox/toolbox_agent.py).
+ローカルのフレームワークエージェントではなく、バージョン管理されたエージェントリソースを使う場合は、
+[保存済みプロンプトとマネージドハーネスの例](./lesson-2-agent-development/saved-agents/README.md)
+と [ホステッドランタイム](./lesson-4-agentdeployment/README.md).
+
+> **重要な理由:** へのブランド変更に伴い、 **Microsoft Foundry**, クライアントの API が
+> から `agent_framework.azure` (従来の `AzureAI*` クラス) へ移行しました **`agent_framework.foundry`**
+> (`FoundryChatClient`, `FoundryAgent`)。従来のトップレベルのホステッドツールクラスは
+> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) 削除され、ホステッド
+> ツールは現在、 <strong>クライアントから</strong> ファクトリーメソッドを介して `get_*_tool(...)` 作成されます。
 
 ---
 
-## 1. インポートとクライアントのマッピング
+## 1. インポートとクライアントの対応関係
 
-| 旧（コースサンプル） | 新（Microsoft Foundry） |
+| 旧 (コースのサンプル) | 新 (Microsoft Foundry) |
 |----------------------|-------------------------|
 | `from agent_framework.azure import AzureAIClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureAIAgentClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureOpenAIChatClient` | `from agent_framework.foundry import FoundryChatClient` |
-| `from agent_framework import ChatAgent` | `client.as_agent(...)` → 返り値は `Agent` |
+| `from agent_framework import ChatAgent` | `client.as_agent(...)` → を返す `Agent` |
 | `from agent_framework import HostedMCPTool` | `client.get_mcp_tool(...)` |
 | `from agent_framework import HostedFileSearchTool, HostedVectorStoreContent` | `client.get_file_search_tool(vector_store_ids=[...])` |
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
-| `MCPStreamableHTTPTool`（クライアント側MCP） | 変更なし — 依然として `from agent_framework import MCPStreamableHTTPTool` |
+| `MCPStreamableHTTPTool` (クライアント側 MCP) | 変更なし — 引き続き `from agent_framework import MCPStreamableHTTPTool` |
 
-**資格情報パラメータの名称変更：** 旧クライアントは `async_credential=...` を受け取りましたが、
-`FoundryChatClient` は `credential=...` を受け取ります。
+**認証情報パラメーターの名称変更:** 従来のクライアントでは `async_credential=...`;
+`FoundryChatClient` では `credential=...`.
 
 ---
 
@@ -35,9 +48,9 @@
 
 ```python
 FoundryChatClient(
-    *, project_endpoint: str | None = None,   # または AZURE_AI_PROJECT_ENDPOINT を設定します
+    *, project_endpoint: str | None = None,   # or set AZURE_AI_PROJECT_ENDPOINT
     project_client: AIProjectClient | None = None,
-    model: str | None = None,                 # またはモデル環境変数を設定します
+    model: str | None = None,                 # or set the model env var
     credential=None, ...
 )
 
@@ -51,15 +64,15 @@ client.get_mcp_tool(*, name: str, url: str | None = None,
                     approval_mode: "always_require" | "never_require" | dict | None = None,
                     allowed_tools: list[str] | None = None, ...)
 
-client.get_toolbox(name: str, *, version: str | None = None)   # マイクロソフトツールボックス
-client.configure_azure_monitor(enable_sensitive_data: bool = False)  # 可観測性
+client.get_toolbox(name: str, *, version: str | None = None)   # Microsoft Toolbox
+client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observability
 ```
 
 ---
 
-## 3. 以前 / 以降 — ホスト型MCPツールを持つ単一エージェントの場合
+## 3. 変更前 / ・変更後 — ホステッド MCP ツールを使う単一エージェント
 
-<strong>以前</strong>（`azure-learning-agent.py`）：
+<strong>変更前</strong> (`azure-learning-agent.py`):
 
 ```python
 from azure.identity.aio import AzureCliCredential
@@ -78,7 +91,7 @@ agent = client.create_agent(
 )
 ```
 
-<strong>以降</strong>（Microsoft Foundry）：
+<strong>変更後</strong> (Microsoft Foundry):
 
 ```python
 from azure.identity.aio import AzureCliCredential
@@ -98,9 +111,9 @@ agent = client.as_agent(
 
 ---
 
-## 4. 以前 / 以降 — ホスト型ファイル検索（ベクターストア）
+## 4. 変更前 / ・変更後 — ホステッドファイル検索 (ベクターストア)
 
-<strong>以前</strong>（`employee-search-agent.py`）：
+<strong>変更前</strong> (`employee-search-agent.py`):
 
 ```python
 from agent_framework import ChatAgent, HostedFileSearchTool, HostedVectorStoreContent
@@ -116,7 +129,7 @@ agent = ChatAgent(
 )
 ```
 
-<strong>以降</strong>：
+<strong>変更後</strong>:
 
 ```python
 from agent_framework.foundry import FoundryChatClient
@@ -132,32 +145,32 @@ agent = client.as_agent(
 
 ## 5. 非推奨の非同期パターン
 
-<strong>以前</strong>（`learning-recommendation-agent.py`）：
+<strong>変更前</strong> (`learning-recommendation-agent.py`):
 
 ```python
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` は非推奨です。ホスト型の `client.get_mcp_tool(...)`
-（手動接続不要）を使用するか、クライアント側の `MCPStreamableHTTPTool` を使う必要がある場合は
-`asyncio.run(...)` または `async with` コンテキストでラップしてください。
+`asyncio.get_event_loop()` は非推奨です。ホステッド `client.get_mcp_tool(...)`
+(手動接続なし)、またはクライアント側の `MCPStreamableHTTPTool`を使う必要がある場合は、それを
+で `asyncio.run(...)` または `async with` コンテキストでラップしてください。
 
 ---
 
-## 6. 本コースで今使う高度な表面
+## 6. 移行時点での高度な機能
 
 | 機能 | インポート |
 |-----------|--------|
-| **Microsoft Toolbox** | `client.get_toolbox("<name>")`、`from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
+| **Microsoft Toolbox** | `client.get_toolbox("<name>")`, `from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
 | **Foundry Memory** | `from agent_framework.foundry import FoundryMemoryProvider` |
-| **Observability / eval** | `client.configure_azure_monitor()`、`from agent_framework.foundry import FoundryEvals, evaluate_traces` |
+| **オブザーバビリティ / 評価** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
 | **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
-| **A2A** | `agent-framework-a2a`（`import agent_framework.a2a`） |
-| **Hosted-agent runtime** | `agent-framework-foundry-hosting`、`azure.ai.agentserver` |
+| **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
+| <strong>ホステッドエージェントランタイム</strong> | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **注記:** これらのスニペットは現在のパッケージとインポート・シグネチャを確認済みです。
-> エンドツーエンドの実行には、Microsoft Foundryプロジェクト、デプロイ済みチャットモデル、
-> （ファイル検索の場合）充填済みのベクターストアがさらに必要です。
+> **注.** これらのスニペットは、上記の2026年7月のパッケージに対して、インポートとシグネチャを検証済みです。
+> エンドツーエンドの実行には、Microsoft Foundry プロジェクト、デプロイ済みのチャット
+> モデル、および (ファイル検索の場合は) データが登録されたベクターストアも必要です。
 
 ---
 

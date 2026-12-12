@@ -1,17 +1,17 @@
-# Construindo Agentes de IA do Zero à Produção
+# Criando agentes de IA do zero à produção
 
-![Construindo Agentes de IA do Zero à Produção](../../translated_images/pt-BR/repo-thumbnail.083b24afed61b6dd.webp)
+![Criando agentes de IA do zero à produção](../../translated_images/pt-BR/repo-thumbnail.083b24afed61b6dd.webp)
 
-### 🌐 Suporte a Múltiplos Idiomas
+### 🌐 Suporte a vários idiomas
 
-#### Suportado via GitHub Action (Automatizado e Sempre Atualizado)
+#### Traduções mantidas com o [Co-op Translator](https://github.com/Azure/co-op-translator)
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
-[Árabe](../ar/README.md) | [Bengalês](../bn/README.md) | [Búlgaro](../bg/README.md) | [Birmanês (Myanmar)](../my/README.md) | [Chinês (Simplificado)](../zh-CN/README.md) | [Chinês (Tradicional, Hong Kong)](../zh-HK/README.md) | [Chinês (Tradicional, Macau)](../zh-MO/README.md) | [Chinês (Tradicional, Taiwan)](../zh-TW/README.md) | [Croata](../hr/README.md) | [Tcheco](../cs/README.md) | [Dinamarquês](../da/README.md) | [Holandês](../nl/README.md) | [Estoniano](../et/README.md) | [Finlandês](../fi/README.md) | [Francês](../fr/README.md) | [Alemão](../de/README.md) | [Grego](../el/README.md) | [Hebraico](../he/README.md) | [Hindi](../hi/README.md) | [Húngaro](../hu/README.md) | [Indonésio](../id/README.md) | [Italiano](../it/README.md) | [Japonês](../ja/README.md) | [Kannada](../kn/README.md) | [Khmer](../km/README.md) | [Coreano](../ko/README.md) | [Lituano](../lt/README.md) | [Malaio](../ms/README.md) | [Malayalam](../ml/README.md) | [Marathi](../mr/README.md) | [Nepalês](../ne/README.md) | [Pidgin Nigeriano](../pcm/README.md) | [Norueguês](../no/README.md) | [Persa (Farsi)](../fa/README.md) | [Polonês](../pl/README.md) | [Português (Brasil)](./README.md) | [Português (Portugal)](../pt-PT/README.md) | [Punjabi (Gurmukhi)](../pa/README.md) | [Romeno](../ro/README.md) | [Russo](../ru/README.md) | [Sérvio (Cirílico)](../sr/README.md) | [Eslovaco](../sk/README.md) | [Esloveno](../sl/README.md) | [Espanhol](../es/README.md) | [Suaíli](../sw/README.md) | [Sueco](../sv/README.md) | [Tagalog (Filipino)](../tl/README.md) | [Tâmil](../ta/README.md) | [Telugu](../te/README.md) | [Tailandês](../th/README.md) | [Turco](../tr/README.md) | [Ucraniano](../uk/README.md) | [Urdu](../ur/README.md) | [Vietnamita](../vi/README.md)
+[Árabe](../ar/README.md) | [Bengali](../bn/README.md) | [Búlgaro](../bg/README.md) | [Birmanês (Mianmar)](../my/README.md) | [Chinês (Simplificado)](../zh-CN/README.md) | [Chinês (Tradicional, Hong Kong)](../zh-HK/README.md) | [Chinês (Tradicional, Macau)](../zh-MO/README.md) | [Chinês (Tradicional, Taiwan)](../zh-TW/README.md) | [Croata](../hr/README.md) | [Tcheco](../cs/README.md) | [Dinamarquês](../da/README.md) | [Holandês](../nl/README.md) | [Estoniano](../et/README.md) | [Finlandês](../fi/README.md) | [Francês](../fr/README.md) | [Alemão](../de/README.md) | [Grego](../el/README.md) | [Hebraico](../he/README.md) | [Hindi](../hi/README.md) | [Húngaro](../hu/README.md) | [Indonésio](../id/README.md) | [Italiano](../it/README.md) | [Japonês](../ja/README.md) | [Kannada](../kn/README.md) | [Khmer](../km/README.md) | [Coreano](../ko/README.md) | [Lituano](../lt/README.md) | [Malaio](../ms/README.md) | [Malaiala](../ml/README.md) | [Marata](../mr/README.md) | [Nepalês](../ne/README.md) | [Pidgin nigeriano](../pcm/README.md) | [Norueguês](../no/README.md) | [Persa (Farsi)](../fa/README.md) | [Polonês](../pl/README.md) | [Português (Brasil)](./README.md) | [Português (Portugal)](../pt-PT/README.md) | [Punjabi (Gurmukhi)](../pa/README.md) | [Romeno](../ro/README.md) | [Russo](../ru/README.md) | [Sérvio (Cirílico)](../sr/README.md) | [Eslovaco](../sk/README.md) | [Esloveno](../sl/README.md) | [Espanhol](../es/README.md) | [Suaíli](../sw/README.md) | [Sueco](../sv/README.md) | [Tagalo (Filipino)](../tl/README.md) | [Tâmil](../ta/README.md) | [Télugo](../te/README.md) | [Tailandês](../th/README.md) | [Turco](../tr/README.md) | [Ucraniano](../uk/README.md) | [Urdu](../ur/README.md) | [Vietnamita](../vi/README.md)
 
-> **Prefere clonar localmente?**
+> **Prefere clonar localmente??**
 >
-> Este repositório inclui traduções para mais de 50 idiomas, o que aumenta significativamente o tamanho do download. Para clonar sem traduções, use sparse checkout:
+> Este repositório inclui traduções para mais de 50 idiomas, o que aumenta significativamente o tamanho do download. Para clonar sem as traduções, use o checkout esparso:
 >
 > **Bash / macOS / Linux:**
 > ```bash
@@ -27,153 +27,219 @@
 > git sparse-checkout set --no-cone "/*" "!translations" "!translated_images"
 > ```
 >
-> Isso fornece tudo o que você precisa para completar o curso com um download muito mais rápido.
+> Com isso, você terá tudo o que precisa para concluir o curso com um download muito mais rápido.
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE END -->
 
-## Um curso que ensina os fundamentos do Ciclo de Vida do Desenvolvimento de Agentes de IA
+## Um curso que ensina os fundamentos do ciclo de vida de desenvolvimento de agentes de IA
 
-[![GitHub license](https://img.shields.io/github/license/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/blob/master/LICENSE?WT.mc_id=academic-105485-koreyst)
-[![GitHub contributors](https://img.shields.io/github/contributors/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/graphs/contributors/?WT.mc_id=academic-105485-koreyst)
-[![GitHub issues](https://img.shields.io/github/issues/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/issues/?WT.mc_id=academic-105485-koreyst)
-[![GitHub pull-requests](https://img.shields.io/github/issues-pr/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/pulls/?WT.mc_id=academic-105485-koreyst)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com?WT.mc_id=academic-105485-koreyst)
+[![Licença do GitHub](https://img.shields.io/github/license/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](./LICENSE)
+[![Colaboradores do GitHub](https://img.shields.io/github/contributors/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/graphs/contributors/?WT.mc_id=academic-105485-koreyst)
+[![Problemas do GitHub](https://img.shields.io/github/issues/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/issues/?WT.mc_id=academic-105485-koreyst)
+[![Solicitações de pull do GitHub](https://img.shields.io/github/issues-pr/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/pulls/?WT.mc_id=academic-105485-koreyst)
+[![PRs são bem-vindas](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com?WT.mc_id=academic-105485-koreyst)
 
-[![Microsoft Foundry Discord](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/Kuaw3ktsu6)
+[Discord do Microsoft Foundry](https://discord.gg/Kuaw3ktsu6)
 
-## 🌱 Começando
+## 🌱 Introdução
 
-Este curso tem lições que cobrem os fundamentos de construir e implantar Agentes de IA.
+Este curso contém lições que abordam os fundamentos da criação e implantação de agentes de IA.
 
-Cada lição se baseia na anterior, então recomendamos começar pelo início e seguir até o fim.
+Cada lição se baseia na anterior, por isso recomendamos começar do início e seguir até o fim.
 
-Se você quiser explorar mais sobre tópicos de Agentes de IA, confira o [AI Agents For Beginners Course](https://aka.ms/ai-agents-beginners).
+Se quiser explorar mais tópicos sobre agentes de IA, confira o [Curso de agentes de IA para iniciantes](https://aka.ms/ai-agents-beginners).
 
-### Conheça outros aprendizes e obtenha respostas para suas perguntas
+### Conheça outros alunos e tire suas dúvidas
 
-Se você ficar preso ou tiver alguma dúvida sobre como construir Agentes de IA, junte-se ao nosso canal dedicado no Discord em [Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6).
+Se você ficar com dúvidas ou tiver alguma pergunta sobre como criar agentes de IA, participe do nosso canal dedicado no Discord, no [Discord do Microsoft Foundry](https://discord.gg/Kuaw3ktsu6).
 
 ### O que você precisa
 
-Cada lição tem seu próprio exemplo de código que você pode executar localmente. Você pode [forkar este repositório](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/fork) para criar sua própria cópia.
+As lições 1 e 5 se concentram em decisões de design e produção. As outras lições incluem exemplos executáveis. Você pode [criar um fork deste repositório](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/fork) para criar sua própria cópia.
 
-Este curso atualmente utiliza o seguinte:
+Atualmente, este curso usa:
 
-- [Microsoft Agent Framework (MAF)](https://aka.ms/ai-agents-beginners/agent-framework)
-- [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry) — um projeto com um modelo da série **GPT-5** implantado (por exemplo `gpt-5.1`). Não use os modelos aposentados GPT-4o / GPT-4.1.
-- [Azure OpenAI Service](https://azure.microsoft.com/products/ai-foundry/models/openai)
-- [Azure CLI](https://learn.microsoft.com/cli/azure/authenticate-azure-cli?view=azure-cli-latest) — faça login com `az login` antes de executar qualquer exemplo
+- [Microsoft Agent Framework (MAF)](https://learn.microsoft.com/agent-framework/overview/)
+- [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) — um projeto com um **modelo da série GPT-5** implantado (por exemplo `gpt-5.1`). **Não** use os modelos GPT-4o descontinuados / e GPT-4.1.
+- [Azure CLI](https://learn.microsoft.com/cli/azure/authenticate-azure-cli?view=azure-cli-latest) — entre com `az login` antes de executar qualquer exemplo
 - **Python 3.12 ou posterior**
 
-Certifique-se de ter acesso a esses serviços antes de começar.
+Verifique se você tem acesso a esses serviços antes de começar.
 
-> **💰 Custo e limpeza.** As lições práticas criam recursos reais no Azure — um projeto Microsoft Foundry,
-> um deployment de modelo, uma store vetorial e (nas Lições 4–6) agentes e toolboxes hospedados.
-> Eles podem gerar custos enquanto existirem. Quando você terminar uma lição — ou o curso — exclua os
-> recursos que você não precisa mais. A abordagem mais simples é colocar tudo em um grupo de recursos dedicado
-> e excluir todo o grupo quando terminar:
+**Ciclo de vida dos modelos:** Os modelos do Foundry são descontinuados em datas divulgadas. Em 10 de dezembro de 2026, o Microsoft Learn informa que `gpt-5-codex` (o modelo do agente de programação) será descontinuado em **17 de março de 2027** e `gpt-5.1` em **13 de julho de 2027**; os modelos GPT-5 e GPT-6 mais recentes estão disponíveis em geral. A maioria dos exemplos com agentes de texto lê o nome da implantação de uma variável de ambiente, como `FOUNDRY_MODEL`, `FOUNDRY_CODING_MODEL` ou `MODEL_DEPLOYMENT`; alguns exigem essa variável, enquanto outros fornecem um valor padrão. Para migrar para um modelo mais recente, implante-o e altere a variável do exemplo ou a configuração salva do agente. Alguns manifestos definem um modelo diretamente, incluindo o da Lição 8, `azure.yaml`. Consulte o [cronograma de descontinuação de modelos](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule) antes de começar. Uma verificação semanal de CI avisa quando um modelo mencionado neste curso está perto de ser descontinuado.
+
+### Desenvolvimento em um contêiner
+
+A [configuração do devcontainer](../../.devcontainer/devcontainer.json) fornece Python 3.12,
+Node.js 22, Azure CLI, Azure Developer CLI (`azd`), Docker CLI e extensões de Python e Bicep
+para VS Code. Ela também funciona no GitHub Codespaces.
+
+1. Para desenvolvimento local, instale o Docker Desktop (ou outro ambiente de execução compatível com Docker) e a extensão **Dev Containers** do VS Code e, em seguida, inicie o Docker.
+2. Abra este repositório no VS Code e execute **Dev Containers: Reopen in Container** na Paleta de Comandos, ou crie um Codespace para o repositório.
+3. Aguarde a instalação dos requisitos de Python na raiz durante a configuração, em `/home/vscode/.venvs/course`, selecionado automaticamente para Python e novos terminais. Não ative um ambiente virtual criado no sistema operacional do seu computador.
+4. Crie um arquivo `.env` na raiz [`.env.example`](../../.env.example), preservando os valores existentes, e preencha as configurações do projeto e do modelo do Microsoft Foundry.
+5. No terminal do contêiner, entre com `az login --use-device-code`. Para as lições de implantação, execute também `azd auth login --use-device-code`.
+
+Siga as instruções da lição para executar os exemplos. As portas do DevUI **8090-8096**, e do servidor A2A
+e as portas do servidor **9000**, e do ChatKit **3000** e **8001** são encaminhadas automaticamente.
+Nenhum agente é iniciado e nenhum recurso do Azure é provisionado durante a configuração do contêiner.
+
+A Lição 4 tem dependências adicionais para o backend, o agente hospedado e o frontend. Siga as
+[instruções de configuração](./lesson-4-agentdeployment/README.md), usando ambientes
+virtuais separados para os componentes Python, para que cada um use seus próprios requisitos.
+Instale os pacotes do frontend com `npm ci`
+no diretório do frontend.
+
+O Python 3.12 do contêiner de desenvolvimento pode executar os exemplos do curso e o ChatKit. Para o
+próprio ambiente de execução hospedado, use o Dockerfile com Python 3.13 ou o `azd` código-fonte
+de implantação da lição; ambos selecionam o ambiente de execução independentemente do contêiner de desenvolvimento.
+
+Ao usar o GitHub Codespaces no navegador, inicie o frontend a partir desse diretório
+com o nome do host encaminhado explicitamente permitido, executando
+`__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS="${CODESPACE_NAME}-3000.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}" npm run dev`.
+
+O contêiner pode acessar o daemon Docker do host para criar imagens da Lição 4. Abra apenas
+repositórios confiáveis nele, pois o acesso ao Docker concede controle sobre o daemon do host.
+As credenciais do Azure não são montadas a partir do host; entre novamente no contêiner
+depois de recriá-lo. Os arquivos `.env` existentes nunca são sobrescritos durante a configuração do contêiner.
+
+> **💰 Custos e limpeza.** As lições práticas criam recursos reais do Azure: um projeto do Microsoft Foundry,
+> uma implantação de modelo, um armazenamento vetorial e, (nas Lições 4 a 6,) agentes hospedados e caixas de ferramentas.
+> Esses recursos podem gerar custos enquanto existirem. Ao terminar uma lição — ou o curso — exclua os
+> recursos de que não precisa mais. A maneira mais simples é colocar tudo em um grupo de recursos dedicado
+> e excluir o grupo inteiro quando terminar:
 >
 > ```bash
 > az group delete --name <your-resource-group> --yes --no-wait
 > ```
 >
-> Você também pode excluir agentes individuais, stores vetoriais e toolboxes pelo portal Foundry.
+> Você também pode excluir agentes, armazenamentos vetoriais e caixas de ferramentas individuais no portal do Foundry.
 
-> **Nota sobre modelos.** Este curso disponibiliza todos os modelos através do **Microsoft Foundry**. Ele **não**
-> usa *GitHub Models*, que será aposentado em **30 de julho de 2026** — o Microsoft Foundry é o
-> caminho oficial de migração. Se você tiver código antigo que chama GitHub Models, aponte-o para um deployment
-> de modelo do Foundry em vez disso.
+> **Observação sobre os modelos.** Este curso disponibiliza todos os modelos por meio do **Microsoft Foundry**. e não **usa**
+> o *GitHub Models,*, que foi descontinuado em **30 de julho de 2026** — o Microsoft Foundry é o
+> caminho oficial de migração. Se você tem código antigo que chama o GitHub Models, direcione-o para uma implantação de
+> modelo do Foundry.
 
-Mais opções sobre hospedagem de modelos e serviços em breve. 
+Comece por [Escolher um tipo de agente](./lesson-1-agent-design/README.md#choosing-an-agent-type)
+para comparar os agentes de prompt e hospedados do Foundry, o harness do Microsoft Copilot em **(versão prévia)** no
+Foundry e os agentes do Microsoft 365 Copilot. O curso mantém a lógica do Developer Onboarding Agent
+no seu código, enquanto o Foundry gerencia a hospedagem em produção.
+
+Para ver a diferença no código, execute o laboratório de [agente de prompt salvo e harness gerenciado](./lesson-2-agent-development/saved-agents/README.md). O agente de prompt padrão retorna uma lista de verificação de integração. O exemplo de harness a salva em um espaço de trabalho de conversa e a recupera na próxima interação. Use a [Lição 4](./lesson-4-agentdeployment/README.md) em vez disso, quando precisar que o Foundry execute seu próprio processo Python. Consulte a [tabela de disponibilidade do Foundry](https://learn.microsoft.com/azure/foundry/agents/concepts/limits-quotas-regions) antes de escolher um modelo, uma ferramenta ou um ambiente de execução em versão prévia.
 
 ## 🗃️ Lições
 
 | **Lição**         | **Descrição**                                                                                  |
 |--------------------|--------------------------------------------------------------------------------------------------|
-| [Design do Agente](./lesson-1-agent-design/README.md)       | Uma introdução ao nosso Caso de Uso "Integração de Desenvolvedores" e como projetar agentes eficazes  |
-| [Desenvolvimento de Agentes](./lesson-2-agent-development/README.md)  | Usando o Microsoft Agent Framework (MAF), construa um conjunto de agentes especializados para ajudar novos desenvolvedores na integração.       |
-| [Avaliações de Agentes](./lesson-3-agent-evals/README.md)  | Usando o Microsoft Foundry, descubra como nossos Agentes de IA estão se saindo e como melhorá-los. |
-| [Implantação de Agentes](./lesson-4-agentdeployment/README.md)   | Usando agentes hospedados no Microsoft Foundry e OpenAI ChatKit, veja como implantar um Agente de IA em produção.       |
-| [Agentes Hospedados em Produção](./lesson-5-hosted-agents-production/README.md)   | Leve um agente hospedado para produção empresarial: Agentes Hospedados vs Hosts de Capacidade, traga seu próprio armazenamento, memória e governança.       |
-| [Microsoft Toolbox](./lesson-6-toolbox/README.md)   | Defina ferramentas uma vez e governe-as centralmente: construa uma toolbox, consuma-a a partir de um agente via um endpoint MCP, e gerencie versões de ferramentas com segurança.       |
-| [Multi-Agente & A2A](./lesson-7-multi-agent-a2a/README.md)   | Componha agentes como serviços em rede: exponha um agente pelo protocolo aberto Agent-to-Agent (A2A) e consuma um agente remoto como um par.       |
+| [Design de agentes](./lesson-1-agent-design/README.md)       | Uma introdução ao nosso caso de uso do agente "Integração de desenvolvedores" e a como projetar agentes eficazes  |
+| [Desenvolvimento de agentes](./lesson-2-agent-development/README.md)  | Usando o Microsoft Agent Framework (MAF), crie um conjunto de agentes especializados para ajudar novos desenvolvedores no processo de integração.       |
+| [Avaliações de agentes](./lesson-3-agent-evals/README.md)  | Usando o Microsoft Foundry, descubra o desempenho dos nossos agentes de IA e como melhorá-lo. |
+| [Implantação de agentes](./lesson-4-agentdeployment/README.md)   | Usando agentes hospedados do Microsoft Foundry e o OpenAI ChatKit, veja como implantar um agente de IA em produção.       |
+| [Agentes hospedados em produção](./lesson-5-hosted-agents-production/README.md)   | Leve um agente hospedado à produção empresarial: agentes hospedados versus hosts de capacidade, armazenamento próprio, memória e governança.       |
+| [Microsoft Toolbox](./lesson-6-toolbox/README.md)   | Defina ferramentas uma única vez e faça a governança delas de forma centralizada: crie uma caixa de ferramentas, use-a em um agente por meio de um único endpoint MCP e versione ferramentas com segurança.       |
+| [Multiagente e A2A](./lesson-7-multi-agent-a2a/README.md)   | Componha agentes como serviços em rede: exponha um agente por meio do protocolo aberto Agent-to-Agent (A2A) e consuma um agente remoto como um par.       |
+| [Agentes hospedados no seu próprio AKS (Prévia)](./lesson-8-hosted-agents-on-aks/README.md)   | Execute um agente hospedado em um cluster Kubernetes que você opera: use seu próprio AKS, o modelo operacional compartilhado, uma verificação prévia do cluster e um passo a passo de implantação.       |
+| [Otimizador de agentes (Prévia)](./lesson-9-agent-optimizer/README.md)   | Aprimore um agente com um ciclo orientado por avaliações: pontue uma linha de base, deixe o Agent Optimizer propor candidatos e, em seguida, revise e aplique o melhor.       |
+| [Rotinas (Prévia)](./lesson-10-routines/README.md)   | Execute um agente em uma agenda ou em resposta a um evento, leia o histórico de execuções e exclua rotinas para que elas parem de consumir tokens.       |
+| [Agentes de voz](./lesson-11-voice-agents/README.md)   | Dê voz a um agente: crie um agente de voz gerenciado, converse com ele em Python sem microfone e explore o fluxo de eventos, a latência e a segurança.       |
+| [Monitoramento de produção](./lesson-12-production-monitoring/README.md)   | Opere um agente após o lançamento: envie rastreamentos para o Application Insights, consulte-os com KQL e pontue o tráfego em tempo real com avaliação contínua (prévia).       |
+| [CI/CD para agentes](./lesson-13-agent-cicd/README.md)   | Evite regressões nos agentes: execute avaliações e testes de fumaça no GitHub Actions e promova uma versão testada para produção.       |
+| [Memória e habilidades (Prévia)](./lesson-14-memory-and-skills/README.md)   | Dê a um agente memória de longo prazo entre conversas e empacote habilidades reutilizáveis e versionadas para anexar aos agentes.       |
 
 
-## 🎒 Outros Cursos
+## Validar os exemplos
+
+O [fluxo de trabalho de validação do curso](../../.github/workflows/smoke-test-hosted-agent.yml) é executado em solicitações de pull, envios para `main`, e semanalmente. A execução semanal detecta alterações externas a este repositório, incluindo dependências, novas versões do azd ou das extensões do Foundry e documentação movida. Esses trabalhos precisam de acesso à rede para instalar pacotes, mas **nenhuma conta do Azure, implantação de modelo, PAT ou credencial real `.env`**.
+
+| Verificação | Reproduzir localmente |
+| --- | --- |
+| Comportamento dos exemplos em Python e compatibilidade do SDK | Use um **ambiente virtual separado** na raiz do repositório (Python 3.12), `lesson-4-agentdeployment/hosted-agent` (3.13, de acordo com o runtime)e `lesson-4-agentdeployment/chatkit-server` (3.12). Em cada um, execute `python -m pip install -r requirements.txt`, `python -m pip check`e, em seguida, `python -m unittest discover -v -s tests`. |
+| Contratos do repositório | Parte do conjunto de testes raiz (`tests/test_repository_contracts.py`). A verificação falha quando uma definição do azd aponta para um ponto de entrada, Dockerfile ou pasta de projeto inexistente, lê uma variável não documentada ou tem um conjunto de testes que o CI não executa. Ela também verifica os códigos-fonte em busca de modelos descontinuados, clientes legados e identificadores ou segredos ativos. |
+| Frontend do ChatKit | Em `lesson-4-agentdeployment/chatkit-server/frontend`, execute `npm ci` e `npm run build` com Node.js 22. |
+| Empacotamento da implantação | O CI compila o Bicep opcional do registro, cria as imagens Docker do agente hospedado da Lição 4 e do agente AKS da Lição 8 com os requisitos fixados e testa `/readiness` em cada um. Ele executa `azd ai agent doctor --local-only` com um endpoint de teste não roteável em cada `azure.yaml` do curso (hospedado, harness gerenciado e [hospedado no AKS](./lesson-8-hosted-agents-on-aks/README.md) atualmente). As solicitações de pull usam versões fixadas do azd e das extensões (`.github/azd-extensions.txt`); a execução semanal também instala as versões mais recentes com `azd ext install microsoft.foundry`. Ele não implanta um agente. |
+| Sintaxe do fluxo de trabalho | O CI executa actionlint no fluxo de trabalho do curso e nos modelos de implantação e avaliação da Lição 13. Localmente, execute `go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 .github/workflows/*.yml lesson-13-agent-cicd/workflows/*.yml`. |
+| Comandos do azd documentados | `python .github/scripts/check_azd_docs.py` verifica exemplos em Markdown e blocos do GitHub Actions `run:` , falhando quando um `azd` comando, subcomando ou sinalizador não está presente na CLI instalada. Execute-o depois de instalar as extensões listadas em `.github/azd-extensions.txt`; não é necessário entrar. |
+| Ciclo de vida dos modelos | Na execução semanal, `python .github/scripts/check_model_lifecycle.py` compara todos os modelos mencionados nos códigos-fonte com [a programação de descontinuação do Learn](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule). Ele emite um aviso 180 dias antes da descontinuação e falha 60 dias antes. |
+| Documentação e sintaxe | O CI compila os arquivos Python rastreados e verifica caminhos locais, âncoras e links públicos no Markdown de origem. As traduções geradas não são editadas. |
+
+**O que exige o Azure:** as verificações locais não conseguem determinar se um modelo está disponível na sua região, se uma identidade consegue ler seus dados ou se um agente fornece uma resposta útil. Para testar rapidamente uma implantação **existente** , execute **Validação do curso do Foundry → Executar fluxo de trabalho** em `main`. Escolha `hosted`, `prompt`ou `harness` e informe o nome do agente correspondente. A verificação do harness/confirma o runtime salvo, envia um prompt pelo endpoint Responses específico do agente, exige texto concluído e não vazio e limpa a conversa. A verificação do agente hospedado usa os [casos de teste de fumaça da Lição 4](../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json). Nenhum dos trabalhos implanta um agente.
+
+Configure a variável do repositório `FOUNDRY_PROJECT_ENDPOINT`e os segredos `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` e `AZURE_SUBSCRIPTION_ID` para uma [identidade do GitHub federada por OIDC](https://learn.microsoft.com/azure/developer/github/connect-from-azure-openid-connect) com acesso de **Usuário do Foundry** ao projeto de teste. Chamadas a modelos e ferramentas podem gerar custos. Use [a Lição 3](./lesson-3-agent-evals/README.md) para avaliação de qualidade; um teste de fumaça bem-sucedido não é uma pontuação de qualidade.
+
+## 🎒 Outros cursos
 
 Nossa equipe produz outros cursos! Confira:
 
 <!-- CO-OP TRANSLATOR OTHER COURSES START -->
 ### LangChain
-[![LangChain4j para Iniciantes](https://img.shields.io/badge/LangChain4j%20for%20Beginners-22C55E?style=for-the-badge&&labelColor=E5E7EB&color=0553D6)](https://aka.ms/langchain4j-for-beginners)
-[![LangChain.js para Iniciantes](https://img.shields.io/badge/LangChain.js%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=0553D6)](https://aka.ms/langchainjs-for-beginners?WT.mc_id=m365-94501-dwahlin)
-[![LangChain para Iniciantes](https://img.shields.io/badge/LangChain%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=0553D6)](https://github.com/microsoft/langchain-for-beginners?WT.mc_id=m365-94501-dwahlin)
+[![LangChain4j para iniciantes](https://img.shields.io/badge/LangChain4j%20for%20Beginners-22C55E?style=for-the-badge&&labelColor=E5E7EB&color=0553D6)](https://aka.ms/langchain4j-for-beginners)
+[![LangChain.js para iniciantes](https://img.shields.io/badge/LangChain.js%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=0553D6)](https://aka.ms/langchainjs-for-beginners?WT.mc_id=m365-94501-dwahlin)
+[![LangChain para iniciantes](https://img.shields.io/badge/LangChain%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=0553D6)](https://github.com/microsoft/langchain-for-beginners?WT.mc_id=m365-94501-dwahlin)
 ---
 
 ### Azure / Edge / MCP / Agentes
-[![AZD para Iniciantes](https://img.shields.io/badge/AZD%20for%20Beginners-0078D4?style=for-the-badge&labelColor=E5E7EB&color=0078D4)](https://github.com/microsoft/AZD-for-beginners?WT.mc_id=academic-105485-koreyst)
-[![Edge AI para Iniciantes](https://img.shields.io/badge/Edge%20AI%20for%20Beginners-00B8E4?style=for-the-badge&labelColor=E5E7EB&color=00B8E4)](https://github.com/microsoft/edgeai-for-beginners?WT.mc_id=academic-105485-koreyst)
-[![MCP para Iniciantes](https://img.shields.io/badge/MCP%20for%20Beginners-009688?style=for-the-badge&labelColor=E5E7EB&color=009688)](https://github.com/microsoft/mcp-for-beginners?WT.mc_id=academic-105485-koreyst)
-[![Agentes de IA para Iniciantes](https://img.shields.io/badge/AI%20Agents%20for%20Beginners-00C49A?style=for-the-badge&labelColor=E5E7EB&color=00C49A)](https://github.com/microsoft/ai-agents-for-beginners?WT.mc_id=academic-105485-koreyst)
+[![AZD para iniciantes](https://img.shields.io/badge/AZD%20for%20Beginners-0078D4?style=for-the-badge&labelColor=E5E7EB&color=0078D4)](https://github.com/microsoft/AZD-for-beginners?WT.mc_id=academic-105485-koreyst)
+[![IA de borda para iniciantes](https://img.shields.io/badge/Edge%20AI%20for%20Beginners-00B8E4?style=for-the-badge&labelColor=E5E7EB&color=00B8E4)](https://github.com/microsoft/edgeai-for-beginners?WT.mc_id=academic-105485-koreyst)
+[![MCP para iniciantes](https://img.shields.io/badge/MCP%20for%20Beginners-009688?style=for-the-badge&labelColor=E5E7EB&color=009688)](https://github.com/microsoft/mcp-for-beginners?WT.mc_id=academic-105485-koreyst)
+[![Agentes de IA para iniciantes](https://img.shields.io/badge/AI%20Agents%20for%20Beginners-00C49A?style=for-the-badge&labelColor=E5E7EB&color=00C49A)](https://github.com/microsoft/ai-agents-for-beginners?WT.mc_id=academic-105485-koreyst)
 
 ---
  
-### Série de IA Generativa
-
-[![IA Generativa para Iniciantes](https://img.shields.io/badge/Generative%20AI%20for%20Beginners-8B5CF6?style=for-the-badge&labelColor=E5E7EB&color=8B5CF6)](https://github.com/microsoft/generative-ai-for-beginners?WT.mc_id=academic-105485-koreyst)
-[![IA Generativa (.NET)](https://img.shields.io/badge/Generative%20AI%20(.NET)-9333EA?style=for-the-badge&labelColor=E5E7EB&color=9333EA)](https://github.com/microsoft/Generative-AI-for-beginners-dotnet?WT.mc_id=academic-105485-koreyst)
-[![IA Generativa (Java)](https://img.shields.io/badge/Generative%20AI%20(Java)-C084FC?style=for-the-badge&labelColor=E5E7EB&color=C084FC)](https://github.com/microsoft/generative-ai-for-beginners-java?WT.mc_id=academic-105485-koreyst)
-[![IA Generativa (JavaScript)](https://img.shields.io/badge/Generative%20AI%20(JavaScript)-E879F9?style=for-the-badge&labelColor=E5E7EB&color=E879F9)](https://github.com/microsoft/generative-ai-with-javascript?WT.mc_id=academic-105485-koreyst)
+### Série de IA generativa
+[![IA generativa para iniciantes](https://img.shields.io/badge/Generative%20AI%20for%20Beginners-8B5CF6?style=for-the-badge&labelColor=E5E7EB&color=8B5CF6)](https://github.com/microsoft/generative-ai-for-beginners?WT.mc_id=academic-105485-koreyst)
+[![IA generativa (.NET)](https://img.shields.io/badge/Generative%20AI%20(.NET)-9333EA?style=for-the-badge&labelColor=E5E7EB&color=9333EA)](https://github.com/microsoft/Generative-AI-for-beginners-dotnet?WT.mc_id=academic-105485-koreyst)
+[![IA generativa (Java)](https://img.shields.io/badge/Generative%20AI%20(Java)-C084FC?style=for-the-badge&labelColor=E5E7EB&color=C084FC)](https://github.com/microsoft/generative-ai-for-beginners-java?WT.mc_id=academic-105485-koreyst)
+[![IA generativa (JavaScript)](https://img.shields.io/badge/Generative%20AI%20(JavaScript)-E879F9?style=for-the-badge&labelColor=E5E7EB&color=E879F9)](https://github.com/microsoft/generative-ai-with-javascript?WT.mc_id=academic-105485-koreyst)
 
 ---
  
-### Aprendizado Essencial
-[![ML para Iniciantes](https://img.shields.io/badge/ML%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=22C55E)](https://aka.ms/ml-beginners?WT.mc_id=academic-105485-koreyst)
-[![Ciência de Dados para Iniciantes](https://img.shields.io/badge/Data%20Science%20for%20Beginners-84CC16?style=for-the-badge&labelColor=E5E7EB&color=84CC16)](https://aka.ms/datascience-beginners?WT.mc_id=academic-105485-koreyst)
-[![IA para Iniciantes](https://img.shields.io/badge/AI%20for%20Beginners-A3E635?style=for-the-badge&labelColor=E5E7EB&color=A3E635)](https://aka.ms/ai-beginners?WT.mc_id=academic-105485-koreyst)
-[![Cibersegurança para Iniciantes](https://img.shields.io/badge/Cybersecurity%20for%20Beginners-F97316?style=for-the-badge&labelColor=E5E7EB&color=F97316)](https://github.com/microsoft/Security-101?WT.mc_id=academic-96948-sayoung)
-[![Desenvolvimento Web para Iniciantes](https://img.shields.io/badge/Web%20Dev%20for%20Beginners-EC4899?style=for-the-badge&labelColor=E5E7EB&color=EC4899)](https://aka.ms/webdev-beginners?WT.mc_id=academic-105485-koreyst)
-[![IoT para Iniciantes](https://img.shields.io/badge/IoT%20for%20Beginners-14B8A6?style=for-the-badge&labelColor=E5E7EB&color=14B8A6)](https://aka.ms/iot-beginners?WT.mc_id=academic-105485-koreyst)
-[![Desenvolvimento XR para Iniciantes](https://img.shields.io/badge/XR%20Development%20for%20Beginners-38BDF8?style=for-the-badge&labelColor=E5E7EB&color=38BDF8)](https://github.com/microsoft/xr-development-for-beginners?WT.mc_id=academic-105485-koreyst)
+### Aprendizagem básica
+[![Aprendizado de máquina para iniciantes](https://img.shields.io/badge/ML%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=22C55E)](https://aka.ms/ml-beginners?WT.mc_id=academic-105485-koreyst)
+[![Ciência de dados para iniciantes](https://img.shields.io/badge/Data%20Science%20for%20Beginners-84CC16?style=for-the-badge&labelColor=E5E7EB&color=84CC16)](https://aka.ms/datascience-beginners?WT.mc_id=academic-105485-koreyst)
+[![IA para iniciantes](https://img.shields.io/badge/AI%20for%20Beginners-A3E635?style=for-the-badge&labelColor=E5E7EB&color=A3E635)](https://aka.ms/ai-beginners?WT.mc_id=academic-105485-koreyst)
+[![Cibersegurança para iniciantes](https://img.shields.io/badge/Cybersecurity%20for%20Beginners-F97316?style=for-the-badge&labelColor=E5E7EB&color=F97316)](https://github.com/microsoft/Security-101?WT.mc_id=academic-96948-sayoung)
+[![Desenvolvimento web para iniciantes](https://img.shields.io/badge/Web%20Dev%20for%20Beginners-EC4899?style=for-the-badge&labelColor=E5E7EB&color=EC4899)](https://aka.ms/webdev-beginners?WT.mc_id=academic-105485-koreyst)
+[![IoT para iniciantes](https://img.shields.io/badge/IoT%20for%20Beginners-14B8A6?style=for-the-badge&labelColor=E5E7EB&color=14B8A6)](https://aka.ms/iot-beginners?WT.mc_id=academic-105485-koreyst)
+[![Desenvolvimento XR para iniciantes](https://img.shields.io/badge/XR%20Development%20for%20Beginners-38BDF8?style=for-the-badge&labelColor=E5E7EB&color=38BDF8)](https://github.com/microsoft/xr-development-for-beginners?WT.mc_id=academic-105485-koreyst)
 
 ---
  
 ### Série Copilot
-[![Copilot para Programação Emparelhada com IA](https://img.shields.io/badge/Copilot%20for%20AI%20Paired%20Programming-FACC15?style=for-the-badge&labelColor=E5E7EB&color=FACC15)](https://aka.ms/GitHubCopilotAI?WT.mc_id=academic-105485-koreyst)
+[![Copilot para programação em pares com IA](https://img.shields.io/badge/Copilot%20for%20AI%20Paired%20Programming-FACC15?style=for-the-badge&labelColor=E5E7EB&color=FACC15)](https://aka.ms/GitHubCopilotAI?WT.mc_id=academic-105485-koreyst)
 [![Copilot para C#/.NET](https://img.shields.io/badge/Copilot%20for%20C%23/.NET-FBBF24?style=for-the-badge&labelColor=E5E7EB&color=FBBF24)](https://github.com/microsoft/mastering-github-copilot-for-dotnet-csharp-developers?WT.mc_id=academic-105485-koreyst)
-[![Aventura Copilot](https://img.shields.io/badge/Copilot%20Adventure-FDE68A?style=for-the-badge&labelColor=E5E7EB&color=FDE68A)](https://github.com/microsoft/CopilotAdventures?WT.mc_id=academic-105485-koreyst)
+[![Aventura com o Copilot](https://img.shields.io/badge/Copilot%20Adventure-FDE68A?style=for-the-badge&labelColor=E5E7EB&color=FDE68A)](https://github.com/microsoft/CopilotAdventures?WT.mc_id=academic-105485-koreyst)
 <!-- CO-OP TRANSLATOR OTHER COURSES END -->
 
-## Contribuindo
+## Contribuições
 
-Este projeto aceita contribuições e sugestões.  A maioria das contribuições exige que você concorde com um
-Acordo de Licença de Contribuidor (CLA) declarando que você tem o direito de, e de fato, nos concede
-os direitos de usar sua contribuição. Para detalhes, visite <https://cla.opensource.microsoft.com>.
+Este projeto aceita contribuições e sugestões. A maioria das contribuições exige que você concorde com um
+Contrato de Licença de Contribuição (CLA) declarando que você tem o direito de nos conceder, e de fato nos concede,
+os direitos de usar sua contribuição. Para obter detalhes, acesse <https://cla.opensource.microsoft.com>.
 
-Quando você enviar um pull request, um bot de CLA determinará automaticamente se você precisa fornecer
-um CLA e decorará o PR adequadamente (por exemplo, verificação de status, comentário). Basta seguir as instruções
+Quando você enviar uma solicitação de pull, um bot do CLA determinará automaticamente se você precisa fornecer
+um CLA e atualizará a solicitação de pull adequadamente (por exemplo, verificação de status, comentário). Basta seguir as instruções
 fornecidas pelo bot. Você só precisará fazer isso uma vez em todos os repositórios que usam nosso CLA.
 
 Este projeto adotou o [Código de Conduta de Código Aberto da Microsoft](https://opensource.microsoft.com/codeofconduct/).
-Para mais informações, consulte a [FAQ do Código de Conduta](https://opensource.microsoft.com/codeofconduct/faq/) ou
-entre em contato com [opencode@microsoft.com](mailto:opencode@microsoft.com) para quaisquer perguntas ou comentários adicionais.
+Para obter mais informações, consulte as [Perguntas frequentes sobre o Código de Conduta](https://opensource.microsoft.com/codeofconduct/faq/) ou
+entre em contato pelo endereço [opencode@microsoft.com](mailto:opencode@microsoft.com) se tiver outras dúvidas ou comentários.
 
-## Marcas Registradas
+## Marcas registradas
 
-Este projeto pode conter marcas registradas ou logotipos de projetos, produtos ou serviços. O uso autorizado de marcas ou logotipos da Microsoft
-está sujeito e deve seguir
-[Diretrizes de Marcas e Marca da Microsoft](https://www.microsoft.com/legal/intellectualproperty/trademarks/usage/general).
-O uso de marcas registradas ou logotipos da Microsoft em versões modificadas deste projeto não deve causar confusão nem implicar patrocínio da Microsoft.
+Este projeto pode conter marcas registradas ou logotipos de projetos, produtos ou serviços. O uso autorizado de marcas registradas ou logotipos da Microsoft
+está sujeito às
+[Diretrizes de Marcas Registradas e Identidade Visual da Microsoft](https://www.microsoft.com/legal/intellectualproperty/trademarks/usage/general).
+O uso de marcas registradas ou logotipos da Microsoft em versões modificadas deste projeto não deve causar confusão nem sugerir o patrocínio da Microsoft.
 Qualquer uso de marcas registradas ou logotipos de terceiros está sujeito às políticas desses terceiros.
 
-## Obtendo Ajuda
+## Como obter ajuda
 
-Se você ficar travado ou tiver alguma dúvida sobre como criar aplicativos de IA, participe de:
+Se você tiver dificuldades ou dúvidas sobre como criar aplicativos de IA, participe do:
 
-[![Discord da Microsoft Foundry](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/Kuaw3ktsu6)
+[Discord do Microsoft Foundry](https://discord.gg/Kuaw3ktsu6)
 
-Se você tiver feedback sobre o produto ou erros durante o desenvolvimento, visite:
+Se quiser enviar comentários sobre o produto ou relatar erros durante o desenvolvimento, acesse:
 
-[![Fórum de Desenvolvedores Microsoft Foundry](https://img.shields.io/badge/GitHub-Microsoft_Foundry_Developer_Forum-blue?style=for-the-badge&logo=github&color=000000&logoColor=fff)](https://aka.ms/foundry/forum)
+[![Fórum de Desenvolvedores do Microsoft Foundry](https://img.shields.io/badge/GitHub-Microsoft_Foundry_Developer_Forum-blue?style=for-the-badge&logo=github&color=000000&logoColor=fff)](https://aka.ms/foundry/forum)
 
 ---
 

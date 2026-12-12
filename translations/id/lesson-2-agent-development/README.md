@@ -1,41 +1,30 @@
 # Pelajaran 2 Pengembangan Agen
 
-Selamat datang di pelajaran kedua dari "Kursus Membangun Agen AI dari Nol hingga Produksi"!
-
-Dalam pelajaran ini kami akan membahas:
-
-- Alat untuk Membuat Agen AI kita
-  
-- Instruksi Pengaturan untuk Sumber Daya Pengembangan kita
-
-- Praktik Terbaik Pengembangan Agen AI
-  
-- Penelusuran Kode untuk Membuat Agen AI kita
-  
-Mari mulai dengan melihat alat yang akan kita gunakan untuk membuat Agen AI kita.
+Di Pelajaran 1, Anda memetakan pertanyaan orientasi ke alat. Di sini Anda akan mengonfigurasi agen lokal pertama, memverifikasi jawaban dengan direktori karyawan, dan melihat bagaimana koordinator meneruskan permintaan kepada spesialis.
 
 ## Alat dan Instruksi Pengaturan
 
 ### Microsoft Foundry
 
-Untuk akses ke Large Language Models (LLM) kita akan menggunakan [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry). Ada biaya yang terkait dengan penggunaan Foundry jadi pastikan untuk mengikuti instruksi pengaturan akun jika Anda belum memiliki akses.
+Sampel berjalan di proses Python Anda dan menggunakan [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) untuk inferensi model dan alat yang dihosting. Membuka DevUI-nya tidak menerapkan agen. Mengirim pesan dan menyimpan file dapat menimbulkan biaya.
 
 ### Model OpenAI
 
-Contoh kode agen dalam kursus ini diatur untuk menggunakan model OpenAI melalui [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry).
+Contoh kode agen dalam kursus ini dikonfigurasi untuk menggunakan model OpenAI melalui [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry).
 
-Gunakan panduan ini untuk mempelajari cara menerapkan model menggunakan Foundry: [Deploy Microsoft Foundry Models in the Foundry portal](https://learn.microsoft.com/azure/ai-foundry/foundry-models/how-to/deploy-foundry-models?view=foundry-classic)
-
-Pilih satu model seri GPT-5 (misalnya `gpt-5.1`) untuk kursus ini. Hindari model yang sudah pensiun seperti GPT-4o dan GPT-4.1, yang mencapai akhir masa pakai pada tahun 2026.
+Ikuti [Menyiapkan sumber daya Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/tutorials/quickstart-create-foundry-resources) untuk menerapkan `gpt-5.1` untuk chat. Untuk permintaan coding, terapkan juga `gpt-5-codex` di proyek yang sama. Catat **nama deployment**, yang tidak harus sama dengan nama model.
 
 ### Microsoft Agent Framework
 
 Seperti disebutkan sebelumnya, kita akan menggunakan [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) untuk membuat dan mengorkestrasi Agen AI kita.
 
-Anda akan membutuhkan **Python 3.12 atau yang lebih baru**. Untuk menginstal Microsoft Agent Framework dan paket lain yang diperlukan, jalankan perintah berikut saat berada di direktori root proyek ini:
+Dari root repositori, buat lingkungan virtual dengan **Python 3.12 atau yang lebih baru** dan aktifkan. Kemudian instal paket kursus dengan versi yang telah dipatok:
 
 ```bash
-pip install -r requirements.txt
+python -m venv .venv
+# macOS/Linux: source .venv/bin/activate
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
 ### Autentikasi dengan Azure
@@ -49,8 +38,10 @@ az login
 az account set --subscription "<your-subscription-id>"
 ```
 
-Pastikan akun Anda memiliki peran **Azure AI User** (atau setara) pada proyek Foundry
-sehingga dapat memanggil API model dan agen.
+Pastikan akun Anda memiliki peran **Foundry User** di proyek Foundry agar dapat membangun
+serta menguji agen. Peran ini sebelumnya disebut **Azure AI User**; ID peran dan inti
+izinnya tidak berubah. Lihat [Kontrol akses berbasis peran Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
+jika portal masih menampilkan nama lama selama proses peluncuran perubahan nama.
 
 ### Pengaturan Variabel .env
 
@@ -62,23 +53,25 @@ Untuk memudahkan, Anda bisa menyalin file `.env.example` yang disediakan:
 cp .env.example .env
 ``` 
 
-Kemudian isi dua variabel yang dibaca oleh agen ( `FoundryChatClient` mengambilnya
-secara otomatis):
+Isi pengaturan deployment berikut:
 
-| Variabel | Apa itu | Dimana menemukannya |
+| Variabel | Apa itu | Di mana menemukannya |
 |----------|------------|------------------|
-| `FOUNDRY_PROJECT_ENDPOINT` | Endpoint **proyek** Foundry Anda, diakhiri dengan `/api/projects/<project>` | Portal Foundry → proyek Anda → **Overview** → *Endpoints* |
-| `FOUNDRY_MODEL` | Nama penerapan model yang dijalankan oleh agen (misalnya `gpt-5.1`) | Portal Foundry → **Models + endpoints** |
+| `FOUNDRY_PROJECT_ENDPOINT` | Foundry Anda **proyek** endpoint, yang diakhiri dengan `/api/projects/<project>` | Portal Foundry → proyek Anda → **Ikhtisar** → *Endpoint* |
+| `FOUNDRY_MODEL` | Nama deployment model yang digunakan agen Anda (misalnya `gpt-5.1`) | Portal Foundry → **Model + endpoint** |
+| `FOUNDRY_CODING_MODEL` | Deployment yang digunakan untuk coding (secara default menggunakan `gpt-5-codex`) | Proyek yang sama → **Model + endpoint** |
 
 ### Buat penyimpanan vektor karyawan
 
-Salah satu contoh — **Employee Search Agent** — mencari direktori karyawan yang disimpan dalam
-Microsoft Foundry **penyimpanan vektor**. Buat sekali dan salin ID yang dicetak ke dalam `.env`
-sebagai `VECTOR_STORE_ID` (jalankan dari root repositori agar dapat membaca `.env` Anda):
+Agen karyawan, alur kerja serah terima, dan Pencarian Pelajaran 3 menggunakan direktori karyawan yang tersimpan di sebuah
+Microsoft Foundry **penyimpanan vektor**. Buat sekali, lalu salin ID yang ditampilkan ke dalam `.env`
+sebagai `VECTOR_STORE_ID` (jalankan dari direktori root repositori agar dapat menggunakan `.env`):
 
 ```bash
-python lesson-2-agent-development/setup_vector_store.py
+python setup_vector_store.py
 ```
+
+Kedua titik masuk penyiapan mengunggah [`data/employees.md`](../data/employees.md) ke penyimpanan baru; jalankan hanya salah satunya. Jika Anda menggunakan akun penyimpanan sendiri, periksa [izin pencarian file](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/file-search#prerequisites), termasuk **Storage Blob Data Contributor** untuk pengunggahan.
 
 ### Jalankan sebuah contoh
 
@@ -88,7 +81,7 @@ Setiap agen menjalankan DevUI lokalnya sendiri. Misalnya:
 python lesson-2-agent-development/employee-search-agent.py
 ```
 
-Kemudian buka URL `http://localhost:<port>` yang dicetak di browser Anda untuk mengobrol dengan agen.
+Buka `http://localhost:8090`. Jika DevUI meminta token bearer, tempelkan **token DevUI lokal** dari terminal, bukan kredensial Azure atau GitHub Anda. Coba “Siapa yang mengelola AI Engineering Team?” dan cocokkan jawabannya dengan [`data/employees.md`](../data/employees.md). Hentikan server dengan Ctrl+C. Gunakan kembali penyimpanan vektor untuk Pelajaran 3; hapus penyimpanan tersebut dan file yang diunggah dari proyek setelah Anda menyelesaikan kursus.
 
 ## Agen dalam pelajaran ini
 
@@ -97,18 +90,34 @@ mengimplementasikan skenario yang Anda rancang di [Pelajaran 1](../lesson-1-agen
 
 | Contoh | Skenario Pelajaran 1 | Alat yang digunakan | Port |
 |--------|-------------------|-----------|------|
-| `employee-search-agent.py` | Skenario 1 — Pencarian Karyawan | Pencarian **file** yang dihosting Foundry di atas penyimpanan vektor | 8090 |
-| `task-recommendation-agent.py` | Skenario 2 — Rekomendasi Tugas | Server **GitHub MCP** (alat MCP terhosting) | 8095 |
-| `azure-learning-agent.py` | Skenario 3 — Asisten Kode (riset) | Server **Microsoft Learn MCP** (alat MCP terhosting) | 8092 |
-| `coding-agent.py` | Skenario 3 — Asisten Kode (kode) | **Code Interpreter** | 8093 |
+| `employee-search-agent.py` | Skenario 1 — Pencarian Karyawan | Dihosting Foundry **pencarian file** pada penyimpanan vektor | 8090 |
+| `task-recommendation-agent.py` | Skenario 2 — Rekomendasi Tugas | **GitHub MCP** server (alat MCP yang dihosting) | 8095 |
+| `azure-learning-agent.py` | Skenario 3 — Asisten Kode (riset) | **Microsoft Learn MCP** server (alat MCP yang dihosting) | 8092 |
+| `coding-agent.py` | Skenario 3 — Asisten Kode (kode) | Model pengodean secara langsung; tanpa alat Code Interpreter | 8093 |
 | `learning-recommendation-agent.py` | Agen pendukung | Learn MCP + penalaran | 8091 |
-| `agent-orchestration.py` | Mengikat skenario bersama | Orkestrasi **handoff** multi-agen | 8094 |
+| `agent-orchestration.py` | Menangani pertanyaan tentang orang, pembelajaran, dan pengodean (tidak memanggil GitHub) | Multiagen **serah terima** orkestrasi | 8094 |
 
-> **Catatan tentang Task Recommendation Agent.** `task-recommendation-agent.py` membutuhkan
-> `GITHUB_PERSONAL_ACCESS_TOKEN` dalam `.env` Anda (buat token di
-> <https://github.com/settings/personal-access-tokens/new>). Agen ini membaca aktivitas GitHub terakhir seorang pengembang
-> dan merekomendasikan 1–3 isu terbuka yang sesuai — tepat seperti desain Skenario 2.
-> Ini adalah satu-satunya contoh yang memanggil GitHub; yang lain hanya memerlukan proyek Foundry Anda.
+Untuk mencoba serah terima, mulai `python lesson-2-agent-development/agent-orchestration.py` dan buka port 8094. Minta “Tunjukkan contoh Python untuk Azure Function yang dipicu HTTP.” Perhatikan apakah triage dialihkan ke agen pembelajaran untuk dokumentasi, lalu ke agen coding untuk cuplikan kode. Tinjau kode yang dihasilkan sebelum menjalankannya sendiri.
+
+> **Catatan tentang Task Recommendation Agent.** `task-recommendation-agent.py` memerlukan sebuah
+> `GITHUB_PERSONAL_ACCESS_TOKEN` di `.env` (buatlah satu di
+> <https://github.com/settings/personal-access-tokens/new>). Agen ini membaca commit terbaru seorang developer
+> commit GitHub dan issue terbuka di repositori yang Anda tentukan. Gunakan token yang terperinci dan berumur pendek
+> token dengan akses hanya-baca ke **Contents** dan **Issues** akses hanya ke repositori yang diinginkan.
+> Agen meneruskan token melalui Foundry ke GitHub. Jangan tempelkan token itu ke DevUI.
+
+Untuk membandingkan agen dalam proses ini dengan sumber daya berversi di Foundry, lanjutkan ke [contoh agen prompt tersimpan dan harness Microsoft Copilot](./saved-agents/README.md). Untuk memungkinkan pengguna berbicara dengan agen alih-alih mengetik, lihat [Pelajaran 11: agen suara](../lesson-11-voice-agents/README.md).
+
+## Sumber Daya
+
+- [Ikhtisar Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Agen prompt di Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Gunakan harness Microsoft Copilot dengan agen prompt (pratinjau)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Pengumuman harness Microsoft Copilot dan ketahanan agen yang dihosting](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agen yang didukung oleh harness Microsoft Copilot di Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Bandingkan agen deklaratif dan agen mesin kustom untuk Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Integrasi Microsoft Agent Framework dengan Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Kontrol akses berbasis peran di Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
 
 ---
 

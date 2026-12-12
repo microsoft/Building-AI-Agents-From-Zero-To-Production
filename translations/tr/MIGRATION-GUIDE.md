@@ -1,33 +1,46 @@
-# Geçiş Rehberi — Microsoft Foundry Agent Framework (Temmuz 2026)
+# Geçiş Kılavuzu — Microsoft Foundry Agent Framework (Temmuz 2026)
 
-Bu rehber, SDK yüzeyini kurs örneklerinin orijinal olarak yazıldığı
-**güncel, yayımlanmış** Microsoft Agent Framework paketlerine eşler. Aşağıdaki her eşleme ve
-imza, kurulu paketler incelenerek doğrulanmıştır
+Bu kılavuz, kurs örneklerinin başlangıçta hedeflediği SDK yüzeyini
+geçiş için kullanılan Microsoft Agent Framework paketlerine eşler **Temmuz 2026 geçişi**. Her eşleme ve
+imza, o tarihte yüklü paketler incelenerek doğrulanmıştır
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **Neden önemli:** **Microsoft Foundry** markasına geçişle birlikte istemci yüzeyi
-> `agent_framework.azure`'dan (eski `AzureAI*` sınıfları) **`agent_framework.foundry`**'e
-> (`FoundryChatClient`, `FoundryAgent`) taşındı. Eski üst seviye barındırılan araç sınıfları
+> **SDK anlık görüntüsü; güncel bir API başvurusu değildir.** Kök `requirements.txt` artık daha yeni
+> paket sürümlerini seçiyor. Kurs ortamı için bunu kullanın ve şu kaynaklara başvurun:
+> güncel [Foundry entegrasyonu başvuru belgesi](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> ve [model sağlayıcısı başvuru belgesi](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
+> önceki/sonraki
+
+Mevcut kurs için bileşen paketlerini şu dosyaya yükleyin: [requirements.txt](../../requirements.txt).
+Özellikle, eski `client.get_toolbox()` çağrıyı aşağıdaki tablodan taşımayın:
+şunu kullanın: [çalıştırılabilir Toolbox tüketicisi](../../lesson-6-toolbox/toolbox_agent.py).
+Yerel framework aracıları yerine sürümlendirilmiş aracı kaynakları için şu örnekleri karşılaştırın:
+[kaydedilmiş istem ve yönetilen harness örnekleri](./lesson-2-agent-development/saved-agents/README.md)
+ile [barındırılan çalışma zamanı](./lesson-4-agentdeployment/README.md).
+
+> **Bu neden önemli:** markasının **Microsoft Foundry**, olarak yenilenmesiyle istemci yüzeyi taşındı
+> şu eski `agent_framework.azure` (eski `AzureAI*` sınıflarından) şu yeni sınıflara **`agent_framework.foundry`**
+> (`FoundryChatClient`, `FoundryAgent`). Eski üst düzey barındırılan araç sınıfları
 > (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) kaldırıldı; barındırılan
-> araçlar artık **istemci tarafından** `get_*_tool(...)` fabrikası metotlarıyla oluşturulmaktadır.
+> araçlar artık **istemci** üzerinden `get_*_tool(...)` fabrika yöntemleriyle oluşturuluyor.
 
 ---
 
-## 1. İçe aktarma & istemci eşlemesi
+## 1. İçe aktarma ve istemci eşlemesi
 
 | Eski (kurs örnekleri) | Yeni (Microsoft Foundry) |
 |----------------------|-------------------------|
 | `from agent_framework.azure import AzureAIClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureAIAgentClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureOpenAIChatClient` | `from agent_framework.foundry import FoundryChatClient` |
-| `from agent_framework import ChatAgent` | `client.as_agent(...)` → `Agent` döner |
+| `from agent_framework import ChatAgent` | `client.as_agent(...)` → döndürür `Agent` |
 | `from agent_framework import HostedMCPTool` | `client.get_mcp_tool(...)` |
 | `from agent_framework import HostedFileSearchTool, HostedVectorStoreContent` | `client.get_file_search_tool(vector_store_ids=[...])` |
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
 | `MCPStreamableHTTPTool` (istemci tarafı MCP) | değişmedi — hâlâ `from agent_framework import MCPStreamableHTTPTool` |
 
-**Kimlik bilgisi parametresi yeniden adlandırıldı:** eski istemciler `async_credential=...` alıyordu;
-`FoundryChatClient` `credential=...` alır.
+**Kimlik bilgisi parametresinin adı değişti:** eski istemcilerde `async_credential=...`;
+`FoundryChatClient` şunu alır `credential=...`.
 
 ---
 
@@ -35,9 +48,9 @@ imza, kurulu paketler incelenerek doğrulanmıştır
 
 ```python
 FoundryChatClient(
-    *, project_endpoint: str | None = None,   # veya AZURE_AI_PROJECT_ENDPOINT ayarla
+    *, project_endpoint: str | None = None,   # or set AZURE_AI_PROJECT_ENDPOINT
     project_client: AIProjectClient | None = None,
-    model: str | None = None,                 # veya model ortam değişkenini ayarla
+    model: str | None = None,                 # or set the model env var
     credential=None, ...
 )
 
@@ -51,13 +64,13 @@ client.get_mcp_tool(*, name: str, url: str | None = None,
                     approval_mode: "always_require" | "never_require" | dict | None = None,
                     allowed_tools: list[str] | None = None, ...)
 
-client.get_toolbox(name: str, *, version: str | None = None)   # Microsoft Araç Kutusu
-client.configure_azure_monitor(enable_sensitive_data: bool = False)  # İzlenebilirlik
+client.get_toolbox(name: str, *, version: str | None = None)   # Microsoft Toolbox
+client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observability
 ```
 
 ---
 
-## 3. Önce / sonra — barındırılan MCP aracıyla tek ajan
+## 3. Önce / sonra — barındırılan MCP aracı olan tek bir aracı
 
 **Önce** (`azure-learning-agent.py`):
 
@@ -130,7 +143,7 @@ agent = client.as_agent(
 
 ---
 
-## 5. Kullanımdan kalkmış asenkron desen
+## 5. Kullanımdan kaldırılmış eşzamansız kalıp
 
 **Önce** (`learning-recommendation-agent.py`):
 
@@ -138,26 +151,26 @@ agent = client.as_agent(
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` kullanımdan kalktı. Barındırılan `client.get_mcp_tool(...)`
-(manuel bağlantı yok) tercih edin veya eğer istemci tarafı `MCPStreamableHTTPTool` kullanmanız gerekirse,
-onu `asyncio.run(...)` veya bir `async with` bağlamıyla sarın.
+`asyncio.get_event_loop()` kullanımdan kaldırılmıştır. Barındırılan `client.get_mcp_tool(...)`
+(elle bağlantı kurmanız gerekmez)ya da istemci tarafındaki `MCPStreamableHTTPTool`kullanmanız gerekiyorsa onu
+şunun `asyncio.run(...)` ya da bir `async with` bağlamının içine sarın.
 
 ---
 
-## 6. Bu kursun artık kullandığı gelişmiş yüzeyler
+## 6. Geçiş sırasındaki gelişmiş yüzeyler
 
-| Yetenek | İçe Aktarma |
+| Yetenek | İçe aktarma |
 |-----------|--------|
 | **Microsoft Toolbox** | `client.get_toolbox("<name>")`, `from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
-| **Foundry Hafıza** | `from agent_framework.foundry import FoundryMemoryProvider` |
+| **Foundry Memory** | `from agent_framework.foundry import FoundryMemoryProvider` |
 | **Gözlemlenebilirlik / değerlendirme** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
-| **Foundry Lokal** | `from agent_framework.foundry import FoundryLocalClient` |
+| **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
-| **Barındırılan ajan çalışma zamanı** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
+| **Barındırılan aracı çalışma zamanı** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **Not.** Bu kod parçacıkları mevcut paketlere karşı içe aktarma ve imza olarak doğrulanmıştır.
-> Uçtan uca yürütme ayrıca bir Microsoft Foundry projesi, konuşma modeli dağıtımı
-> ve (dosya araması için) dolu bir vektör deposu gerektirir.
+> **Not.** Bu parçacıkların içe aktarma ve imza doğrulamaları yukarıdaki Temmuz 2026 paketlerine göre yapılmıştır.
+> Uçtan uca çalıştırma için ayrıca bir Microsoft Foundry projesi, dağıtılmış bir sohbet
+> modeli ve (dosya araması için) doldurulmuş bir vektör deposu gerekir.
 
 ---
 

@@ -1,43 +1,56 @@
-# இடமாற்ற வழிகாட்டி — Microsoft Foundry அழைப்பு அமைப்புக் கட்டமைப்பு (ஜூலை 2026)
+# மைக்ரோசாஃப்ட் Foundry Agent Framework — இடமாற்ற வழிகாட்டி (ஜூலை 2026)
 
-இந்த வழிகாட்டி SDK மேற்பரப்பை வரைபடமாக்குகிறது, பாடநெறித் உதாரணங்கள் முதலில் எழுதப்பட்டவை
-**தற்போதைய, வெளியிடப்பட்ட** Microsoft Agent Framework தொகுப்புகளுடன். கீழே உள்ள ஒவ்வொரு வரைபாடும் மற்றும்
-கையொப்பமும் நிறுவப்பட்ட தொகுப்புக்களை ஊடறிதல் மூலம் சரிபார்க்கப்பட்டது
+பாடநெறி மாதிரிகள் முதலில் எழுதப்பட்ட SDK மேற்பரப்பை இந்த வழிகாட்டி வரைபடமாகக் காட்டுகிறது
+இடமாற்றத்திற்காகப் பயன்படுத்தப்படும் Microsoft Agent Framework தொகுப்புகளுக்கு **ஜூலை 2026 இடமாற்றம்**. ஒவ்வொரு ஒப்பீடும்
+கீழே உள்ள கையொப்பமும், நிறுவப்பட்ட தொகுப்புகளை ஆய்வு செய்து அச்சமயத்தில் சரிபார்க்கப்பட்டவை
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **இதன் முக்கியத்துவம்:** **Microsoft Foundry** என மீண்டும் பெயரிடலுடன், கிளையண்ட் மேற்பரப்பு நகர்ந்தது
-> `agent_framework.azure` (பழைய `AzureAI*` வகுப்புகள்) இலிருந்து **`agent_framework.foundry`** க்கு
-> (`FoundryChatClient`, `FoundryAgent`). பழைய முதன்மை உள்ளமைவுச் சாதன வகுப்புகள்
-> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) நீக்கப்பட்டன; கொண்டுசெல்வது
-> சாதனங்கள் இப்போது **கிளையண்டிலிருந்து** `get_*_tool(...)` தொழிற்சாலை முறைகள் மூலம் உருவாக்கப்படுகின்றன.
+> **SDK ஸ்னாப்ஷாட்; தற்போதைய API குறிப்பு அல்ல.** ரூட் `requirements.txt` இப்போது புதிய பதிப்புகளைத் தேர்ந்தெடுக்கிறது
+> இந்தப் பதிவுசெய்யப்பட்ட இடமாற்றத்திலுள்ள தொகுப்புப் பதிப்புகளை விட. பாடநெறிச் சூழலுக்கு இதைப் பயன்படுத்தவும்; மேலும் பார்க்கவும்
+> தற்போதைய [Foundry ஒருங்கிணைப்புக் குறிப்பு](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> மற்றும் [மாதிரி வழங்குநர் குறிப்பு](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
+> SDK அழைப்புகளைப் புதுப்பிப்பதற்கு முன். கீழே உள்ள முன்/பின் துணுக்குகள் வரலாற்று இடமாற்ற எடுத்துக்காட்டுகள்.
+
+தற்போதைய பாடநெறிக்காக, கூறுத் தொகுப்புகளை நிறுவவும் [requirements.txt](../../requirements.txt).
+குறிப்பாக, கீழே உள்ள அட்டவணையிலிருந்து பழைய `client.get_toolbox()` அழைப்பை மாற்றிப் பயன்படுத்த வேண்டாம்:
+இதற்குப் பதிலாகப் பயன்படுத்தவும் [இயக்கத்தக்க Toolbox நுகர்வோர்](../../lesson-6-toolbox/toolbox_agent.py).
+உள்ளூர் framework முகவர்களுக்குப் பதிலாகப் பதிப்பிடப்பட்ட முகவர் வளங்களைப் பயன்படுத்த, ஒப்பிடவும்
+[சேமிக்கப்பட்ட prompt மற்றும் நிர்வகிக்கப்படும் harness எடுத்துக்காட்டுகளை](./lesson-2-agent-development/saved-agents/README.md)
+உடன் [ஹோஸ்ட் செய்யப்பட்ட runtime](./lesson-4-agentdeployment/README.md).
+
+> **இது ஏன் முக்கியம்:** மறுபெயரிடலுடன் **Microsoft Foundry**, கிளையன்ட் மேற்பரப்பு மாறியது
+> இதிலிருந்து `agent_framework.azure` (பழைய `AzureAI*` வகுப்புகள்) இதற்கு **`agent_framework.foundry`**
+> (`FoundryChatClient`, `FoundryAgent`). பழைய உயர்நிலை ஹோஸ்ட் செய்யப்பட்ட கருவி வகுப்புகள்
+> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) அகற்றப்பட்டன; ஹோஸ்ட் செய்யப்பட்ட
+> கருவிகள் இப்போது உருவாக்கப்படுகின்றன **கிளையண்டிலிருந்து** வழியாக `get_*_tool(...)` தொழிற்சாலை முறைகள்.
 
 ---
 
-## 1. இறக்குமதி & கிளையண்ட் வரைபாடு
+## 1. இறக்குமதி மற்றும் கிளையன்ட் ஒப்பீடு
 
-| பழைய (பாடநெறி உதாரணங்கள்) | புதிய (Microsoft Foundry) |
+| பழையது (பாடநெறி மாதிரிகள்) | புதியது (Microsoft Foundry) |
 |----------------------|-------------------------|
 | `from agent_framework.azure import AzureAIClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureAIAgentClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureOpenAIChatClient` | `from agent_framework.foundry import FoundryChatClient` |
-| `from agent_framework import ChatAgent` | `client.as_agent(...)` → `Agent` ஐ மீள்கொடுக்கிறது |
+| `from agent_framework import ChatAgent` | `client.as_agent(...)` → வழங்குகிறது `Agent` |
 | `from agent_framework import HostedMCPTool` | `client.get_mcp_tool(...)` |
 | `from agent_framework import HostedFileSearchTool, HostedVectorStoreContent` | `client.get_file_search_tool(vector_store_ids=[...])` |
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
-| `MCPStreamableHTTPTool` (கிளையண்ட் தோராயமாக MCP) | மாற்றமின்றி — இன்னும் `from agent_framework import MCPStreamableHTTPTool` |
+| `MCPStreamableHTTPTool` (கிளையன்ட் பக்க MCP) | மாற்றமில்லை — இன்னும் `from agent_framework import MCPStreamableHTTPTool` |
 
-**சான்று அளிக்கும் அளவுரு மீண்டும் பெயரிடப்பட்டது:** பழைய கிளையண்ட்கள் `async_credential=...` எடுத்துக் கொண்டன;
-`FoundryChatClient` `credential=...` எடுத்துக் கொள்கிறது.
+**நற்சான்றிதழ் அளவுருவின் பெயர் மாற்றப்பட்டது:** பழைய கிளையன்ட்கள் எடுத்துக்கொண்டது `async_credential=...`;
+`FoundryChatClient` எடுத்துக்கொள்கிறது `credential=...`.
 
 ---
 
-## 2. சரிபார்க்கப்பட்ட கையெழுத்துக்கள்
+## 2. சரிபார்க்கப்பட்ட கையொப்பங்கள்
 
 ```python
 FoundryChatClient(
-    *, project_endpoint: str | None = None,   # அல்லது AZURE_AI_PROJECT_ENDPOINT ஐ அமைக்கவும்
+    *, project_endpoint: str | None = None,   # or set AZURE_AI_PROJECT_ENDPOINT
     project_client: AIProjectClient | None = None,
-    model: str | None = None,                 # அல்லது மாதிரி சுற்றுச்சூழல் மாறியை அமைக்கவும்
+    model: str | None = None,                 # or set the model env var
     credential=None, ...
 )
 
@@ -51,13 +64,13 @@ client.get_mcp_tool(*, name: str, url: str | None = None,
                     approval_mode: "always_require" | "never_require" | dict | None = None,
                     allowed_tools: list[str] | None = None, ...)
 
-client.get_toolbox(name: str, *, version: str | None = None)   # மைக்ரோசாஃப்ட் டூல்பாக்ஸ்
-client.configure_azure_monitor(enable_sensitive_data: bool = False)  # கண்காணிப்பு
+client.get_toolbox(name: str, *, version: str | None = None)   # Microsoft Toolbox
+client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observability
 ```
 
 ---
 
-## 3. முன் / பின் — ஒரு ஒரே முகவர் கொண்ட ஒரு கொண்டுச்செல்வது MCP சாதனம்
+## 3. முன் / பின் — ஹோஸ்ட் செய்யப்பட்ட MCP கருவியுடன் ஒற்றை முகவர்
 
 **முன்** (`azure-learning-agent.py`):
 
@@ -98,7 +111,7 @@ agent = client.as_agent(
 
 ---
 
-## 4. முன் / பின் — கொண்டுச்செல்வது கோப்பு தேடல் (வேக்டர் ஸ்டோர்)
+## 4. முன் / பின் — ஹோஸ்ட் செய்யப்பட்ட கோப்புத் தேடல் (வெக்டர் ஸ்டோர்)
 
 **முன்** (`employee-search-agent.py`):
 
@@ -130,7 +143,7 @@ agent = client.as_agent(
 
 ---
 
-## 5. பழமையான அசிங்க் மாதிரி
+## 5. நீக்கப்படுவதாக அறிவிக்கப்பட்ட ஒத்திசையா முறை
 
 **முன்** (`learning-recommendation-agent.py`):
 
@@ -138,26 +151,26 @@ agent = client.as_agent(
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` பழமையானது. கொண்டுச்செல்வது `client.get_mcp_tool(...)`
-(கையேடு இணைப்பில்லாமல்), அல்லது கிளையண்ட் பக்கம் `MCPStreamableHTTPTool` பயன்படுத்த வேண்டுமானால், அதை
-`asyncio.run(...)` அல்லது `async with` சூழலில் மூடுங்கள்.
+`asyncio.get_event_loop()` பயன்படுத்துவது நீக்கப்படுவதாக அறிவிக்கப்பட்டுள்ளது. ஹோஸ்ட் செய்யப்பட்டதைப் பயன்படுத்துவது சிறந்தது `client.get_mcp_tool(...)`
+(கைமுறையாக இணைக்க வேண்டாம்), அல்லது கிளையன்ட் பக்கத்தைப் பயன்படுத்த வேண்டிய கட்டாயம் இருந்தால் `MCPStreamableHTTPTool`, அதைச் சுற்றி
+உள்ள `asyncio.run(...)` அல்லது ஒரு `async with` சூழலை அமைக்கவும்.
 
 ---
 
-## 6. இந்தக் பாடநெறி இப்போது பயன்படுத்தும் முன்னேறிய மேற்பரப்புகள்
+## 6. இடமாற்றம் நடந்த காலத்தில் இருந்த மேம்பட்ட அம்சங்கள்
 
 | திறன் | இறக்குமதி |
 |-----------|--------|
 | **Microsoft Toolbox** | `client.get_toolbox("<name>")`, `from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
-| **Foundry நினைவகம்** | `from agent_framework.foundry import FoundryMemoryProvider` |
-| **பரிசோதனையாக்கம் / மதிப்பீடு** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
-| **Foundry உள்ளூர்** | `from agent_framework.foundry import FoundryLocalClient` |
+| **Foundry Memory** | `from agent_framework.foundry import FoundryMemoryProvider` |
+| **கவனிப்புத்திறன் / மதிப்பீடு** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
+| **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
-| **கொண்டுச்செல்வது-முகவர் இயக்க சூழல்** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
+| **ஹோஸ்ட் செய்யப்பட்ட முகவர் இயக்கநேரம்** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **குறிப்பு.** இந்தக் குறியீடுகள் இறக்குமதி மற்றும் கையெழுத்துக்கள் இப்போது உள்ள தொகுப்புகளுக்கு சரிபார்க்கப்பட்டவை.
-> முழுமையான செயலாக்கத்திற்கு கூடுதலாக Microsoft Foundry திட்டம், அமைக்கப்பட்ட உரையாடல்
-> மாதிரி, மற்றும் (கோப்பு தேடலுக்கு) நிரப்பப்பட்ட வேக்டர் ஸ்டோர் தேவை.
+> **குறிப்பு.** மேலே உள்ள ஜூலை 2026 தொகுப்புகளுக்கு எதிராக இந்தத் துணுக்குகளின் இறக்குமதிகளும் கையொப்பங்களும் சரிபார்க்கப்பட்டன.
+> தொடக்கம் முதல் முடிவு வரையிலான இயக்கத்திற்கு கூடுதலாக Microsoft Foundry திட்டம், பயன்படுத்தப்பட்ட அரட்டை
+> மாதிரி மற்றும் (கோப்புத் தேடலுக்கு) நிரப்பப்பட்ட வெக்டர் ஸ்டோர் தேவை.
 
 ---
 

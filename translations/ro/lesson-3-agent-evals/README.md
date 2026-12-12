@@ -1,171 +1,164 @@
-# Lecția 3: Evaluarea Agenților cu Microsoft Foundry
+# Lecția 3: Evaluarea agenților cu Microsoft Foundry
 
-Bun venit la lecția a treia din cursul **„Construirea Agenților AI de la Zero până la Producție”**!
+Bun venit la a treia lecție din **"Crearea agenților AI de la zero până la producție"** curs!
 
-În [Lecția 2](../lesson-2-agent-development/README.md) ai construit agenți. În această lecție vei
-învăța cum să răspunzi la o întrebare mult mai dificilă: **sunt ei buni?** Livrarea unui agent care
-funcționează este ușoară; a ști dacă direcționează corect, rămâne ancorat în datele tale și folosește
-corect uneltele este ceea ce separă un demo de un sistem de producție.
+În [Lecția 2](../lesson-2-agent-development/README.md) ai creat agenți. În această lecție
+vei învăța cum să răspunzi la o întrebare mult mai dificilă: **sunt ei buni?** Lansarea unui agent care
+rulează este ușoară; să știi dacă direcționează corect solicitările, dacă se bazează pe datele tale și dacă își folosește
+instrumentele în mod corespunzător este ceea ce deosebește o demonstrație de un sistem de producție.
 
-În această lecție vom acoperi:
+În această lecție vom aborda:
 
-- De ce contează evaluarea agenților și cum diferă de testarea tradițională
-- Diferența dintre **observabilitate**, **teste de fum** și **evaluări**
+- De ce este importantă evaluarea agenților și prin ce diferă de testarea tradițională
+- Diferența dintre **observabilitate**, **testele de funcționare**, și **evaluări**
 - Fluxul de lucru multi-agent pe care îl vom măsura
-- Evaluatorii încorporați ai **Microsoft Foundry** (relevanță, ancorare, acuratețea apelului de unelte, utilizarea ieșirii din unelte)
-- Un ghid pas cu pas al pipeline-ului de evaluare din [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py)
-- Cum să rulezi și să citești rezultatele
+- Evaluatorii integrați în **Microsoft Foundry** (relevanță, fundamentare, precizia apelurilor către instrumente, utilizarea rezultatelor instrumentelor)
+- O prezentare pas cu pas a fluxului de evaluare în [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py)
+- Cum să îl rulezi și să citești rezultatele
 
 ---
 
 ## De ce să evaluăm agenții?
 
-Un test unitar tradițional afirmă că `add(2, 2) == 4`. Agenții nu funcționează așa — același
-prompt poate produce o formulare diferită de fiecare dată, uneltele pot fi apelate în ordine diferită, iar
-„corect” este adesea o chestiune de grad și nu un boolean. Nu poți afirma pe baza unor șiruri exacte.
+Un test unitar tradițional verifică dacă `add(2, 2) == 4`. Agenții nu funcționează astfel — aceeași
+solicitare poate genera formulări diferite de fiecare dată, instrumentele pot fi apelate în ordini diferite, iar
+„corectitudinea” este adesea o chestiune de grad, nu o valoare booleană. Nu poți verifica potrivirea exactă a șirurilor de caractere.
 
-În schimb, evaluezi agenții pe diferite **dimensiuni de calitate** folosind *evaluatori* bazați pe modele (numiți și
-"LLM-ca-judecător") plus verificări deterministe privind utilizarea uneltelor. Aceasta îți spune lucruri precum:
+În schimb, evaluezi agenții pe baza unor **dimensiuni ale calității** folosind *evaluatori* (pe bază de modele
+numiți și „LLM-as-a-judge”) precum și verificări deterministe ale utilizării instrumentelor. Astfel poți afla lucruri precum:
 
-- Răspunsul a adresat efectiv întrebarea? (**relevanță**)
-- Răspunsul este susținut de datele accesate sau agentul a avut halucinații? (**ancorare**)
-- Agentul a apelat unealta corectă cu argumentele corecte? (**acuratețea apelului de unelte**)
-- Agentul a folosit efectiv ce a returnat unealta? (**utilizarea ieșirii uneltei**)
+- Răspunsul a abordat într-adevăr întrebarea? (**relevanță**)
+- Răspunsul este susținut de datele obținute sau a halucinat agentul? (**fundamentare**)
+- A apelat agentul instrumentul potrivit cu argumentele potrivite? (**precizia apelurilor către instrumente**)
+- A folosit agentul rezultatul returnat de instrument? (**utilizarea rezultatelor instrumentelor**)
 
-### Trei straturi complementare de calitate
+### Trei niveluri complementare ale calității
 
-Acestea nu sunt tehnici concurente — un agent de producție folosește toate trei:
+Acestea nu sunt tehnici concurente — un agent de producție le folosește pe toate trei:
 
-| Strat | Întrebarea la care răspunde | Cost | Când rulează | Acoperit în |
-|-------|----------------------------|------|--------------|------------|
-| **Observabilitate / trasabilitate** | *Ce a făcut agentul, pas cu pas?* | Gratuit (mereu activ) | Continuu în producție | Această lecție |
-| **Teste de fum** | *Agentul este accesibil și urmează promptul de bază?* | Ieftin, câteva secunde | La fiecare implementare | [Lecția 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
-| **Evaluări** | *Cât de **bune** sunt răspunsurile?* | Mai lent, consumă model | La cerere / noaptea / înainte de lansare | Această lecție |
+| Nivel | Întrebarea la care răspunde | Cost | Când se execută | Abordat în |
+|-------|--------------------|------|--------------|------------|
+| **Observabilitate / și trasare** | *Ce a făcut agentul, pas cu pas?* | Ingestia și păstrarea telemetriei pot genera costuri | Continuu în producție, după configurare | Această lecție |
+| **Teste de funcționare** | *Este agentul accesibil și respectă solicitarea de bază??* | Unul sau mai multe apeluri live către model | Manual, după implementare, în acest curs | [Lecția 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
+| **Evaluări** | *Cât de **bune** sunt răspunsurile?* | Mai lente, cu costuri calculate în funcție de utilizarea modelului | La cerere / noaptea / înainte de lansare | Această lecție |
 
-Testele de fum răspund „a funcționat?”, evaluările răspund „este bun?”. Ai nevoie de ambele.
+Testele de funcționare răspund la întrebarea „s-a stricat?”; evaluările răspund la întrebarea „este bun?”. Ai nevoie de ambele.
 
 ---
 
-## Precondiții
+## Cerințe preliminare
 
-1. Ai terminat [Lecția 2](../lesson-2-agent-development/README.md) (agenți + magazin vectorial).
-2. Un proiect **Microsoft Foundry**.
+1. Ai parcurs [Lecția 2](../lesson-2-agent-development/README.md) (agenți + depozit vectorial).
+2. Un **proiect Microsoft Foundry** cu rolul **Foundry User** și o implementare de chat pentru modelul evaluator. Consultă [cerințele preliminare pentru evaluare în cloud](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation#prerequisites).
 3. **Azure CLI** autentificat: `az login`.
-4. **Python 3.12+** și dependențele cursului instalate:
+4. **Python 3.12+** și mediul virtual din Lecția 2 activat. Din rădăcina depozitului:
 
    ```bash
-   pip install -r ../requirements.txt
+   python -m pip install -r requirements.txt
    ```
 
-5. Variabile de mediu (creează un fișier `.env` în acest folder sau exportă-le):
+5. Reutilizează variabilele de la rădăcina depozitului `.env`:
 
    | Variabilă | Scop |
    |----------|---------|
-   | `FOUNDRY_PROJECT_ENDPOINT` | Endpoint-ul proiectului Foundry (`https://<account>.services.ai.azure.com/api/projects/<project>`). Citit de `FoundryChatClient` al agenților **și** de helper-ul de evaluare. |
-   | `FOUNDRY_MODEL` | Implementarea modelului pe care rulează **agenții** (ex. `gpt-5.1`). |
-   | `VECTOR_STORE_ID` | Magazinul vectorial pentru directorul angajaților creat în Lecția 2 |
-   | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | Implementarea modelului folosită **de evaluatori** (implicit `FOUNDRY_MODEL`, apoi `gpt-5.1`) |
+   | `FOUNDRY_PROJECT_ENDPOINT` | Punctul final al proiectului Foundry (`https://<account>.services.ai.azure.com/api/projects/<project>`). Citit de `FoundryChatClient` **și de** asistentul de evaluare. |
+   | `FOUNDRY_MODEL` | Implementarea modelului pe care **rulează** agenții (de ex. `gpt-5.1`). |
+   | `FOUNDRY_CODING_MODEL` | Implementarea pentru solicitările de programare (are valoarea implicită `gpt-5-codex`). |
+   | `VECTOR_STORE_ID` | Depozitul vectorial cu directorul angajaților, creat în Lecția 2 |
+   | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | Implementarea modelului folosită **de evaluatori** (are valoarea implicită `FOUNDRY_MODEL`, apoi `gpt-5.1`) |
 
-> Agenții folosesc `FoundryChatClient`, care citește configurația din variabilele prefixate cu `FOUNDRY_`
-> (`FOUNDRY_PROJECT_ENDPOINT`, `FOUNDRY_MODEL`). Helper-ul de evaluare cloud
-> folosește SDK-ul `azure-ai-projects` și va folosi `FOUNDRY_PROJECT_ENDPOINT` dacă
-> `AZURE_AI_PROJECT_ENDPOINT` nu este setat — deci cele două variabile `FOUNDRY_` sunt suficiente pentru
-> a rula toată lecția.
->
-> Evaluatorii sunt ei înșiși alimentați de un model, așa că `AZURE_AI_MODEL_DEPLOYMENT_NAME`
-> controlează ce implementare face judecata — nu trebuie să fie același model pe care îl
-> folosesc agenții tăi.
+> Evaluatorii sunt, la rândul lor, alimentați de un model, așa că `AZURE_AI_MODEL_DEPLOYMENT_NAME`
+> stabilește implementarea care face evaluarea — nu trebuie să fie același model pe care îl folosesc
+> agenții.
 
 ---
 
 ## Fluxul de lucru pe care îl evaluăm
 
-Pentru a evalua ceva, mai întâi trebuie să îl rulezi. Această lecție reutilizează fluxul multi-agent **Developer Onboarding**:
-un coordonator de **triere** pasează apoi către trei specialiști.
+Pentru a evalua ceva, trebuie mai întâi să îl rulezi. În această lecție refolosim **fluxul de lucru pentru integrarea dezvoltatorilor**
+cu mai mulți agenți: un **coordonator de triere** deleagă sarcinile către trei specialiști.
 
 ```mermaid
 flowchart TD
-    User([Dezvoltator nou]) --> Triage[Agent de triaj<br/>coordonator]
-    Triage -->|întrebări despre organizație / persoane| Employee[Agent de căutare angajați<br/>instrument de căutare în fișiere]
-    Triage -->|instruire / învățare| Learning[Agent de învățare<br/>Microsoft Learn MCP]
-    Triage -->|ajutor pentru codare| Learning
-    Learning -->|hands off cu context| Coding[Agent de programare<br/>generare de cod]
-    Employee -. captured responses .-> Evals[(Foundry<br/>Evaluări)]
+    User([New developer]) --> Triage[Triage Agent<br/>coordinator]
+    Triage -->|org / people questions| Employee[Employee Search Agent<br/>file-search tool]
+    Triage -->|training / learning| Learning[Learning Agent<br/>Microsoft Learn MCP]
+    Triage -->|coding help| Learning
+    Learning -->|hands off with context| Coding[Coding Agent<br/>code generation]
+    Employee -. captured responses .-> Evals[(Foundry<br/>Evaluations)]
     Learning -. captured responses .-> Evals
     Coding -. captured responses .-> Evals
     Triage -. captured responses .-> Evals
 ```
 
-Fluxul este construit cu orchestrarea **handoff** din Microsoft Agent Framework. Ideea principală
-pentru evaluare este că **fiecare pas al agentului este salvat pe server** și identificat printr-un
-`response_id`. Aceste ID-uri sunt trimise serviciului de evaluare.
+Fluxul de lucru este construit folosind orchestrarea **de tip handoff** din Microsoft Agent Framework. Ideea
+esențială pentru evaluare este că **fiecare tură a agentului este păstrată pe server** și identificată printr-un
+`response_id`. Aceste ID-uri sunt cele pe care le transmitem serviciului de evaluare.
 
 ---
 
-## Pipeline-ul de evaluare, pas cu pas
+## Fluxul de evaluare, pas cu pas
 
-[`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py) implementează un pipeline în șase pași. Iată ce face fiecare pas
+[`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py) implementează un flux de șase pași. Iată ce face fiecare pas
 și de ce.
 
-### Pasul 1 — Rularea fluxului și urmărirea ID-urilor de răspuns
+### Pasul 1 — Rulează fluxul de lucru și urmărește ID-urile răspunsurilor
 
-Fluxul rulează cu `run_stream(...)`, iar pe măsură ce evenimentele revin codul înregistrează
-`response_id` și `conversation_id` produse de fiecare agent. Răspunsurile salvate sunt materialul brut
-pentru evaluare — evaluezi răspunsuri *reale* în formă de producție, nu re-generate.
+Exemplul transmite `store=True` în opțiunile implicite ale fiecărui agent și rulează `workflow.run(query, stream=True)`. Pentru fiecare agent, înregistrează fiecare `AgentResponseUpdate.response_id`distinct. Un ID de răspuns identifică un răspuns de model stocat, nu o conversație întreagă. Răspunsurile păstrate sunt
+materialul brut pentru evaluare — evaluezi *răspunsuri reale,* similare celor din producție, nu răspunsuri
+regenerate.
 
+### Pasul 2 — Rezumă datele capturate
 
-### Pasul 2 — Rezumarea a ceea ce a fost capturat
+Un rezumat rapid afișează numărul de răspunsuri generate de fiecare agent, astfel încât să poți confirma că fluxul de lucru
+a exercitat agenții pe care intenționezi să îi evaluezi.
 
-Un sumar rapid afișează câte răspunsuri a produs fiecare agent, așa poți confirma că fluxul de lucru
-a folosit agenții pe care intenționezi să îi evaluezi.
+### Pasul 3 — Obține răspunsurile finale
 
-### Pasul 3 — Preluarea ultimelor răspunsuri
+ultim răspuns al fiecărui agent `response_id` este preluat prin clientul compatibil cu OpenAI al proiectului
+client (`project_client.get_openai_client().responses.retrieve(...)`) ca să poți previzualiza
+textul care va fi evaluat.
 
-Pentru fiecare agent, ultimul `response_id` este preluat prin clientul compatibil OpenAI al proiectului
-(`project_client.get_openai_client().responses.retrieve(...)`) ca să poți previzualiza
-textul care va fi judecat.
+### Pasul 4 — Creează evaluarea
 
-### Pasul 4 — Crearea evaluării
-
-Se creează o evaluare cu patru **evaluatori încorporați Foundry**:
+O evaluare este creată cu patru **evaluatori Foundry integrați**:
 
 | Evaluator | `evaluator_name` | Ce măsoară |
-|-----------|------------------|-------------|
-| Relevanță | `builtin.relevance` | Răspunsul adresează cererea utilizatorului? |
-| Soliditate | `builtin.groundedness` | Răspunsul este susținut de date preluate/unelte (nu este halucinat)? |
-| Acuratețea apelurilor uneltei | `builtin.tool_call_accuracy` | Au fost apelate uneltele corecte cu argumentele corecte? |
-| Utilizarea rezultatelor uneltei | `builtin.tool_output_utilization` | Agentul a folosit efectiv rezultatele uneltei în răspunsul său? |
+|-----------|------------------|------------------|
+| Relevanță | `builtin.relevance` | Răspunde răspunsul solicitării utilizatorului? |
+| Fundamentare | `builtin.groundedness` | Este răspunsul susținut de datele obținute din/instrumente (sau este halucinat?)? |
+| Precizia apelurilor către instrumente | `builtin.tool_call_accuracy` | Au fost apelate instrumentele potrivite cu argumentele potrivite? |
+| Utilizarea rezultatelor instrumentelor | `builtin.tool_output_utilization` | A folosit agentul rezultatele instrumentelor în răspunsul său? |
 
-Fiecare evaluator este inițializat cu implementarea numită prin `AZURE_AI_MODEL_DEPLOYMENT_NAME`.
+Fiecare evaluator este inițializat cu implementarea specificată de `AZURE_AI_MODEL_DEPLOYMENT_NAME`.
 
-> **De ce aceste patru?** Relevanța și soliditatea măsoară *calitatea răspunsului*; cei doi evaluatori de unelte
-> măsoară *comportamentul agentic* — partea pe care metricile NLP tradiționale o ratează complet. Pentru un
-> sistem multi-agent care folosește unelte, metricile uneltelor sunt adesea locul unde se ascund regresiile reale.
+> **De ce tocmai acești patru?** Relevanța și fundamentarea măsoară *calitatea răspunsului*; Cei doi evaluatori pentru instrumente
+> măsoară *comportamentul agentului* — aspectul pe care valorile NLP tradiționale îl ignoră complet. În cazul unui sistem
+> multi-agent care folosește instrumente, valorile pentru instrumente sunt adesea locul în care se ascund regresiile reale.
 
 ### Pasul 5 — Rulează evaluarea
 
-ID-urile `response_id` capturate sunt transmise la `evals.runs.create(...)` ca sursă de date. Serviciul
-redă fiecare răspuns stocat prin fiecare evaluator.
+Răspunsurile capturate `response_id`sunt transmise către `evals.runs.create(...)` ca sursă de date. Serviciul
+reprocesează fiecare răspuns stocat prin fiecare evaluator.
 
 ### Pasul 6 — Monitorizează și citește rezultatele
 
-Codul interoghează rularea până când este `completed` sau `failed`, apoi afișează numărul de rezultate și un
-**`report_url`** — un link detaliat în portalul Foundry unde poți inspecta scorurile per metrică,
-numărul de treceri/eșecuri și răspunsurile individuale judecate.
+La finalizare, exemplul afișează numărul de rezultate și un
+**`report_url`** — un link direct către portalul Foundry, unde poți inspecta scorurile fiecărei valori,
+numărul de/reușite/eșecuri și răspunsurile evaluate individual. O rulare eșuată sau anulată generează o eroare. Exemplul oprește interogarea după 15 minute; acest lucru **nu** anulează rularea în cloud. Folosește ID-ul afișat pentru a verifica portalul.
 
 ---
 
 ## Rulează-l
 
 ```bash
-cd lesson-3-agent-evals
-python agent-evals.py
+python lesson-3-agent-evals/agent-evals.py
 ```
 
-Implicit evaluează primul exemplu de interogare
-(`"Sunt nou aici! A lucrat cineva aici la Microsoft?"`). Alte două exemple de interogări multi-intenție
-sunt incluse în `run_evaluation_workflow()` — schimbă variabila `query` pentru a încerca scenarii de rutare
-care antrenează mai mulți agenți într-o singură rulare.
+În mod implicit, evaluează prima interogare de exemplu
+(`"I'm new here! Has anyone worked at Microsoft here?"`). Alte două interogări de exemplu pentru învățare și programare
+sunt incluse în `run_evaluation_workflow()` — înlocuiește variabila `query` pentru a încerca scenarii de direcționare
+care exercită mai mulți agenți într-o singură rulare.
 
 Fluxul așteptat în consolă:
 
@@ -186,55 +179,61 @@ Step 6: Monitoring Evaluation
 ## Observabilitate și trasare
 
 Evaluările îți spun *cât de bune* au fost răspunsurile; **observabilitatea** îți spune *ce s-a întâmplat*
-pentru a le produce — fiecare salt al agentului, apelul uneltei, numărul de tokeni și latența. În Microsoft Foundry,
-rulările agentului emit urmăririle OpenTelemetry pe care le poți vizualiza în portal, iar cadrul Agent poate
-să le exporte către Azure Monitor / Application Insights cu un singur apel:
+pentru a le produce. Scriptul de evaluare folosește ID-urile răspunsurilor stocate și nu activează trasarea și nici nu necesită o resursă Application Insights. Pentru a o activa, conectează Application Insights la proiect, instalează exportatorul opțional în mediul virtual și activează-l o dată în `create_agents`, imediat după construirea `triage_client`:
 
-```python
-from agent_framework.foundry import FoundryChatClient
-
-client = FoundryChatClient()
-client.configure_azure_monitor()   # exportă urme + metrici către Application Insights
+```bash
+python -m pip install "azure-monitor-opentelemetry>=1.8.10,<2"
 ```
 
-Folosește trasarea pentru a **depana** un scor slab la evaluare: când scade soliditatea, trasarea îți arată
-dacă unealta de căutare fișier a returnat nimic sau a returnat date pe care agentul le-a ignorat (exact ce
-e evaluat de utilizarea rezultatelor uneltei).
+```python
+await triage_client.configure_azure_monitor(enable_sensitive_data=False)
+```
+
+Folosește trasarea pentru a investiga un scor slab: de exemplu, a apelat agentul pentru angajați funcția de căutare în fișiere? Dezactivează înregistrarea conținutului sensibil când lucrezi cu date reale despre angajați. Ingestia și păstrarea telemetriei pot genera costuri.
 
 ---
 
-## De la "rulează" la "bun": cum să folosești asta în practică
+## De la „rulează” la „bun”: cum folosești evaluarea în practică
 
-- **Poarta pre-lansare.** Rulează evaluări pe un set fix de interogări reprezentative înainte să
-  promovezi un nou prompt sau model. Compară scorurile cu versiunea precedentă — consideră o scădere ca o
+- **Criteriu de lansare.** Rulează evaluări pe un set fix de interogări reprezentative înainte de
+  a promova un prompt sau un model nou. Compară scorurile cu versiunea anterioară — consideră o scădere o
   regresie.
-- **Semnal de calitate nocturnă.** Programează evaluarea pentru a detecta derapaje cauzate de modificări
-  ale datelor sau dependențelor.
-- **Combină cu teste rapide.** [Testul rapid din Lecția 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) 
-  este poarta ta rapidă per implementare; evaluările sunt poarta mai lentă, mai profundă de calitate. Rulează
-  testul ieftin la fiecare fuziune și pe cel scump programat sau înainte de lansare.
+- **Indicator nocturn al calității.** Programează evaluarea pentru a detecta abateri cauzate de modificări ale datelor sau ale
+  dependențelor.
+- **Folosește-le împreună cu testele de funcționare.** Rulează [testul de funcționare din Lecția 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
+  împotriva unui punct final implementat. Folosește evaluările conform unui program sau înainte de lansare pentru o verificare mai aprofundată a calității; în acest curs, niciuna dintre verificările live nu rulează automat la fiecare îmbinare.
 
 ---
 
-## Notă de modernizare
+## Notă privind compatibilitatea SDK-ului
 
-Acest exemplu este migrat către suprafața API curentă Microsoft Agent Framework Foundry
-(`agent_framework.foundry`). Dacă actualizezi codul, vezi rădăcina depozitului
+Exemplul folosește clientul OpenAI asociat proiectului și [contractul de evaluare a răspunsurilor stocate](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation-deployed-interactions). Respectă dependențele fixate ale cursului când urmezi pașii. Dacă o valoare specifică instrumentelor nu are scor, verifică dacă răspunsul respectiv a inclus un apel către instrument sau rezultatul acestuia; un răspuns care doar deleagă sarcina nu este un răspuns complet.
 
-[`MIGRATION-GUIDE.md`](../MIGRATION-GUIDE.md) pentru importul verificat înainte/după și clientul
-mapări (de exemplu `AzureAIClient` -> `FoundryChatClient`, și construcția uneltei gazduite prin
-`client.get_file_search_tool(...)` / `client.get_mcp_tool(...)`). Conceptele de evaluare și
-fluxul în șase pași de mai sus rămân neschimbate prin această migrare.
+Biblioteca client OpenAI poate emite un avertisment de depreciere privind API-ul Evals al OpenAI. Acest exemplu apelează **punctul final al proiectului tău Foundry,**, nu `api.openai.com`; folosește ghidul Microsoft Foundry de mai sus pentru contractul serviciului Azure.
+
+---
+
+## Ce urmează
+
+Evaluarea nu se oprește la lansare. [Lecția 12](../lesson-12-production-monitoring/README.md) evaluează traficul live prin evaluare continuă, [Lecția 9](../lesson-9-agent-optimizer/README.md) folosește un set de date de evaluare pentru a îmbunătăți automat un agent (în versiune preliminară), iar [Lecția 13](../lesson-13-agent-cicd/README.md) transformă evaluările și testele de funcționare în criterii de acceptare pentru cererile de integrare.
 
 ---
 
 ## Resurse
 
-- [Evaluarea modelelor și aplicațiilor AI generative (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-approach-gen-ai)
-- [Evaluatorii încorporați pentru AI generativă](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-evaluators/agent-evaluators)
+- [Evaluarea modelelor și aplicațiilor de IA generativă (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-approach-gen-ai)
+- [Evaluatori integrați pentru IA generativă](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-evaluators/agent-evaluators)
 - [Observabilitate în Microsoft Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/observability)
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
-- [Orchestrarea predării agentului](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff)
+- [Orchestrarea delegării sarcinilor între agenți](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff)
+- [Prezentare generală a Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Agenți prompt în Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Utilizarea infrastructurii Microsoft Copilot cu agenți prompt (versiune preliminară)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Anunțul despre infrastructura Microsoft Copilot și reziliența agenților găzduiți](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agenți susținuți de infrastructura Microsoft Copilot în Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Compararea agenților declarativi și a celor cu motor personalizat pentru Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Integrarea Microsoft Agent Framework cu Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Prezentare generală a trasării agenților și considerații privind costurile](https://learn.microsoft.com/en-us/azure/foundry/observability/concepts/trace-agent-concept)
 
 ---
 

@@ -1,41 +1,30 @@
 # Lektion 2 Agentudvikling
 
-Velkommen til anden lektion af kurset "Bygning af AI-agent fra nul til produktion"!
-
-I denne lektion vil vi dække:
-
-- Værktøjerne til at skabe vores AI-agenter
-  
-- Opsætningsinstruktioner for vores udviklingsressourcer
-
-- Bedste praksis for AI-agentudvikling
-  
-- Gennemgang af kode til oprettelse af vores AI-agenter
-  
-Lad os starte med at se på de værktøjer, vi vil bruge til at skabe vores AI-agenter.
+I lektion 1 knyttede du onboarding-spørgsmål til værktøjer. Her konfigurerer du din første lokale agent, verificerer et svar i medarbejderregistret og ser, hvordan en koordinator overdrager en forespørgsel til en specialist.
 
 ## Værktøjer og opsætningsinstruktioner
 
 ### Microsoft Foundry
 
-For adgang til store sprogmodeller (LLMs) vil vi bruge [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry). Der er omkostninger forbundet med brug af Foundry, så sørg venligst for at følge instruktionerne for kontoopsætning, hvis du ikke allerede har adgang.
+Eksemplerne kører i din Python-proces og bruger [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) til modelinferens og hostede værktøjer. Hvis du åbner deres DevUI, bliver der ikke udrullet en agent. Afsendelse af meddelelser og lagring af filer kan medføre omkostninger.
 
 ### OpenAI-modeller
 
-Agentens kodeeksempler i dette kursus er sat op til at bruge OpenAI-modeller gennem [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry).
+Agentkodeeksemplerne i dette kursus er konfigureret til at bruge OpenAI-modeller via [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry).
 
-Brug denne vejledning til at lære, hvordan man deployerer en model vha. Foundry: [Deploy Microsoft Foundry Models in the Foundry portal](https://learn.microsoft.com/azure/ai-foundry/foundry-models/how-to/deploy-foundry-models?view=foundry-classic)
-
-Vælg en GPT-5 serie model (for eksempel `gpt-5.1`) til dette kursus. Undgå pensionerede modeller som GPT-4o og GPT-4.1, der når end-of-life i 2026.
+Følg [Konfigurer Microsoft Foundry-ressourcer](https://learn.microsoft.com/en-us/azure/foundry/tutorials/quickstart-create-foundry-resources) for at udrulle `gpt-5.1` til chat. Ved kodeforespørgsler skal du også udrulle `gpt-5-codex` i det samme projekt. Notér **udrulningsnavnene**, som ikke behøver at være modelnavnene.
 
 ### Microsoft Agent Framework
 
 Som nævnt tidligere vil vi bruge [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) til både at skabe og orkestrere vores AI-agenter.
 
-Du skal bruge **Python 3.12 eller nyere**. For at installere Microsoft Agent Framework og andre nødvendige pakker, kør følgende kommando i projektets rodmappe:
+Opret et virtuelt miljø fra repositoryets rod med **Python 3.12 eller nyere** og aktivér det. Installer derefter de versionslåste kurspakker:
 
 ```bash
-pip install -r requirements.txt
+python -m venv .venv
+# macOS/Linux: source .venv/bin/activate
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
 ### Autentificer med Azure
@@ -49,8 +38,10 @@ az login
 az account set --subscription "<your-subscription-id>"
 ```
 
-Sørg for, at din konto har rollen **Azure AI User** (eller tilsvarende) på Foundry
-projektet, så den kan kalde model- og agent-API'erne.
+Sørg for, at din konto har rollen **Foundry User** på Foundry-projektet, så den kan bygge
+og teste agenter. Denne rolle hed tidligere **Azure AI User**; dens rolle-id og kernetilladelser
+er uændrede. Se [rollebaseret adgangskontrol i Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
+hvis portalen stadig viser det gamle navn under omdøbningen.
 
 ### Opsætning af .env-variabler
 
@@ -62,23 +53,25 @@ For at gøre det nemmere kan du kopiere den medfølgende `.env.example`-fil:
 cp .env.example .env
 ``` 
 
-Udfyld herefter de to variabler, som agenterne læser ( `FoundryChatClient` henter dem
-automatisk):
+Udfyld disse implementeringsindstillinger:
 
 | Variabel | Hvad det er | Hvor du finder det |
-|----------|-------------|-------------------|
-| `FOUNDRY_PROJECT_ENDPOINT` | Din Foundry **projekt** endpoint, der slutter med `/api/projects/<project>` | Foundry portalen → dit projekt → **Oversigt** → *Endpoints* |
-| `FOUNDRY_MODEL` | Navnet på modeludrulningen, som dine agenter kører på (for eksempel `gpt-5.1`) | Foundry portalen → **Modeller + endpoints** |
+|----------|------------|------------------|
+| `FOUNDRY_PROJECT_ENDPOINT` | Din Foundry **projekt** endpoint, der slutter med `/api/projects/<project>` | Foundry-portalen → dit projekt → **Oversigt** → *Endpoints* |
+| `FOUNDRY_MODEL` | Navnet på modelimplementeringen, dine agenter kører på (for eksempel `gpt-5.1`) | Foundry-portalen → **Modeller + endpoints** |
+| `FOUNDRY_CODING_MODEL` | Implementering, der bruges til kodning (standardindstillingen er `gpt-5-codex`) | Samme projekt → **Modeller + endpoints** |
 
 ### Opret employee vector store
 
-Et eksempel — **Employee Search Agent** — søger i et medarbejderkatalog gemt i en
-Microsoft Foundry **vector store**. Opret den én gang, og kopier ID'et, den udskriver, ind i din `.env`
-som `VECTOR_STORE_ID` (kør fra repository-roden, så den henter din `.env`):
+Medarbejderagenten, overdragelsesarbejdsgangen og lektion 3 søger i en medarbejdermappe, der er opbevaret i et
+Microsoft Foundry **vektorlager**. Opret det én gang, og kopiér det ID, det udskriver, ind i din `.env`
+som `VECTOR_STORE_ID` (kør fra roden af repository'et, så den finder dine `.env`):
 
 ```bash
-python lesson-2-agent-development/setup_vector_store.py
+python setup_vector_store.py
 ```
+
+Begge opsætningsmetoder uploader det samme [`data/employees.md`](../data/employees.md) til et nyt lager; kør kun én. Hvis du bruger din egen lagerkonto, skal du kontrollere [tilladelserne til filsøgning](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/file-search#prerequisites), herunder **Storage Blob Data Contributor** til upload.
 
 ### Kør et eksempel
 
@@ -88,27 +81,43 @@ Hver agent kører sin egen lokale DevUI. For eksempel:
 python lesson-2-agent-development/employee-search-agent.py
 ```
 
-Åbn derefter den udskrevne URL `http://localhost:<port>` i din browser for at chatte med agenten.
+Åbn `http://localhost:8090`. Hvis DevUI beder om et bearer-token, skal du indsætte **det lokale DevUI-token** fra terminalen, ikke dine Azure- eller GitHub-legitimationsoplysninger. Prøv »Hvem leder AI Engineering Team?« og sammenlign svaret med [`data/employees.md`](../data/employees.md). Stop serveren med Ctrl+C. Genbrug vektorlageret til lektion 3; fjern det og den uploadede fil fra projektet, når du er færdig med kurset.
 
 ## Agenterne i denne lektion
 
 Hvert eksempel er en selvstændig agent bygget med Microsoft Agent Framework. Sammen
 implementerer de de scenarier, du designede i [Lektion 1](../lesson-1-agent-design/README.md):
 
-| Eksempel | Lektion 1 scenario | Brugt værktøj | Port |
-|----------|-------------------|--------------|------|
-| `employee-search-agent.py` | Scenario 1 — Medarbejdersøgning | Foundry-hosted **fil-søgning** over en vector store | 8090 |
-| `task-recommendation-agent.py` | Scenario 2 — Opgaveanbefaling | **GitHub MCP** server (hostet MCP-værktøj) | 8095 |
-| `azure-learning-agent.py` | Scenario 3 — Kodeassistent (research) | **Microsoft Learn MCP** server (hostet MCP-værktøj) | 8092 |
-| `coding-agent.py` | Scenario 3 — Kodeassistent (kode) | **Code Interpreter** | 8093 |
-| `learning-recommendation-agent.py` | Støtteagent | Learn MCP + ræsonnering | 8091 |
-| `agent-orchestration.py` | Binder scenarierne sammen | Multi-agent **handoff** orkestrering | 8094 |
+| Eksempel | Scenarie for lektion 1 | Anvendt værktøj | Port |
+|--------|-------------------|-----------|------|
+| `employee-search-agent.py` | Scenarie 1 — medarbejdersøgning | hostet på Foundry **filsøgning** via et vektorlager | 8090 |
+| `task-recommendation-agent.py` | Scenarie 2 — opgaveanbefaling | **GitHub MCP** server (hostet MCP-værktøj) | 8095 |
+| `azure-learning-agent.py` | Scenarie 3 — kodeassistent (research) | **Microsoft Learn MCP** server (hostet MCP-værktøj) | 8092 |
+| `coding-agent.py` | Scenarie 3 — kodeassistent (kode) | Kodningsmodel direkte; intet Code Interpreter-værktøj | 8093 |
+| `learning-recommendation-agent.py` | Understøttende agent | Learn MCP + ræsonnering | 8091 |
+| `agent-orchestration.py` | Ruter spørgsmål om personer, læring og kodning (kalder ikke GitHub) | Multiagent **overdragelse** orkestrering | 8094 |
 
-> **Bemærk om Task Recommendation Agent.** `task-recommendation-agent.py` kræver en
-> `GITHUB_PERSONAL_ACCESS_TOKEN` i din `.env` (opret en ved
+Hvis du vil afprøve en overdragelse, skal du starte `python lesson-2-agent-development/agent-orchestration.py` og åbne port 8094. Bed om »Vis mig et Python-eksempel på en Azure Function, der udløses af HTTP.« Se efter, at triage overdrager opgaven til læringsagenten for dokumentation og derefter til kodningsagenten for et kodestykke. Gennemgå den genererede kode, før du selv kører den.
+
+> **Bemærkning om Task Recommendation Agent.** `task-recommendation-agent.py` har brug for en
+> `GITHUB_PERSONAL_ACCESS_TOKEN` i dit `.env` (opret en på
 > <https://github.com/settings/personal-access-tokens/new>). Den læser en udviklers seneste
-> GitHub-aktivitet og anbefaler 1–3 åbne issues, der matcher — præcis som Scenario 2 designet.
-> Dette er det eneste eksempel, der kalder GitHub; de andre kræver kun dit Foundry-projekt.
+> GitHub-commits og åbne issues i det repository, du angiver. Brug en finkornet, kortvarig
+> token med skrivebeskyttet **Contents** og **Issues** adgang til kun de ønskede repositories.
+> Agenten videresender tokenet via Foundry til GitHub. Indsæt det ikke i DevUI.
+
+For at sammenligne disse in-process-agenter med en versioneret ressource i Foundry skal du gå videre til [eksemplerne med gemte promptagenter og Microsoft Copilot-harnesses](./saved-agents/README.md). Hvis du vil lade en bruger tale med en agent i stedet for at skrive, kan du se [Lektion 11: stemmeagenter](../lesson-11-voice-agents/README.md).
+
+## Ressourcer
+
+- [Oversigt over Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Promptagenter i Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Brug Microsoft Copilot-harnessen med promptagenter (forhåndsvisning)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Annoncering af Microsoft Copilot-harnessen og robusthed for hostede agenter](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agenter, der drives af Microsoft Copilot-harnessen i Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Sammenlign deklarative agenter og agenter med brugerdefineret motor til Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Integration af Microsoft Agent Framework med Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Rollebaseret adgangskontrol i Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
 
 ---
 

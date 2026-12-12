@@ -18,6 +18,13 @@ lesson-4-agentdeployment/         Deploy a hosted agent + OpenAI ChatKit front e
 lesson-5-hosted-agents-production/ Hosted Agents vs Capability Hosts, BYO storage, governance
 lesson-6-toolbox/                 Microsoft Toolbox: define + govern tools centrally
 lesson-7-multi-agent-a2a/         Multi-agent orchestration over the A2A protocol
+lesson-8-hosted-agents-on-aks/    Hosted agents on your own AKS cluster (preview) + AKS preflight check
+lesson-9-agent-optimizer/         Improve an agent with the Agent Optimizer (preview)
+lesson-10-routines/               Run agents on a schedule or an event with routines (preview)
+lesson-11-voice-agents/           Voice agents: a managed voice agent and a no-microphone client
+lesson-12-production-monitoring/  Tracing, KQL and continuous evaluation in production
+lesson-13-agent-cicd/             Evaluation and smoke-test gates for agents in GitHub Actions
+lesson-14-memory-and-skills/      Long-term memory and reusable skills (preview)
 ```
 
 Root docs: `README.md` (start here), `MIGRATION-GUIDE.md` (SDK migration detail), `CHANGELOG.md`.
@@ -31,12 +38,18 @@ Root docs: `README.md` (start here), `MIGRATION-GUIDE.md` (SDK migration detail)
    files only.
 3. **No deprecated models.** Use **`gpt-5.1`** for chat/eval and **`gpt-5-codex`** for coding.
    Do **not** introduce `gpt-4o`, `gpt-4.1`, or any retired model, and do not use *GitHub Models*
-   (retiring July 30, 2026) — all models are served through Microsoft Foundry.
-4. **Use the current SDK surface.** Samples target `agent-framework` (pinned in `requirements.txt`)
+   (retired July 30, 2026) — all models are served through Microsoft Foundry. Models retire on
+   [Learn's published schedule](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule):
+   as of 10 December 2026, `gpt-5-codex` retires on 17 March 2027 and `gpt-5.1` on 13 July 2027. The weekly
+   `check_model_lifecycle.py` run warns 180 days ahead and fails 60 days ahead. When it does, deploy the
+   replacement, change the defaults, `.env.example` files, `azure.yaml` and docs together, and repeat the
+   lessons' live checks before merging.
+4. **Use the current SDK surface.** Samples target the Agent Framework component packages pinned in `requirements.txt`
    with `FoundryChatClient` and the **Responses API**. Do not reintroduce the older
    `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` patterns.
 5. **Keep terminology current**: *Microsoft Foundry* (not "Azure AI Foundry"), *Microsoft Agent
-   Framework*, *Hosted Agents*, *Capability Hosts*, *Microsoft Toolbox*, *MCP / Hosted MCP*, *A2A*.
+   Framework*, *Hosted Agents*, *Capability Hosts*, *Microsoft Toolbox*, *MCP / Hosted MCP*, *A2A*,
+   *hosted agent on your own AKS cluster (BYO AKS, preview)*.
 
 ## Setup
 
@@ -62,7 +75,8 @@ and port. Because samples call live Foundry endpoints, they need a valid `.env` 
 
 ## Validating changes
 
-There is no unit-test suite; validation is static + live:
+Use the [validation commands in the README](./README.md#validate-the-samples).
+Run each Python contract suite in the environment for its own `requirements.txt`.
 
 - **Static gate (must pass before commit):** byte-compile every sample.
   ```bash
@@ -72,14 +86,35 @@ There is no unit-test suite; validation is static + live:
   ```powershell
   git ls-files '*.py' | ForEach-Object { python -m py_compile $_ }
   ```
-- **Markdown links:** the CI `static` job runs `markdown-link-check`
-  (config: `.github/workflows/markdown-link-check-config.json`). Verify any new external links
-  resolve (HTTP 200).
-- **Smoke test:** `.github/workflows/smoke-test-hosted-agent.yml` runs the AI Smoke Test action
-  against a deployed hosted agent (`workflow_dispatch`, OIDC). Live agent runs require Azure access.
+- **Markdown links:** CI checks all source Markdown using lychee. Check local anchors offline
+  and public links with `.github/lychee.toml`.
+- **Offline contract tests:** `tests/test_repository_contracts.py` fails the build when an azd
+  `azure.yaml` points at a missing project, entry point or Dockerfile, reads a variable no README or
+  `.env.example` documents, or when a test suite is missing from the CI matrix. It also scans sources for
+  retired models, legacy clients, GitHub Models endpoints and live identifiers or secrets. Its
+  messages name the file and rule, never the matched value.
+- **azd definitions and documented commands:** the `manifests` CI job installs the azd extensions listed
+  in `.github/azd-extensions.txt`, runs `azd ai agent doctor --local-only` on every `azure.yaml` it
+  finds, and runs `python .github/scripts/check_azd_docs.py`, which checks Markdown examples and
+  GitHub Actions `run:` blocks for `azd` commands, subcommands and flags missing from the installed
+  CLI. Pull requests use the pinned azd and
+  extension versions; the weekly schedule also runs the newest release (`azd ext install
+  microsoft.foundry`), so an upstream change shows up there before it reaches learners. Put
+  `docs-check: skip` on the line before a code block to exempt a deliberate example of a retired command.
+  Locally, install the same extensions, then run the script from the repository root.
+- **Model lifecycle:** on the weekly schedule and manual runs (not on pull requests, because it reads
+  Microsoft Learn), `python .github/scripts/check_model_lifecycle.py` finds every model name used in the
+  sources and compares it with Learn's retirement schedule. It warns 180 days before retirement and fails
+  60 days before, or once a model is retired. Models the course forbids are ignored.
+- **Smoke test:** `.github/workflows/smoke-test-hosted-agent.yml` can invoke an existing hosted,
+  default prompt, or managed harness deployment (`workflow_dispatch` on `main`, OIDC).
+  No Azure credentials or deployments are required for the PR checks. The AKS hosting lesson
+  (Lesson 8) is covered offline only: unit tests and `azd ai agent doctor --local-only`.
 
-CI (`static` job) auto-discovers `.py` files, so new samples are covered without editing the
-workflow. Do not commit code that fails `py_compile`.
+CI auto-discovers `.py` files and `azure.yaml` definitions, so new samples are covered without editing
+the workflow. A new test suite (a `tests/` folder next to a `requirements.txt`) needs one entry in the
+`python-samples` matrix; the contract test fails until it is added. Do not commit code that fails
+`py_compile`.
 
 ## Commit conventions
 
@@ -96,7 +131,7 @@ workflow. Do not commit code that fails `py_compile`.
 |--------|----------|
 | Course narrative / lesson text | `lesson-*/README.md` (source only — never `translations/`) |
 | Runnable code | `lesson-*/**.py`, `setup_vector_store.py` |
-| Dependencies | `requirements.txt` (keep versions pinned) |
+| Dependencies | `requirements.txt` files (keep versions pinned). Dependabot opens grouped weekly updates; merge them only when the course validation workflow passes |
 | Env var documentation | `.env.example`, lesson-level `.env.example` |
 | CI / static gate | `.github/workflows/` |
 | Course skills for AI assistants | `.github/skills/` |

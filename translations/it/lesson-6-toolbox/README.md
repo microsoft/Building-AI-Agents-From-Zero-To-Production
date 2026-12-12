@@ -1,295 +1,305 @@
-# Lezione 6: Microsoft Toolbox — Strumenti Governati per Agenti
+# Lezione 6&#58; Microsoft Toolbox — strumenti governati per gli agenti
 
-Con la [Lezione 5](../lesson-5-hosted-agents-production/README.md) il tuo agente ospitato è operativo
-in produzione con lo storage e la postura di governance di cui la tua organizzazione ha bisogno. Ma guarda indietro all’agente della
-Lezione 4: ogni strumento era **codificato rigidamente** in `main.py` — l’URL MCP di Microsoft Learn,
-il file-search vector store, e così via. Questo funziona per un solo agente. Non si scala ad una
-organizzazione con decine di agenti e team.
+Di [Lezione 5](../lesson-5-hosted-agents-production/README.md) il tuo agente ospitato viene eseguito in
+produzione con l&#39;archiviazione e il livello di governance di cui la tua organizzazione ha bisogno&#46; Ma ripensa all&#39;agente della
+Lezione 4&#58; ogni strumento era **codificato direttamente** in `main.py` — l&#39;URL MCP di Microsoft Learn, l&#39;archivio vettoriale di ricerca dei file e così via&#46; Funziona per un agente&#46; Ma
+l&#39;archivio vettoriale di ricerca dei file e così via&#46; Funziona per un agente&#46; Ma **non** scala a
+un&#39;organizzazione con decine di agenti e team&#46;
 
-Questa lezione presenta **Microsoft Toolbox**: il modo in cui Foundry ti consente di definire un set curato di
-strumenti **una volta**, gestirli **centralmente** e esporli a qualsiasi agente tramite un **singolo,
-endpoint governato**.
+Questa lezione presenta **Microsoft Toolbox**: il modo in cui Foundry consente di definire un insieme selezionato di
+strumenti **una volta**, gestirli **in modo centralizzato**, e renderli disponibili a qualsiasi agente tramite un **unico
+endpoint governato**. Il [servizio Toolbox è generalmente disponibile](https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-july-august-2026/);
+i singoli strumenti e le integrazioni client possono avere uno stato di rilascio diverso&#46;
 
-## Obiettivi di Apprendimento
+## Obiettivi di apprendimento
 
-Al termine di questa lezione sarai in grado di:
+Al termine di questa lezione sarai in grado di&#58;
 
-- Spiegare il problema della proliferazione degli strumenti che Toolbox risolve.
-- Descrivere i pilastri di **Build** e **Consume** e i tipi di strumenti che una toolbox può contenere.
-- **Costruire** una versione di toolbox con il Foundry SDK.
-- **Consumare** una toolbox da un agente ospitato con Microsoft Agent Framework tramite un singolo endpoint MCP.
-- Usare il **versioning** per distribuire modifiche agli strumenti senza cambiare il codice dell’agente o fare redeploy.
-- Applicare la **governance**: RBAC, iniezione di credenziali e politiche guardrail (RAI).
+- Spiegare il problema della proliferazione degli strumenti che Toolbox risolve&#46;
+- Descrivere come creare, individuare, usare e governare gli strumenti Toolbox&#46;
+- **Creare** una versione di toolbox con Foundry SDK&#46;
+- **Usare** un toolbox da un agente locale di Microsoft Agent Framework tramite un unico endpoint MCP&#46;
+- Usare **il controllo delle versioni** per distribuire modifiche agli strumenti senza modificare il codice dell&#39;agente né ridistribuirlo&#46;
+- Applicare **la governance**: RBAC, inserimento delle credenziali e criteri di protezione (RAI) &#46;
 
 ---
 
 ## Prerequisiti
 
-1. Aver completato la [Lezione 4](../lesson-4-agentdeployment/README.md) e idealmente
-   la [Lezione 5](../lesson-5-hosted-agents-production/README.md).
-2. Un progetto **Microsoft Foundry** con permessi per creare e gestire risorse toolbox.
-3. **Azure CLI** autenticato: `az login`. Le API toolbox di Foundry richiedono
-   lo scope token `https://ai.azure.com/.default` (mostrato nel codice sottostante).
-4. **Python 3.12+** con le dipendenze del corso installate (`pip install -r ../requirements.txt`).
-5. Un deployment di modello attuale e non ritirato (ad esempio `gpt-5.1`). Evitare GPT-4o / GPT-4.1 ritirati.
+1. Aver completato [la lezione 4](../lesson-4-agentdeployment/README.md) e, idealmente,
+   [la lezione 5](../lesson-5-hosted-agents-production/README.md).
+2. Un progetto **Microsoft Foundry** con l&#39;autorizzazione per creare e gestire risorse toolbox&#46;
+3. **Azure CLI** con autenticazione&#58; `az login`&#46; L&#39;esempio richiede token usando
+   `https://ai.azure.com/.default` la tua identità di sviluppatore&#46;
+4. **Python 3.12+** con le dipendenze del corso installate (`python -m pip install -r requirements.txt`
+   dalla radice del repository).
+5. Una distribuzione del modello (ad esempio `gpt-5.1`)&#46; Nella directory radice `.env`, imposta `FOUNDRY_PROJECT_ENDPOINT`
+   sull&#39;endpoint del tuo progetto e `FOUNDRY_MODEL` sul **nome della distribuzione**.
 
 ---
 
-## 1. Il problema: proliferazione degli strumenti
+## 1&#46; Il problema&#58; la proliferazione degli strumenti
 
 Un singolo agente può dipendere da molti strumenti — API REST, server MCP, connettori e flussi — ciascuno
-con il proprio modello di autenticazione e team di proprietà. Con la scala in un’organizzazione:
+con il proprio modello di autenticazione e il team responsabile&#46; Quando l&#39;utilizzo si estende a tutta un&#39;organizzazione&#58;
 
-- I team **reinventano gli stessi strumenti** indipendentemente.
-- Le **credenziali vengono duplicate** tra agenti e repository.
-- La **governance diventa incoerente** — ogni agente applica (o dimentica) le policy da solo.
-- C’è **poca visibilità** sugli strumenti disponibili o su chi li sta usando.
+- I team **reimplementano gli stessi strumenti** in modo indipendente&#46;
+- **Le credenziali vengono duplicate** tra agenti e repository&#46;
+- **La governance diventa incoerente** — ogni agente applica (o dimentica) da solo i criteri&#46;
+- C&#39;è **poca visibilità** sugli strumenti esistenti o su chi li usa&#46;
 
-Gli sviluppatori si bloccano — non perché i modelli non siano capaci, ma perché **l’integrazione degli strumenti diventa
+Gli sviluppatori si bloccano — non perché i modelli non siano capaci, ma perché **l&#39;integrazione degli strumenti diventa
 il collo di bottiglia**.
 
 ```mermaid
 flowchart LR
-    subgraph BEFORE["❌ Senza Toolbox"]
-        A1[Agente A] --> W1[Web API + credenziali]
-        A1 --> M1[Server MCP + credenziali]
-        A2[Agente B] --> W2[Web API + credenziali di nuovo]
-        A2 --> S1[Ricerca AI + credenziali]
-        A3[Agente C] --> M2[Server MCP + credenziali di nuovo]
+    subgraph BEFORE["❌ Without Toolbox"]
+        A1[Agent A] --> W1[Web API + creds]
+        A1 --> M1[MCP server + creds]
+        A2[Agent B] --> W2[Web API + creds again]
+        A2 --> S1[AI Search + creds]
+        A3[Agent C] --> M2[MCP server + creds again]
     end
 
-    subgraph AFTER["✅ Con Toolbox"]
-        B1[Agente A] --> TB
-        B2[Agente B] --> TB
-        B3[Agente C] --> TB
-        TB["Toolbox<br/>(endpoint MCP unico)"] --> T1[Ricerca Web]
-        TB --> T2[Server MCP]
+    subgraph AFTER["✅ With Toolbox"]
+        B1[Agent A] --> TB
+        B2[Agent B] --> TB
+        B3[Agent C] --> TB
+        TB["Toolbox<br/>(single MCP endpoint)"] --> T1[Web Search]
+        TB --> T2[MCP server]
         TB --> T3[Azure AI Search]
-        TB -.governed by default.-> G[(Credenziali · Politica · Osservabilità)]
+        TB -.governed by default.-> G[(Credentials · Policy · Observability)]
     end
 ```
 
-Le aziende hanno già l’infrastruttura — gateway, vault per le credenziali, policy, osservabilità.
-Quello che mancava era un’esperienza sviluppatore che lo confezionasse in qualcosa di **riutilizzabile,
-scopribile e governato di default**. Questo è Toolbox.
+Le aziende dispongono già dell&#39;infrastruttura&#58; gateway, archivi di credenziali, criteri e osservabilità&#46;
+Ciò che mancava era un&#39;esperienza per gli sviluppatori che riunisse tutto in qualcosa di **riutilizzabile,
+individuabile e governato per impostazione predefinita**. Ecco Toolbox&#46;
 
 ---
 
-## 2. Cos’è una Toolbox
+## 2&#46; Che cos&#39;è un Toolbox
 
-Una **Toolbox** è una **risorsa gestita di Foundry**. Definisci un set curato di strumenti una volta, li gestisci
-centralmente in Foundry e li esponi tramite **un singolo endpoint compatibile MCP** che qualsiasi agente
-può consumare. A runtime la piattaforma gestisce **iniezione di credenziali, refresh token e
-applicazione delle policy enterprise**.
+Un **Toolbox** è una **risorsa gestita di Foundry**. Definisci una volta un insieme selezionato di strumenti, li gestisci
+in modo centralizzato in Foundry e li esponi tramite **un unico endpoint compatibile con MCP** che qualsiasi
+agente può usare&#46; In fase di esecuzione la piattaforma gestisce **l&#39;inserimento delle credenziali, il rinnovo dei token e
+l&#39;applicazione dei criteri aziendali**.
 
-Poiché una toolbox è una risorsa gestita, puoi aggiungere, rimuovere o riconfigurare gli strumenti **senza
-cambiare codice nel tuo agente** — l’agente si connette sempre allo stesso endpoint.
+Poiché un toolbox è una risorsa gestita, puoi aggiungere, rimuovere o riconfigurare strumenti **senza
+modificare il codice dell&#39;agente** — l&#39;agente si connette sempre allo stesso endpoint&#46;
 
-Toolbox copre il ciclo di vita dello strumento tramite quattro pilastri; **Build** e **Consume** sono disponibili
-oggi:
+La [panoramica di Toolbox](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/toolbox-overview)
+descrive quattro modi di lavorare con gli strumenti&#58;
 
-| Pilastro | Stato | Cosa abilita |
-|--------|--------|-----------------|
-| **Build** | Disponibile oggi | Selezionare gli strumenti, configurare l’autenticazione centralmente, pubblicare una toolbox riutilizzabile che qualsiasi team può consumare. |
-| **Consume** | Disponibile oggi | Collegare qualsiasi agente a un endpoint compatibile MCP per scoprire e invocare dinamicamente tutti gli strumenti nella toolbox. |
+| Funzione | Cosa consente |
+|--------|-----------------|
+| **Creazione** | Selezionare gli strumenti, configurarne le connessioni e pubblicare una versione&#46; |
+| **Individuazione** | Usare la ricerca degli strumenti per trovare quelli pertinenti, senza elencare tutte le definizioni in ogni richiesta al modello&#46; |
+| **Utilizzo** | Connettere un agente a un unico endpoint compatibile con MCP per individuare e chiamare gli strumenti&#46; |
+| **Governance** | Gestire centralmente l&#39;accesso, i criteri e la promozione delle versioni&#46; |
 
-La superficie di consumo è **aperta**: qualsiasi runtime o client compatibile MCP può usare una toolbox —
+La superficie di utilizzo è **aperta**: qualsiasi runtime o client compatibile con MCP può usare un toolbox&#58;
 Microsoft Agent Framework, LangGraph, GitHub Copilot, Claude Code, Microsoft Copilot Studio o
-codice personalizzato.
+codice personalizzato&#46;
 
-### Tipi di strumenti che una toolbox può contenere
+I toolbox sono condivisi tra i diversi tipi di agenti e non sono riservati agli agenti ospitati&#46;
+Un agente basato su prompt che usa l&#39;harness Microsoft Copilot **(anteprima)** può chiamare un toolbox, ma la sua
+identità di istanza richiede il ruolo **Foundry User** nel progetto, separatamente dal ruolo assegnato al tuo utente&#46;
+Assegna questo ruolo solo dopo aver creato l&#39;agente; consulta i
+[prerequisiti dell&#39;identità dell&#39;harness](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness#prerequisites).
 
-Web Search · MCP · Azure AI Search · Code Interpreter · File Search · OpenAPI · **Agent-to-Agent
-(A2A)** · Fabric IQ · Tool Search · Work IQ · Browser Automation · riferimenti a Skill, più una
-**politica guardrail (RAI)** applicata a livello di toolbox.
+### Tipi di strumenti che un toolbox può contenere
 
-> **Consiglio:** Aggiungi una `description` a **ogni** strumento così il modello può scegliere quello giusto. Una toolbox
-> permette al massimo **uno strumento senza nome per tipo** — dai a ogni istanza aggiuntiva dello stesso tipo un
-> `name` univoco, altrimenti ottieni un errore `invalid_payload`.
+Ricerca sul Web · MCP · Azure AI Search · Code Interpreter · File Search · OpenAPI · **da agente ad agente
+(A2A)** · Fabric IQ · Tool Search · Work IQ · Browser Automation · riferimenti a skill (anteprima), oltre a un criterio di
+**protezione (RAI) applicato** al livello del toolbox&#46;
+
+> **Suggerimento:** Usa nomi distinti e descrizioni chiare, così il modello può distinguere strumenti simili&#46;
+> Consulta la [guida di toolbox](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/toolbox)
+> per informazioni sul supporto per strumenti, aree geografiche, modelli e client&#46;
 
 ---
 
-## 3. Costruire una toolbox
+## 3&#46; Creare un toolbox
 
-Le toolbox si gestiscono con gli SDK Foundry (Python/.NET/JavaScript), la REST API, `azd`, e la
-**Microsoft Foundry Toolkit per VS Code**. Ecco il pattern Python (`azure-ai-projects`):
+Con il `azure-ai-projects` pacchetto `project.toolboxes.create_version` usa
+e una classe di strumenti specifica per toolbox&#46; L&#39;esempio seguente pubblica una versione che include la ricerca in sola lettura nella documentazione di
+Microsoft Learn&#46; **L&#39;esecuzione scrive nel progetto Foundry**. Se hai già
+un toolbox, salta questo passaggio e usa il relativo endpoint per i consumer&#46;
 
 ```python
-from azure.identity import DefaultAzureCredential
+import os
+
 from azure.ai.projects import AIProjectClient
-from azure.ai.projects.models import MCPTool, ToolboxSearchPreviewTool, WebSearchTool
+from azure.ai.projects.models import MCPToolboxTool
+from azure.identity import AzureCliCredential
+from dotenv import load_dotenv
 
-endpoint = "https://<your-foundry-account>.services.ai.azure.com/api/projects/<your-project>"
-project = AIProjectClient(endpoint=endpoint, credential=DefaultAzureCredential())
-
-toolbox_version = project.toolboxes.create_toolbox_version(
-    name="agent-tools",
-    description="Web search + an MCP server + tool search",
-    tools=[
-        WebSearchTool(),
-        MCPTool(
-            server_label="myserver",
-            server_url="https://your-mcp-server.example.com",
-            require_approval="never",
-            project_connection_id="my-key-auth-connection",  # le credenziali sono salvate in Foundry
-        ),
-        ToolboxSearchPreviewTool(),
-    ],
-)
-print(f"Created toolbox: {toolbox_version.name}, version: {toolbox_version.version}")
+load_dotenv()
+with AzureCliCredential() as credential, AIProjectClient(
+    endpoint=os.environ["FOUNDRY_PROJECT_ENDPOINT"], credential=credential
+) as project:
+    version = project.toolboxes.create_version(
+        name="agent-tools",
+        tools=[
+            MCPToolboxTool(
+                server_label="learn",
+                server_url="https://learn.microsoft.com/api/mcp",
+                allowed_tools=["microsoft_docs_search"],
+                require_approval="always",
+            )
+        ],
+    )
+    print(version.name, version.version)
 ```
 
-Nota cosa **non** fai: nessun segreto nell’agente. Le credenziali sono tenute da una
-**connessione** Foundry (`project_connection_id`) e iniettate dalla piattaforma al momento della chiamata.
-
-> **Nota anteprima.** La **gestione** di Toolbox (creare/aggiornare versioni) è una funzionalità in anteprima.
-> Le operazioni `project.toolboxes.*` mostrate sopra sono disponibili in build SDK di anteprima, nella REST API, `azd`,
-> e nel **Foundry Toolkit per VS Code** — non sono presenti nel `azure-ai-projects` fissato usato
-> altrove in questo corso. Considera questo snippet la forma del passo Build; per un percorso guidato,
-> crea la toolbox nel **portale Foundry** o nel **Foundry Toolkit**. Il passo
-> **Consume** sottostante funziona con l’SDK fissato del corso oggi.
+Il server MCP pubblico di Learn non richiede credenziali per il servizio downstream&#46; Per un server protetto,
+configura una connessione Foundry **e fai riferimento al relativo** ; non inserire una chiave API `project_connection_id`nel tuo agente&#46; Puoi anche gestire i toolbox con l&#39;API REST,
+oppure con Foundry Toolkit&#46; `azd`4&#46; Usare un toolbox dal proprio agente
 
 ---
 
-## 4. Consumare una toolbox dal tuo agente
+## Un toolbox espone un
 
-Una toolbox espone un **endpoint MCP**. Ci sono due pattern:
+endpoint MCP **Esistono due modalità&#58;**. Ruolo
 
-| Ruolo | Endpoint | Quando usarlo |
+| Endpoint | Quando usarlo | Consumer del toolbox |
 |------|----------|-------------|
-| **Consumer della toolbox** | `{project_endpoint}/toolboxes/{name}/mcp?api-version=v1` | Collegare agenti. Serve sempre la **versione di default**. |
-| **Sviluppatore della toolbox** | `{project_endpoint}/toolboxes/{name}/versions/{version}/mcp?api-version=v1` | Testare una versione specifica prima di promuoverla. |
+| **Connettere gli agenti&#46; Fornisce sempre la** | `{project_endpoint}/toolboxes/{name}/mcp?api-version=v1` | versione predefinita **Sviluppatore del toolbox**. |
+| **Testare una versione specifica prima di promuoverla&#46;** | `{project_endpoint}/toolboxes/{name}/versions/{version}/mcp?api-version=v1` | Connetti gli agenti all&#39;endpoint |
 
-> **Collega gli agenti all’endpoint *consumer*.** Poiché serve sempre la versione di default, tu
+> **consumer *Poiché fornisce sempre la versione predefinita, puoi* promuovere nuove versioni.** senza modificare il codice dell&#39;agente né ridistribuirlo
+> Connetti l&#39;agente locale **usa**.
 
-> può promuovere nuove versioni **senza cambiare il codice dell'agente o ridistribuire**.
+### , fornito dal pacchetto
 
-### Integrazione con un agente ospitato da Microsoft Agent Framework
-
-Ricorda che l'agente della Lezione 4 ha aggiunto un singolo strumento MCP codificato con `client.get_mcp_tool(...)`. Con
-Toolbox invece punti **uno** `MCPStreamableHTTPTool` all'endpoint della toolbox — e l'agente
-riceve **ogni** strumento nella toolbox, gestito centralmente:
+[`toolbox_agent.py`](../../../lesson-6-toolbox/toolbox_agent.py) pre&#45;release `FoundryToolbox`&#46; A differenza di uno strumento MCP ospitato e richiamato dal servizio del modello,
+questo adattatore viene eseguito nel processo dell&#39;agente&#46; Autentica `agent-framework-foundry-hosting` sia
+l&#39;individuazione degli strumenti sia le chiamate agli strumenti **e mappa le impostazioni di approvazione per singolo strumento del toolbox alle richieste di approvazione di Agent Framework&#46;** Imposta queste variabili nella directory radice del tuo
+&#46; Usa l&#39;endpoint HTTPS attendibile del tuo toolbox&#58;
 
 ```python
-import httpx
-from azure.identity import DefaultAzureCredential, get_bearer_token_provider
-from agent_framework import MCPStreamableHTTPTool
+from agent_framework.foundry import FoundryChatClient, FoundryToolbox
 
-# Autenticazione: Foundry toolbox richiede lo scope https://ai.azure.com/.default
-credential = DefaultAzureCredential()
-token_provider = get_bearer_token_provider(credential, "https://ai.azure.com/.default")
-http_client = httpx.AsyncClient(auth=_ToolboxAuth(token_provider), timeout=120.0)
-
-TOOLBOX_ENDPOINT = os.environ["TOOLBOX_ENDPOINT"]  # iniettato dalla piattaforma al runtime
-
-mcp_tool = MCPStreamableHTTPTool(
-    name="toolbox",
-    url=TOOLBOX_ENDPOINT,
-    http_client=http_client,
-    load_prompts=False,
-)
-
-agent = chat_client.as_agent(
-    name="my-toolbox-agent",
-    instructions="You are a helpful assistant with access to Foundry toolbox tools.",
-    tools=[mcp_tool],
-)
+# In the sample, `credential` is your AzureCliCredential and `endpoint` is TOOLBOX_ENDPOINT.
+toolbox = FoundryToolbox(credential, url=endpoint)
+agent = FoundryChatClient(credential=credential).as_agent(name="ToolboxAgent", tools=[toolbox])
 ```
 
-`.env` corrispondente (nota: usa un modello **attuale** come `gpt-5.1`, **non** il ritirato
-`gpt-4o`):
+l&#39;adattatore invia un token bearer di Foundry a quell&#39;URL&#46; `.env`Verifica prima
+Usa un client MCP autenticato con l&#39;endpoint
 
 ```env
 FOUNDRY_PROJECT_ENDPOINT=https://<account>.services.ai.azure.com/api/projects/<project>
 TOOLBOX_ENDPOINT=https://<account>.services.ai.azure.com/api/projects/<project>/toolboxes/agent-tools/mcp?api-version=v1
-AZURE_AI_MODEL_DEPLOYMENT_NAME=gpt-5.1
+FOUNDRY_MODEL=gpt-5.1
 ```
 
-> **Verifica prima.** Prima di collegare l'agente completo, connetti un SDK client MCP (`pip install mcp`) all'
-> endpoint **specifico della versione** e elenca gli strumenti per confermare che si caricano come previsto.
+> **specifico della versione.** e **per esaminare i nomi degli strumenti&#46; L&#39;elenco conferma l&#39;individuazione, non l&#39;accesso ai servizi downstream&#58; prova una** chiamata a uno strumento in sola lettura prima di promuovere la versione&#46;
+> `tools/list` Esegui l&#39;esempio di utilizzo
+> Dalla radice del repository&#58;
 
-### Esegui l'esempio di consumo
+### Apri l&#39;URL DevUI locale indicato per la porta
 
-Questa lezione fornisce un esempio eseguibile di lato consumer, [`toolbox_agent.py`](../../../lesson-6-toolbox/toolbox_agent.py). Usa
-lo stesso schema `FoundryChatClient.get_mcp_tool(...)` che hai imparato nella Lezione 2, ma punta l'unico
-strumento MCP al tuo endpoint **toolbox** — così l'agente riceve ogni strumento gestito nella toolbox:
+Se richiesto, usa il token DevUI mostrato nel
 
 ```bash
-# Nel tuo .env, imposta TOOLBOX_ENDPOINT sull'endpoint consumer della tua cassetta degli attrezzi, poi:
 python lesson-6-toolbox/toolbox_agent.py
 ```
 
-Apri l'URL stampato `http://localhost:8096` e poni una domanda che sfrutti uno degli
-strumenti della tua toolbox. Aggiungi o aggiorna uno strumento nella toolbox e chiedi di nuovo — **senza modificare questo
-codice** — per vedere in azione la gestione e il versionamento centralizzati.
+terminale; è valido solo per questa sessione locale&#46; Per l&#39;esempio precedente, chiedi&#58; «Cerca in Microsoft **8096**. Learn i prerequisiti per un toolbox di Foundry»&#46; Esamina il nome e gli argomenti dello strumento prima di
+approvare la ricerca&#46; Se l&#39;individuazione o la chiamata restituisce
+oppure
+, controlla quale identità accede al toolbox e, separatamente, quale connessione accede al relativo servizio downstream&#46; `401` Per verificare la configurazione dell&#39;esempio `403`senza Azure
+esegui
+
+Usa un server MCP loopback e un token sintetico, non un progetto Foundry&#46; **5&#46; Controllo delle versioni&#58; distribuire in sicurezza le modifiche agli strumenti**, Il controllo delle versioni di Toolbox consente di decidere esplicitamente quando le modifiche hanno effetto&#58; `python -m unittest discover -s tests -p test_toolbox_a2a.py`.
+Creare
 
 ---
 
-## 5. Versionamento: rilasciare modifiche agli strumenti in sicurezza
+## una nuova versione del toolbox con l&#39;insieme aggiornato di strumenti&#46;
 
-Il versionamento della toolbox ti dà un controllo esplicito su quando le modifiche entrano in vigore:
+Testarla
 
-1. **Crea** una nuova versione della toolbox con il set aggiornato di strumenti.
-2. **Testala** contro l'endpoint (sviluppatore) specifico per la versione.
-3. **Promuovila** a `default_version` quando sei pronto.
+1. **con l&#39;endpoint** dello sviluppatore
+2. **specifico della versione&#46;** Promuoverla (a) quando è tutto pronto&#46;
+3. **Ogni agente che punta all&#39;endpoint** consumer `default_version` adotta automaticamente la versione promossa&#58;
 
-Ogni agente puntato all'endpoint **consumatore** riceve automaticamente la versione promossa — **nessuna
-modifica al codice, nessuna ridistribuzione**. (La prima versione che crei viene promossa automaticamente a quella predefinita.)
+nessuna **modifica al codice, nessuna ridistribuzione** La prima versione creata viene promossa automaticamente a quella predefinita&#46; **È l&#39;equivalente, per la governance degli strumenti, di una distribuzione blue
+green&#58; convalidi una modifica in isolamento,**. (poi imposti la nuova versione predefinita per tutti i consumer in una volta sola&#46;)
 
-Questo è l'equivalente per la gestione degli strumenti di un deploy blue/green: convalidi la modifica in isolamento,
-poi cambi la predefinita per tutti i consumatori simultaneamente.
-
----
-
-## 6. Governance: come Toolbox migliora il controllo
-
-Toolbox è **governato di default**. Le leve di governance che dovresti conoscere:
-
-- **RBAC.** Concedi il ruolo **Foundry User** sul progetto a ogni identità: il **sviluppatore** che
-  gestisce le versioni della toolbox, l'**identità gestita dell'agente** (per agenti ospitati che chiamano strumenti in
-  runtime), e, per i flussi OAuth, l'**utente finale** la cui identità è proxyata.
-- **Credenziali centralizzate.** Le credenziali degli strumenti vivono nelle **connessioni** di Foundry, non nel codice
-  dell'agente o nei file `.env`. La piattaforma le inietta e aggiorna i token in runtime.
-- **Guardrails (politica RAI).** Associa una politica AI responsabile nominata a una versione della toolbox tramite
-  `policies.rai_config.rai_policy_name`. Viene eseguita al **livello toolbox**, indipendentemente da qualsiasi
-  filtro di contenuti a livello di modello, controllando input e output degli strumenti.
-- **Approvazione MCP.** Il `require_approval` per strumento controlla se una chiamata a uno strumento MCP necessita approvazione —
-  lo stesso concetto di workflow di approvazione visto in [Lezione 5 §7](../lesson-5-hosted-agents-production/README.md#7-hosted-mcp-tools--approval-workflows).
-- **Reti private.** Toolbox supporta configurazioni di rete virtuale per aziende che
-  mantengono il traffico all'interno della loro rete.
-- **Visibilità.** Poiché gli strumenti sono catalogati centralmente, si ottiene finalmente un inventario di cosa
-  esiste e chi lo usa.
+6&#46; Governance&#58; come Toolbox migliora il controllo/Toolbox è
+governato per impostazione predefinita
 
 ---
 
-## Esercizi pratici
+## Le leve di governance da conoscere&#58;
 
-1. **Rifattorizza la Lezione 4.** L'agente della Lezione 4 codifica lo strumento Microsoft Learn MCP. Descrivi come
-   sposteresti quello strumento in una toolbox `agent-tools` e ripunteresti `main.py` all'endpoint consumatore della toolbox.
-   Cosa cambia in `main.py`? Cosa non vi risiede più?
-2. **Progetta un incremento di versione.** Devi aggiungere uno strumento Web Search a una toolbox in uso da cinque
-   agenti attivi. Descrivi la sequenza crea → testa → promuovi e spiega perché nessuno dei cinque agenti
-   necessita di ridistribuzione.
-3. **Scegli le identità di autenticazione.** Per un agente ospitato che chiama uno strumento MCP basato su OAuth tramite una
-   toolbox, elenca quali identità necessitano del ruolo **Foundry User** e perché.
-4. **Posizionamento dei guardrail.** Spiega la differenza tra un filtro di contenuto a livello di modello e un
-   guardrail della toolbox, e fornisci uno scenario in cui hai bisogno specificamente del guardrail della toolbox.
+RBAC **Assegna il ruolo**. Foundry User
+
+- **nel progetto del toolbox allo.** sviluppatore **che** gestisce le versioni e, per i flussi OAuth, a ogni **utente finale** la cui identità viene usata come proxy&#46;
+  Anche gli agenti basati su prompt richiedono l&#39;assegnazione del ruolo alla propria identità di istanza&#46; Per gli agenti ospitati, **verifica i requisiti di autenticazione dell&#39;identità chiamante e della connessione, senza presumere che** le autorizzazioni dello sviluppatore vengano ereditate dal runtime&#46;
+  Credenziali centralizzate
+  Le credenziali degli strumenti sono conservate nelle
+  connessioni
+- **di Foundry.** e non nel codice dell&#39;agente **o nei file&#46; La piattaforma le inserisce e rinnova i token in fase di esecuzione&#46;**, Protezioni
+  Criterio RAI `.env` Associa un criterio di IA responsabile con nome a una versione del toolbox tramite
+- **&#46; Viene eseguito al (livello del toolbox).** indipendentemente da qualsiasi
+  `policies.rai_config.rai_policy_name`filtro dei contenuti a livello di modello e analizza gli input e gli output degli strumenti&#46; **L&#39;approvazione MCP**, riporta il criterio per singolo strumento&#46; L&#39;endpoint del toolbox
+  non
+- **blocca.** `tools/list` le chiamate per **&#58; il**
+  runtime dell&#39;agente `tools/call` deve fermarsi e attendere `require_approval="always"`la decisione dell&#39;utente prima di ogni chiamata&#46; Non sostituire i metadati dei criteri dell&#39;adattatore con un&#39;impostazione generica «non richiedere mai»&#46; Consulta **Applicare l&#39;approvazione degli strumenti** Rete privata
+  Toolbox supporta configurazioni di rete virtuale per le aziende che
+  mantengono il traffico all&#39;interno della propria rete&#46; [Visibilità](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/use-toolbox-hosted-agent#enforce-tool-approval).
+- **Poiché gli strumenti sono catalogati centralmente, finalmente puoi avere un inventario di ciò che.** esiste e di chi lo usa&#46;
+  Esercizi pratici
+- **Rifattorizzare la lezione 4.** L&#39;agente della lezione 4 codifica direttamente lo strumento MCP di Microsoft Learn&#46; Descrivi come
+  sposteresti lo strumento in un
 
 ---
 
-## Risorse
+## toolbox e reindirizzeresti
 
-- [Crea, testa e distribuisci una toolbox in Foundry](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/toolbox)
-- [Catalogo degli strumenti — Foundry Agent Service](https://learn.microsoft.com/azure/foundry/agents/concepts/tool-catalog)
-- [Microsoft Agent Framework — provider Microsoft Foundry (strumenti)](https://learn.microsoft.com/agent-framework/agents/providers/microsoft-foundry)
-- [Panoramica sui Guardrails](https://learn.microsoft.com/azure/foundry/guardrails/guardrails-overview)
-- [Inizia con Foundry in VS Code (Foundry Toolkit)](https://learn.microsoft.com/azure/ai-foundry/how-to/develop/get-started-projects-vs-code)
-- [Model Context Protocol](https://modelcontextprotocol.io/)
+1. **all&#39;endpoint consumer del toolbox&#46; Cosa cambia in.** ? Cosa non vi risiede più?
+   Progettare l&#39;aumento di una versione `agent-tools` Devi aggiungere uno strumento Web Search a un toolbox attivo usato da cinque `main.py` agenti&#46; Descrivi la sequenza crea → testa → promuovi e spiega perché nessuno dei cinque agenti
+   deve essere ridistribuito&#46; `main.py`Scegliere le identità di autenticazione
+2. **Per un agente ospitato che chiama uno strumento MCP basato su OAuth tramite un.** toolbox, elenca quali identità richiedono il ruolo
+   Foundry User
+   e perché&#46;
+3. **Posizionamento delle protezioni.** Spiega la differenza tra un filtro dei contenuti a livello di modello e una
+   protezione del toolbox e descrivi uno scenario in cui è necessaria proprio la protezione del toolbox&#46; **Correlato&#58; skill** Un toolbox condivide
+4. **strumenti.** elementi che un agente può chiamare
+   &#46; Una
+
+---
+
+## skill
+
+condivide **istruzioni** (un pacchetto di conoscenze versionato che l&#39;agente segue)La **lezione 14** anteprima **confronta i due e mostra come creare e versionare una skill&#46;** (Risorse). [Creare, testare e distribuire un toolbox in Foundry](../lesson-14-memory-and-skills/README.md) (Catalogo degli strumenti — Foundry Agent Service) Microsoft Agent Framework — provider Microsoft Foundry
+
+---
+
+## strumenti
+
+- [Panoramica delle protezioni](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/toolbox)
+- [Iniziare a usare Foundry in VS Code](https://learn.microsoft.com/azure/foundry/agents/concepts/tool-catalog)
+- [Foundry Toolkit (Model Context Protocol)](https://learn.microsoft.com/agent-framework/agents/providers/microsoft-foundry)
+- [Panoramica di Foundry Agent Service](https://learn.microsoft.com/azure/foundry/guardrails/guardrails-overview)
+- [Agenti basati su prompt in Foundry Agent Service (Usare l&#39;harness Microsoft Copilot con agenti basati su prompt)](https://learn.microsoft.com/azure/ai-foundry/how-to/develop/get-started-projects-vs-code)
+- [anteprima](https://modelcontextprotocol.io/)
+- [Annuncio dell&#39;harness Microsoft Copilot e resilienza degli agenti ospitati](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Agenti basati sull&#39;harness Microsoft Copilot in Copilot Studio](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Uso dell&#39;harness Microsoft Copilot con agenti basati su prompt (anteprima)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Annuncio dell&#39;harness Microsoft Copilot e resilienza degli agenti ospitati](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agenti basati sull&#39;harness Microsoft Copilot in Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Confronta gli agenti dichiarativi e gli agenti con motore personalizzato per Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Integrazione di Microsoft Agent Framework con Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 
 ---
 
 **Precedente:** [Lezione 5 — Agenti ospitati in produzione](../lesson-5-hosted-agents-production/README.md)
-&nbsp;·&nbsp; **Successiva:** [Lezione 7 — Multi-Agente & A2A](../lesson-7-multi-agent-a2a/README.md)
+&nbsp;·&nbsp; **Successivo:** [Lezione 7 — Multi-agente e A2A](../lesson-7-multi-agent-a2a/README.md)
 
 ---
 

@@ -1,28 +1,23 @@
-# TODO: Ennek a tárolónak a karbantartója még nem szerkesztette ezt a fájlt
-
-**TÁROLÓ TULAJDONOS**: Szeretne Ügyfélszolgálati és Támogatási (CSS) támogatást ehhez a termékhez/projekthez?
-
-- **Nincs CSS támogatás:** Töltse ki ezt a sablont azzal az információval, hogyan lehet hibákat bejelenteni és segítséget kapni.
-- **Igen, van CSS támogatás:** Töltse ki a jelentkezési űrlapot a [aka.ms/onboardsupport](https://aka.ms/onboardsupport) címen. A CSS együttműködik Önnel, és segít meghatározni a következő lépéseket.
-- **Nem biztos?** Töltse ki a jelentkezést úgy, mintha a válasz "Igen" lenne. A CSS segít dönteni.
-
-*Ezután távolítsa el ezt az első címsort a SUPPORT.MD fájlból, mielőtt közzéteszi a tárolót.*
-
 # Támogatás
 
 ## Hogyan lehet hibákat bejelenteni és segítséget kapni  
 
-Ez a projekt a GitHub Issues-t használja hibák és funkciókérések nyomon követésére. Kérjük, keressen rá a meglévő hibákra, mielőtt újakat jelentene, hogy elkerülje az ismétlődéseket. Új hibák vagy funkciókérések esetén nyisson új Issue-t.
+Ez a projekt a GitHub Issues szolgáltatást használja a hibák és funkciókérések nyomon követésére. Kérjük, keressen rá a meglévő
+hibajegyekre, mielőtt új hibajegyet küldene be, hogy elkerülje az ismétlődéseket. Új hibajegyek esetén jelentse be a hibát vagy
+funkciókérését új hibajegyként.
 
-A projekt használatával kapcsolatos segítségért és kérdésekért kérjük, **TÁROLÓ KARBANTARTÓJA: IDE ILLESSZE BE AZ ÚTMUTATÓT, HOGYAN LEHET KAPCSOLATBA LÉPNI A TÁROLÓ TULAJDONOSAIVAL VAGY A KÖZÖSSÉGGEL SEGÍTSÉGÉRT. LEHET EZ EGY STACK OVERFLOW CÍMKÉZÉS VAGY MÁS CSATORNA. HOL SEGÍT AZ EMBEREKNEK?**.
+Tanulással kapcsolatos kérdések esetén lásd [Segítség kérése](./README.md#getting-help).
+Minta hibájának jelentésekor add meg a leckét, a parancsot, a csomagverziókat és a kitakart
+hibaüzenetet. Ne tegyél közzé `.env` fájlokat, tokeneket vagy hitelesítő adatokat. A biztonsági problémákat jelentsd
+a [biztonsági szabályzat](./SECURITY.md)alapján, ne nyilvános hibajegyként.
 
 ## Microsoft támogatási irányelvek  
 
-A támogatás erre a **PROJEKTRE vagy TERMÉKRE** korlátozódik a fent felsorolt erőforrásokra.
+A kurzus támogatása a fent felsorolt forrásokra korlátozódik.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
 **Jogi nyilatkozat**:
-Ezt a dokumentumot az AI fordító szolgáltatás, a [Co-op Translator](https://github.com/Azure/co-op-translator) segítségével fordítottuk le. Bár a pontosságra törekszünk, kérjük, vegye figyelembe, hogy az automatikus fordítások hibákat vagy pontatlanságokat tartalmazhatnak. Az eredeti dokumentum az anyanyelvén tekintendő hiteles forrásnak. Fontos információk esetén professzionális emberi fordítást javaslunk. Nem vállalunk felelősséget a fordítás használatából eredő félreértésekért vagy félreértelmezésekért.
+Ez a dokumentum az AI fordítási szolgáltatás, a [Co-op Translator](https://github.com/Azure/co-op-translator) segítségével készült. Bár az pontosságra törekszünk, kérjük, vegye figyelembe, hogy az automatikus fordítások hibákat vagy pontatlanságokat tartalmazhatnak. Az eredeti dokumentum az anyanyelvén tekintendő hiteles forrásnak. Fontos információk esetén professzionális emberi fordítást javasolunk. Nem vállalunk felelősséget semmilyen félreértésért vagy téves értelmezésért, amely ebből a fordításból ered.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

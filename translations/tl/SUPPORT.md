@@ -1,28 +1,23 @@
-# TODO: Hindi pa na-eedit ng tagapangasiwa ng repo na ito ang file na ito
-
-**MAY-ARI NG REPO**: Nais mo ba ng Customer Service & Support (CSS) para sa produktong/proyektong ito?
-
-- **Walang CSS support:** Punan ang template na ito ng impormasyon kung paano mag-file ng mga isyu at humingi ng tulong.
-- **May CSS support:** Punan ang intake form sa [aka.ms/onboardsupport](https://aka.ms/onboardsupport). Makikipagtulungan ang CSS sa iyo upang matukoy ang mga susunod na hakbang.
-- **Hindi sigurado?** Punan ang intake na parang ang sagot ay "Oo". Tutulungan ka ng CSS na magdesisyon.
-
-*Pagkatapos ay alisin ang unang pamagat na ito mula sa SUPPORT.MD file bago i-publish ang iyong repo.*
-
 # Suporta
 
 ## Paano mag-file ng mga isyu at humingi ng tulong  
 
-Gumagamit ang proyektong ito ng GitHub Issues upang subaybayan ang mga bug at kahilingan para sa mga tampok. Mangyaring hanapin muna ang mga umiiral na isyu bago mag-file ng mga bagong isyu upang maiwasan ang mga duplicate. Para sa mga bagong isyu, i-file ang iyong bug o kahilingan para sa tampok bilang bagong Isyu.
+Ginagamit ng proyektong ito ang GitHub Issues para subaybayan ang mga bug at kahilingan para sa feature. Pakihanap muna ang mga dati nang
+isyu bago magsumite ng mga bagong isyu upang maiwasan ang mga duplicate. Para sa mga bagong isyu, isumite ang iyong bug o
+kahilingan para sa feature bilang isang bagong Issue.
 
-Para sa tulong at mga tanong tungkol sa paggamit ng proyektong ito, mangyaring **TAGAPANGASIWA NG REPO: ILAGAY DITO ANG MGA PANUTO KUNG PAANO MAKIPAG-UGNAY SA MGA MAY-ARI NG REPO O KOMUNIDAD PARA SA TULONG. MAARING ITO AY STACK OVERFLOW TAG O IBA PANG CHANNEL. SAAN KA TUTULONG SA MGA TAO?**.
+Para sa mga tanong tungkol sa pag-aaral, tingnan ang [Pagkuha ng Tulong](./README.md#getting-help).
+Kapag nag-uulat ng pagkabigo sa isang sample, isama ang aralin, command, mga bersyon ng package at ang na-redact na
+mensahe ng error. Huwag i-post `.env` mga file, token o kredensyal. Iulat ang mga isyu sa seguridad gamit
+ang [patakaran sa seguridad](./SECURITY.md), hindi sa isang pampublikong isyu.
 
 ## Patakaran sa Suporta ng Microsoft  
 
-Ang suporta para sa **PROYEKTO o PRODUKTO** na ito ay limitado sa mga mapagkukunan na nakalista sa itaas.
+Limitado ang suporta para sa kursong ito sa mga mapagkukunang nakalista sa itaas.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Paunawa**:  
-Ang dokumentong ito ay isinalin gamit ang AI translation service na [Co-op Translator](https://github.com/Azure/co-op-translator). Bagamat nagsusumikap kami para sa katumpakan, pakatandaan na ang mga awtomatikong pagsasalin ay maaaring maglaman ng mga pagkakamali o di-tumpak na impormasyon. Ang orihinal na dokumento sa orihinal nitong wika ang dapat ituring na pangunahing sanggunian. Para sa mahahalagang impormasyon, inirerekomenda ang propesyonal na pagsasalin ng tao. Hindi kami mananagot sa anumang hindi pagkakaunawaan o maling interpretasyon na maaaring magmula sa paggamit ng pagsasaling ito.
+**Pagtatanggi**:
+Ang dokumentong ito ay isinalin gamit ang serbisyo ng AI translation na [Co-op Translator](https://github.com/Azure/co-op-translator). Bagama't nagsusumikap kami para sa katumpakan, pakatandaan na ang awtomatikong pagsasalin ay maaaring maglaman ng mga pagkakamali o hindi pagkakatugma. Ang orihinal na dokumento sa orihinal nitong wika ang dapat ituring na pangunahing sanggunian. Para sa mahahalagang impormasyon, inirerekomenda ang propesyonal na pagsasalin ng tao. Hindi kami mananagot sa anumang maling pagkakaintindi o maling interpretasyon na nagmula sa paggamit ng pagsasaling ito.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

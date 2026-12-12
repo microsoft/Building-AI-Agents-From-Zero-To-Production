@@ -18,25 +18,38 @@ lesson-4-agentdeployment/         Deploy a hosted agent + OpenAI ChatKit front e
 lesson-5-hosted-agents-production/ Hosted Agents vs Capability Hosts, BYO storage, governance
 lesson-6-toolbox/                 Microsoft Toolbox: define + govern tools centrally
 lesson-7-multi-agent-a2a/         Multi-agent orchestration over the A2A protocol
+lesson-8-hosted-agents-on-aks/    Hosted agents on your own AKS cluster (preview) + AKS preflight check
+lesson-9-agent-optimizer/         Improve an agent with the Agent Optimizer (preview)
+lesson-10-routines/               Run agents on a schedule or an event with routines (preview)
+lesson-11-voice-agents/           Voice agents: a managed voice agent and a no-microphone client
+lesson-12-production-monitoring/  Tracing, KQL and continuous evaluation in production
+lesson-13-agent-cicd/             Evaluation and smoke-test gates for agents in GitHub Actions
+lesson-14-memory-and-skills/      Long-term memory and reusable skills (preview)
 ```
 
 Hoofddocumenten: `README.md` (begin hier), `MIGRATION-GUIDE.md` (details SDK-migratie), `CHANGELOG.md`.
 
 ## Gouden regels
 
-1. **Nooit geheimen commiten.** Alleen `*.env.example`-bestanden worden gevolgd; echte `.env`-bestanden worden
-   genegeerd door git. Hardcode geen endpoints, sleutels, tokens of verbindingsreeksen in voorbeelden of documentatie.
-2. **Raak `translations/` of `translated_images/` niet aan.** Deze worden automatisch gegenereerd door een
-   vertaal-GitHub-actie. Bewerk ze nooit handmatig; breng bronwijzigingen alleen aan in de topniveaulessen-
+1. **Commit nooit geheimen.** Alleen `*.env.example` bestanden worden bijgehouden; echte `.env` bestanden worden
+   door Git genegeerd. Zet geen eindpunten, sleutels, tokens of verbindingsreeksen hard in voorbeelden of documentatie.
+2. **Raak `translations/` of `translated_images/`.** Deze worden automatisch gegenereerd door een
+   GitHub Action voor vertalingen. Bewerk ze nooit handmatig; voer bronwijzigingen alleen door in de lesbestanden op het hoogste niveau
    bestanden.
-3. **Geen verouderde modellen.** Gebruik **`gpt-5.1`** voor chat/evaluatie en **`gpt-5-codex`** voor coderen.
-   Introduceer **niet** `gpt-4o`, `gpt-4.1` of een met pensioen gegaan model, en gebruik geen *GitHub-models*
-   (die stoppen op 30 juli 2026) — alle modellen worden geleverd via Microsoft Foundry.
-4. **Gebruik de huidige SDK-interface.** Voorbeelden richten zich op `agent-framework` (gepind in `requirements.txt`)
-   met `FoundryChatClient` en de **Responses API**. Breng niet de oudere
-   `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` patronen opnieuw in.
-5. **Houd terminologie actueel**: *Microsoft Foundry* (niet "Azure AI Foundry"), *Microsoft Agent
-   Framework*, *Hosted Agents*, *Capability Hosts*, *Microsoft Toolbox*, *MCP / Hosted MCP*, *A2A*.
+3. **Geen verouderde modellen.** Gebruik **`gpt-5.1`** voor chat/evaluaties en **`gpt-5-codex`** voor coderen.
+   Ga **niet** over tot het introduceren van `gpt-4o`, `gpt-4.1`, of enig ander model dat niet meer wordt ondersteund, en gebruik geen *GitHub Models*
+   (dat op 30 juli 2026 buiten gebruik is gesteld) — alle modellen worden aangeboden via Microsoft Foundry. Modellen worden buiten gebruik gesteld volgens
+   [het gepubliceerde schema van Learn](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule):
+   per 10 december 2026, `gpt-5-codex` wordt op 17 maart 2027 buiten gebruik gesteld en `gpt-5.1` op 13 juli 2027. De wekelijkse
+   `check_model_lifecycle.py` uitvoering waarschuwt 180 dagen van tevoren en mislukt 60 dagen van tevoren. Vervang in dat geval door de
+   vervanger, wijzig de standaardwaarden, `.env.example` bestanden `azure.yaml` en documentatie tegelijk, en herhaal de livecontroles van de
+   lessen voordat je de wijzigingen samenvoegt.
+4. **Gebruik de huidige SDK-interface.** Voorbeelden zijn gericht op de componentpakketten van Agent Framework die zijn vastgezet in `requirements.txt`
+   met `FoundryChatClient` en de **Responses API**. Herintroduceer de oudere
+   `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` patronen niet.
+5. **Houd de terminologie actueel**: *Microsoft Foundry* (niet "Azure AI Foundry"), *Microsoft Agent
+   Framework*, *Hosted Agents*, *Capability Hosts*, *Microsoft Toolbox*, *MCP / Hosted MCP*, *A2A*,
+   *gehoste agent in je eigen AKS-cluster (BYO AKS, preview)*.
 
 ## Setup
 
@@ -62,9 +75,10 @@ en poort. Omdat voorbeelden live Foundry-endpoints aanroepen, hebben ze een geld
 
 ## Wijzigingen valideren
 
-Er is geen unit-test suite; validatie is statisch + live:
+Gebruik de [validatieopdrachten in de README](./README.md#validate-the-samples).
+Voer elke Python-contractsuite uit in de omgeving voor de eigen `requirements.txt`.
 
-- **Statische poort (moet slagen voor commit):** byte-compileer elk voorbeeld.
+- **Statische controle (moet slagen vóór de commit):** compileert elk voorbeeld naar bytecode.
   ```bash
   python -m py_compile $(git ls-files '*.py')
   ```
@@ -72,14 +86,35 @@ Er is geen unit-test suite; validatie is statisch + live:
   ```powershell
   git ls-files '*.py' | ForEach-Object { python -m py_compile $_ }
   ```
-- **Markdown-links:** de CI `static` taak voert `markdown-link-check` uit
-  (configuratie: `.github/workflows/markdown-link-check-config.json`). Controleer of nieuwe externe links
-  oplossen (HTTP 200).
-- **Smoke test:** `.github/workflows/smoke-test-hosted-agent.yml` voert de AI Smoke Test-actie uit
-  tegen een ingezet hosted agent (`workflow_dispatch`, OIDC). Live agent runs vereisen Azure-toegang.
+- **Markdown-links:** CI controleert alle Markdown-bronbestanden met lychee. Controleer lokale ankers offline
+  en openbare links met `.github/lychee.toml`.
+- **Offline contracttests:** `tests/test_repository_contracts.py` laat de build mislukken wanneer een azd
+  `azure.yaml` verwijst naar een ontbrekend project, entry point of Dockerfile, een variabele leest die niet in de README of
+  `.env.example` documentatie staat, of wanneer een testsuite ontbreekt in de CI-matrix. Ook worden de bronnen gescand op
+  uitgefaseerde modellen, verouderde clients, GitHub Models-eindpunten en actieve identificatiegegevens of geheimen. De
+  meldingen noemen het bestand en de regel, nooit de gevonden waarde.
+- **azd-definities en gedocumenteerde opdrachten:** de `manifests` CI-taak installeert de azd-extensies die vermeld staan
+  in `.github/azd-extensions.txt`voert uit `azd ai agent doctor --local-only` voor elke `azure.yaml` die het
+  vindt, en voert `python .github/scripts/check_azd_docs.py`uit, dat Markdown-voorbeelden en
+  GitHub Actions `run:` codeblokken scant op `azd` opdrachten, subopdrachten en opties die ontbreken in de geïnstalleerde
+  CLI. Pull requests gebruiken vastgezette azd- en
+  extensieversies; het weekschema gebruikt ook de nieuwste release (`azd ext install
+  microsoft.foundry`), zodat een upstreamwijziging daar zichtbaar wordt voordat die de cursisten bereikt. Plaats
+  `docs-check: skip` op de regel vóór een codeblok om een bewust voorbeeld van een verouderde opdracht uit te sluiten.
+  Installeer lokaal dezelfde extensies en voer het script vervolgens uit vanuit de hoofdmap van de repository.
+- **Levenscyclus van modellen:** volgens het weekschema en bij handmatige uitvoeringen (niet bij pull requests, omdat deze
+  Microsoft Learn), `python .github/scripts/check_model_lifecycle.py` alle modelnamen vindt die in de
+  bronnen worden gebruikt en deze vergelijkt met de uitfaseringsplanning van Learn. De controle geeft 180 dagen vóór uitfasering een waarschuwing en laat de build mislukken
+  60 dagen ervoor of zodra een model is uitgefaseerd. Modellen die de cursus verbiedt, worden genegeerd.
+- **Smoketest:** `.github/workflows/smoke-test-hosted-agent.yml` kan een bestaande gehoste,
+  standaardprompt of beheerde harness-implementatie aanroepen (`workflow_dispatch` op `main`, OIDC).
+  Voor de PR-controles zijn geen Azure-referenties of implementaties vereist. De les over AKS-hosting
+  (Les 8) wordt alleen offline behandeld: unittests en `azd ai agent doctor --local-only`.
 
-CI (`static` taak) ontdekt automatisch `.py`-bestanden, dus nieuwe voorbeelden worden gedekt zonder de
-workflow aan te passen. Commit geen code die faalt voor `py_compile`.
+CI ontdekt automatisch `.py` bestanden en `azure.yaml` definities, zodat nieuwe voorbeelden worden meegenomen zonder
+de workflow. Een nieuwe testsuite (een `tests/` map naast een `requirements.txt`) heeft één vermelding nodig in de
+`python-samples` matrix; de contracttest mislukt totdat deze is toegevoegd. Commit geen code die niet slaagt
+`py_compile`.
 
 ## Commitconventies
 
@@ -94,10 +129,10 @@ workflow aan te passen. Commit geen code die faalt voor `py_compile`.
 
 | Wijziging | Locatie |
 |--------|----------|
-| Cursusverhaal/lestekst | `lesson-*/README.md` (alleen bron — nooit `translations/`) |
+| Cursusverhaal / lestekst | `lesson-*/README.md` (alleen de bron — nooit `translations/`) |
 | Uitvoerbare code | `lesson-*/**.py`, `setup_vector_store.py` |
-| Afhankelijkheden | `requirements.txt` (houd versies vastgepind) |
-| Documentatie omgevingsvariabelen | `.env.example`, lesniveau `.env.example` |
+| Afhankelijkheden | `requirements.txt` bestanden (houd versies vastgezet). Dependabot opent wekelijks gegroepeerde updates; voeg ze alleen samen wanneer de validatieworkflow van de cursus slaagt |
+| Documentatie van omgevingsvariabelen | `.env.example`, op lesniveau `.env.example` |
 | CI / statische poort | `.github/workflows/` |
 | Cursusvaardigheden voor AI-assistenten | `.github/skills/` |
 

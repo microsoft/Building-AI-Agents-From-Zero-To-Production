@@ -1,171 +1,164 @@
-# Lekce 3: Hodnocení Agentů s Microsoft Foundry
+# Lekce 3: Evaluace agentů pomocí Microsoft Foundry
 
-Vítejte ve třetí lekci kurzu **"Budování AI agentů od nuly do produkce"**!
+Vítejte ve třetí lekci kurzu **"Building AI Agents from Zero to Production"** kurzu!
 
-V [Lekci 2](../lesson-2-agent-development/README.md) jste stavěli agenty. V této lekci se naučíte odpovědět na mnohem těžší otázku: **jsou vůbec dobří?** Nasazení agenta, který funguje, je snadné; vědět, zda správně směruje, zůstává zakotvený ve vašich datech a správně používá své nástroje, to je to, co odlišuje demo od produkčního systému.
+V [Lekci 2](../lesson-2-agent-development/README.md) jste vytvořili agenty. V této lekci se
+naučíte odpovídat na mnohem těžší otázku: **jsou vůbec dobří?** Nasadit agenta, který
+běží, je snadné; vědět, zda správně směruje požadavky, opírá se o vaše data a správně používá své
+nástroje – to odlišuje ukázku od produkčního systému.
 
+V této lekci probereme:
 
-
-
-V této lekci pokryjeme:
-
-- Proč je hodnocení agentů důležité a jak se liší od tradičního testování
-- Rozdíl mezi **pozorovatelností**, **smoke testy** a **hodnoceními**
+- Proč je evaluace agentů důležitá a jak se liší od tradičního testování
+- Rozdíl mezi **pozorovatelností**, **základními testy**, a **evaluacemi**
 - Víceagentní pracovní postup, který budeme měřit
-- Vestavěné **hodnotící nástroje Microsoft Foundry** (relevance, zakotvenost, přesnost volání nástroje, využití výstupu nástroje)
-- Krok za krokem průchod hodnotícím pipeline v [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py)
-- Jak ji spustit a číst výsledky
+- Vestavěné evaluátory **Microsoft Foundry** (relevance, zakotvenosti, přesnosti volání nástrojů a využití výstupů nástrojů)
+- Podrobný průvodce postupem evaluace v [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py)
+- Jak jej spustit a číst výsledky
 
 ---
 
-## Proč hodnotit agenty?
+## Proč agenty evaluovat?
 
-Tradiční jednotkový test tvrdošíjně ověřuje, že `add(2, 2) == 4`. Agentům to tak však nefunguje – stejný
-prompt může při každém spuštění přinést odlišné znění, nástroje mohou být volány v různém pořadí a
-„správnost“ je často otázkou stupně místo booleanu. Nelze ověřovat přesné řetězce.
+Tradiční jednotkový test ověřuje, že `add(2, 2) == 4`. Agenti takhle nefungují — stejný
+prompt může při každém spuštění vytvořit jinak formulovanou odpověď, nástroje lze volat v různém pořadí a
+„správnost“ je často otázkou míry, nikoli hodnotou ano/ne. Nemůžete ověřovat přesné řetězce.
 
-Místo toho se agenti hodnotí podél **dimenzí kvality** pomocí modelových *evaluátorů* (také
-nazýváno „LLM-jako-soudce“) plus deterministických kontrol využití nástrojů. To vám říká věci jako:
+Místo toho agenty evaluujete podle **dimenzí kvality** pomocí evaluátorů založených na modelech *modelovými evaluátory* (také
+nazývanými „LLM-as-a-judge“) a deterministických kontrol používání nástrojů. Díky tomu zjistíte například:
 
 - Odpověděla odpověď skutečně na otázku? (**relevance**)
-- Je odpověď podložená získanými daty, nebo agent halucinoval? (**zakotvenost**)
-- Zavolal agent správný nástroj se správnými argumenty? (**přesnost volání nástroje**)
-- Skutečně agent využil výstup, který nástroj vrátil? (**využití výstupu nástroje**)
+- Je odpověď podložená načtenými daty, nebo si agent vymýšlel? (**zakotvenost**)
+- Zavolal agent správný nástroj se správnými argumenty? (**přesnost volání nástrojů**)
+- Využil agent skutečně to, co nástroj vrátil? (**využití výstupů nástrojů**)
 
-### Tři komplementární úrovně kvality
+### Tři vzájemně se doplňující vrstvy kvality
 
-Nejedná se o konkurující se techniky — produkční agent používá všechny tři:
+Nejde o konkurenční techniky — produkční agent využívá všechny tři:
 
-| Vrstva | Otázka, na kterou odpovídá | Náklad | Kdy běží | Pokryto v |
-|-------|----------------------------|---------|------------|------------|
-| **Pozorovatelnost / sledování** | *Co agent dělal, krok za krokem?* | Zdarma (vždy zapnuto) | Nepřetržitě v produkci | Tato lekce |
-| **Smoke testy** | *Je agent dostupný a dodržuje základní prompt?* | Levné, v řádu sekund | Při každém nasazení | [Lekce 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
-| **Hodnocení** | *Jak **dobré** jsou odpovědi?* | Pomalejší, na základě modelu | Na vyžádání / noční / před vydáním | Tato lekce |
+| Vrstva | Otázka, na kterou odpovídá | Náklady | Kdy se spouští | Probráno v |
+|-------|--------------------|------|--------------|------------|
+| **Pozorovatelnost / a trasování** | *Co agent dělal, krok za krokem?* | Příjem a uchovávání telemetrie mohou být zpoplatněny | Průběžně v produkci, po konfiguraci | Tato lekce |
+| **Základní testy** | *Je agent dostupný a dodržuje základní instrukce v promptu??* | Jedno nebo více volání aktivního modelu | V tomto kurzu ručně po nasazení | [Lekce 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
+| **Evaluace** | *Jak **dobré** jsou odpovědi?* | Pomalejší, účtované podle využití modelu | Na vyžádání / každou noc / před vydáním | Tato lekce |
 
-Smoke testy odpovídají na otázku „rozbilo se to?“; hodnocení odpovídají na otázku „je to dobré?“. Potřebujete obojí.
+Základní testy odpovídají na otázku „rozbilo se to?“; evaluace na otázku „je to dobré?“. Potřebujete obojí.
 
 ---
 
 ## Předpoklady
 
 1. Dokončená [Lekce 2](../lesson-2-agent-development/README.md) (agenti + vektorové úložiště).
-2. Projekt **Microsoft Foundry**.
-3. Autentizace přes **Azure CLI**: `az login`.
-4. Nainstalovaný **Python 3.12+** a závislosti kurzu:
+2. Projekt **Microsoft Foundry** s rolí **Foundry User** a nasazením chatu pro hodnoticí model. Zkontrolujte [předpoklady pro cloudovou evaluaci](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation#prerequisites).
+3. **Azure CLI** s ověřeným přihlášením: `az login`.
+4. **Python 3.12+** a aktivní virtuální prostředí z Lekce 2. V kořenovém adresáři úložiště spusťte:
 
    ```bash
-   pip install -r ../requirements.txt
+   python -m pip install -r requirements.txt
    ```
 
-5. Proměnné prostředí (vytvořte soubor `.env` v této složce nebo je exportujte):
+5. Znovu použijte proměnné z kořenového adresáře úložiště `.env`:
 
    | Proměnná | Účel |
-   |----------|-------|
-   | `FOUNDRY_PROJECT_ENDPOINT` | Endpoint vašeho Foundry projektu (`https://<account>.services.ai.azure.com/api/projects/<project>`). Čte ji agentův `FoundryChatClient` **a** pomocník pro hodnocení. |
-   | `FOUNDRY_MODEL` | Nasazení modelu, na kterém **runují agenti** (např. `gpt-5.1`). |
-   | `VECTOR_STORE_ID` | Vektorové úložiště adresáře zaměstnanců vytvořené v Lekci 2 |
-   | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | Nasazení modelu používané **evaluátory** (výchozí `FOUNDRY_MODEL`, potom `gpt-5.1`) |
+   |----------|---------|
+   | `FOUNDRY_PROJECT_ENDPOINT` | Koncový bod projektu Foundry (`https://<account>.services.ai.azure.com/api/projects/<project>`). Čtou jej agenti `FoundryChatClient` **a** pomocník pro evaluaci. |
+   | `FOUNDRY_MODEL` | Nasazení modelu, na kterém běží **agenti** běží (např. `gpt-5.1`). |
+   | `FOUNDRY_CODING_MODEL` | Nasazení pro požadavky na programování (má výchozí hodnotu `gpt-5-codex`). |
+   | `VECTOR_STORE_ID` | Vektorové úložiště zaměstnaneckého adresáře vytvořené v Lekci 2 |
+   | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | Nasazení modelu používané **evaluátory** (má výchozí hodnotu `FOUNDRY_MODEL`, poté `gpt-5.1`) |
 
-> Agenti používají `FoundryChatClient`, který čte konfiguraci z proměnných s prefixem `FOUNDRY_`
-> (`FOUNDRY_PROJECT_ENDPOINT`, `FOUNDRY_MODEL`). Cloudový pomocník pro hodnocení
-> používá SDK `azure-ai-projects` a při neexistenci `AZURE_AI_PROJECT_ENDPOINT` použije `FOUNDRY_PROJECT_ENDPOINT`
-> — takže tyto dvě `FOUNDRY_` proměnné jsou dostačující ke spuštění celé lekce.
->
-> Evaluátoři sami jsou poháněni modelem, takže `AZURE_AI_MODEL_DEPLOYMENT_NAME`
-> určuje, které nasazení bude hodnotit — nemusí to být stejný model, jaký používají
+> Samotné evaluátory využívají model, takže `AZURE_AI_MODEL_DEPLOYMENT_NAME`
+> určuje nasazení, které provádí hodnocení — nemusí jít o stejný model, který používají vaši
 > agenti.
-
 
 ---
 
-## Pracovní postup, který hodnotíme
+## Pracovní postup, který evaluujeme
 
-Abychom něco ohodnotili, musíme to nejdřív spustit. Tato lekce znovu používá víceagentní pracovní postup **Developer Onboarding**: koordinátor **triage** předává práci třem specialistům.
-
+Než něco vyhodnotíte, musíte to nejdřív spustit. Tato lekce znovu využívá pracovní postup **Developer Onboarding**
+s více agenty: koordinátor pro **třídění požadavků** předává úkol třem specialistům.
 
 ```mermaid
 flowchart TD
-    User([Nový vývojář]) --> Triage[Koordinátor<br/>triážního agenta]
-    Triage -->|otázky o organizaci / lidech| Employee[Agent pro vyhledávání zaměstnanců<br/>nástroj pro hledání souborů]
-    Triage -->|školení / učení| Learning[Učební agent<br/>Microsoft Learn MCP]
-    Triage -->|pomoc s kódováním| Learning
-    Learning -->|předání s kontextem| Coding[Agent pro kódování<br/>generování kódu]
-    Employee -. captured responses .-> Evals[(Foundry<br/>Hodnocení)]
+    User([New developer]) --> Triage[Triage Agent<br/>coordinator]
+    Triage -->|org / people questions| Employee[Employee Search Agent<br/>file-search tool]
+    Triage -->|training / learning| Learning[Learning Agent<br/>Microsoft Learn MCP]
+    Triage -->|coding help| Learning
+    Learning -->|hands off with context| Coding[Coding Agent<br/>code generation]
+    Employee -. captured responses .-> Evals[(Foundry<br/>Evaluations)]
     Learning -. captured responses .-> Evals
     Coding -. captured responses .-> Evals
     Triage -. captured responses .-> Evals
 ```
 
-Pracovní postup je postaven na orchestrace handoff rámce Microsoft Agent Framework. Klíčový
-princip hodnocení je, že **každý tah agenta je perzistentně uložen na serveru** a identifikován
-`response_id`. Tyto ID pak předáváme hodnotící službě.
+Pracovní postup je sestaven pomocí **předávání řízení** v orchestrace Microsoft Agent Framework. Klíčovou
+myšlenkou evaluace je, že **každé kolo agenta se ukládá na straně serveru** a je identifikováno pomocí
+`response_id`. Právě tato ID předáváme evaluační službě.
 
 ---
 
-## Pipeline hodnocení krok za krokem
+## Postup evaluace krok za krokem
 
-Skript [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py) implementuje šestikrokovou pipeline. Zde je, co každý krok dělá
-a proč.
+[`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py) implementuje šestikrokový postup. Tady je popis jednotlivých kroků
+a jejich účelu.
 
-### Krok 1 — Spusťte pracovní postup a sledujte response ID
+### Krok 1 — Spusťte pracovní postup a sledujte ID odpovědí
 
-Pracovní postup se spouští s `run_stream(...)` a jakmile se streamují události zpět, kód zaznamenává
-`response_id` a `conversation_id` vytvořené každým agentem. Perzistentní odpovědi jsou surový
-materiál pro hodnocení — hodnotíte *skutečné* odpovědi ve výrobním tvaru, ne znovu generované.
+Ukázka předává `store=True` do výchozích možností každého agenta a spouští `workflow.run(query, stream=True)`. U každého agenta zaznamenává každé jedinečné `AgentResponseUpdate.response_id`. ID odpovědi identifikuje jednu uloženou odpověď modelu, nikoli celou konverzaci. Uložené odpovědi jsou původním
+materiálem pro evaluaci — hodnotíte *skutečné* odpovědi odpovídající produkčnímu prostředí, nikoli nově vygenerované
+odpovědi.
 
+### Krok 2 — Shrňte zachycená data
 
-### Krok 2 — Shrňte, co bylo zaznamenáno
+Rychlý souhrn vypíše počet odpovědí vytvořených jednotlivými agenty, takže můžete ověřit, že pracovní postup
+skutečně zapojil agenty, které chcete hodnotit.
 
-Krátké shrnutí vytiskne, kolik odpovědí každý agent vytvořil, abyste si potvrdili, že pracovní postup
-skutečně vyzkoušel agenty, které chcete hodnotit.
+### Krok 3 — Načtěte finální odpovědi
 
-### Krok 3 — Získejte konečné odpovědi
+U každého agenta se načte jeho poslední `response_id` prostřednictvím klienta projektu kompatibilního s OpenAI
+klienta (`project_client.get_openai_client().responses.retrieve(...)`) a můžete si prohlédnout
+text, který bude hodnocen.
 
-Pro každého agenta se poslední `response_id` vyhledá přes projektového OpenAI-kompatibilního
-klienta (`project_client.get_openai_client().responses.retrieve(...)`), abyste viděli text,
-který bude hodnocen.
+### Krok 4 — Vytvořte evaluaci
 
-### Krok 4 — Vytvořte hodnocení
-
-Hodnocení se vytvoří se čtyřmi **vestavěnými Foundry evaluátory**:
+Evaluace se vytvoří se čtyřmi **vestavěnými evaluátory Foundry**:
 
 | Evaluátor | `evaluator_name` | Co měří |
-|-----------|------------------|----------|
+|-----------|------------------|------------------|
 | Relevance | `builtin.relevance` | Odpovídá odpověď na požadavek uživatele? |
-| Základnost | `builtin.groundedness` | Je odpověď podložena získanými/datovými z nástrojů (není halucinována)? |
-| Přesnost volání nástroje | `builtin.tool_call_accuracy` | Byly zavolány správné nástroje se správnými argumenty? |
-| Využití výstupu nástroje | `builtin.tool_output_utilization` | Použil agent skutečně výsledky nástroje ve své odpovědi? |
+| Zakotvenost | `builtin.groundedness` | Je odpověď podložená načtenými/daty nástrojů (a nejde o halucinaci?)? |
+| Přesnost volání nástrojů | `builtin.tool_call_accuracy` | Byly zavolány správné nástroje se správnými argumenty? |
+| Využití výstupů nástrojů | `builtin.tool_output_utilization` | Využil agent výsledky nástroje ve své odpovědi? |
 
-Každý hodnotitel je inicializován s nasazením pojmenovaným podle `AZURE_AI_MODEL_DEPLOYMENT_NAME`.
+Každý evaluátor se inicializuje nasazením určeným pomocí `AZURE_AI_MODEL_DEPLOYMENT_NAME`.
 
-> **Proč právě těchto čtyři?** Relevance a základnost měří *kvalitu odpovědi*; dva nástroje pro hodnocení měří *agentní chování* — část, kterou tradiční metriky NLP zcela opomíjejí. Pro systém využívající nástroje a více agentů jsou metriky nástrojů často místem, kde se skutečné regrese skrývají.
+> **Proč právě tyto čtyři?** Relevance a zakotvenost měří *kvalitu odpovědi*; dva evaluátory nástrojů
+> měří *agentní chování* — tedy aspekt, který tradiční metriky NLP zcela přehlížejí. U systému, který
+> používá nástroje a více agentů, se skutečné regrese často skrývají právě v metrikách nástrojů.
 
+### Krok 5 — Spusťte evaluaci
 
+Zachycená `response_id`ID se předají do `evals.runs.create(...)` jako zdroj dat. Služba
+znovu zpracuje každou uloženou odpověď pomocí všech evaluátorů.
 
-### Krok 5 — Spusťte vyhodnocení
+### Krok 6 — Sledujte průběh a čtěte výsledky
 
-Zachycené `response_id`s jsou předány do `evals.runs.create(...)` jako zdroj dat. Služba pak každou uloženou odpověď přehraje přes všechny hodnotitele.
-
-
-### Krok 6 — Sledujte a čtěte výsledky
-
-Kód polluje běh, dokud není `completed` nebo `failed`, poté vytiskne počty výsledků a **`report_url`** — hluboký odkaz do portálu Foundry, kde můžete zkontrolovat skóre po jednotlivých metrikách, počty úspěchů/neúspěchů a jednotlivé hodnocené odpovědi.
-
-
+Po dokončení ukázka vypíše počet výsledků a
+**`report_url`** — přímý odkaz na portál Foundry, kde si můžete prohlédnout skóre jednotlivých metrik,
+úspěšná/a neúspěšná spuštění i jednotlivé hodnocené odpovědi. Neúspěšné nebo zrušené spuštění vyvolá chybu. Ukázka přestane kontrolovat stav po 15 minutách; tím se cloudové spuštění **nezruší** . Pomocí vypsaného ID zkontrolujte portál.
 
 ---
 
-## Spusťte to
+## Spuštění
 
 ```bash
-cd lesson-3-agent-evals
-python agent-evals.py
+python lesson-3-agent-evals/agent-evals.py
 ```
 
-Ve výchozím nastavení vyhodnotí první příklad dotazu
-(`"I'm new here! Has anyone worked at Microsoft here?"`). Ve funkci `run_evaluation_workflow()` jsou zahrnuty další dva příklady dotazů s více záměry — změňte proměnnou `query` a vyzkoušejte scénáře směrování,
-které aktivují více agentů v jednom běhu.
-
+Ve výchozím nastavení se vyhodnocuje první ukázkový dotaz
+(`"I'm new here! Has anyone worked at Microsoft here?"`). Další dva ukázkové dotazy pro učení a programování
+jsou zahrnuty v `run_evaluation_workflow()` — změňte proměnnou `query` a vyzkoušejte scénáře směrování
+které v rámci jednoho spuštění zapojí více agentů.
 
 Očekávaný průběh v konzoli:
 
@@ -183,57 +176,64 @@ Step 6: Monitoring Evaluation
 
 ---
 
-## Monitorování a sledování
+## Pozorovatelnost a trasování
 
-Hodnocení vám říkají, *jak dobré* odpovědi byly; **monitorování** vám říká, *co se stalo*, aby je vyprodukovalo — každé přepojení agenta, volání nástroje, počet tokenů a latence. V Microsoft Foundry
-agentní běhy vydávají stopy OpenTelemetry, které můžete zobrazit v portálu, a Agent Framework je může exportovat do Azure Monitor / Application Insights jediným voláním:
+Evaluace vám řeknou, *jak dobré* byly odpovědi; **pozorovatelnost** vám řekne, *co se stalo*
+při jejich vytváření. Evaluační skript používá uložená ID odpovědí, nezapíná trasování a nevyžaduje prostředek Application Insights. Chcete-li trasování povolit, připojte k projektu Application Insights, nainstalujte volitelný exportér do virtuálního prostředí a jednou jej zapněte v `create_agents`, hned po vytvoření `triage_client`:
 
-```python
-from agent_framework.foundry import FoundryChatClient
-
-client = FoundryChatClient()
-client.configure_azure_monitor()   # exportovat trasování + metriky do Application Insights
+```bash
+python -m pip install "azure-monitor-opentelemetry>=1.8.10,<2"
 ```
 
+```python
+await triage_client.configure_azure_monitor(enable_sensitive_data=False)
+```
 
-zda nástroj pro vyhledávání v souborech nic nevrátil, nebo vrátil data, která agent pak ignoroval (což je právě to, co hodnotí využití výstupu nástroje).
-
-
-
+Trasování použijte k prošetření nízkého skóre: například zda agent pro zaměstnance vůbec zavolal vyhledávání souborů. U skutečných údajů o zaměstnancích ponechte zaznamenávání citlivého obsahu vypnuté. Příjem a uchovávání telemetrie mohou být zpoplatněny.
 
 ---
 
-## Od „běhů“ k „dobrým výsledkům“: jak to používat v praxi
+## Od „běží“ k „je dobrý“: jak to využít v praxi
 
-- **Předběžná brána.** Proveďte hodnocení na pevné sadě reprezentativních dotazů před
-  propagací nového promptu nebo modelu. Porovnejte skóre s předchozí verzí — pokles považujte za
+- **Kontrola před vydáním.** Před
+  nasazením nového promptu nebo modelu spusťte evaluace nad pevnou sadou reprezentativních dotazů. Porovnejte skóre s předchozí verzí — pokles považujte za
   regresi.
-- **Noční signál kvality.** Naplánujte hodnocení, aby zachytilo drift dat nebo změny závislostí.
-- **Spojte s kouřovými testy.** [Kouřový test Lekce 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
-  je vaše rychlá brána pro každé nasazení; hodnocení jsou pomalejší, hlubší kvalitní brána. Spusťte levnou
-  verzi při každém merge a drahou verzi podle plánu nebo před vydáním.
-
+- **Noční signál kvality.** Naplánujte evaluaci, která zachytí odchylky způsobené změnami dat nebo
+  závislostí.
+- **Kombinujte se základními testy.** Spusťte [základní test z Lekce 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
+  proti nasazenému koncovému bodu. Pro hlubší kontrolu kvality používejte evaluace podle plánu nebo před vydáním; v tomto kurzu se žádná z těchto kontrol nespouští automaticky při každém sloučení.
 
 ---
 
-## Poznámka k modernizaci
+## Poznámka ke kompatibilitě SDK
 
-Tento příklad je převeden na aktuální API Microsoft Agent Framework Foundry
-(`agent_framework.foundry`). Pokud upravujete kód, podívejte se do kořenového repozitáře na
-[`MIGRATION-GUIDE.md`](../MIGRATION-GUIDE.md) pro ověřené před/po mapování importů a klientů (například `AzureAIClient` -> `FoundryChatClient` a konstrukce hostovaných nástrojů přes
-`client.get_file_search_tool(...)` / `client.get_mcp_tool(...)`). Koncepty hodnocení a výše uvedený
-šestistupňový pipeline zůstávají touto migrací beze změny.
+Ukázka používá klienta OpenAI vymezeného pro projekt a [evaluační kontrakt uložených odpovědí](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation-deployed-interactions). Při práci s průvodcem ponechte připnuté závislosti kurzu. Pokud metrika specifická pro nástroj nemá skóre, ověřte, zda daná odpověď skutečně obsahovala volání nástroje nebo jeho výstup; odpověď, která pouze předává řízení, není úplnou odpovědí.
 
+Knihovna klienta OpenAI může zobrazit upozornění na zastaralé rozhraní Evals API od OpenAI. Tato ukázka volá **koncový bod vašeho projektu Foundry**, nikoli `api.openai.com`; informace o kontraktu služby Azure najdete ve výše uvedené příručce Microsoft Foundry.
+
+---
+
+## Kam dál
+
+Evaluace nekončí spuštěním do produkce. [Lekce 12](../lesson-12-production-monitoring/README.md) průběžně vyhodnocuje skóre živého provozu, [Lekce 9](../lesson-9-agent-optimizer/README.md) využívá evaluační datovou sadu k automatickému zlepšování agenta (v předběžné verzi)a [Lekce 13](../lesson-13-agent-cicd/README.md) mění evaluace a základní testy na kontroly při vytváření žádostí o začlenění změn.
 
 ---
 
 ## Zdroje
 
-- [Vyhodnocení generativních AI modelů a aplikací (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-approach-gen-ai)
-- [Vestavěné hodnotitele pro generativní AI](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-evaluators/agent-evaluators)
-- [Monitorování v Microsoft Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/observability)
+- [Evaluace generativních modelů AI a aplikací (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-approach-gen-ai)
+- [Vestavěné evaluátory pro generativní AI](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-evaluators/agent-evaluators)
+- [Pozorovatelnost v Microsoft Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/observability)
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
-- [Orchestrace předání agenta](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff)
+- [Orchestrace předávání řízení mezi agenty](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff)
+- [Přehled Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Agenti promptů ve Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Použití Microsoft Copilot harness s agenty promptů (předběžná verze)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Oznámení Microsoft Copilot harness a odolnost hostovaných agentů](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agenti využívající Microsoft Copilot harness v Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Porovnání deklarativních agentů a agentů s vlastním modulem pro Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Integrace Microsoft Agent Framework s Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Přehled trasování agentů a související náklady](https://learn.microsoft.com/en-us/azure/foundry/observability/concepts/trace-agent-concept)
 
 ---
 

@@ -1,175 +1,272 @@
-# Lektion 5: Produktionshostade agenter — Lagring, minne & styrning
+# Lektion 5: Värdbaserade agenter i produktion – lagring, minne och styrning
 
-I [Lektion 4](../lesson-4-agentdeployment/README.md) distribuerade du Developer Onboarding
-Agent som en **Microsoft Foundry Hostad Agent** och satte en ChatKit-frontend framför den. Den
-lektionen svarade på *"hur levererar jag en agent?"*. Den här lektionen svarar på de frågor som kommer härnäst
-i ett företag: **Var lagras min agents data? Vem kontrollerar den? Hur uppfyller jag krav på efterlevnad,
+I [lektion 4](../lesson-4-agentdeployment/README.md) distribuerade du Developer Onboarding
+Agent som en **Microsoft Foundry Hosted Agent** och placerade ett ChatKit-gränssnitt framför den. Den
+lektionen besvarade frågan *"hur levererar jag en agent?"*. Den här lektionen besvarar frågorna som följer
+i en företagsmiljö: **Var lagras min agents data? Vem kontrollerar dem? Hur uppfyller jag kraven på efterlevnad,
 nätverk och styrning?**
 
-Den allra viktigaste idén i denna lektion är skillnaden mellan en **Hostad Agent** och en
-**Capability Host** — två begrepp som är lätta att förväxla men löser helt olika
+Den viktigaste idén i den här lektionen är skillnaden mellan en **Hosted Agent** och en
+**Capability Host** – två begrepp som är lätta att förväxla men som löser helt olika
 problem.
 
-## Läromål
+## Lärandemål
 
-I slutet av denna lektion kommer du att kunna:
+Efter den här lektionen kommer du att kunna:
 
-- Förklara vad en **Hostad Agent** ger dig (Microsoft-hanterad körning) och vad den **inte** gör.
+- Förklara vad en **Hosted Agent** ger dig (körning hanterad av Microsoft) och vad den **inte ger**.
+- Välja vem som ansvarar för orkestreringen: en promptagent, Microsoft Copilot harness **(förhandsversion)** i
+  Foundry eller din kod för den värdbaserade agenten.
 - Förklara vad en **Capability Host** är och exakt när du behöver en.
-- Välja mellan **grundläggande agentuppsättning** (Microsoft-hanterad lagring) och **standardagentuppsättning**
-  (använd egna Azure-resurser).
-- Förstå hur **samtalshistorik, filuppladdningar och vektorbutiker** sparas och hur
-  du omdirigerar dem till din egen Azure Cosmos DB, Azure Storage och Azure AI Search.
-- Tillämpa styrningskontroller: datasuveränitet, privat nätverk och **godkännande av hostade MCP-verktyg**.
+- Välja mellan **grundläggande agentkonfiguration** (lagring hanterad av Microsoft) och **standardkonfiguration för agenter**
+  (egna Azure-resurser).
+- Förstå hur **konversationshistorik, filuppladdningar och vektorlager** lagras beständigt och hur
+  du styr om dem till din egen Azure Cosmos DB, Azure Storage och Azure AI Search.
+- Tillämpa styrningskontroller: datasuveränitet, privata nätverk och **godkännande av Hosted MCP-verktyg**.
 
 ---
 
 ## Förkunskaper
 
-1. Genomförd [Lektion 4](../lesson-4-agentdeployment/README.md) — du har en hostad agent distribuerad.
-2. Ett **Microsoft Foundry**-projekt och ett Azure-konto med behörighet att skapa resurser
+1. Du har slutfört [lektion 4](../lesson-4-agentdeployment/README.md) – du har distribuerat en värdbaserad agent.
+2. Ett **Microsoft Foundry** -projekt och ett Azure-konto med behörighet att skapa resurser
    (Cosmos DB, Storage, Azure AI Search) och tilldela roller i prenumerationen/resursgruppen.
-3. **Azure CLI** autentiserad: `az login` (och `az account set --subscription <id>` om du har
-   mer än en prenumeration).
-4. **Azure Developer CLI** (`azd`) installerad — används för provisioneringsflödet i standarduppsättningen.
-5. **Python 3.12+** med kursens beroenden installerade (`pip install -r ../requirements.txt`).
-6. En aktuell, ej pensionerad modellutplacering (till exempel `gpt-5.1`). Undvik pensionerade GPT-4o / GPT-4.1.
+3. **Azure CLI** är autentiserat: `az login` (och `az account set --subscription <id>` om du har
+   fler än en prenumeration).
+4. Om du följer den valfria etableringsproceduren behöver du **Azure CLI med Bicep** och kvot för
+   den valda modellen, SKU:n och regionen. Ingen installation av Python-paket krävs för den här lektionen.
 
-> Den här lektionen är mest konceptuell och fokuserad på kontrollplanet. Du kan läsa den från början till slut utan
-> att provisionera något, och sedan använda övningarna när du är redo att konfigurera en
-> standarduppsättning.
-
----
-
-## 1. Hostade agenter: vad Foundry hanterar åt dig
-
-En **Hostad Agent** är en agent vars *körningsmiljö* är helt hanterad av Microsoft
-Foundry Agent Service. När du distribuerar en hostad agent (som du gjorde i Lektion 4), tillhandahåller Foundry:
-
-- **Beräkning** — runtime som kör din agentkod och verktyg.
-- **Skalning** — repliker skalas upp och ner med belastning (se `agent.yaml` `scale` i Lektion 4).
-- **Identitet** — en hanterad identitet för agenten, så den autentiserar till Azure utan hemligheter.
-- **Observerbarhet** — spårning och telemetri (se Lektion 3:s avsnitt om observerbarhet).
-- **Sessionshantering** — trådar/samtal, så att flerstegs-chattar "kommer ihåg" tidigare steg.
-
-> **Nyckelpoäng:** Du behöver **inte** konfigurera en Capability Host bara för att *köra* en Hostad
-> Agent. En hostad agent fungerar direkt på Microsoft-hanterad infrastruktur.
+> Den här lektionen är huvudsakligen konceptuell och fokuserar på kontrollplanet. Du kan läsa den från början till slut utan att
+> etablera något och sedan använda de praktiska övningarna när du är redo att konfigurera en
+> standardkonfiguration.
 
 ---
 
-## 2. Hostade agenter vs Capability Hosts
+## 1. Hosted Agents: vad Foundry hanterar åt dig
 
-**Hostade agenter och Capability Hosts löser olika problem.**
+En **Hosted Agent** är en agent vars *körningsmiljö* hanteras helt av Microsoft
+Foundry Agent Service. När du distribuerar en värdbaserad agent (som du gjorde i lektion 4), tillhandahåller Foundry:
 
-**Hostade agenter** tillhandahåller Microsoft-hanterad körningsmiljö, inklusive beräkning, skalning,
-identitet, observerbarhet och sessionshantering. Du behöver **inte** Capability Hosts bara för att köra
-en Hostad Agent.
+- **Beräkningsresurser** – körningsmiljön som kör din agentkod och dina verktyg.
+- **Dimensionering av beräkningsresurser** – Foundry hanterar tilldelningen av sandlådor; `azure.yaml` från lektion 4 begär
+  CPU och minne för varje sandlåda.
+- **Identitet** – en hanterad identitet för agenten, så att den kan autentisera sig mot Azure utan hemligheter.
+- **Observerbarhet** – spårning och telemetri (se avsnittet om observerbarhet i lektion 3).
+- **Sessionshantering** – plattformen hanterar värdbaserade sessioner. Anropare måste fortfarande identifiera
+  konversationen, kedja ihop svar eller skicka den historik som behövs för nästa tur.
+
+> **Viktig poäng:** Du behöver **inte** konfigurera en Capability Host bara för att *köra* en Hosted
+> Agent. En värdbaserad agent fungerar direkt på infrastruktur som hanteras av Microsoft.
+
+> **Värdalternativ (förhandsversion).** Som standard driver Foundry även beräkningsresurserna. Om din
+> organisation måste köra agentarbetslaster inom sin egen Kubernetes-miljö kan Foundry vara värd för
+> samma containeragent i ett **AKS-kluster som du äger**. Då ansvarar du själv för klusterdriften och vissa funktioner skiljer sig åt.
+> Se [lektion 8](../lesson-8-hosted-agents-on-aks/README.md).
+
+### Hantera en distribuerad värdbaserad agent
+
+Från den **initierade distributionskatalogen** i lektion 4 kan du inspektera versionen och dess anropsbara
+slutpunkt. `show` visar om versionen är aktiv; `endpoint show` visar hur klienter kan
+nå den. Inget av kommandona skickar en modellbegäran.
+
+```bash
+azd ai agent show --output json
+azd ai agent endpoint show --output json
+azd ai agent sessions create
+azd ai agent sessions list
+```
+
+Använd det `agent_session_id` som returneras av `create` för `SESSION_ID` nedan (Bash). Den här sessionen är
+en VM-isolerad sandlåda, **inte** en konversationslogg. Normalt skapas en åt dig vid det första anropet;
+skapa en uttryckligen när du behöver förbereda en fil före den första begäran.
+
+```bash
+SESSION_ID="<agent_session_id>"
+azd ai agent sessions show "$SESSION_ID"
+azd ai agent files list --session-id "$SESSION_ID"
+azd ai agent monitor --session-id "$SESSION_ID" --type system --tail 10
+azd ai agent sessions stop "$SESSION_ID"
+azd ai agent sessions delete "$SESSION_ID"
+```
+
+`stop` frigör aktiva beräkningsresurser och bevarar filerna i en vanlig session; `delete` tar permanent
+bort sessionen och dess filer. Inget av detta ersätter borttagning av en Responses-konversation.
+Foundry skalar **per session**, inte per replik: CPU och RAM som tilldelats i lektion 4 debiteras
+för varje aktiv sandlåda, inklusive inaktiv tid fram till viloläge. Kontrollera [värdbaserade agenters regionala
+tillgänglighet och priser](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agents#limits-pricing-and-availability)
+innan du väljer distributionsregion. Inga förhandsversionsinställningar behövs för den här övningen.
+Om du vill anropa agenten automatiskt enligt ett schema eller vid en händelse, se [lektion 10: rutiner](../lesson-10-routines/README.md) (förhandsversion).
+För utvärderingsspärrar för pull requests, röktester, stegvis distribution och uppflyttning, se
+[lektion 13: CI/CD för agenter](../lesson-13-agent-cicd/README.md).
+
+---
+
+## 2. Hosted Agent, promptagent eller Copilot harness?
+
+I [lektion 1](../lesson-1-agent-design/README.md#choosing-an-agent-type)valde du en agenttyp
+innan du valde distributionsdetaljer. En **Hosted Agent** handlar om *var din agent körs*, men
+valet av typ och körningsmiljö avgör också **vem som ansvarar för orkestreringen**. Att Foundry är värd för
+din kod betyder inte att Foundry definierar dess kontrollflöde.
+
+| Val i Foundry | Vem ansvarar för orkestreringen? | Vad du underhåller | Välj detta när |
+|---|---|---|---|
+| **Promptagent** | Foundry samordnar den konfigurerade modellen och verktyg som stöds | En versionshanterad definition: modell, instruktioner och verktyg | Konfigurationen räcker för uppgiften |
+| **Promptagent med Microsoft Copilot harness (förhandsversion)** | Microsoft driver den hanterade loopen, verktyg, färdigheter, arbetsytan i sandlådan och inbyggd delegering till underagenter | Promptagentens definition samt granskade verktyg och färdigheter | Du behöver arbeta med verktyg, färdigheter, filer eller kommandon i flera steg utan att driva körningsmiljön |
+| **Värdbaserad agent** | Du ansvarar för ramverket och programmets kontrollflöde; Foundry hanterar värdmiljön | Kod, container, beroenden, mellanprogramvara och återställningsbeteende | Du behöver anpassat tillstånd, förgreningar, mänskliga godkännanden, överlämningar eller orkestrering av flera agenter |
+
+Harness är ett **val av körningsmiljö för en promptagent**, inte en annan agenttyp. Promptagenter
+med eller utan harness anropas via Responses API. Välj en värdbaserad agent om
+du behöver ändra ramverket, beroendena eller processmodellen i stället för att konfigurera den
+hanterade loopen. Resiliens vid långvarig körning för värdbaserade agenter blev allmänt tillgänglig den
+**28 oktober 2026**; ditt program behöver fortfarande kontrollpunkter och skydd mot dubbla åtgärder.
+Funktionen aktiveras inte bara genom att en konversation sparas.
+
+> **Viktig poäng:** Microsoft Copilot harness i Foundry är en **(förhandsversion)**. Välj den endast när
+> agenten skapas; det går inte att byta på en befintlig agent. Egna modeller
+> stöds inte och Microsoft rekommenderar inte denna körningsmiljö i förhandsversion för produktionsarbetslaster.
+
+Håll beslutet om data separat. **Capability Hosts** avgör fortfarande var Agent Service-data som stöds
+lagras, oavsett vilken agenttyp du väljer; de väljer inte orkestreringsmotor.
+Harnessens konversationsarbetsyta ersätter inte beständig lagring av utdata, och en
+Capability Host är inte en inställning som styr om varje sandlådefil eller externt verktygs data.
+Granska lagrings- och godkännandegränserna för varje ansluten tjänst.
+
+Copilot Studio erbjuder också Microsoft Copilot harness vid sidan av sin standardharness.
+Dess funktion för att skapa med naturligt språk **(förhandsversion)**, färdigheter, hooks, inbyggd Code Interpreter och minne
+**(förhandsversion)** har egna supportvillkor och debitering baserad på användning av Copilot Credits.
+Studios uppgradering **(förhandsversion)** skapar en ny harness-agent från en standardagent i stället för att
+ändra den befintliga agenten direkt.
+Överför inte Foundrys begränsningar för förhandsversioner eller antaganden om debitering till en annan plattform.
+
+---
+
+## 3. Hosted Agents kontra Capability Hosts
+
+**Hosted Agents och Capability Hosts löser olika problem.**
+
+**Hosted Agents** tillhandahåller körningsmiljön som hanteras av Microsoft, inklusive beräkningsresurser, skalning,
+identitet, observerbarhet och sessionshantering. Du behöver **inte** Capability Hosts enbart för att köra
+en Hosted Agent.
 
 **Capability Hosts** krävs bara när du vill att Agent Service ska använda **kundägda
-resurser** istället för Microsoft-hanterad lagring. Om du är nöjd med standard
-Microsoft-hanterad lagring, vektorsökning och samtalspersistens, **krävs ingen Capability Host
-konfiguration.**
+resurser** i stället för lagring som hanteras av Microsoft. Om du är nöjd med standardalternativen
+lagring, vektorsökning och beständig konversationslagring som hanteras av Microsoft krävs **ingen konfiguration
+av Capability Host.**
 
-Om din organisation kräver **datasuveränitet, privat nätverk, efterlevnadskontroller eller
-lagring i dina egna Azure Cosmos DB-, Azure Storage-konton och Azure AI Search-resurser**, då
-konfigurerar du Capability Hosts för att koppla Agent Service till dessa resurser.
+Om din organisation kräver **datasuveränitet, efterlevnadskontroller eller lagring i dina egna
+Azure Cosmos DB-, Azure Storage Account- och Azure AI Search-resurser**, konfigurerar
+du Capability Hosts för att ansluta Agent Service till dessa resurser.
+Välj nätverkslösning separat: privata nätverk stöds med både grundläggande konfiguration och standardkonfiguration,
+under förutsättning att [nätverkskraven uppfylls](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/networking-options).
 
-I en mening:
+Sammanfattat i en mening:
 
-> En **Hostad Agent** handlar om *var din agent körs*. En **Capability Host** handlar om *var din
-> agents data finns*.
+> En **Hosted Agent** handlar om *var din agent körs*. En **Capability Host** handlar om *var din
+> agents data lagras*.
 
-| Bekymmer | Hostad Agent | Capability Host |
+| Område | Hosted Agent | Capability Host |
 |---------|--------------|-----------------|
-| Beräkning / skalning / identitet | ✅ Tillhandahållen | — |
-| Observerbarhet / spårning | ✅ Tillhandahållen | — |
-| Samtals- & trådsessionshantering | ✅ Tillhandahållen | Omdirigerar *var det lagras* |
-| Var samtalshistoriken lagras | Microsoft-hanterad som standard | Din Azure Cosmos DB |
-| Var uppladdade filer lagras | Microsoft-hanterad som standard | Ditt Azure Storage-konto |
-| Var vektorinbäddningar lagras | Microsoft-hanterad som standard | Din Azure AI Search |
-| Krävs för att köra en agent? | ✅ Ja (det *är* agentvärden) | ❌ Nej — valfritt |
-| Krävs för datasuveränitet / BYO-lagring? | ❌ Ej tillräckligt ensam | ✅ Ja |
+| Beräkningsresurser / skalning / identitet | ✅ Tillhandahålls | — |
+| Observerbarhet / spårning | ✅ Tillhandahålls | — |
+| Hantering av konversations- och trådsessioner | ✅ Tillhandahålls | Styr om *var de lagras* |
+| Var konversationshistorik lagras | Hanteras av Microsoft som standard | Din Azure Cosmos DB |
+| Var uppladdade filer lagras | Hanteras av Microsoft som standard | Ditt Azure Storage Account |
+| Var vektorinbäddningar lagras | Hanteras av Microsoft som standard | Din Azure AI Search |
+| Krävs för att köra en agent? | Endast om du väljer agenttypen Hosted Agent | ❌ Nej – valfritt |
+| Krävs för datasuveränitet / egen lagring? | ❌ Räcker inte i sig | ✅ Ja |
 
 ---
 
-## 3. Grundläggande vs standard agentuppsättning
+## 4. Grundläggande agentkonfiguration kontra standardkonfiguration
 
-Foundry beskriver de två datakonfigurationerna som **grundläggande** och **standard** agentuppsättning.
+Foundry beskriver de två datakonfigurationerna som **grundläggande** och **standard** agentkonfiguration.
 
 ```mermaid
 flowchart TD
-    Q{"Behöver du data suveränitet,<br/>privat nätverk eller lagring<br/>i dina egna Azure-resurser?"}
-    Q -->|Nej| BASIC
-    Q -->|Ja| STD
+    Q{"Do you need supported agent data<br/>stored in your own Azure resources?"}
+    Q -->|No| BASIC
+    Q -->|Yes| STD
 
-    subgraph BASIC["Grundläggande agentinställning (standard)"]
-        A1["Hostad agent"]
-        A1 --> M1["Microsoft-hanterad<br/>konversationslagring"]
-        A1 --> M2["Microsoft-hanterad<br/>fillagring"]
-        A1 --> M3["Microsoft-hanterad<br/>vektorsökning"]
+    subgraph BASIC["Basic agent setup (default)"]
+        A1["Hosted Agent"]
+        A1 --> M1["Microsoft-managed<br/>conversation storage"]
+        A1 --> M2["Microsoft-managed<br/>file storage"]
+        A1 --> M3["Microsoft-managed<br/>vector search"]
     end
 
-    subgraph STD["Standard agentinställning (Capability Hosts)"]
-        B1["Hostad agent"]
-        B1 --> C1["Din Azure Cosmos DB<br/>(threadStorageConnections)"]
-        B1 --> C2["Ditt Azure Storage-konto<br/>(storageConnections)"]
-        B1 --> C3["Din Azure AI Search<br/>(vectorStoreConnections)"]
+    subgraph STD["Standard agent setup (Capability Hosts)"]
+        B1["Hosted Agent"]
+        B1 --> C1["Your Azure Cosmos DB<br/>(threadStorageConnections)"]
+        B1 --> C2["Your Azure Storage Account<br/>(storageConnections)"]
+        B1 --> C3["Your Azure AI Search<br/>(vectorStoreConnections)"]
     end
 ```
 
-### När du ska stanna kvar på grundläggande uppsättning (ingen Capability Host)
+### När du kan behålla grundläggande konfiguration (ingen Capability Host)
 
-- Utveckling, prototypframställning och testning.
-- Interna verktyg där Microsoft-hanterad lagring uppfyller din datapolicy.
-- Du vill ha den snabbaste vägen till en fungerande agent med minsta möjliga infrastruktur.
+- Utveckling, prototypframtagning och testning.
+- Interna verktyg där lagring som hanteras av Microsoft uppfyller din policy för datahantering.
+- Du vill ha den snabbaste vägen till en fungerande agent med så lite infrastruktur som möjligt.
 
-### När du behöver standarduppsättning (Capability Hosts)
+### När du behöver standardkonfiguration (Capability Hosts)
 
-- **Datasuveränitet** — all agentdata måste stanna inom din Azure-prenumeration/region.
-- **Säkerhetskontroll** — du måste använda egna lagringskonton, databaser och söktjänster.
-- **Efterlevnad** — du har regulatoriska eller organisatoriska krav på var data lagras.
-- **Privat nätverk** — trafiken måste stanna inom ditt virtuella nätverk (använd eget virtuellt nätverk).
+- **Datasuveränitet** – Agent Service-data som stöds måste stanna inom din Azure-prenumeration/region.
+- **Säkerhetskontroll** – du måste använda egna lagringskonton, databaser och söktjänster.
+- **Efterlevnad** – du har lagstadgade eller organisatoriska krav på var data lagras.
 
-> **Rekommendation från Microsoft:** använd *separata* Foundry-konton/projekt för standard- vs
-> grundläggande uppsättning. Undvik att blanda uppsättningstyper inom samma Foundry-konto.
+Privata nätverk kräver inte i sig standardkonfiguration. Både grundläggande konfiguration och standardkonfiguration stöder
+egna virtuella nätverk; standardkonfiguration lagrar dessutom agentdata som stöds i dina resurser.
+
+> **Rekommendation från Microsoft:** använd *separata* Foundry-konton/projekt för standardkonfiguration respektive
+> grundläggande konfiguration. Befintliga agentdefinitioner, filer, konversationer och vektorlager **migreras
+> inte** när du byter lagring. Experimentera inte på ditt fungerande projekt från lektion 4.
 
 ---
 
-## 4. Hur Capability Hosts fungerar
+## 5. Så fungerar Capability Hosts
 
-En **Capability Host** är en underresurs som du konfigurerar på **två nivåer**: Foundry **konto**
-och Foundry **projekt**. Den talar om för Agent Service var agentdata ska lagras och behandlas:
-samtalshistorik, filuppladdningar och vektorbutiker.
+En **Capability Host** är en underresurs som du konfigurerar på **två nivåer**: Foundry- **kontot**
+och Foundry- **projektet**. Den anger för Agent Service var agentdata ska lagras och bearbetas:
+konversationshistorik, filuppladdningar och vektorlager.
 
 Två regler är viktigast:
 
-1. **Konto före projekt.** Du kan inte skapa en projektspecifik capability host om inte en
-   kontonivå capability host redan finns.
-2. **Ingen arv av konfiguration.** Den **projektspecifika** capability host är vad Agent Service
-   faktiskt läser för att bestämma vilka lager-/samtals-/vektorresurser som ska användas. Kontonivå
-   anslutningar används *inte* automatiskt av ett projekt — projektets capability host måste
+1. **Konto före projekt.** Du kan inte skapa en capability host för ett projekt om det inte
+   redan finns en capability host på kontonivå.
+2. **Ingen konfiguration ärvs.** Det är **projektets** capability host som Agent Service
+   faktiskt läser för att avgöra vilka resurser för lagring/konversation/vektorer som ska användas. Anslutningar på kontonivå
+   används *inte* automatiskt av ett projekt – projektets capability host måste
    referera till dem uttryckligen.
 
-### Anslutningar som en standarduppsättning behöver
+### Anslutningar som en standardkonfiguration behöver
 
 Capability hosts refererar till **anslutningar** (skapade i ditt Foundry-konto/projekt) som pekar på
 dina Azure-resurser:
 
-| Capability host-egenskap | Lagrar | Din Azure-resurs |
+| Egenskap för capability host | Lagrar | Din Azure-resurs |
 |--------------------------|--------|---------------------|
-| `threadStorageConnections` | Agentdefinitioner + samtalshistorik | Azure Cosmos DB |
-| `storageConnections` | Filuppladdningar / blob-lagring | Azure Storage-konto |
-| `vectorStoreConnections` | Vektorinbäddningar för återvinning/sökning | Azure AI Search |
-| `aiServicesConnections` *(valfritt)* | Dina egna modellutplaceringar | Azure OpenAI |
+| `threadStorageConnections` | Agentdefinitioner och konversationshistorik | Azure Cosmos DB |
+| `storageConnections` | Filuppladdningar / bloblagring | Azure Storage Account |
+| `vectorStoreConnections` | Vektorinbäddningar för hämtning/sökning | Azure AI Search |
+| `aiServicesConnections` *(valfritt)* | Dina egna modelldistributioner | Azure OpenAI |
 
-Varje anslutning måste ha `authType`, `category`, `target` (tjänstens **endpoint-URL**, inte
-resurs-ID) och `metadata.ResourceId` (fullständigt Azure-resurs-ID) ifylld, annars kan inte Agent Service
-lösa resurserna vid körning.
+Varje anslutning måste ha `authType`, `category`, `target` (tjänstens **slutpunkts-URL**, inte
+resurs-ID:t), och `metadata.ResourceId` (det fullständiga Azure-resurs-ID:t) ifyllda, annars kan Agent Service
+inte identifiera resursen vid körning.
 
-### Konfigurera capability hosts (kontrollplan)
+### Konfigurera capability hosts (kontrollplanet)
 
-Capability hosts hanteras för närvarande via **Azure Resource Manager REST API** (det finns inget
-SDK för hantering av capability hosts än). Skapa först **konto** capability host:
+För en ny testmiljö kan du använda Microsofts [Bicep-mall för standardkonfiguration](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/41-standard-agent-setup).
+Den etablerar eller ansluter lagringstjänsterna, konfigurerar anslutningarna och rolltilldelningarna
+och skapar capability hosts i rätt ordning. Läs mallens parametrar **före**
+distributionen: välj `gpt-5.1` modellversion och kapacitet som stöds i din region i stället för att
+acceptera en standardmodell, och granska de valfria telemetriresurserna. Detta kan medföra kostnader
+även om ingen anropar agenten. Använd [konfigurationen för privata nätverk](https://learn.microsoft.com/azure/foundry/agents/how-to/virtual-networks)
+i stället för mallen för offentliga nätverk när det krävs.
+
+Följande **Azure Resource Manager** begäranden illustrerar endast de två resurserna för kapabilitetsvärdar
+de **inte** skapar de bakomliggande tjänsterna, behörigheterna eller anslutningarna. Börja med att
+skapa **konto-** kapabilitetsvärden och invänta en lyckad provisionering:
 
 ```http
 PUT https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{rg}/providers/Microsoft.CognitiveServices/accounts/{account}/capabilityHosts/{name}?api-version=2025-06-01
@@ -179,7 +276,7 @@ PUT https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{
 }
 ```
 
-Skapa sedan **projekt** capability host som refererar till dina anslutningar:
+Skapa sedan **projektets** kapabilitetsvärd som refererar till dina anslutningar:
 
 ```http
 PUT https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{rg}/providers/Microsoft.CognitiveServices/accounts/{account}/projects/{project}/capabilityHosts/{name}?api-version=2025-06-01
@@ -195,113 +292,162 @@ PUT https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{
 ```
 
 > **Begränsningar att komma ihåg:**
-> - **En capability host per nivå.** En andra på samma nivå ger `409 Conflict`.
-> - **Inga uppdateringar.** För att ändra konfigurationen måste du **ta bort och skapa om** capability host.
-> - **Radering är destruktiv.** Att ta bort en capability host tar bort agenters åtkomst till filer,
->   samtal och vektorbutiker den pekade på.
+> - **En kapabilitetsvärd per omfång.** En andra värd på samma omfång ger `409 Conflict`.
+> - **Inga uppdateringar.** Om du vill ändra konfigurationen måste du **ta bort och återskapa** kapabilitetsvärden.
+> - **Borttagning är destruktiv.** Om du tar bort en kapabilitetsvärd förlorar agenter åtkomsten till filerna,
+>   konversationerna och vektorlagren som den pekade på.
 
-### Verifiera att den fungerar
+### Kontrollera att det fungerar
 
-Efter konfiguration, kör ett testsamtal och bekräfta att:
+När konfigurationen är klar kör du en testkonversation och bekräftar att:
 
-- Samtal dyker upp i **din Azure Cosmos DB**.
-- Uppladdade filer finns i **ditt Azure Storage-konto**.
-- Vektordata finns i **ditt Azure AI Search-index**.
-
----
-
-## 5. Minne och kontexthantering
-
-"Sessionshantering" (en funktion för Hostad Agent) och "var trådar lagras" (en fråga för Capability Host)
-kombineras för att ge din agent **minne**:
-
-- En **tråd** (samtal) håller ordnade steg i en chatt. Responses API trådar anrop
-  samman via `previous_response_id` (det såg du i Lektion 4:s röktester).
-- Vid **grundläggande uppsättning** lever tråd-/samtalstillstånd i Microsoft-hanterad lagring.
-- Vid **standarduppsättning** sparas samma tillstånd i **din Azure Cosmos DB** via
-  `threadStorageConnections` — vilket ger dig hållbar, sökbar, suverän samtalshistorik.
-
-Detta är skillnaden mellan en agent som "kommer ihåg inom en session" och ett företags-
-system där varje samtal sparas inom din egen efterlevnadsgräns.
+- Konversationer visas i **din Azure Cosmos DB**.
+- Överförda filer visas i **ditt Azure Storage-konto**.
+- Vektordata visas i **ditt Azure AI Search-index**.
 
 ---
 
-## 6. Styrnings- och säkerhetschecklista
+## 6. Minnes- och kontexthantering
 
-Använd denna checklista när du promoverar en hostad agent från prototyp till produktion:
+”Sessionshantering” (en Hosted Agent-funktion) och ”var trådar lagras” (en Capability Host
+omfattar) ger tillsammans din agent **minne**:
 
-- [ ] **Bestäm grundläggande vs standard uppsättning** med frågor i §3 — dokumentera beslutet.
-- [ ] **Datasuveränitet:** om det krävs, konfigurera Capability Hosts så att samtalshistorik
-      (Cosmos DB), filer (Storage) och vektorer (AI Search) stannar inom din prenumeration/region.
-- [ ] **Privat nätverk:** för standarduppsättning, begränsa trafik med Bring Your Own Virtual
-      Network så att data inte kan lämna ditt nätverk (hjälper till att förhindra dataexfiltration).
-- [ ] **RBAC:** bevilja minsta privilegium. Skapande av capability hosts kräver **Contributor** på
-      Foundry-kontot; tilldelning av åtkomst till dina Azure-resurser kräver **User Access Administrator**
+- En Foundry **konversation** innehåller ordnade chattobjekt. Alternativt kan Responses API
+  kedja anrop via `previous_response_id`, som i rökningstesterna i lektion 4. Detta är inte
+  detsamma som att lagra godtyckligt processtillstånd eller komma ihåg alla tidigare chattar.
+- Med **grundläggande konfiguration**, ligger trådens/konversationstillstånd i Microsoft-hanterad lagring.
+- Med **standardkonfiguration**, sparas samma tillstånd i **din Azure Cosmos DB** via
+  `threadStorageConnections` — vilket ger dig beständig, sökbar och suverän konversationshistorik.
+
+ChatKit-tråden i **lektion 4** är en separat post i backendens SQLite-databas. Dess
+senaste objekt spelas upp igen vid nästa begäran. En Capability Host **flyttar** inte den
+databasen, spårningarna, MCP-trafiken eller data från externa verktyg till Cosmos DB. Ta hänsyn till dessa kopior
+separat när du utformar policyer för lagringstid, åtkomst och borttagning.
+
+**Långtidsminne (förhandsversion).** En konversation kommer ihåg en chatt. Om du vill komma ihåg fakta om en användare
+mellan separata konversationer använder du ett Foundry-minneslager, som behandlas i
+[lektion 14](../lesson-14-memory-and-skills/README.md).
+
+---
+
+## 7. Checklista för styrning och säkerhet
+
+Använd den här checklistan när du tar en värdbaserad agent från prototyp till produktion:
+
+- [ ] **Dokumentera agenttypen och valet av körmiljö;** lägg inte förhandsversioner av körmiljöer, till exempel
+      Microsoft Copilot-harnessen **(förhandsversion)** i Foundry, i produktion.
+- [ ] **Välj grundläggande eller standardkonfiguration** utifrån frågorna i §4 och dokumentera beslutet.
+- [ ] **Datasuveränitet:** om det krävs konfigurerar du Capability Hosts så att konversationshistoriken
+      (i Cosmos DB), filerna i (Storage)och vektorerna i (AI Search) stannar i din prenumerations/region.
+- [ ] **Privat nätverk:** välj en konfiguration med eget virtuellt nätverk som stöds för grundläggande eller
+      standardkonfiguration, och granska utgående beroenden i stället för att anta att all verktygstrafik stannar
+      i ditt nätverk.
+- [ ] **RBAC:** bevilja minsta möjliga behörighet. För att skapa kapabilitetsvärdar krävs **Contributor** för
+      Foundry-kontot; för att tilldela åtkomst till dina Azure-resurser krävs **User Access Administrator**
       eller **Owner**.
-- [ ] **Hostad MCP-verktygsstyrning:** granska varje MCP-server din agent kan anropa och ställ in ett
-      **godkännandeläge** (se §7). Exponera aldrig ett ogranskat externt verktyg för en produktionsagent.
-- [ ] **Observerbarhet:** bekräfta att spårning/telemetri är på (Lektion 3) så att du kan granska verktygsanrop.
-- [ ] **Kostnad:** BYO-resurser (Cosmos DB, AI Search, Storage) debiteras *din* prenumeration —
-      mät och övervaka dem. Grundläggande uppsättning inkluderar lagring i den hanterade tjänsten.
+- [ ] **Styrning av Hosted MCP-verktyg:** granska alla MCP-servrar som agenten kan anropa och ange ett
+      **godkännandeläge** (se §8). Exponera aldrig ett ogranskat externt verktyg för en produktionsagent.
+- [ ] **Observerbarhet:** bekräfta att spårning/och telemetri är aktiverade (i lektion 3) så att du kan granska verktygsanrop.
+- [ ] **Kostnad:** BYO-resurser (Cosmos DB, AI Search, Storage) faktureras till *din* prenumeration —
+      dimensionera och övervaka dem. Med grundläggande konfiguration ingår lagringen i den hanterade tjänsten.
 
 ---
 
-## 7. Hostade MCP-verktyg och godkännandeflöden
+## 8. Hosted MCP-verktyg och godkännandearbetsflöden
 
-Developer Onboarding Agent i Lektion 4 använder redan ett **hostat MCP-verktyg** — den
-[Microsoft Learn MCP-servern](https://learn.microsoft.com/api/mcp) — tillagd med:
+Developer Onboarding Agent i lektion 4 använder redan ett **Hosted MCP-verktyg** —
+[Microsoft Learn MCP-servern](https://learn.microsoft.com/en-us/training/support/mcp) — som lagts till med:
 
 ```python
 client.get_mcp_tool(
-    name="Microsoft Learn MCP",
+    name="microsoft_learn",
     url="https://learn.microsoft.com/api/mcp",
     approval_mode="never_require",
 )
 ```
 
-**Model Context Protocol (MCP)** är en öppen standard som låter en agent upptäcka och anropa
-externa verktyg över ett enhetligt gränssnitt. **Hostade MCP-verktyg** låter Foundry anropa en MCP-server på
-agentens vägnar. Två styrningsspakar är viktiga i produktion:
+Model Context Protocol **är en öppen standard (MCP)** som gör det möjligt för en agent att identifiera och anropa
+externa verktyg via ett enhetligt gränssnitt. **Hosted MCP-verktyg** gör det möjligt för Foundry att anropa en MCP-server å
+agentens vägnar. Två styrningsmekanismer är viktiga i produktion:
 
-- **`approval_mode`** — styr om en människa/anropare måste godkänna varje verktygsanrop.
-  - `never_require` är bekvämt för en betrodd, skrivskyddad server som Microsoft Learn.
-  - För servrar som kan **skriva** eller nå känsliga system, krävs godkännande så att ett anrop
-    granskas innan det utförs. Detta är ditt **godkännandeflöde**.
-- **Server-tillåtelselista** — anslut enbart MCP-servrar som du har granskat och litar på. Behandla en MCP
-  URL som varje annan produktionsberoende.
+- **`approval_mode`** — styr om en mänsklig/användare måste godkänna varje verktygsanrop.
+  - `never_require` är praktiskt för en betrodd skrivskyddad server som Microsoft Learn.
+  - För servrar som kan **skriva** eller nå känsliga system bör du kräva godkännande så att ett anrop
+    granskas innan det körs. Detta är ditt **godkännandearbetsflöde**.
+- **Tillåtelselista för servrar** — anslut endast MCP-servrar som du har granskat och litar på. Behandla en MCP-
+  URL som alla andra produktionsberoenden.
 
-> **Prova:** ändra Lesson 4-agentens `approval_mode` till att kräva godkännande, distribuera om, och
-> observera hur verktygsanrop nu pausar för bekräftelse innan de körs.
+> **Designövning:** ändra principen på papper `always_require`. Var skulle du visa
+> verktygets namn och argument, autentisera granskaren och skicka godkännandet eller avslaget
+> tillbaka till agenten? Den textbaserade ChatKit-adaptern i lektion 4 **implementerar** inte den rundgången;
+> att bara ändra flaggan skapar inte ett bekräftelsegränssnitt.
+
+---
+
+## Vad som har validerats
+
+Kontrollerat den 10 december 2026 med `azd` 1.40.2 och `azure.ai.agents` 1.3.1 mot ett tillfälligt
+Microsoft Foundry-projekt med agenten från lektion 4.
+
+- **Kördes live:** `azd ai agent endpoint show`, `files list`, `monitor`, `sessions stop`, `sessions delete` och `delete --force`.
+- **Kördes live via SDK:t, inte CLI:t:** för att skapa, lista och visa en session. Fördröjningar vid inloggning på
+  testdatorn gjorde att motsvarande `azd ai agent sessions create`, `list` och `show` anrop misslyckades sporadiskt, så
+  de exakta kommandona i [Drift av en distribuerad värdbaserad agent](#operate-a-deployed-hosted-agent) har inte
+  verifierats live för dessa tre underkommandon (de finns dock i CLI-hjälpen).
+- **Kördes inte:** en standardkonfiguration med Capability Hosts (avsnitt 3–5), egen lagring och
+  checklistan för styrning. Se dessa avsnitt som vägledning för utformningen och kontrollera varje kommando mot den länkade
+  Learn-sidan innan du kör det i din miljö.
 
 ---
 
 ## Praktiska övningar
 
-1. **Klassificera ett scenario.** För var och en av dessa, bestäm *grundläggande* eller *standard* uppsättning och motivera:
-   (a) en hackathon-demo, (b) en vårdintroduktionsassistent som hanterar PII, (c) en intern
-   FAQ-bot, (d) en bankagent som måste behålla all data inom regionen.
-2. **Kartlägg lagringen.** För agenten i Lektion 4, lista vilken capability-host-egenskap som skulle lagra
-   dess (a) chatthistorik, (b) uppladdade anställdfiler, (c) vektorinbäddningar.
-3. **Designa ett godkännandeflöde.** Lägg till ett hypotetiskt "skapa Jira-ticket"-MCP-verktyg till agenten.
-   Vilket `approval_mode` skulle du använda och varför?
-4. **Kostnadsavvägning.** Skriv två eller tre meningar om kostnadsimplikationer av att gå från grundläggande
-   till standarduppsättning för en agent med hög trafik.
+1. **Klassificera ett scenario.** Avgör för vart och ett av följande om det passar med *grundläggande* eller *standard* konfiguration och motivera valet:
+   (a) en hackathon-demo, (b) en introduktionsassistent för hälso- och sjukvården som hanterar personligt identifierbar information, (c) en intern
+   FAQ-bot, (d) en bankagent som måste hålla alla data inom regionen.
+2. **Kartlägg lagringen.** Lista för agenten från lektion 4 vilken egenskap hos kapabilitetsvärden som skulle lagra
+   dess (a) chatthistorik, (b) överförda personalfiler, (c) vektorembeddingar.
+3. **Utforma ett godkännandearbetsflöde.** Lägg till ett hypotetiskt MCP-verktyg för att ”skapa Jira-ärende” i agenten.
+   Vad `approval_mode` skulle du använda och varför?
+4. **Kostnadsavvägning.** Skriv två eller tre meningar om kostnadskonsekvenserna av att gå från grundläggande
+   till standardkonfiguration för en agent med hög trafik.
+5. **Klassificera ett scenario: promptagent, promptagent + Copilot-harness eller värdbaserad agent.**
+   Välj för (a) en FAQ som använder sökverktyg som stöds, (b) ett experiment som endast finns i förhandsversion och som undersöker
+   filer med färdigheter och skalkommandon, och (c) ett produktionsarbetsflöde för introduktion med anpassad
+   mellanprogramvara, godkännanden och överlämningar till specialister. Förklara vem som ansvarar för orkestreringen och varför
+   Microsoft Copilot-harnessen **(i förhandsversion)** i Foundry inte är ett produktionsalternativ.
 
 ---
 
 ## Resurser
 
-- [Capability hosts — Microsoft Foundry](https://learn.microsoft.com/azure/foundry/agents/concepts/capability-hosts)
-- [Standard agent setup (inbyggd företagsberedskap)](https://learn.microsoft.com/azure/foundry/agents/concepts/standard-agent-setup)
+- [Bicep-mall och förutsättningar för standardkonfiguration](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/41-standard-agent-setup)
+- [Capability Hosts — Microsoft Foundry](https://learn.microsoft.com/azure/foundry/agents/concepts/capability-hosts)
+- [Standardkonfiguration av agent (inbyggd beredskap för företag)](https://learn.microsoft.com/azure/foundry/agents/concepts/standard-agent-setup)
 - [Använd egna resurser](https://learn.microsoft.com/azure/foundry/agents/how-to/use-your-own-resources)
-
-- [Ställ in din agentmiljö (grundläggande vs standard)](https://learn.microsoft.com/azure/foundry/agents/environment-setup)
-- [Ställ in privat nätverk för Foundry Agent Service](https://learn.microsoft.com/azure/foundry/agents/how-to/virtual-networks)
-- [Lägg till en anslutning till ditt projekt](https://learn.microsoft.com/azure/foundry/how-to/connections-add)
+- [Konfigurera agentmiljön (grundläggande eller standard)](https://learn.microsoft.com/azure/foundry/agents/environment-setup)
+- [Konfigurera privat nätverk för Foundry Agent Service](https://learn.microsoft.com/azure/foundry/agents/how-to/virtual-networks)
+- [Lägg till en anslutning till projektet](https://learn.microsoft.com/azure/foundry/how-to/connections-add)
 - [Microsoft Learn MCP-server](https://learn.microsoft.com/training/support/mcp)
 - [Model Context Protocol](https://modelcontextprotocol.io/)
+- [Översikt över Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Promptagenter i Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Använd Microsoft Copilot-harnessen med promptagenter (förhandsversion)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Tillkännagivande om Microsoft Copilot-harnessen och motståndskraft hos värdbaserade agenter](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agenter som drivs av Microsoft Copilot-harnessen i Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Jämför deklarativa agenter och agenter med anpassad motor för Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Integrering av Microsoft Agent Framework med Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Motståndskraft för långvariga värdbaserade agenter](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/long-running-agent-resilience)
+- [Nätverksalternativ för Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/networking-options)
+- [Värdbaserad agent i ett eget AKS-kluster (förhandsversion)](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-own-aks) — se [lektion 8](../lesson-8-hosted-agents-on-aks/README.md)
+- [Harnesser i Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/harnesses-overview)
+- [Uppgradera till Microsoft Copilot-harnessen i Copilot Studio (förhandsversion)](https://learn.microsoft.com/en-us/microsoft-copilot-studio/upgrade-to-microsoft-copilot-from-standard-harness)
 
 ---
+
+**Rensa upp:** Om du har etablerat ett särskilt labb granskar du dess resurser och tar bort labbets
+resursgrupp när du är klar. Om du bara tar bort agenten stoppas inte faktureringen för dess BYO-
+sök-, databas-, lagrings- eller övervakningsresurser. Ta inte bort delade resurser.
 
 **Föregående:** [Lektion 4 — Agentdistribution](../lesson-4-agentdeployment/README.md) &nbsp;·&nbsp; **Nästa:** [Lektion 6 — Microsoft Toolbox](../lesson-6-toolbox/README.md)
 

@@ -1,172 +1,164 @@
-# Leksjon 3: Agentvurderinger med Microsoft Foundry
+# Leksjon 3: Agent-evalueringer med Microsoft Foundry
 
-Velkommen til den tredje leksjonen i **"Bygge AI-agenter fra null til produksjon"**-kurset!
+Velkommen til den tredje leksjonen i **"Bygging av AI-agenter fra grunnen av til produksjon"** kurset!
 
-I [Leksjon 2](../lesson-2-agent-development/README.md) bygde du agenter. I denne leksjonen vil du
-lære hvordan du svarer på et mye vanskeligere spørsmål: **er de gode?** Det å levere en agent som
-kjører er enkelt; å vite om den ruter riktig, holder seg til dataene dine, og bruker verktøyene sine
-riktig skiller en demo fra et produksjonssystem.
+I [Leksjon 2](../lesson-2-agent-development/README.md) bygget du agenter. I denne leksjonen
+lærer du å svare på et langt vanskeligere spørsmål: **er de gode?** Det er enkelt å sende ut en agent som
+kjører; å vite om den ruter riktig, holder seg til dataene dine og bruker
+verktøyene sine riktig, er det som skiller en demo fra et produksjonssystem.
 
-I denne leksjonen vil vi dekke:
+I denne leksjonen går vi gjennom:
 
-- Hvorfor agentvurdering er viktig og hvordan det skiller seg fra tradisjonell testing
-- Forskjellen mellom **observerbarhet**, **røyktester** og **vurderinger**
+- Hvorfor agentevaluering er viktig, og hvordan den skiller seg fra tradisjonell testing
+- Forskjellen mellom **observerbarhet**, **røykprøver**, og **evalueringer**
 - Arbeidsflyten med flere agenter som vi skal måle
-- De innebygde **Microsoft Foundry-evaluatorene** (relevans, forankring, nøyaktighet i verktøysanrop, utnyttelse av verktøyutdata)
-- En trinnvis gjennomgang av vurderings-pipelinen i [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py)
-- Hvordan kjøre den og lese resultatene
+- De innebygde **Microsoft Foundry-evaluatorene** (relevans, forankring, nøyaktighet ved verktøykall og utnyttelse av verktøyresultater)
+- En trinnvis gjennomgang av evalueringsprosessen i [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py)
+- Slik kjører du den og leser resultatene
 
 ---
 
 ## Hvorfor evaluere agenter?
 
-En tradisjonell enhetstest påstår at `add(2, 2) == 4`. Agenter fungerer ikke slik — samme
-prompt kan gi ulik ordlyd ved hver kjøring, verktøy kan kalles i forskjellige rekkefølger, og
-"korrekt" er ofte et spørsmål om grad heller enn en boolsk verdi. Du kan ikke påstå eksakte strenger.
+En tradisjonell enhetstest fastslår at `add(2, 2) == 4`. Agenter fungerer ikke slik – den samme
+ledeteksten kan gi forskjellige formuleringer hver gang, verktøy kan kalles i forskjellig rekkefølge, og
+«riktig» er ofte et spørsmål om grad snarere enn et ja/nei-svar. Du kan ikke teste mot nøyaktige strenger.
 
-I stedet evaluerer du agenter langs **kvalitetsdimensjoner** ved bruk av modellbaserte *evaluatorer* (også
-kalt "LLM-som-dommer") pluss deterministiske sjekker av verktøybruk. Dette forteller deg ting som:
+I stedet evaluerer du agenter etter **kvalitetsdimensjoner** ved hjelp av modellbaserte *evaluatorer* (også
+kalt «LLM som dommer») samt deterministiske kontroller av verktøybruken. Dette forteller deg blant annet:
 
-- Adresserte svaret faktisk spørsmålet? (**relevans**)
-- Er svaret støttet av hentede data, eller hallusinerte agenten? (**forankring**)
-- Kallet agenten riktig verktøy med riktige argumenter? (**nøyaktighet i verktøysanrop**)
-- Brukte agenten faktisk det verktøyet returnerte? (**utnyttelse av verktøyutdata**)
+- Svarte svaret faktisk på spørsmålet? (**relevans**)
+- Er svaret støttet av de innhentede dataene, eller hallusinerte agenten? (**forankring**)
+- Kalte agenten riktig verktøy med riktige argumenter? (**nøyaktighet ved verktøykall**)
+- Brukte agenten faktisk det verktøyet returnerte? (**utnyttelse av verktøyresultater**)
 
 ### Tre komplementære kvalitetslag
 
-Dette er ikke konkurrerende teknikker — en produksjonsagent bruker alle tre:
+Dette er ikke teknikker som konkurrerer med hverandre – en produksjonsagent bruker alle tre:
 
-| Lag | Spørsmål det svarer på | Kostnad | Når det kjører | Dekket i |
-|-------|-------------------------|---------|--------------|-----------|
-| **Observerbarhet / sporing** | *Hva gjorde agenten, steg for steg?* | Gratis (alltid på) | Kontinuerlig i produksjon | Denne leksjonen |
-| **Røyktester** | *Er agenten tilgjengelig og følger sin grunnleggende prompt?* | Billig, sekunder | Hver utrulling | [Leksjon 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
-| **Evalueringer** | *Hvor **gode** er svarene?* | Langsommere, modellmålt | På forespørsel / nattlig / før utgivelse | Denne leksjonen |
+| Lag | Spørsmålet det besvarer | Kostnad | Når det kjøres | Gjennomgås i |
+|-------|--------------------|------|--------------|------------|
+| **Observerbarhet / og sporing** | *Hva gjorde agenten, trinn for trinn?* | Inntak og oppbevaring av telemetri kan medføre kostnader | Kontinuerlig i produksjon etter konfigurering | Denne leksjonen |
+| **Røykprøver** | *Er agenten tilgjengelig og følger den den grunnleggende ledeteksten sin??* | Ett eller flere aktive modellkall | Manuelt etter distribusjon i dette kurset | [Leksjon 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
+| **Evalueringer** | *Hvor **gode** er svarene?* | Tregere, modellbasert prising | Ved behov / hver natt / før lansering | Denne leksjonen |
 
-Røyktester svarer på "krasjet det?"; evalueringer svarer på "er det bra?". Du trenger begge.
+Røykprøver svarer på «ble det ødelagt?», mens evalueringer svarer på «er det bra?». Du trenger begge deler.
 
 ---
 
 ## Forutsetninger
 
-1. Fullført [Leksjon 2](../lesson-2-agent-development/README.md) (agenter + vektorlagring).
-2. Et **Microsoft Foundry**-prosjekt.
+1. Fullført [Leksjon 2](../lesson-2-agent-development/README.md) (agenter + vektorbutikk).
+2. Et **Microsoft Foundry-** prosjekt med rollen **Foundry User** og en chatdistribusjon for dommeren. Sjekk [forutsetningene for skyevaluering](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation#prerequisites).
 3. **Azure CLI** autentisert: `az login`.
-4. **Python 3.12+** og kursavhengigheter installert:
+4. **Python 3.12+** og det virtuelle miljøet fra leksjon 2 aktivert. Kjør fra rotmappen til repositoriet:
 
    ```bash
-   pip install -r ../requirements.txt
+   python -m pip install -r requirements.txt
    ```
 
-
-5. Miljøvariabler (opprett en `.env`-fil i denne mappen eller eksporter dem):
+5. Bruk variablene fra roten av repositoriet på nytt `.env`:
 
    | Variabel | Formål |
    |----------|---------|
-   | `FOUNDRY_PROJECT_ENDPOINT` | Din Foundry-prosjektendepunkt (`https://<account>.services.ai.azure.com/api/projects/<project>`). Leses av agentenes `FoundryChatClient` **og** evalueringshjelperen. |
-   | `FOUNDRY_MODEL` | Modellutrulling som **agentene** kjører på (f.eks. `gpt-5.1`). |
-   | `VECTOR_STORE_ID` | Vektorbutikken for ansattregisteret laget i Lekse 2 |
-   | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | Modellutrulling brukt **av evaluatorene** (standard er `FOUNDRY_MODEL`, deretter `gpt-5.1`) |
+   | `FOUNDRY_PROJECT_ENDPOINT` | Endepunktet for Foundry-prosjektet (`https://<account>.services.ai.azure.com/api/projects/<project>`). Leses av agentenes `FoundryChatClient` **og** evalueringshjelperen. |
+   | `FOUNDRY_MODEL` | Modell-distribusjonen agentene **kjører** på (f.eks. `gpt-5.1`). |
+   | `FOUNDRY_CODING_MODEL` | Distribusjon for kodeforespørsler (har standardverdien `gpt-5-codex`). |
+   | `VECTOR_STORE_ID` | Vektorbutikken for medarbeiderkatalogen som ble opprettet i leksjon 2 |
+   | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | Modell-distribusjonen som brukes **av evaluatorene** (har standardverdien `FOUNDRY_MODEL`, deretter `gpt-5.1`) |
 
-> Agentene bruker `FoundryChatClient`, som henter konfigurasjon fra `FOUNDRY_`-prefikserte
-> variabler (`FOUNDRY_PROJECT_ENDPOINT`, `FOUNDRY_MODEL`). Skybasert evalueringshjelper
-> bruker `azure-ai-projects` SDK og vil falle tilbake til `FOUNDRY_PROJECT_ENDPOINT` hvis
-> `AZURE_AI_PROJECT_ENDPOINT` ikke er satt — så de to `FOUNDRY_`-variablene er nok til
-> å kjøre hele leksen.
->
-> Evaluatorene drives også av en modell, så `AZURE_AI_MODEL_DEPLOYMENT_NAME`
-> styrer hvilken utrulling som gjør vurderingen — det trenger ikke være samme modell som dine
-> agenter bruker.
+> Evaluatorene drives selv av en modell, så `AZURE_AI_MODEL_DEPLOYMENT_NAME`
+> bestemmer hvilken distribusjon som utfører vurderingen – det trenger ikke å være den samme modellen som
+> agentene bruker.
 
 ---
 
 ## Arbeidsflyten vi evaluerer
 
-For å evaluere noe må du først kjøre det. Denne leksen gjenbruker **Developer Onboarding**
-arbeidsflyten med flere agenter: en **triage** koordinator overgir til tre spesialister.
+For å evaluere noe må du først kjøre det. Denne leksjonen bruker på nytt **utviklerintroduksjonens**
+arbeidsflyt med flere agenter: en **triage-** koordinator overleverer oppgaver til tre spesialister.
 
 ```mermaid
 flowchart TD
-    User([Ny utvikler]) --> Triage[Triage-agent<br/>koordinator]
-    Triage -->|org / folkespørsmål| Employee[Søkeagent for ansatte<br/>fil-søk verktøy]
-    Triage -->|opplæring / læring| Learning[Læringsagent<br/>Microsoft Learn MCP]
-    Triage -->|koding hjelp| Learning
-    Learning -->|overlat med kontekst| Coding[Kodingsagent<br/>kodegenerering]
-    Employee -. captured responses .-> Evals[(Foundry<br/>Evalueringer)]
+    User([New developer]) --> Triage[Triage Agent<br/>coordinator]
+    Triage -->|org / people questions| Employee[Employee Search Agent<br/>file-search tool]
+    Triage -->|training / learning| Learning[Learning Agent<br/>Microsoft Learn MCP]
+    Triage -->|coding help| Learning
+    Learning -->|hands off with context| Coding[Coding Agent<br/>code generation]
+    Employee -. captured responses .-> Evals[(Foundry<br/>Evaluations)]
     Learning -. captured responses .-> Evals
     Coding -. captured responses .-> Evals
     Triage -. captured responses .-> Evals
 ```
 
-Arbeidsflyten er bygget med Microsoft Agent Frameworks **handoff** orkestrering. Den viktigste
-ideen for evaluering er at **hvert agent-svar lagres på serversiden** og identifiseres med en
-`response_id`. Disse ID-ene gir vi til evalueringsservicen.
+Arbeidsflyten er bygget med Microsoft Agent Frameworks **overleverings-** orkestrering. Nøkkelen
+til evalueringen er at **hver agenttur lagres på serversiden** og identifiseres med en
+`response_id`. Det er disse ID-ene vi sender til evalueringstjenesten.
 
 ---
 
-## Evalueringsprosessen, steg for steg
+## Evalueringsprosessen, trinn for trinn
 
-[`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py) implementerer en seks-stegs prosess. Her er hva hvert steg gjør
+[`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py) implementerer en prosess med seks trinn. Her er hva hvert trinn gjør
 og hvorfor.
 
-### Steg 1 — Kjør arbeidsflyten og spor response-IDer
+### Trinn 1 – Kjør arbeidsflyten og spor svar-ID-er
 
-Arbeidsflyten kjøres med `run_stream(...)`, og etter hvert som hendelser strømmer tilbake registrerer koden
-`response_id` og `conversation_id` som hver agent produserer. Lagrede svar er råmaterialet
-for evaluering — du vurderer *ekte* produksjonslignende svar, ikke gjenproduserte.
+Eksempelet sender `store=True` til standardalternativene for hver agent og kjører `workflow.run(query, stream=True)`. For hver agent registrerer det hver unike `AgentResponseUpdate.response_id`. En svar-ID identifiserer ett lagret modellsvar, ikke en hel samtale. Lagrede svar er råmaterialet
+for evaluering – du vurderer *ekte* svar som ligner produksjonssvar, ikke nygenererte
+svar.
 
+### Trinn 2 – Oppsummer det som ble registrert
 
-### Steg 2 — Oppsummer hva som ble fanget opp
+En rask oppsummering viser hvor mange svar hver agent produserte, slik at du kan bekrefte at arbeidsflyten
+faktisk brukte agentene du har tenkt å evaluere.
 
-En rask oppsummering viser hvor mange svar hver agent produserte, så du kan bekrefte at arbeidsflyten
-faktisk brukte agentene du har tenkt å vurdere.
+### Trinn 3 – Hent de endelige svarene
 
-### Steg 3 — Hent de siste svarene
-
-For hver agent hentes siste `response_id` via prosjektets OpenAI-kompatible
+For hver agent hentes det siste `response_id` gjennom prosjektets OpenAI-kompatible
 klient (`project_client.get_openai_client().responses.retrieve(...)`) slik at du kan forhåndsvise
 teksten som skal vurderes.
 
-### Steg 4 — Lag evalueringen
+### Trinn 4 – Opprett evalueringen
 
-En evaluering lages med fire **innebygde Foundry-evaluatorer**:
+En evaluering opprettes med fire **innebygde Foundry-evaluatorer**:
 
 | Evaluator | `evaluator_name` | Hva den måler |
 |-----------|------------------|------------------|
-| Relevans | `builtin.relevance` | Adresserer svaret brukerens forespørsel? |
-| Jordethet | `builtin.groundedness` | Er svaret støttet av innhentede/verktøysdata (ikke hallusinert)? |
-| Verktøy-kall presisjon | `builtin.tool_call_accuracy` | Ble riktige verktøy kalt med riktige argumenter? |
-| Bruk av verktøyresultater | `builtin.tool_output_utilization` | Brukte agenten faktisk verktøyresultatene i svaret sitt? |
+| Relevans | `builtin.relevance` | Besvarer svaret brukerens forespørsel? |
+| Forankring | `builtin.groundedness` | Er svaret støttet av innhentede/verktøydata (og ikke hallusinert)? |
+| Nøyaktighet ved verktøykall | `builtin.tool_call_accuracy` | Ble de riktige verktøyene kalt med de riktige argumentene? |
+| Utnyttelse av verktøyresultater | `builtin.tool_output_utilization` | Brukte agenten faktisk verktøyresultatene i svaret sitt? |
 
-Hver evaluator initialiseres med distribusjonen navngitt av `AZURE_AI_MODEL_DEPLOYMENT_NAME`.
+Hver evaluator initialiseres med distribusjonen som er angitt i `AZURE_AI_MODEL_DEPLOYMENT_NAME`.
 
-> **Hvorfor disse fire?** Relevans og jordethet måler *svar-kvalitet*; de to verktøy-
-> evaluatorene måler *agent-oppførsel* — den delen tradisjonelle NLP-metrikker helt overser. For et
-> verktøy-brukende, multi-agent system er verktøymetrikker ofte der de virkelige regresjonene skjuler seg.
+> **Hvorfor disse fire?** Relevans og forankring måler *svarenes kvalitet*; De to verktøy-
+> evaluatorene måler *agentisk atferd* – den delen tradisjonelle NLP-målinger ikke fanger opp i det hele tatt. I et
+> system med verktøy og flere agenter er det ofte i verktøymålingene de egentlige regresjonene skjuler seg.
 
-### Steg 5 — Kjør evalueringen
+### Trinn 5 – Kjør evalueringen
 
-De innfangede `response_id`s sendes til `evals.runs.create(...)` som datakilde. Tjenesten
-gjenspiller hvert lagret svar gjennom hver evaluator.
+De registrerte `response_id`sene sendes til `evals.runs.create(...)` som datakilde. Tjenesten
+kjører hvert lagrede svar gjennom hver evaluator på nytt.
 
-### Steg 6 — Overvåk og les resultater
+### Trinn 6 – Følg med på og les resultatene
 
-Koden polles til kjøringen er `completed` eller `failed`, deretter skrives resultat-tellinger og en
-**`report_url`** ut — en dyp lenke inn i Foundry-portalen hvor du kan inspisere poeng per metrikk,
-pass/fail-tellinger og individuelle vurderte svar.
+Når kjøringen er fullført, skriver eksempelet ut antall resultater og en
+**`report_url`** – en direkte lenke til Foundry-portalen der du kan undersøke poengsummer for hver måling,
+beståtte/og mislykkede kjøringer samt enkeltvurderte svar. En mislykket eller avbrutt kjøring utløser en feil. Eksempelet slutter å spørre etter 15 minutter; dette **av** bryter ikke den pågående skykjøringen. Bruk ID-en som skrives ut, for å kontrollere portalen.
 
 ---
 
-## Kjør det
+## Kjør den
 
 ```bash
-cd lesson-3-agent-evals
-python agent-evals.py
+python lesson-3-agent-evals/agent-evals.py
 ```
 
-Som standard evaluerer det den første eksempelspørringen
-(`"I'm new here! Has anyone worked at Microsoft here?"`). To flere flett-intent eksempelspørringer
-er inkludert i `run_evaluation_workflow()` — bytt ut `query`-variabelen for å prøve rutingsscenarier
-som trener flere agenter i en enkelt kjøring.
+Som standard evalueres det første eksempelspørsmålet
+(`"I'm new here! Has anyone worked at Microsoft here?"`). To andre eksempelspørsmål om læring og koding
+er inkludert i `run_evaluation_workflow()` – bytt ut `query` variabelen for å prøve rutingsscenarioer
+som bruker flere agenter i én kjøring.
 
 Forventet konsollflyt:
 
@@ -184,57 +176,64 @@ Step 6: Monitoring Evaluation
 
 ---
 
-## Observabilitet og sporing
+## Observerbarhet og sporing
 
-Evalueringer forteller deg *hvor gode* svarene var; **observabilitet** forteller deg *hva som skjedde*
-for å produsere dem — hvert agent-hopp, verktøy-kall, token-telling og latens. I Microsoft Foundry,
-sender agent-kjøringer ut OpenTelemetry-spor du kan se i portalen, og Agent Framework kan
-eksportere dem til Azure Monitor / Application Insights med et enkelt kall:
+Evalueringer forteller deg *hvor gode* svarene var; **observerbarhet** forteller deg *hva som skjedde*
+for å produsere dem. Evalueringsskriptet bruker lagrede svar-ID-er og aktiverer ikke sporing eller krever en Application Insights-ressurs. Hvis du vil aktivere dette, kobler du Application Insights til prosjektet, installerer den valgfrie eksportøren i det virtuelle miljøet og aktiverer den én gang i `create_agents`, rett etter at du har opprettet `triage_client`:
 
-```python
-from agent_framework.foundry import FoundryChatClient
-
-client = FoundryChatClient()
-client.configure_azure_monitor()   # eksporter spor og målinger til Application Insights
+```bash
+python -m pip install "azure-monitor-opentelemetry>=1.8.10,<2"
 ```
 
-Bruk sporing for å **feilsøke** en dårlig evaluering: når jordethet faller, viser sporet om
-fil-søk-verktøyet ikke returnerte noe, eller returnerte data agenten så ignorerte (som
-er akkurat hva poengsettingen av bruk av verktøyresultater vurderer).
+```python
+await triage_client.configure_azure_monitor(enable_sensitive_data=False)
+```
+
+Bruk sporing til å undersøke en lav poengsum: for eksempel om medarbeideragenten i det hele tatt kalte filsøk. La registrering av sensitivt innhold være deaktivert når du bruker ekte medarbeiderdata. Inntak og oppbevaring av telemetri kan medføre kostnader.
 
 ---
 
-## Fra "kjøringer" til "godt": hvordan bruke dette i praksis
+## Fra «kjører» til «bra»: slik bruker du dette i praksis
 
-- **Pre-release port.** Kjør evalueringer mot et fast satt representativt sett av spørringer før
-  du promoterer en ny prompt eller modell. Sammenlign poeng med forrige versjon — behandle et fall som en
+- **Kvalitetsport før lansering.** Kjør evalueringer mot et fast sett med representative forespørsler før du
+  promoterer en ny ledetekst eller modell. Sammenlign poengsummene med forrige versjon – betrakt en nedgang som en
   regresjon.
-- **Nattlig kvalitetssignal.** Planlegg evalueringen for å oppdage drift fra data- eller avhengighets-
-  endringer.
-- **Par med røyktester.** [Lekse 4 røyktest](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
-  er din raske per-distribusjons-port; evalueringer er den langsommere, dypere kvalitetsporten. Kjør den rimelige
-  på hver merge og den dyre på en tidsplan eller før utgivelse.
+- **Nattlig kvalitetssignal.** Planlegg evalueringen for å fange opp avvik som skyldes endringer i data eller
+  avhengigheter.
+- **Kombiner med røykprøver.** Kjør [røykprøven fra leksjon 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
+  mot et distribuert endepunkt. Bruk evalueringer etter en plan eller før en lansering for en grundigere kvalitetskontroll; i dette kurset kjøres ingen av de aktive kontrollene automatisk ved hver sammenslåing.
 
 ---
 
-## Moderniseringsmerknad
+## Merknad om SDK-kompatibilitet
 
-Dette eksemplet migreres til dagens Microsoft Agent Framework Foundry API-flate
-(`agent_framework.foundry`). Hvis du oppdaterer koden, se repository-roten
-[`MIGRATION-GUIDE.md`](../MIGRATION-GUIDE.md) for verifiserte før/etter import- og klient-
-mappinger (for eksempel `AzureAIClient` -> `FoundryChatClient`, og hosted-verktøy konstruksjon via
-`client.get_file_search_tool(...)` / `client.get_mcp_tool(...)`). Evalueringskonseptene og
-seks-stegs pipelinen ovenfor er uendret av denne migrasjonen.
+Eksempelet bruker den prosjekttilknyttede OpenAI-klienten og [evalueringskontrakten for lagrede svar](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation-deployed-interactions). Bruk kursets låste avhengigheter når du følger gjennomgangen. Hvis en verktøyspesifikk måling ikke har noen poengsum, bør du kontrollere om svaret faktisk inneholdt et verktøykall eller resultatet av det; et svar som bare overleverer oppgaven, er ikke et fullstendig svar.
+
+OpenAI-klientbiblioteket kan vise en advarsel om at OpenAIs Evals-API er foreldet. Dette eksempelet kaller **endepunktet til Foundry-prosjektet ditt**, ikke `api.openai.com`; bruk Microsoft Foundry-veiledningen ovenfor for kontrakten til Azure-tjenesten.
+
+---
+
+## Hva du kan gjøre videre
+
+Evalueringen stopper ikke ved lansering. [Leksjon 12](../lesson-12-production-monitoring/README.md) evaluerer løpende trafikk kontinuerlig, [Leksjon 9](../lesson-9-agent-optimizer/README.md) bruker et evalueringsdatasett til å forbedre en agent automatisk i (forhåndsversjon), og [Leksjon 13](../lesson-13-agent-cicd/README.md) gjør evalueringer og røykprøver til godkjenningskrav for pull requests.
 
 ---
 
 ## Ressurser
 
-- [Evaluer generative AI-modeller og applikasjoner (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-approach-gen-ai)
-- [Innebygde evaluatorer for generativ AI](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-evaluators/agent-evaluators)
-- [Observabilitet i Microsoft Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/observability)
+- [Evaluer generative KI-modeller og -applikasjoner (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-approach-gen-ai)
+- [Innebygde evaluatorer for generativ KI](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-evaluators/agent-evaluators)
+- [Observerbarhet i Microsoft Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/observability)
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
-- [Agent-overleveringsorkestrering](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff)
+- [Orkestrering av agentoverlevering](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff)
+- [Oversikt over Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Promptagenter i Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Bruk Microsoft Copilot-harnessen med promptagenter (forhåndsversjon)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Kunngjøring av Microsoft Copilot-harnessen og robusthet for vertsbaserte agenter](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agenter drevet av Microsoft Copilot-harnessen i Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Sammenlign deklarative agenter med agenter med tilpasset motor for Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Integrasjon mellom Microsoft Agent Framework og Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Oversikt over agentsporing og kostnadshensyn](https://learn.microsoft.com/en-us/azure/foundry/observability/concepts/trace-agent-concept)
 
 ---
 

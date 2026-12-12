@@ -1,28 +1,23 @@
-# TODO: El mantenedor de este repositorio aún no ha editado este archivo
-
-**PROPIETARIO DEL REPOSITORIO**: ¿Desea soporte de Servicio y Soporte al Cliente (CSS) para este producto/proyecto?
-
-- **Sin soporte CSS:** Complete esta plantilla con información sobre cómo presentar problemas y obtener ayuda.
-- **Con soporte CSS:** Complete un formulario de ingreso en [aka.ms/onboardsupport](https://aka.ms/onboardsupport). CSS trabajará con usted/lo ayudará a determinar los próximos pasos.
-- **¿No está seguro?** Complete un formulario de ingreso como si la respuesta fuera "Sí". CSS le ayudará a decidir.
-
-*Luego elimine este primer encabezado de este archivo SUPPORT.MD antes de publicar su repositorio.*
-
 # Soporte
 
 ## Cómo presentar problemas y obtener ayuda  
 
-Este proyecto utiliza GitHub Issues para rastrear errores y solicitudes de funciones. Por favor, busque en los problemas existentes antes de presentar nuevos para evitar duplicados. Para nuevos problemas, presente su error o solicitud de función como un nuevo Issue.
+Este proyecto usa GitHub Issues para hacer seguimiento de errores y solicitudes de funciones. Por favor, busca lo que ya existe
+en las incidencias antes de presentar nuevas incidencias para evitar duplicados. Para las incidencias nuevas, presenta tu error o
+solicitud de función como una nueva incidencia.
 
-Para ayuda y preguntas sobre el uso de este proyecto, por favor **MANTENEDOR DEL REPOSITORIO: INSERTE AQUÍ INSTRUCCIONES PARA CÓMO CONTACTAR A LOS PROPIETARIOS DEL REPOSITORIO O A LA COMUNIDAD PARA OBTENER AYUDA. PODRÍA SER UNA ETIQUETA DE STACK OVERFLOW U OTRO CANAL. ¿DÓNDE AYUDARÁ A LAS PERSONAS?**.
+Para preguntas sobre el aprendizaje, consulta [Obtener ayuda](./README.md#getting-help).
+Al informar de un fallo de ejemplo, incluye la lección, el comando, las versiones de los paquetes y el
+mensaje de error. No publiques `.env` archivos, tokens ni credenciales. Informa de los problemas de seguridad mediante
+la [política de seguridad](./SECURITY.md), no en una incidencia pública.
 
 ## Política de soporte de Microsoft  
 
-El soporte para este **PROYECTO o PRODUCTO** está limitado a los recursos listados arriba.
+La ayuda para este curso se limita a los recursos enumerados anteriormente.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Aviso Legal**:  
-Este documento ha sido traducido utilizando el servicio de traducción automática [Co-op Translator](https://github.com/Azure/co-op-translator). Aunque nos esforzamos por la precisión, tenga en cuenta que las traducciones automáticas pueden contener errores o inexactitudes. El documento original en su idioma nativo debe considerarse la fuente autorizada. Para información crítica, se recomienda una traducción profesional realizada por humanos. No nos hacemos responsables de malentendidos o interpretaciones erróneas derivadas del uso de esta traducción.
+**Descargo de responsabilidad**:
+Este documento ha sido traducido utilizando el servicio de traducción automática [Co-op Translator](https://github.com/Azure/co-op-translator). Aunque nos esforzamos por la precisión, tenga en cuenta que las traducciones automatizadas pueden contener errores o inexactitudes. El documento original en su idioma nativo debe considerarse la fuente autorizada. Para información crítica, se recomienda una traducción profesional humana. No somos responsables de cualquier malentendido o interpretación errónea que surja del uso de esta traducción.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

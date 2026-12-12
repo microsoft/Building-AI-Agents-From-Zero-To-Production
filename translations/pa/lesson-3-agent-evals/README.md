@@ -1,174 +1,166 @@
-# ਪਾਠ 3: Microsoft Foundry ਨਾਲ ਏਜੰਟ ਮੁਲਿਆੰਕਣ
+# ਪਾਠ 3: Microsoft Foundry ਨਾਲ ਏਜੰਟ ਮੁਲਾਂਕਣ
 
-ਤੁਹਾਡਾ **"Building AI Agents from Zero to Production"** ਕੋਰਸ ਦੇ ਤੀਜੇ ਪਾਠ ਵਿੱਚ ਸਵਾਗਤ ਹੈ!
+ਦੇ **"AI ਏਜੰਟਾਂ ਨੂੰ ਸ਼ੁਰੂ ਤੋਂ ਉਤਪਾਦਨ ਤੱਕ ਬਣਾਉਣਾ"** ਕੋਰਸ!
 
-ਤੁਸੀਂ [ਪਾਠ 2](../lesson-2-agent-development/README.md) ਵਿੱਚ ਏਜੰਟ ਬਣਾਏ। ਇਸ ਪਾਠ ਵਿੱਚ ਤੁਸੀਂ
-ਸਿੱਖੋਗੇ ਕਿ ਇੱਕ ਬਹੁਤ ਮੁਸ਼ਕਲ ਸਵਾਲ ਦਾ ਕਿਵੇਂ ਜਵਾਬ ਦੇਣਾ ਹੈ: **ਕੀ ਇਹ ਵਧੀਆ ਹਨ?** ਇੱਕ ਐਜੰਟ ਜੋ
-ਚਲਾਉਣਾ ਆਸਾਨ ਹੈ; ਇਹ ਜਾਣਨਾ ਕਿ ਇਹ ਸਹੀ ਤਰੀਕੇ ਨਾਲ ਰੂਟ ਕਰਦਾ ਹੈ, ਤੁਹਾਡੇ ਡੇਟਾ 'ਤੇ ਅਧਾਰਿਤ ਰਹਿੰਦਾ ਹੈ, ਅਤੇ ਆਪਣੇ
-ਟੂਲਾਂ ਨੂੰ ਠੀਕ ਤਰੀਕੇ ਨਾਲ ਵਰਤਣਾ ਹੀ ਇੱਕ ਡੈਮੋ ਅਤੇ ਉਤਪਾਦਨ ਪ੍ਰਣਾਲੀ ਨੂੰ ਵੱਖ ਕਰਦਾ ਹੈ।
+ਵਿੱਚ [ਪਾਠ 2](../lesson-2-agent-development/README.md) ਤੁਸੀਂ ਏਜੰਟ ਬਣਾਏ। ਇਸ ਪਾਠ ਵਿੱਚ ਤੁਸੀਂ
+ਇੱਕ ਹੋਰ ਔਖੇ ਸਵਾਲ ਦਾ ਜਵਾਬ ਦੇਣਾ ਸਿੱਖੋਗੇ: **ਕੀ ਉਹ ਸੱਚਮੁੱਚ ਚੰਗੇ ਹਨ?** ਚੱਲਣ ਵਾਲਾ ਏਜੰਟ
+ਤਿਆਰ ਕਰਨਾ ਆਸਾਨ ਹੈ; ਇਹ ਜਾਣਨਾ ਕਿ ਉਹ ਸਹੀ ਢੰਗ ਨਾਲ ਰੂਟ ਕਰਦਾ ਹੈ, ਤੁਹਾਡੇ ਡੇਟਾ ਨਾਲ ਜੁੜਿਆ ਰਹਿੰਦਾ ਹੈ ਅਤੇ ਆਪਣੇ
+ਟੂਲਾਂ ਦੀ ਢੰਗ ਨਾਲ ਵਰਤੋਂ ਕਰਦਾ ਹੈ ਜਾਂ ਨਹੀਂ—ਇਹੀ ਡੈਮੋ ਅਤੇ ਉਤਪਾਦਨ ਪ੍ਰਣਾਲੀ ਵਿਚਕਾਰ ਫ਼ਰਕ ਪੈਦਾ ਕਰਦਾ ਹੈ।
 
-ਇਸ ਪਾਠ ਵਿੱਚ ਅਸੀਂ ਹੇਠਲਿਖਤ ਬਿੰਦੂ ਕਵਰ ਕਰਾਂਗੇ:
+ਇਸ ਪਾਠ ਵਿੱਚ ਅਸੀਂ ਇਹ ਵਿਸ਼ੇ ਕਵਰ ਕਰਾਂਗੇ:
 
-- ਕਿਉਂ ਏਜੰਟ ਮੁਲਿਆੰਕਣ ਮਹੱਤਵਪੂਰਨ ਹੈ ਅਤੇ ਇਹ ਪਰੰਪਰਾਗਤ ਟੈਸਟਿੰਗ ਤੋਂ ਕਿਵੇਂ ਵੱਖਰਾ ਹੈ
-- **observability**, **smoke tests**, ਅਤੇ **evaluations** ਦੇ ਵਿਚਕਾਰ ਅੰਤਰ
-- ਅਸੀਂ ਜਿਸ ਮਲਟੀ-ਏਜੰਟ ਵਰਕਫਲੋ ਦੀ ਮਾਪ ਕਰਨ ਜਾ ਰਹੇ ਹਾਂ
-- ਬਿਲਟ-ਇਨ **Microsoft Foundry evaluators** (ਸੰਬੰਧਤਾ, ਅਧਾਰਿਤਤਾ, ਟੂਲ-ਕਾਲ ਸਹੀਤੀ, ਟੂਲ-ਆਉਟਪੁਟ ਦੀ ਵਰਤੋਂ)
-- ਮੁਲਿਆੰਕਣ ਪਾਈਪਲਾਈਨ ਦੀ ਕਦਮ-ਦਰ-ਕਦਮ ਵਾਕਥਰੂ ਵਿੱਚ [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py)
-- ਇਸਨੂੰ ਕਿਵੇਂ ਚਲਾਉਣਾ ਹੈ ਅਤੇ ਨਤੀਜੇ ਕਿਵੇਂ ਪੜ੍ਹਨੇ ਹਨ
+- ਏਜੰਟ ਮੁਲਾਂਕਣ ਕਿਉਂ ਮਹੱਤਵਪੂਰਨ ਹੈ ਅਤੇ ਇਹ ਰਵਾਇਤੀ ਟੈਸਟਿੰਗ ਤੋਂ ਕਿਵੇਂ ਵੱਖਰਾ ਹੈ
+- ਇਨ੍ਹਾਂ ਵਿਚਕਾਰ ਫ਼ਰਕ **ਨਿਰੀਖਣਯੋਗਤਾ**, **ਸਮੋਕ ਟੈਸਟਾਂ**, ਅਤੇ **ਮੁਲਾਂਕਣਾਂ**
+- ਉਹ ਬਹੁ-ਏਜੰਟ ਵਰਕਫ਼ਲੋ ਜਿਸ ਨੂੰ ਅਸੀਂ ਮਾਪਣ ਜਾ ਰਹੇ ਹਾਂ
+- ਬਿਲਟ-ਇਨ **Microsoft Foundry ਮੁਲਾਂਕਣਕ** (ਪ੍ਰਸੰਗਿਕਤਾ, ਆਧਾਰਿਤਤਾ, ਟੂਲ-ਕਾਲ ਦੀ ਸ਼ੁੱਧਤਾ, ਟੂਲ-ਆਉਟਪੁੱਟ ਦੀ ਵਰਤੋਂ)
+- ਵਿੱਚ ਮੁਲਾਂਕਣ ਪਾਈਪਲਾਈਨ ਦਾ ਕਦਮ-ਦਰ-ਕਦਮ ਵੇਰਵਾ [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py)
+- ਇਸਨੂੰ ਕਿਵੇਂ ਚਲਾਉਣਾ ਅਤੇ ਨਤੀਜੇ ਕਿਵੇਂ ਪੜ੍ਹਨੇ ਹਨ
 
 ---
 
-## ਏਜੰਟਾਂ ਦਾ ਮੁਲਿਆੰਕਣ ਕਿਉਂ ਕਰੋ?
+## ਏਜੰਟਾਂ ਦਾ ਮੁਲਾਂਕਣ ਕਿਉਂ ਕਰੀਏ?
 
-ਇੱਕ ਪਰੰਪਰਿਕ ਯੂਨਿਟ ਟੈਸਟ ਇਹ ਦਾਅਵਾ ਕਰਦਾ ਹੈ ਕਿ `add(2, 2) == 4`। ਏਜੰਟ ਇਸ ਤਰ੍ਹਾਂ ਕੰਮ ਨਹੀਂ ਕਰਦੇ — ਇੱਕੋ
-ਪ੍ਰੋਂਪਟ ਹਰ ਰਨ ਵਿੱਚ ਵੱਖਰੇ ਸ਼ਬਦਾਂ ਰਾਹੀਂ ਨਤੀਜਾ ਦੇ ਸਕਦਾ ਹੈ, ਟੂਲ ਵੱਖ-ਵੱਖ ਕ੍ਰਮ ਵਿੱਚ ਕਾਲ ਕੀਤੇ ਜਾ ਸਕਦੇ ਹਨ, ਅਤੇ
-"ਸਹੀ" ਅਕਸਰ ਦਰਜੇ ਦਾ ਮਾਮਲਾ ਹੁੰਦਾ ਹੈ ਨਾ ਕਿ ਬੂਲੀਅਨ। ਤੁਸੀਂ ਸਹੀ ਸਤਰਾਂ 'ਤੇ ਦਾਅਵਾ ਨਹੀਂ ਕਰ ਸਕਦੇ।
+ਰਵਾਇਤੀ ਯੂਨਿਟ ਟੈਸਟ ਇਹ ਜਾਂਚਦਾ ਹੈ ਕਿ `add(2, 2) == 4`। ਏਜੰਟ ਇਸ ਤਰ੍ਹਾਂ ਕੰਮ ਨਹੀਂ ਕਰਦੇ—ਇੱਕੋ
+ਪ੍ਰੌਮਪਟ ਹਰ ਵਾਰ ਵੱਖਰੇ ਸ਼ਬਦਾਂ ਵਿੱਚ ਜਵਾਬ ਦੇ ਸਕਦਾ ਹੈ, ਟੂਲ ਵੱਖਰੇ ਕ੍ਰਮਾਂ ਵਿੱਚ ਕਾਲ ਕੀਤੇ ਜਾ ਸਕਦੇ ਹਨ ਅਤੇ
+“ਸਹੀ” ਅਕਸਰ ਹਾਂ ਜਾਂ ਨਾਂਹ ਦੀ ਬਜਾਏ ਪੱਧਰ ਦਾ ਮਾਮਲਾ ਹੁੰਦਾ ਹੈ। ਤੁਸੀਂ ਸਟੀਕ ਸਤਰਾਂ ਦੀ ਜਾਂਚ ਨਹੀਂ ਕਰ ਸਕਦੇ।
 
-ਇਸਦੀ ਥਾਂ, ਤੁਸੀਂ ਏਜੰਟਾਂ ਨੂੰ **ਗੁਣਵੱਤਾ ਪੱਧਰਾਂ** ਦੇ ਆਧਾਰ 'ਤੇ ਮਾਡਲ-ਆਧਾਰਿਤ *evaluators* (ਜਿਨ੍ਹਾਂ ਨੂੰ
-"LLM-as-a-judge" ਕਿਹਾ ਜਾਂਦਾ ਹੈ) ਅਤੇ ਟੂਲ ਵਰਤੋਂ 'ਤੇ ਨਿਸ਼ਚਿਤ ਜਾਂਚਾਂ ਨਾਲ ਮੁਲਿਆੰਕਣ ਕਰਦੇ ਹੋ। ਇਹ ਤੁਹਾਨੂੰ ਹੇਠ ਲਿਖੀਆਂ ਗੱਲਾਂ ਦੱਸਦਾ ਹੈ:
+ਇਸ ਦੀ ਬਜਾਏ, ਤੁਸੀਂ ਏਜੰਟਾਂ ਦਾ ਮੁਲਾਂਕਣ **ਗੁਣਵੱਤਾ ਦੇ ਪੱਖਾਂ** ਮਾਡਲ-ਆਧਾਰਿਤ *ਮੁਲਾਂਕਣਕਾਂ* (ਨਾਲ ਕਰਦੇ ਹੋ, ਜਿਨ੍ਹਾਂ ਨੂੰ
+“LLM-as-a-judge” ਵੀ ਕਿਹਾ ਜਾਂਦਾ ਹੈ) ਅਤੇ ਟੂਲਾਂ ਦੀ ਵਰਤੋਂ ਬਾਰੇ ਨਿਰਧਾਰਤ ਜਾਂਚਾਂ ਵੀ ਕਰਦੇ ਹੋ। ਇਸ ਨਾਲ ਤੁਹਾਨੂੰ ਪਤਾ ਲੱਗਦਾ ਹੈ:
 
-- ਕੀ ਜਵਾਬ ਨੇ ਵਾਸਤਵ ਵਿੱਚ ਸਵਾਲ ਦਾ ਉੱਤਰ ਦਿੱਤਾ? (**relevance**)
-- ਕੀ ਜਵਾਬ ਨੂੰ ਰੀਟ੍ਰੀਵ ਕੀਤੇ ਡੇਟਾ ਨੇ ਸਮਰਥਨ ਕੀਤਾ ਹੈ, ਜਾਂ ਕੀ ਏਜੰਟ ਨੇ ਹਾਲੂਸੀਨੇਟ ਕੀਤਾ? (**groundedness**)
-- ਕੀ ਏਜੰਟ ਨੇ ਸਹੀ ਆਰਗੁਮੈਂਟਾਂ ਨਾਲ ਸਹੀ ਟੂਲ ਕਾਲ ਕੀਤਾ? (**tool-call accuracy**)
-- ਕੀ ਏਜੰਟ ਨੇ ਵਾਸਤਵ ਵਿੱਚ ਟੂਲ ਵਲੋਂ ਦਿੱਤਾ ਗਿਆ ਨਤੀਜਾ ਵਰਤਿਆ? (**tool-output utilization**)
+- ਕੀ ਜਵਾਬ ਨੇ ਸੱਚਮੁੱਚ ਸਵਾਲ ਦਾ ਜਵਾਬ ਦਿੱਤਾ? (**ਪ੍ਰਸੰਗਿਕਤਾ**)
+- ਕੀ ਜਵਾਬ ਮਿਲੇ ਡੇਟਾ ਨਾਲ ਸਮਰਥਿਤ ਹੈ, ਜਾਂ ਏਜੰਟ ਨੇ ਮਨਘੜਤ ਗੱਲ ਕੀਤੀ? (**ਆਧਾਰਿਤਤਾ**)
+- ਕੀ ਏਜੰਟ ਨੇ ਸਹੀ ਆਰਗੂਮੈਂਟਾਂ ਨਾਲ ਸਹੀ ਟੂਲ ਕਾਲ ਕੀਤਾ? (**ਟੂਲ-ਕਾਲ ਦੀ ਸ਼ੁੱਧਤਾ**)
+- ਕੀ ਏਜੰਟ ਨੇ ਟੂਲ ਵੱਲੋਂ ਵਾਪਸ ਕੀਤੇ ਨਤੀਜੇ ਦੀ ਅਸਲ ਵਿੱਚ ਵਰਤੋਂ ਕੀਤੀ? (**ਟੂਲ-ਆਉਟਪੁੱਟ ਦੀ ਵਰਤੋਂ**)
 
-### ਗੁਣਵੱਤਾ ਦੀਆਂ ਤਿੰਨ ਪਰਸਪਰ-ਪੂਰਕ ਪਰਤਾਂ
+### ਗੁਣਵੱਤਾ ਦੀਆਂ ਤਿੰਨ ਪੂਰਕ ਪਰਤਾਂ
 
-ਇਹ ਮੁਕਾਬਲਾ ਕਰਨ ਵਾਲੀਆਂ ਤਕਨੀਕਾਂ ਨਹੀਂ ਹਨ — ਇੱਕ ਉਤਪਾਦਨ ਏਜੰਟ ਤਿੰਨਾਂ ਨੂੰ ਵਰਤਦਾ ਹੈ:
+ਇਹ ਮੁਕਾਬਲੇ ਵਾਲੀਆਂ ਤਕਨੀਕਾਂ ਨਹੀਂ ਹਨ—ਉਤਪਾਦਨ ਏਜੰਟ ਤਿੰਨਾਂ ਦੀ ਵਰਤੋਂ ਕਰਦਾ ਹੈ:
 
-| ਪਰਤ | ਇਹ ਕਿਹੜਾ ਸਵਾਲ ਜਵਾਬ ਦਿੰਦੀ ਹੈ | ਲਾਗਤ | ਕਦੋਂ ਇਹ ਚਲਦੀ ਹੈ | ਕਿੱਥੇ ਕਵਰ ਕੀਤਾ گیا |
+| ਪਰਤ | ਇਹ ਕਿਸ ਸਵਾਲ ਦਾ ਜਵਾਬ ਦਿੰਦੀ ਹੈ | ਲਾਗਤ | ਇਹ ਕਦੋਂ ਚੱਲਦੀ ਹੈ | ਇਸ ਪਾਠ ਵਿੱਚ ਕਵਰ ਕੀਤਾ |
 |-------|--------------------|------|--------------|------------|
-| **Observability / tracing** | *ਏਜੰਟ ਨੇ ਕਦਮ ਦਰ ਕਦਮ ਕੀ ਕੀਤਾ?* | ਮੁਫ਼ਤ (ਹਮੇਸ਼ਾਂ ਚਾਲੂ) | ਉਤਪਾਦਨ ਵਿੱਚ ਲਗਾਤਾਰ | ਇਸ ਪਾਠ |
-| **Smoke tests** | *ਕੀ ਏਜੰਟ ਤੱਕ ਪਹੁੰਚ ਹੈ ਅਤੇ ਇਹ ਆਪਣੀ ਮੂਲ ਪ੍ਰੋਂਪਟ ਦੀ ਪਾਲਣਾ ਕਰ ਰਿਹਾ ਹੈ?* | ਸਸਤਾ, ਸੈਕੰਡਾਂ | ਹਰ ਡਿਪਲੋਇ | [ਪਾਠ 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
-| **Evaluations** | *ਜਵਾਬ ਕਿੰਨੇ **ਚੰਗੇ** ਹਨ?* | ਧੀਮਾ, ਮਾਡਲ-ਅਨੁਸਾਰ | ਮੰਗ 'ਤੇ / ਰਾਤੀਂ / ਪ੍ਰੀ-ਰਿਲੀਜ਼ | ਇਹ ਪਾਠ |
+| **ਨਿਰੀਖਣਯੋਗਤਾ / ਟ੍ਰੇਸਿੰਗ** | *ਏਜੰਟ ਨੇ ਕਦਮ-ਦਰ-ਕਦਮ ਕੀ ਕੀਤਾ?* | ਟੈਲੀਮੈਟਰੀ ਗ੍ਰਹਿਣ ਅਤੇ ਸੰਭਾਲ ਲਈ ਖਰਚਾ ਲੱਗ ਸਕਦਾ ਹੈ | ਸੰਰਚਨਾ ਤੋਂ ਬਾਅਦ, ਉਤਪਾਦਨ ਵਿੱਚ ਲਗਾਤਾਰ | ਇਹ ਪਾਠ |
+| **ਸਮੋਕ ਟੈਸਟ** | *ਕੀ ਏਜੰਟ ਤੱਕ ਪਹੁੰਚਿਆ ਜਾ ਸਕਦਾ ਹੈ ਅਤੇ ਕੀ ਉਹ ਆਪਣੇ ਬੁਨਿਆਦੀ ਪ੍ਰੌਮਪਟ ਦੀ ਪਾਲਣਾ ਕਰਦਾ ਹੈ?* | ਇੱਕ ਜਾਂ ਵੱਧ ਲਾਈਵ ਮਾਡਲ ਕਾਲਾਂ | ਇਸ ਕੋਰਸ ਵਿੱਚ ਤਾਇਨਾਤੀ ਤੋਂ ਬਾਅਦ ਹੱਥੀਂ | [ਪਾਠ 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
+| **ਮੁਲਾਂਕਣ** | *ਜਵਾਬ **ਕਿੰਨੇ** ਚੰਗੇ ਹਨ?* | ਹੌਲੀ, ਮਾਡਲ-ਵਰਤੋਂ ਅਨੁਸਾਰ ਖਰਚਾ | ਮੰਗ ਅਨੁਸਾਰ / ਰਾਤ ਨੂੰ / ਰੀਲੀਜ਼ ਤੋਂ ਪਹਿਲਾਂ | ਇਹ ਪਾਠ |
 
-Smoke tests answer "did it break?"; evaluations answer "is it good?". You want both.
+ਸਮੋਕ ਟੈਸਟ ਪੁੱਛਦੇ ਹਨ “ਕੀ ਇਹ ਖ਼ਰਾਬ ਹੋਇਆ?”; ਮੁਲਾਂਕਣ ਪੁੱਛਦੇ ਹਨ “ਕੀ ਇਹ ਚੰਗਾ ਹੈ?” ਤੁਹਾਨੂੰ ਦੋਵੇਂ ਚਾਹੀਦੇ ਹਨ।
 
 ---
 
-## ਲਾਜ਼ਮੀ ਸ਼ਰਤਾਂ
+## ਪੂਰਵ-ਲੋੜਾਂ
 
-1. [ਪਾਠ 2](../lesson-2-agent-development/README.md) ਮੁਕੰਮਲ ਕੀਤਾ ਹੋਇਆ (ਏਜੰਟ + ਵੇਕਟਰ ਸਟੋਰ).
-2. ਇੱਕ **Microsoft Foundry** ਪ੍ਰੋਜੈਕਟ.
+1. ਪੂਰਾ ਕੀਤਾ ਹੋਇਆ [ਪਾਠ 2](../lesson-2-agent-development/README.md) (ਏਜੰਟ + ਵੈਕਟਰ ਸਟੋਰ).
+2. ਇੱਕ **Microsoft Foundry** ਪ੍ਰੋਜੈਕਟ, ਜਿਸ ਵਿੱਚ **Foundry User** ਭੂਮਿਕਾ ਅਤੇ ਜੱਜ ਲਈ ਚੈਟ ਡਿਪਲੌਇਮੈਂਟ ਹੋਵੇ। ਵੇਖੋ [ਕਲਾਉਡ ਮੁਲਾਂਕਣ ਦੀਆਂ ਪੂਰਵ-ਲੋੜਾਂ](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation#prerequisites).
 3. **Azure CLI** ਪ੍ਰਮਾਣਿਤ: `az login`.
-4. **Python 3.12+** ਅਤੇ ਕੋਰਸ ਦੀਆਂ ਡੀਪੈਂਡੈਂਸੀਜ਼ ਇੰਸਟਾਲ ਕੀਤੀਆਂ ਹੋਣ:
+4. **Python 3.12+** ਅਤੇ ਪਾਠ 2 ਦਾ ਵਰਚੁਅਲ ਵਾਤਾਵਰਨ ਸਰਗਰਮ ਹੋਵੇ। ਰਿਪੋਜ਼ਟਰੀ ਦੇ ਰੂਟ ਤੋਂ:
 
    ```bash
-   pip install -r ../requirements.txt
+   python -m pip install -r requirements.txt
    ```
 
-
-5. ਇਨਵਾਇਰਨਮੈਂਟ ਵੈਰੀਏਬਲ (ਇਸ ਫੋਲਡਰ ਵਿੱਚ `.env` ਫਾਇਲ ਬਣਾਓ ਜਾਂ ਉਨ੍ਹਾਂ ਨੂੰ export ਕਰੋ):
+5. ਆਪਣੀ ਰਿਪੋਜ਼ਟਰੀ ਦੇ ਰੂਟ ਵਾਲੀ `.env`:
 
    | ਵੇਰੀਏਬਲ | ਮਕਸਦ |
    |----------|---------|
-   | `FOUNDRY_PROJECT_ENDPOINT` | ਤੁਹਾਡੇ Foundry ਪ੍ਰੋਜੈਕਟ ਦਾ endpoint (`https://<account>.services.ai.azure.com/api/projects/<project>`). ਏਜੰਟਾਂ ਦੇ `FoundryChatClient` **ਅਤੇ** ਮੁਲਾਂਕਣ ਸਹਾਇਕ ਦੁਆਰਾ ਪੜ੍ਹਿਆ ਜਾਂਦਾ ਹੈ। |
-   | `FOUNDRY_MODEL` | ਉਹ ਮਾਡਲ ਡਿਪਲੌਇਮੈਂਟ ਜਿਸ 'ਤੇ **ਏਜੰਟ** ਚਲਦੇ ਹਨ (ਉਦਾਹਰਨ: `gpt-5.1`). |
-   | `VECTOR_STORE_ID` | ਲੈਸਨ 2 ਵਿੱਚ ਬਣਾਇਆ ਗਿਆ employee-directory ਵੈਕਟਰ ਸਟੋਰ |
-   | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | ਉਹ ਮਾਡਲ ਡਿਪਲੌਇਮੈਂਟ ਜੋ **ਮੁਲਾਂਕਣ ਕਰਨ ਵਾਲੇ** ਵਰਤਦੇ ਹਨ (ਡਿਫਾਲਟ `FOUNDRY_MODEL`, ਫਿਰ `gpt-5.1`) |
+   | `FOUNDRY_PROJECT_ENDPOINT` | ਤੁਹਾਡੇ Foundry ਪ੍ਰੋਜੈਕਟ ਦਾ ਐਂਡਪੌਇੰਟ (`https://<account>.services.ai.azure.com/api/projects/<project>`)। ਏਜੰਟ ਇਸਨੂੰ ਪੜ੍ਹਦੇ ਹਨ `FoundryChatClient` **ਅਤੇ** ਮੁਲਾਂਕਣ ਸਹਾਇਕ ਵੀ। |
+   | `FOUNDRY_MODEL` | ਮਾਡਲ ਡਿਪਲੌਇਮੈਂਟ ਜਿਸ ਉੱਤੇ **ਏਜੰਟ** ਚੱਲਦੇ ਹਨ (ਉਦਾਹਰਨ ਲਈ `gpt-5.1`). |
+   | `FOUNDRY_CODING_MODEL` | ਕੋਡਿੰਗ ਬੇਨਤੀਆਂ ਲਈ ਡਿਪਲੌਇਮੈਂਟ (ਮੂਲ ਰੂਪ ਵਿੱਚ ਇਸ ਉੱਤੇ ਸੈੱਟ ਹੁੰਦਾ ਹੈ `gpt-5-codex`). |
+   | `VECTOR_STORE_ID` | ਪਾਠ 2 ਵਿੱਚ ਬਣਾਇਆ ਕਰਮਚਾਰੀ-ਡਾਇਰੈਕਟਰੀ ਵੈਕਟਰ ਸਟੋਰ |
+   | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | ਮੁਲਾਂਕਣਕਾਂ ਵੱਲੋਂ ਵਰਤਿਆ ਮਾਡਲ ਡਿਪਲੌਇਮੈਂਟ **ਵੱਲੋਂ** (ਮੂਲ ਰੂਪ ਵਿੱਚ ਇਸ ਉੱਤੇ ਸੈੱਟ ਹੁੰਦਾ ਹੈ `FOUNDRY_MODEL`, ਫਿਰ `gpt-5.1`) |
 
-> ਏਜੰਟ `FoundryChatClient` ਵਰਤਦੇ ਹਨ, ਜੋ `FOUNDRY_`-ਪ੍ਰੀਫਿਕਸ ਵਾਲੀਆਂ
-> ਵੈਰੀਏਬਲਾਂ (`FOUNDRY_PROJECT_ENDPOINT`, `FOUNDRY_MODEL`) ਤੋਂ ਕਨਫਿਗ ਪੜ੍ਹਦਾ ਹੈ। ਕਲਾਉਡ ਮੁਲਾਂਕਣ ਸਹਾਇਕ
-> `azure-ai-projects` SDK ਵਰਤਦਾ ਹੈ ਅਤੇ ਜੇ
-> `AZURE_AI_PROJECT_ENDPOINT` ਸੈਟ ਨਾ ਹੋਵੇ ਤਾਂ ਇਹ `FOUNDRY_PROJECT_ENDPOINT` 'ਤੇ fallback ਕਰੇਗਾ — ਇਸ ਲਈ ਦੋ `FOUNDRY_` ਵੈਰੀਏਬਲ
-> ਸਾਰੇ ਲੈਸਨ ਨੂੰ ਚਲਾਉਣ ਲਈ ਕਾਫ਼ੀ ਹਨ।
->
-> ਮੁਲਾਂਕਣ ਕਰਨ ਵਾਲੇ ਖ਼ੁਦ ਇੱਕ ਮਾਡਲ ਦੁਆਰਾ ਸੰਚਾਲਿਤ ਹੁੰਦੇ ਹਨ, ਇਸ ਲਈ `AZURE_AI_MODEL_DEPLOYMENT_NAME`
-> ਨਿਰਧਾਰਤ ਕਰਦਾ ਹੈ ਕਿ ਕਿਹੜੀ ਡਿਪਲੌਇਮੈਂਟ ਜੱਜਿੰਗ ਕਰਦੀ ਹੈ — ਇਹ ਜ਼ਰੂਰੀ ਨਹੀਂ
-> ਕਿ ਇਹ ਤੁਹਾਡੇ ਏਜੰਟਾਂ ਵੱਲੋਂ ਵਰਤੇ ਜਾਂਦੇ ਮਾਡਲ ਦੇ ਸਮਾਨ ਹੋਵੇ।
+> ਮੁਲਾਂਕਣਕ ਖੁਦ ਵੀ ਇੱਕ ਮਾਡਲ ਨਾਲ ਚਲਦੇ ਹਨ, ਇਸ ਲਈ `AZURE_AI_MODEL_DEPLOYMENT_NAME`
+> ਇਹ ਨਿਰਧਾਰਤ ਕਰਦਾ ਹੈ ਕਿ ਕਿਹੜਾ ਡਿਪਲੌਇਮੈਂਟ ਜੱਜ ਵਜੋਂ ਕੰਮ ਕਰਦਾ ਹੈ—ਇਹ ਉਹੀ ਮਾਡਲ ਹੋਣਾ ਲਾਜ਼ਮੀ ਨਹੀਂ ਜੋ ਤੁਹਾਡੇ
+> ਏਜੰਟ ਵਰਤਦੇ ਹਨ।
 
 ---
 
-## ਅਸੀਂ ਜਿਸ ਵਰਕਫਲੋ ਦੀ ਮੁਲਾਂਕਣ ਕਰ ਰਹੇ ਹਾਂ
+## ਉਹ ਵਰਕਫ਼ਲੋ ਜਿਸ ਦਾ ਅਸੀਂ ਮੁਲਾਂਕਣ ਕਰ ਰਹੇ ਹਾਂ
 
-ਕਿਸੇ ਚੀਜ਼ ਦਾ ਮੁਲਾਂਕਣ ਕਰਨ ਲਈ, ਤੁਹਾਨੂੰ ਪਹਿਲਾਂ ਇਸਨੂੰ ਚਲਾਉਣਾ ਪੈਂਦਾ ਹੈ। ਇਹ ਲੈਸਨ **Developer Onboarding**
-ਮਲਟੀ-ਏਜੰਟ ਵਰਕਫਲੋ: ਇੱਕ **triage** ਕੋਆਰਡੀਨੇਟਰ ਤਿੰਨ ਵਿਸ਼ੇਸ਼ਜ্ঞਾਂ ਨੂੰ ਕੰਮ ਸੌਂਪਦਾ ਹੈ।
+ਕਿਸੇ ਚੀਜ਼ ਦਾ ਮੁਲਾਂਕਣ ਕਰਨ ਲਈ, ਪਹਿਲਾਂ ਤੁਹਾਨੂੰ ਇਸਨੂੰ ਚਲਾਉਣਾ ਪਵੇਗਾ। ਇਹ ਪਾਠ ਮੁੜ ਵਰਤਦਾ ਹੈ **ਡਿਵੈਲਪਰ ਓਨਬੋਰਡਿੰਗ**
+ਬਹੁ-ਏਜੰਟ ਵਰਕਫ਼ਲੋ: ਇੱਕ **ਟ੍ਰਾਇਏਜ** ਕੋਆਰਡੀਨੇਟਰ ਤਿੰਨ ਮਾਹਿਰ ਏਜੰਟਾਂ ਨੂੰ ਕੰਮ ਸੌਂਪਦਾ ਹੈ।
 
 ```mermaid
 flowchart TD
-    User([ਨਵਾਂ ਡਿਵੈਲਪਰ]) --> Triage[ਟ੍ਰਿਆਜ ਏਜੰਟ<br/>ਸੰਯੋਜਕ]
-    Triage -->|ਸੰਗਠਨ / ਲੋਕਾਂ ਦੇ ਸਵਾਲ| Employee[ਕਰਮਚਾਰੀ ਖੋਜ ਏਜੰਟ<br/>ਫਾਇਲ-ਖੋਜ ਟੂਲ]
-    Triage -->|ਟ੍ਰੇਨਿੰਗ / ਸਿੱਖਿਆ| Learning[ਸਿੱਖਿਆ ਏਜੰਟ<br/>Microsoft Learn MCP]
-    Triage -->|ਕੋਡਿੰਗ ਸਹਾਇਤਾ| Learning
-    Learning -->|ਸੰਦਰਭ ਸਮੇਤ ਬਿਨਾਂ ਦਖਲ| Coding[ਕੋਡਿੰਗ ਏਜੰਟ<br/>ਕੋਡ ਜਨਰੇਸ਼ਨ]
-    Employee -. captured responses .-> Evals[(Foundry<br/>ਮੁਲਾਂਕਣ)]
+    User([New developer]) --> Triage[Triage Agent<br/>coordinator]
+    Triage -->|org / people questions| Employee[Employee Search Agent<br/>file-search tool]
+    Triage -->|training / learning| Learning[Learning Agent<br/>Microsoft Learn MCP]
+    Triage -->|coding help| Learning
+    Learning -->|hands off with context| Coding[Coding Agent<br/>code generation]
+    Employee -. captured responses .-> Evals[(Foundry<br/>Evaluations)]
     Learning -. captured responses .-> Evals
     Coding -. captured responses .-> Evals
     Triage -. captured responses .-> Evals
 ```
 
-The workflow is built with the Microsoft Agent Framework's **handoff** orchestration. The key
-idea for evaluation is that **every agent turn is persisted server-side** and identified by a
-`response_id`. These IDs are what we hand to the evaluation service.
+ਇਹ ਵਰਕਫ਼ਲੋ Microsoft Agent Framework ਦੀ **ਹੈਂਡਆਫ਼** ਆਰਕੈਸਟ੍ਰੇਸ਼ਨ ਨਾਲ ਬਣਾਇਆ ਗਿਆ ਹੈ। ਮੁੱਖ
+ਮੁਲਾਂਕਣ ਵਾਲੀ ਗੱਲ ਇਹ ਹੈ ਕਿ **ਹਰ ਏਜੰਟ ਟਰਨ ਸਰਵਰ-ਸਾਈਡ ਉੱਤੇ ਸੰਭਾਲਿਆ ਜਾਂਦਾ ਹੈ** ਅਤੇ ਇਸ ਦੀ ਪਛਾਣ ਇੱਕ
+`response_id`ਨਾਲ ਹੁੰਦੀ ਹੈ। ਇਹੀ ID ਅਸੀਂ ਮੁਲਾਂਕਣ ਸੇਵਾ ਨੂੰ ਦਿੰਦੇ ਹਾਂ।
 
 ---
 
-## The evaluation pipeline, step by step
+## ਮੁਲਾਂਕਣ ਪਾਈਪਲਾਈਨ, ਕਦਮ-ਦਰ-ਕਦਮ
 
-[`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py) implements a six-step pipeline. Here is what each step does
-and why.
+[`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py) ਛੇ-ਕਦਮੀ ਪਾਈਪਲਾਈਨ ਲਾਗੂ ਕਰਦਾ ਹੈ। ਹਰ ਕਦਮ ਇਹ ਕਰਦਾ ਹੈ
+ਅਤੇ ਇਹ ਕਿਉਂ ਮਹੱਤਵਪੂਰਨ ਹੈ।
 
-### Step 1 — Run the workflow and track response IDs
+### ਕਦਮ 1 — ਵਰਕਫ਼ਲੋ ਚਲਾਓ ਅਤੇ ਜਵਾਬਾਂ ਦੀਆਂ ID ਟ੍ਰੈਕ ਕਰੋ
 
-The workflow is executed with `run_stream(...)`, and as events stream back the code records the
-`response_id` and `conversation_id` produced by each agent. Persisted responses are the raw
-material for evaluation — you are grading *real* production-shaped responses, not re-generated
-ones.
+ਨਮੂਨਾ ਪਾਸ ਕਰਦਾ ਹੈ `store=True` ਹਰੇਕ ਏਜੰਟ ਦੇ ਡਿਫ਼ਾਲਟ ਵਿਕਲਪਾਂ ਵਿੱਚ ਅਤੇ ਚਲਾਉਂਦਾ ਹੈ `workflow.run(query, stream=True)`। ਹਰੇਕ ਏਜੰਟ ਲਈ, ਇਹ ਹਰ ਵੱਖਰੇ `AgentResponseUpdate.response_id`ਨੂੰ ਦਰਜ ਕਰਦਾ ਹੈ। ਜਵਾਬ ID ਇੱਕ ਸੰਭਾਲੇ ਮਾਡਲ ਜਵਾਬ ਦੀ ਪਛਾਣ ਕਰਦੀ ਹੈ, ਪੂਰੀ ਗੱਲਬਾਤ ਦੀ ਨਹੀਂ। ਸੰਭਾਲੇ ਗਏ ਜਵਾਬ ਮੁਲਾਂਕਣ ਲਈ ਕੱਚਾ
+ਮਾਦਾ ਹਨ—ਤੁਸੀਂ *ਅਸਲ* ਉਤਪਾਦਨ-ਵਰਗੀ ਸ਼ਕਲ ਵਾਲੇ ਜਵਾਬਾਂ ਦਾ ਮੁਲਾਂਕਣ ਕਰਦੇ ਹੋ, ਮੁੜ ਬਣਾਏ ਹੋਏ
+ਜਵਾਬਾਂ ਦਾ ਨਹੀਂ।
 
-### Step 2 — Summarise what was captured
+### ਕਦਮ 2 — ਇਕੱਠੀ ਕੀਤੀ ਜਾਣਕਾਰੀ ਦਾ ਸਾਰ ਬਣਾਓ
 
-A quick summary prints how many responses each agent produced, so you can confirm the workflow
-actually exercised the agents you intend to grade.
+ਇੱਕ ਛੋਟਾ ਸਾਰ ਦੱਸਦਾ ਹੈ ਕਿ ਹਰ ਏਜੰਟ ਨੇ ਕਿੰਨੇ ਜਵਾਬ ਦਿੱਤੇ, ਤਾਂ ਜੋ ਤੁਸੀਂ ਪੁਸ਼ਟੀ ਕਰ ਸਕੋ ਕਿ ਵਰਕਫ਼ਲੋ ਨੇ
+ਉਨ੍ਹਾਂ ਏਜੰਟਾਂ ਨੂੰ ਅਸਲ ਵਿੱਚ ਵਰਤਿਆ ਜਿਨ੍ਹਾਂ ਦਾ ਤੁਸੀਂ ਮੁਲਾਂਕਣ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ।
 
-### Step 3 — Fetch the final responses
+### ਕਦਮ 3 — ਅੰਤਿਮ ਜਵਾਬ ਪ੍ਰਾਪਤ ਕਰੋ
 
-For each agent, the last `response_id` is retrieved through the project's OpenAI-compatible
-client (`project_client.get_openai_client().responses.retrieve(...)`) so you can preview the
-text that will be judged.
+ਹਰੇਕ ਏਜੰਟ ਲਈ, ਆਖ਼ਰੀ `response_id` ਪ੍ਰੋਜੈਕਟ ਦੇ OpenAI-ਅਨੁਕੂਲ
+ਕਲਾਇੰਟ ਰਾਹੀਂ ਪ੍ਰਾਪਤ ਕੀਤਾ ਜਾਂਦਾ ਹੈ (`project_client.get_openai_client().responses.retrieve(...)`) ਤਾਂ ਜੋ ਤੁਸੀਂ ਉਸ
+ਲਿਖਤ ਦੀ ਝਲਕ ਦੇਖ ਸਕੋ ਜਿਸ ਦਾ ਮੁਲਾਂਕਣ ਹੋਵੇਗਾ।
 
-### Step 4 — Create the evaluation
+### ਕਦਮ 4 — ਮੁਲਾਂਕਣ ਬਣਾਓ
 
-An evaluation is created with four **built-in Foundry evaluators**:
+ਮੁਲਾਂਕਣ ਚਾਰ **Foundry ਦੇ ਬਿਲਟ-ਇਨ ਮੁਲਾਂਕਣਕਾਂ**:
 
-| ਇਵੈਲੂਏਟਰ | `evaluator_name` | ਇਹ ਕੀ ਮਾਪਦਾ ਹੈ |
+| ਮੁਲਾਂਕਣਕ | `evaluator_name` | ਇਹ ਕੀ ਮਾਪਦਾ ਹੈ |
 |-----------|------------------|------------------|
-| ਸੰਬੰਧਤਾ | `builtin.relevance` | ਕੀ ਜਵਾਬ ਉਪਭੋਗਤਾ ਦੀ ਬੇਨਤੀ ਨੂੰ ਸੰਬੋਧਨ ਕਰਦਾ ਹੈ? |
-| ਅਧਾਰਿਤਤਾ | `builtin.groundedness` | ਕੀ ਜਵਾਬ ਨੂੰ ਪ੍ਰਾਪਤ/ਟੂਲ ਡਾਟਾ ਦੁਆਰਾ ਸਮਰਥਿਤ ਕੀਤਾ ਗਿਆ ਹੈ (ਕਲਪਨਾ ਨਹੀਂ)? |
-| ਟੂਲ-ਕਾਲ ਦੀ ਸਹੀਅਤ | `builtin.tool_call_accuracy` | ਕੀ ਸਹੀ ਟੂਲ ਸਹੀ ਆਰਗੁਮੇੰਟਸ ਨਾਲ ਕਾਲ ਕੀਤੇ ਗਏ ਸਨ? |
-| ਟੂਲ-ਆਉਟਪੁਟ ਦੀ ਵਰਤੋਂ | `builtin.tool_output_utilization` | ਕੀ ਏਜੰਟ ਨੇ ਵਾਸਤਵ ਵਿੱਚ ਆਪਣੇ ਜਵਾਬ ਵਿੱਚ ਟੂਲ ਦੇ ਨਤੀਜੇ ਵਰਤੇ? |
+| ਪ੍ਰਸੰਗਿਕਤਾ | `builtin.relevance` | ਕੀ ਜਵਾਬ ਵਰਤੋਂਕਾਰ ਦੀ ਬੇਨਤੀ ਨੂੰ ਸੰਬੋਧਦਾ ਹੈ? |
+| ਆਧਾਰਿਤਤਾ | `builtin.groundedness` | ਕੀ ਜਵਾਬ ਪ੍ਰਾਪਤ ਕੀਤੇ/ਟੂਲ ਡੇਟਾ (ਨਾਲ ਸਮਰਥਿਤ ਹੈ, ਮਨਘੜਤ ਨਹੀਂ?)? |
+| ਟੂਲ-ਕਾਲ ਦੀ ਸ਼ੁੱਧਤਾ | `builtin.tool_call_accuracy` | ਕੀ ਸਹੀ ਟੂਲ ਸਹੀ ਆਰਗੂਮੈਂਟਾਂ ਨਾਲ ਕਾਲ ਕੀਤੇ ਗਏ ਸਨ? |
+| ਟੂਲ-ਆਉਟਪੁੱਟ ਦੀ ਵਰਤੋਂ | `builtin.tool_output_utilization` | ਕੀ ਏਜੰਟ ਨੇ ਆਪਣੇ ਜਵਾਬ ਵਿੱਚ ਟੂਲ ਦੇ ਨਤੀਜਿਆਂ ਦੀ ਅਸਲ ਵਿੱਚ ਵਰਤੋਂ ਕੀਤੀ? |
 
-ਹਰ ਇਵੈਲੂਏਟਰ ਨੂੰ `AZURE_AI_MODEL_DEPLOYMENT_NAME` ਨਾਂ ਵਾਲੇ ਡਿਪਲੋਇਮੈਂਟ ਨਾਲ ਆਰੰਭ ਕੀਤਾ ਜਾਂਦਾ ਹੈ। ਇਹ
+ਹਰ ਮੁਲਾਂਕਣਕ ਨੂੰ ਇੱਥੇ ਦੱਸੇ ਡਿਪਲੌਇਮੈਂਟ ਨਾਲ ਸ਼ੁਰੂ ਕੀਤਾ ਜਾਂਦਾ ਹੈ `AZURE_AI_MODEL_DEPLOYMENT_NAME`.
 
-> **ਇਹ ਚਾਰ ਕਿਉਂ?** ਸੰਬੰਧਤਾ ਅਤੇ ਅਧਾਰਿਤਤਾ *ਜਵਾਬ ਦੀ ਗੁਣਵੱਤਾ* ਮਾਪਦੀਆਂ ਹਨ; ਦੋ ਟੂਲ
-> ਇਵੈਲੂਏਟਰ *ਏਜੰਟਿਕ ਵਿਹਾਰ* ਨੂੰ ਮਾਪਦੇ ਹਨ — ਉਹ ਭਾਗ ਜੋ ਰਵਾਇਤੀ NLP ਮੈਟ੍ਰਿਕਸ ਪੂਰੀ ਤਰ੍ਹਾਂ ਨਹੀਂ ਪਕੜਦੀਆਂ। ਇੱਕ
-> ਟੂਲ-ਵਰਤੋਂ ਵਾਲੀ, ਬਹੁ-ਏਜੰਟ ਸਿਸਟਮ ਲਈ, ਟੂਲ ਮੈਟ੍ਰਿਕਸ ਅਕਸਰ ਉਹੇ ਹਨ ਜਿੱਥੇ ਹਕੀਕਤੀ ਰਿਗ੍ਰੈਸ਼ਨ ਛੁਪੇ ਹੁੰਦੇ ਹਨ।
+> **ਇਹ ਚਾਰੇ ਕਿਉਂ?** ਪ੍ਰਸੰਗਿਕਤਾ ਅਤੇ ਆਧਾਰਿਤਤਾ *ਜਵਾਬ ਦੀ ਗੁਣਵੱਤਾ*; ਦੋ ਟੂਲ
+> ਮੁਲਾਂਕਣਕ ਮਾਪਦੇ ਹਨ *ਏਜੰਟ-ਕੇਂਦਰਿਤ ਵਿਹਾਰ* — ਉਹ ਪੱਖ ਜਿਸ ਨੂੰ ਰਵਾਇਤੀ NLP ਮਾਪਦੰਡ ਪੂਰੀ ਤਰ੍ਹਾਂ ਅਣਡਿੱਠਾ ਕਰਦੇ ਹਨ। ਇੱਕ
+> ਟੂਲ ਵਰਤਣ ਵਾਲੀ ਬਹੁ-ਏਜੰਟ ਪ੍ਰਣਾਲੀ ਵਿੱਚ, ਅਸਲ ਰਿਗ੍ਰੈਸ਼ਨ ਅਕਸਰ ਟੂਲ ਮੈਟ੍ਰਿਕਾਂ ਵਿੱਚ ਲੁਕੇ ਹੁੰਦੇ ਹਨ।
 
 ### ਕਦਮ 5 — ਮੁਲਾਂਕਣ ਚਲਾਓ
 
-ਕੈਪਚਰ ਕੀਤੇ `response_id`s ਨੂੰ ਡੇਟਾ ਸਰੋਤ ਵਜੋਂ `evals.runs.create(...)` ਨੂੰ ਦਿੱਤਾ ਜਾਂਦਾ ਹੈ। ਇਹ
-ਸੇਵਾ ਹਰ ਸਟੋਰ ਕੀਤਾ ਗਿਆ ਜਵਾਬ ਹਰ ਇੱਕ ਇਵੈਲੂਏਟਰ ਰਾਹੀਂ ਦੁਹਰਾਉਂਦੀ ਹੈ।
+ਇਕੱਠੇ ਕੀਤੇ `response_id`ਨਾਂ ਨੂੰ ਡੇਟਾ ਸਰੋਤ ਵਜੋਂ `evals.runs.create(...)` ਨੂੰ ਦਿੱਤਾ ਜਾਂਦਾ ਹੈ।
+ਸੇਵਾ ਹਰੇਕ ਸੰਭਾਲੇ ਜਵਾਬ ਨੂੰ ਹਰ ਮੁਲਾਂਕਣਕ ਰਾਹੀਂ ਮੁੜ ਚਲਾਉਂਦੀ ਹੈ।
 
-### ਕਦਮ 6 — ਨਿਰੀਖਣ ਕਰੋ ਅਤੇ ਨਤੀਜੇ ਪੜ੍ਹੋ
+### ਕਦਮ 6 — ਨਿਗਰਾਨੀ ਕਰੋ ਅਤੇ ਨਤੀਜੇ ਪੜ੍ਹੋ
 
-ਕੋਡ ਰਨ ਨੂੰ ਪੋਲ ਕਰਦਾ ਹੈ ਜਦ ਤੱਕ ਇਹ `completed` ਜਾਂ `failed` ਨਹੀਂ ਹੋ ਜਾਂਦਾ, ਫਿਰ ਨਤੀਜਿਆਂ ਦੀ ਗਿਣਤੀ ਅਤੇ ਇੱਕ
-**`report_url`** — Foundry ਪੋਰਟਲ ਵਿੱਚ ਇੱਕ ਡੀਪ ਲਿੰਕ ਹੈ ਜਿੱਥੇ ਤੁਸੀਂ ਪ੍ਰਤੀ-ਮੈਟ੍ਰਿਕ ਸਕੋਰ ਦੀ ਜਾਂਚ ਕਰ ਸਕਦੇ ਹੋ,
-ਪਾਸ/ਫੇਲ ਗਿਣਤੀਆਂ, ਅਤੇ ਵਿਅਕਤੀਗਤ ਜਾਂਚੇ ਗਏ ਜਵਾਬ।
+ਪੂਰਾ ਹੋਣ ਉੱਤੇ, ਨਮੂਨਾ ਨਤੀਜਿਆਂ ਦੀ ਗਿਣਤੀ ਅਤੇ ਇੱਕ
+**`report_url`** ਛਾਪਦਾ ਹੈ—Foundry ਪੋਰਟਲ ਦਾ ਸਿੱਧਾ ਲਿੰਕ, ਜਿੱਥੇ ਤੁਸੀਂ ਹਰ ਮੈਟ੍ਰਿਕ ਦੇ ਸਕੋਰ ਦੇਖ ਸਕਦੇ ਹੋ,
+ਪਾਸ/ਅਤੇ ਫੇਲ੍ਹ ਦੀਆਂ ਗਿਣਤੀਆਂ ਅਤੇ ਜੱਜ ਕੀਤੇ ਵਿਅਕਤੀਗਤ ਜਵਾਬ ਵੇਖ ਸਕਦੇ ਹੋ। ਅਸਫਲ ਜਾਂ ਰੱਦ ਹੋਇਆ ਰਨ ਗਲਤੀ ਦਿੰਦਾ ਹੈ। ਨਮੂਨਾ 15 ਮਿੰਟਾਂ ਬਾਅਦ ਪੋਲਿੰਗ ਰੋਕ ਦਿੰਦਾ ਹੈ; ਇਸ ਨਾਲ **ਕਲਾਉਡ ਰਨ** ਰੱਦ ਨਹੀਂ ਹੁੰਦਾ। ਪੋਰਟਲ ਵਿੱਚ ਜਾਂਚਣ ਲਈ ਛਪੀ ਹੋਈ ID ਵਰਤੋ।
 
 ---
 
-## ਚਲਾਓ
+## ਇਸਨੂੰ ਚਲਾਓ
 
 ```bash
-cd lesson-3-agent-evals
-python agent-evals.py
+python lesson-3-agent-evals/agent-evals.py
 ```
 
-ਮੂਲ ਤੌਰ 'ਤੇ ਇਹ ਪਹਿਲੇ ਉਦਾਹਰਨ ਪ੍ਰਸ਼ਨ ਦਾ ਮੁਲਾਂਕਣ ਕਰਦਾ ਹੈ
-(`"ਮੈਂ ਇੱਥੇ ਨਵਾਂ ਹਾਂ! ਕੀ ਕਿਸੇ ਨੇ ਇੱਥੇ Microsoft 'ਤੇ ਕੰਮ ਕੀਤਾ ਹੈ?"`). ਹੋਰ ਦੋ ਬਹੁ-ਇਰਾਦੇ ਵਾਲੇ ਉਦਾਹਰਨ ਪ੍ਰਸ਼ਨ
-`run_evaluation_workflow()` ਵਿੱਚ ਸ਼ਾਮِل ਹਨ — ਰਾਊਟਿੰਗ ਸਟੇਨਾਰਿਓਜ਼ ਨੂੰ ਅਜ਼ਮਾਉਣ ਲਈ `query` ਵੈਰੀਏਬਲ ਬਦਲੋ
-ਜੋ ਇੱਕ ਰਨ ਵਿੱਚ ਹੋਰ ਏਜੰਟਾਂ ਨੂੰ ਵਰਤਦੇ ਹਨ।
+ਮੂਲ ਰੂਪ ਵਿੱਚ ਇਹ ਪਹਿਲੇ ਉਦਾਹਰਨ ਵਾਲੇ ਸਵਾਲ ਦਾ ਮੁਲਾਂਕਣ ਕਰਦਾ ਹੈ
+(`"I'm new here! Has anyone worked at Microsoft here?"`)। ਸਿੱਖਣ ਅਤੇ ਕੋਡਿੰਗ ਲਈ ਦੋ ਹੋਰ ਉਦਾਹਰਨ ਸਵਾਲ
+ਵਿੱਚ ਸ਼ਾਮਲ ਹਨ `run_evaluation_workflow()` — ਬਦਲੋ `query` ਵੇਰੀਏਬਲ, ਤਾਂ ਜੋ ਹੋਰ ਏਜੰਟਾਂ ਨੂੰ ਇੱਕੋ ਰਨ ਵਿੱਚ ਵਰਤਣ ਵਾਲੇ ਰੂਟਿੰਗ ਦ੍ਰਿਸ਼ ਅਜ਼ਮਾਏ ਜਾ ਸਕਣ
+।
 
-ਉਮੀਦ ਕੀਤੀ ਕੰਸੋਲ ਫਲੋ:
+ਕੰਸੋਲ ਵਿੱਚ ਉਮੀਦ ਕੀਤਾ ਗਿਆ ਕ੍ਰਮ:
 
 ```
 Step 1: Running Developer Onboarding Workflow
@@ -186,55 +178,62 @@ Step 6: Monitoring Evaluation
 
 ## ਨਿਰੀਖਣਯੋਗਤਾ ਅਤੇ ਟ੍ਰੇਸਿੰਗ
 
-ਮੁਲਾਂਕਣ ਦੱਸਦੇ ਹਨ ਕਿ ਜਵਾਬਾਂ *ਕਿੰਨੇ ਚੰਗੇ* ਸਨ; **ਨਿਰੀਖਣਯੋਗਤਾ** ਦੱਸਦੀ ਹੈ ਕਿ *ਕੀ ਹੋਇਆ*
-ਉਨ੍ਹਾਂ ਨੂੰ ਉਤਪੰਨ ਕਰਨ ਲਈ — ਹਰ ਏਜੰਟ ਹੌਪ, ਟੂਲ ਕਾਲ, ਟੋਕਨ ਗਿਣਤੀ, ਅਤੇ ਲੈਟੈਂਸੀ. Microsoft Foundry,
-ਏਜੰਟ ਰਨ OpenTelemetry ਟ੍ਰੇਸ ਜਾਰੀ ਕਰਦੇ ਹਨ ਜੋ ਤੁਸੀਂ ਪੋਰਟਲ ਵਿੱਚ ਦੇਖ ਸਕਦੇ ਹੋ, ਅਤੇ Agent Framework ਇਹਨਾਂ ਨੂੰ
-ਇੱਕ ਹੀ ਕਾਲ ਨਾਲ Azure Monitor / Application Insights ਵਿੱਚ ਐਕਸਪੋਰਟ ਕਰ ਸਕਦਾ ਹੈ:
+ਮੁਲਾਂਕਣ ਦੱਸਦੇ ਹਨ *ਜਵਾਬ ਕਿੰਨੇ ਚੰਗੇ* ਸਨ; **ਨਿਰੀਖਣਯੋਗਤਾ** ਦੱਸਦੀ ਹੈ *ਕੀ ਹੋਇਆ*
+ਜਿਸ ਨਾਲ ਉਹ ਜਵਾਬ ਬਣੇ। ਮੁਲਾਂਕਣ ਸਕ੍ਰਿਪਟ ਸੰਭਾਲੀਆਂ ਜਵਾਬ ID ਵਰਤਦੀ ਹੈ ਅਤੇ ਟ੍ਰੇਸਿੰਗ ਚਾਲੂ ਨਹੀਂ ਕਰਦੀ ਜਾਂ Application Insights ਸਰੋਤ ਦੀ ਲੋੜ ਨਹੀਂ ਰੱਖਦੀ। ਇਸਨੂੰ ਵਰਤਣ ਲਈ, Application Insights ਨੂੰ ਪ੍ਰੋਜੈਕਟ ਨਾਲ ਜੋੜੋ, ਆਪਣੇ ਵਰਚੁਅਲ ਵਾਤਾਵਰਨ ਵਿੱਚ ਵਿਕਲਪਿਕ ਐਕਸਪੋਰਟਰ ਇੰਸਟਾਲ ਕਰੋ ਅਤੇ ਇਸਨੂੰ ਇੱਕ ਵਾਰ ਚਾਲੂ ਕਰੋ `create_agents`, ਬਣਾਉਣ ਤੋਂ ਤੁਰੰਤ ਬਾਅਦ `triage_client`:
 
-```python
-from agent_framework.foundry import FoundryChatClient
-
-client = FoundryChatClient()
-client.configure_azure_monitor()   # ਟਰੇਸ ਅਤੇ ਮੈਟ੍ਰਿਕਸ ਨੂੰ Application Insights ਵਿੱਚ ਐਕਸਪੋਰਟ ਕਰੋ
+```bash
+python -m pip install "azure-monitor-opentelemetry>=1.8.10,<2"
 ```
 
-ਖਰਾਬ ਮੁਲਾਂਕਣ ਸਕੋਰ ਨੂੰ **ਡਿਬੱਗ** ਕਰਨ ਲਈ ਟ੍ਰੇਸਿੰਗ ਦੀ ਵਰਤੋਂ ਕਰੋ: ਜਦੋਂ ਅਧਾਰਿਤਤਾ ਘਟਦੀ ਹੈ, ਟ੍ਰੇਸ ਤੁਹਾਨੂੰ ਦਿਖਾਉਂਦਾ ਹੈ ਕਿ
-ਕੀ ਫਾਈਲ-ਸਰਚ ਟੂਲ ਨੇ ਕੁਝ ਨਹੀਂ ਦਿੱਤਾ, ਜਾਂ ਇਸਨੇ ਡੇਟਾ ਦਿੱਤਾ ਜਿਸਨੂੰ ਫਿਰ ਏਜੰਟ ਨੇ ਅਣਦੇਖਾ ਕੀਤਾ (ਜੋ
-ਬਿਲਕੁਲ ਉਹੀ ਚੀਜ਼ ਹੈ ਜਿਸਦਾ ਟੂਲ-ਆਉਟਪੁਟ ਦੀ ਵਰਤੋਂ ਅੰਕਨ ਕਰਦੀ ਹੈ).
+```python
+await triage_client.configure_azure_monitor(enable_sensitive_data=False)
+```
+
+ਖ਼ਰਾਬ ਸਕੋਰ ਦੀ ਜਾਂਚ ਲਈ ਟ੍ਰੇਸਿੰਗ ਵਰਤੋ: ਮਿਸਾਲ ਵਜੋਂ, ਕੀ ਕਰਮਚਾਰੀ ਏਜੰਟ ਨੇ ਫ਼ਾਈਲ ਖੋਜ ਬਿਲਕੁਲ ਕੀਤੀ ਸੀ? ਅਸਲ ਕਰਮਚਾਰੀ ਡੇਟਾ ਲਈ ਸੰਵੇਦਨਸ਼ੀਲ ਸਮੱਗਰੀ ਦੀ ਰਿਕਾਰਡਿੰਗ ਬੰਦ ਰੱਖੋ। ਟੈਲੀਮੈਟਰੀ ਗ੍ਰਹਿਣ ਅਤੇ ਸੰਭਾਲ ਲਈ ਖਰਚਾ ਲੱਗ ਸਕਦਾ ਹੈ।
 
 ---
 
-## "runs" ਤੋਂ "good": ਇਸਨੂੰ ਅਮਲ ਵਿੱਚ ਕਿਵੇਂ ਵਰਤਣਾ ਹੈ
+## “ਚੱਲਣ” ਤੋਂ “ਚੰਗੇ” ਤੱਕ: ਅਮਲ ਵਿੱਚ ਇਸ ਦੀ ਵਰਤੋਂ ਕਿਵੇਂ ਕਰੀਏ
 
-- **ਪ੍ਰੀ-ਰਿਲੀਜ਼ ਗੇਟ।** ਨਿਰਧਾਰਤ ਪ੍ਰਤੀਨਿਧੀ ਪ੍ਰਸ਼ਨਾਂ ਦੇ ਸੈੱਟ ਖਿਲਾਫ ਮੁਲਾਂਕਣ ਚਲਾਓ
-  ਨਵੇਂ ਪ੍ਰੰਪਟ ਜਾਂ ਮਾਡਲ ਨੂੰ ਪ੍ਰੋਮੋਟ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ। ਸਕੋਰਾਂ ਦੀ ਤੁਲਨਾ ਪਹਿਲਾਂ ਦੀ ਵਰਜਨ ਨਾਲ ਕਰੋ — ਘਟੋਤਰੀ ਨੂੰ ਇੱਕ
-  ਰਿਗ੍ਰੈਸ਼ਨ.
-- **ਰਾਤਾਨਾ ਗੁਣਵੱਤਾ ਸਿਗਨਲ।** ਡੇਟਾ ਜਾਂ ਡਿਪੈਂਡੇੰਸੀ ਵਿਚ ਹੋ ਰਹੇ ਡ੍ਰਿਫਟ ਨੂੰ ਪਕੜਨ ਲਈ ਮੁਲਾਂਕਣ ਸ਼ੈਡਿਊਲ ਕਰੋ
-  ਬਦਲਾਅ.
-- **ਸਮੋਕ ਟੈਸਟਾਂ ਨਾਲ ਜੋੜੋ।** [ਲੇਸਨ 4 ਦਾ ਸਮੋਕ ਟੈਸਟ](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
-  ਇਹ ਤੁਹਾਡਾ ਤੇਜ਼ ਪ੍ਰਤੀ-ਡਿਪਲੋਇਮੈਂਟ ਗੇਟ ਹੈ; ਮੁਲਾਂਕਣ ਧੀਮੇ, ਹੋਰ ਗਹਿਰੇ ਗੁਣਵੱਤਾ ਗੇਟ ਹਨ। ਸਸਤੇ
-  ਨੂੰ ਹਰ ਮਰਜ 'ਤੇ ਚਲਾਓ ਅਤੇ ਮਹਿੰਗੇ ਵਾਲੇ ਨੂੰ ਇੱਕ ਸ਼ੈਡਿਊਲ 'ਤੇ ਜਾਂ ਰਿਲੀਜ਼ ਤੋਂ ਪਹਿਲਾਂ ਚਲਾਓ।
+- **ਰੀਲੀਜ਼ ਤੋਂ ਪਹਿਲਾਂ ਦੀ ਜਾਂਚ.** ਨਵਾਂ ਪ੍ਰੌਮਪਟ ਜਾਂ ਮਾਡਲ
+  ਅੱਗੇ ਵਧਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਨੁਮਾਇੰਦਾ ਸਵਾਲਾਂ ਦੇ ਇੱਕ ਨਿਰਧਾਰਤ ਸਮੂਹ ਉੱਤੇ ਮੁਲਾਂਕਣ ਚਲਾਓ। ਪਿਛਲੇ ਸੰਸਕਰਣ ਨਾਲ ਸਕੋਰਾਂ ਦੀ ਤੁਲਨਾ ਕਰੋ—ਗਿਰਾਵਟ ਨੂੰ
+  ਰਿਗ੍ਰੈਸ਼ਨ
+- **ਰਾਤ ਦਾ ਗੁਣਵੱਤਾ ਸੰਕੇਤ.** ਡੇਟਾ ਜਾਂ ਨਿਰਭਰਤਾਵਾਂ ਵਿੱਚ ਆਉਣ ਵਾਲੀਆਂ ਤਬਦੀਲੀਆਂ ਤੋਂ ਪੈਦਾ ਹੋਈ ਗੁਣਵੱਤਾ ਦੀ ਗਿਰਾਵਟ ਪਤਾ ਕਰਨ ਲਈ ਮੁਲਾਂਕਣ ਤਹਿ
+  ਕਰੋ।
+- **ਸਮੋਕ ਟੈਸਟਾਂ ਨਾਲ ਜੋੜੋ.** ਤਾਇਨਾਤ ਐਂਡਪੌਇੰਟ ਉੱਤੇ [ਪਾਠ 4 ਦਾ ਸਮੋਕ ਟੈਸਟ](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
+  ਚਲਾਓ। ਡੂੰਘੀ ਗੁਣਵੱਤਾ ਜਾਂਚ ਲਈ ਤਹਿ ਅਨੁਸਾਰ ਜਾਂ ਰੀਲੀਜ਼ ਤੋਂ ਪਹਿਲਾਂ ਮੁਲਾਂਕਣ ਵਰਤੋ; ਇਸ ਕੋਰਸ ਵਿੱਚ ਹਰ ਮਰਜ ਉੱਤੇ ਕੋਈ ਵੀ ਲਾਈਵ ਜਾਂਚ ਆਪਣੇ ਆਪ ਨਹੀਂ ਚਲਦੀ।
 
 ---
 
-## ਆਧੁਨਿਕੀਕਰਨ ਨੋਟ
+## SDK ਅਨੁਕੂਲਤਾ ਬਾਰੇ ਨੋਟ
 
-ਇਹ ਨਮੂਨਾ ਮੌਜੂਦਾ Microsoft Agent Framework Foundry API ਸਤਹ 'ਤੇ ਮਾਈਗਰੇਟ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ
-(`agent_framework.foundry`). ਜੇ ਤੁਸੀਂ ਕੋਡ ਅੱਪਡੇਟ ਕਰ ਰਹੇ ਹੋ, ਤਾਂ ਰਿਪੋਜ਼ਟਰੀ-ਰੂਟ ਨੂੰ ਵੇਖੋ
-[`MIGRATION-GUIDE.md`](../MIGRATION-GUIDE.md) ਲਈ ਤਸਦੀਕ ਕੀਤੇ ਗਏ ਪਹਿਲਾਂ/ਬਾਅਦ ਇੰਪੋਰਟ ਅਤੇ ਕਲਾਇਂਟ
-ਮੈਪਿੰਗਜ਼ (ਉਦਾਹਰਨ ਲਈ `AzureAIClient` -> `FoundryChatClient`, ਅਤੇ hosted-tool ਨਿਰਮਾਣ ਰਾਹੀਂ
-`client.get_file_search_tool(...)` / `client.get_mcp_tool(...)`). ਮੁਲਾਂਕਣ ਧਾਰਨਾਵਾਂ ਅਤੇ
-ਉਪਰ ਦਿੱਤੀ ਛੇ-ਕਦਮੀ ਪਾਈਪਲਾਈਨ ਉਸ ਮਾਈਗ੍ਰੇਸ਼ਨ ਨਾਲ ਬਦਲਦੀ ਨਹੀਂ ਹੈ।
+ਨਮੂਨਾ ਪ੍ਰੋਜੈਕਟ-ਸਕੋਪ ਵਾਲਾ OpenAI ਕਲਾਇੰਟ ਅਤੇ [ਸੰਭਾਲੇ ਜਵਾਬ ਦਾ ਮੁਲਾਂਕਣ ਇਕਰਾਰਨਾਮਾ](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation-deployed-interactions)ਵਰਤਦਾ ਹੈ। ਇਸ ਕਦਮ-ਦਰ-ਕਦਮ ਮਾਰਗਦਰਸ਼ਨ ਦੀ ਪਾਲਣਾ ਕਰਦੇ ਸਮੇਂ ਕੋਰਸ ਦੀਆਂ ਪਿੰਨ ਕੀਤੀਆਂ ਨਿਰਭਰਤਾਵਾਂ ਵਰਤੋ। ਜੇ ਕਿਸੇ ਟੂਲ-ਵਿਸ਼ੇਸ਼ ਮੈਟ੍ਰਿਕ ਦਾ ਸਕੋਰ ਨਹੀਂ ਹੈ, ਤਾਂ ਜਾਂਚੋ ਕਿ ਉਸ ਜਵਾਬ ਵਿੱਚ ਅਸਲ ਵਿੱਚ ਕੋਈ ਟੂਲ ਕਾਲ ਜਾਂ ਉਸ ਦਾ ਨਤੀਜਾ ਸੀ ਜਾਂ ਨਹੀਂ; ਸਿਰਫ਼ ਹੈਂਡਆਫ਼ ਵਾਲਾ ਜਵਾਬ ਪੂਰਾ ਜਵਾਬ ਨਹੀਂ ਹੁੰਦਾ।
+
+OpenAI ਕਲਾਇੰਟ ਲਾਇਬ੍ਰੇਰੀ OpenAI ਦੀ Evals API ਬਾਰੇ ਪੁਰਾਣੇਪਣ ਦੀ ਚੇਤਾਵਨੀ ਦੇ ਸਕਦੀ ਹੈ। ਇਹ ਨਮੂਨਾ ਕਾਲ ਕਰਦਾ ਹੈ **ਤੁਹਾਡੇ Foundry ਪ੍ਰੋਜੈਕਟ ਦੇ ਐਂਡਪੌਇੰਟ ਨੂੰ**, ਨਹੀਂ `api.openai.com`; Azure ਸੇਵਾ ਇਕਰਾਰਨਾਮੇ ਲਈ ਉੱਪਰ ਦਿੱਤੀ Microsoft Foundry ਗਾਈਡ ਵਰਤੋ।
+
+---
+
+## ਅੱਗੇ ਕਿੱਥੇ ਜਾਈਏ
+
+ਮੁਲਾਂਕਣ ਲਾਂਚ ਤੋਂ ਬਾਅਦ ਵੀ ਜਾਰੀ ਰਹਿੰਦਾ ਹੈ। [ਪਾਠ 12](../lesson-12-production-monitoring/README.md) ਲਗਾਤਾਰ ਮੁਲਾਂਕਣ ਨਾਲ ਲਾਈਵ ਟ੍ਰੈਫ਼ਿਕ ਦੇ ਸਕੋਰ ਕੱਢਦਾ ਹੈ, [ਪਾਠ 9](../lesson-9-agent-optimizer/README.md) ਏਜੰਟ ਨੂੰ ਆਪਣੇ ਆਪ ਸੁਧਾਰਨ ਲਈ ਮੁਲਾਂਕਣ ਡੇਟਾਸੈੱਟ ਵਰਤਦਾ ਹੈ (ਪ੍ਰੀਵਿਊ), ਅਤੇ [ਪਾਠ 13](../lesson-13-agent-cicd/README.md) ਮੁਲਾਂਕਣਾਂ ਅਤੇ ਸਮੋਕ ਟੈਸਟਾਂ ਨੂੰ ਪੁੱਲ ਰਿਕਵੈਸਟ ਦੀਆਂ ਜਾਂਚਾਂ ਵਿੱਚ ਬਦਲਦਾ ਹੈ।
 
 ---
 
 ## ਸਰੋਤ
 
-- [ਸਾਰਜਨਾਤਮਕ AI ਮਾਡਲਾਂ ਅਤੇ ਐਪਲੀਕੇਸ਼ਨਾਂ ਦਾ ਮੁਲਾਂਕਣ (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-approach-gen-ai)
-- [ਸਾਰਜਨਾਤਮਕ AI ਲਈ ਬਿਲਟ-ਇਨ ਇਵੈਲੂਏਟਰ](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-evaluators/agent-evaluators)
+- [ਜਨਰੇਟਿਵ AI ਮਾਡਲਾਂ ਅਤੇ ਐਪਲੀਕੇਸ਼ਨਾਂ ਦਾ ਮੁਲਾਂਕਣ ਕਰੋ (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-approach-gen-ai)
+- [ਜਨਰੇਟਿਵ AI ਲਈ ਬਿਲਟ-ਇਨ ਮੁਲਾਂਕਣਕ](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-evaluators/agent-evaluators)
 - [Microsoft Foundry ਵਿੱਚ ਨਿਰੀਖਣਯੋਗਤਾ](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/observability)
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
-- [ਏਜੰਟ ਹੈਨਡੌਫ਼ ਆਰਕੀਸਟ੍ਰੇਸ਼ਨ](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff)
+- [ਏਜੰਟ ਹੈਂਡਆਫ਼ ਆਰਕੈਸਟ੍ਰੇਸ਼ਨ](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff)
+- [Foundry Agent Service ਦੀ ਜਾਣ-ਪਛਾਣ](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Foundry Agent Service ਵਿੱਚ ਪ੍ਰੌਮਪਟ ਏਜੰਟ](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [ਪ੍ਰੌਮਪਟ ਏਜੰਟਾਂ ਨਾਲ Microsoft Copilot harness ਵਰਤੋ (ਪ੍ਰੀਵਿਊ)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Microsoft Copilot harness ਦੀ ਘੋਸ਼ਣਾ ਅਤੇ ਹੋਸਟ ਕੀਤੇ ਏਜੰਟ ਦੀ ਲਚਕਤਾ](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Copilot Studio ਵਿੱਚ Microsoft Copilot harness ਵੱਲੋਂ ਸੰਚਾਲਿਤ ਏਜੰਟ](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Microsoft 365 Copilot ਲਈ ਘੋਸ਼ਣਾਤਮਕ ਅਤੇ ਕਸਟਮ ਇੰਜਣ ਏਜੰਟਾਂ ਦੀ ਤੁਲਨਾ ਕਰੋ](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Foundry Agent Service ਨਾਲ Microsoft Agent Framework ਦਾ ਏਕੀਕਰਨ](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [ਏਜੰਟ ਟ੍ਰੇਸਿੰਗ ਦੀ ਜਾਣ-ਪਛਾਣ ਅਤੇ ਲਾਗਤ ਸੰਬੰਧੀ ਵਿਚਾਰ](https://learn.microsoft.com/en-us/azure/foundry/observability/concepts/trace-agent-concept)
 
 ---
 

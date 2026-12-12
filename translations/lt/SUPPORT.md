@@ -1,28 +1,23 @@
-# TODO: Šio saugyklos prižiūrėtojas dar neparengė šio failo
-
-**SAUGYKLOS SAVININKAS**: Ar norite Klientų aptarnavimo ir palaikymo (CSS) pagalbos šiam produktui/projektui?
-
-- **Nėra CSS palaikymo:** Užpildykite šį šabloną su informacija, kaip pateikti problemas ir gauti pagalbą.
-- **Taip, yra CSS palaikymas:** Užpildykite registracijos formą adresu [aka.ms/onboardsupport](https://aka.ms/onboardsupport). CSS bendradarbiaus su jumis/padės nustatyti tolesnius veiksmus.
-- **Nežinote?** Užpildykite registraciją taip, tarsi atsakymas būtų „Taip“. CSS padės jums apsispręsti.
-
-*Tuomet pašalinkite šį pirmąjį antraštės pavadinimą iš šio SUPPORT.MD failo prieš skelbiant savo saugyklą.*
-
 # Palaikymas
 
 ## Kaip pateikti problemas ir gauti pagalbą  
 
-Šis projektas naudoja GitHub Issues klaidų ir funkcijų užklausų sekimui. Prieš pateikdami naujas problemas, prašome ieškoti esamų problemų, kad išvengtumėte pasikartojimų. Naujiems klausimams pateikite savo klaidą arba funkcijos užklausą kaip naują problemą.
+Šiame projekte klaidoms ir funkcijų užklausoms sekti naudojama „GitHub Issues“. Prieš pateikdami naują užklausą, patikrinkite esamas
+problemas, kad išvengtumėte dublikatų. Norėdami pateikti naują užklausą, aprašykite klaidą arba
+pateikite funkcijos užklausą kaip naują Issue.
 
-Dėl pagalbos ir klausimų, susijusių su šio projekto naudojimu, prašome **SAUGYKLOS PRIŽIŪRĖJAS: ĮTERPKITE ČIA INSTRUKCIJAS, KAIP BENDRADARBIAUTI SU SAUGYKLOS SAVININKAIS AR BENDRUOMENE GAUTI PAGALBĄ. TAI GALI BŪTI STACK OVERFLOW ŽYMĖ AR KITA KANALAS. KUR JŪS PADĖSITE ŽMONĖMS?**.
+Jei kyla klausimų dėl mokymosi, žr. [Pagalba](./README.md#getting-help).
+Pranešdami apie pavyzdžio nesėkmę, nurodykite pamoką, komandą, paketų versijas ir nuasmenintą
+klaidos pranešimą. Neskelbkite `.env` failų, prieigos raktų ar prisijungimo duomenų. Apie saugumo problemas praneškite vadovaudamiesi
+šia [saugumo politika](./SECURITY.md), o ne viešame pranešime.
 
 ## Microsoft palaikymo politika  
 
-Palaikymas šiam **PROJEKTUI ar PRODUKTUI** yra ribojamas aukščiau išvardytų išteklių.
+Pagalba šiame kurse teikiama tik naudojantis pirmiau išvardytais ištekliais.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
 **Atsakomybės apribojimas**:
-Šis dokumentas buvo išverstas naudojant dirbtinio intelekto vertimo paslaugą [Co-op Translator](https://github.com/Azure/co-op-translator). Nors stengiamės užtikrinti tikslumą, prašome atkreipti dėmesį, kad automatiniai vertimai gali turėti klaidų ar netikslumų. Originalus dokumentas gimtąja kalba turėtų būti laikomas autoritetingu šaltiniu. Svarbiai informacijai rekomenduojamas profesionalus žmogaus vertimas. Mes neatsakome už bet kokius nesusipratimus ar neteisingus aiškinimus, kilusius dėl šio vertimo naudojimo.
+Šis dokumentas buvo išverstas naudojant dirbtinio intelekto vertimo paslaugą [Co-op Translator](https://github.com/Azure/co-op-translator). Nors siekiame tikslumo, prašome atkreipti dėmesį, kad automatiniai vertimai gali turėti klaidų ar netikslumų. Originalus dokumentas jo gimtąja kalba laikomas autoritetingu šaltiniu. Svarbiai informacijai rekomenduojama naudoti profesionalų žmogiškąjį vertimą. Mes neatsakome už jokius nesusipratimus ar neteisingą interpretaciją, kilusią naudojantis šiuo vertimu.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

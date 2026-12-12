@@ -4,7 +4,7 @@
 
 ### 🌐 Multi-Language Support
 
-#### Supported via GitHub Action (Automated & Always Up-to-Date)
+#### Translations maintained with [Co-op Translator](https://github.com/Azure/co-op-translator)
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
 [Arabic](../ar/README.md) | [Bengali](../bn/README.md) | [Bulgarian](../bg/README.md) | [Burmese (Myanmar)](../my/README.md) | [Chinese (Simplified)](../zh-CN/README.md) | [Chinese (Traditional, Hong Kong)](../zh-HK/README.md) | [Chinese (Traditional, Macau)](../zh-MO/README.md) | [Chinese (Traditional, Taiwan)](../zh-TW/README.md) | [Croatian](../hr/README.md) | [Czech](../cs/README.md) | [Danish](../da/README.md) | [Dutch](../nl/README.md) | [Estonian](../et/README.md) | [Finnish](../fi/README.md) | [French](../fr/README.md) | [German](../de/README.md) | [Greek](../el/README.md) | [Hebrew](../he/README.md) | [Hindi](../hi/README.md) | [Hungarian](../hu/README.md) | [Indonesian](../id/README.md) | [Italian](../it/README.md) | [Japanese](../ja/README.md) | [Kannada](../kn/README.md) | [Khmer](../km/README.md) | [Korean](../ko/README.md) | [Lithuanian](../lt/README.md) | [Malay](../ms/README.md) | [Malayalam](../ml/README.md) | [Marathi](../mr/README.md) | [Nepali](../ne/README.md) | [Nigerian Pidgin](../pcm/README.md) | [Norwegian](../no/README.md) | [Persian (Farsi)](../fa/README.md) | [Polish](../pl/README.md) | [Portuguese (Brazil)](../pt-BR/README.md) | [Portuguese (Portugal)](../pt-PT/README.md) | [Punjabi (Gurmukhi)](../pa/README.md) | [Romanian](../ro/README.md) | [Russian](../ru/README.md) | [Serbian (Cyrillic)](../sr/README.md) | [Slovak](../sk/README.md) | [Slovenian](../sl/README.md) | [Spanish](../es/README.md) | [Swahili](../sw/README.md) | [Swedish](../sv/README.md) | [Tagalog (Filipino)](../tl/README.md) | [Tamil](../ta/README.md) | [Telugu](../te/README.md) | [Thai](../th/README.md) | [Turkish](../tr/README.md) | [Ukrainian](../uk/README.md) | [Urdu](../ur/README.md) | [Vietnamese](../vi/README.md)
@@ -32,13 +32,13 @@
 
 ## A course teaching you the fundamentals of the AI Agent Development Lifecycle
 
-[![GitHub license](https://img.shields.io/github/license/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/blob/master/LICENSE?WT.mc_id=academic-105485-koreyst)
+[![GitHub license](https://img.shields.io/github/license/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](./LICENSE)
 [![GitHub contributors](https://img.shields.io/github/contributors/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/graphs/contributors/?WT.mc_id=academic-105485-koreyst)
 [![GitHub issues](https://img.shields.io/github/issues/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/issues/?WT.mc_id=academic-105485-koreyst)
 [![GitHub pull-requests](https://img.shields.io/github/issues-pr/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/pulls/?WT.mc_id=academic-105485-koreyst)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com?WT.mc_id=academic-105485-koreyst)
 
-[![Microsoft Foundry Discord](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/Kuaw3ktsu6)
+[Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6)
 
 ## 🌱 Getting Started
 
@@ -54,17 +54,53 @@ If you get stuck or have any questions about building AI Agents, join our dedica
 
 ### What You Need
 
-Each Lesson has its own code sample that you can run locally. You can [fork this repo](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/fork) to create your own copy.
+Lessons 1 and 5 focus on design and production decisions. The other lessons include runnable samples. You can [fork this repo](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/fork) to create your own copy.
 
 This course currently uses the following:
 
-- [Microsoft Agent Framework (MAF)](https://aka.ms/ai-agents-beginners/agent-framework)
-- [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry) — a project with a deployed **GPT-5 series** model (for example `gpt-5.1`). Do **not** use the retired GPT-4o / GPT-4.1 models.
-- [Azure OpenAI Service](https://azure.microsoft.com/products/ai-foundry/models/openai)
+- [Microsoft Agent Framework (MAF)](https://learn.microsoft.com/agent-framework/overview/)
+- [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) — a project with a deployed **GPT-5 series** model (for example `gpt-5.1`). Do **not** use the retired GPT-4o / GPT-4.1 models.
 - [Azure CLI](https://learn.microsoft.com/cli/azure/authenticate-azure-cli?view=azure-cli-latest) — sign in with `az login` before running any sample
 - **Python 3.12 or later**
 
 Please ensure you have access to these services before getting started.
+
+**Model lifecycle:** Foundry models retire on a published schedule. As of 10 December 2026, Microsoft Learn lists `gpt-5-codex` (the coding agent's model) retiring on **17 March 2027** and `gpt-5.1` on **13 July 2027**; newer GPT-5 and GPT-6 models are generally available. Most text-agent samples read the deployment name from an environment variable such as `FOUNDRY_MODEL`, `FOUNDRY_CODING_MODEL` or `MODEL_DEPLOYMENT`; some require it, while others provide a default. To move to a newer model, deploy it and change the sample's variable or saved agent configuration. A few manifests set a model directly, including Lesson 8's `azure.yaml`. Check the [model retirement schedule](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule) before you start. A weekly CI check warns when a model this course names is close to retirement.
+
+### Develop in a Container
+
+The [devcontainer configuration](../../.devcontainer/devcontainer.json) provides Python 3.12,
+Node.js 22, Azure CLI, Azure Developer CLI (`azd`), Docker CLI, and Python and Bicep
+extensions for VS Code. It also works in GitHub Codespaces.
+
+1. For local development, install Docker Desktop (or another Docker-compatible runtime) and the VS Code **Dev Containers** extension, then start Docker.
+2. Open this repository in VS Code and run **Dev Containers: Reopen in Container** from the Command Palette, or create a Codespace for the repository.
+3. Wait for setup to install the root Python requirements in `/home/vscode/.venvs/course`, selected automatically for Python and new terminals. Do not activate a virtual environment created on your host OS.
+4. Create a root `.env` from [`.env.example`](../../.env.example), preserving any existing values, and fill in your Microsoft Foundry project and model settings.
+5. In the container terminal, sign in with `az login --use-device-code`. For deployment lessons, also run `azd auth login --use-device-code`.
+
+Follow the lesson instructions to run samples. DevUI ports **8090-8096**, the A2A
+server port **9000**, and ChatKit ports **3000** and **8001** are forwarded automatically.
+No agents are started and no Azure resources are provisioned during container setup.
+
+Lesson 4 has additional backend, hosted-agent, and frontend dependencies. Follow its
+[setup instructions](./lesson-4-agentdeployment/README.md), using separate
+virtual environments for its Python components so that each uses its own requirements.
+Install frontend packages with `npm ci`
+from its frontend directory.
+
+The dev container's Python 3.12 can run the course samples and ChatKit. For the
+hosted runtime itself, use its Python 3.13 Dockerfile or the lesson's `azd` source
+deployment; both select the runtime independently of the dev container.
+
+When using browser-based GitHub Codespaces, start the frontend from that directory
+with its forwarded hostname explicitly allowed by running
+`__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS="${CODESPACE_NAME}-3000.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}" npm run dev`.
+
+The container can access the host Docker daemon to build lesson 4 images. Only open
+trusted repositories in it, because Docker access grants control over the host daemon.
+Azure credentials are not mounted from your host; sign in inside the container again
+after rebuilding it. Existing `.env` files are never overwritten by container setup.
 
 > **💰 Cost & cleanup.** The hands-on lessons create real Azure resources — a Microsoft Foundry
 > project, a model deployment, a vector store, and (in Lessons 4–6) hosted agents and toolboxes.
@@ -79,11 +115,16 @@ Please ensure you have access to these services before getting started.
 > You can also delete individual agents, vector stores, and toolboxes from the Foundry portal.
 
 > **Note on models.** This course serves all models through **Microsoft Foundry**. It does **not**
-> use *GitHub Models*, which is being retired on **July 30, 2026** — Microsoft Foundry is the
+> use *GitHub Models*, which retired on **July 30, 2026** — Microsoft Foundry is the
 > official migration path. If you have older code that calls GitHub Models, point it at a Foundry
 > model deployment instead.
 
-More options around model hosting and services coming soon. 
+Start with [Choosing an agent type](./lesson-1-agent-design/README.md#choosing-an-agent-type)
+to compare Foundry prompt and hosted agents, the Microsoft Copilot harness **(preview)** in
+Foundry, and Microsoft 365 Copilot agents. The course keeps the Developer Onboarding Agent's
+logic in your code while Foundry manages its production hosting.
+
+To see the difference in code, run the [saved prompt agent and managed harness lab](./lesson-2-agent-development/saved-agents/README.md). The default prompt agent returns an onboarding checklist. The harness example saves it to a conversation workspace and reads it back on the next turn. Use [Lesson 4](./lesson-4-agentdeployment/README.md) instead when you need Foundry to run your own Python process. Check the [Foundry availability table](https://learn.microsoft.com/azure/foundry/agents/concepts/limits-quotas-regions) before choosing a model, tool, or preview runtime.
 
 ## 🗃️ Lessons
 
@@ -96,7 +137,33 @@ More options around model hosting and services coming soon.
 | [Production Hosted Agents](./lesson-5-hosted-agents-production/README.md)   | Take a hosted agent to enterprise production: Hosted Agents vs Capability Hosts, bring-your-own storage, memory, and governance.       |
 | [Microsoft Toolbox](./lesson-6-toolbox/README.md)   | Define tools once and govern them centrally: build a toolbox, consume it from an agent via one MCP endpoint, and version tools safely.       |
 | [Multi-Agent & A2A](./lesson-7-multi-agent-a2a/README.md)   | Compose agents as networked services: expose an agent over the open Agent-to-Agent (A2A) protocol and consume a remote agent as a peer.       |
+| [Hosted Agents on Your Own AKS (Preview)](./lesson-8-hosted-agents-on-aks/README.md)   | Run a hosted agent on a Kubernetes cluster you operate: bring-your-own AKS, the shared operating model, a cluster preflight check, and a deploy walkthrough.       |
+| [Agent Optimizer (Preview)](./lesson-9-agent-optimizer/README.md)   | Improve an agent with an evaluation-driven loop: score a baseline, let the Agent Optimizer propose candidates, then review and apply the winner.       |
+| [Routines (Preview)](./lesson-10-routines/README.md)   | Run an agent on a schedule or in response to an event, read the run history, and delete routines so they stop spending tokens.       |
+| [Voice Agents](./lesson-11-voice-agents/README.md)   | Give an agent a voice: create a managed voice agent, talk to it from Python without a microphone, and cover the event flow, latency and security.       |
+| [Production Monitoring](./lesson-12-production-monitoring/README.md)   | Operate an agent after launch: send traces to Application Insights, query them with KQL, and score live traffic with continuous evaluation (preview).       |
+| [CI/CD for Agents](./lesson-13-agent-cicd/README.md)   | Keep agents from regressing: run evaluations and smoke tests in GitHub Actions and promote a tested version to production.       |
+| [Memory and Skills (Preview)](./lesson-14-memory-and-skills/README.md)   | Give an agent long-term memory across conversations, and package reusable, versioned skills you attach to agents.       |
 
+
+## Validate the samples
+
+The [course validation workflow](../../.github/workflows/smoke-test-hosted-agent.yml) runs on pull requests, pushes to `main`, and weekly. The weekly run catches changes outside this repo, including dependencies, new azd or Foundry extension releases, and moved documentation. These jobs need network access to install packages, but **no Azure account, model deployment, PAT or real `.env`**.
+
+| Check | Reproduce locally |
+| --- | --- |
+| Python sample behavior and SDK compatibility | Use a **separate virtual environment** in the repository root (Python 3.12), `lesson-4-agentdeployment/hosted-agent` (3.13, matching its runtime), and `lesson-4-agentdeployment/chatkit-server` (3.12). In each, run `python -m pip install -r requirements.txt`, `python -m pip check`, then `python -m unittest discover -v -s tests`. |
+| Repository contracts | Part of the root suite (`tests/test_repository_contracts.py`). It fails when an azd definition points at a missing entry point, Dockerfile or project folder, reads an undocumented variable, or has a test suite that CI does not run. It also scans sources for retired models, legacy clients and live identifiers or secrets. |
+| ChatKit frontend | From `lesson-4-agentdeployment/chatkit-server/frontend`, run `npm ci` and `npm run build` with Node.js 22. |
+| Deployment packaging | CI compiles the optional registry Bicep, builds the Lesson 4 hosted and Lesson 8 AKS agent Docker images from their pinned requirements, and probes `/readiness` on each. It runs `azd ai agent doctor --local-only` with a non-routable test endpoint on every `azure.yaml` in the course (hosted, managed harness and [AKS-hosted](./lesson-8-hosted-agents-on-aks/README.md) today). Pull requests use pinned azd and extension versions (`.github/azd-extensions.txt`); the weekly run also installs the newest with `azd ext install microsoft.foundry`. It does not deploy an agent. |
+| Workflow syntax | CI runs actionlint on the course workflow and Lesson 13's deploy and evaluation templates. Locally, run `go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 .github/workflows/*.yml lesson-13-agent-cicd/workflows/*.yml`. |
+| Documented azd commands | `python .github/scripts/check_azd_docs.py` checks Markdown examples and GitHub Actions `run:` blocks, failing when an `azd` command, subcommand or flag is absent from the installed CLI. Run it after installing the extensions listed in `.github/azd-extensions.txt`; it needs no sign-in. |
+| Model lifecycle | On the weekly run, `python .github/scripts/check_model_lifecycle.py` compares every model the sources name with [Learn's retirement schedule](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule). It warns 180 days before retirement and fails 60 days before. |
+| Documentation and syntax | CI compiles tracked Python files and checks local paths, anchors and public links in the source Markdown. Generated translations are not edited. |
+
+**What requires Azure:** local checks cannot establish that a model is available in your region, an identity can read your data, or an agent gives a useful answer. To smoke-test an **existing** deployment, run **Foundry course validation → Run workflow** on `main`. Choose `hosted`, `prompt`, or `harness` and supply the corresponding agent name. The prompt/harness check verifies the saved runtime, sends a prompt through its agent-scoped Responses endpoint, requires completed nonempty text, and cleans up its conversation. The hosted check uses the [Lesson 4 smoke cases](../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json). Neither job deploys an agent.
+
+Configure repository variable `FOUNDRY_PROJECT_ENDPOINT`, and secrets `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID` for an [OIDC-federated GitHub identity](https://learn.microsoft.com/azure/developer/github/connect-from-azure-openid-connect) with **Foundry User** access to the test project. Model and tool calls can incur charges. Use [Lesson 3](./lesson-3-agent-evals/README.md) for quality evaluation; a successful smoke test is not a quality score.
 
 ## 🎒 Other Courses
 
@@ -118,7 +185,6 @@ Our team produces other courses! Check out:
 ---
  
 ### Generative AI Series
-
 [![Generative AI for Beginners](https://img.shields.io/badge/Generative%20AI%20for%20Beginners-8B5CF6?style=for-the-badge&labelColor=E5E7EB&color=8B5CF6)](https://github.com/microsoft/generative-ai-for-beginners?WT.mc_id=academic-105485-koreyst)
 [![Generative AI (.NET)](https://img.shields.io/badge/Generative%20AI%20(.NET)-9333EA?style=for-the-badge&labelColor=E5E7EB&color=9333EA)](https://github.com/microsoft/Generative-AI-for-beginners-dotnet?WT.mc_id=academic-105485-koreyst)
 [![Generative AI (Java)](https://img.shields.io/badge/Generative%20AI%20(Java)-C084FC?style=for-the-badge&labelColor=E5E7EB&color=C084FC)](https://github.com/microsoft/generative-ai-for-beginners-java?WT.mc_id=academic-105485-koreyst)
@@ -145,7 +211,7 @@ Our team produces other courses! Check out:
 
 ## Contributing
 
-This project welcomes contributions and suggestions.  Most contributions require you to agree to a
+This project welcomes contributions and suggestions. Most contributions require you to agree to a
 Contributor License Agreement (CLA) declaring that you have the right to, and actually do, grant us
 the rights to use your contribution. For details, visit <https://cla.opensource.microsoft.com>.
 
@@ -169,7 +235,7 @@ Any use of third-party trademarks or logos is subject to those third-parties' po
 
 If you get stuck or have any questions about building AI apps, join:
 
-[![Microsoft Foundry Discord](https://dcbadge.limes.pink/api/server/nTYy5BXMWG)](https://discord.gg/Kuaw3ktsu6)
+[Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6)
 
 If you have product feedback or errors while building visit:
 

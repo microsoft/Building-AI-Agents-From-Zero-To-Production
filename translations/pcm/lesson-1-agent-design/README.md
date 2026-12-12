@@ -1,99 +1,191 @@
 # Lesson 1: AI Agent Design
 
-Welcome to di first lesson of di "Building AI Agent from Zero to Production Course"!
+For dis lesson, you go design assistant wey go help developer for im first week for work. You go choose the agent type, decide who go control how work dey pass between specialists, and match each onboarding task with the tools and data wey e need.
 
-For dis lesson, we go cover:
-
-- Defining wetin AI Agents be
-  
-- Talk about di AI Agent Application we dey build  
-
-- Identify di tools and service wey each agent need
-  
-- Architect our Agent Application
-  
-Make we start by defining wetin agent be and why we go use dem inside application.
-
-> **Before you start di course.** Dis first lesson na conceptual — no code to run.
-> From [Lesson 2](../lesson-2-agent-development/README.md) and beyond, you go need: **Azure
-> subscription** wey get access to **Microsoft Foundry**, one deployed **GPT-5 series model** (for
-> example `gpt-5.1` — avoid di retired GPT-4o / GPT-4.1), **Python 3.12+**, and di **Azure CLI**
-> (`az login`). See [Wetyn You Need](../README.md#what-you-need) for di course README for full
+> **Before you start the course.** Dis first lesson na about concepts — no code dey to run.
+> From [Lesson 2](../lesson-2-agent-development/README.md) go forward, you go need: **Azure
+> subscription** wey get access to **Microsoft Foundry**, deployed **`gpt-5.1` model**
+> (`gpt-5-codex` for coding tasks), **Python 3.12+**, and the **Azure CLI**
+> (`az login`). See [Wetin You Need](../README.md#what-you-need) for the course README to see the complete
 > list and links.
 
 ## Wetin Be AI Agents?
 
-![What Are AI Agents?](../../../translated_images/pcm/what-are-ai-agents.47a544a1d03481ab.webp)
+![Wetin Be AI Agents?](../../../translated_images/pcm/what-are-ai-agents.47a544a1d03481ab.webp)
 
-If na your first time to explore how to build AI Agent, you fit get question on how to exactly define wetin AI Agent be.
+Agent dey use model and instructions decide how e go carry out task. For example, when new employee ask “Who dey manage my team?”, the employee agent suppose find the answer, no be to guess am.
 
-For simple way to define AI Agent, na by di components wey dem get:
+- **Model and instructions:** The model dey interpret the request; im instructions dey explain im work and when e suppose check the directory.
+- **Tools:** Tool dey allow the agent do something outside the model, like search file or ask API for open issues.
+- **Conversation state:** State dey carry context from one turn to another. To remember something across separate conversations, you need design how to store and retrieve am; e no dey happen automatically.
 
-**Large Language Model** - Di LLM go power di ability to process natural language from user to understand di work dem wan do plus di ability to understand description of di tools wey dem get to do di work.
+## How to choose agent type
 
-**Tools** - Dem na functions, APIs, data stores, and other services wey di LLM fit choose to use to finish di tasks wey di user request.
+Before you choose tools, decide how much of the agent you need to control. Microsoft dey describe agent
+types within each platform, so Foundry prompt agent and Microsoft 365 declarative agent
+no be names wey you fit use for the same thing. Start with dis production question: **who dey control the orchestration
+and runtime — Microsoft or you?** Orchestration na the logic wey dey choose the next model call,
+tool, specialist or approval step. Managed hosting no necessarily mean say Microsoft dey control that
+logic: hosted agent dey run your code on infrastructure wey Foundry manage.
 
-**Memory** - Na how we dey store short term and long term interaction between di AI Agent and di user. To store and get back this information dey important to make beta and dey remember user preferences over time.
+### Start with the platform and who controls wetin
 
-## Our AI Agent Use Case
+Use dis overview match the level of control to your onboarding scenario, instead of
+choosing the option wey flexible pass by default.
 
-![What Are We Building?](../../../translated_images/pcm/what-are-we-building.1ff3b9a752eb8570.webp)
+| Platform and option | Wetin you provide | Who dey control orchestration and execution? | Choose am when |
+|---|---|---|---|
+| **Foundry Agent Service: prompt agent** | Model, instructions and supported tools, wey dem save as versioned configuration | Foundry dey run the agent and coordinate im model and tools; you dey invoke am through the Responses API | Instructions and supported tools fit handle the task, without custom runtime code |
+| **Foundry Agent Service: voice-based prompt agent** | The voice agent configuration | Foundry dey manage orchestration; clients dey connect through Voice Live | You need real-time voice interaction without hosting voice orchestration |
+| **Foundry Agent Service: hosted agent** | Your code and framework, wey you package as container | You dey control the application logic; Foundry dey provide the endpoint, identity, scaling, sessions and observability | You need custom orchestration, middleware, state, branching, human approvals or multi-agent flows |
+| **Microsoft 365 Copilot: declarative agent** | Instructions, knowledge and actions | Copilot dey provide im orchestrator and models, without extra engine hosting | You wan extend Copilot within im existing orchestration and Microsoft 365 controls |
+| **Microsoft 365 Copilot: custom engine agent** | Your models and orchestration | You dey control the engine and arrange hosting outside Microsoft 365 | You need complex or autonomous workflows, or collaboration between agents |
 
-For dis course, we go build AI Agent application wey go help new developers join our AI Agent Development Team!
+Dis course dey use **Microsoft Foundry**. Hosted agent fit use Microsoft Agent Framework,
+LangGraph, OpenAI Agents SDK or another framework; na the container be the deployment boundary,
+no be requirement to use one particular orchestration library. Resilience for long-running hosted
+agents become generally available on **28 October 2026**. Dat availability no mean say every
+application go automatically become resilient: include recovery and how to handle duplicate actions for your design.
 
-Before we start any development work, di first step to create successful AI Agent application na to define clear scenarios on how we expect our users take work with our AI Agents.
+To call the **Responses API directly** na another option when your application dey control the
+definition and no need saved agent resource. No confuse dat pattern with deploying
+versioned prompt agent or hosted application. Foundry declarative workflows (preview) dem retire am
+on **1 December 2026**; for new custom workflows, use code-based orchestration with Microsoft
+Agent Framework inside hosted agent.
 
-For dis application, we go work with these scenarios:
+### See the Microsoft Copilot harness as runtime choice
 
-**Scenario 1**: New employee join our organization and want know more about di team wey dem join plus how to connect with dem.
+The **Microsoft Copilot harness** dey provide agent loop wey Microsoft manage. E dey choose steps as
+work dey progress, call tools, apply reusable skills, work with files inside sandbox and
+give built-in subagents work wey get clear limits. E no be fourth Foundry agent type.
 
-**Scenario 2:** New employee want know wetin be best first work wey dem fit start do.
+For Foundry, the harness enter **public preview on 28 October 2026**. Select am for
+**prompt agent** wey need multi-step tool, skill, file or command work without making your
+team manage the loop. The resource still be prompt agent, wey you invoke through im agent-specific
+Responses API endpoint. Wetin e fit do include file-system, shell, web-fetch and subagent
+tools, skills wey dem package inside `SKILL.md` folders, and compatible MCP tools. Each conversation get
+separate sandboxed workspace.
 
-**Scenario 3:** New employee want gather learning resources and code samples to help dem start and finish this work.
+> **Important point:** For Foundry, select the Microsoft Copilot harness **(preview)** only when
+> you dey create the agent; dem no support switching existing agent. Bring-your-own-model no
+> dey supported with dis runtime. Microsoft no recommend the preview for production workloads.
 
-## Identifying the Tools and Services
+Compare the two runtimes for the [saved agent lab](../lesson-2-agent-development/saved-agents/README.md):
+first ask default prompt agent for checklist, then ask the harness to save one and read am for the next turn.
 
-Now we don create these scenarios, next step na to map dem to tools and services wey our AI agents go need to finish dem tasks.
+Copilot Studio also dey offer the Microsoft Copilot harness alongside im standard harness.
+Natural-language authoring **(preview)** dey replace explicit topic authoring; skills dey replace
+prompt tools, and hooks dey replace topics for lifecycle behavior. E include native Code
+Interpreter and memory **(preview)**, with billing based on usage for **Copilot Credits**.
+Studio upgrade **(preview)** fit create new harness agent from standard agent; no
+assume say Foundry selection limits apply exactly the same way across platforms.
 
-Dis process na part of Context Engineering as we go focus to make sure say our AI Agents get right context at right time to finish di tasks.
+### Keep production decisions separate
 
-Make we do am scenario by scenario and do beta agentic design by listing each agent task, tools and di way we want am make e turn out.
+Choose loop wey Microsoft manage when the supported behavior dey enough. Choose hosted agent
+when you need to control the framework, orchestration, middleware, dependencies or process model.
+For either case, review identities, tool permissions, approval boundaries, tracing and cost before
+deployment. Managed runtime no remove your responsibility for wetin your tools dey do.
+
+For Microsoft 365 users, declarative agents dey inherit Microsoft 365 security, compliance and
+Responsible AI controls. Custom engine agents dey give you control but leave your engine security
+and compliance responsibilities for your hand. You fit also publish Foundry agents to Microsoft
+Teams and Microsoft 365 Copilot: where users meet agent no determine who dey control im engine.
+
+> **Important point:** You want make Microsoft run the decision loop? Choose declarative agent or Foundry
+> prompt agent; consider the Copilot harness **(preview)** for Foundry only after you accept im
+> preview terms. You need to control dat loop? Choose custom engine agent or Foundry hosted agent.
+
+### Why dis course dey use hosted agent
+
+Your Developer Onboarding Agent dey cover **Employee Search**, **Task Recommendation** and
+**Code Assistant** responsibilities. Microsoft Agent Framework dey let you control their routing,
+handoffs and multi-agent orchestration instead of depending on fixed managed loop. **Na dis be
+why Lesson 4 dey deploy hosted agent.** Dat deployment deliberately start with one agent wey dey use tools
+to cover employee search, learning and coding, no be the full specialist workflow; Lessons 2–3
+dey teach handoffs, and Lesson 7 dey add networked peers. Hosted agent dey keep dat path to custom
+orchestration open without requiring you to manage the hosting infrastructure yourself.
+
+## How We Go Use Our AI Agent
+
+![Wetin We Dey Build?](../../../translated_images/pcm/what-are-we-building.1ff3b9a752eb8570.webp)
+
+For dis course, we go build AI Agent application wey go help new developers settle into our AI Agent Development Team!
+
+Before we start any development work, the first step to create successful AI Agent application na to define clear scenarios for how we expect our users to work with our AI Agents.
+
+For dis application, we go work with dese scenarios:
+
+**Scenario 1**:  New employee join our organization and wan know more about the team wey dem join and how to connect with them.
+
+**Scenario 2:** New employee wan know the best first task wey dem fit start to work on.
+
+**Scenario 3:** New employee wan gather learning resources and code samples to help dem start and complete dis task.
+
+## How to Identify the Tools and Services
+
+Now wey we don create dese scenarios, the next step na to match dem with the tools and services wey our AI agents go need to complete dese tasks.
+
+Dis process fall under Context Engineering because we go focus on making sure say our AI Agents get the right context at the right time to complete the tasks.
+
+Make we handle am scenario by scenario and use good agentic design by listing each agent task, tools and desired outcomes.
 
 ![Agent Design](../../../translated_images/pcm/agent-design.07edb7ae37f47803.webp)
 
 ### Scenario 1 - Employee Search Agent
 
-**Task** - Answer questions about employees for di organization like join date, current team, location and last position.
+**Task** - Answer questions about employees for the organization, like when dem join, their current team, location and last position.
 
 **Tools** - Datastore of current employee list and org chart
 
-**Outcomes** - Fit find information from datastore to answer general organizational questions and specific questions about employees.
+**Outcomes** - Fit retrieve information from the datastore to answer general questions about the organization and specific questions about employees.
 
 ### Scenario 2 - Task Recommendation Agent
 
-**Task** - Based on new employee developer experience, find 1-3 issues wey new employee fit work on.
+**Task** - Based on the new employee developer experience, suggest 1-3 issues wey the new employee fit work on.
 
 **Tools** - GitHub MCP Server to get open issues and build developer profile
 
-**Outcomes** - Fit read last 5 commits of GitHub Profile and open issues for GitHub project and make recommendations based on match
+**Outcomes** - Match developer recent visible commits with open issues for repository wey dem specify. If the available history too short to make recommendation, explain wetin dey missing.
 
 ### Scenario 3 - Code Assistant Agent
 
-**Task** - Based on Open Issues wey "Task Recommendation" Agent recommend, research and provide resources plus generate code snippets to help employee.
+**Task** - Based on the Open Issues wey the "Task Recommendation" Agent recommend, research and provide resources and generate code snippets to help the employee.
 
-**Tools** - Microsoft Learn MCP to find resources and Code Interpreter to generate custom code snippets.
+**Tools** - Microsoft Learn MCP to find resources; coding model to generate custom code snippets.
 
-**Outcomes** - If user ask for extra help, workflow go use Learn MCP Server to provide links and snippets to resources then pass to Code Interpreter agent to generate small code snippets with explanations.
+**Outcomes** - If you ask for additional coding help, the workflow go use Microsoft Learn MCP to
+find resources, then hand off to the Coding Agent to generate snippets with explanations.
+The coding sample wey come with am dey generate code with the model; e no dey run dat code inside Code
+Interpreter.
 
-## Architecting our Agent Application
+## How to Design Our Agent Application Architecture
 
-Now we don define each of our Agents, make we create architecture diagram wey go help us understand how each agent go work together and separate depending on di task:
+Now wey we don define each of our Agents, make we create architecture diagram wey go help us understand how each agent go work together and separately depending on the task:
 
 ![Agent Architecture](../../../translated_images/pcm/agent-architecture.4fd5efa371e77a3c.webp)
 
+For Lesson 2, the GitHub task recommender dey run separately. Copy recommended issue into the onboarding workflow if you want help to research am or write code for am. The workflow itself dey route work between the employee, learning and coding specialists.
+
 ## Next Steps
 
-Now we don design each agent and our agentic system, make we move go next lesson wey we go develop each of these agents!
+Now wey we don design each agent and our agentic system, make we move to the next lesson where we go develop each of dese agents!
+
+## Resources
+
+- [Foundry Agent Service overview](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Prompt agents for Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Use the Microsoft Copilot harness with prompt agents (preview)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Microsoft Copilot harness announcement and hosted-agent resilience](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agents wey the Microsoft Copilot harness power for Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Compare declarative and custom engine agents for Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Microsoft Agent Framework integration with Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Foundry declarative workflow retirement and migration](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/workflow#migration-guide)
+- [Resilience for long-running hosted agents](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/long-running-agent-resilience)
+
+---
+
+**Next:** [Lesson 2 — Agent Development](../lesson-2-agent-development/README.md)
 
 ---
 

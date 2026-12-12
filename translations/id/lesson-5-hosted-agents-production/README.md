@@ -1,176 +1,272 @@
 # Pelajaran 5: Agen Hosted Produksi — Penyimpanan, Memori & Tata Kelola
 
-Dalam [Pelajaran 4](../lesson-4-agentdeployment/README.md) Anda menerapkan Agen Onboarding Pengembang
-sebagai **Agen Hosted Microsoft Foundry** dan meletakkan frontend ChatKit di depannya. Pelajaran itu
-menjawab *"bagaimana saya mengirim agen?"*. Pelajaran ini menjawab pertanyaan yang muncul berikutnya
-di sebuah perusahaan: **Di mana data agen saya disimpan? Siapa yang mengendalikannya? Bagaimana saya memenuhi kepatuhan,
-jaringan, dan persyaratan tata kelola?**
+Di [Pelajaran 4](../lesson-4-agentdeployment/README.md) Anda men-deploy
+Agen Developer Onboarding **Microsoft Foundry Hosted Agent** dan memasang frontend ChatKit di depannya. Pelajaran
+tersebut menjawab *"bagaimana cara merilis agen?"*. Pelajaran ini menjawab pertanyaan berikutnya
+di lingkungan perusahaan: **Di mana data agen saya disimpan? Siapa yang mengendalikannya? Bagaimana cara memenuhi persyaratan kepatuhan,
+jaringan, dan tata kelola?**
 
-Ide paling penting dalam pelajaran ini adalah perbedaan antara **Hosted Agent** dan
-**Capability Host** — dua konsep yang mudah membuat bingung tetapi menyelesaikan masalah yang
-benar-benar berbeda.
+Gagasan terpenting dalam pelajaran ini adalah perbedaan antara **Hosted Agent** dan
+**Capability Host** — dua konsep yang mudah tertukar, tetapi menyelesaikan masalah yang sepenuhnya berbeda
+.
 
 ## Tujuan Pembelajaran
 
-Pada akhir pelajaran ini Anda akan dapat:
+Di akhir pelajaran ini, Anda akan mampu:
 
-- Menjelaskan apa yang diberikan oleh **Hosted Agent** (eksekusi yang dikelola Microsoft) dan apa yang **tidak**.
-- Menjelaskan apa itu **Capability Host** dan kapan Anda membutuhkannya secara tepat.
-- Memilih antara **pengaturan agen dasar** (penyimpanan yang dikelola Microsoft) dan **pengaturan agen standar**
-  (menggunakan sumber daya Azure milik sendiri).
-- Memahami bagaimana **riwayat percakapan, unggahan file, dan penyimpanan vektor** dipertahankan, dan bagaimana
-  mengarahkannya ke Azure Cosmos DB, Azure Storage, dan Azure AI Search Anda sendiri.
-- Menerapkan kontrol tata kelola: kedaulatan data, jaringan pribadi, dan **persetujuan alat Hosted MCP**.
+- Menjelaskan apa yang diberikan **Hosted Agent** kepada Anda (eksekusi yang dikelola Microsoft) dan apa yang **tidak**.
+- Memilih pihak yang memiliki orkestrasi: prompt agent, harness Microsoft Copilot **(pratinjau)** di
+  Foundry, atau kode hosted-agent Anda.
+- Menjelaskan apa itu **Capability Host** dan kapan tepatnya Anda membutuhkannya.
+- Memilih antara **penyiapan agen dasar** (penyimpanan yang dikelola Microsoft) dan **penyiapan agen standar**
+  (menggunakan sumber daya Azure milik Anda sendiri).
+- Memahami bagaimana **riwayat percakapan, unggahan file, dan vector store** disimpan, serta bagaimana
+  mengalihkannya ke Azure Cosmos DB, Azure Storage, dan Azure AI Search milik Anda.
+- Menerapkan kontrol tata kelola: kedaulatan data, jaringan privat, dan **persetujuan alat Hosted MCP**.
 
 ---
 
 ## Prasyarat
 
-1. Telah menyelesaikan [Pelajaran 4](../lesson-4-agentdeployment/README.md) — Anda memiliki agen yang dihosting.
-2. Sebuah proyek **Microsoft Foundry**, dan akun Azure dengan izin untuk membuat sumber daya
-   (Cosmos DB, Storage, Azure AI Search) dan menetapkan peran dalam langganan/grup sumber daya.
-3. **Azure CLI** sudah terautentikasi: `az login` (dan `az account set --subscription <id>` jika Anda memiliki
+1. Menyelesaikan [Pelajaran 4](../lesson-4-agentdeployment/README.md) — Anda telah men-deploy hosted agent.
+2. Proyek **Microsoft Foundry** dan akun Azure dengan izin untuk membuat sumber daya
+   (Cosmos DB, Storage, Azure AI Search) serta menetapkan peran di langganan/dan grup sumber daya.
+3. **Azure CLI** yang sudah diautentikasi: `az login` (dan `az account set --subscription <id>` jika Anda memiliki
    lebih dari satu langganan).
-4. **Azure Developer CLI** (`azd`) terpasang — digunakan untuk alur penyediaan pengaturan standar.
-5. **Python 3.12+** dengan dependensi kursus terpasang (`pip install -r ../requirements.txt`).
-6. Penyebaran model terkini yang tidak dihentikan (misalnya `gpt-5.1`). Hindari GPT-4o / GPT-4.1 yang telah dihentikan.
+4. Jika mengikuti prosedur penyediaan opsional, **Azure CLI dengan Bicep** dan kuota untuk
+   model, SKU, dan wilayah yang dipilih. Pelajaran ini tidak memerlukan instalasi paket Python.
 
-> Pelajaran ini sebagian besar bersifat konseptual dan berfokus pada kontrol bidang. Anda dapat membacanya dari awal sampai akhir tanpa
-> harus menyediakan apa pun, lalu menggunakan latihan praktek saat Anda siap mengonfigurasi
-> pengaturan standar.
-
----
-
-## 1. Agen Hosted: apa yang dikelola Foundry untuk Anda
-
-**Hosted Agent** adalah agen yang *lingkungan eksekusinya* sepenuhnya dikelola oleh Microsoft
-Foundry Agent Service. Ketika Anda menerapkan agen yang dihosting (seperti yang Anda lakukan di Pelajaran 4), Foundry menyediakan:
-
-- **Compute** — runtime yang menjalankan kode dan alat agen Anda.
-- **Skalabilitas** — replika naik dan turun mengikuti beban (lihat `agent.yaml` `scale` di Pelajaran 4).
-- **Identitas** — identitas yang dikelola untuk agen, sehingga autentikasi ke Azure tanpa rahasia.
-- **Observabilitas** — pelacakan dan telemetri (lihat bagian observabilitas Pelajaran 3).
-- **Manajemen sesi** — utas/percakapan, sehingga obrolan multi-putaran "mengingat" putaran sebelumnya.
-
-> **Poin kunci:** Anda **tidak** perlu mengonfigurasi Capability Host hanya untuk *menjalankan* Agen Hosted.
-> Agen yang dihosting bekerja langsung pada infrastruktur yang dikelola Microsoft.
+> Pelajaran ini sebagian besar bersifat konseptual dan berfokus pada control plane. Anda dapat membacanya dari awal hingga akhir tanpa
+> menyediakan apa pun, lalu menggunakan latihan praktik saat siap mengonfigurasi penyiapan
+> standar.
 
 ---
 
-## 2. Agen Hosted vs Capability Hosts
+## 1. Hosted Agent: hal yang dikelola Foundry untuk Anda
 
-**Hosted Agents dan Capability Hosts menyelesaikan masalah yang berbeda.**
+Sebuah **Hosted Agent** adalah agen yang *lingkungan eksekusinya* sepenuhnya dikelola oleh Microsoft
+Foundry Agent Service. Saat Anda men-deploy hosted agent (seperti yang Anda lakukan di Pelajaran 4), Foundry menyediakan:
 
-**Hosted Agents** menyediakan lingkungan eksekusi yang dikelola Microsoft, termasuk compute, skalabilitas,
-identitas, observabilitas dan manajemen sesi. Anda **tidak** perlu Capability Hosts hanya untuk menjalankan
-Agen Hosted.
+- **Komputasi** — runtime yang menjalankan kode dan alat agen Anda.
+- **Ukuran komputasi** — Foundry mengelola alokasi sandbox; `azure.yaml` permintaan
+  Pelajaran 4 menentukan CPU dan memori untuk setiap sandbox.
+- **Identitas** — identitas terkelola untuk agen, sehingga agen dapat melakukan autentikasi ke Azure tanpa rahasia.
+- **Observabilitas** — pelacakan dan telemetri (lihat bagian observabilitas di Pelajaran 3).
+- **Manajemen sesi** — platform mengelola sesi hosted. Pemanggil tetap harus mengidentifikasi
+  percakapan, merangkai respons, atau mengirim riwayat yang diperlukan untuk giliran berikutnya.
 
-**Capability Hosts** hanya diperlukan ketika Anda ingin Agent Service menggunakan **sumber daya milik pelanggan**
-alih-alih penyimpanan yang dikelola Microsoft. Jika Anda puas dengan penyimpanan,
-pencarian vektor, dan pemeliharaan percakapan yang dikelola Microsoft secara default, **tidak diperlukan
-konfigurasi Capability Host.**
+> **Poin utama:** Anda **tidak** perlu mengonfigurasi Capability Host hanya untuk *menjalankan* Hosted
+> Agent. Hosted agent langsung berfungsi di infrastruktur yang dikelola Microsoft.
 
-Jika organisasi Anda membutuhkan **kedaulatan data, jaringan pribadi, kontrol kepatuhan atau
-penyimpanan dalam Azure Cosmos DB, Azure Storage Account dan sumber daya Azure AI Search milik Anda sendiri**, maka
-Anda mengonfigurasi Capability Hosts untuk menghubungkan Agent Service ke sumber daya tersebut.
+> **Opsi hosting (pratinjau).** Secara default, Foundry juga mengoperasikan komputasinya. Jika
+> organisasi Anda harus menjalankan beban kerja agen di dalam batas Kubernetes miliknya sendiri, Foundry dapat meng-host
+> container agent yang sama pada **klaster AKS milik Anda**. Dengan begitu, Anda yang mengelola operasi klaster
+> dan terdapat perbedaan fitur. Lihat [Pelajaran 8](../lesson-8-hosted-agents-on-aks/README.md).
 
-Dalam satu kalimat:
+### Mengoperasikan hosted agent yang telah di-deploy
 
-> **Hosted Agent** adalah tentang *di mana agen Anda dijalankan*. **Capability Host** adalah tentang *di mana
-> data agen Anda disimpan*.
+Dari **direktori deployment yang telah diinisialisasi** di Pelajaran 4, periksa versinya dan endpoint yang dapat dipanggil
+. `show` menunjukkan apakah versi tersebut aktif; `endpoint show` menunjukkan cara klien dapat
+mengaksesnya. Kedua perintah ini tidak mengirim permintaan model.
 
-| Perhatian | Hosted Agent | Capability Host |
+```bash
+azd ai agent show --output json
+azd ai agent endpoint show --output json
+azd ai agent sessions create
+azd ai agent sessions list
+```
+
+Gunakan `agent_session_id` yang dikembalikan oleh `create` untuk `SESSION_ID` di bawah (Bash). Sesi ini merupakan
+sandbox yang diisolasi VM, **bukan** transkrip. Biasanya pemanggilan pertama akan membuat sesi untuk Anda;
+buat sesi secara eksplisit jika Anda perlu menyiapkan file sebelum permintaan pertama.
+
+```bash
+SESSION_ID="<agent_session_id>"
+azd ai agent sessions show "$SESSION_ID"
+azd ai agent files list --session-id "$SESSION_ID"
+azd ai agent monitor --session-id "$SESSION_ID" --type system --tail 10
+azd ai agent sessions stop "$SESSION_ID"
+azd ai agent sessions delete "$SESSION_ID"
+```
+
+`stop` menghentikan komputasi yang berjalan dan mempertahankan file sesi biasa; `delete` menghapus secara permanen
+sesi dan file-file di dalamnya. Keduanya bukan pengganti penghapusan percakapan Responses.
+Foundry menskalakan **per sesi**, bukan per replika: alokasi CPU dan RAM Pelajaran 4 ditagihkan
+untuk setiap sandbox yang aktif, termasuk waktu menganggur hingga sandbox ditangguhkan. Periksa [ketersediaan wilayah hosted-agent
+dan harga](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agents#limits-pricing-and-availability)
+sebelum memilih wilayah deployment. Latihan ini tidak memerlukan pengaktifan fitur pratinjau.
+Untuk memanggil agen secara otomatis berdasarkan jadwal atau peristiwa, lihat [Pelajaran 10: rutinitas](../lesson-10-routines/README.md) (pratinjau).
+Untuk gerbang evaluasi pull request, pengujian smoke, deployment bertahap, dan promosi, lihat
+[Pelajaran 13: CI/CD untuk Agen](../lesson-13-agent-cicd/README.md).
+
+---
+
+## 2. Hosted agent, prompt agent, atau harness Copilot?
+
+Di [Pelajaran 1](../lesson-1-agent-design/README.md#choosing-an-agent-type), Anda memilih jenis agen
+sebelum memilih detail deployment. Sebuah **Hosted Agent** berkaitan dengan *tempat agen Anda berjalan*, tetapi
+pilihan jenis dan runtime juga menentukan **pihak yang memiliki orkestrasi**. Hosting oleh Foundry
+tidak berarti Foundry menentukan alur kontrolnya.
+
+| Pilihan di Foundry | Pihak yang memiliki orkestrasi | Hal yang Anda pelihara | Pilih jika |
+|---|---|---|---|
+| **Prompt agent** | Foundry mengoordinasikan model yang dikonfigurasi dan alat yang didukung | Definisi berversi: model, instruksi, dan alat | Konfigurasi sudah mencakup tugas |
+| **Prompt agent dengan harness Microsoft Copilot (pratinjau)** | Microsoft mengoperasikan loop terkelola, alat, keterampilan, ruang kerja sandbox, dan delegasi subagen bawaan | Definisi prompt agent serta alat dan keterampilan yang telah ditinjau | Anda memerlukan pekerjaan alat, keterampilan, file, atau perintah bertahap tanpa mengoperasikan runtime |
+| **Hosted agent** | Anda memiliki kendali atas framework dan alur kontrol aplikasi; Foundry mengelola hosting | Kode, container, dependensi, middleware, dan perilaku pemulihan | Anda memerlukan status kustom, percabangan, persetujuan manusia, serah-terima, atau orkestrasi multiagen |
+
+Harness adalah **pilihan runtime untuk prompt agent**, bukan jenis agen lain. Prompt agent
+dengan atau tanpa harness dipanggil melalui Responses API. Pilih hosted agent jika
+Anda perlu mengubah framework, dependensi, atau model proses, bukan mengonfigurasi
+loop terkelola. Ketahanan jangka panjang untuk hosted agent tersedia secara umum mulai
+**28 Oktober 2026**; aplikasi Anda tetap memerlukan checkpoint dan perlindungan dari tindakan duplikat.
+Fitur ini tidak diaktifkan hanya dengan mempertahankan percakapan.
+
+> **Poin utama:** Harness Microsoft Copilot di Foundry masih **(dalam pratinjau)**. Pilih opsi ini hanya saat
+> pembuatan agen; agen yang sudah ada tidak dapat dialihkan. Model milik Anda sendiri tidak
+> didukung, dan Microsoft tidak merekomendasikan runtime pratinjau ini untuk beban kerja produksi.
+
+Pisahkan keputusan tentang data. **Capability Host** tetap menentukan lokasi data Agent Service yang didukung
+apa pun jenis agen yang Anda pilih; Capability Host tidak memilih mesin orkestrasi.
+Ruang kerja percakapan harness bukan pengganti penyimpanan output yang persisten, dan
+Capability Host bukan tombol untuk mengalihkan semua file sandbox atau data alat eksternal.
+Tinjau batas penyimpanan dan persetujuan setiap layanan yang terhubung.
+
+Copilot Studio juga menawarkan harness Microsoft Copilot bersama harness standarnya.
+Penulisan dengan bahasa alami **(pratinjau)**, keterampilan, hook, Code Interpreter bawaan, dan memori
+**(pratinjau)** memiliki dukungan dan penagihan Copilot Credits berbasis penggunaan masing-masing.
+Peningkatan versi Studio **(pratinjau)** membuat agen harness baru dari agen standar, bukan
+mengalihkan agen yang sudah ada secara langsung.
+Jangan menerapkan batasan atau asumsi penagihan pratinjau Foundry ke platform lain.
+
+---
+
+## 3. Hosted Agent vs Capability Host
+
+**Hosted Agent dan Capability Host menyelesaikan masalah yang berbeda.**
+
+**Hosted Agent** menyediakan lingkungan eksekusi yang dikelola Microsoft, termasuk komputasi, penskalaan,
+identitas, observabilitas, dan manajemen sesi. Anda **tidak** memerlukan Capability Host hanya untuk menjalankan
+Hosted Agent.
+
+**Capability Host** hanya diperlukan jika Anda ingin Agent Service menggunakan **sumber daya milik
+pelanggan** alih-alih penyimpanan yang dikelola Microsoft. Jika penyimpanan default yang dikelola Microsoft,
+pencarian vektor, dan persistensi percakapan sudah sesuai, **konfigurasi
+Capability Host tidak diperlukan.**
+
+Jika organisasi Anda mensyaratkan **kedaulatan data, kontrol kepatuhan, atau penyimpanan di sumber daya
+Azure Cosmos DB, Azure Storage Account, dan Azure AI Search milik Anda**, maka
+konfigurasikan Capability Host agar Agent Service terhubung ke sumber daya tersebut.
+Pilih jaringan secara terpisah: jaringan privat didukung dengan penyiapan dasar maupun standar,
+dengan tunduk pada [persyaratan jaringan](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/networking-options).
+
+Singkatnya:
+
+> Sebuah **Hosted Agent** berkaitan dengan *tempat agen Anda berjalan*. Sebuah **Capability Host** berkaitan dengan *lokasi data
+> agen Anda*.
+
+| Hal yang diperhatikan | Hosted Agent | Capability Host |
 |---------|--------------|-----------------|
-| Compute / skalabilitas / identitas | ✅ Disediakan | — |
+| Komputasi / penskalaan / identitas | ✅ Disediakan | — |
 | Observabilitas / pelacakan | ✅ Disediakan | — |
-| Manajemen percakapan & sesi utas | ✅ Disediakan | Mengarahkan *tempat data disimpan* |
-| Tempat riwayat percakapan disimpan | Dikelola Microsoft secara default | Azure Cosmos DB Anda |
-| Tempat file yang diunggah disimpan | Dikelola Microsoft secara default | Azure Storage Account Anda |
-| Tempat embeddings vektor disimpan | Dikelola Microsoft secara default | Azure AI Search Anda |
-| Diperlukan untuk menjalankan agen? | ✅ Ya (ia *adalah* host agen) | ❌ Tidak — opsional |
-| Diperlukan untuk kedaulatan data / BYO penyimpanan? | ❌ Tidak cukup sendiri | ✅ Ya |
+| Manajemen sesi percakapan & thread | ✅ Disediakan | Mengalihkan *lokasi penyimpanannya* |
+| Lokasi penyimpanan riwayat percakapan | Dikelola Microsoft secara default | Azure Cosmos DB milik Anda |
+| Lokasi penyimpanan file yang diunggah | Dikelola Microsoft secara default | Azure Storage Account milik Anda |
+| Lokasi penyimpanan embedding vektor | Dikelola Microsoft secara default | Azure AI Search milik Anda |
+| Diperlukan untuk menjalankan agen? | Hanya jika Anda memilih jenis hosted-agent | ❌ Tidak — opsional |
+| Diperlukan untuk kedaulatan data / Penyimpanan milik sendiri? | ❌ Tidak cukup jika berdiri sendiri | ✅ Ya |
 
 ---
 
-## 3. Pengaturan agen Dasar vs Standar
+## 4. Penyiapan agen dasar vs standar
 
-Foundry menggambarkan dua konfigurasi data tersebut sebagai pengaturan agen **dasar** dan **standar**.
+Foundry menyebut dua konfigurasi data ini sebagai penyiapan agen **dasar** dan **standar** .
 
 ```mermaid
 flowchart TD
-    Q{"Apakah Anda membutuhkan kedaulatan data,<br/>jaringan pribadi, atau penyimpanan<br/>di sumber daya Azure Anda sendiri?"}
-    Q -->|Tidak| BASIC
-    Q -->|Ya| STD
+    Q{"Do you need supported agent data<br/>stored in your own Azure resources?"}
+    Q -->|No| BASIC
+    Q -->|Yes| STD
 
-    subgraph BASIC["Pengaturan agen dasar (default)"]
-        A1["Agen yang Dihosting"]
-        A1 --> M1["Penyimpanan percakapan<br/>dikelola Microsoft"]
-        A1 --> M2["Penyimpanan file<br/>dikelola Microsoft"]
-        A1 --> M3["Pencarian vektor<br/>dikelola Microsoft"]
+    subgraph BASIC["Basic agent setup (default)"]
+        A1["Hosted Agent"]
+        A1 --> M1["Microsoft-managed<br/>conversation storage"]
+        A1 --> M2["Microsoft-managed<br/>file storage"]
+        A1 --> M3["Microsoft-managed<br/>vector search"]
     end
 
-    subgraph STD["Pengaturan agen standar (Capability Hosts)"]
-        B1["Agen yang Dihosting"]
-        B1 --> C1["Azure Cosmos DB Anda<br/>(threadStorageConnections)"]
-        B1 --> C2["Akun Penyimpanan Azure Anda<br/>(storageConnections)"]
-        B1 --> C3["Azure AI Search Anda<br/>(vectorStoreConnections)"]
+    subgraph STD["Standard agent setup (Capability Hosts)"]
+        B1["Hosted Agent"]
+        B1 --> C1["Your Azure Cosmos DB<br/>(threadStorageConnections)"]
+        B1 --> C2["Your Azure Storage Account<br/>(storageConnections)"]
+        B1 --> C3["Your Azure AI Search<br/>(vectorStoreConnections)"]
     end
 ```
 
-### Kapan tetap menggunakan pengaturan dasar (tanpa Capability Host)
+### Kapan tetap menggunakan penyiapan dasar (tanpa Capability Host)
 
-- Pengembangan, prototipe, dan pengujian.
-- Alat internal di mana penyimpanan yang dikelola Microsoft memenuhi kebijakan penanganan data Anda.
-- Anda ingin jalur tercepat ke agen yang berfungsi dengan infrastruktur paling sedikit.
+- Pengembangan, pembuatan prototipe, dan pengujian.
+- Alat internal yang kebijakannya tentang penanganan data mengizinkan penyimpanan yang dikelola Microsoft.
+- Anda menginginkan cara tercepat untuk menjalankan agen dengan infrastruktur sesedikit mungkin.
 
-### Kapan Anda memerlukan pengaturan standar (Capability Hosts)
+### Kapan memerlukan penyiapan standar (Capability Host)
 
-- **Kedaulatan data** — semua data agen harus tetap berada dalam langganan/wilayah Azure Anda.
-- **Kontrol keamanan** — Anda harus menggunakan akun penyimpanan, basis data, dan layanan pencarian milik Anda.
-- **Kepatuhan** — Anda memiliki persyaratan regulasi atau organisasi tentang tempat data disimpan.
-- **Jaringan pribadi** — lalu lintas harus tetap di dalam jaringan virtual Anda (BYO jaringan virtual).
+- **Kedaulatan data** — data Agent Service yang didukung harus tetap berada di langganan Azure Anda/dan wilayahnya.
+- **Kontrol keamanan** — Anda harus menggunakan akun penyimpanan, basis data, dan layanan pencarian milik sendiri.
+- **Kepatuhan** — Anda memiliki persyaratan regulasi atau organisasi terkait lokasi penyimpanan data.
 
-> **Rekomendasi dari Microsoft:** gunakan akun/proyek Foundry *terpisah* untuk pengaturan standar vs
-> pengaturan dasar. Hindari mencampur jenis pengaturan dalam akun Foundry yang sama.
+Jaringan privat saja tidak mengharuskan penyiapan standar. Penyiapan dasar maupun standar mendukung
+jaringan virtual milik Anda; penyiapan standar juga menempatkan data agen yang didukung di sumber daya Anda.
+
+> **Rekomendasi dari Microsoft:** gunakan *akun Foundry* dan proyek terpisah/untuk penyiapan standar dan
+> penyiapan dasar. Definisi agen, file, percakapan, dan vector store yang ada **tidak akan
+> dimigrasikan** saat Anda mengganti penyimpanan. Jangan bereksperimen pada proyek Pelajaran 4 yang sedang Anda gunakan.
 
 ---
 
-## 4. Cara kerja Capability Hosts
+## 5. Cara kerja Capability Host
 
-**Capability Host** adalah sub-sumber daya yang Anda konfigurasikan pada **dua cakupan**: akun
-Foundry dan proyek Foundry. Ini memberi tahu Agent Service di mana menyimpan dan memproses data agen:
-riwayat percakapan, unggahan file, dan penyimpanan vektor.
+Sebuah **Capability Host** adalah sub-sumber daya yang Anda konfigurasi pada **dua cakupan**: akun Foundry **dan**
+proyek Foundry **.**. Capability Host memberi tahu Agent Service tempat menyimpan dan memproses data agen:
+riwayat percakapan, unggahan file, dan vector store.
 
-Dua aturan yang paling penting:
+Dua aturan terpenting:
 
-1. **Akun sebelum proyek.** Anda tidak dapat membuat capability host di tingkat proyek kecuali capability host di tingkat
-   akun sudah ada.
+1. **Akun sebelum proyek.** Anda tidak dapat membuat capability host proyek jika
+   capability host tingkat akun belum ada.
+2. **Konfigurasi tidak diwariskan.** Capability host **proyek** adalah yang benar-benar dibaca Agent Service
+   untuk menentukan penyimpanan mana/percakapan/dan sumber daya vektor yang akan digunakan. Koneksi tingkat akun
+   adalah *tidak* otomatis digunakan oleh proyek — capability host proyek harus
+   merujuknya secara eksplisit.
 
-2. **Tidak ada pewarisan konfigurasi.** Host kapabilitas **proyek** adalah apa yang sebenarnya dibaca oleh Layanan Agen untuk memutuskan sumber daya penyimpanan/percakapan/vektor mana yang akan digunakan. Koneksi tingkat akun *tidak* secara otomatis digunakan oleh sebuah proyek — host kapabilitas proyek harus secara eksplisit mereferensikannya.
-   sebenarnya dibaca untuk memutuskan sumber daya penyimpanan/percakapan/vektor mana yang akan digunakan. Koneksi tingkat akun
-   *tidak* secara otomatis digunakan oleh sebuah proyek — host kapabilitas proyek harus
-   secara eksplisit mereferensikannya.
+### Koneksi yang diperlukan untuk penyiapan standar
 
-### Koneksi yang dibutuhkan oleh pengaturan standar
-
-Host kapabilitas mereferensikan **koneksi** (dibuat dalam akun/proyek Foundry Anda) yang mengarah ke
+Capability host merujuk pada **koneksi** (yang dibuat di akun Foundry Anda/dan proyek) yang mengarah ke
 sumber daya Azure Anda:
 
-| Properti host kapabilitas | Menyimpan | Sumber daya Azure Anda |
+| Properti capability host | Menyimpan | Sumber daya Azure Anda |
 |--------------------------|--------|---------------------|
-| `threadStorageConnections` | Definisi Agen + riwayat percakapan | Azure Cosmos DB |
+| `threadStorageConnections` | Definisi agen + riwayat percakapan | Azure Cosmos DB |
 | `storageConnections` | Unggahan file / penyimpanan blob | Azure Storage Account |
-| `vectorStoreConnections` | Vektor embedding untuk pengambilan/pencarian | Azure AI Search |
-| `aiServicesConnections` *(opsional)* | Penyebaran model Anda sendiri | Azure OpenAI |
+| `vectorStoreConnections` | Embedding vektor untuk pengambilan/pencarian | Azure AI Search |
+| `aiServicesConnections` *(opsional)* | Deployment model Anda sendiri | Azure OpenAI |
 
-Setiap koneksi harus memiliki `authType`, `category`, `target` (URL **endpoint layanan**, bukan
-ID sumber daya), dan `metadata.ResourceId` (ID sumber daya Azure lengkap) terisi, atau Layanan Agen
-tidak dapat menyelesaikan sumber daya saat runtime.
+Setiap koneksi harus memiliki `authType`, `category`, `target` (URL endpoint **layanan**, bukan
+ID sumber daya)Azure, serta `metadata.ResourceId` (ID sumber daya Azure lengkap) yang terisi, agar Agent Service
+dapat menemukan sumber daya saat runtime.
 
-### Mengonfigurasi host kapabilitas (plane kontrol)
+### Mengonfigurasi capability host (di control plane)
 
-Host kapabilitas saat ini dikelola melalui **Azure Resource Manager REST API** (belum ada
-SDK untuk manajemen host kapabilitas). Pertama buat host kapabilitas **akun**:
+Untuk lingkungan pengujian baru, gunakan [templat Bicep penyiapan standar Microsoft](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/41-standard-agent-setup).
+Templat tersebut menyediakan atau menghubungkan layanan penyimpanan, mengonfigurasi koneksi dan penetapan peran,
+serta membuat capability host dalam urutan yang diwajibkan. Baca parameter templat **sebelum**
+men-deploy: pilih versi `gpt-5.1` model dan kapasitas yang didukung untuk wilayah Anda, alih-alih
+menerima model default, dan tinjau sumber daya telemetri opsional. Hal ini dapat menimbulkan biaya
+meskipun tidak ada yang memanggil agen. Gunakan [penyiapan jaringan privat](https://learn.microsoft.com/azure/foundry/agents/how-to/virtual-networks)
+alih-alih templat jaringan publik jika diperlukan.
+
+Berikut ini **Azure Resource Manager** permintaan hanya menggambarkan dua host kapabilitas
+resource; keduanya tidak **akan** membuat layanan, izin, atau koneksi yang mendasarinya. Pertama
+buat **host kapabilitas akun** dan tunggu hingga provisi berhasil:
 
 ```http
 PUT https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{rg}/providers/Microsoft.CognitiveServices/accounts/{account}/capabilityHosts/{name}?api-version=2025-06-01
@@ -180,7 +276,7 @@ PUT https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{
 }
 ```
 
-Kemudian buat host kapabilitas **proyek** yang mereferensikan koneksi Anda:
+Lalu buat **host kapabilitas proyek** yang merujuk ke koneksi Anda:
 
 ```http
 PUT https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{rg}/providers/Microsoft.CognitiveServices/accounts/{account}/projects/{project}/capabilityHosts/{name}?api-version=2025-06-01
@@ -195,118 +291,165 @@ PUT https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{
 }
 ```
 
-> **Kendala yang harus diingat:**
-> - **Satu host kapabilitas per cakupan.** Host kedua pada cakupan yang sama akan mengembalikan `409 Conflict`.
-> - **Tidak ada pembaruan.** Untuk mengubah konfigurasi Anda harus **menghapus dan membuat ulang** host kapabilitas.
-> - **Penghapusan bersifat destruktif.** Menghapus host kapabilitas menghilangkan akses agen ke file,
->   percakapan, dan toko vektor yang dirujuknya.
+> **Batasan yang perlu diingat:**
+> - **Satu host kapabilitas per cakupan.** Host kedua pada cakupan yang sama akan menghasilkan `409 Conflict`.
+> - **Tidak ada pembaruan.** Untuk mengubah konfigurasi, Anda harus **menghapus dan membuat ulang** host kapabilitas tersebut.
+> - **Penghapusan bersifat destruktif.** Menghapus host kapabilitas akan mencabut akses agen ke file,
+>   percakapan, dan penyimpanan vektor yang dituju host tersebut.
 
-### Verifikasi bahwa itu berfungsi
+### Pastikan berfungsi
 
 Setelah konfigurasi, jalankan percakapan uji dan pastikan bahwa:
 
 - Percakapan muncul di **Azure Cosmos DB Anda**.
-- File yang diunggah muncul di **akun Penyimpanan Azure Anda**.
+- File yang diunggah muncul di **akun Azure Storage Anda**.
 - Data vektor muncul di **indeks Azure AI Search Anda**.
 
 ---
 
-## 5. Manajemen memori & konteks
+## 6. Pengelolaan memori & konteks
 
-"Manajemen sesi" (fitur Hosted Agent) dan "tempat penyimpanan thread" (perhatian Host Kapabilitas)
-digabungkan untuk memberikan **memori** kepada agen Anda:
+"Pengelolaan sesi" (fitur Hosted Agent) dan "tempat penyimpanan utas" (fitur Capability Host
+berpadu) untuk memberi agen Anda **memori**:
 
-- Sebuah **thread** (percakapan) memegang urutan giliran sebuah obrolan. API Responses menghubungkan panggilan
-  bersama melalui `previous_response_id` (Anda melihat ini di pengujian asap Pelajaran 4).
-- Pada **pengaturan dasar**, status thread/percakapan disimpan dalam penyimpanan yang dikelola Microsoft.
-- Pada **pengaturan standar**, status yang sama disimpan dalam **Azure Cosmos DB Anda** melalui
-  `threadStorageConnections` — memberikan Anda riwayat percakapan yang tahan lama, dapat diquery, dan berdaulat.
+- Sebuah **percakapan** Foundry menampung item obrolan yang berurutan. Sebagai alternatif, Responses API dapat
+  merangkai pemanggilan melalui `previous_response_id`, seperti dalam uji smoke Lesson 4. Ini tidak
+  sama dengan menyimpan status proses arbitrer atau mengingat semua obrolan terdahulu.
+- Pada **penyiapan dasar**, status/percakapan disimpan di penyimpanan yang dikelola Microsoft.
+- Pada **penyiapan standar**, status yang sama disimpan secara persisten ke **Azure Cosmos DB Anda** melalui
+  `threadStorageConnections` — sehingga riwayat percakapan Anda tahan lama, dapat dikueri, dan berada dalam kendali Anda.
 
-Ini adalah perbedaan antara agen yang "mengingat dalam sebuah sesi" dan sistem perusahaan di mana setiap percakapan disimpan dalam batas kepatuhan Anda sendiri.
+Lesson 4 **utas ChatKit** adalah rekaman terpisah dalam basis data SQLite backend. Item terbarunya
+diputar ulang pada permintaan berikutnya. Capability Host tidak **akan** memindahkan
+basis data tersebut, jejak, lalu lintas MCP, atau data alat eksternal ke Cosmos DB. Perhitungkan salinan-salinan itu
+secara terpisah saat merancang kebijakan retensi, akses, dan penghapusan.
 
+**Memori jangka panjang (pratinjau).** Percakapan mengingat satu obrolan. Untuk mengingat fakta tentang pengguna
+di berbagai percakapan terpisah, gunakan penyimpanan memori Foundry, yang dibahas di
+[Lesson 14](../lesson-14-memory-and-skills/README.md).
 
 ---
 
-## 6. Daftar periksa tata kelola & keamanan
+## 7. Daftar periksa tata kelola & keamanan
 
-Gunakan daftar periksa ini saat mempromosikan agen yang dihosting dari prototipe ke produksi:
+Gunakan daftar periksa ini saat mempromosikan agen ter-host dari prototipe ke produksi:
 
-- [ ] **Tentukan pengaturan dasar vs standar** menggunakan pertanyaan di §3 — dokumentasikan keputusannya.
-- [ ] **Kedaulatan data:** jika diperlukan, konfigurasikan Host Kapabilitas sehingga riwayat percakapan
-      (Cosmos DB), file (Penyimpanan), dan vektor (AI Search) tetap di langganan/wilayah Anda.
-
-- [ ] **Jaringan pribadi:** untuk pengaturan standar, batasi lalu lintas dengan Bring Your Own Virtual
-      Network sehingga data tidak dapat keluar dari jaringan Anda (membantu mencegah eksfiltrasi data).
-- [ ] **RBAC:** berikan hak akses paling sedikit. Membuat capability host memerlukan **Contributor** pada
-      akun Foundry; memberikan akses ke sumber daya Azure Anda memerlukan **User Access Administrator**
+- [ ] **Dokumentasikan jenis agen dan pilihan runtime;** jangan gunakan runtime pratinjau seperti
+      Microsoft Copilot harness **(pratinjau)** di Foundry untuk produksi.
+- [ ] **Tentukan penyiapan dasar atau standar** dengan menggunakan pertanyaan di §4 — dokumentasikan keputusan tersebut.
+- [ ] **Kedaulatan data:** jika diwajibkan, konfigurasi Capability Hosts agar riwayat percakapan
+      (Cosmos DB), file (Storage), dan vektor (AI Search) tetap berada di dalam langganan/dan wilayah Anda.
+- [ ] **Jaringan privat:** pilih konfigurasi jaringan virtual BYO yang didukung untuk penyiapan dasar atau
+      standar, dan tinjau dependensi keluar alih-alih berasumsi bahwa semua lalu lintas alat tetap
+      berada di dalam jaringan Anda.
+- [ ] **RBAC:** berikan hak akses seminimal mungkin. Membuat host kapabilitas memerlukan peran **Contributor** pada
+      akun Foundry; penetapan akses ke sumber daya Azure Anda memerlukan peran **User Access Administrator**
       atau **Owner**.
-- [ ] **Tata kelola alat MCP yang dihosting:** tinjau setiap server MCP yang dapat dipanggil agen Anda dan atur
-      **mode persetujuan** (lihat §7). Jangan pernah mengekspos alat eksternal yang belum ditinjau ke agen produksi.
-- [ ] **Observabilitas:** pastikan pelacakan/telemetri aktif (Pelajaran 3) sehingga Anda dapat mengaudit panggilan alat.
-- [ ] **Biaya:** sumber daya BYO (Cosmos DB, AI Search, Storage) ditagihkan ke *langganan* Anda —
-      ukur dan pantau mereka. Pengaturan dasar menggabungkan penyimpanan ke layanan terkelola.
+- [ ] **Tata kelola alat MCP ter-host:** tinjau setiap server MCP yang dapat dipanggil agen Anda dan tetapkan
+      **mode persetujuan** (lihat §8). Jangan pernah mengekspos alat eksternal yang belum ditinjau kepada agen produksi.
+- [ ] **Observabilitas:** pastikan pelacakan/telemetri aktif (Lesson 3) agar Anda dapat mengaudit pemanggilan alat.
+- [ ] **Biaya:** Sumber daya BYO (Cosmos DB, AI Search, Storage) ditagihkan ke *langganan* Anda —
+      tentukan ukurannya dan pantau. Penyiapan dasar mencakup penyimpanan dalam layanan terkelola.
 
 ---
 
-## 7. Alat MCP yang dihosting & alur kerja persetujuan
+## 8. Alat MCP ter-host & alur kerja persetujuan
 
-Agent Onboarding Pengembang di Pelajaran 4 sudah menggunakan **alat MCP yang dihosting** — 
-[server MCP Microsoft Learn](https://learn.microsoft.com/api/mcp) — ditambahkan dengan:
+Developer Onboarding Agent di Lesson 4 sudah menggunakan **alat MCP ter-host** — yaitu
+[server MCP Microsoft Learn](https://learn.microsoft.com/en-us/training/support/mcp) — yang ditambahkan dengan:
 
 ```python
 client.get_mcp_tool(
-    name="Microsoft Learn MCP",
+    name="microsoft_learn",
     url="https://learn.microsoft.com/api/mcp",
     approval_mode="never_require",
 )
 ```
 
-**Model Context Protocol (MCP)** adalah standar terbuka yang memungkinkan agen menemukan dan memanggil
-alat eksternal melalui antarmuka yang seragam. **Alat MCP yang dihosting** memungkinkan Foundry memanggil server MCP atas
-nama agen. Dua tuas tata kelola yang penting dalam produksi:
+Model Context Protocol **(protokol konteks model) (MCP)** adalah standar terbuka yang memungkinkan agen menemukan dan memanggil
+alat eksternal melalui antarmuka seragam. **Alat MCP ter-host** memungkinkan Foundry memanggil server MCP atas nama
+agen. Dua mekanisme tata kelola penting dalam produksi:
 
-- **`approval_mode`** — mengontrol apakah manusia/pemanggil harus menyetujui setiap pemanggilan alat.
-  - `never_require` nyaman untuk server yang dipercaya dan hanya baca seperti Microsoft Learn.
-  - Untuk server yang dapat **menulis** atau mengakses sistem sensitif, minta persetujuan agar panggilan
-    ditinjau sebelum dijalankan. Ini adalah **alur kerja persetujuan** Anda.
-- **Daftar izinkan server** — hanya hubungkan server MCP yang telah Anda tinjau dan percayai. Perlakukan URL MCP
-  seperti ketergantungan produksi lainnya.
+- **`approval_mode`** — mengatur apakah/pemanggil manusia harus menyetujui setiap pemanggilan alat.
+  - `never_require` cocok untuk server tepercaya yang hanya-baca seperti Microsoft Learn.
+  - Untuk server yang dapat **menulis** atau mengakses sistem sensitif, wajibkan persetujuan agar pemanggilan
+    ditinjau sebelum dijalankan. Inilah **alur kerja persetujuan**.
+- **Daftar izin server** — hanya hubungkan server MCP yang sudah Anda tinjau dan percayai. Perlakukan
+  URL seperti dependensi produksi lainnya.
 
-> **Coba:** ubah `approval_mode` agen Pelajaran 4 menjadi memerlukan persetujuan, terapkan ulang, dan
-> amati bagaimana panggilan alat sekarang berhenti untuk konfirmasi sebelum dijalankan.
+> **Latihan desain:** ubah kebijakan di atas kertas menjadi `always_require`. Di mana Anda akan menampilkan
+> nama dan argumen alat, mengautentikasi peninjau, serta mengirimkan persetujuan atau penolakannya
+> kembali ke agen? Adaptor ChatKit berbasis teks saja di Lesson 4 tidak **menerapkan** alur bolak-balik tersebut;
+> mengubah flag saja tidak akan membuat UI konfirmasi.
 
 ---
 
-## Latihan langsung
+## Yang divalidasi
 
-1. **Klasifikasikan sebuah skenario.** Untuk masing-masing, tentukan pengaturan *dasar* atau *standar* dan beri alasan:
-   (a) demo hackathon, (b) asisten onboarding perawatan kesehatan yang menangani PII, (c) bot FAQ internal,
-   (d) agen bank yang harus menyimpan semua data di wilayah yang sama.
-2. **Peta penyimpanan.** Untuk agen Pelajaran 4, daftarkan properti capability-host yang menyimpan
-   (a) riwayat obrolan, (b) file pegawai yang diunggah, (c) embedding vektor.
-3. **Rancang alur kerja persetujuan.** Tambahkan alat MCP hipotetis "buat tiket Jira" ke agen.
-   Mode persetujuan `approval_mode` apa yang akan Anda gunakan dan mengapa?
-4. **Perimbangan biaya.** Tulis dua atau tiga kalimat tentang implikasi biaya saat pindah dari pengaturan dasar
-   ke standar untuk agen dengan trafik tinggi.
+Diperiksa pada 10 Desember 2026 dengan `azd` 1.40.2 dan `azure.ai.agents` 1.3.1 terhadap proyek Microsoft Foundry sementara
+menggunakan agen Lesson 4.
+
+- **Dijalankan langsung:** `azd ai agent endpoint show`, `files list`, `monitor`, `sessions stop`, `sessions delete` melalui `delete --force`.
+- **SDK, bukan CLI:** untuk membuat, mencantumkan, dan menampilkan sesi. Latensi masuk pada
+  mesin uji menyebabkan pemanggilan setara `azd ai agent sessions create`, `list` serta `show` gagal sesekali, sehingga
+  perintah persis yang ada di [Mengoperasikan agen ter-host yang telah diterapkan](#operate-a-deployed-hosted-agent) tidak
+  diverifikasi langsung untuk ketiga subperintah tersebut (meskipun tersedia di bantuan CLI).
+- **Tidak dijalankan:** penyiapan standar dengan Capability Hosts (bagian 3 hingga 5), penyimpanan milik sendiri, dan
+  daftar periksa tata kelola. Perlakukan bagian-bagian tersebut sebagai panduan desain, dan periksa setiap perintah pada halaman
+  Learn yang ditautkan sebelum menjalankannya di lingkungan Anda.
+
+---
+
+## Latihan praktik
+
+1. **Klasifikasikan sebuah skenario.** Untuk setiap kasus berikut, tentukan *penyiapan dasar* atau *standar* dan berikan alasannya:
+   (a) demo hackathon, (b) asisten orientasi layanan kesehatan yang menangani PII, (c) bot FAQ
+   internal, (d) agen bank yang harus menyimpan semua data di wilayah yang sama.
+2. **Petakan penyimpanan.** Untuk agen Lesson 4, sebutkan properti host kapabilitas yang akan menyimpan
+   riwayat (a) obrolannya, (b) file karyawan yang diunggah, (c) embedding vektor.
+3. **Rancang alur kerja persetujuan.** Tambahkan alat MCP "buat tiket Jira" hipotetis ke agen.
+   Apa `approval_mode` yang akan Anda gunakan dan mengapa?
+4. **Pertimbangan biaya.** Tuliskan dua atau tiga kalimat tentang implikasi biaya jika beralih dari penyiapan dasar
+   ke penyiapan standar untuk agen dengan lalu lintas tinggi.
+5. **Klasifikasikan skenario: agen prompt, agen prompt + Copilot harness, atau agen ter-host.**
+   Pilih untuk (a) FAQ yang menggunakan alat pencarian yang didukung, (b) eksperimen khusus pratinjau yang meneliti
+   file menggunakan keterampilan dan perintah shell, serta (c) alur kerja orientasi produksi dengan
+   middleware khusus, persetujuan, dan serah terima kepada spesialis. Jelaskan siapa yang mengelola orkestrasi dan mengapa
+   Microsoft Copilot harness **(pratinjau)** di Foundry bukan pilihan untuk produksi.
 
 ---
 
 ## Sumber daya
 
-- [Capability hosts — Microsoft Foundry](https://learn.microsoft.com/azure/foundry/agents/concepts/capability-hosts)
-- [Pengaturan agen standar (kesiapan perusahaan bawaan)](https://learn.microsoft.com/azure/foundry/agents/concepts/standard-agent-setup)
-
+- [Templat Bicep penyiapan standar dan prasyarat](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/41-standard-agent-setup)
+- [Capability Hosts — Microsoft Foundry](https://learn.microsoft.com/azure/foundry/agents/concepts/capability-hosts)
+- [Penyiapan agen standar (kesiapan perusahaan bawaan)](https://learn.microsoft.com/azure/foundry/agents/concepts/standard-agent-setup)
 - [Gunakan sumber daya Anda sendiri](https://learn.microsoft.com/azure/foundry/agents/how-to/use-your-own-resources)
-
 - [Siapkan lingkungan agen Anda (dasar vs standar)](https://learn.microsoft.com/azure/foundry/agents/environment-setup)
 - [Siapkan jaringan privat untuk Foundry Agent Service](https://learn.microsoft.com/azure/foundry/agents/how-to/virtual-networks)
 - [Tambahkan koneksi ke proyek Anda](https://learn.microsoft.com/azure/foundry/how-to/connections-add)
-- [Server Microsoft Learn MCP](https://learn.microsoft.com/training/support/mcp)
+- [Server MCP Microsoft Learn](https://learn.microsoft.com/training/support/mcp)
 - [Model Context Protocol](https://modelcontextprotocol.io/)
+- [Gambaran umum Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Agen prompt di Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Gunakan Microsoft Copilot harness dengan agen prompt (pratinjau)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Pengumuman Microsoft Copilot harness dan ketahanan agen ter-host](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agen yang didukung Microsoft Copilot harness di Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Bandingkan agen deklaratif dan agen mesin khusus untuk Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Integrasi Microsoft Agent Framework dengan Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Ketahanan untuk agen ter-host yang berjalan lama](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/long-running-agent-resilience)
+- [Opsi jaringan untuk Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/networking-options)
+- [Agen ter-host di klaster AKS Anda sendiri (pratinjau)](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-own-aks) — lihat [Lesson 8](../lesson-8-hosted-agents-on-aks/README.md)
+- [Harness di Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/harnesses-overview)
+- [Tingkatkan ke Microsoft Copilot harness di Copilot Studio (pratinjau)](https://learn.microsoft.com/en-us/microsoft-copilot-studio/upgrade-to-microsoft-copilot-from-standard-harness)
 
 ---
 
-**Sebelumnya:** [Pelajaran 4 — Penyebaran Agen](../lesson-4-agentdeployment/README.md) &nbsp;·&nbsp; **Berikutnya:** [Pelajaran 6 — Kotak Peralatan Microsoft](../lesson-6-toolbox/README.md)
+**Pembersihan:** Jika Anda menyediakan lab khusus, tinjau sumber dayanya dan hapus grup sumber daya
+lab setelah selesai. Menghapus agen saja tidak menghentikan penagihan untuk sumber daya BYO
+pencarian, basis data, penyimpanan, atau pemantauan. Jangan hapus sumber daya bersama.
+
+**Sebelumnya:** [Lesson 4 — Penerapan Agen](../lesson-4-agentdeployment/README.md) &nbsp;·&nbsp; **Berikutnya:** [Lesson 6 — Perangkat Microsoft](../lesson-6-toolbox/README.md)
 
 ---
 

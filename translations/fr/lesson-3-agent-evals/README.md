@@ -1,175 +1,166 @@
-# Leçon 3 : Évaluations d’agents avec Microsoft Foundry
+# Leçon 3 : Évaluations d’agents avec Microsoft Foundry
 
-Bienvenue à la troisième leçon du cours **« Construire des agents IA de zéro à la production »** !
+Bienvenue dans la troisième leçon du cours **"Créer des agents d’IA, de zéro à la production"** !!
 
-Dans la [Leçon 2](../lesson-2-agent-development/README.md), vous avez construit des agents. Dans cette leçon, vous
-apprendrez à répondre à une question beaucoup plus difficile : **sont-ils bons ?** Livrer un agent qui
-fonctionne est facile ; savoir s’il oriente correctement, reste ancré dans vos données et utilise bien ses
-outils est ce qui distingue une démo d’un système en production.
+Dans la [Leçon 2](../lesson-2-agent-development/README.md) vous avez créé des agents. Dans cette leçon, vous
+allez apprendre à répondre à une question bien plus difficile : **sont-ils vraiment efficaces?** Mettre en production un agent qui
+fonctionne est facile ; savoir s’il route correctement les demandes, reste ancré dans vos données et utilise ses
+outils à bon escient, voilà ce qui distingue une démo d’un système de production.
 
-Dans cette leçon, nous couvrirons :
+Dans cette leçon, nous aborderons :
 
 - Pourquoi l’évaluation des agents est importante et en quoi elle diffère des tests traditionnels
-- La différence entre **observabilité**, **tests sommaires** et **évaluations**
+- La différence entre **l’observabilité**, **les tests de fumée**, et les **évaluations**
 - Le flux de travail multi-agent que nous allons mesurer
-- Les **évaluateurs** intégrés de Microsoft Foundry (pertinence, ancrage, précision des appels d’outil, utilisation des résultats d’outil)
-- Un guide étape par étape de la chaîne d’évaluation dans [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py)
+- Les évaluateurs intégrés de **Microsoft Foundry** (la pertinence, l’ancrage dans les données, la précision des appels d’outils et l’utilisation des résultats d’outils)
+- Une présentation pas à pas du pipeline d’évaluation dans [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py)
 - Comment l’exécuter et lire les résultats
 
 ---
 
 ## Pourquoi évaluer les agents ?
 
-Un test unitaire traditionnel affirme que `add(2, 2) == 4`. Les agents ne fonctionnent pas de cette façon — la même
-requête peut produire des formulations différentes à chaque exécution, les outils peuvent être appelés dans différents ordres, et
-le « correct » est souvent une question de degré plutôt que booléenne. Vous ne pouvez pas vérifier des chaînes exactes.
+Un test unitaire traditionnel vérifie que `add(2, 2) == 4`. Les agents ne fonctionnent pas ainsi : une même
+invite peut produire une formulation différente à chaque exécution, les outils peuvent être appelés dans un ordre différent, et
+la « bonne réponse » relève souvent d’un degré plutôt que d’une valeur booléenne. Vous ne pouvez pas vérifier des chaînes exactes.
 
-Au lieu de cela, vous évaluez les agents selon des **dimensions de qualité** en utilisant des *évaluateurs* basés sur le modèle (aussi
-appelés « LLM-comme-juge ») plus des vérifications déterministes sur l’usage des outils. Cela vous indique des choses comme :
+Vous évaluez plutôt les agents selon des **dimensions de qualité** à l’aide d’ *évaluateurs fondés sur des modèles* (également
+appelés « LLM-as-a-judge ») ainsi qu’à l’aide de vérifications déterministes de l’utilisation des outils. Cela vous indique notamment :
 
 - La réponse a-t-elle réellement répondu à la question ? (**pertinence**)
-- La réponse est-elle étayée par les données récupérées, ou l’agent a-t-il halluciné ? (**ancrage**)
-- L’agent a-t-il appelé le bon outil avec les bons arguments ? (**précision des appels d’outil**)
-- L’agent a-t-il réellement utilisé ce que l’outil a retourné ? (**utilisation des résultats d’outil**)
+- La réponse est-elle étayée par les données récupérées, ou l’agent a-t-il halluciné ? (**ancrage dans les données**)
+- L’agent a-t-il appelé le bon outil avec les bons arguments ? (**précision des appels d’outils**)
+- L’agent a-t-il réellement utilisé les résultats renvoyés par l’outil ? (**utilisation des résultats d’outils**)
 
-### Trois couches de qualité complémentaires
+### Trois niveaux de qualité complémentaires
 
-Ce ne sont pas des techniques concurrentes — un agent en production utilise les trois :
+Ces techniques ne sont pas concurrentes : un agent de production utilise les trois :
 
-| Couche | Question qu’elle répond | Coût | Quand ça s’exécute | Couvert dans |
-|-------|-----------------------|-------|--------------------|-------------|
-| **Observabilité / traçage** | *Que fait l’agent, étape par étape ?* | Gratuit (toujours activé) | En continu en prod | Cette leçon |
-| **Tests sommaires** | *L’agent est-il joignable et suit-il sa requête de base ?* | Peu coûteux, quelques secondes | À chaque déploiement | [Leçon 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
-| **Évaluations** | *Quelle est la **qualité** des réponses ?* | Plus lent, facturé à l’usage du modèle | À la demande / la nuit / avant une publication | Cette leçon |
+| Niveau | Question à laquelle il répond | Coût | Quand il s’exécute | Traité dans |
+|-------|--------------------|------|--------------|------------|
+| **Observabilité / et traçage** | *Qu’a fait l’agent, étape par étape ??* | L’ingestion et la conservation des données de télémétrie peuvent entraîner des frais | En continu en production, après configuration | Cette leçon |
+| **Tests de fumée** | *L’agent est-il accessible et suit-il son invite de base ??* | Un ou plusieurs appels à un modèle en direct | Manuellement après le déploiement dans ce cours | [Leçon 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
+| **Évaluations** | *À quel point **bonnes** sont les réponses ??* | Plus lentes, facturées selon l’utilisation du modèle | À la demande / chaque nuit / avant la mise en production | Cette leçon |
 
-Les tests sommaires répondent à « est-ce que ça a planté ? » ; les évaluations à « est-ce que c’est bon ? ». Vous voulez les deux.
+Les tests de fumée répondent à la question « est-ce cassé ? » ; les évaluations répondent à « est-ce de bonne qualité ? ». Il vous faut les deux.
 
 ---
 
 ## Prérequis
 
-1. Avoir terminé la [Leçon 2](../lesson-2-agent-development/README.md) (agents + magasin vectoriel).
-2. Un projet **Microsoft Foundry**.
+1. Avoir terminé la [Leçon 2](../lesson-2-agent-development/README.md) ((agents + magasin vectoriel)).
+2. Un projet **Microsoft Foundry** avec le rôle **Foundry User** et un déploiement de chat pour l’évaluateur. Consultez les [prérequis de l’évaluation dans le cloud](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation#prerequisites).
 3. **Azure CLI** authentifié : `az login`.
-4. **Python 3.12+** et les dépendances du cours installées :
+4. **Python 3.12+** et l’environnement virtuel de la leçon 2 activé. Depuis la racine du dépôt :
 
    ```bash
-   pip install -r ../requirements.txt
+   python -m pip install -r requirements.txt
    ```
 
+5. Réutilisez les variables d’environnement à la racine du dépôt `.env`:
 
-5. Variables d'environnement (créez un fichier `.env` dans ce dossier ou exportez-les) :
-
-   | Variable | Objectif |
+   | Variable | Rôle |
    |----------|---------|
-   | `FOUNDRY_PROJECT_ENDPOINT` | Votre point de terminaison de projet Foundry (`https://<account>.services.ai.azure.com/api/projects/<project>`). Lu par le `FoundryChatClient` des agents **et** l'assistant d'évaluation. |
-   | `FOUNDRY_MODEL` | Déploiement de modèle sur lequel les **agents** s'exécutent (par exemple `gpt-5.1`). |
-   | `VECTOR_STORE_ID` | Le magasin vectoriel du répertoire des employés créé dans la Leçon 2 |
-   | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | Déploiement de modèle utilisé **par les évaluateurs** (par défaut `FOUNDRY_MODEL`, puis `gpt-5.1`) |
+   | `FOUNDRY_PROJECT_ENDPOINT` | Le point de terminaison de votre projet Foundry (`https://<account>.services.ai.azure.com/api/projects/<project>`). Lu par les agents dans `FoundryChatClient` **et par** l’utilitaire d’évaluation. |
+   | `FOUNDRY_MODEL` | Déploiement de modèle sur lequel les **agents** s’exécutent (par ex. `gpt-5.1`). |
+   | `FOUNDRY_CODING_MODEL` | Déploiement pour les demandes de programmation (a pour valeur par défaut `gpt-5-codex`). |
+   | `VECTOR_STORE_ID` | Le magasin vectoriel du répertoire des employés créé dans la leçon 2 |
+   | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | Déploiement de modèle utilisé **par les évaluateurs** (a pour valeur par défaut `FOUNDRY_MODEL`, puis `gpt-5.1`) |
 
-> Les agents utilisent `FoundryChatClient`, qui lit la configuration à partir des variables préfixées `FOUNDRY_`
-> (`FOUNDRY_PROJECT_ENDPOINT`, `FOUNDRY_MODEL`). L'assistant d'évaluation dans le cloud
-> utilise le SDK `azure-ai-projects` et revient à `FOUNDRY_PROJECT_ENDPOINT` si
-> `AZURE_AI_PROJECT_ENDPOINT` n'est pas défini — donc les deux variables `FOUNDRY_` suffisent pour
-> exécuter toute la leçon.
->
-> Les évaluateurs sont eux-mêmes propulsés par un modèle, donc `AZURE_AI_MODEL_DEPLOYMENT_NAME`
-> contrôle quel déploiement effectue l'évaluation — il n'a pas besoin d'être le même modèle que celui
-> utilisé par vos agents.
+> Les évaluateurs sont eux-mêmes alimentés par un modèle ; `AZURE_AI_MODEL_DEPLOYMENT_NAME`
+> détermine quel déploiement effectue l’évaluation — il n’est pas nécessaire qu’il s’agisse du même modèle que celui utilisé par vos
+> agents.
 
 ---
 
 ## Le flux de travail que nous évaluons
 
-Pour évaluer quelque chose, vous devez d'abord l'exécuter. Cette leçon réutilise le flux de travail multi-agent **Developer Onboarding** : un coordinateur de **triage** passe la main à trois spécialistes.
-
+Pour évaluer un élément, vous devez d’abord l’exécuter. Cette leçon réutilise le flux de travail **d’intégration des développeurs**
+multi-agent : un coordinateur de **triage** passe le relais à trois spécialistes.
 
 ```mermaid
 flowchart TD
-    User([Nouveau développeur]) --> Triage[Agent de triage<br/>coordinateur]
-    Triage -->|Questions sur l'organisation / les personnes| Employee[Agent de recherche d'employés<br/>outil de recherche de fichiers]
-    Triage -->|formation / apprentissage| Learning[Agent d'apprentissage<br/>Microsoft Learn MCP]
-    Triage -->|aide à la programmation| Learning
-    Learning -->|prise en charge avec contexte| Coding[Agent de codage<br/>génération de code]
-    Employee -. captured responses .-> Evals[(Foundry<br/>Évaluations)]
+    User([New developer]) --> Triage[Triage Agent<br/>coordinator]
+    Triage -->|org / people questions| Employee[Employee Search Agent<br/>file-search tool]
+    Triage -->|training / learning| Learning[Learning Agent<br/>Microsoft Learn MCP]
+    Triage -->|coding help| Learning
+    Learning -->|hands off with context| Coding[Coding Agent<br/>code generation]
+    Employee -. captured responses .-> Evals[(Foundry<br/>Evaluations)]
     Learning -. captured responses .-> Evals
     Coding -. captured responses .-> Evals
     Triage -. captured responses .-> Evals
 ```
 
-Le flux de travail est construit avec l'orchestration de **transfert** du Microsoft Agent Framework. L'idée clé pour l'évaluation est que **chaque tour d'agent est conservé côté serveur** et identifié par un
-`response_id`. Ces ID sont ce que nous remettons au service d'évaluation.
-
+Le flux de travail repose sur l’orchestration par **transfert** du Microsoft Agent Framework. L’idée essentielle
+pour l’évaluation est que **chaque tour de parole de chaque agent est conservé côté serveur** et identifié par un
+`response_id`. Ce sont ces identifiants que nous transmettons au service d’évaluation.
 
 ---
 
-## Le pipeline d'évaluation, étape par étape
+## Le pipeline d’évaluation, étape par étape
 
-[`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py) implémente un pipeline en six étapes. Voici ce que fait chaque étape
-et pourquoi.
+[`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py) met en œuvre un pipeline en six étapes. Voici le rôle de chaque étape
+et son utilité.
 
 ### Étape 1 — Exécuter le flux de travail et suivre les ID de réponse
 
-Le flux de travail est exécuté avec `run_stream(...)`, et au fur et à mesure que les événements reviennent en flux, le code enregistre le
-`response_id` et le `conversation_id` produits par chaque agent. Les réponses conservées sont le matériel brut
-pour l'évaluation — vous notez des réponses *réelles* en production, pas des réponses régénérées.
+L’exemple transmet `store=True` à chaque option par défaut des agents, puis exécute `workflow.run(query, stream=True)`. Pour chaque agent, il enregistre chaque `AgentResponseUpdate.response_id`distinct. Un ID de réponse identifie une réponse de modèle stockée, et non une conversation entière. Les réponses enregistrées constituent la matière première
+de l’évaluation : vous notez des réponses *réelles* représentatives de la production, et non des réponses
+régénérées.
 
+### Étape 2 — Résumer les données capturées
 
-### Étape 2 — Résumer ce qui a été capturé
-
-Un résumé rapide affiche combien de réponses chaque agent a produit, pour que vous puissiez confirmer que le flux de travail a effectivement mis en action les agents que vous souhaitez noter.
-
+Un bref résumé indique le nombre de réponses produites par chaque agent, afin que vous puissiez vérifier que le flux de travail
+a réellement sollicité les agents que vous souhaitez évaluer.
 
 ### Étape 3 — Récupérer les réponses finales
 
-Pour chaque agent, le dernier `response_id` est récupéré via le client compatible OpenAI du projet (`project_client.get_openai_client().responses.retrieve(...)`) afin que vous puissiez prévisualiser le
-texte qui sera jugé.
+La dernière `response_id` de chaque agent est récupérée au moyen du client compatible OpenAI du projet
+afin (`project_client.get_openai_client().responses.retrieve(...)`) de prévisualiser le
+texte qui sera évalué.
 
+### Étape 4 — Créer l’évaluation
 
-### Étape 4 — Créer l'évaluation
+Une évaluation est créée avec quatre évaluateurs **intégrés à Foundry**:
 
-Une évaluation est créée avec quatre **évaluateurs Foundry intégrés** :
-
-| Évaluateur | `evaluator_name` | Ce qu'il mesure |
+| Évaluateur | `evaluator_name` | Ce qu’il mesure |
 |-----------|------------------|------------------|
-| Pertinence | `builtin.relevance` | La réponse correspond-elle à la demande de l'utilisateur ? |
-| Fondement | `builtin.groundedness` | La réponse est-elle soutenue par les données récupérées/outils (et non hallucinée) ? |
-| Précision de l'appel d'outil | `builtin.tool_call_accuracy` | Les bons outils ont-ils été appelés avec les bons arguments ? |
-| Utilisation de la sortie de l'outil | `builtin.tool_output_utilization` | L'agent a-t-il réellement utilisé les résultats de l'outil dans sa réponse ? |
+| Pertinence | `builtin.relevance` | La réponse répond-elle à la demande de l’utilisateur ? |
+| Ancrage dans les données | `builtin.groundedness` | La réponse est-elle étayée par les données récupérées provenant des/outils (plutôt que d’être inventée ?)? |
+| Précision des appels d’outils | `builtin.tool_call_accuracy` | Les bons outils ont-ils été appelés avec les bons arguments ? |
+| Utilisation des résultats d’outils | `builtin.tool_output_utilization` | L’agent a-t-il réellement utilisé les résultats des outils dans sa réponse ? |
 
-Chaque évaluateur est initialisé avec le déploiement nommé par `AZURE_AI_MODEL_DEPLOYMENT_NAME`.
+Chaque évaluateur est initialisé avec le déploiement indiqué par `AZURE_AI_MODEL_DEPLOYMENT_NAME`.
 
-> **Pourquoi ces quatre ?** La pertinence et le fondement mesurent la *qualité de la réponse* ; les deux
-> évaluateurs d'outils mesurent le *comportement agentique* — la partie que les métriques NLP
-> traditionnelles manquent entièrement. Pour un système multi-agent utilisant des outils,
+> **Pourquoi ces quatre évaluateurs ??** La pertinence et l’ancrage dans les données mesurent la *qualité des réponses*; ; les deux évaluateurs d’outils mesurent
+> le comportement *agentique* — un aspect entièrement ignoré par les métriques traditionnelles de TAL. Dans un système
+> multi-agent utilisant des outils, les métriques liées aux outils sont souvent celles qui révèlent les véritables régressions.
 
+### Étape 5 — Exécuter l’évaluation
 
+Les `response_id`capturées sont transmises à `evals.runs.create(...)` comme source de données. Le
+service réévalue chaque réponse stockée à l’aide de tous les évaluateurs.
 
+### Étape 6 — Surveiller et lire les résultats
 
-Les `response_id` capturés sont transmis à `evals.runs.create(...)` comme source de données. Le
+Une fois l’opération terminée, l’exemple affiche le nombre de résultats ainsi qu’un
+**`report_url`** — un lien direct vers le portail Foundry, où vous pouvez examiner les scores par métrique, le nombre de
+réussites/et d’échecs, ainsi que les réponses évaluées individuellement. Une exécution ayant échoué ou ayant été annulée déclenche une erreur. L’exemple arrête d’interroger le service après 15 minutes ; cela ne **l’** annule pas l’exécution dans le cloud. Utilisez l’ID affiché pour la consulter dans le portail.
 
+---
 
-
-
-Le code interroge l’exécution jusqu’à ce qu’elle soit `completed` ou `failed`, puis affiche le nombre de résultats et une
-**`report_url`** — un lien profond vers le portail Foundry où vous pouvez inspecter les scores par métrique,
-
-
-
-
-
+## Exécution
 
 ```bash
-cd lesson-3-agent-evals
-python agent-evals.py
+python lesson-3-agent-evals/agent-evals.py
 ```
 
-Par défaut, il évalue la première requête exemple
-(`"Je suis nouveau ici ! Quelqu’un a-t-il déjà travaillé chez Microsoft ici ?"`) Deux autres requêtes exemple multi-intention
-sont incluses dans `run_evaluation_workflow()` — échangez la variable `query` pour essayer des scénarios de routage
+Par défaut, l’exemple évalue la première requête d’exemple
+(`"I'm new here! Has anyone worked at Microsoft here?"`). Deux autres requêtes d’exemple, pour l’apprentissage et la programmation,
+sont incluses dans `run_evaluation_workflow()` — modifiez la `query` variable pour essayer des scénarios de routage
+qui sollicitent davantage d’agents en une seule exécution.
 
-
-
+Déroulement attendu dans la console :
 
 ```
 Step 1: Running Developer Onboarding Workflow
@@ -183,59 +174,66 @@ Step 6: Monitoring Evaluation
   Report URL: https://...   <-- open this in the Foundry portal
 ```
 
+---
 
+## Observabilité et traçage
 
+Les évaluations vous indiquent *la qualité* des réponses ; l’ **observabilité** vous indique *ce qui s’est passé*
+pour les produire. Le script d’évaluation utilise les ID de réponse stockés et n’active pas le traçage ; il ne nécessite pas non plus de ressource Application Insights. Pour l’activer, connectez Application Insights au projet, installez l’exportateur facultatif dans votre environnement virtuel, puis activez-le une seule fois dans `create_agents`, juste après la création de `triage_client`:
 
-
-Les évaluations vous disent *à quel point* les réponses étaient bonnes ; **l’observabilité** vous dit *ce qui s’est passé*
-pour les produire — chaque saut d’agent, appel d’outil, compte de tokens et latence. Dans Microsoft Foundry,
-les exécutions d’agents émettent des traces OpenTelemetry que vous pouvez consulter dans le portail, et le Framework Agent peut
-
-
-```python
-from agent_framework.foundry import FoundryChatClient
-
-client = FoundryChatClient()
-client.configure_azure_monitor()   # exporter les traces + métriques vers Application Insights
+```bash
+python -m pip install "azure-monitor-opentelemetry>=1.8.10,<2"
 ```
 
-Utilisez le traçage pour **déboguer** un mauvais score d’évaluation : quand la fondation baisse, la trace vous montre
-si l’outil de recherche de fichier n’a rien retourné, ou bien s’il a retourné des données que l’agent a ensuite ignorées (ce que
+```python
+await triage_client.configure_azure_monitor(enable_sensitive_data=False)
+```
 
-
-
-
-
-
-- **Portail pré-version.** Exécutez des évaluations contre un ensemble fixe de requêtes représentatives avant
-  de promouvoir un nouveau prompt ou modèle. Comparez les scores avec la version précédente — considérez une baisse comme une
-  régression.
-- **Signal de qualité nocturne.** Planifiez l’évaluation pour détecter la dérive des données ou des dépendances.
-- **Associez avec des tests de fumée.** Le [test de fumée de la Leçon 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
-  est votre portail rapide par déploiement ; les évaluations sont le portail de qualité plus lent et plus approfondi. Lancez le test
-  léger à chaque fusion et le test coûteux selon un calendrier ou avant la publication.
+Servez-vous du traçage pour examiner un mauvais score : par exemple, l’agent chargé des employés a-t-il appelé la recherche de fichiers ? Désactivez l’enregistrement de contenu sensible lorsque vous travaillez avec de véritables données d’employés. L’ingestion et la conservation des données de télémétrie peuvent entraîner des frais.
 
 ---
 
-## Note de modernisation
+## Des « exécutions » à la « qualité » : mise en pratique
 
-Cet exemple est en cours de migration vers l’API actuelle du Microsoft Agent Framework Foundry
-(`agent_framework.foundry`). Si vous mettez à jour le code, consultez la racine du dépôt
+- **Contrôle avant mise en production.** Exécutez des évaluations sur un ensemble fixe de requêtes représentatives avant de
+  déployer une nouvelle invite ou un nouveau modèle. Comparez les scores à ceux de la version précédente : considérez toute baisse comme une
+  régression.
+- **Indicateur de qualité nocturne.** Planifiez l’évaluation afin de détecter les dérives causées par des changements de données ou de
+  dépendances.
+- **À combiner avec les tests de fumée.** Exécutez le test de fumée de la [Leçon 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
+  sur un point de terminaison déployé. Utilisez les évaluations selon un calendrier ou avant une mise en production pour approfondir le contrôle de qualité ; dans ce cours, aucun de ces contrôles en direct ne s’exécute automatiquement à chaque fusion.
 
-[`MIGRATION-GUIDE.md`](../MIGRATION-GUIDE.md) pour l'importation vérifiée avant/après et les correspondances client
-(par exemple `AzureAIClient` -> `FoundryChatClient`, et la construction de l'outil hébergé via
-`client.get_file_search_tool(...)` / `client.get_mcp_tool(...)`). Les concepts d'évaluation et
-la pipeline en six étapes ci-dessus restent inchangés par cette migration.
+---
+
+## Remarque sur la compatibilité du SDK
+
+L’exemple utilise le client OpenAI associé au projet ainsi que le contrat d’évaluation des [réponses stockées](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation-deployed-interactions). Suivez le parcours en conservant les dépendances épinglées du cours. Si une métrique propre à un outil ne renvoie aucun score, vérifiez si la réponse contenait effectivement un appel d’outil ou son résultat ; une réponse se limitant à un transfert ne constitue pas une réponse complète.
+
+La bibliothèque cliente OpenAI peut émettre un avertissement de dépréciation concernant l’API Evals d’OpenAI. Cet exemple appelle **le point de terminaison de votre projet Foundry**, et non `api.openai.com`; consultez le guide Microsoft Foundry ci-dessus pour connaître le contrat du service Azure.
+
+---
+
+## Pour la suite
+
+L’évaluation ne s’arrête pas au lancement. [La leçon 12](../lesson-12-production-monitoring/README.md) évalue le trafic en direct de façon continue, la [leçon 9](../lesson-9-agent-optimizer/README.md) utilise un jeu de données d’évaluation pour améliorer automatiquement un agent en (version préliminaire), et la [leçon 13](../lesson-13-agent-cicd/README.md) transforme les évaluations et les tests de fumée en contrôles de demandes de tirage.
 
 ---
 
 ## Ressources
 
-- [Évaluer les modèles et applications d'IA générative (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-approach-gen-ai)
-- [Évaluateurs intégrés pour l'IA générative](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-evaluators/agent-evaluators)
+- [Évaluer les modèles et applications d’IA générative (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-approach-gen-ai)
+- [Évaluateurs intégrés pour l’IA générative](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-evaluators/agent-evaluators)
 - [Observabilité dans Microsoft Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/observability)
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
-- [Orchestration du passage de relais entre agents](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff)
+- [Orchestration par transfert d’agent](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff)
+- [Présentation de Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Agents d’invite dans Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Utiliser le harnais Microsoft Copilot avec des agents d’invite (version préliminaire)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Annonce du harnais Microsoft Copilot et résilience des agents hébergés](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agents alimentés par le harnais Microsoft Copilot dans Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Comparer les agents déclaratifs et les agents à moteur personnalisé pour Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Intégration de Microsoft Agent Framework à Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Présentation du traçage des agents et considérations relatives aux coûts](https://learn.microsoft.com/en-us/azure/foundry/observability/concepts/trace-agent-concept)
 
 ---
 

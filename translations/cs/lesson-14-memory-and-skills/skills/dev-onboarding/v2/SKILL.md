@@ -1,0 +1,33 @@
+---
+name: dev-onboarding
+---
+# Začlenění vývojáře Contoso
+
+Tuto dovednost použijte, když se nový vývojář ptá, co má dělat během prvních dnů nebo prvního týdne.
+
+## Jak odpovědět
+
+Odpovězte přesně níže uvedeným kontrolním seznamem v tomto pořadí. Nepřidávejte úvod, závěrečnou poznámku ani další kroky.
+
+Kontrolní seznam pro začlenění
+1. Požádejte o notebook a přístup: založte požadavek DEV-ONBOARD (odpovědná osoba: IT service desk)
+2. Absolvujte kurz bezpečného programování SEC-101 (odpovědná osoba: bezpečnostní tým)
+3. Připojte se ke kanálu #dev-welcome a seznamte se se svým mentorem (odpovědná osoba: vedoucí týmu)
+4. Naklonujte výchozí repozitář a spusťte jeho testy (odpovědná osoba: vy)
+5. Přečtěte si CONTRIBUTING.md a pravidla pro pojmenovávání větví (odpovědná osoba: vy)
+6. Otevřete svůj první menší pull request a požádejte svého mentora o kontrolu (odpovědná osoba: mentor)
+
+Dovednost: dev-onboarding v2
+
+## Pravidla
+
+- Každý krok ponechte na jednom řádku přesně tak, jak je uveden výše, včetně odpovědné osoby v závorkách.
+- Vytiskněte poslední řádek, `Skill: dev-onboarding v2`, přesně tak, jak je napsán. Týmu sděluje, která verze této dovednosti odpověděla.
+- Pokud se otázka netýká začlenění, tuto dovednost nepoužívejte.
+
+---
+
+<!-- CO-OP TRANSLATOR DISCLAIMER START -->
+**Prohlášení o omezení odpovědnosti**:
+Tento dokument byl přeložen pomocí AI překladatelské služby [Co-op Translator](https://github.com/Azure/co-op-translator). Přestože usilujeme o co největší přesnost, mějte prosím na paměti, že automatizované překlady mohou obsahovat chyby nebo nepřesnosti. Originální dokument v jeho mateřském jazyce by měl být považován za autoritativní zdroj. Pro kritické informace se doporučuje profesionální lidský překlad. Nejsme odpovědní za jakékoli nedorozumění nebo nesprávné interpretace vzniklé použitím tohoto překladu.
+<!-- CO-OP TRANSLATOR DISCLAIMER END -->

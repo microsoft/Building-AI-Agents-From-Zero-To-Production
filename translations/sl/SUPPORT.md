@@ -1,28 +1,23 @@
-# TODO: Vzdrževalec tega repozitorija še ni uredil te datoteke
-
-**LASTNIK REPOZITORIJA**: Ali želite podporo za službo za pomoč uporabnikom in podporo (CSS) za ta izdelek/projekt?
-
-- **Brez CSS podpore:** Izpolnite ta obrazec z informacijami o tem, kako prijaviti težave in dobiti pomoč.
-- **Da, CSS podpora:** Izpolnite obrazec za prijavo na [aka.ms/onboardsupport](https://aka.ms/onboardsupport). CSS bo sodeloval/z vami določil naslednje korake.
-- **Niste prepričani?** Izpolnite prijavo, kot da je odgovor "Da". CSS vam bo pomagal odločiti.
-
-*Nato odstranite ta prvi naslov iz te datoteke SUPPORT.MD, preden objavite svoj repozitorij.*
-
 # Podpora
 
 ## Kako prijaviti težave in dobiti pomoč  
 
-Ta projekt uporablja GitHub Issues za sledenje napakam in zahtevam za funkcije. Pred prijavo novih težav prosimo, da poiščete obstoječe težave, da se izognete podvajanju. Za nove težave prijavite svojo napako ali zahtevo za funkcijo kot novo težavo.
+Ta projekt uporablja GitHub Issues za spremljanje napak in predlogov funkcij. Prosimo, poiščite obstoječe
+težave, preden odprete nove, da se izognete podvajanju. Pri novih težavah prijavite napako ali
+predlog funkcije kot novo težavo.
 
-Za pomoč in vprašanja o uporabi tega projekta, prosimo **VZDRŽEVALEC REPOZITORIJA: VSTAVITE NAVODILA TUKAJ, KAKO SE POVEZATI Z LASTNIKI REPOZITORIJA ALI SKUPNOSTJO ZA POMOČ. LAHKO JE STACK OVERFLOW OZNAKA ALI DRUG KANAL. KJE BOSTE POMAGALI LJUDEM?**.
+Za vprašanja o učenju glejte [Pridobivanje pomoči](./README.md#getting-help).
+Pri prijavi napake v vzorcu navedite lekcijo, ukaz, različice paketov in anonimizirano
+sporočilo o napaki. Ne objavljajte `.env` datotek, žetonov ali poverilnic. Varnostne težave prijavite prek
+varnostnega pravilnika [varnostni pravilnik](./SECURITY.md), ne v javni prijavi.
 
 ## Microsoftova politika podpore  
 
-Podpora za ta **PROJEKT ali IZDELEK** je omejena na zgoraj navedene vire.
+Podpora za ta tečaj je omejena na zgoraj navedene vire.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
 **Omejitev odgovornosti**:
-Ta dokument je bil preveden z uporabo storitve za prevajanje z umetno inteligenco [Co-op Translator](https://github.com/Azure/co-op-translator). Čeprav si prizadevamo za natančnost, vas opozarjamo, da avtomatizirani prevodi lahko vsebujejo napake ali netočnosti. Izvirni dokument v njegovem izvirnem jeziku velja za avtoritativni vir. Za ključne informacije priporočamo strokovni človeški prevod. Za morebitna nesporazume ali napačne interpretacije, ki izhajajo iz uporabe tega prevoda, ne odgovarjamo.
+Ta dokument je bil preveden z uporabo AI prevajalske storitve [Co-op Translator](https://github.com/Azure/co-op-translator). Čeprav si prizadevamo za natančnost, vas prosimo, da upoštevate, da avtomatizirani prevodi lahko vsebujejo napake ali netočnosti. Izvirni dokument v njegovem izvirnem jeziku je treba obravnavati kot avtoritativni vir. Za kritične informacije je priporočljiv strokovni človeški prevod. Ne odgovarjamo za morebitna nesporazume ali napačne interpretacije, ki izhajajo iz uporabe tega prevoda.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

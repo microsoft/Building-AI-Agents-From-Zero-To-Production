@@ -1,32 +1,23 @@
-# TODO: Underhållaren av detta repo har ännu inte redigerat denna fil
-
-**REPOÄGARE**: Vill du ha kundservice och support (CSS) för denna produkt/projekt?
-
-- **Ingen CSS-support:** Fyll i denna mall med information om hur man rapporterar problem och får hjälp.
-- **Ja till CSS-support:** Fyll i ett intagningsformulär på [aka.ms/onboardsupport](https://aka.ms/onboardsupport). CSS kommer att arbeta med/dig för att bestämma nästa steg.
-- **Osäker?** Fyll i ett intagningsformulär som om svaret vore "Ja". CSS hjälper dig att bestämma.
-
-*Ta sedan bort denna första rubrik från denna SUPPORT.MD-fil innan du publicerar ditt repo.*
-
 # Support
 
 ## Hur man rapporterar problem och får hjälp  
 
-Detta projekt använder GitHub Issues för att spåra buggar och funktionsförfrågningar. Vänligen sök bland befintliga 
-ärenden innan du rapporterar nya för att undvika dubbletter. För nya ärenden, rapportera din bugg eller 
-funktionsförfrågan som ett nytt Issue.
+Det här projektet använder GitHub Issues för att spåra buggar och funktionsönskemål. Sök gärna igenom befintliga
+ärenden innan du skickar in nya ärenden för att undvika dubbletter. För nya ärenden, rapportera din bugg eller
+funktionsönskan som ett nytt ärende.
 
-För hjälp och frågor om att använda detta projekt, vänligen **REPOUNDERHÅLLARE: INFÖR INSTRUKTIONER HÄR 
-FÖR HUR MAN KONTAKTAR REPOÄGARE ELLER GEMENSKAPEN FÖR HJÄLP. KAN VARA EN STACK OVERFLOW-TAGG ELLER ANNAN
-KANAL. VAR KOMMER DU ATT HJÄLPA FOLK?**.
+För frågor om lärande, se [Få hjälp](./README.md#getting-help).
+När du rapporterar ett fel i ett exempel ska du ta med lektionen, kommandot, paketversionerna och ett avidentifierat
+felmeddelande. Lägg inte upp `.env` filer, token eller autentiseringsuppgifter. Rapportera säkerhetsproblem med
+den [säkerhetspolicyn](./SECURITY.md), inte i ett offentligt ärende.
 
 ## Microsofts supportpolicy  
 
-Support för detta **PROJEKT eller PRODUKT** är begränsad till de resurser som listas ovan.
+Stödet för den här kursen är begränsat till resurserna som anges ovan.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
 **Ansvarsfriskrivning**:
-Detta dokument har översatts med hjälp av AI-översättningstjänsten [Co-op Translator](https://github.com/Azure/co-op-translator). Även om vi strävar efter noggrannhet, vänligen observera att automatiska översättningar kan innehålla fel eller brister. Det ursprungliga dokumentet på dess modersmål bör betraktas som den auktoritativa källan. För kritisk information rekommenderas professionell mänsklig översättning. Vi ansvarar inte för några missförstånd eller feltolkningar som uppstår till följd av användningen av denna översättning.
+Detta dokument har översatts med hjälp av AI-översättningstjänsten [Co-op Translator](https://github.com/Azure/co-op-translator). Även om vi strävar efter noggrannhet, var vänlig notera att automatiska översättningar kan innehålla fel eller brister. Det ursprungliga dokumentet på dess modersmål bör betraktas som den auktoritativa källan. För kritisk information rekommenderas professionell mänsklig översättning. Vi ansvarar inte för några missförstånd eller feltolkningar som uppstår till följd av användningen av denna översättning.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

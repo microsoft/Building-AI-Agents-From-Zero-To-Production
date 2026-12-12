@@ -1,22 +1,35 @@
 # Migratiehandleiding — Microsoft Foundry Agent Framework (juli 2026)
 
-Deze handleiding brengt de SDK-oppervlakte waartegen de cursusvoorbeelden oorspronkelijk waren geschreven
-in kaart naar de **huidige, gepubliceerde** Microsoft Agent Framework-pakketten. Elke mapping en
-handtekening hieronder is geverifieerd door de geïnstalleerde pakketten te inspecteren
+Deze handleiding brengt het SDK-oppervlak waarop de cursusvoorbeelden oorspronkelijk waren gebaseerd in kaart
+voor de Microsoft Agent Framework-pakketten die worden gebruikt voor de **migratie van juli 2026**. Elke mapping en
+signature hieronder is destijds geverifieerd door de geïnstalleerde pakketten te inspecteren
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **Waarom dit belangrijk is:** met de rebranding naar **Microsoft Foundry** is de client-oppervlakte verplaatst
+> **SDK-snapshot, geen actuele API-referentie.** De root `requirements.txt` selecteert nu nieuwere
+> pakketversies dan bij deze vastgelegde migratie. Gebruik deze voor de cursusomgeving en raadpleeg
+> de [actuele Foundry-integratiereferentie](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> en [modelproviderreferentie](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
+> voordat u SDK-aanroepen bijwerkt. De onderstaande voor/na-fragmenten zijn historische migratievoorbeelden.
+
+Installeer voor de huidige cursus de componentpakketten in [requirements.txt](../../requirements.txt).
+Port vooral de oude `client.get_toolbox()` aanroep uit de onderstaande tabel niet over:
+gebruik de [uitvoerbare Toolbox-consumer](../../lesson-6-toolbox/toolbox_agent.py).
+Vergelijk voor versiebeheerste agentresources in plaats van lokale frameworkagents de
+[voorbeelden met opgeslagen prompts en beheerde harnesses](./lesson-2-agent-development/saved-agents/README.md)
+met de [gehoste runtime](./lesson-4-agentdeployment/README.md).
+
+> **Waarom dit belangrijk is:** met de rebranding naar **Microsoft Foundry**, is het clientoppervlak verschoven
 > van `agent_framework.azure` (de oude `AzureAI*` klassen) naar **`agent_framework.foundry`**
-> (`FoundryChatClient`, `FoundryAgent`). De oude top-level hosted-tool klassen
-> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) zijn verwijderd; hosted
-> tools worden nu gemaakt **vanuit de client** via `get_*_tool(...)` fabrieksmethoden.
+> (`FoundryChatClient`, `FoundryAgent`). De oude top-levelklassen voor gehoste tools
+> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) zijn verwijderd; gehoste
+> tools worden nu aangemaakt **via de client** met `get_*_tool(...)` factorymethoden.
 
 ---
 
-## 1. Import & client mapping
+## 1. Import- en clientmapping
 
 | Oud (cursusvoorbeelden) | Nieuw (Microsoft Foundry) |
-|------------------------|---------------------------|
+|----------------------|-------------------------|
 | `from agent_framework.azure import AzureAIClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureAIAgentClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureOpenAIChatClient` | `from agent_framework.foundry import FoundryChatClient` |
@@ -26,18 +39,18 @@ handtekening hieronder is geverifieerd door de geïnstalleerde pakketten te insp
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
 | `MCPStreamableHTTPTool` (client-side MCP) | ongewijzigd — nog steeds `from agent_framework import MCPStreamableHTTPTool` |
 
-**Naam van credential-parameter gewijzigd:** de oude clients gebruikten `async_credential=...`;
-`FoundryChatClient` gebruikt `credential=...`.
+**Credentialparameter hernoemd:** de oude clients accepteerden `async_credential=...`;
+`FoundryChatClient` accepteert `credential=...`.
 
 ---
 
-## 2. Geverifieerde handtekeningen
+## 2. Geverifieerde signatures
 
 ```python
 FoundryChatClient(
-    *, project_endpoint: str | None = None,   # of stel AZURE_AI_PROJECT_ENDPOINT in
+    *, project_endpoint: str | None = None,   # or set AZURE_AI_PROJECT_ENDPOINT
     project_client: AIProjectClient | None = None,
-    model: str | None = None,                 # of stel de model omgevingsvariabele in
+    model: str | None = None,                 # or set the model env var
     credential=None, ...
 )
 
@@ -52,12 +65,12 @@ client.get_mcp_tool(*, name: str, url: str | None = None,
                     allowed_tools: list[str] | None = None, ...)
 
 client.get_toolbox(name: str, *, version: str | None = None)   # Microsoft Toolbox
-client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observeerbaarheid
+client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observability
 ```
 
 ---
 
-## 3. Voor / na — een enkele agent met een hosted MCP tool
+## 3. Voor / na — één agent met een gehoste MCP-tool
 
 **Voor** (`azure-learning-agent.py`):
 
@@ -98,7 +111,7 @@ agent = client.as_agent(
 
 ---
 
-## 4. Voor / na — hosted bestandszoekopdracht (vector store)
+## 4. Voor / na — gehoste bestandszoekfunctie (vector store)
 
 **Voor** (`employee-search-agent.py`):
 
@@ -138,26 +151,26 @@ agent = client.as_agent(
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` is verouderd. Gebruik bij voorkeur de hosted `client.get_mcp_tool(...)`
-(geen handmatige connectie), of als je de client-side `MCPStreamableHTTPTool` moet gebruiken, gebruik het dan
-in een `asyncio.run(...)` of een `async with` context.
+`asyncio.get_event_loop()` is verouderd. Gebruik bij voorkeur de gehoste `client.get_mcp_tool(...)`
+(geen handmatige verbinding), of gebruik, als u de client-side `MCPStreamableHTTPTool`, als wrapper
+in `asyncio.run(...)` of een `async with` context.
 
 ---
 
-## 6. Geavanceerde oppervlakken die deze cursus nu gebruikt
+## 6. Geavanceerde oppervlakken ten tijde van de migratie
 
 | Mogelijkheid | Import |
-|-------------|--------|
+|-----------|--------|
 | **Microsoft Toolbox** | `client.get_toolbox("<name>")`, `from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
 | **Foundry Memory** | `from agent_framework.foundry import FoundryMemoryProvider` |
-| **Observability / evaluatie** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
+| **Observability / eval** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
 | **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
-| **Hosted-agent runtime** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
+| **Gehoste agentruntime** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **Notitie.** Deze fragmenten zijn geïmporteerd en handtekening-geverifieerd tegen de huidige pakketten.
-> End-to-end uitvoering vereist bovendien een Microsoft Foundry-project, een gedeployed chat
-> model, en (voor bestandszoek) een gevulde vector store.
+> **Opmerking.** Deze fragmenten zijn gecontroleerd op imports en signatures aan de hand van de bovenstaande pakketten van juli 2026.
+> Voor uitvoering van begin tot eind zijn daarnaast een Microsoft Foundry-project en een geïmplementeerd chatmodel
+> vereist, evenals (voor bestandszoekopdrachten) een gevulde vector store.
 
 ---
 

@@ -1,43 +1,32 @@
 # Lecția 2 Dezvoltarea Agenților  
 
-Bine ați venit la a doua lecție din cursul "Construirea unui Agent AI de la Zero la Producție"!  
-
-În această lecție vom acoperi:  
-
-- Uneltele pentru Crearea Agenților AI  
-  
-- Instrucțiuni de Configurare pentru Resursele noastre de Dezvoltare  
-
-- Cele mai bune Practici în Dezvoltarea Agenților AI  
-  
-- Parcurgerea Codului pentru Crearea Agenților AI  
-  
-Să începem prin a analiza uneltele pe care le vom folosi pentru a crea agenții AI.  
+În Lecția 1 ai asociat întrebările de integrare cu instrumentele. Aici îți vei configura primul agent local, vei verifica un răspuns folosind directorul angajaților și vei vedea cum un coordonator transmite o solicitare unui specialist.
 
 ## Unelte și Instrucțiuni de Configurare  
 
 ### Microsoft Foundry  
 
-Pentru acces la Modele Mari de Limbaj (LLM) vom utiliza [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry). Există costuri asociate utilizării Foundry, așa că vă rugăm să urmați instrucțiunile de configurare a contului dacă nu aveți deja acces.  
+Exemplele rulează în procesul dvs. Python și folosesc [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) pentru inferența modelelor și instrumente găzduite. Deschiderea DevUI-ului acestora nu implementează un agent. Trimiterea mesajelor și stocarea fișierelor pot genera costuri.
 
 ### Modele OpenAI  
 
-Exemplele de cod pentru agenți din acest curs sunt configurate să folosească modelele OpenAI prin [Microsoft Foundry](https://azure.microsoft.com/products/ai-foundry).  
+Exemplele de cod ale agenților din acest curs sunt configurate să utilizeze modele OpenAI prin [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry).
 
-Folosiți acest ghid pentru a învăța cum să implementați un model folosind Foundry: [Deploy Microsoft Foundry Models in the Foundry portal](https://learn.microsoft.com/azure/ai-foundry/foundry-models/how-to/deploy-foundry-models?view=foundry-classic)  
-
-Alegeți un model din seria GPT-5 (de exemplu `gpt-5.1`) pentru acest curs. Evitați modelele retrase precum GPT-4o și GPT-4.1, care vor atinge sfârșitul suportului în 2026.  
+Urmați [Configurați resursele Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/tutorials/quickstart-create-foundry-resources) pentru a implementa `gpt-5.1` pentru chat. Pentru solicitările de programare, implementați și `gpt-5-codex` în același proiect. Notați **numele implementărilor**, care nu trebuie să fie neapărat numele modelelor.
 
 ### Microsoft Agent Framework  
 
 Așa cum s-a menționat anterior, vom folosi [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) atât pentru a crea, cât și pentru a orchestra agenții noștri AI.  
 
-Veți avea nevoie de **Python 3.12 sau o versiune ulterioară**. Pentru a instala Microsoft Agent Framework și alte pachete necesare, executați următoarea comandă din directorul rădăcină al acestui proiect:  
+Din rădăcina depozitului, creați un mediu virtual cu **Python 3.12 sau o versiune ulterioară** și activați-l. Apoi instalați pachetele de curs cu versiunile fixate:
 
 ```bash
-pip install -r requirements.txt
+python -m venv .venv
+# macOS/Linux: source .venv/bin/activate
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
-  
+
 ### Autentificarea cu Azure  
 
 Agenții se autentifică la Microsoft Foundry folosind acreditările Azure CLI  
@@ -49,8 +38,10 @@ az login
 az account set --subscription "<your-subscription-id>"
 ```
   
-Asigurați-vă că contul dvs. are rolul **Azure AI User** (sau echivalent) în proiectul Foundry  
-pentru a putea apela API-urile modelului și agenților.  
+Asigurați-vă că contul dvs. are rolul **Foundry User** în proiectul Foundry pentru a putea crea
+și testa agenți. Acest rol era denumit anterior **Azure AI User**; ; ID-ul său de rol și permisiunile de bază
+au rămas neschimbate. Consultați [controlul accesului bazat pe roluri din Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
+dacă portalul încă afișează numele vechi în timpul implementării treptate a redenumirii.
 
 ### Configurați variabilele .env  
 
@@ -62,24 +53,26 @@ Pentru a fi mai ușor, puteți copia fișierul `.env.example` oferit:
 cp .env.example .env
 ``` 
   
-Apoi completați cele două variabile pe care agenții le citesc (clientul `FoundryChatClient` le preia  
-automat):  
+Completați aceste setări de implementare:
 
-| Variabilă | Ce este | Unde să o găsiți |  
-|----------|------------|------------------|  
-| `FOUNDRY_PROJECT_ENDPOINT` | Punctul final al proiectului Foundry, care se termină cu `/api/projects/<project>` | Portal Foundry → proiectul dvs → **Prezentare generală** → *Endpoints* |  
-| `FOUNDRY_MODEL` | Numele implementării modelului pe care rulează agenții (de exemplu `gpt-5.1`) | Portal Foundry → **Modele + Endpoints** |  
+| Variabilă | Ce este | Unde o găsești |
+|----------|------------|------------------|
+| `FOUNDRY_PROJECT_ENDPOINT` | Foundry-ul tău **proiect** endpoint, care se termină în `/api/projects/<project>` | Portalul Foundry → proiectul tău → **Prezentare generală** → *Endpointuri* |
+| `FOUNDRY_MODEL` | Numele implementării modelului pe care rulează agenții tăi (de exemplu `gpt-5.1`) | Portalul Foundry → **Modele + endpointuri** |
+| `FOUNDRY_CODING_MODEL` | Implementarea utilizată pentru programare (valoarea implicită este `gpt-5-codex`) | Același proiect → **Modele + endpointuri** |
 
 ### Creați magazinul vectorial pentru angajați  
 
-Un exemplu — **Agentul de Căutare a Angajaților** — caută într-un director de angajați găzduit într-un  
-magazin vectorial Microsoft Foundry. Creați-l o singură dată și copiați ID-ul pe care îl afișează în `.env`  
-ca `VECTOR_STORE_ID` (rulați din rădăcina depozitului pentru a prelua `.env`):  
+Agentul pentru angajați, fluxul de predare și căutarea din Lecția 3 interoghează un director de angajați stocat într-un
+Microsoft Foundry **depozit vectorial**. Creați-l o singură dată și copiați ID-ul pe care îl afișează în propriul `.env`
+ca `VECTOR_STORE_ID` (rulați din rădăcina depozitului, astfel încât să preia `.env`):
 
 ```bash
-python lesson-2-agent-development/setup_vector_store.py
+python setup_vector_store.py
 ```
-  
+
+Ambele puncte de intrare pentru configurare încarcă același [`data/employees.md`](../data/employees.md) într-un magazin nou; rulați doar unul. Dacă utilizați propriul cont de stocare, verificați [permisiunile pentru căutarea fișierelor](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/file-search#prerequisites), inclusiv **Storage Blob Data Contributor** pentru încărcări.
+
 ### Rulați un exemplu  
 
 Fiecare agent rulează propria interfață locală DevUI. De exemplu:  
@@ -88,27 +81,43 @@ Fiecare agent rulează propria interfață locală DevUI. De exemplu:
 python lesson-2-agent-development/employee-search-agent.py
 ```
   
-Apoi deschideți URL-ul afișat `http://localhost:<port>` în browser pentru a conversa cu agentul.  
+Deschideți `http://localhost:8090`. Dacă DevUI vă solicită un token bearer, lipiți **tokenul local DevUI** din terminal, nu acreditările Azure sau GitHub. Încercați „Cine gestionează echipa de inginerie AI?” și verificați răspunsul în raport cu [`data/employees.md`](../data/employees.md). Opriți serverul cu Ctrl+C. Reutilizați depozitul vectorial pentru Lecția 3; eliminați-l și fișierul încărcat din proiect după ce terminați cursul.
 
 ## Agenții din această lecție  
 
 Fiecare exemplu este un agent independent construit cu Microsoft Agent Framework. Împreună  
 implementează scenariile pe care le-ați proiectat în [Lecția 1](../lesson-1-agent-design/README.md):  
 
-| Exemplu | Scenariul Lecția 1 | Unealtă folosită | Port |  
-|--------|-------------------|-----------|------|  
-| `employee-search-agent.py` | Scenariu 1 — Căutare Angajați | Căutare de fișiere găzduită pe Foundry peste un magazin vectorial | 8090 |  
-| `task-recommendation-agent.py` | Scenariul 2 — Recomandare de Sarcini | Server **GitHub MCP** (unealtă MCP găzduită) | 8095 |  
-| `azure-learning-agent.py` | Scenariul 3 — Asistent de Cod (cercetare) | Server **Microsoft Learn MCP** (unealtă MCP găzduită) | 8092 |  
-| `coding-agent.py` | Scenariul 3 — Asistent de Cod (cod) | **Interpreter de Cod** | 8093 |  
-| `learning-recommendation-agent.py` | Agent suport | Learn MCP + raționament | 8091 |  
-| `agent-orchestration.py` | Leagă scenariile împreună | Orchestrare multi-agent cu **handoff** | 8094 |  
+| Exemplu | Scenariul lecției 1 | Instrument utilizat | Port |
+|--------|-------------------|-----------|------|
+| `employee-search-agent.py` | Scenariul 1 — Căutarea angajaților | găzduit în Foundry **căutare în fișiere** peste un depozit vectorial | 8090 |
+| `task-recommendation-agent.py` | Scenariul 2 — Recomandarea de sarcini | **GitHub MCP** server (instrument MCP găzduit) | 8095 |
+| `azure-learning-agent.py` | Scenariul 3 — Asistent de programare (cercetare) | **Microsoft Learn MCP** server (instrument MCP găzduit) | 8092 |
+| `coding-agent.py` | Scenariul 3 — Asistent de programare (programare) | Model de programare direct; fără instrumentul Code Interpreter | 8093 |
+| `learning-recommendation-agent.py` | Agent de sprijin | Learn MCP + raționament | 8091 |
+| `agent-orchestration.py` | Gestionează întrebări despre oameni, învățare și programare (nu apelează GitHub) | multi-agent **transfer** orchestrare | 8094 |
 
-> **Notă despre Agentul de Recomandare a Sarcinilor.** `task-recommendation-agent.py` are nevoie de un  
-> `GITHUB_PERSONAL_ACCESS_TOKEN` în `.env` (creați unul la  
-> <https://github.com/settings/personal-access-tokens/new>). Citește activitatea recentă a dezvoltatorului pe GitHub  
-> și recomandă 1–3 probleme deschise care se potrivesc — exact designul Scenariului 2.  
-> Acesta este singurul exemplu care apelează GitHub; celelalte au nevoie doar de proiectul Foundry.  
+Pentru a încerca o predare, porniți `python lesson-2-agent-development/agent-orchestration.py` și deschideți portul 8094. Întrebați „Arătați-mi un exemplu Python de Azure Function declanșată prin HTTP.” Urmăriți cum trierea predă sarcina agentului de învățare pentru documentație, apoi agentului de programare pentru un fragment de cod. Verificați codul generat înainte de a-l rula.
+
+> **Notă despre agentul de recomandare a sarcinilor.** `task-recommendation-agent.py` necesită un
+> `GITHUB_PERSONAL_ACCESS_TOKEN` în contul tău `.env` (creează unul la
+> <https://github.com/settings/personal-access-tokens/new>). Acesta citește activitatea recentă a unui dezvoltator:
+> commiturile GitHub și problemele deschise din depozitul specificat de tine. Folosește un token cu granularitate fină și durată scurtă
+> cu acces doar pentru citire **Contents** și **Issues** acces numai la depozitele dorite.
+> Agentul transmite tokenul prin Foundry către GitHub. Nu îl lipi în DevUI.
+
+Pentru a compara acești agenți care rulează în proces cu o resursă cu versiuni din Foundry, continuă la [exemplele cu agentul cu prompt salvat și harness-ul Microsoft Copilot](./saved-agents/README.md). Pentru a-i permite unui utilizator să vorbească cu un agent în loc să tasteze, vezi [Lecția 11: agenți vocali](../lesson-11-voice-agents/README.md).
+
+## Resurse
+
+- [Prezentare generală a Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Agenți bazați pe prompturi în Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Utilizarea cadrului Microsoft Copilot cu agenți bazați pe prompturi (versiune preliminară)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Anunț privind cadrul Microsoft Copilot și reziliența agenților găzduiți](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agenți bazați pe cadrul Microsoft Copilot în Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Compararea agenților declarativi cu agenții cu motor personalizat pentru Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Integrarea Microsoft Agent Framework cu Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Controlul accesului bazat pe roluri în Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
 
 ---
 

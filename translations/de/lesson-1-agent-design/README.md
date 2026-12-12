@@ -1,99 +1,191 @@
-# Lektion 1: Design von KI-Agenten
+# Lektion 1: KI-Agenten entwerfen
 
-Willkommen zur ersten Lektion des Kurses "Building AI Agent from Zero to Production"!
+In dieser Lektion entwirfst du einen Assistenten für die erste Arbeitswoche eines Entwicklers. Du wählst den Agententyp, entscheidest, wer das Routing zwischen Spezialisten verwaltet, und ordnest jeder Onboarding-Aufgabe die benötigten Tools und Daten zu.
 
-In dieser Lektion behandeln wir:
-
-- Definition, was KI-Agenten sind
-  
-- Diskussion der KI-Agenten-Anwendung, die wir entwickeln  
-
-- Identifizierung der benötigten Werkzeuge und Dienste für jeden Agenten
-  
-- Architektur unserer Agenten-Anwendung
-  
-Beginnen wir damit zu definieren, was Agenten sind und warum wir sie in einer Anwendung verwenden würden.
-
-> **Bevor Sie den Kurs starten.** Diese erste Lektion ist konzeptionell — es gibt keinen Code auszuführen.
-> Ab [Lektion 2](../lesson-2-agent-development/README.md) benötigen Sie: ein **Azure
-> Abonnement** mit Zugriff auf **Microsoft Foundry**, ein bereitgestelltes **GPT-5-Serienmodell** (zum
-> Beispiel `gpt-5.1` — vermeiden Sie die eingestellten Modelle GPT-4o / GPT-4.1), **Python 3.12+** und die **Azure CLI**
-> (`az login`). Siehe [Was Sie benötigen](../README.md#what-you-need) im Kurs-README für die vollständige
-> Liste und Links.
+> **Bevor du mit dem Kurs beginnst.** Diese erste Lektion ist konzeptionell – es gibt keinen Code auszuführen.
+> Ab [Lektion 2](../lesson-2-agent-development/README.md) benötigst du: ein **Azure
+> Abonnement** mit Zugriff auf **Microsoft Foundry**, ein bereitgestelltes **`gpt-5.1` Modell**
+> (`gpt-5-codex` für Programmieraufgaben), **Python 3.12+**, und die **Azure CLI**
+> (`az login`). Eine vollständige [Liste der Voraussetzungen](../README.md#what-you-need) und Links findest du in der Kurs-README.
+> und Links.
 
 ## Was sind KI-Agenten?
 
 ![Was sind KI-Agenten?](../../../translated_images/de/what-are-ai-agents.47a544a1d03481ab.webp)
 
-Wenn Sie zum ersten Mal erkunden, wie man einen KI-Agenten baut, könnten Sie Fragen haben, wie man einen KI-Agenten genau definiert.
+Ein Agent verwendet ein Modell und Anweisungen, um zu entscheiden, wie eine Aufgabe ausgeführt werden soll. Fragt beispielsweise ein neuer Mitarbeiter: „Wer ist für mein Team zuständig?“, sollte der Mitarbeiter-Agent die Antwort nachschlagen und nicht raten.
 
-Eine einfache Definition, was ein KI-Agent ist, basiert auf den Komponenten, die ihn ausmachen:
+- **Modell und Anweisungen:** Das Modell interpretiert die Anfrage; seine Anweisungen erklären, welche Aufgabe es hat und wann es das Verzeichnis konsultieren soll.
+- **Tools:** Ein Tool ermöglicht es dem Agenten, etwas außerhalb des Modells zu tun, beispielsweise eine Datei zu durchsuchen oder eine API nach offenen Issues abzufragen.
+- **Gesprächszustand:** Der Zustand bewahrt den Kontext zwischen Gesprächsrunden. Informationen über mehrere getrennte Gespräche hinweg zu speichern, erfordert ein explizites Konzept für Speicherung und Abruf; dies geschieht nicht automatisch.
 
-**Großes Sprachmodell** – Das LLM ermöglicht sowohl die Verarbeitung natürlicher Sprache vom Nutzer, um die Aufgabe zu interpretieren, die er erledigen möchte, als auch die Interpretation der Beschreibungen der Werkzeuge, die zur Erfüllung dieser Aufgaben verfügbar sind.
+## Einen Agententyp auswählen
 
-**Werkzeuge** – Dies sind Funktionen, APIs, Datenspeicher und andere Dienste, die das LLM auswählen kann, um die vom Nutzer angeforderten Aufgaben zu erfüllen.
+Bevor du Tools auswählst, solltest du entscheiden, wie viel vom Agenten du selbst verwalten musst. Microsoft beschreibt Agenten
+typen innerhalb der jeweiligen Plattform. Ein Foundry-Prompt-Agent und ein deklarativer Microsoft 365-Agent
+sind also keine austauschbaren Bezeichnungen. Beginne mit dieser Frage zur Produktion: **Wer verwaltet die Orchestrierung
+und die Laufzeit – Microsoft oder du?** Die Orchestrierung ist die Logik, die den nächsten Modellaufruf, das nächste
+Tool, den nächsten Spezialisten oder Genehmigungsschritt auswählt. Verwaltetes Hosting bedeutet nicht unbedingt, dass Microsoft diese
+Logik verwaltet: Ein gehosteter Agent führt deinen Code auf einer von Foundry verwalteten Infrastruktur aus.
 
-**Speicher** – So speichern wir sowohl kurz- als auch langfristige Interaktionen zwischen dem KI-Agenten und dem Nutzer. Das Speichern und Abrufen dieser Informationen ist wichtig, um Verbesserungen vorzunehmen und Nutzerpräferenzen im Laufe der Zeit zu sichern.
+### Beginne mit der Plattform und der Zuständigkeitsgrenze
 
-## Unser KI-Agent Anwendungsfall
+Nutze diese Übersicht, um den erforderlichen Grad an Kontrolle auf dein Onboarding-Szenario abzustimmen, anstatt
+standardmäßig die flexibelste Option auszuwählen.
 
-![Was bauen wir?](../../../translated_images/de/what-are-we-building.1ff3b9a752eb8570.webp)
+| Plattform und Option | Was du bereitstellst | Wer verwaltet Orchestrierung und Ausführung? | Wähle diese Option, wenn |
+|---|---|---|---|
+| **Foundry Agent Service: Prompt-Agent** | Ein Modell, Anweisungen und unterstützte Tools, als versionierte Konfiguration gespeichert | Foundry führt den Agenten aus und koordiniert Modell und Tools; du rufst ihn über die Responses API auf | Anweisungen und unterstützte Tools reichen für die Aufgabe aus; es ist kein benutzerdefinierter Laufzeitcode erforderlich |
+| **Foundry Agent Service: sprachbasierter Prompt-Agent** | Die Konfiguration des Sprachagenten | Foundry verwaltet die Orchestrierung; Clients stellen über Voice Live eine Verbindung her | Du benötigst eine gesprochene Interaktion in Echtzeit, ohne die Sprach-Orchestrierung selbst zu hosten |
+| **Foundry Agent Service: gehosteter Agent** | Dein Code und Framework, als Container paketiert | Du verwaltest die Anwendungslogik; Foundry stellt Endpunkt, Identität, Skalierung, Sitzungen und Beobachtbarkeit bereit | Du benötigst benutzerdefinierte Orchestrierung, Middleware, Zustand, Verzweigungen, menschliche Genehmigungen oder Multi-Agent-Abläufe |
+| **Microsoft 365 Copilot: deklarativer Agent** | Anweisungen, Wissen und Aktionen | Copilot stellt Orchestrator und Modelle bereit, ohne dass eine zusätzliche Engine gehostet werden muss | Du möchtest Copilot innerhalb seiner vorhandenen Orchestrierung und Microsoft 365-Kontrollen erweitern |
+| **Microsoft 365 Copilot: Agent mit benutzerdefinierter Engine** | Deine Modelle und Orchestrierung | Du verwaltest die Engine und organisierst das Hosting außerhalb von Microsoft 365 | Du benötigst komplexe oder autonome Workflows oder die Zusammenarbeit zwischen Agenten |
 
-Für diesen Kurs werden wir eine KI-Agenten-Anwendung bauen, die neuen Entwicklern hilft, sich im KI-Agenten-Entwicklungsteam zurechtzufinden!
+In diesem Kurs verwenden wir **Microsoft Foundry**. Ein gehosteter Agent kann Microsoft Agent Framework,
+LangGraph, OpenAI Agents SDK oder ein anderes Framework verwenden; der Container bildet die Bereitstellungsgrenze,
+es ist nicht erforderlich, eine bestimmte Orchestrierungsbibliothek zu verwenden. Die Ausfallsicherheit für lang laufende gehostete
+Agenten ist seit dem **28. Oktober 2026**. allgemein verfügbar. Diese Verfügbarkeit macht nicht automatisch jede
+Anwendung ausfallsicher: Berücksichtige Wiederherstellung und den Umgang mit doppelten Aktionen in deinem Entwurf.
 
-Bevor wir Entwicklungsarbeit leisten, ist der erste Schritt zum Erstellen einer erfolgreichen KI-Agenten-Anwendung, klare Szenarien zu definieren, wie wir erwarten, dass unsere Nutzer mit unseren KI-Agenten arbeiten.
+Ein direkter Aufruf der **Responses API** ist eine weitere Option, wenn deine Anwendung die
+Definition selbst verwaltet und keine gespeicherte Agentenressource benötigt. Verwechsle dieses Muster nicht mit der Bereitstellung eines
+versionierten Prompt-Agenten oder einer gehosteten Anwendung. Deklarative Foundry-Workflows (in der Vorschau) wurden eingestellt
+Am **1. Dezember 2026**; solltest du für neue benutzerdefinierte Workflows eine codebasierte Orchestrierung mit Microsoft
+Agent Framework in einem gehosteten Agenten verwenden.
+
+### Betrachte den Microsoft Copilot-Harness als Laufzeitoption
+
+Der **Microsoft Copilot-Harness** stellt eine von Microsoft verwaltete Agentenschleife bereit. Er wählt während des
+Arbeitsablaufs die nächsten Schritte aus, ruft Tools auf, wendet wiederverwendbare Skills an, arbeitet mit Dateien in einer Sandbox und
+delegiert begrenzte Aufgaben an integrierte Subagenten. Er ist kein vierter Foundry-Agententyp.
+
+In Foundry wurde der Harness am **28. Oktober 2026 als öffentliche Vorschau veröffentlicht**. Wähle ihn für einen
+**Prompt-Agenten** aus, der mehrstufige Arbeit mit Tools, Skills, Dateien oder Befehlen benötigt, ohne dass dein
+Team die Agentenschleife betreiben muss. Die Ressource bleibt ein Prompt-Agent, der über seinen agentenspezifischen
+Responses API-Endpunkt aufgerufen wird. Zu seinen Funktionen gehören Datei-, Shell-, Web-Fetch- und Subagenten-
+Tools, als `SKILL.md` Ordner paketierte Skills und kompatible MCP-Tools. Jede Unterhaltung verfügt über einen
+separaten, isolierten Arbeitsbereich.
+
+> **Wichtiger Hinweis:** Wähle in Foundry den Microsoft Copilot-Harness **(in der Vorschau)** nur beim
+> Erstellen des Agenten aus; ein vorhandener Agent lässt sich nicht umstellen. Bring-your-own-model wird
+> von dieser Laufzeit nicht unterstützt. Microsoft empfiehlt die Vorschau nicht für Produktionsworkloads.
+
+Vergleiche die beiden Laufzeitumgebungen im [Lab für gespeicherte Agenten](../lesson-2-agent-development/saved-agents/README.md):
+Bitte zuerst einen standardmäßigen Prompt-Agenten um eine Checkliste und anschließend den Harness, sie zu speichern und in der nächsten Runde wieder auszulesen.
+
+Copilot Studio bietet den Microsoft Copilot-Harness ebenfalls neben seinem Standard-Harness an.
+Das Erstellen in natürlicher Sprache **(in der Vorschau)** ersetzt das explizite Erstellen von Themen; Skills ersetzen
+Prompt-Tools, und Hooks ersetzen Themen für das Verhalten während des Lebenszyklus. Die Lösung umfasst den nativen Code-
+Interpreter und eine Speichervorschau **(in der Vorschau)**, mit nutzungsbasierter Abrechnung in **Copilot Credits**.
+Die Upgrade-Vorschau von Studio **(in der Vorschau)** kann aus einem Standard-Agenten einen neuen Harness-Agenten erstellen; gehe nicht
+davon aus, dass die Auswahlbeschränkungen von Foundry plattformübergreifend identisch gelten.
+
+### Produktionsentscheidungen getrennt betrachten
+
+Wähle eine von Microsoft verwaltete Schleife, wenn die unterstützten Funktionen ausreichen. Wähle einen gehosteten Agenten,
+wenn du Framework, Orchestrierung, Middleware, Abhängigkeiten oder Prozessmodell selbst verwalten musst.
+Prüfe in beiden Fällen vor der Bereitstellung Identitäten, Toolberechtigungen, Genehmigungsgrenzen, Tracing und Kosten.
+Eine verwaltete Laufzeit hebt die Verantwortung für das Verhalten deiner Tools nicht auf.
+
+Für Microsoft 365-Benutzer übernehmen deklarative Agenten die Sicherheits-, Compliance- und
+Responsible-AI-Kontrollen von Microsoft 365. Bei Agenten mit benutzerdefinierter Engine hast du die Kontrolle, aber die Verantwortung für Sicherheit
+und Compliance deiner Engine liegt bei dir. Foundry-Agenten lassen sich auch in Microsoft
+Teams und Microsoft 365 Copilot veröffentlichen: Wo Benutzer einem Agenten begegnen, entscheidet nicht darüber, wer seine Engine verwaltet.
+
+> **Wichtiger Hinweis:** Soll Microsoft die Entscheidungsschleife ausführen? Wähle einen deklarativen Agenten oder einen Foundry-
+> Prompt-Agenten; ziehe den Copilot-Harness in Betracht **(in der Vorschau)** in Foundry erst, nachdem du dessen
+> Vorschau-Bedingungen akzeptiert hast. Musst du die Schleife selbst verwalten? Wähle einen Agenten mit benutzerdefinierter Engine oder einen gehosteten Foundry-Agenten.
+
+### Warum dieser Kurs einen gehosteten Agenten verwendet
+
+Dein Entwickler-Onboarding-Agent umfasst die Aufgabenbereiche **Mitarbeitersuche**, **Aufgabenempfehlung** und
+**Programmierassistent** . Mit Microsoft Agent Framework kannst du ihr Routing,
+ihre Übergaben und die Multi-Agent-Orchestrierung selbst verwalten, statt von einer fest vorgegebenen verwalteten Schleife abhängig zu sein. **Deshalb
+wird in Lektion 4 ein gehosteter Agent bereitgestellt.** . Diese Bereitstellung beginnt bewusst mit einem einzelnen Agenten, der Tools verwendet und Mitarbeitersuche, Lernen und Programmieren abdeckt, nicht mit dem vollständigen Spezialisten-Workflow; in den Lektionen 2–3
+lernst du Übergaben kennen, und in Lektion 7 kommen vernetzte Agenten hinzu. Ein gehosteter Agent ermöglicht weiterhin benutzerdefinierte
+Orchestrierung, ohne dass du die Hosting-Infrastruktur selbst verwalten musst.
+So bleibt der Weg zu einer benutzerdefinierten Orchestrierung offen, ohne dass du die Hosting-Infrastruktur selbst verwalten musst.
+
+## Unser Anwendungsfall für KI-Agenten
+
+![Was entwickeln wir?](../../../translated_images/de/what-are-we-building.1ff3b9a752eb8570.webp)
+
+In diesem Kurs entwickeln wir eine KI-Agentenanwendung, die neuen Entwicklern den Einstieg in unser KI-Agenten-Entwicklungsteam erleichtert.!
+
+Bevor wir mit der Entwicklung beginnen, müssen wir für eine erfolgreiche KI-Agentenanwendung zunächst klare Szenarien festlegen, die beschreiben, wie unsere Benutzer mit unseren KI-Agenten arbeiten sollen.
 
 Für diese Anwendung arbeiten wir mit folgenden Szenarien:
 
-**Szenario 1**: Ein neuer Mitarbeiter tritt unserer Organisation bei und möchte mehr über das Team erfahren, dem er beigetreten ist, und wie er sich mit ihm verbinden kann.
+**Szenario 1**:  Ein neuer Mitarbeiter tritt unserem Unternehmen bei und möchte mehr über das Team erfahren, dem er beigetreten ist, und wissen, wie er mit ihm Kontakt aufnehmen kann.
 
-**Szenario 2:** Ein neuer Mitarbeiter möchte wissen, welche die besten ersten Aufgaben sind, mit denen er anfangen könnte.
+**Szenario 2:** Ein neuer Mitarbeiter möchte wissen, welche erste Aufgabe für ihn am besten geeignet wäre.
 
-**Szenario 3:** Ein neuer Mitarbeiter möchte Lernressourcen und Codebeispiele sammeln, die ihm helfen, diese Aufgaben zu bewältigen.
+**Szenario 3:** Ein neuer Mitarbeiter möchte Lernressourcen und Codebeispiele sammeln, die ihm den Einstieg in die Bearbeitung dieser Aufgabe erleichtern.
 
-## Werkzeuge und Dienste identifizieren
+## Tools und Dienste ermitteln
 
-Nun, da wir diese Szenarien erstellt haben, ist der nächste Schritt, sie den Werkzeugen und Diensten zuzuordnen, die unsere KI-Agenten benötigen, um diese Aufgaben zu erledigen.
+Nachdem wir diese Szenarien erstellt haben, ordnen wir ihnen als Nächstes die Tools und Dienste zu, die unsere KI-Agenten zur Erledigung dieser Aufgaben benötigen.
 
-Dieser Prozess fällt unter den Bereich Context Engineering, da wir sicherstellen wollen, dass unsere KI-Agenten zur richtigen Zeit den richtigen Kontext haben, um die Aufgaben zu erfüllen.
+Dieser Prozess gehört zum Context Engineering, denn wir konzentrieren uns darauf, sicherzustellen, dass unsere KI-Agenten zur richtigen Zeit über den richtigen Kontext verfügen, um die Aufgaben zu erledigen.
 
-Machen wir das szenariobasiert und führen gutes agentenbasiertes Design durch, indem wir die Aufgaben, Werkzeuge und gewünschten Ergebnisse jedes Agenten auflisten.
+Gehen wir Szenario für Szenario vor und entwerfen wir gute Agenten, indem wir die Aufgabe, die Tools und die gewünschten Ergebnisse jedes Agenten auflisten.
 
-![Agenten-Design](../../../translated_images/de/agent-design.07edb7ae37f47803.webp)
+![Agentenentwurf](../../../translated_images/de/agent-design.07edb7ae37f47803.webp)
 
-### Szenario 1 - Mitarbeiter-Such-Agent
+### Szenario 1 – Agent für die Mitarbeitersuche
 
-**Aufgabe** – Beantworten von Fragen zu Mitarbeitern in der Organisation, wie Eintrittsdatum, aktuellem Team, Standort und letzter Position.
+**Aufgabe** -   Fragen zu Mitarbeitern im Unternehmen beantworten, etwa zu Eintrittsdatum, aktuellem Team, Standort und letzter Position.
 
-**Werkzeuge** – Datenspeicher mit aktueller Mitarbeiterliste und Organisationsdiagramm
+**Tools** - Datenspeicher mit aktueller Mitarbeiterliste und Organigramm
 
-**Ergebnisse** – Fähigkeit, Informationen aus dem Datenspeicher abzurufen, um allgemeine organisatorische Fragen und spezifische Fragen zu Mitarbeitenden zu beantworten.
+**Ergebnisse** - Informationen aus dem Datenspeicher abrufen können, um allgemeine Fragen zum Unternehmen und konkrete Fragen zu Mitarbeitern zu beantworten.
 
-### Szenario 2 - Aufgaben-Empfehlungs-Agent
+### Szenario 2 – Agent für Aufgabenempfehlungen
 
-**Aufgabe** – Basierend auf der Entwicklererfahrung des neuen Mitarbeiters 1-3 Aufgaben zu finden, an denen der neue Mitarbeiter arbeiten kann.
+**Aufgabe** - Ausgehend von der Entwicklererfahrung des neuen Mitarbeiters 1–3 Issues finden, an denen er arbeiten kann.
 
-**Werkzeuge** – GitHub MCP-Server, um offene Issues zu erhalten und ein Entwicklerprofil zu erstellen
+**Tools** - GitHub-MCP-Server, um offene Issues abzurufen und ein Entwicklerprofil zu erstellen
 
-**Ergebnisse** – Fähigkeit, die letzten 5 Commits eines GitHub-Profils und offene Issues eines GitHub-Projekts zu lesen und basierend auf einer Übereinstimmung Empfehlungen zu geben
+**Ergebnisse** - Die zuletzt sichtbaren Commits eines Entwicklers mit offenen Issues in einem von ihm angegebenen Repository abgleichen. Reicht der verfügbare Verlauf für eine Empfehlung nicht aus, erklären, welche Informationen fehlen.
 
-### Szenario 3 - Code-Assistent-Agent
+### Szenario 3 – Programmierassistent-Agent
 
-**Aufgabe** – Basierend auf den offenen Issues, die vom "Aufgaben-Empfehlungs"-Agent empfohlen wurden, Ressourcen recherchieren und bereitstellen sowie Code-Snippets generieren, um den Mitarbeiter zu unterstützen.
+**Aufgabe** - Ausgehend von den vom Agenten „Aufgabenempfehlung“ vorgeschlagenen offenen Issues recherchieren, Ressourcen bereitstellen und Code-Snippets erstellen, um den Mitarbeiter zu unterstützen.
 
-**Werkzeuge** – Microsoft Learn MCP, um Ressourcen zu finden, und Code-Interpreter, um benutzerdefinierte Code-Snippets zu erstellen.
+**Tools** - Microsoft Learn MCP zum Auffinden von Ressourcen; ein Programmiermodell zum Erstellen benutzerdefinierter Code-Snippets.
 
-**Ergebnisse** – Wenn der Nutzer zusätzliche Hilfe anfragt, sollte der Workflow den Learn MCP-Server verwenden, um Links und Ausschnitte zu Ressourcen bereitzustellen und dann an den Code-Interpreter-Agenten übergeben, um kleine Code-Snippets mit Erklärungen zu generieren.
+**Ergebnisse** - Wenn du um zusätzliche Programmierhilfe bittest, verwendet der Workflow Microsoft Learn MCP, um
+Ressourcen zu finden, und übergibt die Aufgabe anschließend an den Coding-Agenten, der Snippets mit Erläuterungen erstellt.
+Das bereitgestellte Programmierbeispiel generiert Code mit dem Modell; es führt diesen Code nicht im Code
+Interpreter aus.
 
-## Architektur unserer Agenten-Anwendung
+## Unsere Agentenanwendung entwerfen
 
-Nun, da wir jeden unserer Agenten definiert haben, erstellen wir ein Architekturdiagramm, das uns hilft zu verstehen, wie jeder Agent je nach Aufgabe gemeinsam und separat arbeitet:
+Nachdem wir unsere Agenten definiert haben, erstellen wir ein Architekt diagramm, das uns zeigt, wie die einzelnen Agenten je nach Aufgabe zusammenarbeiten oder unabhängig voneinander arbeiten:
 
-![Agenten-Architektur](../../../translated_images/de/agent-architecture.4fd5efa371e77a3c.webp)
+![Agentenarchitektur](../../../translated_images/de/agent-architecture.4fd5efa371e77a3c.webp)
+
+In Lektion 2 läuft der GitHub-Aufgabenempfehler separat. Kopiere ein empfohlenes Issue in den Onboarding-Workflow, wenn du Hilfe bei der Recherche oder beim Programmieren benötigst. Der Workflow selbst leitet Aufgaben zwischen den Spezialisten für Mitarbeiter, Lernen und Programmieren weiter.
 
 ## Nächste Schritte
 
-Nachdem wir jeden Agenten und unser agentenbasiertes System entworfen haben, gehen wir zur nächsten Lektion über, in der wir jeden dieser Agenten entwickeln werden!
+Nachdem wir jeden Agenten und unser agentisches System entworfen haben, fahren wir mit der nächsten Lektion fort und entwickeln diese Agenten.!
+
+## Ressourcen
+
+- [Übersicht über Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Prompt-Agenten in Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Den Microsoft Copilot-Harness mit Prompt-Agenten verwenden (Vorschau)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Ankündigung zum Microsoft Copilot-Harness und Ausfallsicherheit gehosteter Agenten](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agenten mit Microsoft Copilot-Harness in Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Deklarative Agenten und Agenten mit benutzerdefinierter Engine für Microsoft 365 Copilot vergleichen](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Integration von Microsoft Agent Framework in Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Einstellung deklarativer Foundry-Workflows und Migration](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/workflow#migration-guide)
+- [Ausfallsicherheit für lang laufende gehostete Agenten](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/long-running-agent-resilience)
+
+---
+
+**Weiter:** [Lektion 2 – Agentenentwicklung](../lesson-2-agent-development/README.md)
 
 ---
 

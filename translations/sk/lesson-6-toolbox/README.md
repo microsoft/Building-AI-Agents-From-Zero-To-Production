@@ -1,297 +1,305 @@
-# Lekcia 6: Microsoft Toolbox — riadené nástroje pre agentov
+# Lekcia 6&#58; Microsoft Toolbox — spravované nástroje pre agentov
 
-Podľa [Lekcie 5](../lesson-5-hosted-agents-production/README.md) váš hostovaný agent beží v
-produkcii so skladovacím a riadiacim nastavením, ktoré vaša organizácia potrebuje. Ale pozrite sa späť na
-agenta z Lekcie 4: každý nástroj bol **tvrdé zakódovaný** v `main.py` — Microsoft Learn MCP URL,
-vektorové úložisko pre vyhľadávanie súborov a podobne. To funguje pre jedného agenta. To **ne** škáluje pre
-organizáciu s desiatkami agentov a tímov.
+Autor&#58; [Lekcia 5](../lesson-5-hosted-agents-production/README.md) váš hosťovaný agent funguje v
+produkčnom prostredí s úložiskom a správou, ktoré vaša organizácia potrebuje&#46; Pozrime sa však späť na agenta z
+Lekcie 4&#58; každý nástroj bol **pevne zakódovaný** doňho `main.py` — URL MCP servera Microsoft Learn, vektorové úložisko na vyhľadávanie súborov a podobne&#46; To funguje pre jedného agenta&#46; Nedá sa to však
+škálovať na **organizáciu s desiatkami agentov a tímov&#46;** Táto lekcia predstavuje
+Microsoft Toolbox,
 
-Táto lekcia predstavuje **Microsoft Toolbox**: spôsob, akým vám Foundry umožňuje definovať vybranú sadu
-nástrojov **raz**, spravovať ich **centrálne** a sprístupniť ich ktorémukoľvek agentovi cez **jeden,
-riadený koncový bod**.
-
-## Ciele učenia
-
-Na konci tejto lekcie budete vedieť:
-
-- Vysvetliť problém roztrúsenosti nástrojov, ktorý Toolbox rieši.
-- Opísať piliere **Build** a **Consume** a typy nástrojov, ktoré toolbox môže obsahovať.
-- **Vytvoriť** verziu toolboxu pomocou Foundry SDK.
-- **Použiť** toolbox z hostovaného agenta Microsoft Agent Framework cez jeden MCP koncový bod.
-- Použiť **verzovanie** na doručenie zmien nástrojov bez zmien kódu agenta alebo potreby redeploy.
-- Aplikovať **riadeniu**: RBAC, injekciu poverení a politiky ochranných pravidiel (RAI).
-
----
+spôsob, akým vám Foundry umožňuje definovať vybranú súpravu **nástrojov**: raz,
+spravovať ich **centrálne**, a sprístupniť ich ľubovoľnému agentovi prostredníctvom **jedného**, spravovaného koncového bodu **Služba
+Toolbox je všeobecne dostupná**. jednotlivé nástroje a integrácie klientov však môžu mať odlišný stav vydania&#46; [Ciele vzdelávania](https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-july-august-2026/);
+Na konci tejto lekcie budete vedieť&#58;
 
 ## Predpoklady
 
-1. Dokončená [Lekcia 4](../lesson-4-agentdeployment/README.md) a ideálne
-   [Lekcia 5](../lesson-5-hosted-agents-production/README.md).
-2. Projekt **Microsoft Foundry** s oprávnením na vytváranie a správu zdrojov toolboxu.
-3. Autentifikovaný **Azure CLI**: `az login`. API toolboxu vo Foundry vyžadujú
-   tokenový rozsah `https://ai.azure.com/.default` (zobrazený v kóde nižšie).
-4. **Python 3.12+** s nainštalovanými závislosťami kurzu (`pip install -r ../requirements.txt`).
-5. Aktuálne nasadenie modelu, ktoré nie je vyradené (napríklad `gpt-5.1`). Vyhnite sa vyradeným GPT-4o / GPT-4.1.
+Vysvetliť problém nekontrolovaného rozrastania nástrojov, ktorý Toolbox rieši&#46;
+
+- Opísať, ako vytvárať, vyhľadávať, používať a spravovať nástroje Toolbox&#46;
+- Vytvoriť
+- **verziu toolboxu pomocou Foundry SDK&#46;** Použiť
+- **toolbox z lokálneho agenta Microsoft Agent Framework prostredníctvom jediného koncového bodu MCP&#46;** Využiť
+- správu verzií **na nasadenie zmien nástrojov bez úprav kódu agenta alebo jeho opätovného nasadenia&#46;** Uplatňovať
+- správu **RBAC, vkladanie poverení a pravidlá ochranných mechanizmov**: RAI&#46; (Dokončená) Lekcia 4
 
 ---
 
-## 1. Problém: roztrúsenosť nástrojov
+## a ideálne aj
 
-Jeden agent môže závisieť od mnohých nástrojov — REST API, MCP serverov, konektorov a tokov — každý
-s vlastným modelom autentifikácie a pridruženým tímom. Ako škálujete naprieč organizáciou:
+1. Lekcia 5 [Projekt](../lesson-4-agentdeployment/README.md) Microsoft Foundry
+   [s povolením vytvárať a spravovať zdroje toolboxu&#46;](../lesson-5-hosted-agents-production/README.md).
+2. Azure CLI **s autentifikáciou&#58;** &#46; Ukážka vyžaduje tokeny pre
+3. **pomocou vašej vývojárskej identity&#46;** Python 3&#46;12 `az login`s nainštalovanými závislosťami kurzu
+   `https://ai.azure.com/.default` z koreňového adresára úložiska
+4. **Nasadený model+** napríklad (`python -m pip install -r requirements.txt`
+   &#46; V koreňovom adresári).
+5. nastavte (na koncový bod projektu a `gpt-5.1`)na názov `.env`nasadenia `FOUNDRY_PROJECT_ENDPOINT`
+   1&#46; Problém&#58; nekontrolované rozrastanie nástrojov `FOUNDRY_MODEL` Jeden agent môže závisieť od mnohých nástrojov — rozhraní REST API, serverov MCP, konektorov a tokov — pričom každý **má vlastný model overovania a tím zodpovedný za jeho správu&#46; Pri rozširovaní v rámci organizácie&#58;**.
 
-- Tímy **nezávisle implementujú tie isté nástroje**.
-- **Poverenia sa duplikujú** medzi agentmi a repozitármi.
-- **Riadenie je nekonzistentné** — každý agent uplatňuje (alebo zabúda na) politiku sám.
-- Je **malo viditeľnosti** do toho, aké nástroje existujú alebo kto ich používa.
+---
 
-Vývojári stagnujú — nie preto, že modely nie sú schopné, ale pretože **integrovanie nástrojov sa stáva
-úzkym hrdlom**.
+## Tímy
+
+opakovane vytvárajú tie isté nástroje
+nezávisle od seba&#46;
+
+- Poverenia sa duplikujú **medzi agentmi a repozitármi&#46;** Správa je nekonzistentná
+- **— každý agent si pravidlá presadzuje** alebo na ne zabúda
+- **sám&#46;** Je tu (len malý prehľad) o tom, ktoré nástroje existujú a kto ich používa&#46;
+- Vývojári sa zasekávajú — nie preto, že by modely neboli schopné, ale preto, že **integrácia nástrojov sa stáva** úzkym hrdlom
+
+Podniky už majú potrebnú infraštruktúru — brány, trezory poverení, pravidlá, monitorovateľnosť&#46; **Chýbalo používateľské prostredie pre vývojárov, ktoré by to zabalilo do niečoho
+opätovne použiteľného,**.
 
 ```mermaid
 flowchart LR
-    subgraph BEFORE["❌ Bez Toolboxu"]
-        A1[Agent A] --> W1[Web API + prihlasovacie údaje]
-        A1 --> M1[MCP server + prihlasovacie údaje]
-        A2[Agent B] --> W2[Web API + opäť prihlasovacie údaje]
-        A2 --> S1[AI Vyhľadávanie + prihlasovacie údaje]
-        A3[Agent C] --> M2[MCP server + opäť prihlasovacie údaje]
+    subgraph BEFORE["❌ Without Toolbox"]
+        A1[Agent A] --> W1[Web API + creds]
+        A1 --> M1[MCP server + creds]
+        A2[Agent B] --> W2[Web API + creds again]
+        A2 --> S1[AI Search + creds]
+        A3[Agent C] --> M2[MCP server + creds again]
     end
 
-    subgraph AFTER["✅ S Toolboxom"]
+    subgraph AFTER["✅ With Toolbox"]
         B1[Agent A] --> TB
         B2[Agent B] --> TB
         B3[Agent C] --> TB
-        TB["Toolbox<br/>(jediný MCP koncový bod)"] --> T1[Webové vyhľadávanie]
+        TB["Toolbox<br/>(single MCP endpoint)"] --> T1[Web Search]
         TB --> T2[MCP server]
-        TB --> T3[Azure AI Vyhľadávanie]
-        TB -.governed by default.-> G[(Prihlasovacie údaje · Politika · Možnosť monitorovania)]
+        TB --> T3[Azure AI Search]
+        TB -.governed by default.-> G[(Credentials · Policy · Observability)]
     end
 ```
 
-Podniky už majú infraštruktúru — brány, skrinky na poverenia, politiky, dohľadové nástroje.
-Čo chýbalo, je vývojárska skúsenosť, ktorá by to zabalila do niečoho **znovupoužiteľného,
-objaviteľného a štandardne riadeného**. To je Toolbox.
+vyhľadateľného a štandardne spravovaného
+Tým je Toolbox&#46; **2&#46; Čo je Toolbox
+A**. Toolbox
 
 ---
 
-## 2. Čo je Toolbox
+## je
 
-**Toolbox** je **riadený zdroj vo Foundry**. Definujete vybranú sadu nástrojov raz, spravujete ich
-centrálne vo Foundry a sprístupňujete ich cez **jeden MCP-kompatibilný koncový bod**, ktorý akýkoľvek
+spravovaný zdroj Foundry **Definujete vybranú súpravu nástrojov raz, spravujete** ich centrálne vo Foundry a sprístupňujete ich prostredníctvom **jediného koncového bodu kompatibilného s MCP**. ktorý môže používať ľubovoľný
+agent&#46; Platforma za behu zabezpečuje **vkladanie poverení, obnovovanie tokenov a** presadzovanie podnikových pravidiel
+Keďže toolbox je spravovaný zdroj, môžete pridávať, odstraňovať alebo meniť konfiguráciu nástrojov **bez
+zmien kódu agenta**.
 
-agent dokáže využívať. Počas behu platforma rieši **vkladanie poverení, obnovenie tokenu a
-vynucovanie podnikovej politiky**.
+— agent sa vždy pripája k tomu istému koncovému bodu&#46; **Prehľad
+Toolbox** opisuje štyri spôsoby práce s nástrojmi&#58;
 
-Pretože toolbox je spravovaný zdroj, môžete pridávať, odstraňovať alebo prekonfigurovať nástroje **bez
-zmeny kódu vo vašom agente** — agent sa vždy pripája na ten istý endpoint.
+Pilier [Čo umožňuje](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/toolbox-overview)
+Vytváranie
 
-Toolbox pokrýva životný cyklus nástroja štyrmi piliermi; **Build** a **Consume** sú dostupné
-dnes:
+| Vybrať nástroje, nakonfigurovať ich pripojenia a publikovať verziu&#46; | Vyhľadávanie |
+|--------|-----------------|
+| **Pomocou vyhľadávania nástrojov nájsť relevantné nástroje bez vypisovania každej definície v každej požiadavke modelu&#46;** | Používanie |
+| **Pripojiť agenta k jedinému koncovému bodu kompatibilnému s MCP, aby mohol vyhľadávať a volať nástroje&#46;** | Správa |
+| **Centrálne spravovať prístup, pravidlá a povyšovanie verzií&#46;** | Rozhranie na používanie je |
+| **otvorené** | toolbox môže používať akýkoľvek modul runtime alebo klient kompatibilný s MCP — |
 
-| Pilier | Stav | Čo umožňuje |
-|--------|--------|-----------------|
-| **Build** | Dostupné dnes | Výber nástrojov, centrálna konfigurácia autentifikácie, publikovanie znovupoužiteľného toolboxu, ktorý môže používať každý tím. |
-| **Consume** | Dostupné dnes | Pripojiť akýkoľvek agent na jeden MCP-kompatibilný endpoint pre dynamické objavovanie a vyvolávanie všetkých nástrojov v toolboxe. |
+Microsoft Agent Framework, LangGraph, GitHub Copilot, Claude Code, Microsoft Copilot Studio alebo **vlastný kód&#46;**: Toolboxy sa zdieľajú medzi rôznymi typmi agentov a nie sú vyhradené pre hosťovaných agentov&#46;
+Prompt agent využívajúci Microsoft Copilot harness
+vo verzii preview
 
-Povrch spotreby je **otvorený**: akýkoľvek MCP-kompatibilný runtime alebo klient môže používať toolbox —
-Microsoft Agent Framework, LangGraph, GitHub Copilot, Claude Code, Microsoft Copilot Studio alebo
-vlastný kód.
+môže volať toolbox, ale jeho vlastná
+identita inštancie potrebuje rolu **(Foundry User)** v projekte, nezávisle od roly vášho používateľa&#46;
+Túto rolu priraďte až po vytvorení agenta; pozrite si **predpoklady identity harnessu** Typy nástrojov, ktoré môže toolbox obsahovať
+Web Search · MCP · Azure AI Search · Code Interpreter · File Search · OpenAPI ·
+[Agent&#45;to&#45;Agent](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness#prerequisites).
 
-### Typy nástrojov, ktoré môže toolbox obsahovať
+### A2A
 
-Web Search · MCP · Azure AI Search · Code Interpreter · File Search · OpenAPI · **Agent-to-Agent
-(A2A)** · Fabric IQ · Tool Search · Work IQ · Browser Automation · Referencie schopností, plus
-**Guardrail (RAI) politika** aplikovaná na úrovni toolboxu.
+· Fabric IQ · Tool Search · Work IQ · Browser Automation · odkazy na zručnosti **preview
+(a tiež)** Guardrail (zásady)RAI
+**uplatňované na úrovni toolboxu&#46; (Tip) Používajte odlišné názvy a jasné opisy, aby model dokázal rozlíšiť podobné nástroje&#46;** Informácie o podpore jednotlivých nástrojov, oblastí, modelov a klientov nájdete v
 
-> **Tip:** Pridajte `description` ku **každému** nástroju, aby model vybral ten správny. Toolbox
-> povoluje najviac **jeden nenazvaný nástroj na typ** — každému ďalšiemu inštancii rovnakého typu
-> dajte jedinečný `name`, inak dostanete chybu `invalid_payload`.
+> **príručke k toolboxu:** 3&#46; Vytvorenie toolboxu
+> Pomocou balíka kurzu [použite](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/toolbox)
+> a triedu nástroja špecifickú pre toolbox&#46; Nasledujúci príklad publikuje verziu obsahujúcu vyhľadávanie dokumentácie
 
 ---
 
-## 3. Vytvorte toolbox
+## Microsoft Learn, ktoré umožňuje iba čítanie&#46;
 
-Toolboxy sa spravujú pomocou Foundry SDK (Python/.NET/JavaScript), REST API, `azd`
-a **Microsoft Foundry Toolkit pre VS Code**. Tu je príklad v Pythone (`azure-ai-projects`):
+Spustením sa zapíše do vášho projektu Foundry&#46; `azure-ai-projects` Ak už `project.toolboxes.create_version` máte toolbox, tento krok preskočte a použite jeho koncový bod pre klientov&#46;
+Verejný server Learn MCP nevyžaduje poverenia pre nadväzujúcu službu&#46; V prípade chráneného servera
+nakonfigurujte pripojenie Foundry **a odkazujte naň; nevkladajte kľúč API**. do svojho agenta&#46; Toolboxy môžete spravovať aj pomocou rozhrania REST API,
+alebo Foundry Toolkit&#46;
 
 ```python
-from azure.identity import DefaultAzureCredential
+import os
+
 from azure.ai.projects import AIProjectClient
-from azure.ai.projects.models import MCPTool, ToolboxSearchPreviewTool, WebSearchTool
+from azure.ai.projects.models import MCPToolboxTool
+from azure.identity import AzureCliCredential
+from dotenv import load_dotenv
 
-endpoint = "https://<your-foundry-account>.services.ai.azure.com/api/projects/<your-project>"
-project = AIProjectClient(endpoint=endpoint, credential=DefaultAzureCredential())
-
-toolbox_version = project.toolboxes.create_toolbox_version(
-    name="agent-tools",
-    description="Web search + an MCP server + tool search",
-    tools=[
-        WebSearchTool(),
-        MCPTool(
-            server_label="myserver",
-            server_url="https://your-mcp-server.example.com",
-            require_approval="never",
-            project_connection_id="my-key-auth-connection",  # poverenia sú uložené v Foundry
-        ),
-        ToolboxSearchPreviewTool(),
-    ],
-)
-print(f"Created toolbox: {toolbox_version.name}, version: {toolbox_version.version}")
+load_dotenv()
+with AzureCliCredential() as credential, AIProjectClient(
+    endpoint=os.environ["FOUNDRY_PROJECT_ENDPOINT"], credential=credential
+) as project:
+    version = project.toolboxes.create_version(
+        name="agent-tools",
+        tools=[
+            MCPToolboxTool(
+                server_label="learn",
+                server_url="https://learn.microsoft.com/api/mcp",
+                allowed_tools=["microsoft_docs_search"],
+                require_approval="always",
+            )
+        ],
+    )
+    print(version.name, version.version)
 ```
 
-Všimnite si, čo **nerobíte**: žiadne tajomstvá v agente. Poverenia spravuje Foundry
-**connection** (`project_connection_id`), ktoré platforma vkladá pri volaní.
-
-> **Poznámka k preview:** Správa toolboxu (vytváranie/aktualizácia verzií) je preview funkcia.
-> Operácie `project.toolboxes.*` zobrazené vyššie sú v preview zostavách SDK, REST API, `azd`
-> a **Foundry Toolkit pre VS Code** — nie sú súčasťou pevne stanovenej verzie `azure-ai-projects`,
-> ktorá sa používa inde v tomto kurze. Považujte uvedený príklad za tvar kroku Build; ak chcete
-> plne fungujúcu cestu, vytvorte toolbox v **Foundry portáli** alebo v **Foundry Toolkit**. Krok
-> **Consume** nižšie pracuje s pevnou verziou SDK používanou v kurze dnes.
+4&#46; Použitie toolboxu z agenta
+Toolbox sprístupňuje **koncový bod MCP** Existujú dva vzory&#58; `project_connection_id`Rola
+Koncový bod `azd`Kedy ho použiť
 
 ---
 
-## 4. Použite toolbox z vášho agenta
+## Klient toolboxu
 
-Toolbox vystavuje **MCP endpoint**. Sú dva vzory:
+Pripájajte agentov&#46; Vždy poskytuje **predvolenú verziu**. Vývojár toolboxu
 
-| Úloha | Endpoint | Kedy použiť |
+| Otestujte konkrétnu verziu pred jej povýšením&#46; | Pripojte agentov ku | klientskému |
 |------|----------|-------------|
-| **Spotrebiteľ toolboxu** | `{project_endpoint}/toolboxes/{name}/mcp?api-version=v1` | Pripojiť agentov. Vždy slúži **predvolenú verziu**. |
-| **Vývojár toolboxu** | `{project_endpoint}/toolboxes/{name}/versions/{version}/mcp?api-version=v1` | Testovať konkrétnu verziu pred jej nasadením. |
+| **koncovému bodu** | `{project_endpoint}/toolboxes/{name}/mcp?api-version=v1` | Keďže vždy poskytuje predvolenú verziu, môžete **povyšovať nové verzie**. |
+| **bez zmeny kódu agenta alebo jeho opätovného nasadenia** | `{project_endpoint}/toolboxes/{name}/versions/{version}/mcp?api-version=v1` | Pripojte lokálneho agenta |
 
+> **používa *z balíka* s predbežným vydaním&#46; Na rozdiel od hosťovaného nástroja MCP vyvolaného službou modelu.** tento adaptér beží v procese vášho agenta&#46; Overuje
+> tak **vyhľadávanie nástrojov, ako aj ich volanie**.
 
-> **Pripojte agentov k *koncovej* spotrebiteľskej bodke.** Pretože vždy slúži predvolenú verziu, vy
+### a mapuje nastavenia schvaľovania jednotlivých nástrojov v toolboxe na požiadavky na schválenie v Agent Framework&#46;
 
-> môže propagovať nové verzie **bez zmeny kódu agenta alebo opätovného nasadenia**.
-
-### Integrácia s agentom hosteným v rámci Microsoft Agent Framework
-
-Pripomeňte si, že agent z Lekcie 4 pridal jediný pevne zakódovaný nástroj MCP pomocou `client.get_mcp_tool(...)`. S
-Toolboxom naopak nasmerujete **jeden** `MCPStreamableHTTPTool` na koncový bod toolboxu — a agent
-získa **každý** nástroj v toolboxe, riadený centrálne:
+[`toolbox_agent.py`](../../../lesson-6-toolbox/toolbox_agent.py) Tieto premenné nastavte v koreňovom adresári `FoundryToolbox`&#46; Použite dôveryhodný koncový bod HTTPS svojho toolboxu&#58;
+adaptér odosiela na túto URL nosný token Foundry&#46; `agent-framework-foundry-hosting` Najprv overte
+Pomocou autentifikovaného klienta MCP s **koncovým bodom špecifickým pre danú verziu** skontrolujte názvy nástrojov&#46; Výpis potvrdzuje ich vyhľadanie, nie prístup k nadväzujúcim službám&#58; pred povýšením verzie otestujte
+volanie nástroja iba na čítanie&#46;
 
 ```python
-import httpx
-from azure.identity import DefaultAzureCredential, get_bearer_token_provider
-from agent_framework import MCPStreamableHTTPTool
+from agent_framework.foundry import FoundryChatClient, FoundryToolbox
 
-# Auth: Nástroje Foundry vyžadujú rozsah https://ai.azure.com/.default
-credential = DefaultAzureCredential()
-token_provider = get_bearer_token_provider(credential, "https://ai.azure.com/.default")
-http_client = httpx.AsyncClient(auth=_ToolboxAuth(token_provider), timeout=120.0)
-
-TOOLBOX_ENDPOINT = os.environ["TOOLBOX_ENDPOINT"]  # platforma vložená za behu programu
-
-mcp_tool = MCPStreamableHTTPTool(
-    name="toolbox",
-    url=TOOLBOX_ENDPOINT,
-    http_client=http_client,
-    load_prompts=False,
-)
-
-agent = chat_client.as_agent(
-    name="my-toolbox-agent",
-    instructions="You are a helpful assistant with access to Foundry toolbox tools.",
-    tools=[mcp_tool],
-)
+# In the sample, `credential` is your AzureCliCredential and `endpoint` is TOOLBOX_ENDPOINT.
+toolbox = FoundryToolbox(credential, url=endpoint)
+agent = FoundryChatClient(credential=credential).as_agent(name="ToolboxAgent", tools=[toolbox])
 ```
 
-Zodpovedajúci `.env` (poznámka: používajte **aktuálny** model ako `gpt-5.1`, **nie** vyradený
-`gpt-4o`):
+Spustenie ukážky používania `.env`Z koreňového adresára úložiska&#58;
+Otvorte lokálnu URL adresu DevUI vypísanú pre port
 
 ```env
 FOUNDRY_PROJECT_ENDPOINT=https://<account>.services.ai.azure.com/api/projects/<project>
 TOOLBOX_ENDPOINT=https://<account>.services.ai.azure.com/api/projects/<project>/toolboxes/agent-tools/mcp?api-version=v1
-AZURE_AI_MODEL_DEPLOYMENT_NAME=gpt-5.1
+FOUNDRY_MODEL=gpt-5.1
 ```
 
-> **Najprv overte.** Pred zapojením úplného agenta sa pripojte k MCP klientskemu SDK (`pip install mcp`)
-> na **verziovo-špecifický** koncový bod a vypíšte nástroje, aby ste potvrdili, že sa načítajú podľa očakávaní.
+> **Ak sa zobrazí výzva, použite token DevUI vypísaný v.** termináli; platí iba pre túto lokálnu reláciu&#46; V prípade uvedenom vyššie sa opýtajte&#58; „Vyhľadaj v Microsoft **Learn predpoklady pre toolbox Foundry&#46;“ Pred** schválením vyhľadávania skontrolujte názov a argumenty nástroja&#46; Ak vyhľadanie alebo volanie vráti
+> `tools/list` alebo
+> , skontrolujte, ktorá identita pristupuje k toolboxu a ktorá identita a pripojenie pristupujú k jeho nadväzujúcej službe&#46;
 
-### Spustite ukážku konzumácie
+### Kontrola zapojenia ukážky
 
-Táto lekcia obsahuje spustiteľnú ukážku konzumácie, [`toolbox_agent.py`](../../../lesson-6-toolbox/toolbox_agent.py). Používa
-rovnaký vzor `FoundryChatClient.get_mcp_tool(...)`, ktorý ste sa naučili v Lekcii 2, ale nasmeruje
-jediný MCP nástroj na váš **toolbox** koncový bod — takže agent získa každý riadený nástroj v toolboxe:
+bez Azure
 
 ```bash
-# Vo vašom .env nastavte TOOLBOX_ENDPOINT na endpoint spotrebiteľa toolboxu, potom:
 python lesson-6-toolbox/toolbox_agent.py
 ```
 
-Otvorte vytlačenú URL `http://localhost:8096` a položte otázku, ktorá využije jeden z nástrojov vášho
-toolboxu. Pridajte alebo aktualizujte nástroj v toolboxe a opýtajte sa znova — **bez zmeny tohto
-kódu** — aby ste videli centralizované riadenie a verzovanie v akcii.
+spustite **8096**. Používa lokálny server MCP a syntetický token, nie projekt Foundry&#46;
+5&#46; Správa verzií&#58; bezpečné nasadzovanie zmien nástrojov
+Správa verzií toolboxu vám dáva výslovnú kontrolu nad tým, kedy sa zmeny prejavia&#58;
+Vytvorte `401` novú verziu toolboxu s aktualizovanou súpravou nástrojov&#46; `403`Otestujte
+ju pomocou koncového bodu špecifického pre verziu určeného pre
+
+vývojárov&#46; **Povýšte**, ju na `python -m unittest discover -s tests -p test_toolbox_a2a.py`.
+keď budete pripravení&#46;
 
 ---
 
-## 5. Verzovanie: bezpečné nasadzovanie zmien nástrojov
+## Každý agent pripojený ku
 
-Verzovanie toolboxu vám dáva explicitnú kontrolu nad tým, kedy zmeny vstúpia do platnosti:
+klientskému
 
-1. **Vytvorte** novú verziu toolboxu s aktualizovanou sadou nástrojov.
-2. **Otestujte** ju na verziovo-špecifickom (vývojárskom) koncovom bode.
-3. **Propagujte** ju na `default_version`, keď ste pripravení.
+1. **koncovému bodu automaticky prevezme povýšenú verziu —** bez
+2. **zmien kódu a opätovného nasadenia** Prvá vytvorená verzia sa automaticky povýši na predvolenú&#46; (Je to ekvivalent správy nástrojov k nasadeniu blue) green&#58; zmenu overíte oddelene,
+3. **a potom zmeníte predvolenú verziu pre všetkých klientov naraz&#46;** 6&#46; Správa&#58; ako Toolbox zlepšuje kontrolu `default_version` Toolbox je
 
-Každý agent smerovaný na **spotrebiteľský** koncový bod automaticky prevezme propagovanú verziu — **žiadne
-zmeny kódu, žiadne opätovné nasadenie**. (Prvá verzia, ktorú vytvoríte, je automaticky propagovaná na predvolenú.)
+štandardne spravovaný **Páky na správu, ktoré by ste mali poznať&#58;** RBAC **Priraďte rolu
+Foundry User**. (v projekte toolboxu)
 
-Toto je ekvivalent riadenia nástrojov modrým/zeleným nasadením: zmenu validujete izolovane,
-potom prepnete predvolenú verziu pre každého spotrebiteľa naraz.
-
----
-
-## 6. Riadenie: ako Toolbox zlepšuje kontrolu
-
-Toolbox je **predvolene riadený**. Ovládacie prvky riadenia, ktoré by ste mali poznať:
-
-- **RBAC.** Priraďte rolu **Foundry User** v projekte každej identite: **vývojárovi**, ktorý
-  spravuje verzie toolboxu, **spravovanej identite agenta** (pre hostených agentov volajúcich nástroje za
-  behu), a pri OAuth tokov aj **koncovému používateľovi**, ktorého identita je sproxovaná.
-- **Centralizované poverenia.** Poverenia nástrojov sú uložené v Foundry **connections**, nie v kóde agenta
-  alebo `.env` súboroch. Platforma ich vkladá a obnovuje tokeny za behu.
-- **Ochranné mechanizmy (RAI politika).** Pripojte pomenovanú politiku zodpovednej AI k verzii toolboxu cez
-  `policies.rai_config.rai_policy_name`. Spúšťa sa na **vrstve toolboxu**, nezávisle od akéhokoľvek
-  modelového filteru obsahu, kontroluje vstupy a výstupy nástroja.
-- **Schvaľovanie MCP.** Na úrovni nástrojov `require_approval` určuje, či volanie MCP nástroja potrebuje schválenie —
-  ten istý koncept schvaľovacieho workflow, ktorý ste videli v [Lekcii 5 §7](../lesson-5-hosted-agents-production/README.md#7-hosted-mcp-tools--approval-workflows).
-- **Súkromné siete.** Toolbox podporuje konfigurácie virtuálnych sietí pre podniky, ktoré
-  udržujú komunikáciu v rámci svojej siete.
-- **Viditeľnosť.** Keďže nástroje sú evidované centrálne, konečne získate prehľad o tom, čo
-  existuje a kto to využíva.
+vývojárovi, ktorý/spravuje verzie a v prípade tokov OAuth aj každému
+koncovému používateľovi
 
 ---
 
-## Praktické cvičenia
+## ktorého identita sa sprostredkúva&#46;
 
-1. **Refaktorujte Lekciu 4.** Agent z Lekcie 4 má pevne zakódovaný Microsoft Learn MCP nástroj. Navrhnite, ako
-   by ste tento nástroj presunuli do toolboxu `agent-tools` a preadresovali `main.py` na spotrebiteľský
-   koncový bod toolboxu. Čo sa zmení v `main.py`? Čo tam už nebude?
-2. **Navrhnite zvýšenie verzie.** Potrebujete pridať nástroj Web Search do aktívneho toolboxu, ktorý používa
-   päť agentov. Popíšte postup vytvorenia → testovania → propagácie a vysvetlite, prečo nie je potrebné
-   žiadne opätovné nasadenie žiadneho z piatich agentov.
-3. **Vyberte autentifikačné identity.** Pre hosteného agenta, ktorý volá OAuth MCP nástroj cez toolbox,
-   uveďte, ktoré identity potrebujú rolu **Foundry User** a prečo.
-4. **Umiestnenie ochranných mechanizmov.** Vysvetlite rozdiel medzi modelovým filterom obsahu a
-   ochranným mechanizmom toolboxu a uveďte jeden prípad, kde je špecificky potrebný ochranný mechanizmus toolboxu.
+Prompt agenti potrebujú priradenie aj k vlastnej identite inštancie&#46; V prípade hosťovaných agentov **overte identitu volajúceho a požiadavky na overovanie pripojenia namiesto predpokladu, že**. oprávnenia vývojára sa prenášajú aj do runtime&#46;
+
+- **Centralizované poverenia.** Poverenia nástrojov sa ukladajú do **pripojení** vo Foundry, nie do kódu agenta **ani do** súborov&#46; Platforma ich vkladá a obnovuje tokeny za behu&#46;
+  Ochranné mechanizmy **zásady RAI** Pripojte k verzii toolboxu pomenované zásady zodpovednej umelej inteligencie pomocou
+  &#46; Spúšťajú sa na
+  úrovni toolboxu
+  nezávisle od akéhokoľvek
+- **filtra obsahu na úrovni modelu a kontrolujú vstupy a výstupy nástrojov&#46;.** Schvaľovanie MCP **uvádza pravidlá pre jednotlivé nástroje&#46; Koncový bod toolboxu**, ne
+  blokuje `.env` volania&#58;
+- **runtime agenta (musí pozastaviť činnosť a pred každým volaním počkať na rozhodnutie používateľa&#46; Neprepisujte pravidlá metadát adaptéra nastavením všeobecného pravidla „nikdy nevyžadovať“&#46; Pozrite si).** Vynútenie schvaľovania nástrojov
+  `policies.rai_config.rai_policy_name`Súkromné siete **Toolbox podporuje konfigurácie virtuálnej siete pre podniky, ktoré chcú**, udržiavať prevádzku vo vlastnej sieti&#46;
+  Prehľadnosť
+- **Keďže sú nástroje katalogizované centrálne, konečne máte prehľad o tom, čo.** `tools/list` existuje a kto to používa&#46; **Praktické cvičenia**
+  Refaktorovanie Lekcie 4 `tools/call` Agent z Lekcie 4 má natvrdo zakódovaný nástroj MCP Microsoft Learn&#46; Načrtnite, ako by ste `require_approval="always"`presunuli tento nástroj do **toolboxu a presmerovali** na klientsky
+  koncový bod toolboxu&#46; Čo sa zmení v
+  ? Čo tam už nebude? [Navrhnutie zvýšenia verzie](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/use-toolbox-hosted-agent#enforce-tool-approval).
+- **Do živého toolboxu, ktorý používa päť.** agentov, potrebujete pridať nástroj Web Search&#46; Opíšte postup vytvorenie → testovanie → povýšenie a vysvetlite, prečo žiadneho z piatich agentov netreba opätovne nasadiť&#46;
+  Výber identít na overovanie
+- **Pre hosťovaného agenta, ktorý volá nástroj MCP založený na OAuth prostredníctvom.** toolboxu, uveďte, ktoré identity potrebujú rolu
+  Foundry User
 
 ---
 
-## Zdroje
+## a prečo&#46;
 
-- [Vytvorte, otestujte a nasadte toolbox v Foundry](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/toolbox)
-- [Katalóg nástrojov — Foundry Agent Service](https://learn.microsoft.com/azure/foundry/agents/concepts/tool-catalog)
-- [Microsoft Agent Framework — poskytovateľ Microsoft Foundry (nástroje)](https://learn.microsoft.com/agent-framework/agents/providers/microsoft-foundry)
-- [Prehľad ochranných mechanizmov](https://learn.microsoft.com/azure/foundry/guardrails/guardrails-overview)
-- [Začnite s Foundry vo VS Code (Foundry Toolkit)](https://learn.microsoft.com/azure/ai-foundry/how-to/develop/get-started-projects-vs-code)
-- [Model Context Protocol](https://modelcontextprotocol.io/)
+1. **Umiestnenie ochranných mechanizmov.** Vysvetlite rozdiel medzi filtrom obsahu na úrovni modelu a
+   ochranným mechanizmom toolboxu a uveďte jeden prípad, keď potrebujete konkrétne ochranný mechanizmus toolboxu&#46; `agent-tools` Súvisiace&#58; zručnosti `main.py` Toolbox zdieľa
+   nástroje `main.py`— veci, ktoré môže agent volať
+2. **&#46;.** Zručnosť
+   zdieľa
+   pokyny
+3. **— verzionovaný balík znalostí, ktorými sa agent riadi.** Lekcia 14
+   vo verzii preview **porovnáva tieto dve možnosti a ukazuje, ako vytvoriť zručnosť a spravovať jej verzie&#46;** Zdroje
+4. **Vytvorenie, testovanie a nasadenie toolboxu vo Foundry.** Katalóg nástrojov — Foundry Agent Service
+   Microsoft Agent Framework — poskytovateľ Microsoft Foundry
 
 ---
 
-**Predchádzajúce:** [Lekcia 5 — Produkčné hostené agenty](../lesson-5-hosted-agents-production/README.md)
-&nbsp;·&nbsp; **Ďalšie:** [Lekcia 7 — Multi-agent & A2A](../lesson-7-multi-agent-a2a/README.md)
+## nástroje
+
+Prehľad ochranných mechanizmov **Začíname s Foundry vo VS Code** (Foundry Toolkit)Model Context Protocol **Prehľad Foundry Agent Service** Prompt agenti vo Foundry Agent Service **Používanie Microsoft Copilot harness s prompt agentmi** (preview). [Oznámenie Microsoft Copilot harness a odolnosť hosťovaných agentov](../lesson-14-memory-and-skills/README.md) (Agenti využívajúci Microsoft Copilot harness v Copilot Studio) Microsoft Copilot harness s prompt agentmi
+
+---
+
+## Toolbox
+
+- [spravuje](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/toolbox)
+- [vytvárať, vyhľadávať, používať a spravovať nástroje](https://learn.microsoft.com/azure/foundry/agents/concepts/tool-catalog)
+- [vytvoriť (použiť)](https://learn.microsoft.com/agent-framework/agents/providers/microsoft-foundry)
+- [verzií](https://learn.microsoft.com/azure/foundry/guardrails/guardrails-overview)
+- [a uplatňovať (centrálne)](https://learn.microsoft.com/azure/ai-foundry/how-to/develop/get-started-projects-vs-code)
+- [jediného](https://modelcontextprotocol.io/)
+- [predpoklady](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [pripojenie](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [identitu (prevádzkovú identitu)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [spustiť ukážku](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [predvolené verzie](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Porovnajte deklaratívnych agentov a agentov s vlastným modulom pre Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Integrácia Microsoft Agent Framework so službou Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+
+---
+
+**Predchádzajúca:** [Lekcia 5 — Agenti hostovaní v produkčnom prostredí](../lesson-5-hosted-agents-production/README.md)
+&nbsp;·&nbsp; **Nasledujúca:** [Lekcia 7 — Viacerí agenti a A2A](../lesson-7-multi-agent-a2a/README.md)
 
 ---
 

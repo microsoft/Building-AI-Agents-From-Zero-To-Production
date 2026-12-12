@@ -1,172 +1,164 @@
-# Les 3: Agent Evaluaties met Microsoft Foundry
+# Les 3: Agent-evaluaties met Microsoft Foundry
 
-Welkom bij de derde les van de **"AI-agenten bouwen van nul tot productie"** cursus!
+Welkom bij de derde les van de **"AI-agents bouwen van nul tot productie"** cursus!
 
-In [Les 2](../lesson-2-agent-development/README.md) heb je agenten gebouwd. In deze les leer je
-hoe je een veel moeilijkere vraag beantwoordt: **zijn ze wel goed?** Een agent die
-draait afleveren is makkelijk; weten of hij correct routeert, gegrond blijft in je data, en zijn
-tools goed gebruikt, is wat een demo van een productiesysteem onderscheidt.
+In [Les 2](../lesson-2-agent-development/README.md) heb je agents gebouwd. In deze les
+leer je hoe je een veel moeilijkere vraag beantwoordt: **zijn ze eigenlijk goed?** Een agent
+die werkt naar productie brengen is eenvoudig; weten of deze correct routeert, gegrond blijft in je gegevens en zijn
+hulpmiddelen goed gebruikt, is wat een demo onderscheidt van een productiesysteem.
 
 In deze les behandelen we:
 
-- Waarom agent evaluatie belangrijk is en hoe het verschilt van traditionele testen
-- Het verschil tussen **observeerbaarheid**, **smoketests**, en **evaluaties**
-- De multi-agent workflow die we gaan meten
-- De ingebouwde **Microsoft Foundry evaluatoren** (relevantie, gegrondheid, nauwkeurigheid tool-aanroepen, gebruik tool-output)
-- Een stapsgewijze doorloop van de evaluatiepijplijn in [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py)
-- Hoe je het uitvoert en de resultaten leest
+- Waarom evaluatie van agents belangrijk is en hoe deze verschilt van traditioneel testen
+- Het verschil tussen **observability**, **smoketests**, en **evaluaties**
+- De multi-agentworkflow die we gaan meten
+- De ingebouwde **evaluators van Microsoft Foundry** (relevantie, gegrondheid, nauwkeurigheid van toolaanroepen, gebruik van tooluitvoer)
+- Een stapsgewijze uitleg van de evaluatiepipeline in [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py)
+- Hoe je deze uitvoert en de resultaten leest
 
 ---
 
-## Waarom agenten evalueren?
+## Waarom agents evalueren?
 
-Een traditionele unittests stelt dat `add(2, 2) == 4`. Agenten werken niet zo — dezelfde
-prompt kan elke run anders geformuleerd zijn, tools kunnen in verschillende volgorden worden aangeroepen, en
-"correct" is vaak een mate van juistheid in plaats van een boolean. Je kunt niet exact op strings testen.
+Een traditionele unittests controleert of `add(2, 2) == 4`. Agents werken niet zo: dezelfde
+prompt kan elke keer andere bewoordingen opleveren, tools kunnen in een andere volgorde worden aangeroepen en
+'correct' is vaak een kwestie van gradatie in plaats van een booleaanse waarde. Je kunt niet controleren op exacte tekenreeksen.
 
-In plaats daarvan evalueer je agenten langs **kwaliteitsdimensies** met model-gebaseerde *evaluatoren* (ook
-wel "LLM-als-rechter" genoemd) plus deterministische controles op toolgebruik. Dit vertelt je bijvoorbeeld:
+In plaats daarvan evalueer je agents op basis van **kwaliteitsdimensies** met behulp van modelgebaseerde *evaluators* (ook
+'LLM-as-a-judge' genoemd) plus deterministische controles van het toolgebruik. Zo krijg je antwoord op vragen als:
 
-- Heeft het antwoord de vraag daadwerkelijk beantwoord? (**relevantie**)
-- Wordt het antwoord ondersteund door de opgehaalde data, of heeft de agent iets verzonnen? (**gegrondheid**)
-- Heeft de agent de juiste tool met de juiste argumenten aangeroepen? (**nauwkeurigheid tool-aanroepen**)
-- Heeft de agent daadwerkelijk gebruik gemaakt van wat de tool teruggaf? (**gebruik tool-output**)
+- Beantwoordde het antwoord daadwerkelijk de vraag? (**relevantie**)
+- Wordt het antwoord ondersteund door de opgehaalde gegevens, of heeft de agent gehallucineerd? (**gegrondheid**)
+- Heeft de agent de juiste tool met de juiste argumenten aangeroepen? (**nauwkeurigheid van toolaanroepen**)
+- Heeft de agent daadwerkelijk gebruikgemaakt van wat de tool heeft teruggegeven? (**gebruik van tooluitvoer**)
 
 ### Drie complementaire kwaliteitslagen
 
-Dit zijn geen concurrerende technieken — een productie-agent gebruikt alle drie:
+Dit zijn geen concurrerende technieken: een productieagent gebruikt ze alle drie:
 
-| Laag | Vraag die het beantwoordt | Kosten | Wanneer het draait | Behandeld in |
+| Laag | Welke vraag beantwoordt deze? | Kosten | Wanneer deze wordt uitgevoerd | Behandeld in |
 |-------|--------------------|------|--------------|------------|
-| **Observeerbaarheid / tracing** | *Wat deed de agent, stap voor stap?* | Gratis (altijd aan) | Continu in productie | Deze les |
-| **Smoketests** | *Is de agent bereikbaar en volgt hij zijn basis prompt?* | Goedkoop, seconden | Elke implementatie | [Les 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
-| **Evaluaties** | *Hoe **goed** zijn de reacties?* | Langzamer, gemeten per modelgebruik | Op aanvraag / ’s nachts / pre-release | Deze les |
+| **Observability / tracering** | *Wat heeft de agent stap voor stap gedaan?* | Voor het opnemen en bewaren van telemetrie kunnen kosten in rekening worden gebracht | Continu in productie, na configuratie | Deze les |
+| **Smoketests** | *Is de agent bereikbaar en volgt deze de basisprompt?* | Een of meer live modelaanroepen | Handmatig na implementatie in deze cursus | [Les 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
+| **Evaluaties** | *Hoe **goed** zijn de antwoorden?* | Trager, modelgebruik wordt in rekening gebracht | Op aanvraag / 's nachts / vóór de release | Deze les |
 
-Smoketests beantwoorden "is het kapot gegaan?"; evaluaties beantwoorden "is het goed?". Je wil beide.
+Smoketests beantwoorden de vraag 'is er iets kapot?'; evaluaties beantwoorden de vraag 'is het goed?'. Je hebt beide nodig.
 
 ---
 
 ## Vereisten
 
-1. Voltooide [Les 2](../lesson-2-agent-development/README.md) (agenten + vector store).
-2. Een **Microsoft Foundry** project.
-3. **Azure CLI** geverifieerd: `az login`.
-4. **Python 3.12+** en de cursus afhankelijkheden geïnstalleerd:
+1. Voltooi [Les 2](../lesson-2-agent-development/README.md) (agents + vectorstore).
+2. Een **Microsoft Foundry** project met de rol **Foundry User** en een chatiimplementatie voor de beoordelaar. Controleer de [vereisten voor cloudevaluatie](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation#prerequisites).
+3. **Azure CLI** geauthenticeerd: `az login`.
+4. **Python 3.12+** en de virtuele omgeving van Les 2 geactiveerd. Voer vanuit de hoofdmap van de repository het volgende uit:
 
    ```bash
-   pip install -r ../requirements.txt
+   python -m pip install -r requirements.txt
    ```
 
-
-5. Omgevingsvariabelen (maak een `.env`-bestand in deze map of exporteer ze):
+5. Gebruik de bestaande omgevingsvariabelen in de hoofdmap van je repository `.env`:
 
    | Variabele | Doel |
    |----------|---------|
-   | `FOUNDRY_PROJECT_ENDPOINT` | Je Foundry project endpoint (`https://<account>.services.ai.azure.com/api/projects/<project>`). Wordt gelezen door de agents' `FoundryChatClient` **en** de evaluatiehulp. |
-   | `FOUNDRY_MODEL` | Modeldeployment waarop de **agents** draaien (bijvoorbeeld `gpt-5.1`). |
-   | `VECTOR_STORE_ID` | De vector store van de werknemersdirectory gemaakt in Les 2 |
-   | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | Modeldeployment gebruikt **door de evaluators** (standaard `FOUNDRY_MODEL`, dan `gpt-5.1`) |
+   | `FOUNDRY_PROJECT_ENDPOINT` | Het eindpunt van je Foundry-project (`https://<account>.services.ai.azure.com/api/projects/<project>`). Wordt gelezen door de agents' `FoundryChatClient` **en** de evaluatiehelper. |
+   | `FOUNDRY_MODEL` | Modelimplementatie waarop de **agents** draaien (bijv. `gpt-5.1`). |
+   | `FOUNDRY_CODING_MODEL` | Implementatie voor codeerverzoeken (heeft standaard de waarde `gpt-5-codex`). |
+   | `VECTOR_STORE_ID` | De vectorstore voor de werknemersdirectory die in Les 2 is gemaakt |
+   | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | Modelimplementatie die wordt gebruikt **door de evaluators** (heeft standaard de waarde `FOUNDRY_MODEL`, daarna `gpt-5.1`) |
 
-> De agents gebruiken `FoundryChatClient`, die config leest van de `FOUNDRY_`-gepreficeerde
-> variabelen (`FOUNDRY_PROJECT_ENDPOINT`, `FOUNDRY_MODEL`). De cloud evaluatiehulp
-> gebruikt de `azure-ai-projects` SDK en valt terug op `FOUNDRY_PROJECT_ENDPOINT` als
-> `AZURE_AI_PROJECT_ENDPOINT` niet is ingesteld — dus de twee `FOUNDRY_` variabelen zijn genoeg om
-> de hele les uit te voeren.
->
-> De evaluators zelf worden aangedreven door een model, dus `AZURE_AI_MODEL_DEPLOYMENT_NAME`
-> bepaalt welke deployment het oordeel velt — dit hoeft niet hetzelfde model te zijn als dat jouw
+> De evaluators worden zelf ook aangedreven door een model, dus `AZURE_AI_MODEL_DEPLOYMENT_NAME`
+> bepaalt welke implementatie de beoordeling uitvoert — dit hoeft niet hetzelfde model te zijn dat je
 > agents gebruiken.
 
 ---
 
 ## De workflow die we evalueren
 
-Om iets te evalueren, moet je het eerst draaien. Deze les hergebruikt de **Developer Onboarding**
-multi-agent workflow: een **triage** coördinator draagt over aan drie specialisten.
+Om iets te evalueren, moet je het eerst uitvoeren. In deze les wordt de **Developer Onboarding**
+multi-agentworkflow hergebruikt: een **triage** coördinator draagt het werk over aan drie specialisten.
 
 ```mermaid
 flowchart TD
-    User([Nieuwe ontwikkelaar]) --> Triage[Triage Agent<br/>coördinator]
-    Triage -->|org / mensen vragen| Employee[Medewerker Zoekagent<br/>bestand-zoektool]
-    Triage -->|training / leren| Learning[Leeragent<br/>Microsoft Learn MCP]
-    Triage -->|codeerhulp| Learning
-    Learning -->|hands-off met context| Coding[Codeeragent<br/>code generatie]
-    Employee -. captured responses .-> Evals[(Foundry<br/>Evaluaties)]
+    User([New developer]) --> Triage[Triage Agent<br/>coordinator]
+    Triage -->|org / people questions| Employee[Employee Search Agent<br/>file-search tool]
+    Triage -->|training / learning| Learning[Learning Agent<br/>Microsoft Learn MCP]
+    Triage -->|coding help| Learning
+    Learning -->|hands off with context| Coding[Coding Agent<br/>code generation]
+    Employee -. captured responses .-> Evals[(Foundry<br/>Evaluations)]
     Learning -. captured responses .-> Evals
     Coding -. captured responses .-> Evals
     Triage -. captured responses .-> Evals
 ```
 
-De workflow is gebouwd met de Microsoft Agent Framework's **handoff** orkestratie. Het kernidee
-voor evaluatie is dat **elke beurt van een agent server-side wordt opgeslagen** en geïdentificeerd door een
-`response_id`. Die IDs zijn wat we aan de evaluatieservice doorgeven.
+De workflow is gebouwd met de **handoff** orchestratie van Microsoft Agent Framework. Het belangrijkste
+idee voor evaluatie is dat **elke beurt van een agent server-side wordt opgeslagen** en wordt geïdentificeerd met een
+`response_id`. Deze ID's geven we door aan de evaluatieservice.
 
 ---
 
-## De evaluatie-pijplijn, stap voor stap
+## De evaluatiepipeline, stap voor stap
 
-[`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py) implementeert een zes-stappen pijplijn. Dit is wat elke stap doet
-en waarom.
+[`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py) voert een pipeline met zes stappen uit. Dit doet elke stap
+en daarom.
 
-### Stap 1 — Draai de workflow en volg de response-ID's
+### Stap 1 — Voer de workflow uit en houd respons-ID's bij
 
-De workflow wordt uitgevoerd met `run_stream(...)`, en terwijl events terugstromen registreert de code de
-`response_id` en `conversation_id` die door elke agent zijn geproduceerd. Opgeslagen responses zijn het ruwe
-materiaal voor evaluatie — je beoordeelt *echte* productie-achtige antwoorden, niet hergegenereerde
-versies.
+Het voorbeeld geeft `store=True` mee in de standaardopties van elke agent en voert `workflow.run(query, stream=True)`uit. Voor elke agent worden alle unieke `AgentResponseUpdate.response_id`bijgehouden. Een respons-ID identificeert één opgeslagen modelrespons, niet een volledig gesprek. Opgeslagen responses zijn het onbewerkte
+materiaal voor evaluatie — je beoordeelt *echte* responses die de productie weerspiegelen, geen opnieuw gegenereerde
+responses.
 
-### Stap 2 — Vat samen wat opgenomen is
+### Stap 2 — Vat vastgelegde gegevens samen
 
-Een korte samenvatting print hoeveel responses elke agent geproduceerd heeft, zodat je kunt bevestigen dat de workflow
+Er wordt een kort overzicht afgedrukt van het aantal responses dat elke agent heeft geproduceerd, zodat je kunt controleren of de workflow
 daadwerkelijk de agents heeft gebruikt die je wilt beoordelen.
 
 ### Stap 3 — Haal de laatste responses op
 
-Voor elke agent wordt de laatste `response_id` opgehaald via de OpenAI-compatibele client van het project
-(`project_client.get_openai_client().responses.retrieve(...)`) zodat je de
-tekst kunt bekijken die beoordeeld gaat worden.
+Voor elke agent wordt de laatste `response_id` opgehaald via de OpenAI-compatibele
+client van het project (`project_client.get_openai_client().responses.retrieve(...)`) zodat je een voorbeeld kunt bekijken van de
+tekst die wordt beoordeeld.
 
-### Stap 4 — Maak de evaluatie aan
+### Stap 4 — Maak de evaluatie
 
-Er wordt een evaluatie aangemaakt met vier **ingebouwde Foundry evaluators**:
+Er wordt een evaluatie gemaakt met vier **ingebouwde evaluators van Foundry**:
 
-| Evaluator | `evaluator_name` | Wat het meet |
+| Evaluator | `evaluator_name` | Wat deze meet |
 |-----------|------------------|------------------|
-| Relevantie | `builtin.relevance` | Beantwoordt de reactie aan het verzoek van de gebruiker? |
-| Gegrondheid | `builtin.groundedness` | Wordt de reactie ondersteund door opgehaalde/toolgegevens (niet gefantaseerd)? |
-| Nauwkeurigheid van tool-aanroep | `builtin.tool_call_accuracy` | Werden de juiste tools aangeroepen met de juiste argumenten? |
-| Gebruik van tool-uitvoer | `builtin.tool_output_utilization` | Heeft de agent daadwerkelijk de toolresultaten gebruikt in zijn antwoord? |
+| Relevantie | `builtin.relevance` | Beantwoordt de respons het verzoek van de gebruiker? |
+| Gegrondheid | `builtin.groundedness` | Wordt de respons ondersteund door opgehaalde/toolgegevens (en is deze niet gehallucineerd)? |
+| Nauwkeurigheid van toolaanroepen | `builtin.tool_call_accuracy` | Zijn de juiste tools met de juiste argumenten aangeroepen? |
+| Gebruik van tooluitvoer | `builtin.tool_output_utilization` | Heeft de agent de toolresultaten daadwerkelijk in zijn antwoord gebruikt? |
 
-Elke evaluator wordt geïnitialiseerd met de implementatie genoemd in `AZURE_AI_MODEL_DEPLOYMENT_NAME`.
+Elke evaluator wordt geïnitialiseerd met de implementatie die is opgegeven door `AZURE_AI_MODEL_DEPLOYMENT_NAME`.
 
-> **Waarom deze vier?** Relevantie en gegrondheid meten de *antwoordkwaliteit*; de twee tool
-> evaluators meten *agentgedrag* — het deel dat traditionele NLP-metrieken volledig missen. Voor een
-> tool-gebruikend, multi-agent systeem zijn tool-metrieken vaak waar de echte regressies verbergen.
+> **Waarom deze vier?** Relevantie en gegrondheid meten de *kwaliteit van het antwoord*; de twee evaluators voor tools meten
+> agentisch gedrag *— het aspect dat traditionele NLP-statistieken volledig missen. Bij een* systeem met tools en meerdere agents zijn toolstatistieken vaak de plek waar echte regressies verborgen zitten.
+> Voor een systeem met tools en meerdere agents zijn toolstatistieken vaak de plek waar echte regressies verborgen zitten.
 
 ### Stap 5 — Voer de evaluatie uit
 
 De vastgelegde `response_id`s worden doorgegeven aan `evals.runs.create(...)` als gegevensbron. De
-service speelt elke opgeslagen reactie opnieuw af via elke evaluator.
+service speelt elke opgeslagen respons opnieuw af via elke evaluator.
 
-### Stap 6 — Monitor en lees resultaten
+### Stap 6 — Houd de voortgang bij en lees de resultaten
 
-De code vraagt de run op totdat deze `completed` of `failed` is, en print vervolgens de resultaat-aantallen en een
-**`report_url`** — een diepgaande link naar het Foundry-portaal waar je per-metriek scores,
-slagen/falen tellingen en individuele beoordeelde reacties kunt inspecteren.
+Na voltooiing drukt het voorbeeld het aantal resultaten af en een
+**`report_url`** — een directe link naar de Foundry-portal waar je scores per metriek,
+geslaagde/en mislukte aantallen en afzonderlijk beoordeelde responses kunt bekijken. Een mislukte of geannuleerde uitvoering veroorzaakt een fout. Het voorbeeld stopt na 15 minuten met het controleren van de voortgang; hiermee wordt de clouduitvoering **niet** geannuleerd. Gebruik de afgedrukte ID om de portal te controleren.
 
 ---
 
 ## Voer het uit
 
 ```bash
-cd lesson-3-agent-evals
-python agent-evals.py
+python lesson-3-agent-evals/agent-evals.py
 ```
 
-Standaard evalueert het de eerste voorbeeldvraag
-(`"Ik ben nieuw hier! Heeft hier iemand bij Microsoft gewerkt?"`). Twee extra multi-intent voorbeeldvragen
-zijn opgenomen in `run_evaluation_workflow()` — wissel de `query` variabele om routing-scenario's te proberen
-die meer agenten in één run betrekken.
+Standaard worden de eerste voorbeeldquery
+(`"I'm new here! Has anyone worked at Microsoft here?"`)geëvalueerd. Er zijn nog twee voorbeeldquery's voor leren en coderen
+opgenomen in `run_evaluation_workflow()` — vervang de `query` variabele om routeringsscenario's uit te proberen
+waarbij meerdere agents in één uitvoering worden gebruikt.
 
 Verwachte console-uitvoer:
 
@@ -184,47 +176,46 @@ Step 6: Monitoring Evaluation
 
 ---
 
-## Observeerbaarheid en tracing
+## Observability en tracering
 
-Evaluaties vertellen je *hoe goed* de reacties waren; **observeerbaarheid** vertelt je *wat er gebeurde*
-om ze te produceren — elke agent-sprong, tool-aanroep, token-telling en vertraging. In Microsoft Foundry,
-sturen agent-runs OpenTelemetry-traces uit die je in het portaal kunt bekijken, en het Agent Framework kan
-ze exporteren naar Azure Monitor / Application Insights met één enkele aanroep:
+Evaluaties vertellen je *hoe goed* de responses waren; **observability** vertelt je *wat er is gebeurd*
+om ze te produceren. Het evaluatiescript gebruikt opgeslagen respons-ID's, schakelt tracering niet in en vereist geen Application Insights-resource. Als je dit wilt inschakelen, verbind je Application Insights met het project, installeer je de optionele exporter in je virtuele omgeving en schakel je deze eenmalig in `create_agents`, direct na het aanmaken van `triage_client`:
 
-```python
-from agent_framework.foundry import FoundryChatClient
-
-client = FoundryChatClient()
-client.configure_azure_monitor()   # exporteer sporen + statistieken naar Application Insights
+```bash
+python -m pip install "azure-monitor-opentelemetry>=1.8.10,<2"
 ```
 
-Gebruik tracing om een slechte evaluatiescore te **debuggen**: wanneer gegrondheid daalt, toont de trace
-of de bestand-zoektool niks teruggaf, of data teruggaf die de agent vervolgens negeerde (wat precies is
-wat het gebruik van tool-uitvoer beoordeelt).
+```python
+await triage_client.configure_azure_monitor(enable_sensitive_data=False)
+```
+
+Gebruik tracering om een slechte score te onderzoeken: heeft de werknemersagent bijvoorbeeld überhaupt bestandzoeken aangeroepen? Schakel het vastleggen van gevoelige inhoud uit als je met echte werknemersgegevens werkt. Voor het opnemen en bewaren van telemetrie kunnen kosten in rekening worden gebracht.
 
 ---
 
-## Van "runs" naar "goed": hoe je dit in de praktijk gebruikt
+## Van 'uitvoeren' naar 'goed': hoe je dit in de praktijk gebruikt
 
-- **Pre-release poort.** Voer evaluaties uit op een vaste set representatieve vragen voordat je
-  een nieuwe prompt of model promoot. Vergelijk scores met de vorige versie — behandel een daling als een
+- **Poort vóór release.** Voer evaluaties uit op een vaste set representatieve query's voordat je
+  een nieuwe prompt of een nieuw model promoveert. Vergelijk de scores met de vorige versie — beschouw een daling als een
   regressie.
-- **Nachtelijke kwaliteitsindicator.** Plan de evaluatie om afwijkingen door data- of afhankelijkheids-
-  wijzigingen te detecteren.
-- **Combineer met smoke tests.** De [Les 4 smoke test](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
-  is jouw snelle poort per implementatie; evaluaties zijn de tragere, diepere kwaliteitscontrole. Voer de goedkope
-  uit bij elke merge en de duurdere volgens schema of vóór release.
+- **Kwaliteitssignaal voor nachtelijke runs.** Plan de evaluatie in om afwijkingen door wijzigingen in gegevens of afhankelijkheden
+  op te sporen.
+- **Combineer met smoketests.** Voer de [smoketest uit Les 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
+  tegen een geïmplementeerd eindpunt. Gebruik evaluaties volgens een schema of vóór een release voor een grondigere kwaliteitscontrole; in deze cursus wordt geen van beide live controles automatisch bij elke merge uitgevoerd.
 
 ---
 
-## Modernisatie-opmerking
+## Opmerking over SDK-compatibiliteit
 
-Dit voorbeeld wordt gemigreerd naar de huidige Microsoft Agent Framework Foundry API 
-(`agent_framework.foundry`). Als je de code bijwerkt, zie dan de repository-root
-[`MIGRATION-GUIDE.md`](../MIGRATION-GUIDE.md) voor de geverifieerde voor/na import- en client-
-mappings (bijvoorbeeld `AzureAIClient` -> `FoundryChatClient`, en constructie van hosted-tool via
-`client.get_file_search_tool(...)` / `client.get_mcp_tool(...)`). De evaluatieconcepten en
-de zesstappenpipeline hierboven blijven ongewijzigd door die migratie.
+Het voorbeeld gebruikt de OpenAI-client die aan het project is gekoppeld en het [evaluatiecontract voor opgeslagen responses](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation-deployed-interactions). Gebruik de vastgezette afhankelijkheden van de cursus wanneer je de uitleg volgt. Als een metriek voor een specifieke tool geen score heeft, controleer dan of die respons daadwerkelijk een toolaanroep of de uitvoer ervan bevatte; een antwoord dat alleen uit een overdracht bestaat, is geen volledig antwoord.
+
+De OpenAI-clientbibliotheek kan een waarschuwing over veroudering van de Evals API van OpenAI weergeven. Dit voorbeeld roept **het eindpunt van je Foundry-project aan**, en niet `api.openai.com`; gebruik de Microsoft Foundry-handleiding hierboven voor het servicecontract van Azure.
+
+---
+
+## Waar nu naartoe
+
+Evaluatie stopt niet na de lancering. [Les 12](../lesson-12-production-monitoring/README.md) evalueert live verkeer continu, [Les 9](../lesson-9-agent-optimizer/README.md) gebruikt een evaluatiedataset om een agent automatisch te verbeteren (preview), en [Les 13](../lesson-13-agent-cicd/README.md) maakt van evaluaties en smoketests poorten voor pull-aanvragen.
 
 ---
 
@@ -232,9 +223,17 @@ de zesstappenpipeline hierboven blijven ongewijzigd door die migratie.
 
 - [Generatieve AI-modellen en -toepassingen evalueren (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-approach-gen-ai)
 - [Ingebouwde evaluators voor generatieve AI](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-evaluators/agent-evaluators)
-- [Observeerbaarheid in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/observability)
+- [Observability in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/observability)
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
-- [Agent overdracht orchestratie](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff)
+- [Agent-handofforchestratie](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff)
+- [Overzicht van Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Promptagents in Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [De Microsoft Copilot-harnas gebruiken met promptagents (preview)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Aankondiging van het Microsoft Copilot-harnas en veerkracht van gehoste agents](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agents aangedreven door het Microsoft Copilot-harnas in Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Declaratieve agents en agents met een aangepaste engine vergelijken voor Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Integratie van Microsoft Agent Framework met Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Overzicht van agenttracering en kostenoverwegingen](https://learn.microsoft.com/en-us/azure/foundry/observability/concepts/trace-agent-concept)
 
 ---
 

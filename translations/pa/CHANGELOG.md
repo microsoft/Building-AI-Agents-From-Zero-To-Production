@@ -1,74 +1,197 @@
-# ਚੇਂਜਲੌਗ
+# ਤਬਦੀਲੀਆਂ ਦਾ ਲੇਖਾ
 
-ਇੱਥੇ **Building AI Agents from Zero to Production** ਵਿੱਚ ਹੋਏ ਸਾਰੇ ਮਹੱਤਵਪੂਰਨ ਬਦਲਾਅ ਦਰਜ ਹਨ।
+ਵਿੱਚ ਹੋਈਆਂ ਸਾਰੀਆਂ ਮਹੱਤਵਪੂਰਨ ਤਬਦੀਲੀਆਂ **ਸਿਫ਼ਰ ਤੋਂ ਪ੍ਰੋਡਕਸ਼ਨ ਤੱਕ AI ਏਜੰਟ ਬਣਾਉਣਾ** ਦਾ ਵੇਰਵਾ ਇੱਥੇ ਦਿੱਤਾ ਗਿਆ ਹੈ।
 
-ਫਾਰਮੈਟ [ਚੇਂਜਲੌਗ ਰੱਖੋ](https://keepachangelog.com/en/1.1.0/) ਦੇ ਆਧਾਰ 'ਤੇ ਹੈ।
-ਇਹ ਕੋਰਸ ਇੱਕ ਜੀਵੰਤ ਪਾਠਕ੍ਰਮ ਹੈ ਨਾ ਕਿ ਵਰਜਨ ਵਾਲੇ ਸੌਫਟਵੇਅਰ ਪੈਕੇਜ, ਇਸ ਲਈ ਐਨਟ੍ਰੀਆਂ ਗਰੁੱਪ ਕੀਤੀਆਂ ਜਾਂਦੀਆਂ ਹਨ
-ਕਿਸੇ ਸੈੱਟ ਬਦਲਾਅ ਦੇ ਲੈਂਡ ਹੋਣ ਦੀ ਤਾਰੀਖ ਅਨੁਸਾਰ ਨਾ ਕਿ ਸੈਮੈਂਟਿਕ ਵਰਜਨ ਨੰਬਰ ਅਨੁਸਾਰ।
+ਇਸਦਾ ਫਾਰਮੈਟ ਆਧਾਰਿਤ ਹੈ [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+ਇਹ ਕੋਰਸ ਸੰਸਕਰਣਾਂ ਵਾਲੇ ਸੌਫਟਵੇਅਰ ਪੈਕੇਜ ਦੀ ਬਜਾਏ ਲਗਾਤਾਰ ਵਿਕਸਤ ਹੁੰਦਾ ਪਾਠਕ੍ਰਮ ਹੈ, ਇਸ ਲਈ ਐਂਟਰੀਆਂ ਨੂੰ
+ਤਬਦੀਲੀਆਂ ਦੇ ਸਮੂਹ ਲਾਗੂ ਹੋਣ ਦੀ ਮਿਤੀ ਅਨੁਸਾਰ ਰੱਖਿਆ ਗਿਆ ਹੈ, ਨਾ ਕਿ ਅਰਥਾਤਮਕ ਸੰਸਕਰਣ ਨੰਬਰ ਅਨੁਸਾਰ।
 
-## [ਅਣ-ਰਿਲੀਜ਼]
+## 10 ਦਸੰਬਰ 2026
 
-### ਸ਼ਾਮਲ ਕੀਤੇ ਗਏ
-- **Repository hygiene for public sharing** — hardened `.gitignore` with a dedicated
-  Python / notebooks / secrets / OS section (env-file variants, `.pytest_cache/`, `.mypy_cache/`,
-  `.ruff_cache/`, `.ipynb_checkpoints/`, `*.egg-info/`), while keeping every `*.env.example`
-  tracked. Added this `CHANGELOG.md`, an `AGENTS.md` contributor/agent guide, and course skill
-  files.
+- ਸ਼ਾਮਲ ਕੀਤਾ [ਪਾਠ 8: ਆਪਣੇ AKS ਕਲੱਸਟਰ ਉੱਤੇ ਹੋਸਟ ਕੀਤੇ ਏਜੰਟ](./lesson-8-hosted-agents-on-aks/README.md)
+  ਲਈ **ਪੂਰਵਦਰਸ਼ਨ** ਆਪਣਾ AKS ਵਰਤੋ ਵਿਕਲਪ। ਇਸ ਵਿੱਚ ਦੱਸਿਆ ਗਿਆ ਹੈ ਕਿ ਇਹ ਕਦੋਂ ਚੁਣਨਾ ਹੈ, ਸਾਂਝਾ ਕਾਰਜ-
+  ਮਾਡਲ ਅਤੇ ਪਛਾਣਾਂ, ਪੂਰਵਦਰਸ਼ਨ ਦੀਆਂ ਸੀਮਾਵਾਂ (ਜਿਨ੍ਹਾਂ ਵਿੱਚ ਸਰੋਤ-ਕੋਡ ਡਿਪਲੌਇਮੈਂਟ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ
+  ਕੰਟੇਨਰ ਇਮੇਜ ਲੋੜੀਂਦੀ ਹੈ)ਨੈੱਟਵਰਕਿੰਗ ਅਤੇ ਇਜਾਜ਼ਤਾਂ, ਅਤੇ ਡਿਪਲੌਇ, ਵਰਤੋਂ ਅਤੇ ਨਿਗਰਾਨੀ
+  ਵਾਕਥਰੂ ਸ਼ਾਮਲ ਹਨ। ਇਸ ਵਿੱਚ ਕੰਟੇਨਰ-ਆਧਾਰਿਤ ਨਮੂਨਾ ਏਜੰਟ ਹੈ, ਜੋ `azure.yaml` ਵਰਤਦਾ ਹੈ
+  `agentHosting`ਅਤੇ ਇੱਕ ਆਫ਼ਲਾਈਨ `aks_preflight.py` ਟੂਲ ਹੈ ਜੋ AKS ਕਲੱਸਟਰ ਨੂੰ
+  ਦਸਤਾਵੇਜ਼ੀਕ੍ਰਿਤ ਲੋੜਾਂ ਨਾਲ ਜਾਂਚਦਾ ਹੈ। ਨਵੀਂ `aks-hosted-agents` ਸਕਿੱਲ ਅਤੇ ਆਫ਼ਲਾਈਨ ਟੈਸਟ ਸ਼ਾਮਲ ਹਨ।
+  ਨਮੂਨਾ ਏਜੰਟ ਅਤੇ ਇਸਦੀ ਕੰਟੇਨਰ ਇਮੇਜ ਨੂੰ AKS ਤੋਂ ਬਾਹਰ ਇੱਕ ਲਾਈਵ `gpt-5.1` ਡਿਪਲੌਇਮੈਂਟ ਉੱਤੇ ਚਲਾਇਆ ਗਿਆ।
+  ਕਲੱਸਟਰ ਦੀ ਵਿਵਸਥਾ, AKS ਉੱਤੇ ਡਿਪਲੌਇਮੈਂਟ ਅਤੇ ਨਿਗਰਾਨੀ Microsoft Learn ਅਤੇ ਅਧਿਕਾਰਕ
+  ਨਮੂਨੇ ਅਨੁਸਾਰ ਹਨ; ਇਨ੍ਹਾਂ ਨੂੰ ਸ਼ੁਰੂ ਤੋਂ ਅੰਤ ਤੱਕ ਨਹੀਂ ਚਲਾਇਆ ਗਿਆ, ਕਿਉਂਕਿ ਇਸ ਲਈ ਪੂਰਵਦਰਸ਼ਨ-ਸਮਰੱਥ ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਅਤੇ
+  ਬਿਲਯੋਗ Kata ਨੋਡ ਲੋੜੀਂਦੇ ਹਨ।
+- ਸ਼ਾਮਲ ਕੀਤਾ ਇੱਕ [ਸੰਭਾਲਿਆ ਹੋਇਆ ਪ੍ਰੌਮਪਟ ਏਜੰਟ ਅਤੇ Microsoft Copilot ਹਾਰਨੈੱਸ ਲੈਬ](./lesson-2-agent-development/saved-agents/README.md).
+  ਸਿੱਖਣ ਵਾਲੇ ਸੰਸਕਰਣ-ਨਿਯੰਤਰਿਤ ਪ੍ਰੌਮਪਟ ਪਰਿਭਾਸ਼ਾ, ਪ੍ਰਤੀ-ਗੱਲਬਾਤ
+  ਫ਼ਾਈਲ ਵਰਕਸਪੇਸ ਵਾਲੇ ਪੂਰਵਦਰਸ਼ਨ ਹਾਰਨੈੱਸ, ਅਤੇ ਮੌਜੂਦਾ ਹੋਸਟ ਕੀਤੇ Python ਰਨਟਾਈਮ ਦੀ ਤੁਲਨਾ ਕਰ ਸਕਦੇ ਹਨ। ਹਾਰਨੈੱਸ ਨਮੂਨਾ ਫ਼ਾਈਲ ਪੜ੍ਹਨ/ਲਿਖਣ
+  ਦੀ ਸਮਰੱਥਾ ਦਿੰਦਾ ਹੈ, ਪਰ ਸ਼ੈੱਲ ਕਮਾਂਡਾਂ, ਵੈੱਬ ਤੋਂ ਡਾਟਾ ਲੈਣ ਜਾਂ ਸਬਏਜੰਟਾਂ ਦੀ ਸਮਰੱਥਾ ਨਹੀਂ ਦਿੰਦਾ।
+- ਚੱਲਣਯੋਗ ਨਮੂਨਿਆਂ ਨੂੰ ਅਨੁਕੂਲ, ਪਿੰਨ ਕੀਤੇ SDK ਹਿੱਸਿਆਂ ਲਈ ਅੱਪਡੇਟ ਕੀਤਾ। DevUI ਰਜਿਸਟ੍ਰੇਸ਼ਨ,
+  ਵੈਕਟਰ-ਸਟੋਰ ਇੰਡੈਕਸਿੰਗ, ਮੁਲਾਂਕਣ ਇਨਪੁੱਟ, ਹੋਸਟ ਕੀਤੇ ਡਿਪਲੌਇਮੈਂਟ, ChatKit ਗੱਲਬਾਤ ਰੀਪਲੇ,
+  ਪ੍ਰਮਾਣਿਤ Toolbox ਖੋਜ ਅਤੇ A2A ਬੇਨਤੀ/ਜਵਾਬ ਸੰਭਾਲ ਠੀਕ ਕੀਤੀ।
+- ਵਧਾਈ [ਕੋਰਸ CI ਨੂੰ](./README.md#validate-the-samples) ਬਾਈਟ-ਕੰਪਾਇਲੇਸ਼ਨ ਅਤੇ ਬਦਲੇ ਹੋਏ ਦਸਤਾਵੇਜ਼ਾਂ ਦੇ
+  ਲਿੰਕਾਂ ਤੋਂ ਅੱਗੇ ਵਧਾ ਕੇ ਰਨਟਾਈਮ ਕਾਂਟ੍ਰੈਕਟ ਟੈਸਟਾਂ, ਫਰੰਟਐਂਡ ਜਾਂਚਾਂ, ਕੰਟੇਨਰ ਬਿਲਡਾਂ ਤੱਕ ਲਿਆਂਦਾ, ਜੋ ਪਾਠ 4 ਦੇ ਹੋਸਟ ਕੀਤੇ
+  ਅਤੇ ਪਾਠ 8 ਦੇ AKS ਏਜੰਟ ਚਲਾਉਂਦੇ ਹਨ; ਨਾਲੇ azd ਪਰਿਭਾਸ਼ਾ ਜਾਂਚਾਂ ਅਤੇ ਸਾਰੇ ਸੰਭਾਲੇ Markdown ਦੀ ਜਾਂਚ ਵੀ ਸ਼ਾਮਲ ਕੀਤੀ।
+  ਪੁੱਲ ਬੇਨਤੀਆਂ ਅਤੇ ਹਫ਼ਤਾਵਾਰੀ ਰਨ ਲਈ Azure ਪ੍ਰਮਾਣ-ਪੱਤਰਾਂ ਦੀ ਲੋੜ ਨਹੀਂ। ਵੱਖਰਾ ਹੱਥੀਂ ਸਮੋਕ ਟੈਸਟ
+  ਮੌਜੂਦਾ ਹੋਸਟ ਕੀਤੇ, ਡਿਫ਼ਾਲਟ ਪ੍ਰੌਮਪਟ ਜਾਂ ਪ੍ਰਬੰਧਿਤ ਹਾਰਨੈੱਸ ਡਿਪਲੌਇਮੈਂਟ ਨੂੰ ਨਿਸ਼ਾਨਾ ਬਣਾ ਸਕਦਾ ਹੈ। GitHub Actions
+  ਵਰਕਫ਼ਲੋਜ਼ ਨੂੰ actionlint ਨਾਲ ਲਿੰਟ ਕੀਤਾ ਜਾਂਦਾ ਹੈ, ਜਿਸ ਵਿੱਚ ਪਾਠ 13 ਦੇ ਡਿਪਲੌਇਮੈਂਟ ਅਤੇ ਮੁਲਾਂਕਣ ਟੈਂਪਲੇਟ ਵੀ ਸ਼ਾਮਲ ਹਨ।
+  ਪਹਿਲੀ GitHub-ਹੋਸਟ ਕੀਤੀ ਰਨ ਵਿੱਚ ਦੋ ਅਜਿਹੀਆਂ ਖਾਮੀਆਂ ਮਿਲੀਆਂ ਜੋ ਸਥਾਨਕ ਰਨਾਂ ਵਿੱਚ ਨਹੀਂ ਮਿਲੀਆਂ: lychee 0.24 ਨੇ ਆਪਣਾ ਆਰਕਾਈਵ ਮੁੜ ਪੈਕੇਜ ਕੀਤਾ,
+  ਇਸ ਲਈ ਲਿੰਕ ਜਾਂਚਕਰਤਾ ਨੂੰ `lychee-action` 2.9.0 ਉੱਤੇ ਲਿਆਂਦਾ ਗਿਆ, ਅਤੇ ਕੰਟੇਨਰ ਜਾਂਚਾਂ
+  ਹੁਣ ਕਿਸੇ ਵੀ ਕਨੈਕਸ਼ਨ ਗਲਤੀ ਉੱਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰਦੀਆਂ ਹਨ, ਕਿਉਂਕਿ Linux ਉੱਤੇ Docker ਪ੍ਰਕਾਸ਼ਿਤ ਪੋਰਟ ਨਾਲ ਕਨੈਕਸ਼ਨ ਰੀਸੈੱਟ ਕਰਦਾ ਹੈ
+  ਜਦ ਤੱਕ ਕੰਟੇਨਰ ਦੇ ਅੰਦਰ ਸਰਵਰ ਸੁਣਨਾ ਸ਼ੁਰੂ ਨਹੀਂ ਕਰਦਾ।
+- Dependabot ਨੂੰ GitHub Actions ਤੋਂ ਅੱਗੇ ਵਧਾ ਕੇ Python ਦੀਆਂ ਸੱਤ ਪਿੰਨ ਕੀਤੀਆਂ ਲੋੜਾਂ ਵਾਲੀਆਂ ਸੂਚੀਆਂ, ChatKit
+  ਫਰੰਟਐਂਡ ਅਤੇ ਕੰਟੇਨਰ ਬੇਸ ਇਮੇਜਾਂ ਤੱਕ ਫੈਲਾਇਆ। ਅੱਪਡੇਟਾਂ ਨੂੰ ਹਫ਼ਤਾਵਾਰੀ ਪੁੱਲ ਬੇਨਤੀਆਂ ਵਿੱਚ ਸਮੂਹਬੱਧ ਕੀਤਾ ਜਾਂਦਾ ਹੈ, ਅਤੇ
+  ਸੱਤ ਦਿਨਾਂ ਦੇ ਉਡੀਕ-ਸਮੇਂ ਤੋਂ ਬਾਅਦ, ਤਾਂ ਜੋ ਕੋਰਸ ਦੀ ਜਾਂਚ-ਵਰਕਫ਼ਲੋ ਉਨ੍ਹਾਂ ਦੇ ਮਰਜ ਹੋਣ ਤੋਂ ਪਹਿਲਾਂ ਉਨ੍ਹਾਂ ਦੀ ਜਾਂਚ ਕਰੇ।
+- ਪ੍ਰਮਾਣਿਤ ਟੂਲਚੇਨ ਨੂੰ **azd 1.40.2** ਅਤੇ **Foundry agents extension 1.3.1**
+  (ਪਹਿਲਾਂ ਦੇ `1.0.0-beta.22`)ਸੰਸਕਰਣਾਂ ਤੋਂ ਬਦਲਿਆ। ਪੁੱਲ ਬੇਨਤੀਆਂ ਇਨ੍ਹਾਂ ਪਿੰਨ ਕੀਤੇ ਸੰਸਕਰਣਾਂ ਦੀ ਜਾਂਚ ਕਰਦੀਆਂ ਹਨ। ਹਫ਼ਤਾਵਾਰੀ ਰਨ ਇਹ ਵੀ ਜਾਂਚਦੀ ਹੈ
+  ਸਭ ਤੋਂ ਨਵੇਂ azd ਅਤੇ `azd ext install microsoft.foundry`ਦੀ, ਜੋ ਇੰਸਟਾਲ ਕਰਨ ਦਾ ਉਹ ਤਰੀਕਾ ਹੈ ਜੋ ਪਾਠ ਸਿਖਾਉਂਦੇ ਹਨ
+  ਤਾਂ ਜੋ ਉੱਪਰੀ ਸਰੋਤ ਦੀ ਨਵੀਂ ਰਿਲੀਜ਼ ਸਿੱਖਣ ਵਾਲਿਆਂ ਤੱਕ ਪਹੁੰਚਣ ਤੋਂ ਪਹਿਲਾਂ ਇੱਥੇ ਦਿਖਾਈ ਦੇਵੇ।
+  `microsoft.foundry` ਬੰਡਲ ਵਿੱਚ Beta evaluations extension ਸ਼ਾਮਲ ਨਹੀਂ ਹੈ
+  (`azure.ai.evaluations`ਜਿਸਦੀ ਵਰਤੋਂ `azd ai eval`) ਜਾਂ Beta dataset extension ਕਰਦਾ ਹੈ
+  (`azure.ai.dataset`ਜਿਸਦੀ ਵਰਤੋਂ `azd ai dataset`)ਕਰਦਾ ਹੈ; ਜਿਨ੍ਹਾਂ ਪਾਠਾਂ ਨੂੰ ਇਨ੍ਹਾਂ ਦੀ ਲੋੜ ਹੈ, ਉਹ ਇਨ੍ਹਾਂ ਨੂੰ ਸਪਸ਼ਟ ਤੌਰ ਉੱਤੇ ਇੰਸਟਾਲ ਕਰਦੇ ਹਨ।
+  ਸਾਫ਼ ਇੰਸਟਾਲ ਰਨ ਵਿੱਚ ਪਤਾ ਲੱਗਾ ਕਿ ਪਾਠ 9 ਦੀ ਸਫ਼ਾਈ ਵਿੱਚ dataset ਕਮਾਂਡਾਂ ਦਸਤਾਵੇਜ਼ੀਕਰਨ ਜਾਂਚ ਵਿੱਚ ਫੇਲ੍ਹ ਹੋਈਆਂ
+  ਜਦ ਤੱਕ ਉਸ ਐਕਸਟੈਂਸ਼ਨ ਨੂੰ ਪਿੰਨ ਨਹੀਂ ਕੀਤਾ ਗਿਆ।
+- ਆਫ਼ਲਾਈਨ ਰਿਪੋਜ਼ਟਰੀ ਕਾਂਟ੍ਰੈਕਟ ਟੈਸਟ ਸ਼ਾਮਲ ਕੀਤੇ (`tests/test_repository_contracts.py`). CI
+  ਜਾਂਚ ਨੂੰ ਜਾਣ-ਬੁੱਝ ਕੇ ਖ਼ਰਾਬ ਕੀਤੇ ਮੈਨੀਫੈਸਟ ਉੱਤੇ ਚਲਾਉਣ ਨਾਲ ਪਤਾ ਲੱਗਾ ਕਿ `azd ai agent doctor --local-only` ਇਹ ਜਾਂਚ
+  ਨਹੀਂ ਕਰਦਾ ਕਿ ਕੋਡ ਡਿਪਲੌਇ ਕਰਨ ਲਈ ਐਂਟਰੀ ਪੁਆਇੰਟ ਮੌਜੂਦ ਹੈ ਜਾਂ ਨਹੀਂ; ਇਸ ਲਈ ਟੈਸਟ ਹਰ azd ਪਰਿਭਾਸ਼ਾ ਦੇ ਪ੍ਰੋਜੈਕਟ
+  ਫੋਲਡਰ, ਐਂਟਰੀ ਪੁਆਇੰਟ, Dockerfile ਅਤੇ ਦਸਤਾਵੇਜ਼ੀਕ੍ਰਿਤ ਵੇਰੀਏਬਲ ਜਾਂਚਦੇ ਹਨ। ਜੇ ਕੋਈ ਟੈਸਟ ਸੂਟ
+  CI ਨਾਲ ਜੋੜਿਆ ਨਾ ਹੋਵੇ ਤਾਂ ਇਹ ਫੇਲ੍ਹ ਵੀ ਹੁੰਦੇ ਹਨ, ਅਤੇ ਸਰੋਤਾਂ ਵਿੱਚੋਂ ਰਿਟਾਇਰ ਹੋਏ ਮਾਡਲ, ਪੁਰਾਣੇ ਕਲਾਇੰਟ ਅਤੇ ਲਾਈਵ ਪਛਾਣਾਂ ਜਾਂ ਸੀਕ੍ਰਿਟਾਂ ਦੀ ਖੋਜ ਕਰਦੇ ਹਨ।
+  ਹਰ ਨਿਯਮ ਨੂੰ ਪਹਿਲਾਂ ਤੋਂ ਜੋੜੀ ਗਈ ਉਲੰਘਣਾ ਉੱਤੇ ਫੇਲ੍ਹ ਹੋਣ ਦੀ ਪੁਸ਼ਟੀ ਕੀਤੀ ਗਈ, ਬਿਨਾਂ ਮੇਲ ਖਾਂਦਾ ਮੁੱਲ ਛਾਪੇ।
+- ਦਸਤਾਵੇਜ਼ੀਕਰਨ ਜਾਂਚ ਸ਼ਾਮਲ ਕੀਤੀ, `.github/scripts/check_azd_docs.py`, ਜੋ ਹੱਲ ਕਰਦੀ ਹੈ `azd` ਵਿੱਚ ਦਿੱਤੀਆਂ ਕਮਾਂਡਾਂ ਨੂੰ
+  Markdown ਉਦਾਹਰਨਾਂ ਅਤੇ GitHub Actions `run:` ਬਲਾਕਾਂ ਵਿੱਚ, ਇੰਸਟਾਲ ਕੀਤੇ CLI ਦੇ `--help`ਦੇ ਮੁਕਾਬਲੇ, ਅਤੇ ਫੇਲ੍ਹ ਹੁੰਦੀ ਹੈ
+  ਅਣਜਾਣ ਸਬਕਮਾਂਡ ਜਾਂ ਫ਼ਲੈਗ ਉੱਤੇ। ਇਹ CI ਵਿੱਚ ਪਿੰਨ ਕੀਤੇ ਐਕਸਟੈਂਸ਼ਨ ਸੰਸਕਰਣਾਂ ਨਾਲ ਚੱਲਦੀ ਹੈ
+  `.github/azd-extensions.txt`, ਅਤੇ ਹਫ਼ਤਾਵਾਰੀ ਤੌਰ ਉੱਤੇ ਨਵੀਂ ਰਿਲੀਜ਼ ਨਾਲ, ਤਾਂ ਜੋ ਬਦਲਿਆ ਹੋਇਆ ਫ਼ਲੈਗ
+  ਸਿੱਖਣ ਵਾਲੇ ਦੇ ਸਾਹਮਣੇ ਆਉਣ ਤੋਂ ਪਹਿਲਾਂ ਪਕੜਿਆ ਜਾਵੇ। ਆਖ਼ਰੀ ਸਥਾਨਕ ਰਨ ਵਿੱਚ, ਸਿਰਫ਼ ਪਿੰਨ ਕੀਤੇ ਐਕਸਟੈਂਸ਼ਨਾਂ ਵਾਲੀ ਸਾਫ਼ azd ਸੰਰਚਨਾ ਵਿੱਚ,
+  337 ਕਮਾਂਡਾਂ ਦੀ ਜਾਂਚ ਕੀਤੀ (64 ਵੱਖ-ਵੱਖ) ਬਿਨਾਂ ਪੁਰਾਣੀਆਂ ਕਮਾਂਡਾਂ ਦੇ। ਪਹਿਲਾਂ ਕੀਤੀ ਜਾਂਚ ਵਿੱਚ
+  ਛੇ ਪਹਿਲਾਂ ਤੋਂ ਜੋੜੀਆਂ ਗਲਤੀਆਂ ਵਾਲੇ ਦਸਤਾਵੇਜ਼ ਦੀਆਂ ਸਾਰੀਆਂ ਛੇ ਗਲਤੀਆਂ ਰਿਪੋਰਟ ਹੋਈਆਂ।
+- ਮਾਡਲ ਦਾ ਜੀਵਨ-ਚੱਕਰ ਦਸਤਾਵੇਜ਼ੀਕ੍ਰਿਤ ਕੀਤਾ ਅਤੇ ਹਫ਼ਤਾਵਾਰੀ ਸੁਰੱਖਿਆ ਜਾਂਚ ਜੋੜੀ। Microsoft Learn ਵਿੱਚ `gpt-5-codex` ਰਿਟਾਇਰ ਹੋਣ ਦੀ ਮਿਤੀ
+  17 ਮਾਰਚ 2027 ਅਤੇ `gpt-5.1` 13 ਜੁਲਾਈ 2027 ਦਿੱਤੀ ਗਈ ਹੈ, ਇਸ ਲਈ ਮੁੱਖ README ਅਤੇ `AGENTS.md` ਹੁਣ ਇਹ ਗੱਲ ਦੱਸਦੇ ਹਨ ਅਤੇ
+  ਨਵੇਂ ਮਾਡਲ ਉੱਤੇ ਜਾਣ ਦਾ ਤਰੀਕਾ ਸਮਝਾਉਂਦੇ ਹਨ। `.github/scripts/check_model_lifecycle.py` Learn ਦਾ
+  ਰਿਟਾਇਰਮੈਂਟ ਸ਼ਡਿਊਲ ਪੜ੍ਹਦਾ ਹੈ, ਸਰੋਤਾਂ ਵਿੱਚ ਦੱਸੇ ਹਰ ਮਾਡਲ ਨੂੰ ਲੱਭਦਾ ਹੈ ਅਤੇ ਰਿਟਾਇਰਮੈਂਟ ਤੋਂ 180 ਦਿਨ ਪਹਿਲਾਂ ਚੇਤਾਵਨੀ ਦਿੰਦਾ ਹੈ, ਜਦਕਿ
+  60 ਦਿਨ ਪਹਿਲਾਂ ਫੇਲ੍ਹ ਹੁੰਦਾ ਹੈ। ਇਹ ਪੁੱਲ ਬੇਨਤੀਆਂ ਦੀ ਬਜਾਏ ਹਫ਼ਤਾਵਾਰੀ ਸ਼ਡਿਊਲ ਉੱਤੇ ਚੱਲਦਾ ਹੈ। ਕੋਰਸ ਦੇ ਮਾਡਲ
+  ਆਪਣੇ ਆਪ ਨਹੀਂ ਬਦਲੇ ਗਏ ਅਤੇ ਉਨ੍ਹਾਂ ਮਿਤੀਆਂ ਤੋਂ ਪਹਿਲਾਂ ਫ਼ੈਸਲਾ ਲੈਣਾ ਹਾਲੇ ਵੀ ਲੋੜੀਂਦਾ ਹੈ।
+- ਪਾਠ 1–7 ਨੂੰ ਲਾਈਵ Microsoft Foundry ਪ੍ਰੋਜੈਕਟ ਉੱਤੇ ਚਲਾਇਆ (`gpt-5.1`) ਅਤੇ ਮਿਲੀਆਂ ਸਮੱਸਿਆਵਾਂ ਠੀਕ ਕੀਤੀਆਂ।
+  ਪਾਠ 7 ਦਾ ਕਲਾਇੰਟ ਹੁਣ ਸਰਵਰ ਨੂੰ ਕਾਲ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ A2A Agent Card ਪੜ੍ਹਦਾ ਹੈ, ਅਤੇ ਸਰਵਰ ਹੁਣ
+  ਅੰਤਿਮ ਜਵਾਬ ਦੁਹਰਾਉਂਦਾ ਨਹੀਂ। ਪਾਠ 4 ਦੇ ਹੋਸਟ ਕੀਤੇ ਏਜੰਟ ਦੀ ਪਹਿਲੀ ਲਾਈਵ ਸਮੋਕ ਰਨ ਨੇ ਵਿਸ਼ੇ ਤੋਂ ਬਾਹਰਲੀ
+  ਬੇਨਤੀ ਦਾ ਜਵਾਬ ਦਿੱਤਾ, ਇਸ ਲਈ ਇਸ ਦੀਆਂ ਹਦਾਇਤਾਂ ਹੋਰ ਸਖ਼ਤ ਕੀਤੀਆਂ ਅਤੇ ਹੁਣ ਪੂਰਾ ਸਮੋਕ ਟੈਸਟ ਸੈੱਟ ਪਾਸ ਹੁੰਦਾ ਹੈ। ਇੱਕ
+  ਪਾਠ 2 ਦਾ ਨਮੂਨਾ, ਜਿਸ ਲਈ ਨਿੱਜੀ GitHub ਟੋਕਨ ਚਾਹੀਦਾ ਹੈ, ਨਹੀਂ ਚਲਾਇਆ ਗਿਆ; ਅਤੇ ਪਾਠ 5 ਦੇ ਆਪਣੀ ਸਟੋਰੇਜ ਵਰਤੋ
+  ਅਤੇ ਸਮਰੱਥਾ ਹੋਸਟ ਵਾਲੇ ਕਦਮ ਲਾਈਵ ਨਹੀਂ ਚਲਾਏ ਗਏ।
+- ਸ਼ਾਮਲ ਕੀਤਾ [ਪਾਠ 9: ਏਜੰਟ ਓਪਟੀਮਾਈਜ਼ਰ](./lesson-9-agent-optimizer/README.md) (ਪੂਰਵਦਰਸ਼ਨ), ਜਿਸ ਵਿੱਚ
+  ਮੁਲਾਂਕਣ-ਆਧਾਰਿਤ ਓਪਟੀਮਾਈਜ਼ੇਸ਼ਨ ਅਤੇ ਉਮੀਦਵਾਰ ਦੀ ਸਮੀਖਿਆ ਦਾ ਚੱਕਰ ਹੈ। ਲਾਈਵ ਜੇਤੂ ਨੇ ਮਾਪੇ ਗਏ
+  ਸਕੋਰ ਵਿੱਚ ਸੁਧਾਰ ਕੀਤਾ, ਪਰ ਛੋਟੇ ਡੇਟਾਸੈੱਟ ਨਾਲ ਹੱਦ ਤੋਂ ਵੱਧ ਫਿੱਟ ਹੋ ਗਿਆ; ਇਸ ਲਈ ਪਾਠ ਵਰਤੋਂ ਤੋਂ ਪਹਿਲਾਂ ਵੱਖਰੇ ਰੱਖੇ ਮੁਲਾਂਕਣ ਦੀ ਮੰਗ ਕਰਦਾ ਹੈ।
+- ਸ਼ਾਮਲ ਕੀਤਾ [ਪਾਠ 10: ਰੂਟੀਨਜ਼](./lesson-10-routines/README.md) (ਪੂਰਵਦਰਸ਼ਨ), ਜਿਸ ਵਿੱਚ ਸ਼ਡਿਊਲ ਕੀਤੇ ਅਤੇ
+  ਇਵੈਂਟ ਨਾਲ ਸ਼ੁਰੂ ਹੋਣ ਵਾਲੇ ਏਜੰਟ ਰਨ, ਰਨ ਇਤਿਹਾਸ, ਜੀਵਨ-ਚੱਕਰ ਪ੍ਰਬੰਧਨ ਅਤੇ ਸਫ਼ਾਈ ਸ਼ਾਮਲ ਹਨ। ਇੱਕ-ਵਾਰੀ ਅਤੇ ਪੰਜ-ਮਿੰਟ
+  ਵਾਲੀਆਂ cron ਰੂਟੀਨਾਂ ਲਾਈਵ ਅਜ਼ਮਾਈਆਂ ਗਈਆਂ; ਇਵੈਂਟ-ਚਾਲਿਤ ਰਸਤੇ ਦਸਤਾਵੇਜ਼ੀਕ੍ਰਿਤ ਹਨ ਪਰ ਤਸਦੀਕਸ਼ੁਦਾ ਨਹੀਂ।
+- ਸ਼ਾਮਲ ਕੀਤਾ [ਪਾਠ 11: ਵੌਇਸ ਏਜੰਟ](./lesson-11-voice-agents/README.md), ਜੋ GA ਪ੍ਰਬੰਧਿਤ ਵੌਇਸ
+  ਰਸਤੇ ਅਤੇ realtime, ਟੈਲੀਫ਼ੋਨੀ ਤੇ ਸੰਬੰਧਿਤ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ ਦੀਆਂ ਪੂਰਵਦਰਸ਼ਨ ਸੀਮਾਵਾਂ ਬਾਰੇ ਹੈ। ਟਾਈਪ ਕੀਤੇ ਟੈਕਸਟ ਅਤੇ WAV
+  ਕਲਾਇੰਟ ਲਾਈਵ ਅਜ਼ਮਾਏ ਗਏ; ਸਾਫ਼ `azd deploy` ਅਤੇ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਇਨਪੁੱਟ ਦੀ ਤਸਦੀਕ ਹਾਲੇ ਨਹੀਂ ਹੋਈ।
+- ਸ਼ਾਮਲ ਕੀਤਾ [ਪਾਠ 12: ਪ੍ਰੋਡਕਸ਼ਨ ਨਿਗਰਾਨੀ](./lesson-12-production-monitoring/README.md), ਜਿਸ ਵਿੱਚ
+  Application Insights ਟ੍ਰੇਸ, KQL ਅਤੇ ਲਗਾਤਾਰ ਮੁਲਾਂਕਣ ਸ਼ਾਮਲ ਹਨ। ਅੰਤਿਮ ਫ਼ਿਲਟਰ ਕੀਤੀਆਂ ਰਨ, ਵਾਲਿਊਮ ਅਤੇ
+  ਗਲਤੀਆਂ ਵਾਲੀਆਂ ਕਵੇਰੀਆਂ ਲਾਈਵ ਮੁੜ ਚਲਾਈਆਂ ਗਈਆਂ ਅਤੇ ਸਰਵਰ-ਪਾਸੇ ਦੇ ਏਜੰਟ ਸਪੈਨ ਇੱਕ ਵਾਰ ਗਿਣੇ ਗਏ।
+- ਸ਼ਾਮਲ ਕੀਤਾ [ਪਾਠ 13: ਏਜੰਟਾਂ ਲਈ/CI](./lesson-13-agent-cicd/README.md)CD, GitHub Actions ਟੈਂਪਲੇਟਾਂ ਸਮੇਤ
+  ਆਫ਼ਲਾਈਨ ਪੁੱਲ-ਬੇਨਤੀ ਜਾਂਚਾਂ, ਸਟੇਜਿੰਗ ਸਮੋਕ ਟੈਸਟਾਂ, ਮੁਲਾਂਕਣ ਗੇਟਾਂ, ਪ੍ਰਮੋਸ਼ਨ ਅਤੇ ਰੋਲਬੈਕ ਲਈ।
+  ਕਮਾਂਡਾਂ ਨੂੰ ਅਸਥਾਈ ਪ੍ਰੋਜੈਕਟ ਉੱਤੇ ਮੁੜ ਚਲਾਇਆ ਗਿਆ; ਨਾ GitHub-ਹੋਸਟ ਕੀਤੀ ਰਨ ਅਤੇ ਨਾ ਹੀ
+  `azd pipeline config` ਚਲਾਇਆ ਗਿਆ।
+- ਸ਼ਾਮਲ ਕੀਤਾ [ਪਾਠ 14: ਮੈਮੋਰੀ ਅਤੇ ਸਕਿੱਲਜ਼](./lesson-14-memory-and-skills/README.md) (ਪੂਰਵਦਰਸ਼ਨ), ਜਿਸ ਵਿੱਚ
+  ਗੱਲਬਾਤਾਂ ਵਿਚਕਾਰ ਮੈਮੋਰੀ, ਵਰਤੋਂਕਾਰਾਂ ਦੀ ਅਲੱਗਾਵਟ, ਮੈਮੋਰੀ ਮਿਟਾਉਣਾ ਅਤੇ ਸੰਸਕਰਣ-ਨਿਯੰਤਰਿਤ ਮੁੜ-ਵਰਤਣਯੋਗ ਸਕਿੱਲਜ਼ ਸ਼ਾਮਲ ਹਨ।
+  SDK ਵਰਕਫ਼ਲੋਜ਼ ਲਾਈਵ ਅਜ਼ਮਾਏ ਗਏ; `azd ai skill` CLI ਕਾਰਵਾਈਆਂ ਦੀ ਤਸਦੀਕ ਹਾਲੇ ਨਹੀਂ ਹੋਈ।
 
-### ਬਦਲੇ ਗਏ
-- Prepared the repository for public sharing: scrubbed personal and live-environment identifiers
-  (account, project, resource-group and identity names) from published docs, and moved the internal
-  modernisation/gap-analysis report out of the repository (its learner-facing summary lives in this
-  changelog).
+## 2 ਦਸੰਬਰ 2026
+
+### ਸ਼ਾਮਲ ਕੀਤਾ
+- **ਏਜੰਟ ਦੀ ਕਿਸਮ ਚੁਣਨਾ** ਪਾਠ 1 ਵਿੱਚ: Foundry ਪ੍ਰੌਮਪਟ, ਵੌਇਸ-ਆਧਾਰਿਤ ਪ੍ਰੌਮਪਟ ਅਤੇ ਹੋਸਟ ਕੀਤੇ ਏਜੰਟ;
+  ਸਿੱਧੀਆਂ Responses API ਕਾਲਾਂ; Microsoft 365 Copilot ਦੇ declarative ਅਤੇ custom engine ਏਜੰਟ; ਅਤੇ
+  Microsoft Copilot ਹਾਰਨੈੱਸ ਨੂੰ ਰਨਟਾਈਮ ਦੀ ਚੋਣ ਵਜੋਂ, ਨਾ ਕਿ ਇੱਕ ਹੋਰ ਏਜੰਟ ਕਿਸਮ ਵਜੋਂ।
+- ਪਾਠ 4–7 ਵਿੱਚ ਛੋਟੇ ਜੋੜ, ਜੋ ਸਮਝਾਉਂਦੇ ਹਨ ਕਿ Developer Onboarding Agent ਹੋਸਟ ਕੀਤਾ
+  ਏਜੰਟ ਕਿਉਂ ਵਰਤਦਾ ਹੈ, ਟੂਲਬਾਕਸ ਵੱਖ-ਵੱਖ ਏਜੰਟ ਕਿਸਮਾਂ ਵਿੱਚ ਕਿਵੇਂ ਕੰਮ ਕਰਦੇ ਹਨ, ਅਤੇ ਬਿਲਟ-ਇਨ ਸਬਏਜੰਟ ਨੈੱਟਵਰਕ ਵਾਲੇ A2A ਸਾਥੀਆਂ ਤੋਂ ਕਿਵੇਂ ਵੱਖਰੇ ਹਨ।
+- ਪਾਠ 5 ਵਿੱਚ ਪ੍ਰੋਡਕਸ਼ਨ ਤੁਲਨਾ, ਰਨਟਾਈਮ-ਗਵਰਨੈਂਸ ਚੈਕਲਿਸਟ ਆਈਟਮ ਅਤੇ ਸਥਿਤੀ-ਵਰਗੀਕਰਨ ਅਭਿਆਸ
+  ਅਤੇ ਹਰ ਪਾਠ ਵਿੱਚ ਮੌਜੂਦਾ ਸਰੋਤ ਲਿੰਕ।
+
+### ਬਦਲਿਆ
+- Microsoft ਦਸਤਾਵੇਜ਼ਾਂ ਦੇ ਆਧਾਰ ਉੱਤੇ ਅੱਪਡੇਟ ਦੀ ਪੁਸ਼ਟੀ ਕੀਤੀ **2 ਦਸੰਬਰ 2026**. Microsoft
+  Foundry ਵਿੱਚ Copilot ਹਾਰਨੈੱਸ ਹਾਲੇ ਵੀ **(ਪੂਰਵਦਰਸ਼ਨ ਵਿੱਚ ਹੈ)**, ਜਿਸ ਵਿੱਚ ਚੋਣ ਸਿਰਫ਼ ਬਣਾਉਣ ਸਮੇਂ ਹੁੰਦੀ ਹੈ,
+  ਆਪਣਾ ਮਾਡਲ ਵਰਤਣ ਦੀ ਸਹਾਇਤਾ ਨਹੀਂ ਹੈ ਅਤੇ ਪ੍ਰੋਡਕਸ਼ਨ ਲਈ ਸਿਫ਼ਾਰਸ਼ ਨਹੀਂ ਹੈ।
+- Copilot Studio ਦੇ ਅੱਪਗ੍ਰੇਡ **(ਪੂਰਵਦਰਸ਼ਨ ਨੂੰ ਵੱਖਰਾ ਕੀਤਾ)**, ਜੋ ਇੱਕ ਨਵਾਂ ਹਾਰਨੈੱਸ ਏਜੰਟ ਬਣਾਉਂਦਾ ਹੈ
+  ਮਿਆਰੀ ਏਜੰਟ ਤੋਂ, Foundry ਦੀ ਸਿਰਫ਼ ਬਣਾਉਣ-ਸਮੇਂ ਵਾਲੀ ਰਨਟਾਈਮ ਚੋਣ ਤੋਂ।
+- ਪੁਰਾਣੀਆਂ ਹਦਾਇਤਾਂ ਠੀਕ ਕੀਤੀਆਂ: **Azure AI User → Foundry User**, ਮੁਫ਼ਤ/ਹਮੇਸ਼ਾ-ਚਾਲੂ ਟ੍ਰੇਸਿੰਗ →
+  ਸਪਸ਼ਟ ਤੌਰ ਉੱਤੇ ਸੰਰਚਿਤ ਟੈਲੀਮੈਟਰੀ, ਜਿਸਦੇ ਖ਼ਰਚੇ ਹੋ ਸਕਦੇ ਹਨ; ਮਾਈਗ੍ਰੇਸ਼ਨ ਜਾਰੀ ਹੈ → ਪਹਿਲਾਂ ਹੀ
+  ਮਾਈਗ੍ਰੇਟ ਕੀਤਾ ਨਮੂਨਾ; ਅਤੇ Code Interpreter ਦੇ ਦਾਅਵੇ → ਜਾਰੀ ਕੀਤਾ ਮਾਡਲ-ਮਾਤਰ ਕੋਡਿੰਗ ਨਮੂਨਾ।
+- ਨਿੱਜੀ ਨੈੱਟਵਰਕਿੰਗ ਨੂੰ ਮੁੱਢਲੀ/ਮਿਆਰੀ ਸਟੋਰੇਜ ਚੋਣ ਤੋਂ ਵੱਖ ਕੀਤਾ: ਆਪਣੀ ਵਰਚੁਅਲ ਨੈੱਟਵਰਕਿੰਗ
+  ਦੋਹਾਂ ਦੀ ਸਹਾਇਤਾ ਕਰਦੀ ਹੈ। Hosted Agent ਅਤੇ Capability Host ਵਿਚਲਾ ਫ਼ਰਕ ਕਾਇਮ ਰੱਖਿਆ।
+- ਪੁਰਾਣੇ Toolbox SDK ਅੰਸ਼ਾਂ ਨੂੰ ਇਤਿਹਾਸਕ ਜਾਂ ਵਿਆਖਿਆਤਮਕ ਵਜੋਂ ਚਿੰਨ੍ਹਿਆ ਅਤੇ ਮੌਜੂਦਾ ਪ੍ਰਬੰਧਨ
+  ਹਦਾਇਤਾਂ ਦੇ ਲਿੰਕ ਦਿੱਤੇ, ਬਿਨਾਂ ਕੋਡ ਨਮੂਨੇ ਜਾਂ ਪਿੰਨ ਕੀਤੀਆਂ ਨਿਰਭਰਤਾਵਾਂ ਬਦਲੇ। ਸਪਸ਼ਟ ਕੀਤਾ ਕਿ ਮਾਈਗ੍ਰੇਸ਼ਨ ਗਾਈਡ
+  ਮੌਜੂਦਾ ਨਿਰਭਰਤਾ ਸੰਸਕਰਣਾਂ ਦੀ ਬਜਾਏ ਜੁਲਾਈ ਦੇ SDK ਸਿਗਨੇਚਰ ਦਰਜ ਕਰਦੀ ਹੈ।
+- ਮੁੱਖ README ਦੇ ਭਵਿੱਖੀ ਹੋਸਟਿੰਗ-ਵਿਕਲਪਾਂ ਵਾਲੇ ਪਲੇਸਹੋਲਡਰ ਦੀ ਥਾਂ ਏਜੰਟ-ਕਿਸਮਾਂ ਦੀ ਜਾਣਕਾਰੀ ਦਿੱਤੀ ਅਤੇ
+  GitHub Models ਦੇ ਰਿਟਾਇਰਮੈਂਟ ਬਾਰੇ ਹਦਾਇਤਾਂ ਨੂੰ ਭੂਤਕਾਲ ਵਿੱਚ ਬਦਲਿਆ।
+- ਹਿਲਾਏ ਗਏ ChatKit ਅਤੇ A2A ਸਰੋਤ ਲਿੰਕ ਠੀਕ ਕੀਤੇ, ਪ੍ਰੋਗਰਾਮੇਟਿਕ ਐਂਡਪੁਆਇੰਟ ਦੀ ਬਜਾਏ Learn MCP ਦਸਤਾਵੇਜ਼ਾਂ ਦਾ ਲਿੰਕ ਦਿੱਤਾ, ਅਤੇ
+  ਪਾਠ 4 ਵਿੱਚੋਂ ਗੈਰ-ਮੌਜੂਦ ਲਾਗੂਕਰਨ-ਯੋਜਨਾ ਐਂਟਰੀ ਹਟਾਈ।
+
+### ਅਪ੍ਰਚਲਿਤ / ਹਟਾਇਆ
+- **Foundry declarative workflows (ਪੂਰਵਦਰਸ਼ਨ) 1 ਦਸੰਬਰ 2026 ਨੂੰ ਰਿਟਾਇਰ ਹੋਇਆ.** ਕੋਡ-ਆਧਾਰਿਤ
+  ਆਰਕੈਸਟ੍ਰੇਸ਼ਨ ਨੂੰ ਹੋਸਟ ਕੀਤੇ ਏਜੰਟ ਵਿੱਚ Microsoft Agent Framework ਨਾਲ ਵਰਤੋ। ਇਸ ਨਾਲ Agent
+  Framework workflows ਰਿਟਾਇਰ ਨਹੀਂ ਹੁੰਦੇ। ਵੇਖੋ [ਸੇਵਾ ਮਾਈਗ੍ਰੇਸ਼ਨ ਹਦਾਇਤਾਂ](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/workflow#migration-guide).
+  `MIGRATION-GUIDE.md` ਜੁਲਾਈ 2026 ਦਾ SDK ਹਵਾਲਾ ਹੈ, ਸੇਵਾ-ਬਦਲਾਅ ਗਾਈਡ ਨਹੀਂ।
+
+## 13 ਜੁਲਾਈ 2026
+
+### ਸ਼ਾਮਲ ਕੀਤਾ
+- **ਜਨਤਕ ਸਾਂਝਾਕਰਨ ਲਈ ਰਿਪੋਜ਼ਟਰੀ ਦੀ ਸਫ਼ਾਈ** — ਮਜ਼ਬੂਤ ਕੀਤਾ `.gitignore` ਇੱਕ ਸਮਰਪਿਤ
+  Python / ਨੋਟਬੁੱਕਾਂ / ਸੀਕ੍ਰਿਟਾਂ / OS ਭਾਗ ਨਾਲ (env-file ਰੂਪਾਂ ਸਮੇਤ, `.pytest_cache/`, `.mypy_cache/`,
+  `.ruff_cache/`, `.ipynb_checkpoints/`, `*.egg-info/`), ਅਤੇ ਹਰ `*.env.example`
+  ਨੂੰ ਟ੍ਰੈਕ ਕੀਤਾ ਰੱਖਦੇ ਹੋਏ। ਇਹ `CHANGELOG.md`ਜੋੜਿਆ, ਇੱਕ `AGENTS.md` ਯੋਗਦਾਨਕਰਤਾ/ਏਜੰਟ ਗਾਈਡ ਅਤੇ ਕੋਰਸ ਸਕਿੱਲ
+  ਫ਼ਾਈਲਾਂ।
+
+### ਬਦਲਿਆ
+- ਰਿਪੋਜ਼ਟਰੀ ਨੂੰ ਜਨਤਕ ਸਾਂਝਾਕਰਨ ਲਈ ਤਿਆਰ ਕੀਤਾ: ਪ੍ਰਕਾਸ਼ਿਤ ਦਸਤਾਵੇਜ਼ਾਂ ਵਿੱਚੋਂ ਨਿੱਜੀ ਅਤੇ ਲਾਈਵ-ਵਾਤਾਵਰਣ ਦੀਆਂ ਪਛਾਣਾਂ
+  (ਜਿਵੇਂ ਖਾਤੇ, ਪ੍ਰੋਜੈਕਟ, ਸਰੋਤ-ਸਮੂਹ ਅਤੇ ਪਛਾਣ ਦੇ ਨਾਮ ਹਟਾਏ, ਅਤੇ ਅੰਦਰੂਨੀ) ਆਧੁਨਿਕੀਕਰਨ
+  ਅੰਤਰ-ਵਿਸ਼ਲੇਸ਼ਣ ਰਿਪੋਰਟ ਨੂੰ ਰਿਪੋਜ਼ਟਰੀ ਤੋਂ ਬਾਹਰ ਲਿਜਾਇਆ/ਅਤੇ ਇਸਦਾ ਸਿੱਖਣ ਵਾਲਿਆਂ ਲਈ ਸਾਰ (ਇਸ
+  ਤਬਦੀਲੀਆਂ ਦੇ ਲੇਖੇ ਵਿੱਚ ਦਿੱਤਾ।).
 
 ## [2026 Foundry modernisation]
 
-A complete technical, terminology and curriculum refresh aligning the course with the
-**Microsoft Foundry 2026** platform. See `MIGRATION-GUIDE.md` for the code-level migration details.
+ਪੂਰੀ ਤਕਨੀਕੀ, ਸ਼ਬਦਾਵਲੀ ਅਤੇ ਪਾਠਕ੍ਰਮ ਤਾਜ਼ਗੀ, ਜੋ ਕੋਰਸ ਨੂੰ ਇਸਦੇ ਨਾਲ ਇਕਸਾਰ ਕਰਦੀ ਹੈ
+**Microsoft Foundry 2026** ਪਲੇਟਫ਼ਾਰਮ। ਵੇਖੋ `MIGRATION-GUIDE.md` ਕੋਡ-ਪੱਧਰੀ ਮਾਈਗ੍ਰੇਸ਼ਨ ਵੇਰਵਿਆਂ ਲਈ।
 
-### ਸ਼ਾਮਲ ਕੀਤੇ ਗਏ
-- **Lesson 5 – Production Hosted Agents** (`lesson-5-hosted-agents-production/`): Hosted Agents vs
-  Capability Hosts, bring-your-own Cosmos DB / Storage / AI Search, memory and thread persistence,
-  Hosted MCP approval workflows, and a governance checklist.
-- **Lesson 6 – Microsoft Toolbox** (`lesson-6-toolbox/`): define tools once and govern them
-  centrally, plus a runnable consume sample (`toolbox_agent.py`) that reaches a toolbox through a
-  single MCP endpoint.
-- **Lesson 7 – Multi-Agent & A2A** (`lesson-7-multi-agent-a2a/`): expose an agent over the open
-  Agent-to-Agent (A2A) protocol (`a2a_server.py`) and consume a remote agent as a peer
-  (`a2a_client.py`). Validated live end-to-end.
-- **Task Recommendation Agent** (`lesson-2-agent-development/task-recommendation-agent.py`):
-  implements Lesson 1 Scenario 2 using the GitHub remote MCP server as a tool.
-- **Vector-store setup script** (`setup_vector_store.py`): creates and populates the vector store
-  that the employee-search agent depends on (previously referenced but missing).
-- **CI smoke + static gate** (`.github/workflows/smoke-test-hosted-agent.yml`): a `static` job runs
-  `py_compile` and markdown-link-check on every PR/push; a `smoke` job runs the AI Smoke Test
-  action against a deployed hosted agent (OIDC, `workflow_dispatch`).
-- **Prerequisites and setup guidance** added to every lesson and to the root README
-  (Python 3.12+, `az login`, model guidance, cost & cleanup).
-- **New flagship doc**: `MIGRATION-GUIDE.md`.
+### ਸ਼ਾਮਲ ਕੀਤਾ
+- **ਪਾਠ 5 – ਪ੍ਰੋਡਕਸ਼ਨ ਹੋਸਟ ਕੀਤੇ ਏਜੰਟ** (`lesson-5-hosted-agents-production/`): Hosted Agents ਅਤੇ
+  Capability Hosts, ਆਪਣਾ Cosmos DB ਵਰਤੋ / ਸਟੋਰੇਜ / AI Search, ਮੈਮੋਰੀ ਅਤੇ ਥ੍ਰੈੱਡ ਸਥਿਰਤਾ,
+  Hosted MCP ਮਨਜ਼ੂਰੀ ਵਰਕਫ਼ਲੋਜ਼ ਅਤੇ ਗਵਰਨੈਂਸ ਚੈਕਲਿਸਟ।
+- **ਪਾਠ 6 – Microsoft Toolbox** (`lesson-6-toolbox/`): ਟੂਲ ਇੱਕ ਵਾਰ ਪਰਿਭਾਸ਼ਿਤ ਕਰੋ ਅਤੇ ਉਨ੍ਹਾਂ ਦਾ ਪ੍ਰਬੰਧਨ
+  ਕੇਂਦਰੀ ਤੌਰ ਉੱਤੇ ਕਰੋ; ਨਾਲੇ ਚੱਲਣਯੋਗ ਵਰਤੋਂ ਨਮੂਨਾ (`toolbox_agent.py`) ਜੋ Toolbox ਤੱਕ ਪਹੁੰਚਦਾ ਹੈ
+  ਇੱਕੋ MCP ਐਂਡਪੁਆਇੰਟ ਰਾਹੀਂ।
+- **ਪਾਠ 7 – ਬਹੁ-ਏਜੰਟ ਅਤੇ A2A** (`lesson-7-multi-agent-a2a/`): ਏਜੰਟ ਨੂੰ ਖੁੱਲ੍ਹੇ
+  Agent-to-Agent (A2A) ਪ੍ਰੋਟੋਕੋਲ ਰਾਹੀਂ ਉਪਲਬਧ ਕਰਵਾਓ (`a2a_server.py`) ਅਤੇ ਰਿਮੋਟ ਏਜੰਟ ਨੂੰ ਸਾਥੀ ਵਜੋਂ ਵਰਤੋ
+  (`a2a_client.py`). ਲਾਈਵ ਸ਼ੁਰੂ ਤੋਂ ਅੰਤ ਤੱਕ ਤਸਦੀਕ ਕੀਤਾ।
+- **ਟਾਸਕ ਸਿਫ਼ਾਰਸ਼ ਏਜੰਟ** (`lesson-2-agent-development/task-recommendation-agent.py`):
+  ਪਾਠ 1 ਦੇ ਦ੍ਰਿਸ਼ 2 ਨੂੰ ਲਾਗੂ ਕਰਦਾ ਹੈ ਅਤੇ GitHub ਰਿਮੋਟ MCP ਸਰਵਰ ਨੂੰ ਟੂਲ ਵਜੋਂ ਵਰਤਦਾ ਹੈ।
+- **ਵੈਕਟਰ-ਸਟੋਰ ਸੈੱਟਅੱਪ ਸਕ੍ਰਿਪਟ** (`setup_vector_store.py`): ਵੈਕਟਰ ਸਟੋਰ ਬਣਾਉਂਦੀ ਅਤੇ ਇਸ ਵਿੱਚ ਡਾਟਾ ਭਰਦੀ ਹੈ
+  ਜਿਸ ਉੱਤੇ ਕਰਮਚਾਰੀ-ਖੋਜ ਏਜੰਟ ਨਿਰਭਰ ਕਰਦਾ ਹੈ (ਜਿਸਦਾ ਪਹਿਲਾਂ ਜ਼ਿਕਰ ਸੀ, ਪਰ ਇਹ ਮੌਜੂਦ ਨਹੀਂ ਸੀ).
+- **CI ਸਮੋਕ + ਸਥਿਰ ਗੇਟ** (`.github/workflows/smoke-test-hosted-agent.yml`): ਇੱਕ `static` ਜੌਬ ਚਲਾਉਂਦੀ ਹੈ
+  `py_compile` ਅਤੇ markdown-link-check ਹਰ PR/ਪੁਸ਼ 'ਤੇ; ਇੱਕ `smoke` ਜੌਬ AI Smoke Test ਚਲਾਉਂਦੀ ਹੈ
+  ਡਿਪਲੌਇ ਕੀਤੇ ਹੋਸਟ ਕੀਤੇ ਏਜੰਟ ਦੇ ਖ਼ਿਲਾਫ਼ ਐਕਸ਼ਨ (OIDC, `workflow_dispatch`).
+- **ਪੂਰਵ-ਲੋੜਾਂ ਅਤੇ ਸੈੱਟਅੱਪ ਮਾਰਗਦਰਸ਼ਨ** ਹਰ ਪਾਠ ਅਤੇ ਮੁੱਖ README ਵਿੱਚ ਜੋੜਿਆ ਗਿਆ
+  (Python 3.12+, `az login`, ਮਾਡਲ ਮਾਰਗਦਰਸ਼ਨ, ਲਾਗਤ ਅਤੇ ਸਫ਼ਾਈ).
+- **ਨਵਾਂ ਪ੍ਰਮੁੱਖ ਦਸਤਾਵੇਜ਼**: `MIGRATION-GUIDE.md`.
 
-### ਬਦਲੇ ਗਏ
-- **Rebrand**: *Azure AI Foundry* → **Microsoft Foundry** throughout the course.
-- **SDK migration** to the current Microsoft Agent Framework surface — samples now use
-  `agent-framework` `1.2.0` with `FoundryChatClient` and the **Responses API**, replacing the
-  earlier `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` patterns.
-- **Pinned dependencies**: `requirements.txt` now pins `agent-framework`, `agent-framework-foundry`
-  and related packages instead of installing unpinned pre-releases, making samples reproducible.
-- **Environment variables** aligned across `deploy.py`, `agent.yaml`, `main.py` and the
-  `.env.example` files.
-- README architecture diagrams and the agent/scenario catalogue rewritten to match the shipped code.
+### ਬਦਲਾਅ
+- **ਮੁੜ-ਬ੍ਰਾਂਡਿੰਗ**: *Azure AI Foundry* → **Microsoft Foundry** ਪੂਰੇ ਕੋਰਸ ਵਿੱਚ।
+- **SDK ਮਾਈਗ੍ਰੇਸ਼ਨ** ਮੌਜੂਦਾ Microsoft Agent Framework ਇੰਟਰਫੇਸ ਵੱਲ — ਨਮੂਨੇ ਹੁਣ ਵਰਤਦੇ ਹਨ
+  `agent-framework` `1.2.0` ਦੇ ਨਾਲ `FoundryChatClient` ਅਤੇ **Responses API**, ਦੀ ਥਾਂ
+  ਪਹਿਲਾਂ ਵਾਲੇ `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` ਪੈਟਰਨਾਂ ਨੇ ਲੈ ਲਈ ਹੈ।
+- **ਨਿਰਧਾਰਤ ਨਿਰਭਰਤਾਵਾਂ**: `requirements.txt` ਹੁਣ ਨਿਰਧਾਰਤ ਕਰਦਾ ਹੈ `agent-framework`, `agent-framework-foundry`
+  ਅਤੇ ਸੰਬੰਧਿਤ ਪੈਕੇਜ, ਬਿਨਾਂ ਨਿਰਧਾਰਤ ਪ੍ਰੀ-ਰੀਲੀਜ਼ਾਂ ਨੂੰ ਇੰਸਟਾਲ ਕਰਨ ਦੀ ਬਜਾਏ; ਇਸ ਨਾਲ ਨਮੂਨੇ ਦੁਹਰਾਏ ਜਾ ਸਕਦੇ ਹਨ।
+- **ਵਾਤਾਵਰਣ ਵੇਰੀਏਬਲ** ਇਨ੍ਹਾਂ ਵਿੱਚ ਇਕਸਾਰ ਕੀਤੇ ਗਏ `deploy.py`, `agent.yaml`, `main.py` ਅਤੇ
+  `.env.example` ਫ਼ਾਈਲਾਂ।
+- README ਦੇ ਆਰਕੀਟੈਕਚਰ ਡਾਇਗ੍ਰਾਮ ਅਤੇ ਏਜੰਟ/ਦ੍ਰਿਸ਼-ਸੂਚੀ ਨੂੰ ਜਾਰੀ ਕੀਤੇ ਕੋਡ ਨਾਲ ਮੇਲ ਖਾਣ ਲਈ ਮੁੜ ਲਿਖਿਆ ਗਿਆ।
 
-### ਠੀਕ ਕੀਤੇ ਗਏ
-- Corrected the broken root-README link to Lesson 4 (`lesson-4-agentdeployment`).
-- Authored the previously empty Lesson 3 README (evaluations + observability).
-- Replaced the deprecated `asyncio.get_event_loop().run_until_complete` pattern in the
-  learning-recommendation agent.
+### ਠੀਕ ਕੀਤਾ
+- ਮੁੱਖ README ਵਿੱਚ ਪਾਠ 4 ਦਾ ਟੁੱਟਿਆ ਹੋਇਆ ਲਿੰਕ ਠੀਕ ਕੀਤਾ (`lesson-4-agentdeployment`).
+- ਪਹਿਲਾਂ ਖਾਲੀ ਪਏ ਪਾਠ 3 ਦੇ README ਦੀ ਰਚਨਾ ਕੀਤੀ (ਮੁਲਾਂਕਣ + ਅਬਜ਼ਰਵੇਬਿਲਿਟੀ).
+- ਹਟਾਏ ਗਏ `asyncio.get_event_loop().run_until_complete` ਪੈਟਰਨ ਦੀ ਥਾਂ
+  ਸਿੱਖਣ-ਸਿਫ਼ਾਰਸ਼ ਏਜੰਟ ਵਿੱਚ।
 
-### ਡੀਪ੍ਰੀਕੇਟ / ਹਟਾਇਆ ਗਿਆ
-- Removed all use of the retired **GPT-4o / GPT-4.1** models. Chat and evaluation samples now use
-  **gpt-5.1**; coding samples use **gpt-5-codex**.
-- Documented that **GitHub Models** is being retired (July 30, 2026); the course serves all models
-  through Microsoft Foundry and does not depend on GitHub Models.
+### ਅਪ੍ਰਚਲਿਤ / ਹਟਾਇਆ ਗਿਆ
+- ਰਿਟਾਇਰ ਕੀਤੇ **GPT-4o / GPT-4.1** ਮਾਡਲਾਂ ਦੀ ਸਾਰੀ ਵਰਤੋਂ ਹਟਾ ਦਿੱਤੀ ਗਈ। ਚੈਟ ਅਤੇ ਮੁਲਾਂਕਣ ਦੇ ਨਮੂਨੇ ਹੁਣ ਵਰਤਦੇ ਹਨ
+  **gpt-5.1**; ਕੋਡਿੰਗ ਦੇ ਨਮੂਨੇ ਵਰਤਦੇ ਹਨ **gpt-5-codex**.
+- ਇਹ ਦਰਜ ਕੀਤਾ ਕਿ **GitHub Models** ਰਿਟਾਇਰ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ (30 ਜੁਲਾਈ, 2026); ਕੋਰਸ ਸਾਰੇ ਮਾਡਲਾਂ ਦੀ ਸੇਵਾ ਕਰਦਾ ਹੈ
+  Microsoft Foundry ਰਾਹੀਂ ਅਤੇ GitHub Models 'ਤੇ ਨਿਰਭਰ ਨਹੀਂ ਕਰਦਾ।
 
 ---
 

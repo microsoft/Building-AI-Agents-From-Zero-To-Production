@@ -1,43 +1,56 @@
-# മൈഗ്രേഷൻ ഗൈഡ് — Microsoft Foundry ഏജന്റ് ഫ്രെയിംവർക്ക് (ജൂലൈ 2026)
+# മൈഗ്രേഷൻ ഗൈഡ് — Microsoft Foundry Agent Framework (2026 ജൂലൈ)
 
-ഈ ഗൈഡ് കോഴ്സ് സാമ്പിളുകൾ ആദ്യം എഴുതിയ SDK സർഫേസിനെ
-**നിലവിലുള്ള, പ്രസിദ്ധീകരിച്ച** Microsoft ഏജന്റ് ഫ്രെയിംവർക്ക് പാക്കേജുകളിൽ മാപ്പ് ചെയ്യുന്നു. താഴെ എല്ലാ മാപ്പുകളും
-സെൻചറുകളും ഇൻസ്റ്റാൾ ചെയ്ത പാക്കേജുകൾ
-(`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`) പരിശോധന വഴി വിശേഷിപ്പിച്ചു.
+കോഴ്‌സ് സാമ്പിളുകൾ ആദ്യം എഴുതിയ SDK ഉപരിതലത്തെ ഈ ഗൈഡ് മാപ്പ് ചെയ്യുന്നു
+ഉപയോഗിക്കുന്ന Microsoft Agent Framework പാക്കേജുകളിലേക്ക് **2026 ജൂലൈയിലെ മൈഗ്രേഷനായി**. ഓരോ മാപ്പിംഗും
+താഴെയുള്ള സിഗ്നേച്ചറും അന്ന് ഇൻസ്റ്റാൾ ചെയ്ത പാക്കേജുകൾ പരിശോധിച്ചാണ് സ്ഥിരീകരിച്ചത്
+(`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **ഇത് എന്തുകൊണ്ട് പ്രധാനമാണ്:** **Microsoft Foundry** എന്ന പുനര്‍നാമകരണത്തോടെ, ക്ലയന്റ് സർഫസ്
-> `agent_framework.azure` (പഴയ `AzureAI*` ക്ലാസുകൾ) വഴി **`agent_framework.foundry`**
-> (`FoundryChatClient`, `FoundryAgent`) ൽ മാറി. പഴയ ടോപ്-ലേവൽ ഹോസ്റ്റഡ്-ടൂൾ ക്ലാസുകൾ
-> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) നീക്കം ചെയ്തു; ഹോസ്റ്റഡ്
-> ടൂളുകൾ ഇപ്പോൾ **ക്ലയന്റ്** വഴി `get_*_tool(...)` ഫാക്ടറി രീതികൾ ഉപയോഗിച്ച് സൃഷ്ടിക്കുന്നു.
+> **നിലവിലെ API റഫറൻസല്ല, SDK സ്നാപ്പ്ഷോട്ട്.** റൂട്ട് `requirements.txt` ഇപ്പോൾ കൂടുതൽ പുതിയ
+> പാക്കേജ് പതിപ്പുകളാണ് തിരഞ്ഞെടുക്കുന്നത്. കോഴ്‌സ് പരിതസ്ഥിതിക്കായി ഇത് ഉപയോഗിക്കുക, കൂടാതെ പരിശോധിക്കുക
+> SDK കോളുകൾ അപ്‌ഡേറ്റ് ചെയ്യുന്നതിന് മുമ്പ് [നിലവിലെ Foundry ഇന്റഗ്രേഷൻ റഫറൻസ്](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> കൂടാതെ [മോഡൽ-പ്രൊവൈഡർ റഫറൻസ്](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
+> താഴെയുള്ള മുമ്പും ശേഷവും ഉള്ള സ്നിപ്പെറ്റുകൾ ചരിത്രപരമായ മൈഗ്രേഷൻ ഉദാഹരണങ്ങളാണ്. ദയവായി പരിശോധിക്കുക/SDK കോളുകൾ അപ്‌ഡേറ്റ് ചെയ്യുന്നതിന് മുമ്പ്
+
+നിലവിലെ കോഴ്‌സിനായി, ഘടക പാക്കേജുകൾ ഇവിടെ ഇൻസ്റ്റാൾ ചെയ്യുക [requirements.txt](../../requirements.txt).
+പ്രത്യേകിച്ച്, പഴയത് പോർട്ട് ചെയ്യരുത് `client.get_toolbox()` താഴെയുള്ള പട്ടികയിലെ കോളിന് പകരം:
+ഉപയോഗിക്കുക [പ്രവർത്തിപ്പിക്കാവുന്ന Toolbox ഉപഭോക്താവിനെ](../../lesson-6-toolbox/toolbox_agent.py).
+പ്രാദേശിക ഫ്രെയിംവർക്ക് ഏജന്റുകൾക്ക് പകരം പതിപ്പുകളുള്ള ഏജന്റ് റിസോഴ്‌സുകൾക്കായി, ഇവ താരതമ്യം ചെയ്യുക
+[സംരക്ഷിച്ച പ്രോംപ്റ്റിന്റെയും മാനേജുചെയ്ത ഹാർണസ് ഉദാഹരണങ്ങളും](./lesson-2-agent-development/saved-agents/README.md)
+ഇവയുമായി [ഹോസ്റ്റുചെയ്ത റൺടൈം](./lesson-4-agentdeployment/README.md).
+
+> **ഇത് എന്തുകൊണ്ട് പ്രധാനമാണ്:** പുനർബ്രാൻഡിംഗോടെ **Microsoft Foundry**, ക്ലയന്റ് ഉപരിതലം മാറി
+> ഇതിൽ നിന്ന് `agent_framework.azure` (പഴയ `AzureAI*` ക്ലാസുകളിലേക്ക്) ഇതിലേക്ക് **`agent_framework.foundry`**
+> (`FoundryChatClient`, `FoundryAgent`). പഴയ ടോപ്പ്-ലെവൽ ഹോസ്റ്റുചെയ്ത-ടൂൾ ക്ലാസുകൾ
+> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) നീക്കം ചെയ്തു; ഹോസ്റ്റുചെയ്ത
+> ടൂളുകൾ ഇപ്പോൾ സൃഷ്ടിക്കുന്നത് **ക്ലയന്റിൽ നിന്ന്** ഇവ വഴി `get_*_tool(...)` ഫാക്ടറി രീതികൾ.
 
 ---
 
-## 1. ഇറക്കുമതി & ക്ലയന്റ് മാപ്പിംഗ്
+## 1. ഇംപോർട്ടും ക്ലയന്റ് മാപ്പിംഗും
 
-| പഴയ (കോഴ്സ് സാമ്പിളുകൾ) | പുതിയ (Microsoft Foundry) |
-|----------------------------|-----------------------------|
+| പഴയത് (കോഴ്‌സ് സാമ്പിളുകൾ) | പുതിയത് (Microsoft Foundry) |
+|----------------------|-------------------------|
 | `from agent_framework.azure import AzureAIClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureAIAgentClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureOpenAIChatClient` | `from agent_framework.foundry import FoundryChatClient` |
-| `from agent_framework import ChatAgent` | `client.as_agent(...)` → `Agent` 반환ക്കായി |
+| `from agent_framework import ChatAgent` | `client.as_agent(...)` → നൽകുന്നത് `Agent` |
 | `from agent_framework import HostedMCPTool` | `client.get_mcp_tool(...)` |
 | `from agent_framework import HostedFileSearchTool, HostedVectorStoreContent` | `client.get_file_search_tool(vector_store_ids=[...])` |
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
 | `MCPStreamableHTTPTool` (ക്ലയന്റ്-സൈഡ് MCP) | മാറ്റമില്ല — ഇപ്പോഴും `from agent_framework import MCPStreamableHTTPTool` |
 
-**അംഗീകൃതപരമായ പാരാമീറ്റർ പേരിൽ മാറ്റം:** പഴയ ക്ലയന്റുകൾ `async_credential=...` സ്വീകരിച്ചപ്പോൾ;
-`FoundryChatClient` `credential=...` സ്വീകരിക്കുന്നു.
+**ക്രെഡൻഷ്യൽ പാരാമീറ്ററിന്റെ പേര് മാറ്റി:** പഴയ ക്ലയന്റുകൾ സ്വീകരിച്ചിരുന്നത് `async_credential=...`;
+`FoundryChatClient` സ്വീകരിക്കുന്നത് `credential=...`.
 
 ---
 
-## 2. സ്ഥിരീകരിച്ച സീഗ്നേച്ചറുകൾ
+## 2. സ്ഥിരീകരിച്ച സിഗ്നേച്ചറുകൾ
 
 ```python
 FoundryChatClient(
-    *, project_endpoint: str | None = None,   # അല്ലെങ്കിൽ AZURE_AI_PROJECT_ENDPOINT സജ്ജമാക്കുക
+    *, project_endpoint: str | None = None,   # or set AZURE_AI_PROJECT_ENDPOINT
     project_client: AIProjectClient | None = None,
-    model: str | None = None,                 # അല്ലെങ്കിൽ മോഡൽ എൻവ് വാരിയബിൾ സജ്ജമാക്കുക
+    model: str | None = None,                 # or set the model env var
     credential=None, ...
 )
 
@@ -51,15 +64,15 @@ client.get_mcp_tool(*, name: str, url: str | None = None,
                     approval_mode: "always_require" | "never_require" | dict | None = None,
                     allowed_tools: list[str] | None = None, ...)
 
-client.get_toolbox(name: str, *, version: str | None = None)   # മൈക്രോസോഫ്റ്റ് ടൂൾബോക്സ്
-client.configure_azure_monitor(enable_sensitive_data: bool = False)  # നിരീക്ഷണക്ഷമത
+client.get_toolbox(name: str, *, version: str | None = None)   # Microsoft Toolbox
+client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observability
 ```
 
 ---
 
-## 3. മുകളിൽ / അടിയിൽ — ഒരൊറ്റ ഏജന്റ് ഒരു ഹോസ്റ്റഡ് MCP ടൂൾ ഉപയോഗിച്ചു
+## 3. മുമ്പ് / ശേഷം — ഹോസ്റ്റുചെയ്ത MCP ടൂളുള്ള ഒരൊറ്റ ഏജന്റ്
 
-**മുന്‍പ്** (`azure-learning-agent.py`):
+**മുമ്പ്** (`azure-learning-agent.py`):
 
 ```python
 from azure.identity.aio import AzureCliCredential
@@ -78,7 +91,7 @@ agent = client.create_agent(
 )
 ```
 
-**പിന്നീട്** (Microsoft Foundry):
+**ശേഷം** (Microsoft Foundry):
 
 ```python
 from azure.identity.aio import AzureCliCredential
@@ -98,9 +111,9 @@ agent = client.as_agent(
 
 ---
 
-## 4. മുകളിൽ / അടിയിൽ — ഹോസ്റ്റഡ് ഫയൽ തിരയൽ (വെക്ടർ സ്റ്റോർ)
+## 4. മുമ്പ് / ശേഷം — ഹോസ്റ്റുചെയ്ത ഫയൽ തിരച്ചിൽ (വെക്റ്റർ സ്റ്റോർ)
 
-**മുന്‍പ്** (`employee-search-agent.py`):
+**മുമ്പ്** (`employee-search-agent.py`):
 
 ```python
 from agent_framework import ChatAgent, HostedFileSearchTool, HostedVectorStoreContent
@@ -116,7 +129,7 @@ agent = ChatAgent(
 )
 ```
 
-**പിന്നീട്**:
+**ശേഷം**:
 
 ```python
 from agent_framework.foundry import FoundryChatClient
@@ -130,34 +143,34 @@ agent = client.as_agent(
 
 ---
 
-## 5. പഴയ async മാതൃക
+## 5. ഒഴിവാക്കേണ്ട അസിങ്ക്രണസ് പാറ്റേൺ
 
-**മുന്‍പ്** (`learning-recommendation-agent.py`):
+**മുമ്പ്** (`learning-recommendation-agent.py`):
 
 ```python
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` പഴകരിക്കുന്നു. ഹോസ്റ്റഡ് `client.get_mcp_tool(...)`
-(മാനുവൽ കണക്റ്റ് ഇല്ല) മുൻഗണന നൽകുക, അല്ലെങ്കിൽ നിങ്ങൾക്കു ക്ലയന്റ്-സൈഡ് `MCPStreamableHTTPTool` ഉപയോഗിക്കേണ്ടി വന്നെങ്കിൽ,
-അതിനെ `asyncio.run(...)` അല്ലെങ്കിൽ `async with` കണ്ടക്സ്റ്റിൽ വെട്ടിച്ചെറിഞ്ഞ് ഉപയോഗിക്കുക.
+`asyncio.get_event_loop()` ഒഴിവാക്കേണ്ടതാണ്. പകരം ഹോസ്റ്റുചെയ്തത് ഉപയോഗിക്കുക `client.get_mcp_tool(...)`
+(മാനുവലായി കണക്റ്റ് ചെയ്യേണ്ടതില്ല), അല്ലെങ്കിൽ ക്ലയന്റ്-സൈഡ് ഉപയോഗിക്കേണ്ടിവന്നാൽ `MCPStreamableHTTPTool`, അത് പൊതിയുക
+ഇതിൽ `asyncio.run(...)` അല്ലെങ്കിൽ ഒരു `async with` കണ്ടെക്സ്റ്റ്.
 
 ---
 
-## 6. ഈ കോഴ്‌സ് ഇപ്പോൾ ഉപയോഗിക്കുന്ന പുരോഗതിയുള്ള സർഫേസുകൾ
+## 6. മൈഗ്രേഷൻ സമയത്തെ വിപുലമായ ഉപരിതലങ്ങൾ
 
-| കഴിവ് | ഇറക്കുമതി |
-|-------|---------|
+| ശേഷി | ഇംപോർട്ട് |
+|-----------|--------|
 | **Microsoft Toolbox** | `client.get_toolbox("<name>")`, `from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
 | **Foundry Memory** | `from agent_framework.foundry import FoundryMemoryProvider` |
-| **നിരീക്ഷണശക്തി / മൂല്യനിർണയം** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
+| **നിരീക്ഷണക്ഷമത / മൂല്യനിർണയം** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
 | **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
-| **ഹോസ്റ്റഡ്-ഏജന്റ് റൺടൈം** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
+| **ഹോസ്റ്റുചെയ്ത ഏജന്റ് റൺടൈം** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **കുറിപ്പ്.** ഈ സ്നിപ്പറ്റുകൾ നിലവിലുള്ള പാക്കേജുകളെ അടിസ്ഥാനമാക്കി ഇറക്കുമതി-യും സീഗ്നേച്ചർ-ഉം സ്ഥിരീകരിച്ചു.
-> എഞ്ചിനീയർ ചെയ്ത് പ്രവർത്തിപ്പാക്കുന്നതിന് കൂടാതെ Microsoft Foundry പ്രോജക്റ്റ്, വിന്യസിച്ച ഒരു ചാറ്റ്
-> മോഡൽ, (ഫയൽ തിരയലിനായി) ഒരു പൂരിപ്പിച്ച വെക്ടർ സ്റ്റോർ ആവശ്യമുണ്ട്.
+> **കുറിപ്പ്.** ഈ സ്നിപ്പെറ്റുകൾ മുകളിലെ 2026 ജൂലൈ പാക്കേജുകൾക്കെതിരെ ഇംപോർട്ടും സിഗ്നേച്ചറും പരിശോധിച്ച് സ്ഥിരീകരിച്ചതാണ്.
+> എൻഡ്-ടു-എൻഡ് നിർവഹണത്തിന് Microsoft Foundry പ്രോജക്റ്റും വിന്യസിച്ച ചാറ്റ് മോഡലും
+> കൂടാതെ (ഫയൽ തിരച്ചിലിനായി) പൂരിപ്പിച്ച വെക്റ്റർ സ്റ്റോറും ആവശ്യമാണ്.
 
 ---
 

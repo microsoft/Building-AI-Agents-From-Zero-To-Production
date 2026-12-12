@@ -1,21 +1,34 @@
-# ਮਾਈਗ੍ਰੇਸ਼ਨ ਗਾਈਡ — Microsoft Foundry Agent Framework (ਜੁਲਾਈ 2026)
+# ਮਾਈਗ੍ਰੇਸ਼ਨ ਗਾਈਡ — Microsoft Foundry Agent Framework (ਜੁਲਾਈ 2026)
 
-ਇਹ ਗਾਈਡ SDK ਸਤਹ ਦਾ ਨਕਸ਼ਾ ਦਿਖਾਉਂਦੀ ਹੈ ਜਿਸਦੇ ਖਿਲਾਫ ਕੋਰਸ ਨਮੂਨੇ ਮੁਲ਼ ਰੂਪ ਵਿੱਚ ਲਿਖੇ ਗਏ ਸਨ
-onto the **ਮੌਜੂਦਾ, ਪ੍ਰਕਾਸ਼ਿਤ** Microsoft Agent Framework ਪੈਕੇਜਾਂ. Every mapping and
-signature below was verified by introspecting the installed packages
+ਇਹ ਗਾਈਡ SDK ਦੀ ਉਸ ਸਤਹ ਨੂੰ ਮੌਜੂਦਾ ਪੈਕੇਜਾਂ ਨਾਲ ਮਿਲਾਉਂਦੀ ਹੈ ਜਿਸ ਦੇ ਆਧਾਰ 'ਤੇ ਕੋਰਸ ਦੇ ਨਮੂਨੇ ਮੂਲ ਰੂਪ ਵਿੱਚ ਲਿਖੇ ਗਏ ਸਨ
+Microsoft Agent Framework ਪੈਕੇਜਾਂ ਵਿੱਚ **ਜੁਲਾਈ 2026 ਦੀ ਮਾਈਗ੍ਰੇਸ਼ਨ**. ਹਰ ਮੈਪਿੰਗ ਅਤੇ
+ਹੇਠਾਂ ਦਿੱਤੇ ਸਿਗਨੇਚਰਾਂ ਦੀ ਉਸ ਸਮੇਂ ਇੰਸਟਾਲ ਕੀਤੇ ਪੈਕੇਜਾਂ ਦੀ ਜਾਂਚ ਕਰਕੇ ਪੁਸ਼ਟੀ ਕੀਤੀ ਗਈ ਸੀ
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **ਇਹ ਮਹੱਤਵਪੂਰਨ ਕਿਉਂ ਹੈ:** Microsoft Foundry ਵੱਲ ਰੀਬ੍ਰੈਂਡ ਹੋਣ ਨਾਲ, ਕਲਾਇੰਟ ਸਤਹ moved
-> from `agent_framework.azure` (ਪੁਰਾਣੇ `AzureAI*` ਕਲਾਸਾਂ) to **`agent_framework.foundry`**
-> (`FoundryChatClient`, `FoundryAgent`). ਪੁਰਾਣੀਆਂ ਟੌਪ-ਲੇਵਲ hosted-tool ਕਲਾਸਾਂ
-> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) ਹਟਾ ਦਿੱਤੀਆਂ ਗਈਆਂ; hosted
-> tools are now created **from the client** via `get_*_tool(...)` factory methods.
+> **SDK ਸਨੈਪਸ਼ਾਟ, ਮੌਜੂਦਾ API ਹਵਾਲਾ ਨਹੀਂ.** ਰੂਟ `requirements.txt` ਹੁਣ ਹੋਰ ਨਵੇਂ
+> ਪੈਕੇਜ ਵਰਜਨ ਚੁਣਦਾ ਹੈ। ਇਸਨੂੰ ਕੋਰਸ ਦੇ ਵਾਤਾਵਰਣ ਲਈ ਵਰਤੋ, ਅਤੇ ਸਲਾਹ ਲਓ
+> ਮੌਜੂਦਾ [Foundry ਏਕੀਕਰਨ ਦਾ ਹਵਾਲਾ](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> ਅਤੇ [ਮਾਡਲ-ਪ੍ਰਦਾਤਾ ਦਾ ਹਵਾਲਾ](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
+> ਹੇਠਾਂ ਦਿੱਤੇ ਪਹਿਲਾਂ/ਬਾਅਦ ਵਾਲੇ ਕੋਡ ਨਮੂਨੇ ਇਤਿਹਾਸਕ ਮਾਈਗ੍ਰੇਸ਼ਨ ਉਦਾਹਰਨਾਂ ਹਨ।
+
+ਮੌਜੂਦਾ ਕੋਰਸ ਲਈ, ਕੰਪੋਨੈਂਟ ਪੈਕੇਜ ਇੱਥੇ ਇੰਸਟਾਲ ਕਰੋ [requirements.txt](../../requirements.txt).
+ਖ਼ਾਸ ਤੌਰ 'ਤੇ, ਪੁਰਾਣੀ `client.get_toolbox()` ਕਾਲ ਨੂੰ ਹੇਠਾਂ ਦਿੱਤੀ ਸਾਰਣੀ ਤੋਂ ਨਾ ਲਿਆਓ:
+ਇਸਦੀ ਵਰਤੋਂ ਕਰੋ [ਚੱਲਣਯੋਗ Toolbox ਖਪਤਕਾਰ](../../lesson-6-toolbox/toolbox_agent.py).
+ਸਥਾਨਕ ਫਰੇਮਵਰਕ ਏਜੰਟਾਂ ਦੀ ਬਜਾਏ ਵਰਜਨ ਵਾਲੇ ਏਜੰਟ ਸਰੋਤਾਂ ਲਈ, ਤੁਲਨਾ ਕਰੋ
+[ਸੰਭਾਲੇ ਹੋਏ ਪ੍ਰੋਂਪਟ ਅਤੇ ਪ੍ਰਬੰਧਿਤ ਹਾਰਨੈੱਸ ਦੀਆਂ ਉਦਾਹਰਨਾਂ ਦੀ](./lesson-2-agent-development/saved-agents/README.md)
+ਨਾਲ [ਹੋਸਟ ਕੀਤੇ ਰਨਟਾਈਮ](./lesson-4-agentdeployment/README.md).
+
+> **ਇਹ ਕਿਉਂ ਮਹੱਤਵਪੂਰਨ ਹੈ:** ਨਵਾਂ ਬ੍ਰਾਂਡ ਨਾਮ **Microsoft Foundry**, ਦੇ ਨਾਲ, ਕਲਾਇੰਟ ਦੀ ਸਤਹ ਬਦਲ ਗਈ
+> ਤੋਂ `agent_framework.azure` (ਪੁਰਾਣੀਆਂ `AzureAI*` ਕਲਾਸਾਂ) ਵੱਲ **`agent_framework.foundry`**
+> (`FoundryChatClient`, `FoundryAgent`). ਪੁਰਾਣੀਆਂ ਉੱਚ-ਪੱਧਰੀ ਹੋਸਟ ਕੀਤੇ-ਟੂਲ ਕਲਾਸਾਂ
+> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) ਹਟਾ ਦਿੱਤੀਆਂ ਗਈਆਂ; ਹੋਸਟ ਕੀਤੇ
+> ਟੂਲ ਹੁਣ ਬਣਾਏ ਜਾਂਦੇ ਹਨ **ਕਲਾਇੰਟ ਤੋਂ** ਫੈਕਟਰੀ `get_*_tool(...)` ਤਰੀਕਿਆਂ ਰਾਹੀਂ।
 
 ---
 
 ## 1. ਇੰਪੋਰਟ ਅਤੇ ਕਲਾਇੰਟ ਮੈਪਿੰਗ
 
-| ਪੁਰਾਣਾ (ਕੋਰਸ ਨਮੂਨੇ) | ਨਵਾਂ (Microsoft Foundry) |
+| ਪੁਰਾਣੇ (ਕੋਰਸ ਦੇ ਨਮੂਨੇ) | ਨਵਾਂ (Microsoft Foundry) |
 |----------------------|-------------------------|
 | `from agent_framework.azure import AzureAIClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureAIAgentClient` | `from agent_framework.foundry import FoundryChatClient` |
@@ -24,20 +37,20 @@ signature below was verified by introspecting the installed packages
 | `from agent_framework import HostedMCPTool` | `client.get_mcp_tool(...)` |
 | `from agent_framework import HostedFileSearchTool, HostedVectorStoreContent` | `client.get_file_search_tool(vector_store_ids=[...])` |
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
-| `MCPStreamableHTTPTool` (ਕਲਾਇੰਟ-ਸਾਈਡ MCP) | ਬਦਲਿਆ ਨਹੀਂ — ਹਾਲੇ ਵੀ `from agent_framework import MCPStreamableHTTPTool` |
+| `MCPStreamableHTTPTool` (ਕਲਾਇੰਟ-ਸਾਈਡ MCP) | ਬਿਨਾਂ ਬਦਲਾਅ — ਅਜੇ ਵੀ `from agent_framework import MCPStreamableHTTPTool` |
 
-**ਕ੍ਰੈਡੈਂਸ਼ੀਅਲ ਪੈਰਾਮੀਟਰ ਦਾ ਨਾਮ ਬਦਲਿਆ ਗਿਆ:** the old clients took `async_credential=...`;
-`FoundryChatClient` takes `credential=...`.
+**ਕ੍ਰੈਡੈਂਸ਼ਲ ਪੈਰਾਮੀਟਰ ਦਾ ਨਾਮ ਬਦਲਿਆ ਗਿਆ:** ਪੁਰਾਣੇ ਕਲਾਇੰਟਾਂ ਵਿੱਚ ਸੀ `async_credential=...`;
+`FoundryChatClient` ਵਿੱਚ ਹੈ `credential=...`.
 
 ---
 
-## 2. ਪ੍ਰਮਾਣਿਤ ਸਿਗਨੇਚਰ
+## 2. ਪੁਸ਼ਟੀ ਕੀਤੇ ਸਿਗਨੇਚਰ
 
 ```python
 FoundryChatClient(
-    *, project_endpoint: str | None = None,   # ਜਾਂ AZURE_AI_PROJECT_ENDPOINT ਸੈੱਟ ਕਰੋ
+    *, project_endpoint: str | None = None,   # or set AZURE_AI_PROJECT_ENDPOINT
     project_client: AIProjectClient | None = None,
-    model: str | None = None,                 # ਜਾਂ ਮਾਡਲ ਐਨਵਾਇਰਨਮੈਂਟ ਵੈਰੀਏਬਲ ਸੈੱਟ ਕਰੋ
+    model: str | None = None,                 # or set the model env var
     credential=None, ...
 )
 
@@ -51,13 +64,13 @@ client.get_mcp_tool(*, name: str, url: str | None = None,
                     approval_mode: "always_require" | "never_require" | dict | None = None,
                     allowed_tools: list[str] | None = None, ...)
 
-client.get_toolbox(name: str, *, version: str | None = None)   # Microsoft ਟੂਲਬਾਕਸ
-client.configure_azure_monitor(enable_sensitive_data: bool = False)  # ਨਿਰੀਖਣ ਯੋਗਤਾ
+client.get_toolbox(name: str, *, version: str | None = None)   # Microsoft Toolbox
+client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observability
 ```
 
 ---
 
-## 3. ਪਹਿਲਾਂ / ਬਾਅਦ — ਇੱਕ ਇੱਕਲਾ ਏਜੰਟ ਹੋਸਟਡ MCP ਟੂਲ ਨਾਲ
+## 3. ਪਹਿਲਾਂ / ਬਾਅਦ — ਹੋਸਟ ਕੀਤੇ MCP ਟੂਲ ਵਾਲਾ ਇੱਕ ਏਜੰਟ
 
 **ਪਹਿਲਾਂ** (`azure-learning-agent.py`):
 
@@ -98,7 +111,7 @@ agent = client.as_agent(
 
 ---
 
-## 4. ਪਹਿਲਾਂ / ਬਾਅਦ — ਹੋਸਟਡ ਫਾਈਲ ਖੋਜ (ਵੈਕਟਰ ਸਟੋਰ)
+## 4. ਪਹਿਲਾਂ / ਬਾਅਦ — ਹੋਸਟ ਕੀਤੀ ਫ਼ਾਈਲ ਖੋਜ (ਵੈਕਟਰ ਸਟੋਰ)
 
 **ਪਹਿਲਾਂ** (`employee-search-agent.py`):
 
@@ -130,7 +143,7 @@ agent = client.as_agent(
 
 ---
 
-## 5. ਡੀਪ੍ਰੀਕੇਟਿਡ async ਪੈਟਰਨ
+## 5. ਅਸਮਕਾਲੀ ਪੈਟਰਨ, ਜਿਸਦੀ ਵਰਤੋਂ ਬੰਦ ਕੀਤੀ ਗਈ ਹੈ
 
 **ਪਹਿਲਾਂ** (`learning-recommendation-agent.py`):
 
@@ -138,26 +151,26 @@ agent = client.as_agent(
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` ਨਿਰਸਤ ਹੈ। ਹੋਸਟਡ `client.get_mcp_tool(...)` ਨੂੰ ਤਰਜੀਹ ਦਿਓ
-(ਕੋਈ ਮੈਨੂਅਲ ਕਨੈਕਟ ਨਹੀਂ), ਜਾਂ ਜੇ ਤੁਹਾਨੂੰ ਕਲਾਇੰਟ-ਸਾਈਡ `MCPStreamableHTTPTool` ਵਰਤਣੀ ਪਏ, ਤਾਂ ਇਸ ਨੂੰ
-`asyncio.run(...)` ਜਾਂ `async with` ਸੰਦਰਭ ਵਿੱਚ ਲਪੇਟੋ.
+`asyncio.get_event_loop()` ਦੀ ਵਰਤੋਂ ਬੰਦ ਕੀਤੀ ਗਈ ਹੈ। ਹੋਸਟ ਕੀਤੇ `client.get_mcp_tool(...)`
+(ਨੂੰ ਤਰਜੀਹ ਦਿਓ; ਹੱਥੀਂ ਕਨੈਕਟ ਕਰਨ ਦੀ ਲੋੜ ਨਹੀਂ)ਜਾਂ ਜੇ ਤੁਹਾਨੂੰ ਕਲਾਇੰਟ-ਸਾਈਡ ਵਰਤਣਾ ਹੀ ਪਵੇ `MCPStreamableHTTPTool`ਤਾਂ ਇਸਨੂੰ ਲਪੇਟੋ
+ਵਿੱਚ `asyncio.run(...)` ਜਾਂ ਕਿਸੇ `async with` ਸੰਦਰਭ ਵਿੱਚ।
 
 ---
 
-## 6. ਉन्नਤ ਸਤਹ ਜੋ ਇਹ ਕੋਰਸ ਹੁਣ ਵਰਤਦਾ ਹੈ
+## 6. ਮਾਈਗ੍ਰੇਸ਼ਨ ਵੇਲੇ ਉੱਨਤ ਸਤਹਾਂ
 
 | ਸਮਰੱਥਾ | ਇੰਪੋਰਟ |
 |-----------|--------|
 | **Microsoft Toolbox** | `client.get_toolbox("<name>")`, `from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
 | **Foundry Memory** | `from agent_framework.foundry import FoundryMemoryProvider` |
-| **ਨਿਰੀਖਣ / ਮੁਲਾਂਕਣ** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
+| **ਨਿਰੀਖਣਯੋਗਤਾ / ਮੁਲਾਂਕਣ** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
 | **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
-| **ਹੋਸਟਡ-ਏਜੰਟ ਰਨਟਾਈਮ** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
+| **ਹੋਸਟ ਕੀਤਾ ਏਜੰਟ ਰਨਟਾਈਮ** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **ਨੋਟ.** ਇਹ ਸ્નਿਪੇਟਸ ਇੰਪੋਰਟ ਅਤੇ ਸਿਗਨੇਚਰ ਦੇ ਸੰਦਰਭ ਵਿੱਚ ਮੌਜੂਦਾ ਪੈਕੇਜਾਂ ਨਾਲ ਪ੍ਰਮਾਣਿਤ ਕੀਤੇ ਗਏ ਹਨ।
-> ਆਖਰੀ ਤੱਕ ਕਾਰਜਨਿਰਵਾਹ ਲਈ ਵਧੇਰੇ ਤੌਰ 'ਤੇ ਇੱਕ Microsoft Foundry ਪ੍ਰੋਜੈਕਟ, ਇੱਕ ਡਿਪਲੌਏਡ ਚੈਟ
-> ਮਾਡਲ, ਅਤੇ (ਫਾਈਲ ਖੋਜ ਲਈ) ਇੱਕ ਭਰਿਆ ਹੋਇਆ ਵੈਕਟਰ ਸਟੋਰ ਦੀ ਲੋੜ ਹੁੰਦੀ ਹੈ।
+> **ਨੋਟ.** ਇਨ੍ਹਾਂ ਕੋਡ ਨਮੂਨਿਆਂ ਦੀ ਉੱਪਰ ਦਿੱਤੇ ਜੁਲਾਈ 2026 ਦੇ ਪੈਕੇਜਾਂ ਦੇ ਮੁਕਾਬਲੇ ਇੰਪੋਰਟ ਅਤੇ ਸਿਗਨੇਚਰ ਪੱਧਰ 'ਤੇ ਪੁਸ਼ਟੀ ਕੀਤੀ ਗਈ ਸੀ।
+> ਸ਼ੁਰੂ ਤੋਂ ਅੰਤ ਤੱਕ ਚਲਾਉਣ ਲਈ Microsoft Foundry ਪ੍ਰੋਜੈਕਟ, ਤੈਨਾਤ ਕੀਤਾ ਹੋਇਆ ਚੈਟ
+> ਮਾਡਲ, ਅਤੇ (ਫ਼ਾਈਲ ਖੋਜ ਲਈ) ਭਰਿਆ ਹੋਇਆ ਵੈਕਟਰ ਸਟੋਰ ਲੋੜੀਂਦਾ ਹੈ।
 
 ---
 

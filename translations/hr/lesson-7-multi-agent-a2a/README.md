@@ -1,205 +1,234 @@
-# Lekcija 7: Multi-agentna orkestracija i Agent-za-Agenta (A2A)
+# Lekcija 7: Orkestracija više agenata i komunikacija agentu s agentom (A2A)
 
-Preko [Lekcije 6](../lesson-6-toolbox/README.md) možete izgraditi kontrolirane alate i hostane agente.
-No pravi sustavi rijetko koriste **jednog** agenta. Kako skalirate, sastavljate **više** agenata — neke koje
-posjedujete sami, neke koje posjeduju drugi timovi, a neke koji rade u potpuno drugim organizacijama. Ova lekcija
-govori o tome kako agenti rade **zajedno**.
+Nakon [Lekcije 6](../lesson-6-toolbox/README.md) možete izrađivati upravljane alate i hostirane agente.
+No stvarni sustavi rijetko koriste **jednog** agenta. Kako sustav raste, povezujete **mnogo** agenata — neke
+posjedujete vi, neke drugi timovi, a neki rade u drugim organizacijama. Ova je lekcija posvećena tome
+kako agenti rade **zajedno**.
 
-Već ste upoznali jedan oblik multi-agentnog dizajna u
-[Lekciji 2 u `agent-orchestration.py`](../lesson-2-agent-development/README.md): uzorak **predaje** (handoff),
-gdje agent za trijažu usmjerava prema specijalistima **unutar jednog procesa**. Ova lekcija podiže razinu —
-na **Agent-za-Agenta (A2A)**, otvoreni protokol za agente koji rade kao nezavisne
-**umrežene usluge** i pozivaju se međusobno preko granica procesa, timova i organizacija.
+Već ste upoznali jedan oblik dizajna s više agenata u
+[Lekciji 2 `agent-orchestration.py`](../lesson-2-agent-development/README.md): uzorak **predaje**
+, u kojem agent za trijažu usmjerava zahtjeve specijalistima **unutar jednog procesa**. U ovoj lekciji idemo
+jednu razinu više — na **komunikaciju agentu s agentom (A2A)**, , otvoreni protokol za agente koji rade kao neovisne
+**umrežene usluge** i međusobno komuniciraju preko granica procesa, timova i organizacija.
 
 ## Ciljevi učenja
 
-Do kraja ove lekcije moći ćete:
+Na kraju ove lekcije moći ćete:
 
-- Objasniti razliku između **orkestracije unutar procesa** (predaja/radni tokovi) i
-  **Agenta-po-Agenta (A2A)** komunikacije, te izabrati ispravno rješenje.
-- Opisati osnovne blokove A2A: **Agent Card**, **vještine**, **zadaci** i **otkrivanje**.
-- **Izložiti** Microsoft Agent Framework agenta kao A2A uslugu pomoću `A2AExecutor`.
-- **Koristiti** udaljenog agenta kao umreženog suparnika pomoću `A2AAgent`.
-- Primijeniti poslovne brige na A2A: **sigurnost, identitet, upravljanje, promatranje i troškove**.
+- Objasniti razliku između **orkestracije unutar procesa** (tijekova rada s/predajom) i
+  **komunikacije agentu s agentom (A2A)** te odabrati odgovarajući pristup.
+- Opisati temeljne gradivne elemente A2A-a: **karticu agenta**, **vještine**, **zadatke**, i **otkrivanje**.
+- **Izložiti** agenta Microsoft Agent Framework kao A2A uslugu pomoću `A2AExecutor`.
+- **Koristiti** udaljenog agenta kao umreženog ravnopravnog sudionika pomoću `A2AAgent`.
+- Primijeniti na A2A pitanja važna za poduzeća: **sigurnost, identitet, upravljanje, vidljivost i troškove**.
 
 ---
 
 ## Preduvjeti
 
-1. Završena [Lekcija 2](../lesson-2-agent-development/README.md) (razvoj agenta i orkestracija).
-2. Projekt **Microsoft Foundry** s trenutačnim rasporedom modela (na primjer `gpt-5.1`,
-   i `gpt-5-codex` za primjer kodiranja). Izbjegavajte povučene modele GPT-4o / GPT-4.1.
-3. Autentificiran **Azure CLI**: `az login`.
-4. **Python 3.12+** s instaliranim ovisnostima tečaja (`pip install -r ../requirements.txt`).
-   Lekcija 7 dodaje preview pakete `agent-framework-a2a`, `a2a-sdk` i `uvicorn`.
-5. `FOUNDRY_PROJECT_ENDPOINT` i `FOUNDRY_MODEL` postavljeni u vašem `.env` (vidi README tečaja).
+1. Dovršena [Lekcija 2](../lesson-2-agent-development/README.md) (razvoj agenata i orkestracija).
+2. Za **poslužitelj**, vam je potreban projekt **Microsoft Foundry** s implementacijom `gpt-5-codex` i
+   **Azure CLI** s autentificiranom sesijom `az login`. Lokalni klijent ne treba vjerodajnice za Azure.
+3. **Python 3.12+** s instaliranim ovisnostima kolegija (`python -m pip install -r requirements.txt`
+   iz korijenske mape repozitorija). Adapter `agent-framework-a2a` **je** u pretpregledu; primjer koristi
+   Python SDK za A2A 1.x s dodatkom `http-server` i Uvicornom za posluživanje HTTP-a.
+4. Postavite `FOUNDRY_PROJECT_ENDPOINT` u korijenskoj mapi `.env`. Ako vaša implementacija za kodiranje ima prilagođeni naziv, postavite
+   na taj naziv; zadana je vrijednost `FOUNDRY_CODING_MODEL` . `gpt-5-codex`.
 
 ---
 
-## 1. Dva načina na koja agenti rade zajedno
+## 1. Dva načina na koja agenti surađuju
 
-Ne postoji jedinstveni "multi-agentni" uzorak. Odaberite onaj koji odgovara vašoj **granici**:
+Ne postoji jedinstveni uzorak za „više agenata”. Odaberite onaj koji odgovara vašoj **granici**:
 
-| Uzorak | Gdje agenti rade | Kako se povezuju | Koristite kada |
+| Uzorak | Mjesto izvođenja agenata | Način povezivanja | Primjena |
 |---------|------------------|------------------|----------|
-| **Predaja / Radni tok** (Lekcija 2) | Jedan proces, jedna baza koda | Graf u memoriji (`HandoffBuilder`, `WorkflowBuilder`) | Posjedujete sve agente i raspoređujete ih zajedno. |
-| **Agent-po-Agenta (A2A)** (ova lekcija) | Odvojene usluge, odvojeni životni ciklusi | Otvoreni **A2A protokol** preko HTTP, otkriven pomoću **Agent Card** | Agenti su u vlasništvu različitih timova/organizacija, skaliraju se neovisno, ili su napisani u različitim okvirima. |
+| **Predaja / tijek rada** (Lekcija 2) | Jedan proces, jedna baza koda | Graf u memoriji (`HandoffBuilder`, `WorkflowBuilder`) | Vi upravljate svim agentima i zajedno ih implementirate. |
+| **Komunikacija agentu s agentom (A2A)** (ova lekcija) | Zasebne usluge, zasebni životni ciklusi | Otvoreni **protokol A2A** putem HTTP-a, uz otkrivanje pomoću **kartica agenata** | Agenti su u vlasništvu različitih timova/ili organizacija, neovisno se skaliraju ili su izrađeni u različitim okvirima. |
 
-Predaja je o **usmjeravanju unutar aplikacije**. A2A je o **sastavljanju agenata kao
-nezavisne usluge** — ekvivalent prelaska s poziva funkcija na mikroservise.
+Predaja se odnosi na **usmjeravanje unutar aplikacije**. A2A se odnosi na **povezivanje agenata kao
+neovisnih usluga** — ekvivalent prelaska s poziva funkcija na mikrousluge za agente.
+
+Prilagođena orkestracija više agenata i umreženi A2A ravnopravni sudionici koje ovdje izrađujete pripadaju putu
+**hostiranih agenata** u Foundryju; Microsoft 365 Copilot **agenti prilagođenog mehanizma** također podržavaju
+scenarije komunikacije agentu s agentom.
+Okruženje Microsoft Copilot **(u pretpregledu)** u Foundryju može delegirati zadatke ugrađenim podagentima, ali
+to nije isto što i granica između neovisno implementiranih, umreženih A2A ravnopravnih agenata.
+Foundryjev [upravljani A2A alat](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/agent-to-agent)
+zaseban je način za **pozivanje** udaljenih agenata: `a2a` za protokol 1.0 općenito je dostupan;
+`a2a_preview` za protokol 0.3 i dalje je u pretpregledu. Ovdje sami pokrećete **poslužitelj i klijent**;
+nijedno od njih primjer ne implementira.
 
 ```mermaid
 flowchart LR
-    subgraph INPROC["Orkestracija u procesu (Lekcija 2)"]
-        T[Triage] --> E[Pretraživanje zaposlenika]
-        T --> L[Učenje]
-        L --> C[Kodiranje]
+    subgraph INPROC["In-process orchestration (Lesson 2)"]
+        T[Triage] --> E[Employee Search]
+        T --> L[Learning]
+        L --> C[Coding]
     end
 
-    subgraph A2A["Agent-agenta (ova lekcija)"]
-        O[Orkestrator agent] -->|A2A protokol| S1[Asistent za kodiranje<br/>Tim A · vlastiti URL]
-        O -->|A2A protokol| S2[HR agent<br/>Tim B · vlastiti URL]
-        O -->|A2A protokol| S3[Partner agent<br/>druga organizacija]
-        S1 -.publishes.-> AC[(Kartica agenta)]
+    subgraph A2A["Agent-to-Agent (this lesson)"]
+        O[Orchestrator Agent] -->|A2A protocol| S1[Coding Assistant<br/>Team A · own URL]
+        O -->|A2A protocol| S2[HR Agent<br/>Team B · own URL]
+        O -->|A2A protocol| S3[Partner Agent<br/>another org]
+        S1 -.publishes.-> AC[(Agent Card)]
     end
 ```
 
-> **Oni se mogu sastavljati.** Orkestrator koji izgradite s `HandoffBuilder` može imati **udaljene A2A agente**
-> kao sudionike — usmjeravanje unutar procesa prema uslugama koje same mogu raditi bilo gdje.
+> **Sastavljaju se.** Orkestrator koji izradite pomoću `HandoffBuilder` može uključivati **udaljene A2A agente**
+> kao sudionike — usmjeravanje unutar procesa prema uslugama koje mogu raditi bilo gdje.
 
 ---
 
-## 2. Osnovni elementi A2A
+## 2. Temeljni gradivni elementi A2A-a
 
-A2A je **otvoreni protokol** (nije specifičan za Microsoft), pa A2A agent može koristiti Microsoft
-Agent Framework, LangGraph, prilagođeni kod ili stog druge tvrtke. Četiri koncepta su važna:
+A2A je **otvoreni protokol** (koji nije specifičan za Microsoft), pa agenta A2A mogu koristiti Microsoft
+Agent Framework, LangGraph, prilagođeni kod ili platforma neke druge tvrtke. Važna su četiri pojma:
 
-- **Agent Card** — mali JSON dokument, objavljen na
-  `/.well-known/agent-card.json`, koji oglašava agentov **naziv, opis, URL, verziju,
-  vještine i sposobnosti**. Ovo je način na koji klijent **otkriva** što udaljeni agent može učiniti.
-- **Vještine** — deklarirane stvari koje agent može raditi (`id`, `name`, `description`, `tags`,
-  `examples`). Klijenti (i modeli) ih koriste da odluče treba li ga pozvati.
-- **Zadaci** — poziv A2A agenta je **zadak** s životnim ciklusom (poslan → u tijeku →
-  dovršen/neuspješan). Poslužitelj prati zadatke u **spremištu zadataka**; podržano je i slanje strujnih ažuriranja.
-- **Otkrivanje** — klijent koji ima samo URL dohvaća Agent Card i zna kako pozvati agenta.
+- **Kartica agenta** — mali JSON dokument, objavljen na adresi
+  `/.well-known/agent-card.json`, koji oglašava **naziv, opis, URL, verziju,
+  vještine i mogućnosti agenta**. Tako klijent **otkriva** što udaljeni agent može učiniti.
+- **Vještine** — deklarirane mogućnosti agenta (`id`, `name`, `description`, `tags`,
+  `examples`). Klijenti (i modeli) na temelju njih odlučuju hoće li pozvati agenta.
+- **Zadaci** — usluga može izravno vratiti poruku ili pratiti zahtjev kao **zadatak** (poslan →
+  u tijeku → dovršen/neuspješan). Ovaj poslužitelj prati zadatke u memoriji i objavljuje agentov
+  tekst kao **artefakt**: — rezultat koji klijent čita iz dovršenog zadatka.
+- **Otkrivanje** — klijent kojem je zadan samo URL dohvaća karticu agenta i saznaje kako ga pozvati.
 
 ---
 
 ## 3. Izložite agenta kao A2A uslugu — `a2a_server.py`
 
-Strana **Build/serve** omotava bilo kojeg Microsoft Agent Framework agenta s `A2AExecutor` i montira ga
-na A2A HTTP aplikaciju. Pogledajte [`a2a_server.py`](../../../lesson-7-multi-agent-a2a/a2a_server.py). Ključni spoj:
+Strana za **izgradnju i/posluživanje** omata pomoćnika za kodiranje pomoću `A2AExecutor`. U
+[`a2a_server.py`](../../../lesson-7-multi-agent-a2a/a2a_server.py), `create_app(agent, url)` se rade dvije stvari. Prvo, kartica agenta
+deklarira `AgentInterface(url=url, protocol_binding="JSONRPC", protocol_version="1.0")`: klijent
+saznaje kamo poslati poruku i kako je kodirati. Drugo, poslužitelj registrira dvije rute:
 
 ```python
-from agent_framework.a2a import A2AExecutor
-from a2a.server.apps import A2AStarletteApplication
 from a2a.server.request_handlers import DefaultRequestHandler
+from a2a.server.routes import create_agent_card_routes, create_jsonrpc_routes
 from a2a.server.tasks import InMemoryTaskStore
-from a2a.types import AgentCapabilities, AgentCard, AgentSkill
+from starlette.applications import Starlette
 
-agent = client.as_agent(name="coding-assistant", instructions="...")
-
-agent_card = AgentCard(
-    name="Coding Assistant",
-    description="Generates runnable code samples...",
-    url="http://localhost:9000/",
-    version="1.0.0",
-    capabilities=AgentCapabilities(streaming=True),
-    default_input_modes=["text"],
-    default_output_modes=["text"],
-    skills=[AgentSkill(id="generate-code", name="Generate code",
-                       description="Write a runnable code snippet.", tags=["code"])],
-)
-
-request_handler = DefaultRequestHandler(
-    agent_executor=A2AExecutor(agent),
+# `agent`, `card`, and `FoundryTextExecutor` come from the server sample.
+handler = DefaultRequestHandler(
+    agent_executor=FoundryTextExecutor(agent, stream=True),
     task_store=InMemoryTaskStore(),
+    agent_card=card,
 )
-app = A2AStarletteApplication(agent_card=agent_card, http_handler=request_handler).build()
-# posluživano s uvicorn na portu 9000
+app = Starlette(routes=[*create_agent_card_routes(card), *create_jsonrpc_routes(handler, "/")])
 ```
 
-Primijetite da agentni kod ostaje **nepromijenjen** — `A2AExecutor` prilagođava vaš postojeći agent protokolu.
-Agent Card ga čini **otkrivenim** bilo kojem A2A klijentu.
+Primijetite da je kod agenta **nepromijenjen** — `A2AExecutor` prilagođava vaš postojeći agent protokolu.
+Uzorak `FoundryTextExecutor` zadržava jedan detalj toka Responses: konačna
+tekstna snimka **zamjenjuje** dijelove toka umjesto da odgovor doda još jednom.
+Kartica agenta omogućuje njegovo **otkrivanje** svakom A2A klijentu.
 
 ---
 
-## 4. Koristite udaljenog agenta — `a2a_client.py`
+## 4. Korištenje udaljenog agenta — `a2a_client.py`
 
-Strana **Consume** povezuje se na udaljenog agenta **putem URL-a**, dohvaća njegov Agent Card i poziva ga
-kao lokalnog agenta. Pogledajte [`a2a_client.py`](../../../lesson-7-multi-agent-a2a/a2a_client.py):
+Strana za **korištenje** povezuje se s udaljenim agentom **putem URL-a**, dohvaća njegovu karticu agenta i poziva ga
+baš kao lokalnog agenta. Pogledajte [`a2a_client.py`](../../../lesson-7-multi-agent-a2a/a2a_client.py):
 
 ```python
+import httpx
+from a2a.client import A2ACardResolver
 from agent_framework.a2a import A2AAgent
 
-remote_agent = A2AAgent(name="remote-coding-assistant", url="http://localhost:9000")
-result = await remote_agent.run("Write a Python function that reverses a string.")
-print(result.text)
+async with httpx.AsyncClient(timeout=60) as http:
+    card = await A2ACardResolver(http, url).get_agent_card()
+    async with A2AAgent(agent_card=card, http_client=http) as remote_agent:
+        result = await remote_agent.run("Write a Python function that reverses a string.")
+        print(result.text)
 ```
 
-To je suština A2A: sa strane pozivatelja udaljeni agent se ponaša kao bilo koji drugi `agent_framework` agent,
-pa ga možete ubaciti u radni tok ili predati mu zadatak — iako radi u drugom procesu, na drugom računalu, u vlasništvu drugog tima.
+Ovdje `url` je osnovni URL pouzdanog poslužitelja. Ako proslijedite samo `url` u `A2AAgent` izradila bi se
+minimalna kartica umjesto dohvaćanja objavljene kartice.
 
+Upravo je to smisao A2A-a: za pozivatelja se udaljeni agent ponaša kao bilo koji drugi
+`agent_framework` agent, pa ga možete uključiti u tijek rada ili mu predati zadatak — iako radi
+u drugom procesu, na drugom računalu i u vlasništvu drugog tima.
 
-### Pokrenite ga od početka do kraja
+### Pokrenite sve od početka do kraja
+
+Pokrenite ove naredbe iz **korijenske mape repozitorija**, uz okruženje kolegija u oba terminala.
 
 ```bash
-# Terminal 1 — pokreni A2A uslugu
-python a2a_server.py
+# Terminal 1 — leave the server running
+python lesson-7-multi-agent-a2a/a2a_server.py
 
-# Terminal 2 — pozovi je
-python a2a_client.py "Write a Python function that reverses a string."
+# Terminal 2 — discover and call it
+python lesson-7-multi-agent-a2a/a2a_client.py "Write a Python function that reverses a string."
 ```
 
-Vidjet ćete odgovor asistenta za programiranje kako dolazi preko A2A protokola. Otvorite
-`http://localhost:9000/.well-known/agent-card.json` u pregledniku da vidite objavljeni Agent Card.
+Vidjet ćete kako odgovor pomoćnika za kodiranje stiže putem protokola A2A. Otvorite
+`http://localhost:9000/.well-known/agent-card.json` u pregledniku da biste vidjeli objavljenu karticu agenta.
+Ako je priključak 9000 zauzet, promijenite i `A2A_PORT` i `A2A_SERVER_URL` u `.env`. Ostavite `A2A_HOST`
+na loopback sučelju: demonstracija nema **autentifikaciju**. . Zaustavite poslužitelj pomoću Ctrl+C.
+
+**Bez Azurea:** pokrenite `python -m unittest discover -s tests -p test_toolbox_a2a.py`. Test A2A
+pokreće poslužitelj na dostupnom loopback priključku, otkriva karticu agenta i šalje stvarni
+JSON-RPC zahtjev putem `A2AAgent`. Modelom upravljani agent zamjenjuje se determinističkim agentom.
 
 ---
 
-## 5. Poslovne brige
+## 5. Pitanja važna za poduzeća
 
-Pretvaranje agenata u umrežene usluge uvodi iste brige kao i svaki distribuirani sustav —
-plus nekoliko specifičnih za umjetnu inteligenciju:
+Pretvaranje agenata u umrežene usluge uvodi ista pitanja kao i svaki distribuirani sustav —
+uz nekoliko posebnosti povezanih s umjetnom inteligencijom:
 
-- **Identitet i autentikacija.** Nikad ne izlažite A2A agenta bez autentikacije. Agent Card nosi
-  `security` / `security_schemes`, a `A2AAgent` prihvaća `auth_interceptor` kako bi pozivatelji priključili
-  vjerodajnice (OAuth bearer tokene, API ključeve). Koristite Entra ID / upravljane identitete za
-  autentikaciju između usluga u produkciji; stavite uslugu iza gateway-a.
-- **Upravljanje.** Kombinirajte A2A s [Lekcija 6 Toolbox](../lesson-6-toolbox/README.md): udaljeni
-  agent može biti objavljen kao **A2A alat** unutar kontroliranog toolboxa da bi RBAC, ubrizgavanje vjerodajnica
-  i sigurnosne politike važile centralizirano.
-- **Promatranje.** Zahtjev sada prelazi granice procesa, stoga propagirajte tragove preko poziva.
-  Omogućite [Foundry Observability / OpenTelemetry](../lesson-3-agent-evals/README.md) na **obu** orkestratoru i svakom udaljenom agentu
-  da dobijete jedan end-to-end trag.
-- **Verzija.** Agent Card sadrži `version`. Tretirajte ga kao API: pridodani dodaci su sigurni;
-  prekidanje ugovora o vještini zahtijeva novu verziju i prijelazno razdoblje za korisnike.
-- **Pouzdanost.** Udaljeni agenti mogu neovisno padati. Postavite timeout-e (`A2AAgent(timeout=...)`), rukujte
-  djelomičnim neuspjehom, i nemojte dozvoliti da jedan spori suparnik blokira cijelu orkestraciju.
-- **Trošak.** Svaki poziv udaljenog agenta je zaseban poziv modela. Multiplikacija poziva povećava potrošnju tokena —
-  planirajte to u budžetu i preferirajte usmjeravanje na **jednog** najboljeg agenta umjesto emitiranja prema mnogima.
+- **Identitet i autentifikacija.** Polja kartice agenta `security_schemes` i `security_requirements`
+  **opisuju**, autentifikaciju, ali je ne provode. Prije implementacije nametnite autentifikaciju i
+  ovlastite svakog pozivatelja za zadatak i kontekstne ID-ove. Klijenti mogu priložiti vjerodajnice pomoću
+  `auth_interceptor`; za umrežene agente koristite HTTPS i pouzdane URL-ove.
+- **Upravljanje.** Kombinirajte A2A s [Toolboxom iz Lekcije 6](../lesson-6-toolbox/README.md): udaljeni
+  agent može se objaviti kao **A2A alat** unutar upravljanog toolboxa, tako da se RBAC, umetanje vjerodajnica
+  i pravila zaštitnih ograda primjenjuju centralno.
+- **Vidljivost.** Zahtjev sada prelazi granice procesa, zato prenesite praćenje kroz cijeli poziv.
+  Omogućite [Foundry Observability / i OpenTelemetry](../lesson-3-agent-evals/README.md) na **orkestratoru** i na
+  svakom udaljenom agentu kako biste dobili jedno praćenje od početka do kraja.
+- **Verzioniranje.** Kartica agenta sadrži `version`. Tretirajte je kao API: dodatne promjene su sigurne;
+  promjena ugovora neke vještine koja narušava kompatibilnost zahtijeva novu verziju i razdoblje za migraciju korisnika.
+- **Pouzdanost.** Udaljeni agenti mogu otkazati neovisno jedni o drugima. Postavite vremenska ograničenja (`A2AAgent(timeout=...)`) i
+  obradite djelomične kvarove. `InMemoryTaskStore` pri ponovnom pokretanju gubi zadatke; produkcijske replike trebaju
+  zajedničku trajnu pohranu s provjerama vlasništva.
+- **Troškovi.** Udaljeni agent može uputiti nula, jedan ili više poziva modelu. Razgranavanje može umnožiti potrošnju
+  tokena; radije usmjerite zahtjev prema **jednom** prikladnom agentu nego da ga šaljete svima.
+
+Za agenta koji se treba pokrenuti kasnije prema rasporedu ili događaju, umjesto da odmah pozove drugog agenta, pogledajte
+[Lekciju 10: rutine](../lesson-10-routines/README.md) (u pretpregledu).
 
 ---
 
 ## Praktične vježbe
 
-1. **Dodajte drugu uslugu.** Kopirajte `a2a_server.py` kako biste izložili **employee-search** agenta na portu
-   9001 sa vlastitim Agent Card-om i vještinama. Pokrenite oba i neka klijent poziva oba.
-2. **Orkestrirajte udaljene suparnike.** Izgradite mali `HandoffBuilder` (ili obični ruter) čiji
-   sudionici uključuju dva `A2AAgent` usmjerena na vaše dvije usluge. Usmjerite upit na pravog.
-3. **Osigurajte ih.** Dodajte `auth_interceptor` klijentu i zahtijevajte bearer token na serveru.
-   Što se ruši ako token nedostaje? Gdje biste spremili token u produkciji?
-4. **Predaja nasuprot A2A.** Napišite dva kratka odlomka: kada biste zadržali predaju iz Lekcije 2 unutar procesa,
-   a kada je dodatna složenost A2A opravdana? Dajte konkretan primjer za svaki slučaj.
+1. **Dodajte drugu uslugu.** Kopirajte `a2a_server.py` kako biste izložili agenta **employee-search** na priključku
+   9001, s vlastitom karticom agenta i vještinama. Pokrenite obje usluge i neka ih klijent pozove.
+2. **Orkestrirajte udaljene ravnopravne agente.** Izradite mali `HandoffBuilder` (ili obični usmjerivač) čiji
+   sudionici `A2AAgent`uključuju dva agenta koji upućuju na vaše dvije usluge. Usmjerite upit odgovarajućem agentu.
+3. **Osigurajte ga.** Dodajte `auth_interceptor` klijentu i na poslužitelju zahtijevajte token nositelja.
+   Što se pokvari ako token nedostaje? Gdje biste token pohranili u produkciji?
+4. **Predaja nasuprot A2A-u.** Napišite dva kratka odlomka: kada biste zadržali predaju unutar procesa iz
+   Lekcije 2, a kada je opravdana dodatna složenost A2A-a? Navedite konkretan primjer za svaki slučaj.
 
 ---
 
 ## Resursi
 
-- [Agent-za-Agenta (A2A) — Microsoft Agent Framework](https://learn.microsoft.com/agent-framework/user-guide/agent-orchestration/a2a)
-- [Multi-agentna orkestracija — Microsoft Agent Framework](https://learn.microsoft.com/agent-framework/user-guide/agent-orchestration/)
-- [Specifikacija A2A protokola](https://a2a-protocol.org/)
-- [A2A Python SDK (`a2a-sdk`)](https://github.com/a2aproject/a2a-python)
-- [Foundry Agent Service — multi-agentni uzorci](https://learn.microsoft.com/azure/ai-foundry/agents/concepts/connected-agents)
+- [Samostalno hostiranje agenata A2A — Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/hosting/self-hosting/a2a/)
+- [Mogućnosti tijekova rada i orkestracija više agenata — Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/workflows/)
+- [Specifikacija protokola A2A](https://a2a-protocol.org/)
+- [Python SDK za A2A (`a2a-sdk`)](https://github.com/a2aproject/a2a-python)
+- [Povezivanje s krajnjom točkom A2A iz Foundry Agent Servicea](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/agent-to-agent)
+- [Pregled usluge Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Agenti promptova u usluzi Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Korištenje okruženja Microsoft Copilot s agentima promptova (u pretpregledu)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Najava okruženja Microsoft Copilot i otpornost hostiranih agenata](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agenti koje pokreće okruženje Microsoft Copilot u usluzi Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Usporedba deklarativnih agenata i agenata prilagođenog mehanizma za Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Integracija Microsoft Agent Frameworka s uslugom Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Povezivanje s udaljenim A2A agentima pomoću Microsoft Agent Frameworka](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/a2a)
 
 ---
 

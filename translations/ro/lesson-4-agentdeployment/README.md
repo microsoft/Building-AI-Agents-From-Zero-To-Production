@@ -1,122 +1,170 @@
-# Lecția 4: Implementarea agenților cu agenți găzduiți Microsoft Foundry + ChatKit
+# Lecția 4: Implementarea agenților găzduiți în Microsoft Foundry + ChatKit
 
-Această lecție demonstrează cum să implementezi un agent care utilizează unelte în Microsoft Foundry ca agent găzduit și să creezi un frontend bazat pe ChatKit pentru a interacționa cu acesta.
+Această lecție demonstrează cum să implementezi un agent care utilizează instrumente în Microsoft Foundry ca agent găzduit și cum să creezi un frontend bazat pe ChatKit pentru a interacționa cu acesta.
 
 ## Arhitectură
 
-Agentul găzduit este un **singur `DevOnboardingAgent`** (rulând pe `gpt-5.1`) care răspunde la întrebări legate de onboarding-ul dezvoltatorilor folosind două unelte găzduite: o unealtă **File Search** peste vector store-ul angajaților și unealta **Microsoft Learn MCP**. Un frontend React ChatKit comunică cu un backend FastAPI, care apelează agentul prin API-ul Foundry **Responses**.
+Agentul găzduit este un **singur `DevOnboardingAgent`** (care rulează pe `gpt-5.1`) și răspunde la întrebări despre integrarea dezvoltatorilor folosind două instrumente găzduite: un instrument **File Search** pentru magazinul vectorial al directorului angajaților și instrumentul **Microsoft Learn MCP** Un frontend React ChatKit comunică cu un backend FastAPI, care apelează agentul prin intermediul **Responses API**.
 
 ```mermaid
 flowchart TD
-    U["User's Browser<br/>ChatKit React frontend<br/>localhost:3000"] -->|HTTP / SSE| B["ChatKit Backend<br/>FastAPI + magazin SQLite<br/>localhost:8001"]
-    B -->|API Răspunsuri Foundry| A
+    U["User's Browser<br/>ChatKit React frontend<br/>localhost:3000"] -->|HTTP / SSE| B["ChatKit Backend<br/>FastAPI + SQLite store<br/>localhost:8001"]
+    B -->|Foundry Responses API| A
 
-    subgraph F["Microsoft Foundry (Agent găzduit)"]
+    subgraph F["Microsoft Foundry (Hosted Agent)"]
         A["DevOnboardingAgent<br/>model: gpt-5.1"]
-        A --> T1["Instrument de Căutare Fișiere<br/>magazin vectorial director de angajați"]
-        A --> T2["Instrument Microsoft Learn MCP<br/>learn.microsoft.com/api/mcp"]
+        A --> T1["File Search tool<br/>employee-directory vector store"]
+        A --> T2["Microsoft Learn MCP tool<br/>learn.microsoft.com/api/mcp"]
     end
 ```
 
 ## Cerințe preliminare
 
-1. **Proiect Microsoft Foundry** în regiunea North Central US
+1. **proiect Microsoft Foundry** într-o regiune care acceptă agenții găzduiți și instrumentele pe care le folosiți
+   (Exemplul cursului folosește regiunea North Central US; verificați [disponibilitatea curentă](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents))
 2. **Azure CLI** autentificat (`az login`)
-3. **Azure Developer CLI** (`azd`) instalat
-4. **Python 3.12+** și **Node.js 18+**
-5. **Vector Store** creat cu datele angajaților
+3. **Azure Developer CLI** (`azd`) cu extensia Microsoft Foundry pentru implementarea recomandată
+4. **Python 3.13** pentru mediul de execuție găzduit (ChatKit acceptă și Python 3.12), iar **Node.js 22.12+** pentru Vite
+5. O `gpt-5.1` implementare și un magazin vectorial al directorului angajaților **în același proiect**. Folosiți [scriptul de configurare a magazinului vectorial al cursului](../../../setup_vector_store.py) dacă este necesar.
+6. Rolul **Foundry Project Manager** pentru implementare și accesul corespunzător la model și instrumente pentru identitatea agentului. Consultați [permisiunile pentru agenții găzduiți](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions).
 
 ## Pornire rapidă
+
+> **De ce un agent găzduit?** Un agent bazat pe prompturi permite Foundry să ruleze o configurație formată din model, instrucțiuni
+> și instrumente acceptate; un agent găzduit rulează propriul cod și propriul cadru de lucru.
+> Acest curs păstrează controlul asupra orchestrării, dependențelor și transferurilor viitoare din Microsoft Agent Framework
+> în timp ce Foundry gestionează găzduirea.
+> Implementarea de mai jos începe cu un singur agent de integrare care utilizează un instrument, nu cu fluxul de lucru complet cu mai mulți agenți
+> din lecțiile 2–3.
+> Recitiți [Alegerea unui tip de agent în lecția 1](../lesson-1-agent-design/README.md#choosing-an-agent-type)
+> înainte de a alege un mediu de execuție pentru propriul scenariu.
 
 ### 1. Configurarea variabilelor de mediu
 
 ```bash
 cd lesson-4-agentdeployment
 cp .env.example .env
-# Editează fișierul .env cu detaliile proiectului tău Microsoft Foundry
+# Set AZURE_AI_PROJECT_ENDPOINT, VECTOR_STORE_ID and the actual MODEL_DEPLOYMENT name.
 ```
 
 ### 2. Implementarea agentului găzduit
 
-**Opțiunea A: Folosind Azure Developer CLI (Recomandat)**
+**Opțiunea A: Implementarea codului sursă cu `azd` (recomandată; nu este necesar Docker sau un registru).** Începeți în
+`lesson-4-agentdeployment`. Manifestul folosește proiectul și modelul existente; nu configurați
+un proiect nou doar pentru a rula acest exemplu. Cu `azd` 1.40.2 și extensia `azure.ai.agents` 1.3.1
+, un șablon Python non-interactiv folosește implicit implementarea codului. În acest caz, șablonul
+o selectează deja: `codeConfiguration` specifică Python 3.13 și `main.py`. `azd deploy` încarcă
+codul sursă pentru o compilare la distanță; nu **construiește** Dockerfile-ul alăturat. Serviciul
+[`.agentignore`](../../../lesson-4-agentdeployment/hosted-agent/.agentignore) exclude mediul virtual, `.env` fișierele
+și alte artefacte locale din încărcare. Implementările și invocările pot genera costuri.
 
 ```bash
-cd hosted-agent
+azd ext install microsoft.foundry
 azd auth login
-azd agent deploy
+azd ai agent init --template ./hosted-agent/azure.yaml --src ./onboarding-deploy \
+  --agent-name "<your-unique-agent-name>" --project-id "<existing-foundry-project-ARM-ID>" \
+  --model-deployment "<existing-gpt-5.1-deployment-name>" --no-prompt
+cd onboarding-deploy
+azd env set MODEL_DEPLOYMENT "<existing-gpt-5.1-deployment-name>"
+azd env set VECTOR_STORE_ID "<employee-directory-vector-store-id>"
+azd deploy --no-prompt
+azd ai agent show --output json
+azd ai agent doctor
 ```
 
-**Opțiunea B: Folosind Docker + Azure Container Registry**
+Folosiți un director-țintă nou pentru `init`; rulați comenzile ulterioare `azd` și modificați agentul în copia
+inițializată. Folosiți ID-ul resursei proiectului **pentru** , nu `--project-id`punctul său final API HTTPS.
+Implementarea citește `azd` mediul, **nu** lecția `.env`. Foundry injectează valorile pentru model și magazinul vectorial furnizate de manifest. Așteptați până când versiunea dvs. raportează starea `FOUNDRY_PROJECT_ENDPOINT`;
+activă;
+**apoi setați**, în lecție `HOSTED_AGENT_NAME` la `.env` numele agentului implementat **din**
+. Folosirea numelui agentului altcuiva ar crea o versiune a agentului respectiv. `show`Pentru a inspecta punctul final, fișierele sesiunii și jurnalele, consultați
+Gestionarea unui agent găzduit implementat [agent
+Consultați](../lesson-5-hosted-agents-production/README.md#operate-a-deployed-hosted-agent).
+găzduirea cu Agent Framework [Opțiunea B: Înregistrarea propriului container Linux](https://learn.microsoft.com/azure/foundry/how-to/develop/framework-hosted-agents).
+
+**Folosiți un registru existent. Aveți nevoie de acces pentru încărcare.** iar identitatea gestionată a proiectului Foundry trebuie să aibă rolul
+AcrPull **sau** (Container Registry Repository **Reader
+într-un registru cu ABAC activat** . Consultați)cerințele și permisiunile pentru containere [Setați](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent).
+în lecție `IMAGE_URI` la serverul de conectare al registrului, la depozit și la o etichetă unică. `.env` Din
+Foundry furnizează automat fiecare versiune înregistrată. Bicep-ul opțional pentru `lesson-4-agentdeployment`:
 
 ```bash
 cd hosted-agent
-
-# Construiește containerul
-docker build -t developer-onboarding-agent:latest .
-
-# Etichetă pentru ACR
-docker tag developer-onboarding-agent:latest <your-acr>.azurecr.io/developer-onboarding-agent:latest
-
-# Împinge către ACR
+python -m venv .venv
+source .venv/bin/activate  # PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 az acr login --name <your-acr>
-docker push <your-acr>.azurecr.io/developer-onboarding-agent:latest
-
-# Se implementează prin portalul Microsoft Foundry sau SDK
+python deploy.py --build  # build linux/amd64, push and register; use --deploy if already pushed
+python deploy.py --status <returned-version>
 ```
 
-### 3. Pornește backend-ul ChatKit
+registru [creează doar un ACR și un grup de resurse; nu configurează Foundry și nu atribuie roluri pentru registru.](../../../lesson-4-agentdeployment/hosted-agent/infra/main.bicep)
+3. Pornirea backendului ChatKit
+
+### Într-un
+
+terminal nou, din rădăcina depozitului **Serverul încarcă**:
 
 ```bash
-cd chatkit-server
+cd lesson-4-agentdeployment/chatkit-server
 python -m venv .venv
-source .venv/bin/activate  # Pe Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+source .venv/bin/activate  # PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python app.py
 ```
 
-Serverul va porni pe `http://localhost:8001`
+. Accesați `../.env`pentru a verifica starea locală `http://127.0.0.1:8001/health` fără a apela Foundry. Când trimiteți un mesaj, folosește identitatea dvs. de dezvoltator și versiunea implicită a agentului specificat
+. ChatKit își păstrează propriul istoric local SQLite și trimite mesajele recente
+la fiecare tură.
+4. Pornirea frontendului ChatKit
 
-### 4. Pornește frontend-ul ChatKit
+### Într-un alt
+
+terminal nou, din rădăcina depozitului **Deschideți**:
 
 ```bash
-cd chatkit-server/frontend
-npm install
+cd lesson-4-agentdeployment/chatkit-server/frontend
+npm ci
 npm run dev
 ```
 
-Frontend-ul va porni pe `http://localhost:3000`
+. Vite redirecționează proxy-ul `http://localhost:3000`către `/chatkit` ; dacă modificați portul `127.0.0.1:8001`backendului, setați
+la pornirea Vite. Ambele servere sunt `BACKEND_URL` demonstrații locale pentru un singur utilizator **Nu expuneți proxy-ul sau backendul altor utilizatori. Mediul de producție necesită autentificare, un context de stocare**.
+specific utilizatorului, o rută
+de aceeași origine și un `/chatkit` public înregistrat `VITE_CHATKIT_API_DOMAIN_KEY`
+la compilarea frontendului. De asemenea, browserul trebuie să poată accesa CDN-ul OpenAI ChatKit.
 
-### 5. Testează aplicația
+### 5. Testarea aplicației
 
-Deschide `http://localhost:3000` în browser și încearcă aceste interogări:
+Deschideți `http://localhost:3000` în browser și încercați aceste interogări:
 
-**Căutare angajați:**
-- "Sunt nou aici! A lucrat cineva la Microsoft?"
-- "Cine are experiență cu Azure Functions?"
+**Căutare în rândul angajaților:**
+- „Sunt nou aici! A lucrat cineva la Microsoft?”
+- „Cine are experiență cu Azure Functions?”
 
 **Resurse de învățare:**
-- "Creează un traseu de învățare pentru Kubernetes"
-- "Ce certificări ar trebui să urmez pentru arhitectura cloud?"
+- „Creează un parcurs de învățare pentru Kubernetes”
+- „Ce certificări ar trebui să obțin pentru arhitectura cloud?”
 
-**Ajutor la codare:**
-- "Ajută-mă să scriu cod Python pentru conectarea la CosmosDB"
-- "Arată-mi cum să creez o Azure Function"
+**Ajutor la programare:**
+- „Ajută-mă să scriu cod Python pentru conectarea la CosmosDB”
+- „Arată-mi cum să creez o Azure Function”
 
-**Interogări multi-agent:**
-- "Încep ca inginer cloud. Cu cine ar trebui să mă conectez și ce ar trebui să învăț?"
+**Întrebări care folosesc două instrumente:**
+- „Încep ca inginer cloud. Cu cine ar trebui să iau legătura și ce ar trebui să învăț?”
 
 ## Structura proiectului
 
 ```
 lesson-4-agentdeployment/
 ├── .env.example                 # Environment variables template
-├── implementation-plan.md       # Detailed implementation guide
 ├── README.md                    # This file
 ├── hosted-agent/               # Microsoft Foundry hosted agent
-│   ├── main.py                 # Multi-agent workflow implementation
+│   ├── main.py                 # Single tool-using onboarding agent
 │   ├── requirements.txt        # Python dependencies
 │   ├── Dockerfile              # Container definition
-│   └── agent.yaml              # Agent deployment configuration
+│   ├── deploy.py               # Optional SDK container registration
+│   └── azure.yaml              # azd source deployment and runtime environment
 └── chatkit-server/             # ChatKit server application
     ├── app.py                  # FastAPI backend
     ├── store.py                # SQLite persistence layer
@@ -133,132 +181,168 @@ lesson-4-agentdeployment/
             └── index.css
 ```
 
-## Agentul și uneltele sale
+## Agentul și instrumentele sale
 
-Agentul găzduit este un **agent unic** (`DevOnboardingAgent`, definit în `hosted-agent/main.py`) care gestionează trei domenii de onboarding. În loc să orchestreze sub-agenti separați, oferă fiecare capacitate ca o unealtă (sau se bazează direct pe model):
+Agentul găzduit este un **agent unic** (`DevOnboardingAgent`, definit în `hosted-agent/main.py`) care acoperă trei domenii de integrare. În loc să orchestreze subagenți separați, expune fiecare capabilitate ca instrument (sau se bazează direct pe model):
 
-| Capacitate | Cum este gestionată | Unealtă |
-|-----------|--------------------|---------|
-| **Căutare angajați & conexiuni** | File Search găzduit Foundry peste vector store-ul angajaților | `client.get_file_search_tool(vector_store_ids=[...])` |
-| **Învățare & training** | Serverul Microsoft Learn MCP (unealtă MCP găzduită) | `client.get_mcp_tool(url="https://learn.microsoft.com/api/mcp")` |
-| **Asistență la codare** | Gestionat direct de modelul `gpt-5.1` — fără unealtă externă | — |
+| Capabilitate | Mod de gestionare | Instrument |
+|-----------|------------------|------|
+| **Căutare și contacte între angajați** | File Search găzduit în Foundry, peste magazinul vectorial al directorului angajaților | `client.get_file_search_tool(vector_store_ids=[...])` |
+| **Învățare și instruire** | Server Microsoft Learn MCP (instrument MCP găzduit) | `client.get_mcp_tool(url="https://learn.microsoft.com/api/mcp")` |
+| **Asistență la programare** | Gestionată direct de `gpt-5.1` model — fără instrument extern | — |
 
-Agentul este creat cu `client.as_agent(name="DevOnboardingAgent", instructions=..., tools=[file_search_tool, learn_mcp_tool])` și servit cu `from_agent_framework(agent).run()`.
+Agentul este creat cu `Agent(client=client, ...)` și este furnizat pe portul 8088 cu
+`ResponsesHostServer(agent).run()`. Adaptorul gazdă gestionează istoricul Responses; clientul modelului intern
+nu stochează și el un istoric duplicat.
 
-> **Notă de design.** Versiuni anterioare ale acestei lecții foloseau un workflow multi-agent `HandoffBuilder` (Triaj → specialiști). Agentul livrat este un agent unic care folosește unelte, fiind mai simplu de implementat și de înțeles pentru Q&A de tip onboarding. Pentru un exemplu de orchestrare multi-agent și handoff-uri, vezi Lecția 2 și Lecția 3.
+> **Notă de proiectare.** Versiunile anterioare ale acestei lecții foloseau un `HandoffBuilder` flux de lucru cu mai mulți agenți (Triaj → specialiști). Agentul livrat este un singur agent care utilizează instrumente, fiind mai simplu de implementat și de analizat pentru întrebări și răspunsuri de tip integrare. Pentru un exemplu de orchestrare și transferuri între mai mulți agenți, consultați lecțiile 2 și 3.
 
-## Testare de bază a agentului găzduit (Poarta CI)
+## Testarea rapidă a agentului găzduit (Poartă CI)
 
-Implementarea cu succes a unui agent găzduit dovedește doar că planul de control a acceptat
-definiția — nu dovedește că agentul oferă răspunsuri. O dependență lipsă,
-rutarea greșită a modelului sau o conexiune expirată pot lăsa un agent verde, dar mut.
+Implementarea cu succes a unui agent găzduit demonstrează doar că planul de control a acceptat
+definiția — nu **demonstrează** că agentul răspunde efectiv. O dependență lipsă,
+rutarea incorectă a modelului sau o conexiune expirată pot lăsa un agent cu stare verde, dar fără răspunsuri.
 
-Această lecție oferă un **test de fum** ușor, care acționează ca o poartă post-implementare rapidă și ieftină.
-Folosește GitHub Action-ul [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test)
-pentru a trimite POST prompt-uri către endpoint-ul Foundry **Responses** al agentului
+Această lecție include un **test rapid** simplu și ieftin, care servește drept verificare rapidă după implementare
+. Acesta folosește acțiunea GitHub [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test)
+pentru a trimite solicitări POST către agentul **Responses** din Foundry
 (`POST {project_endpoint}/agents/{agent_name}/endpoint/protocols/openai/responses`)
-și pentru a verifica textul returnat. Prinde implementări stricte, regresii de autentificare,
-schimbări în promptul sistemului și probleme de threading în câteva secunde.
+și a verifica textul returnat. Detectează în câteva secunde implementări defecte, regresii de autentificare,
+derivări ale promptului de sistem și probleme cu firele de conversație.
 
-> Testele de fum **nu** înlocuiesc evaluările complete din
-> [Lecția 3](../lesson-3-agent-evals/README.md) — ele sunt complementare. Testele de fum
-> răspund la întrebarea *"este agentul accesibil, răspunde și urmează așteptările de prompt de bază?"*;
-> evaluările răspund la *"cât de bun este răspunsul?"*. Rulează poarta ieftină la fiecare implementare.
+> Testele rapide **nu sunt** un înlocuitor pentru evaluările complete din
+> [Lecția 3](../lesson-3-agent-evals/README.md) — sunt complementare. Testele rapide
+> răspund la întrebarea *"dacă agentul este accesibil, răspunde și respectă așteptările de bază privind prompturile?"*;
+> în timp ce evaluările răspund la întrebarea *"cât de bun este răspunsul?"*. Rulați această verificare ieftină la fiecare implementare.
 
-### Ce este testat
+### Ce se testează
 
-Catalogul se găsește la [`hosted-agent/tests/smoke-tests.json`](../../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)
-și testează cele trei domenii ale agentului, precum și respectarea promptului și threading multi-turn:
+Catalogul se află în [`hosted-agent/tests/smoke-tests.json`](../../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)
+și testează cele trei domenii ale agentului, respectarea promptului și gestionarea firelor cu mai multe tururi:
 
 | Test | Ce verifică |
-|------|-------------|
-| `reachability` | Agentul răspunde cu un text non-gol, relevant |
-| `employee-search` | Domeniul file-search returnează un răspuns sănătos `200` (răspuns dependent de date) |
-| `learning-path` | Domeniul învățare confirmă subiectul și produce un răspuns de tip traseu |
-| `coding-assistance` | Domeniul codare returnează un răspuns Python în formă de cod |
-| `prompt-adherence-offtopic` | Cererea off-topic este redirecționată, nu detaliată |
-| `threading-turn-1/2` | Starea conversației este păstrată între schimburi prin `previous_response_id` |
+|------|------------------|
+| `reachability` | Agentul răspunde cu un text relevant și fără să fie gol |
+| `employee-search` | Domeniul de căutare în fișiere returnează un răspuns valid `200` (răspunsul depinde de date) |
+| `learning-path` | Domeniul de învățare menționează subiectul și oferă un răspuns de tip parcurs |
+| `coding-assistance` | Domeniul de programare returnează un răspuns Python cu structură de cod |
+| `prompt-adherence-offtopic` | Răspunsul evită termeni specifici despre rețete de prăjituri; acesta este un indicator indirect, nu o evaluare a calității |
+| `threading-turn-1/2` | Starea conversației se păstrează între tururi prin intermediul `previous_response_id` |
 
-### Rulează în CI
+### Rularea în CI
 
-Workflow-ul de la [`.github/workflows/smoke-test-hosted-agent.yml`](../../../.github/workflows/smoke-test-hosted-agent.yml)
-conține două joburi:
+Fluxul de lucru [de validare a cursului Foundry](../../../.github/workflows/smoke-test-hosted-agent.yml)
+verifică comportamentul Python, compilarea frontendului, împachetarea pentru implementare și documentația fără un cont
+Azure. Consultați [Validarea exemplelor](../README.md#validate-the-samples) pentru comenzile locale.
+Testul rapid conectat la Azure este separat: în Actions, alegeți **Foundry course validation → Run
+workflow** pentru `main`, selectați `hosted` și indicați un agent existent. Trimite solicitări facturabile;
+nu implementează resurse.
 
-- **`static`** — o poartă rapidă, fără Azure, care rulează la fiecare pull request și push:
-  compilează toate sursele Python (`py_compile`) și verifică link-urile Markdown. Fără secrete
-  necesare, funcționează pe pull request-uri din forcuri.
-- **`smoke`** — testul de fum conectat la Azure de mai jos. Rulează la cerere
-  (Actions → **Agent CI (static + smoke)** → Run workflow) și poate fi pus după workflow-ul tău
-  de implementare.
-
-Configurează aceste **variabile** și **secrete** de repository pentru job-ul smoke:
+Configurați următoarele **variabile** și **secrete** ale depozitului pentru procesul de testare rapidă:
 
 | Tip | Nume | Valoare |
-|------|------|---------|
-| Variabilă | `FOUNDRY_PROJECT_ENDPOINT` | `https://<cont>.services.ai.azure.com/api/projects/<proiect>` |
-| Variabilă | `HOSTED_AGENT_NAME` | Numele agentului implementat (ex. `dev-onboarding` — trebuie să coincidă cu implementarea ta) |
-| Secret | `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | Identitate federată OIDC pentru `azure/login` |
+|------|------|-------|
+| Variabilă | `FOUNDRY_PROJECT_ENDPOINT` | `https://<account>.services.ai.azure.com/api/projects/<project>` |
+| Variabilă | `HOSTED_AGENT_NAME` | Numele agentului implementat (de exemplu `dev-onboarding` — trebuie să corespundă implementării) |
+| Secret | `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | Identitatea federată OIDC pentru `azure/login` |
 
-Identitatea runner-ului are nevoie de rolul **`Azure AI User`** la **scopul proiectului Foundry** pentru a
-apela endpoint-urile de plan de date Responses (și conversații). Acordă-l cu:
+Identitatea runnerului necesită rolul **Foundry User** la nivelul **domeniului de aplicare al proiectului Foundry** pentru operațiunile Responses și conversații ale acestui
+exemplu. Acest rol se numea anterior **Azure AI User**;
+ID-ul rolului nu s-a schimbat. Folosiți ID-ul rolului în timpul tranziției la noua denumire:
 
 ```bash
 az role assignment create \
   --assignee <object-id-or-appId-of-runner-identity> \
-  --role "Azure AI User" \
+  --role "53ca6127-db72-4b80-b1b0-d745d6d5456d" \
   --scope "/subscriptions/<sub>/resourceGroups/<rg>/providers/Microsoft.CognitiveServices/accounts/<account>/projects/<project>"
 ```
 
-### Rulează local
+### Rularea locală
 
-Poți rula același catalog înainte de push. Obține un token de plan de date cu scopul
-`https://ai.azure.com/` și direcționează runner-ul către implementarea ta:
+Puteți rula același catalog înainte de a face push. Obțineți un token pentru planul de date, cu domeniul de aplicare
+`https://ai.azure.com/` și configurați runnerul să folosească implementarea dvs.:
 
 ```bash
-# Publicul TREBUIE să fie https://ai.azure.com/ (tokenurile de la cognitiveservices.azure.com sunt respinse)
-export FOUNDRY_TOKEN=$(az account get-access-token --resource https://ai.azure.com/ --query accessToken -o tsv)
-
-git clone https://github.com/JFolberth/ai-smoketest && cd ai-smoketest
-python runner.py \
+# From the course repo root; the runner can obtain a token from your active az login.
+git clone --branch v1.0.1 --depth 1 https://github.com/JFolberth/ai-smoketest
+python ai-smoketest/scripts/smoke-tests.py \
   --project-endpoint "https://<account>.services.ai.azure.com/api/projects/<project>" \
   --agent-name dev-onboarding \
-  --tests-file ../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json
+  --tests-file lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json
 ```
 
-Coduri de ieșire: `0` toate trecute, `1` o aserțiune a eșuat, `2` eroare runner (catalog/tokens greșite).
+Coduri de ieșire: `0` toate testele au trecut, `1` o aserțiune a eșuat, `2` eroare a runnerului (catalog invalid / token).
+
+## Ce este validat
+
+Verificat pe 10 decembrie 2026, folosind un proiect Microsoft Foundry temporar cu o implementare `gpt-5.1` .
+
+| Pas | Rezultat |
+|------|--------|
+| `setup_vector_store.py` așteaptă indexarea, apoi agentul răspunde la întrebări despre directorul angajaților | Rulat în direct |
+| Agent găzduit rulat local: răspuns bazat pe director și răspuns despre programare | Rulat în direct |
+| Implementare de cod sursă cu opțiunea A, `show`, `doctor`, două invocări în aceeași sesiune, cu reamintirea primului tur | Rulat în direct cu o versiune anterioară a extensiei `azure.ai.agents` extensie (beta.22) și din nou cu `azd` 1.40.2 și `azure.ai.agents` 1.3.1 |
+| Cazuri de testare rapidă în `hosted-agent/tests/smoke-tests.json` pentru agentul implementat | Prima rulare a trecut 6 din 7 teste, deoarece agentul a răspuns la o solicitare fără legătură cu subiectul. Instrucțiunile privind domeniul de aplicare din `main.py` au fost înăsprite, iar reluarea testelor a trecut apoi toate cele 7, pe ambele lanțuri de instrumente |
+| Backend ChatKit conectat la agentul implementat: răspuns transmis în flux și reluarea conversației după repornire | Rulat în direct doar cu versiunea anterioară a extensiei. Frontendul a fost compilat, dar nu a fost testat într-un browser |
+| `azd ai agent delete --force` | Rulat în direct; agentul și versiunile sale au fost eliminate |
+| Teste offline (`hosted-agent` 2, `chatkit-server` 4), compilarea containerului și `/readiness` verificarea | Testele și compilarea containerului trec local; `/readiness` returnează HTTP 200, iar verificarea de sănătate Docker trece. Acestea sunt configurate ca verificări CI pentru solicitările de integrare; fluxul de lucru rescris nu a fost încă executat pe GitHub |
+
+**Nu a fost rulat:** Opțiunea B (`deploy.py` publicarea într-un registru propriu și înregistrarea imaginii), iar
+jobul manual de testare rapidă GitHub Actions și compilarea containerului CI găzduită pe GitHub.
 
 ## Depanare
 
 ### Agentul nu răspunde
-- Verifică că agentul găzduit este implementat și rulează în Microsoft Foundry
-- Verifică că `HOSTED_AGENT_NAME` și `HOSTED_AGENT_VERSION` corespund implementării tale
+- Verificați dacă agentul găzduit este implementat și rulează în Microsoft Foundry
+- Verificați dacă `HOSTED_AGENT_NAME` corespunde implementării dvs. și dacă o versiune **este activă**
 
-### Erori vector store
-- Asigură-te că `VECTOR_STORE_ID` este setat corect
-- Verifică că vector store conține datele angajaților
+### Erori ale magazinului vectorial
+- Asigurați-vă că `VECTOR_STORE_ID` este setat corect
+- Verificați dacă magazinul vectorial conține datele angajaților
 
 ### Erori de autentificare
-- Rulează `az login` pentru a reîmprospăta credențialele
-- Asigură-te că ai acces la proiectul Microsoft Foundry
+- Rulați `az login` pentru a reîmprospăta acreditările
+- Asigurați-vă că aveți acces la proiectul Microsoft Foundry
 
 ## Resurse
 
-- [Documentația Microsoft Foundry Hosted Agents](https://learn.microsoft.com/en-us/azure/ai-foundry/agents/concepts/hosted-agents)
+- [Agenți găzduiți Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents)
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
-- [Exemplu integrare ChatKit](https://github.com/microsoft/agent-framework/tree/main/python/samples/demos/chatkit-integration)
+- [Exemple ChatKit OpenAI găzduite local](https://github.com/openai/openai-chatkit-advanced-samples)
 - [Azure Developer CLI](https://learn.microsoft.com/en-us/azure/developer/azure-developer-cli/overview)
-- [AI Smoke Test GitHub Action](https://github.com/marketplace/actions/ai-smoke-test)
-- [Testarea Microsoft Foundry Agents cu GitHub Actions (blog)](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
+- [Acțiunea GitHub AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test)
+- [Testarea rapidă a agenților Microsoft Foundry cu GitHub Actions (articol de blog)](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
+- [Prezentare generală a Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Agenți prompt în Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Utilizarea Microsoft Copilot harness cu agenți prompt (versiune preliminară)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Anunțul Microsoft Copilot harness și reziliența agenților găzduiți](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agenți susținuți de Microsoft Copilot harness în Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Compararea agenților declarativi și cu motor personalizat pentru Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Integrarea Microsoft Agent Framework cu Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Controlul accesului bazat pe roluri în Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
 
 ---
 
 ## Pașii următori
 
-Agentul tău rulează pe infrastructură gestionată de Microsoft. Pentru a-l duce în producție enterprise —
-controlând unde locuiesc datele sale (suveranitatea datelor, rețea privată, Azure adus de tine
-Cosmos DB / Storage / AI Search) și guvernând uneltele sale — continuă la
-**[Lecția 5: Agenți găzduiți în producție](../lesson-5-hosted-agents-production/README.md)**, care
-explică diferența crucială dintre **Hosted Agents** și **Capability Hosts**.
+Pentru un **agent de testare dedicat**, rulați `azd ai agent show --output json` în copia inițializată
+și confirmați numele înainte de a-l rula `azd ai agent delete --force`. Acest lucru șterge **toate versiunile**
+și încheie sesiunile agentului. Eliminați orice conversații de testare, employee-directory
+vector store **și fișierul sursă încărcat separat** numai dacă le-ați creat pentru acest exercițiu.
+Eliminați orice imagini create. Ștergeți un grup de resurse dedicat laboratorului
+numai după ce confirmați că nu conține proiecte, modele sau date partajate. Opriți
+serverele locale și ștergeți `chatkit-server/chatkit_onboarding.db` dacă nu mai aveți nevoie de transcrierea acestuia.
+
+Agentul dvs. rulează pe o infrastructură gestionată de Microsoft. Pentru a-l utiliza în producție la nivel de întreprindere —
+controlând locul în care sunt stocate datele sale (suveranitatea datelor, rețele private, utilizarea propriului Azure
+Cosmos DB / Storage / AI Search) și guvernarea instrumentelor sale — continuați cu
+**[Lecția 5: Agenți găzduiți pentru producție](../lesson-5-hosted-agents-production/README.md)**, care
+explică diferența esențială dintre **Agenții găzduiți** și **Gazdele de capabilități**.
+
+După implementarea agentului, îl puteți și [rula după un program, folosind rutine](../lesson-10-routines/README.md)
+(versiune preliminară) și [monitoriza în producție](../lesson-12-production-monitoring/README.md).
+Pentru a condiționa modificările de teste rapide și evaluări, apoi a promova o versiune testată, consultați
+[Lecția 13: CI/CD pentru agenți](../lesson-13-agent-cicd/README.md).
 
 ---
 

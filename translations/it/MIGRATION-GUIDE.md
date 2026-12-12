@@ -1,22 +1,35 @@
 # Guida alla migrazione — Microsoft Foundry Agent Framework (luglio 2026)
 
-Questa guida mappa la superficie SDK contro cui sono stati originariamente scritti i campioni del corso
-sulle **attuali, pubblicate** package di Microsoft Agent Framework. Ogni mappatura e
-firma sottostante è stata verificata ispezionando i pacchetti installati
+Questa guida mette in corrispondenza la superficie dell'SDK su cui erano originariamente basati gli esempi del corso
+con i pacchetti Microsoft Agent Framework usati per la **migrazione di luglio 2026**. Ogni mappatura e
+firma riportata di seguito è stata verificata in quel momento tramite introspezione dei pacchetti installati
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **Perché è importante:** con il rebrand in **Microsoft Foundry**, la superficie client si è spostata
-> da `agent_framework.azure` (le vecchie classi `AzureAI*`) a **`agent_framework.foundry`**
-> (`FoundryChatClient`, `FoundryAgent`). Le vecchie classi di livello superiore per gli strumenti ospitati
+> **Istantanea dell'SDK, non un riferimento API aggiornato.** La radice `requirements.txt` ora seleziona versioni più recenti dei
+> pacchetti rispetto a quelli di questa migrazione documentata. Usala per l'ambiente del corso e consulta
+> il [riferimento di integrazione Foundry attuale](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> e il [riferimento del provider di modelli attuale](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
+> prima di aggiornare le chiamate SDK. Gli snippet prima/dopo riportati di seguito sono esempi storici di migrazione.
+
+Per il corso attuale, installa i pacchetti dei componenti in [requirements.txt](../../requirements.txt).
+In particolare, non trasferire la vecchia `client.get_toolbox()` chiamata dalla tabella seguente:
+usa il [consumatore Toolbox eseguibile](../../lesson-6-toolbox/toolbox_agent.py).
+Per risorse agent con versioni anziché agent locali del framework, confronta gli esempi di
+[prompt salvato e harness gestito](./lesson-2-agent-development/saved-agents/README.md)
+con il [runtime ospitato](./lesson-4-agentdeployment/README.md).
+
+> **Perché è importante:** con il rebranding in **Microsoft Foundry**, la superficie del client è passata
+> dalle `agent_framework.azure` (vecchie `AzureAI*` classi) a **`agent_framework.foundry`**
+> (`FoundryChatClient`, `FoundryAgent`). Le vecchie classi di strumenti ospitati di primo livello
 > (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) sono state rimosse; gli strumenti ospitati
-> ora vengono creati **dal client** tramite metodi factory `get_*_tool(...)`.
+> ora vengono creati **dal client** tramite `get_*_tool(...)` metodi factory.
 
 ---
 
-## 1. Importazione e mappatura client
+## 1. Mappatura di import e client
 
-| Vecchio (campioni del corso) | Nuovo (Microsoft Foundry) |
-|-----------------------------|----------------------------|
+| Vecchi (esempi del corso) | Nuovi (Microsoft Foundry) |
+|----------------------|-------------------------|
 | `from agent_framework.azure import AzureAIClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureAIAgentClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureOpenAIChatClient` | `from agent_framework.foundry import FoundryChatClient` |
@@ -26,8 +39,8 @@ firma sottostante è stata verificata ispezionando i pacchetti installati
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
 | `MCPStreamableHTTPTool` (MCP lato client) | invariato — ancora `from agent_framework import MCPStreamableHTTPTool` |
 
-**Parametro delle credenziali rinominato:** i vecchi client prendevano `async_credential=...`;
-`FoundryChatClient` prende `credential=...`.
+**Parametro delle credenziali rinominato:** i vecchi client accettavano `async_credential=...`;
+`FoundryChatClient` accetta `credential=...`.
 
 ---
 
@@ -35,9 +48,9 @@ firma sottostante è stata verificata ispezionando i pacchetti installati
 
 ```python
 FoundryChatClient(
-    *, project_endpoint: str | None = None,   # o imposta AZURE_AI_PROJECT_ENDPOINT
+    *, project_endpoint: str | None = None,   # or set AZURE_AI_PROJECT_ENDPOINT
     project_client: AIProjectClient | None = None,
-    model: str | None = None,                 # o imposta la variabile di ambiente del modello
+    model: str | None = None,                 # or set the model env var
     credential=None, ...
 )
 
@@ -52,12 +65,12 @@ client.get_mcp_tool(*, name: str, url: str | None = None,
                     allowed_tools: list[str] | None = None, ...)
 
 client.get_toolbox(name: str, *, version: str | None = None)   # Microsoft Toolbox
-client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Osservabilità
+client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observability
 ```
 
 ---
 
-## 3. Prima / dopo — un singolo agente con uno strumento MCP ospitato
+## 3. Prima / e dopo — un singolo agente con uno strumento MCP ospitato
 
 **Prima** (`azure-learning-agent.py`):
 
@@ -98,7 +111,7 @@ agent = client.as_agent(
 
 ---
 
-## 4. Prima / dopo — ricerca file ospitata (archivio vettoriale)
+## 4. Prima / e dopo — ricerca file ospitata (archivio vettoriale)
 
 **Prima** (`employee-search-agent.py`):
 
@@ -130,7 +143,7 @@ agent = client.as_agent(
 
 ---
 
-## 5. Pattern async deprecato
+## 5. Modello async deprecato
 
 **Prima** (`learning-recommendation-agent.py`):
 
@@ -138,26 +151,26 @@ agent = client.as_agent(
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` è deprecato. Preferire lo strumento ospitato `client.get_mcp_tool(...)`
-(nessuna connessione manuale), oppure se si deve usare `MCPStreamableHTTPTool` lato client, incapsularlo
-in `asyncio.run(...)` o in un contesto `async with`.
+`asyncio.get_event_loop()` è deprecato. Preferisci lo strumento ospitato `client.get_mcp_tool(...)`
+(nessuna connessione manuale), oppure, se devi usare quello lato client `MCPStreamableHTTPTool`, racchiudilo
+in `asyncio.run(...)` oppure in un `async with` contesto.
 
 ---
 
-## 6. Superfici avanzate che questo corso utilizza ora
+## 6. Superfici avanzate al momento della migrazione
 
-| Capacità | Importazione |
-|---------|------------|
+| Funzionalità | Importazione |
+|-----------|--------|
 | **Microsoft Toolbox** | `client.get_toolbox("<name>")`, `from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
 | **Foundry Memory** | `from agent_framework.foundry import FoundryMemoryProvider` |
-| **Observability / valutazione** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
+| **Osservabilità / valutazione** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
 | **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
-| **Runtime hostato agente** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
+| **Runtime dell'agente ospitato** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **Nota.** Questi frammenti sono importati e verificati nelle firme rispetto ai pacchetti correnti.
-> L'esecuzione end-to-end richiede inoltre un progetto Microsoft Foundry, un modello chat distribuito
-> e (per la ricerca file) un archivio vettoriale popolato.
+> **Nota.** Questi snippet sono stati verificati per import e firme rispetto ai pacchetti di luglio 2026 riportati sopra.
+> L'esecuzione end-to-end richiede inoltre un progetto Microsoft Foundry, un modello di chat
+> distribuito e (per la ricerca file) un archivio vettoriale popolato.
 
 ---
 

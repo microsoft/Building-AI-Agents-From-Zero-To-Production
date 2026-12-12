@@ -1,30 +1,23 @@
-# TODO: Der Betreuer dieses Repos hat diese Datei noch nicht bearbeitet
-
-**REPO-EIGENTÜMER**: Möchten Sie Kundendienst- & Support (CSS)-Unterstützung für dieses Produkt/Projekt?
-
-- **Kein CSS-Support:** Füllen Sie diese Vorlage mit Informationen darüber aus, wie man Probleme meldet und Hilfe erhält.
-- **Ja, CSS-Support:** Füllen Sie ein Intake-Formular unter [aka.ms/onboardsupport](https://aka.ms/onboardsupport) aus. CSS wird mit Ihnen zusammenarbeiten/helfen, die nächsten Schritte zu bestimmen.
-- **Nicht sicher?** Füllen Sie ein Intake aus, als ob die Antwort „Ja“ wäre. CSS wird Ihnen bei der Entscheidung helfen.
-
-*Entfernen Sie dann diese erste Überschrift aus dieser SUPPORT.MD-Datei, bevor Sie Ihr Repo veröffentlichen.*
-
 # Support
 
 ## Wie man Probleme meldet und Hilfe erhält  
 
-Dieses Projekt verwendet GitHub Issues, um Fehler und Funktionsanfragen zu verfolgen. Bitte durchsuchen Sie die bestehenden 
-Issues, bevor Sie neue melden, um Duplikate zu vermeiden. Für neue Probleme melden Sie Ihren Fehler oder 
-Ihre Funktionsanfrage als neues Issue.
+Dieses Projekt verwendet GitHub Issues, um Fehler und Feature-Anfragen zu verfolgen. Bitte durchsuchen Sie die vorhandenen
+Issues, bevor Sie neue Issues erstellen, um Duplikate zu vermeiden. Neue Fehlerberichte oder
+Feature-Anfragen reichen Sie bitte als neues Issue ein.
 
-Für Hilfe und Fragen zur Nutzung dieses Projekts, bitte **REPO-BETREUER: HIER ANLEITUNGEN EINFÜGEN, WIE MAN REPO-EIGENTÜMER ODER DIE COMMUNITY UM HILFE ANSPRICHT. KÖNNTE EIN STACK OVERFLOW TAG ODER EIN ANDERER KANAL SEIN. WO WERDEN SIE DEN MENSCHEN HELFEN?**.
+Bei Fragen zum Lernen siehe [Hilfe erhalten](./README.md#getting-help).
+Wenn Sie einen Fehler in einem Beispiel melden, geben Sie die Lektion, den Befehl, die Paketversionen und die geschwärzte
+Fehlermeldung. Veröffentlichen Sie keine `.env` Dateien, Tokens oder Zugangsdaten. Melden Sie Sicherheitsprobleme über
+die [Sicherheitsrichtlinie](./SECURITY.md), nicht als öffentliches Issue.
 
 ## Microsoft Support-Richtlinie  
 
-Der Support für dieses **PROJEKT oder PRODUKT** ist auf die oben aufgeführten Ressourcen beschränkt.
+Die Unterstützung für diesen Kurs ist auf die oben aufgeführten Ressourcen beschränkt.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Haftungsausschluss**:  
-Dieses Dokument wurde mit dem KI-Übersetzungsdienst [Co-op Translator](https://github.com/Azure/co-op-translator) übersetzt. Obwohl wir uns um Genauigkeit bemühen, beachten Sie bitte, dass automatisierte Übersetzungen Fehler oder Ungenauigkeiten enthalten können. Das Originaldokument in seiner Ursprungssprache gilt als maßgebliche Quelle. Für wichtige Informationen wird eine professionelle menschliche Übersetzung empfohlen. Wir übernehmen keine Haftung für Missverständnisse oder Fehlinterpretationen, die aus der Nutzung dieser Übersetzung entstehen.
+**Haftungsausschluss**:
+Dieses Dokument wurde mit dem KI-Übersetzungsdienst [Co-op Translator](https://github.com/Azure/co-op-translator) übersetzt. Obwohl wir uns um Genauigkeit bemühen, beachten Sie bitte, dass automatisierte Übersetzungen Fehler oder Ungenauigkeiten enthalten können. Das Originaldokument in seiner Ursprungssprache gilt als maßgebliche Quelle. Bei kritischen Informationen wird eine professionelle menschliche Übersetzung empfohlen. Wir übernehmen keine Haftung für Missverständnisse oder Fehlinterpretationen, die aus der Verwendung dieser Übersetzung entstehen.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

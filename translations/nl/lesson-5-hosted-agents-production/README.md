@@ -1,176 +1,272 @@
-# Les 5: Productie Gehoste Agents — Opslag, Geheugen & Bestuur
+# Les 5: Gehoste agents in productie — opslag, geheugen en governance
 
-In [Les 4](../lesson-4-agentdeployment/README.md) heb je de Developer Onboarding
-Agent uitgerold als een **Microsoft Foundry Gehoste Agent** en er een ChatKit frontend voor geplaatst. Die
-les beantwoordde *"hoe lever ik een agent op?"*. Deze les beantwoordt de vragen die volgen
-in een onderneming: **Waar wordt mijn agent's data opgeslagen? Wie beheert die? Hoe voldoe ik aan naleving,
-netwerk- en bestuursvereisten?**
+In [Les 4](../lesson-4-agentdeployment/README.md) hebt u de Developer Onboarding
+Agent geïmplementeerd als een **Microsoft Foundry Hosted Agent** en er een ChatKit-frontend voor geplaatst. Die
+les beantwoordde de vraag *"hoe zet ik een agent in productie?"*. Deze les beantwoordt de vragen die daarna komen
+in een onderneming: **Waar worden de gegevens van mijn agent opgeslagen? Wie beheert ze? Hoe voldoe ik aan compliance-,
+netwerk- en governancevereisten?**
 
-Het belangrijkste idee in deze les is het verschil tussen een **Gehoste Agent** en een
-**Capaciteitshost** — twee concepten die gemakkelijk te verwarren zijn maar fundamenteel verschillende
+Het belangrijkste idee in deze les is het verschil tussen een **Hosted Agent** en een
+**Capability Host** — twee concepten die gemakkelijk met elkaar worden verward, maar heel verschillende
 problemen oplossen.
 
 ## Leerdoelen
 
-Aan het eind van deze les kun je:
+Na afloop van deze les kunt u:
 
-- Uitleggen wat een **Gehoste Agent** je biedt (Microsoft-beheerde uitvoering) en wat niet.
-- Uitleggen wat een **Capaciteitshost** is en precies wanneer je deze nodig hebt.
-- Kiezen tussen **basis agent setup** (Microsoft-beheerde opslag) en **standaard agent setup**
-  (breng je eigen Azure-resources mee).
-- Begrijpen hoe **gespreksgeschiedenis, bestandsuploads en vector stores** worden opgeslagen, en hoe
-  je ze kunt omleiden naar je eigen Azure Cosmos DB, Azure Storage en Azure AI Search.
-- Toepassen van bestuurscontroles: data-soevereiniteit, privé-netwerken en **Hosted MCP tool goedkeuring**.
+- Uitleggen wat een **Hosted Agent** u biedt (door Microsoft beheerde uitvoering) en wat deze **niet**.
+- Bepalen wie de orkestratie beheert: een promptagent, de Microsoft Copilot-harnas **(preview)** in
+  Foundry, of uw gehoste-agentcode.
+- Uitleggen wat een **Capability Host** is en precies wanneer u er een nodig hebt.
+- Kiezen tussen **een basisconfiguratie voor agents** (door Microsoft beheerde opslag) en **een standaardconfiguratie voor agents**
+  (uw eigen Azure-resources meebrengen).
+- Begrijpen hoe **gespreksgeschiedenis, bestandsuploads en vectorstores** worden bewaard en hoe u deze kunt
+  omleiden naar uw eigen Azure Cosmos DB, Azure Storage en Azure AI Search.
+- Governancecontroles toepassen: datasoevereiniteit, privénetwerken en **goedkeuring van Hosted MCP-tools**.
 
 ---
 
 ## Vereisten
 
-1. Voltooide [Les 4](../lesson-4-agentdeployment/README.md) — je hebt een gehoste agent uitgerold.
-2. Een **Microsoft Foundry** project, en een Azure-account met permissie om resources te creëren
-   (Cosmos DB, Storage, Azure AI Search) en rollen toe te wijzen in de subscription/resourcegroep.
-3. **Azure CLI** geverifieerd: `az login` (en `az account set --subscription <id>` als je
-   meer dan één subscription hebt).
-4. **Azure Developer CLI** (`azd`) geïnstalleerd — wordt gebruikt voor de standaard-setup provisioning flow.
-5. **Python 3.12+** met de cursusafhankelijkheden geïnstalleerd (`pip install -r ../requirements.txt`).
-6. Een actuele, niet-uitgefaseerde modeldeployment (bijvoorbeeld `gpt-5.1`). Vermijd uitgerangeerde GPT-4o / GPT-4.1.
+1. Voltooid [Les 4](../lesson-4-agentdeployment/README.md) — u hebt een gehoste agent geïmplementeerd.
+2. Een **Microsoft Foundry** project en een Azure-account met machtigingen om resources te maken
+   (Cosmos DB, Storage, Azure AI Search) en rollen toe te wijzen in het abonnement/en de resourcegroep.
+3. **Azure CLI** geverifieerd: `az login` (en `az account set --subscription <id>` als u
+   meer dan één abonnement hebt).
+4. Als u de optionele inrichtingsprocedure volgt, **Azure CLI met Bicep** en quota voor
+   het gekozen model, de SKU en de regio. Voor deze les hoeft u geen Python-pakketten te installeren.
 
-> Deze les is vooral conceptueel en gericht op control plane. Je kunt hem van begin tot eind lezen zonder
-> iets te provisionen, en daarna de praktische oefeningen gebruiken wanneer je klaar bent voor een
-> standaard setup.
-
----
-
-## 1. Gehoste Agents: wat Foundry voor je beheert
-
-Een **Gehoste Agent** is een agent waarvan de *uitvoeringsomgeving* volledig wordt beheerd door Microsoft
-Foundry Agent Service. Wanneer je een gehoste agent uitrolt (zoals je deed in Les 4), levert Foundry:
-
-- **Compute** — de runtime die je agent code en tools uitvoert.
-- **Schaalvergroting** — replica's schalen op en neer met de belasting (zie `agent.yaml` `scale` in Les 4).
-- **Identiteit** — een beheerde identiteit voor de agent, zodat deze authenticatie naar Azure heeft zonder geheimen.
-- **Observeerbaarheid** — tracing en telemetrie (zie het observeerbaarheidsgedeelte van Les 3).
-- **Sessiebeheer** — threads/gesprekken, zodat multi-turn chats eerdere beurten "onthouden".
-
-> **Belangrijk punt:** Je hoeft **geen** Capaciteitshost te configureren alleen om een Gehoste
-> Agent te *laten draaien*. Een gehoste agent werkt direct uit de doos op Microsoft-beheerde infrastructuur.
+> Deze les is voornamelijk conceptueel en gericht op het besturingsvlak. U kunt deze helemaal doorlezen zonder
+> iets in te richten en vervolgens de praktische oefeningen doen wanneer u klaar bent om een
+> standaardconfiguratie in te stellen.
 
 ---
 
-## 2. Gehoste Agents vs Capaciteitshosts
+## 1. Gehoste agents: wat Foundry voor u beheert
 
-**Gehoste Agents en Capaciteitshosts lossen verschillende problemen op.**
+Een **Hosted Agent** is een agent waarvan de *uitvoeringsomgeving* volledig door Microsoft wordt beheerd
+via Foundry Agent Service. Wanneer u een gehoste agent implementeert (zoals u deed in Les 4), biedt Foundry:
 
-**Gehoste Agents** bieden de Microsoft-beheerde uitvoeringomgeving, inclusief compute, schaalvergroting,
-identiteit, observeerbaarheid en sessiebeheer. Je hebt **geen** Capaciteitshosts nodig alleen om
-een Gehoste Agent te draaien.
+- **Rekenkracht** — de runtime die uw agentcode en tools uitvoert.
+- **Rekenkrachttoewijzing** — Foundry beheert de toewijzing van sandboxen; de `azure.yaml` aanvragen
+  van Les 4 bepalen de CPU en het geheugen voor elke sandbox.
+- **Identiteit** — een beheerde identiteit voor de agent, zodat deze zich zonder geheimen kan aanmelden bij Azure.
+- **Waarneembaarheid** — tracering en telemetrie (zie de sectie over waarneembaarheid in Les 3).
+- **Sessiebeheer** — het platform beheert gehoste sessies. Aanroepers moeten nog steeds
+  het gesprek identificeren, reacties aan elkaar koppelen of de geschiedenis meesturen die nodig is voor de volgende beurt.
 
-**Capaciteitshosts** zijn alleen vereist wanneer je Agent Service wilt laten gebruiken van **door klant beheerde
-resources** in plaats van Microsoft-beheerde opslag. Als je tevreden bent met de standaard
-Microsoft-beheerde opslag, vectorzoekfunctie en gespreksopslag, is **geen Capaciteitshost
-configuratie vereist.**
+> **Belangrijk punt:** U hoeft **geen** Capability Host te configureren alleen om een *Hosted* Agent uit te
+> voeren. Een gehoste agent werkt direct op door Microsoft beheerde infrastructuur.
 
-Als je organisatie vereisten heeft voor **data-soevereiniteit, privé-netwerken, nalevingscontroles of
-opslag in je eigen Azure Cosmos DB, Azure Storage Account en Azure AI Search resources**, dan
-configureer je Capaciteitshosts om Agent Service te verbinden met die resources.
+> **Hostingoptie (preview).** Standaard beheert Foundry ook de rekenkracht. Als uw
+> organisatie agentworkloads binnen de grenzen van een eigen Kubernetes-cluster moet uitvoeren, kan Foundry
+> dezelfde containeragent hosten op een **AKS-cluster dat u zelf beheert**. Daarmee komen de clusteractiviteiten bij u te liggen
+> en zijn er verschillen in functionaliteit. Zie [Les 8](../lesson-8-hosted-agents-on-aks/README.md).
+
+### Een geïmplementeerde gehoste agent beheren
+
+Bekijk vanuit de **geïnitialiseerde implementatiemap** uit Les 4 de versie en het aanroepbare
+eindpunt. `show` geeft aan of de versie actief is; `endpoint show` geeft aan hoe clients deze kunnen
+bereiken. Geen van beide opdrachten verstuurt een modelaanvraag.
+
+```bash
+azd ai agent show --output json
+azd ai agent endpoint show --output json
+azd ai agent sessions create
+azd ai agent sessions list
+```
+
+Gebruik de `agent_session_id` die wordt geretourneerd door `create` voor `SESSION_ID` hieronder (Bash). Deze sessie is een
+sandbox geïsoleerd in een VM, **geen** transcript. Normaal maakt de eerste aanroep er een voor u;
+maak er zelf een aan wanneer u vóór de eerste aanvraag een bestand moet klaarzetten.
+
+```bash
+SESSION_ID="<agent_session_id>"
+azd ai agent sessions show "$SESSION_ID"
+azd ai agent files list --session-id "$SESSION_ID"
+azd ai agent monitor --session-id "$SESSION_ID" --type system --tail 10
+azd ai agent sessions stop "$SESSION_ID"
+azd ai agent sessions delete "$SESSION_ID"
+```
+
+`stop` geeft rekenkracht vrij en behoudt de bestanden van een gewone sessie; `delete` verwijdert
+de sessie en de bestanden permanent. Geen van beide is een vervanging voor het verwijderen van een Responses-gesprek.
+Foundry schaalt **per sessie**, en niet per replica: de CPU- en RAM-toewijzing uit Les 4 wordt gefactureerd
+voor elke actieve sandbox, inclusief inactieve tijd totdat deze wordt opgeschort. Controleer de [regionale beschikbaarheid en prijzen van gehoste agents
+voordat u een implementatieregio kiest. Voor deze oefening zijn geen previewschakelaars nodig.](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agents#limits-pricing-and-availability)
+Om de agent automatisch op een timer of gebeurtenis aan te roepen, zie
+Les 10: routines [preview](../lesson-10-routines/README.md) (Zie voor evaluatiepoorten voor pull-aanvragen, rooktests, gefaseerde implementatie en promotie).
+Les 13: CI
+[CD voor Agents/2. Gehoste agent, promptagent of Copilot-harnas?](../lesson-13-agent-cicd/README.md).
+
+---
+
+## In
+
+Les 1 [, koos u een agenttype](../lesson-1-agent-design/README.md#choosing-an-agent-type)voordat u de implementatiedetails koos. Een
+Hosted Agent **gaat over** waar uw agent wordt uitgevoerd *maar*, de keuze van type en runtime bepaalt ook
+wie de orkestratie beheert **Foundry-hosting**. uw code betekent niet dat Foundry de besturingsstroom bepaalt.
+Keuze in Foundry
+
+| Wie beheert de orkestratie? | Wat u onderhoudt | Kies dit wanneer | Promptagent |
+|---|---|---|---|
+| **Foundry coördineert het geconfigureerde model en de ondersteunde tools** | Een versiebeheerdefinitie: model, instructies en tools | De configuratie volstaat voor de taak | Promptagent met Microsoft Copilot-harnas |
+| **preview (Microsoft beheert de lus, tools, vaardigheden, sandboxwerkruimte en ingebouwde delegatie aan subagents)** | De promptagentdefinitie en beoordeelde tools en vaardigheden | U hebt werk met meerdere stappen, tools, vaardigheden, bestanden of opdrachten nodig zonder de runtime te beheren | Gehoste agent |
+| **U beheert de frameworks- en toepassingsbesturingsstroom; Foundry beheert de hosting** | Code, container, afhankelijkheden, middleware en herstelgedrag | U hebt aangepaste status, vertakkingen, menselijke goedkeuringen, overdrachten of orkestratie van meerdere agents nodig | Het harnas is een |
+
+runtimekeuze voor een promptagent **en geen ander agenttype. Promptagents**, met of zonder harnas worden aangeroepen via de Responses API. Kies een gehoste agent als
+u het framework, de afhankelijkheden of het procesmodel moet wijzigen in plaats van de
+beheerde lus te configureren. Langdurige veerkracht voor gehoste agents werd algemeen beschikbaar op
+28 oktober 2026
+**uw toepassing heeft nog steeds controlepunten en bescherming tegen dubbele acties nodig.**; Dit wordt niet ingeschakeld door alleen een gesprek te bewaren.
+Belangrijk punt
+
+> **Het Microsoft Copilot-harnas in Foundry is:** preview **(Selecteer dit alleen bij)**. het maken van een agent; een bestaande agent omzetten wordt niet ondersteund. Uw eigen model meenemen wordt niet
+> ondersteund en Microsoft raadt deze preview-runtime niet aan voor productieworkloads.
+> Houd de gegevenskeuze gescheiden.
+
+Capability Hosts **bepalen nog steeds waar ondersteunde Agent Service-gegevens** worden opgeslagen, ongeacht het gekozen agenttype; ze kiezen niet de orkestratie-engine.
+De gesprekswerkruimte van het harnas vervangt geen duurzame uitvoeropslag, en een
+Capability Host is geen schakelaar om de gegevens van elk sandboxbestand of elke externe tool om te leiden.
+Controleer de opslag- en goedkeuringsgrenzen van elke verbonden service.
+Copilot Studio biedt naast het standaardharnas ook het Microsoft Copilot-harnas.
+
+De authoring in natuurlijke taal
+preview **(vaardigheden, hooks, native Code Interpreter en geheugen)**, preview
+**(hebben hun eigen ondersteunings- en gebruiksafhankelijke facturering in Copilot Credits.)** De upgradepreview van Studio
+preview **(maakt een nieuwe harnasagent op basis van een standaardagent in plaats van)** de bestaande agent ter plekke om te zetten.
+Pas de previewbeperkingen of factureringsaannames van Foundry niet toe op een ander platform.
+3. Hosted Agents versus Capability Hosts
+
+---
+
+## Hosted Agents en Capability Hosts lossen verschillende problemen op
+
+**Hosted Agents.**
+
+**bieden de door Microsoft beheerde uitvoeringsomgeving, inclusief rekenkracht, schaling,** identiteit, waarneembaarheid en sessiebeheer. U hebt
+geen **Capability Hosts nodig om gewoon** een Hosted Agent uit te voeren.
+Capability Hosts
+
+**zijn alleen nodig wanneer u wilt dat Agent Service gebruikmaakt van** door de klant beheerde **resources
+in plaats van door Microsoft beheerde opslag. Als u tevreden bent met de standaard** door Microsoft beheerde opslag, vectorzoekfunctie en gespreksopslag,
+is er geen **configuratie van een Capability Host
+nodig.**
+
+Als uw organisatie **datasoevereiniteit, compliancecontroles of opslag in eigen
+Azure Cosmos DB-, Azure Storage Account- en Azure AI Search-resources**, vereist,
+configureert u Capability Hosts om Agent Service met die resources te verbinden.
+Kies netwerken afzonderlijk: privénetwerken worden ondersteund met zowel de basis- als standaardconfiguratie,
+afhankelijk van de [netwerkvereisten](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/networking-options).
 
 In één zin:
 
-> Een **Gehoste Agent** gaat over *waar je agent draait*. Een **Capaciteitshost** gaat over *waar je
-> agent's data zich bevindt*.
+> Een **Hosted Agent** gaat over *waar uw agent wordt uitgevoerd*. Een **Capability Host** gaat over *waar de gegevens van uw
+> agent worden opgeslagen*.
 
-| Aspect | Gehoste Agent | Capaciteitshost |
-|--------|----------------|-----------------|
-| Compute / schaalvergroting / identiteit | ✅ Geleverd | — |
-| Observeerbaarheid / tracing | ✅ Geleverd | — |
-| Gespreks- & threadsessiebeheer | ✅ Geleverd | Verwijst door *waar het wordt opgeslagen* |
-| Waar gespreksgeschiedenis is opgeslagen | Standaard Microsoft-beheerd | Je Azure Cosmos DB |
-| Waar geüploade bestanden zijn opgeslagen | Standaard Microsoft-beheerd | Je Azure Storage Account |
-| Waar vector embeddings zijn opgeslagen | Standaard Microsoft-beheerd | Je Azure AI Search |
-| Vereist om een agent te draaien? | ✅ Ja (het *is* de agent host) | ❌ Nee — optioneel |
-| Vereist voor data-soevereiniteit / BYO opslag? | ❌ Niet voldoende alleen | ✅ Ja |
+| Aandachtspunt | Hosted Agent | Capability Host |
+|---------|--------------|-----------------|
+| Rekenkracht / schaling / identiteit | ✅ Geboden | — |
+| Waarneembaarheid / tracering | ✅ Geboden | — |
+| Gespreks- en thread-sessiebeheer | ✅ Geboden | Omleiding *van de opslaglocatie* |
+| Waar de gespreksgeschiedenis wordt opgeslagen | Standaard beheerd door Microsoft | Uw Azure Cosmos DB |
+| Waar geüploade bestanden worden opgeslagen | Standaard beheerd door Microsoft | Uw Azure Storage Account |
+| Waar vectorembeddings worden opgeslagen | Standaard beheerd door Microsoft | Uw Azure AI Search |
+| Vereist om een agent uit te voeren? | Alleen als u het agenttype Hosted Agent kiest | ❌ Nee — optioneel |
+| Vereist voor datasoevereiniteit / Eigen opslag gebruiken? | ❌ Op zichzelf niet voldoende | ✅ Ja |
 
 ---
 
-## 3. Basis vs Standaard agent setup
+## 4. Basis- versus standaardconfiguratie voor agents
 
-Foundry beschrijft de twee data configuraties als **basis** en **standaard** agent setup.
+Foundry beschrijft de twee gegevensconfiguraties als **basis** en **standaard** configuratie voor agents.
 
 ```mermaid
 flowchart TD
-    Q{"Heeft u data-soevereiniteit,<br/>privénetwerken of opslag<br/>in uw eigen Azure-resources nodig?"}
-    Q -->|Nee| BASIC
-    Q -->|Ja| STD
+    Q{"Do you need supported agent data<br/>stored in your own Azure resources?"}
+    Q -->|No| BASIC
+    Q -->|Yes| STD
 
-    subgraph BASIC["Basis agentconfiguratie (standaard)"]
-        A1["Gehoste Agent"]
-        A1 --> M1["Door Microsoft beheerde<br/>gespreksopslag"]
-        A1 --> M2["Door Microsoft beheerde<br/>bestandsopslag"]
-        A1 --> M3["Door Microsoft beheerd<br/>vectorzoeken"]
+    subgraph BASIC["Basic agent setup (default)"]
+        A1["Hosted Agent"]
+        A1 --> M1["Microsoft-managed<br/>conversation storage"]
+        A1 --> M2["Microsoft-managed<br/>file storage"]
+        A1 --> M3["Microsoft-managed<br/>vector search"]
     end
 
-    subgraph STD["Standaard agentconfiguratie (Capability Hosts)"]
-        B1["Gehoste Agent"]
-        B1 --> C1["Uw Azure Cosmos DB<br/>(threadStorageConnections)"]
-        B1 --> C2["Uw Azure Storage-account<br/>(storageConnections)"]
-        B1 --> C3["Uw Azure AI Search<br/>(vectorStoreConnections)"]
+    subgraph STD["Standard agent setup (Capability Hosts)"]
+        B1["Hosted Agent"]
+        B1 --> C1["Your Azure Cosmos DB<br/>(threadStorageConnections)"]
+        B1 --> C2["Your Azure Storage Account<br/>(storageConnections)"]
+        B1 --> C3["Your Azure AI Search<br/>(vectorStoreConnections)"]
     end
 ```
 
-### Wanneer blijven bij basis setup (geen Capaciteitshost)
+### Wanneer u de basisconfiguratie kunt blijven gebruiken (geen Capability Host)
 
 - Ontwikkeling, prototyping en testen.
-- Interne tools waar Microsoft-beheerde opslag voldoet aan jouw datahandlingsbeleid.
-- Je wilt het snelste pad naar een werkende agent met zo min mogelijk infrastructuur.
+- Interne hulpprogramma's waarbij door Microsoft beheerde opslag voldoet aan uw beleid voor gegevensverwerking.
+- U wilt zo snel mogelijk een werkende agent met zo weinig mogelijk infrastructuur.
 
-### Wanneer heb je standaard setup nodig (Capaciteitshosts)
+### Wanneer u de standaardconfiguratie nodig hebt (Capability Hosts)
 
-- **Data-soevereiniteit** — alle agentdata moet binnen jouw Azure-abonnement/regio blijven.
-- **Beveiligingscontrole** — je moet je eigen opslagaccounts, databases en zoekdiensten gebruiken.
-- **Naleving** — je hebt regelgevende of organisatorische vereisten over waar data woont.
-- **Privé-netwerken** — verkeer moet binnen je virtuele netwerk blijven (breng je eigen virtuele netwerk mee).
+- **Datasoevereiniteit** — ondersteunde Agent Service-gegevens moeten in uw Azure-abonnement/en regio blijven.
+- **Beveiligingscontrole** — u moet uw eigen opslagaccounts, databases en zoekservices gebruiken.
+- **Compliance** — u hebt wettelijke of organisatorische vereisten voor de opslaglocatie van gegevens.
 
-> **Aanbeveling van Microsoft:** gebruik *aparte* Foundry accounts/projecten voor standaard vs
-> basis setup. Vermijd het mengen van setup types binnen hetzelfde Foundry account.
+Alleen privénetwerken vereisen geen standaardconfiguratie. Zowel de basis- als de standaardconfiguratie ondersteunt
+eigen virtuele netwerken; de standaardconfiguratie plaatst ondersteunde agentgegevens bovendien in uw resources.
+
+> **Aanbeveling van Microsoft:** gebruik *afzonderlijke* Foundry-accounts/en projecten voor de standaard- en
+> basisconfiguratie. Bestaande agentdefinities, bestanden, gesprekken en vectorstores **worden niet
+> gemigreerd** wanneer u de opslag wijzigt. Experimenteer niet met uw werkende project uit Les 4.
 
 ---
 
-## 4. Hoe Capaciteitshosts werken
+## 5. Hoe Capability Hosts werken
 
-Een **Capaciteitshost** is een subresource die je configureert op **twee niveaus**: het Foundry **account**
-en het Foundry **project**. Het vertelt Agent Service waar agentdata opgeslagen en verwerkt moet worden:
+Een **Capability Host** is een subresource die u configureert op **twee niveaus:**: het Foundry- **account**
+en het Foundry- **project**. Hiermee geeft u Agent Service aan waar agentgegevens moeten worden opgeslagen en verwerkt:
 gespreksgeschiedenis, bestandsuploads en vectorstores.
 
 Twee regels zijn het belangrijkst:
 
-1. **Account vóór project.** Je kunt geen capaciteitshost voor een project aanmaken tenzij een
-   accountniveau capaciteitshost al bestaat.
+1. **Eerst account, dan project.** U kunt geen capability host voor een project maken tenzij er al een
+   capability host op accountniveau bestaat.
+2. **Configuratie wordt niet overgenomen.** De capability host van het **project** is wat Agent Service
+   daadwerkelijk raadpleegt om te bepalen welke opslag-/en gespreks-/vectorresources moeten worden gebruikt. Verbindingen op accountniveau
+   worden *niet* automatisch door een project gebruikt — de capability host van het project moet er
+   expliciet naar verwijzen.
 
-2. **Geen overerving van configuratie.** De **project** capability host is wat Agent Service
-   daadwerkelijk leest om te bepalen welke opslag/conversatie/vector resources gebruikt worden. Account-niveau
-   verbindingen worden *niet* automatisch door een project gebruikt — de project capability host moet
-   deze expliciet refereren.
+### Verbindingen die een standaardconfiguratie nodig heeft
 
-### Verbindingen die een standaard configuratie nodig heeft
+Capability hosts verwijzen naar **verbindingen** (die zijn gemaakt in uw Foundry-account/en -project) en die verwijzen naar
+uw Azure-resources:
 
-Capability hosts refereren **verbindingen** (gemaakt in je Foundry account/project) die wijzen naar
-jouw Azure resources:
-
-| Eigenschap capability host | Slaat op | Jouw Azure resource |
+| Eigenschap van capability host | Slaat op | Uw Azure-resource |
 |--------------------------|--------|---------------------|
-| `threadStorageConnections` | Agentdefinities + conversatiegeschiedenis | Azure Cosmos DB |
-| `storageConnections` | Bestandsuploads / blob opslag | Azure Storage Account |
-| `vectorStoreConnections` | Vector embeddings voor ophalen/zoeken | Azure AI Search |
-| `aiServicesConnections` *(optioneel)* | Je eigen modeldeployments | Azure OpenAI |
+| `threadStorageConnections` | Agentdefinities en gespreksgeschiedenis | Azure Cosmos DB |
+| `storageConnections` | Bestandsuploads / blobopslag | Azure Storage Account |
+| `vectorStoreConnections` | Vectorembeddings voor ophalen/zoeken | Azure AI Search |
+| `aiServicesConnections` *(optioneel)* | Uw eigen modelimplementaties | Azure OpenAI |
 
-Elke verbinding moet `authType`, `category`, `target` (de service **endpoint URL**, niet de
-resource-ID), en `metadata.ResourceId` (de volledige Azure resource-ID) ingevuld hebben, anders kan Agent Service
-de resource niet aan runtime resolven.
+Elke verbinding moet bevatten `authType`, `category`, `target` (de **eindpunt-URL van de service**, en niet de
+resource-ID), en moet `metadata.ResourceId` (de volledige Azure-resource-ID) ingevuld hebben, anders kan Agent Service
+de resource tijdens runtime niet vinden.
 
-### Configureren van de capability hosts (control plane)
+### De capability hosts configureren (besturingsvlak)
 
-Capability hosts worden momenteel beheerd via de **Azure Resource Manager REST API** (er is nog geen
-SDK voor capability-host beheer). Maak eerst de **account** capability host aan:
+Gebruik voor een nieuwe testomgeving de Bicep-sjabloon van Microsoft voor de [standaardconfiguratie](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/41-standard-agent-setup).
+Deze richt opslagservices in of verbindt ze, configureert de verbindingen en roltoewijzingen,
+en maakt de capability hosts in de vereiste volgorde. Lees de parameters van de sjabloon **voordat u**
+de implementatie uitvoert: selecteer de ondersteunde `gpt-5.1` modelversie en capaciteit voor uw regio in plaats van
+een standaardmodel te accepteren, en controleer de optionele telemetrieresources. Dit kan kosten met zich meebrengen
+zelfs als niemand de agent aanroept. Gebruik de [configuratie voor privénetwerken](https://learn.microsoft.com/azure/foundry/agents/how-to/virtual-networks)
+in plaats van de sjabloon voor openbare netwerken wanneer dat nodig is.
+
+De volgende **Azure Resource Manager** aanvragen illustreren slechts de twee capability-host
+resources; ze **niet** de onderliggende services, machtigingen of verbindingen aanmaken. Maak eerst
+de **account** capability host en wacht tot de inrichting is geslaagd:
 
 ```http
 PUT https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{rg}/providers/Microsoft.CognitiveServices/accounts/{account}/capabilityHosts/{name}?api-version=2025-06-01
@@ -180,7 +276,7 @@ PUT https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{
 }
 ```
 
-Maak daarna de **project** capability host die jouw verbindingen verwijst:
+Maak vervolgens de **project** capability host die naar je verbindingen verwijst:
 
 ```http
 PUT https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{rg}/providers/Microsoft.CognitiveServices/accounts/{account}/projects/{project}/capabilityHosts/{name}?api-version=2025-06-01
@@ -195,115 +291,163 @@ PUT https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{
 }
 ```
 
-> **Beperkingen om te onthouden:**
-> - **Één capability host per scope.** Een tweede op dezelfde scope geeft `409 Conflict`.
-> - **Geen updates.** Om configuratie aan te passen moet je de capability host **verwijderen en opnieuw aanmaken**.
-> - **Verwijderen is destructief.** Het verwijderen van een capability host verwijdert agents' toegang tot de bestanden,
->   conversaties en vector stores waar deze naar verwees.
+> **Onthoud deze beperkingen:**
+> - **Eén capability host per bereik.** Een tweede op hetzelfde bereik geeft `409 Conflict`.
+> - **Geen updates.** Als je de configuratie wilt wijzigen, moet je de **verwijderen en opnieuw aanmaken** van de capability host.
+> - **Verwijderen is destructief.** Als je een capability host verwijdert, verliezen agents de toegang tot de bestanden,
+>   gesprekken en vectorstores waarnaar deze verwees.
 
-### Verifieer dat het werkt
+### Controleer of het werkt
 
-Na configuratie, voer een testconversatie uit en bevestig dat:
+Voer na de configuratie een testgesprek uit en controleer of:
 
-- Conversaties verschijnen in **jouw Azure Cosmos DB**.
-- Geüploade bestanden verschijnen in **jouw Azure Storage account**.
-- Vectorgegevens verschijnen in **jouw Azure AI Search index**.
-
----
-
-## 5. Geheugen & contextbeheer
-
-"Sessiebeheer" (een Hosted Agent feature) en "waar threads worden opgeslagen" (een Capability Host
-verantwoordelijkheid) combineren om jouw agent **geheugen** te geven:
-
-- Een **thread** (conversatie) houdt de geordende beurten van een chat vast. De Responses API linkt
-  gesprekken aan elkaar via `previous_response_id` (je zag dit in de rooktests van Les 4).
-- Bij **basisconfiguratie** woont de thread/conversatie status in Microsoft-beheerde opslag.
-- Bij **standaardconfiguratie** wordt dezelfde status opgeslagen in **jouw Azure Cosmos DB** via
-  `threadStorageConnections` — wat je een duurzame, doorzoekbare, soevereine conversatiegeschiedenis geeft.
-
-Dit is het verschil tussen een agent die "binnen een sessie onthoudt" en een enterprise
-systeem waar elke conversatie wordt bewaard binnen jouw eigen compliancegrens.
+- Gesprekken verschijnen in **je Azure Cosmos DB**.
+- Geüploade bestanden verschijnen in **je Azure Storage-account**.
+- Vect gegevens verschijnen in **je Azure AI Search-index**.
 
 ---
 
-## 6. Governance & beveiligingschecklist
+## 6. Geheugen en contextbeheer
 
-Gebruik deze checklist bij het promoten van een hosted agent van prototype naar productie:
+‘Sessiebeheer’ (een functie van Hosted Agent) en ‘waar threads worden opgeslagen’ (een
+vormen samen) je agent **geheugen**:
 
-- [ ] **Bepaal basis vs standaard setup** met de vragen in §3 — documenteer de beslissing.
-- [ ] **Data-soevereiniteit:** indien nodig, configureer Capability Hosts zodat conversatiegeschiedenis
-      (Cosmos DB), bestanden (Storage) en vectoren (AI Search) binnen jouw abonnement/ regio blijven.
-- [ ] **Privé netwerken:** bij standaard setup, beperk verkeer met Bring Your Own Virtual
-      Network zodat data jouw netwerk niet kan verlaten (helpt datalekken voorkomen).
-- [ ] **RBAC:** verleen minimale rechten. Capability hosts maken vereist **Contributor** op het
-      Foundry-account; toegang toewijzen aan je Azure resources vereist **User Access Administrator**
+- Een Foundry **gesprek** bevat geordende chatitems. Je kunt ook met de Responses API
+  aanroepen aan elkaar koppelen via `previous_response_id`, zoals in de rooktests van les 4. Dit is niet hetzelfde als
+  willekeurige processtatus opslaan of alle eerdere chats onthouden.
+- Bij **de basisconfiguratie**, bevindt de thread/gespreksstatus zich in door Microsoft beheerde opslag.
+- Bij **de standaardconfiguratie**, wordt diezelfde status opgeslagen in **je Azure Cosmos DB** via
+  `threadStorageConnections` — voor een duurzame, doorzoekbare en soevereine gespreksgeschiedenis.
+
+De **ChatKit-thread** van les 4 is een afzonderlijke registratie in de SQLite-database van de backend. De
+recente items worden bij het volgende verzoek opnieuw afgespeeld. Een Capability Host **verplaatst** die
+database, traces, MCP-verkeer of gegevens van externe hulpprogramma's niet naar Cosmos DB. Houd rekening met die kopieën
+bij het ontwerpen van bewaartermijnen, toegangs- en verwijderingsbeleid.
+
+**Langetermijngeheugen (preview).** Een gesprek onthoudt één chat. Als je feiten over een gebruiker
+in afzonderlijke gesprekken wilt onthouden, gebruik je een Foundry-geheugenopslag, behandeld in
+[les 14](../lesson-14-memory-and-skills/README.md).
+
+---
+
+## 7. Checklist voor governance en beveiliging
+
+Gebruik deze checklist wanneer je een gehoste agent van prototype naar productie brengt:
+
+- [ ] **Leg het agenttype en de runtimekeuze vast;** zet runtimes in preview, zoals de
+      Microsoft Copilot-harnas **(preview)** in Foundry, niet in productie in.
+- [ ] **Kies tussen de basis- en standaardconfiguratie** aan de hand van de vragen in §4 en leg de beslissing vast.
+- [ ] **Gegevenssoevereiniteit:** configureer indien vereist Capability Hosts zodat de gespreksgeschiedenis
+      (Cosmos DB), bestanden (Storage)en vectoren (AI Search) binnen je abonnement/en regio blijven.
+- [ ] **Privénetwerken:** kies een ondersteunde BYO-configuratie voor een virtueel netwerk voor de basis- of
+      standaardconfiguratie en controleer uitgaande afhankelijkheden in plaats van aan te nemen dat al het verkeer van hulpprogramma's
+      binnen je netwerk blijft.
+- [ ] **RBAC:** ken de minimaal benodigde machtigingen toe. Voor het aanmaken van capability hosts is **Contributor** nodig voor het
+      Foundry-account; voor het toewijzen van toegang tot je Azure-resources is **User Access Administrator**
       of **Owner**.
-- [ ] **Hosted MCP tool governance:** evalueer elke MCP server die jouw agent kan aanroepen en stel een
-      **goedkeuringsmodus** in (zie §7). Stel nooit een niet-beoordeelde externe tool open aan een productieagent.
-- [ ] **Observeerbaarheid:** controleer of tracing/telemetrie aan staat (Les 3) zodat je tool-aanroepen kunt auditen.
-- [ ] **Kosten:** BYO resources (Cosmos DB, AI Search, Storage) worden gefactureerd aan *jouw* abonnement —
-      monitor en schaal ze. Basissetup vouwt opslag in de beheerde service.
+- [ ] **Governance voor Hosted MCP-hulpprogramma's:** controleer elke MCP-server die je agent kan aanroepen en stel een
+      **goedkeuringsmodus** (zie §8)in. Stel een niet-gecontroleerd extern hulpprogramma nooit beschikbaar aan een productieagent.
+- [ ] **Observeerbaarheid:** controleer of tracing/telemetrie is ingeschakeld (les 3) zodat je aanroepen van hulpprogramma's kunt controleren.
+- [ ] **Kosten:** BYO-resources (Cosmos DB, AI Search, Storage) worden in rekening gebracht bij *je* abonnement —
+      bepaal de capaciteit en houd ze in de gaten. Bij de basisconfiguratie is opslag onderdeel van de beheerde service.
 
 ---
 
-## 7. Hosted MCP tools & goedkeuringsworkflows
+## 8. Hosted MCP-hulpprogramma's en goedkeuringsworkflows
 
-De Developer Onboarding Agent in Les 4 gebruikt al een **Hosted MCP tool** — de
-[Microsoft Learn MCP server](https://learn.microsoft.com/api/mcp) — toegevoegd met:
+De Developer Onboarding Agent in les 4 gebruikt al een **Hosted MCP-hulpprogramma** — de
+[Microsoft Learn MCP-server](https://learn.microsoft.com/en-us/training/support/mcp) — toegevoegd met:
 
 ```python
 client.get_mcp_tool(
-    name="Microsoft Learn MCP",
+    name="microsoft_learn",
     url="https://learn.microsoft.com/api/mcp",
     approval_mode="never_require",
 )
 ```
 
-De **Model Context Protocol (MCP)** is een open standaard die een agent toestaat externe tools te ontdekken en aan te roepen
-via een uniforme interface. **Hosted MCP tools** laten Foundry een MCP server op
-naam van de agent aanroepen. Twee governance hefboompunten zijn relevant in productie:
+Het **Model Context Protocol (MCP)** is een open standaard waarmee een agent
+externe hulpprogramma's via een uniforme interface kan ontdekken en aanroepen. **Hosted MCP-hulpprogramma's** laten Foundry een MCP-server aanroepen namens de
+agent. In productie zijn twee governance-instellingen van belang:
 
-- **`approval_mode`** — bepaalt of een mens/oproeppunt elk toolgebruik moet goedkeuren.
-  - `never_require` is handig voor een vertrouwde, read-only server zoals Microsoft Learn.
-  - Voor servers die **schrijven** of gevoelige systemen bereiken, vereist goedkeuring zodat een oproep
-    wordt beoordeeld voordat die uitvoert. Dit is jouw **goedkeuringsworkflow**.
-- **Serverallowlisting** — maak alleen verbinding met MCP servers die je hebt geëvalueerd en vertrouwt. Behandel een MCP
-  URL als elke andere productieafhankelijkheid.
+- **`approval_mode`** — bepaalt of een menselijke/aanroeper elke aanroep van een hulpprogramma moet goedkeuren.
+  - `never_require` is handig voor een vertrouwde, alleen-lezen server zoals Microsoft Learn.
+  - Voor servers die **gegevens kunnen schrijven** of toegang hebben tot gevoelige systemen, is goedkeuring vereist zodat een aanroep
+    wordt gecontroleerd voordat deze wordt uitgevoerd. Dit is je **goedkeuringsworkflow**.
+- **Servertoelatingslijst** — maak alleen verbinding met MCP-servers die je hebt gecontroleerd en vertrouwt. Behandel een MCP
+  URL net als elke andere productieafhankelijkheid.
 
-> **Probeer het:** wijzig de `approval_mode` van de Les 4 agent naar ‘vereist goedkeuring’, herdeploy en
-> observeer hoe toolaanroepen nu pauzeren voor bevestiging voordat ze worden uitgevoerd.
-
----
-
-## Hands-on oefeningen
-
-1. **Classificeer een scenario.** Beslis voor elk van deze *basis* of *standaard* setup en geef een onderbouwing:
-   (a) een hackathon demo, (b) een gezondheidszorg onboarding assistent die PII verwerkt, (c) een interne
-   FAQ-bot, (d) een bankagent die alle data in-regio moet houden.
-2. **Breng de opslag in kaart.** Voor de Les 4 agent, geef per capability-host eigenschap wat daar opgeslagen wordt:
-   (a) chatgeschiedenis, (b) geüploade medewerkersbestanden, (c) vector embeddings.
-3. **Ontwerp een goedkeuringsworkflow.** Voeg een hypothetische "maak Jira ticket" MCP tool toe aan de agent.
-   Welke `approval_mode` zou je gebruiken en waarom?
-4. **Kostenafweging.** Schrijf twee of drie zinnen over de kostenimplicaties van overstappen van basis
-   naar standaard setup voor een agent met veel verkeer.
+> **Ontwerpoefening:** wijzig het beleid op papier in `always_require`. Waar zou je
+> de naam en argumenten van het hulpprogramma weergeven, de beoordelaar verifiëren en diens goedkeuring of afwijzing
+> terugsturen naar de agent? De tekstgebaseerde ChatKit-adapter van les 4 **implementeert** die heen-en-terugcommunicatie niet;
+> alleen de vlag wijzigen maakt geen bevestigingsinterface.
 
 ---
 
-## Bronnen
+## Wat is gevalideerd
 
+Gecontroleerd op 10 december 2026 met `azd` 1.40.2 en `azure.ai.agents` 1.3.1 in een tijdelijk
+Microsoft Foundry-project, met de agent uit les 4.
+
+- **Live uitgevoerd:** `azd ai agent endpoint show`, `files list`, `monitor`, `sessions stop`, `sessions delete` en `delete --force`.
+- **Voer live uit via de SDK, niet via de CLI:** voor het aanmaken, weergeven en tonen van een sessie. De aanmeldingslatentie op de
+  testcomputer zorgde ervoor dat de overeenkomstige `azd ai agent sessions create`, `list` en `show` aanroepen met tussenpozen mislukten. Daarom zijn
+  de exacte opdrachten in [Een geïmplementeerde gehoste agent beheren](#operate-a-deployed-hosted-agent) niet
+  live geverifieerd voor die drie subopdrachten (ze staan wel in de CLI-help).
+- **Niet uitgevoerd:** een standaardconfiguratie met Capability Hosts (de paragrafen 3 tot en met 5), je eigen opslag en de
+  governancechecklist. Beschouw die paragrafen als ontwerprichtlijnen en controleer elke opdracht op de gekoppelde
+  Learn-pagina voordat je deze in je omgeving uitvoert.
+
+---
+
+## Praktische oefeningen
+
+1. **Classificeer een scenario.** Bepaal voor elk van de volgende scenario's of je de *basis-* of *standaard-* configuratie kiest en onderbouw je keuze:
+   (a) een hackathondemo, (b) een introductieassistent voor de gezondheidszorg die persoonsgegevens verwerkt, (c) een interne
+   FAQ-bot, (d) een bankagent die alle gegevens binnen de regio moet houden.
+2. **Breng de opslag in kaart.** Geef voor de agent uit les 4 aan welke eigenschap van de capability host wordt gebruikt voor de opslag van
+   diens (a) chatgeschiedenis, (b) geüploade personeelsbestanden, (c) vectorinsluitingen.
+3. **Ontwerp een goedkeuringsworkflow.** Voeg hypothetisch een MCP-hulpprogramma ‘Jira-ticket maken’ toe aan de agent.
+   Wat `approval_mode` zou je gebruiken en waarom?
+4. **Kostenafweging.** Schrijf twee of drie zinnen over de kostenimplicaties van de overgang van de basis-
+   naar de standaardconfiguratie voor een agent met veel verkeer.
+5. **Classificeer een scenario: promptagent, promptagent + Copilot-harnas of gehoste agent.**
+   Kies voor (a) een FAQ met ondersteunde zoekhulpprogramma's, (b) een experiment dat uitsluitend in preview beschikbaar is en waarin
+   bestanden worden onderzocht met vaardigheden en shellopdrachten, en (c) een productie-workflow voor onboarding met aangepaste
+   middleware, goedkeuringen en overdrachten aan specialisten. Leg uit wie de orkestratie beheert en waarom het
+   Microsoft Copilot-harnas **(preview)** in Foundry geen productieoptie is.
+
+---
+
+## Resources
+
+- [Bicep-sjabloon voor de standaardconfiguratie en vereisten](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/41-standard-agent-setup)
 - [Capability hosts — Microsoft Foundry](https://learn.microsoft.com/azure/foundry/agents/concepts/capability-hosts)
-- [Standaard agent setup (ingebouwde enterprise gereedheid)](https://learn.microsoft.com/azure/foundry/agents/concepts/standard-agent-setup)
-
-- [Gebruik je eigen bronnen](https://learn.microsoft.com/azure/foundry/agents/how-to/use-your-own-resources)
-
-- [Stel uw agentomgeving in (basic vs standaard)](https://learn.microsoft.com/azure/foundry/agents/environment-setup)
-- [Stel privé-netwerken in voor Foundry Agent Service](https://learn.microsoft.com/azure/foundry/agents/how-to/virtual-networks)
-- [Voeg een verbinding toe aan uw project](https://learn.microsoft.com/azure/foundry/how-to/connections-add)
+- [Standaardconfiguratie voor agents (ingebouwde gereedheid voor ondernemingen)](https://learn.microsoft.com/azure/foundry/agents/concepts/standard-agent-setup)
+- [Je eigen resources gebruiken](https://learn.microsoft.com/azure/foundry/agents/how-to/use-your-own-resources)
+- [Je agentomgeving instellen (basis versus standaard)](https://learn.microsoft.com/azure/foundry/agents/environment-setup)
+- [Privénetwerken instellen voor Foundry Agent Service](https://learn.microsoft.com/azure/foundry/agents/how-to/virtual-networks)
+- [Een verbinding aan je project toevoegen](https://learn.microsoft.com/azure/foundry/how-to/connections-add)
 - [Microsoft Learn MCP-server](https://learn.microsoft.com/training/support/mcp)
 - [Model Context Protocol](https://modelcontextprotocol.io/)
+- [Overzicht van Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Promptagents in Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Het Microsoft Copilot-harnas gebruiken met promptagents (preview)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Aankondiging van het Microsoft Copilot-harnas en veerkracht van gehoste agents](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agents die worden aangedreven door het Microsoft Copilot-harnas in Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Declaratieve agents en agents met een aangepaste engine vergelijken voor Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Integratie van Microsoft Agent Framework met Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Veerkracht voor langdurig actieve gehoste agents](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/long-running-agent-resilience)
+- [Netwerkopties voor Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/networking-options)
+- [Gehoste agent op je eigen AKS-cluster (preview)](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-own-aks) — zie [les 8](../lesson-8-hosted-agents-on-aks/README.md)
+- [Harnassen in Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/harnesses-overview)
+- [Upgraden naar het Microsoft Copilot-harnas in Copilot Studio (preview)](https://learn.microsoft.com/en-us/microsoft-copilot-studio/upgrade-to-microsoft-copilot-from-standard-harness)
 
 ---
+
+**Opschonen:** Als je een speciaal lab hebt ingericht, controleer dan de resources en verwijder de resourcegroep van het lab
+wanneer je klaar bent. Alleen de agent verwijderen stopt de facturering voor de eigen
+zoek-, database-, opslag- of bewakingsresources niet. Verwijder geen gedeelde resources.
 
 **Vorige:** [Les 4 — Agentimplementatie](../lesson-4-agentdeployment/README.md) &nbsp;·&nbsp; **Volgende:** [Les 6 — Microsoft Toolbox](../lesson-6-toolbox/README.md)
 

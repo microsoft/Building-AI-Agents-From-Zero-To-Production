@@ -1,210 +1,238 @@
-# Somo la 7: Uendeshaji wa Wakala Wengi & Wakala kwa Wakala (A2A)
+# Somo la 7: Uratibu wa Mawakala Wengi na Mawakala-kwa-Mawakala (A2A)
 
-Kupitia [Somo la 6](../lesson-6-toolbox/README.md) unaweza kujenga zana zilizo chini ya usimamizi na mawakala waliowekwa.
-Lakini mifumo halisi mara chache hutumia wakala **mmoja** tu. Unapoongeza ukubwa, unachanganya mawakala **wengi** — baadhi ni zako,
-baadhi zinamilikiwa na timu nyingine, baadhi zinaendeshwa katika mashirika mengine kabisa. Somo hili ni kuhusu
+Na [Somo la 6](../lesson-6-toolbox/README.md) unaweza kuunda zana zinazosimamiwa na mawakala wanaopangishwa.
+Lakini mifumo halisi mara chache hutumia **wakala** mmoja. Unapopanua mfumo, unaunganisha **mawakala** wengi — baadhi unawamiliki
+, baadhi wanamilikiwa na timu nyingine, na baadhi wanaoendeshwa katika mashirika mengine kabisa. Somo hili linahusu
 jinsi mawakala wanavyofanya kazi **pamoja**.
 
-Tayari umekutana na aina moja ya usanifu wa wakala wengi katika
-[Somo la 2 `agent-orchestration.py`](../lesson-2-agent-development/README.md): mfano wa **handoff**
-ambapo wakala wa awali hupeleka kwa wataalamu **ndani ya mchakato mmoja**. Somo hili linaenda
-kiwango kimoja juu — kwa **Wakala kwa Wakala (A2A)**, itifaki wazi kwa mawakala wanaoendesha kama
-**huduma zinazoshirikiana mtandaoni** na kuitana wao kwa wao kuvuka mipaka ya mchakato, timu, na shirika.
+Tayari ulikutana na aina moja ya usanifu wa mawakala wengi katika
+[ya Somo la 2 `agent-orchestration.py`](../lesson-2-agent-development/README.md): muundo wa **makabidhiano**
+, ambapo wakala wa uchujaji huelekeza kazi kwa wataalamu **ndani ya mchakato mmoja**. Somo hili linapanda
+ngazi moja juu — hadi **Mawakala-kwa-Mawakala (A2A)**, itifaki iliyo wazi kwa mawakala wanaoendeshwa kama huduma huru za
+**mtandao** na kuwasiliana kati yao kuvuka mipaka ya michakato, timu na mashirika.
 
 ## Malengo ya Kujifunza
 
 Mwishoni mwa somo hili utaweza:
 
-- Eleza tofauti kati ya **uendeshaji ndani ya mchakato** (handoff/mipangilio ya kazi) na
-  mawasiliano ya **Wakala kwa Wakala (A2A)**, na uchague inayofaa.
-- Eleza sehemu za msingi za A2A: **Kadi ya Wakala**, **ujuzi**, **kazi**, na **ugunduzi**.
-- **Onyesha** wakala wa Microsoft Agent Framework kama huduma ya A2A kwa `A2AExecutor`.
-- **Tumia** wakala wa mbali kama mshirika wa mtandao kwa `A2AAgent`.
-- Tumia masuala ya biashara kwa A2A: **usalama, utambulisho, utawala, uwezo wa kufuatilia, na gharama**.
+- Eleza tofauti kati ya **uratibu ndani ya mchakato** (wa/makabidhiano) na
+  **mawasiliano ya (Mawakala-kwa-Mawakala)** , na kuchagua inayofaa.
+- Eleza vipengele vya msingi vya A2A: **Kadi ya Wakala**, **ujuzi**, **kazi**, na **ugunduzi**.
+- **Weka** wakala wa Microsoft Agent Framework kama huduma ya A2A kwa kutumia `A2AExecutor`.
+- **Tumia** wakala wa mbali kama rika la mtandao kwa kutumia `A2AAgent`.
+- Tumia masuala ya biashara kwa A2A: **usalama, utambulisho, usimamizi, uangalizi na gharama**.
 
 ---
 
 ## Mahitaji ya Awali
 
-1. Kumaliza [Somo la 2](../lesson-2-agent-development/README.md) (maendeleo ya wakala & uendeshaji).
-2. Mradi wa **Microsoft Foundry** una uwekaji wa mfano wa sasa (kwa mfano `gpt-5.1`, na
-   `gpt-5-codex` kwa mfano wa uandishi wa msimbo). Epuka GPT-4o / GPT-4.1 zilizostaafu.
-3. **Azure CLI** imethibitishwa: `az login`.
-4. **Python 3.12+** na utegemezi wa kozi umewekwa (`pip install -r ../requirements.txt`).
-   Somo la 7 linaongeza vifurushi vya onyesho `agent-framework-a2a`, `a2a-sdk`, na `uvicorn`.
-5. `FOUNDRY_PROJECT_ENDPOINT` na `FOUNDRY_MODEL` vinatakiwa kuwekwa katika `.env` yako (tazama README ya kozi).
+1. Umekamilisha [Somo la 2](../lesson-2-agent-development/README.md) (uundaji na uratibu wa mawakala).
+2. Kwa **seva**, mradi wa **Microsoft Foundry** wenye `gpt-5-codex` uwekaji, na
+   **Azure CLI** iliyoingia `az login`. Mteja wa ndani hahitaji vitambulisho vya Azure.
+3. **Python 3.12+** ikiwa na vitegemezi vya kozi vilivyosakinishwa (`python -m pip install -r requirements.txt`
+   kutoka kwenye mzizi wa hazina). Ki `agent-framework-a2a` **adapta** bado iko katika toleo la awali; mfano hutumia
+   SDK ya A2A Python ya toleo la 1.x pamoja na nyongeza yake `http-server` na Uvicorn kuhudumia HTTP.
+4. Weka `FOUNDRY_PROJECT_ENDPOINT` kwenye mzizi `.env`. Ikiwa uwekaji wako wa uandishi wa msimbo una
+   jina maalum, weka `FOUNDRY_CODING_MODEL` kwa jina hilo; chaguo-msingi ni `gpt-5-codex`.
 
 ---
 
-## 1. Njia Mbili za Mawakala Kufanya Kazi Pamoja
+## 1. Njia mbili ambazo mawakala hufanya kazi pamoja
 
-Hakuna mfano mmoja wa "wakala wengi". Chagua ule unaolingana na **mipaka** yako:
+Hakuna muundo mmoja tu wa "mawakala wengi". Chagua unaolingana na **mpaka wako**:
 
-| Mfano | Wapi mawakala hutoa huduma | Wanavyounganishwa | Tumia wakati |
+| Muundo | Mahali mawakala wanapoendeshwa | Jinsi wanavyounganishwa | Tumia wakati |
 |---------|------------------|------------------|----------|
-| **Handoff / Mipangilio ya Kazi** (Somo 2) | Mchakato mmoja, misimbo moja | Mchoro wa kumbukumbu (`HandoffBuilder`, `WorkflowBuilder`) | Unamiliki mawakala yote na kuyaandaa pamoja. |
-| **Wakala kwa Wakala (A2A)** (somo hili) | Huduma tofauti, maisha tofauti | Itifaki wazi ya **A2A** juu ya HTTP, hugunduliwa kupitia **Kadi za Wakala** | Mawakala zinamilikiwa na timu/shirika tofauti, zinaongezeka kwa uhuru, au zimeandikwa katika mfumo tofauti. |
+| **Mtiririko / wa** (Somo la 2) | Mchakato mmoja, msingi mmoja wa msimbo | Grafu ya ndani ya kumbukumbu (`HandoffBuilder`, `WorkflowBuilder`) | Unamiliki mawakala wote na unawapeleka pamoja. |
+| **Mawakala-kwa-Mawakala (A2A)** (somo hili) | Huduma tofauti, mizunguko tofauti ya maisha | Itifaki **ya A2A iliyo wazi** kupitia HTTP, hugunduliwa kupitia **Kadi za Wakala** | Mawakala wanamilikiwa na timu tofauti/au mashirika, hupimwa kivyao, au huandikwa kwa mifumo tofauti. |
 
-Handoff ni kuhusu **kuelekeza ndani ya programu**. A2A ni kuhusu **kuunda mawakala kama
-huduma huru** — sawa na kuhamia kutoka kwa simu za kazi kwenda kwa huduma ndogo ndogo.
+Makabidhiano yanahusu **uelekezaji ndani ya programu**. A2A inahusu **kuunganisha mawakala kama
+huduma huru** — sawa na mabadiliko kutoka miito ya vitendaji hadi huduma ndogo.
+
+Uratibu maalum wa mawakala wengi na rika za A2A za mtandao unazounda hapa vinaendana na njia ya
+**mawakala wanaopangishwa** katika Foundry; Microsoft 365 Copilot **mawakala wa injini maalum** pia hutumia
+hali za mawakala-kwa-mawakala.
+Kiunzi cha Microsoft Copilot **(cha onyesho la kuchungulia)** katika Foundry kinaweza kukasimu kazi kwa mawakala wadogo waliojengewa ndani, lakini
+huo si mpaka sawa na rika za A2A za mtandao zilizowekwa kivyao.
+Ya Foundry [zana ya A2A inayosimamiwa](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/agent-to-agent)
+ni njia tofauti ya **kupiga** simu kwa mawakala wa mbali: `a2a` itifaki ya 1.0 inapatikana kwa jumla;
+`a2a_preview` itifaki ya 0.3 bado iko katika onyesho la kuchungulia. Hapa unaendesha **seva na mteja mwenyewe**;
+hakuna kati ya hizo inayowekwa na mfano.
 
 ```mermaid
 flowchart LR
-    subgraph INPROC["Uongozaji wa mchakato (Somo la 2)"]
-        T[Uainishaji] --> E[Utafutaji wa Mfanyakazi]
-        T --> L[Kujifunza]
-        L --> C[Kuandika Programu]
+    subgraph INPROC["In-process orchestration (Lesson 2)"]
+        T[Triage] --> E[Employee Search]
+        T --> L[Learning]
+        L --> C[Coding]
     end
 
-    subgraph A2A["Mwakala kwa Mwakala (somo hili)"]
-        O[Mwakala wa Msimamiaji] -->|Itifaki ya A2A| S1[Msaidizi wa Kuandika Programu<br/>Timu A · URL yake]
-        O -->|Itifaki ya A2A| S2[Mwakala wa HR<br/>Timu B · URL yake]
-        O -->|Itifaki ya A2A| S3[Mwakala wa Mshirika<br/>shirika lingine]
-        S1 -.publishes.-> AC[(Kadi ya Mwakala)]
+    subgraph A2A["Agent-to-Agent (this lesson)"]
+        O[Orchestrator Agent] -->|A2A protocol| S1[Coding Assistant<br/>Team A · own URL]
+        O -->|A2A protocol| S2[HR Agent<br/>Team B · own URL]
+        O -->|A2A protocol| S3[Partner Agent<br/>another org]
+        S1 -.publishes.-> AC[(Agent Card)]
     end
 ```
 
-> **Wanachanganya.** Muendeshaji unaoujenga kwa `HandoffBuilder` anaweza kuwa na **mawakala wa A2A wa mbali**
-> kama washiriki — kuelekeza ndani ya mchakato kwa huduma ambazo zinapatikana popote pale.
+> **Zinaunganishwa.** Kiorchestreta unachounda kwa `HandoffBuilder` kinaweza kuwa na **mawakala wa mbali wa A2A**
+> kama washiriki — uelekezaji wa ndani ya mchakato kwenda kwenye huduma zinazoendeshwa popote.
 
 ---
 
-## 2. Sehemu za Msingi za A2A
+## 2. Vipengele vya msingi vya A2A
 
-A2A ni **itifaki wazi** (si ya Microsoft pekee), hivyo wakala wa A2A anaweza kutumiwa na Microsoft
-Agent Framework, LangGraph, msimbo maalum, au nguzo ya kampuni nyingine. Mambo manne ni muhimu:
+A2A ni **itifaki iliyo wazi** (isiyohusu Microsoft pekee), kwa hiyo wakala wa A2A anaweza kutumiwa na Microsoft
+Agent Framework, LangGraph, msimbo maalum, au mfumo wa kampuni nyingine. Dhana nne ni muhimu:
 
-- **Kadi ya Wakala** — hati ndogo ya JSON, inayochapishwa katika
+- **Kadi ya Wakala** — hati ndogo ya JSON, iliyochapishwa kwenye
   `/.well-known/agent-card.json`, inayotangaza **jina, maelezo, URL, toleo,
-  ujuzi, na uwezo wa wakala**. Hii ni jinsi mteja anavyo **gundua** kile wakala wa mbali anaweza kufanya.
-- **Ujuzi** — mambo yaliyotangazwa kwamba wakala anaweza kuyafanya (`id`, `jina`, `maelezo`, `lebo`,
-  `mifano`). Wateja (na mifano) hutumia hii kuamua iwapo waite.
-- **Kazi** — simu kwa wakala wa A2A ni **kazi** yenye mzunguko wa maisha (iliyoingizwa → inaendeshwa →
-  imemalizika/imusimamishwa). Seva hufuata kazi katika **hifadhi ya kazi**; masasisho ya moja kwa moja yanasaidiwa.
-- **Ugunduzi** — mteja anayepewa URL tu hupakua Kadi ya Wakala na anajua jinsi ya kumuita wakala.
+  ujuzi na uwezo wake**. Hivi ndivyo mteja **anavyogundua** kile ambacho wakala wa mbali anaweza kufanya.
+- **Ujuzi** — mambo yaliyotangazwa ambayo wakala anaweza kufanya (`id`, `name`, `description`, `tags`,
+  `examples`). Wateja (na modeli) hutumia hivi kuamua kama wamwite.
+- **Kazi** — huduma inaweza kurudisha ujumbe moja kwa moja au kufuatilia ombi kama **kazi** (iliyowasilishwa →
+  inafanya kazi → imekamilika/imeshindwa). Seva hii hufuatilia kazi kwenye kumbukumbu na kuchapisha
+  maandishi yake yanayotiririshwa kama **kipengee**: — matokeo ambayo mteja husoma kutoka kwenye kazi iliyokamilika.
+- **Ugunduzi** — mteja anapopewa URL pekee, hupata Kadi ya Wakala na kujua jinsi ya kumwita wakala.
 
 ---
 
-## 3. Onyesha wakala kama huduma ya A2A — `a2a_server.py`
+## 3. Weka wakala wazi kama huduma ya A2A — `a2a_server.py`
 
-Sehemu ya **Jenga/huuaji** huwaunganisha wakala yeyote wa Microsoft Agent Framework na `A2AExecutor` na kuuweka
-kwenye programu ya A2A HTTP. Angalia [`a2a_server.py`](../../../lesson-7-multi-agent-a2a/a2a_server.py). Uunganisho muhimu:
+Upande wa **kujenga/kuhudumia** hufunika msaidizi wa usimbaji kwa `A2AExecutor`. Katika
+[`a2a_server.py`](../../../lesson-7-multi-agent-a2a/a2a_server.py), `create_app(agent, url)` hufanya mambo mawili. Kwanza, Kadi yake ya Wakala
+hutangaza `AgentInterface(url=url, protocol_binding="JSONRPC", protocol_version="1.0")`: mteja
+hujifunza mahali pa kutuma ujumbe na jinsi ya kuusimba. Pili, seva huweka njia mbili:
 
 ```python
-from agent_framework.a2a import A2AExecutor
-from a2a.server.apps import A2AStarletteApplication
 from a2a.server.request_handlers import DefaultRequestHandler
+from a2a.server.routes import create_agent_card_routes, create_jsonrpc_routes
 from a2a.server.tasks import InMemoryTaskStore
-from a2a.types import AgentCapabilities, AgentCard, AgentSkill
+from starlette.applications import Starlette
 
-agent = client.as_agent(name="coding-assistant", instructions="...")
-
-agent_card = AgentCard(
-    name="Coding Assistant",
-    description="Generates runnable code samples...",
-    url="http://localhost:9000/",
-    version="1.0.0",
-    capabilities=AgentCapabilities(streaming=True),
-    default_input_modes=["text"],
-    default_output_modes=["text"],
-    skills=[AgentSkill(id="generate-code", name="Generate code",
-                       description="Write a runnable code snippet.", tags=["code"])],
-)
-
-request_handler = DefaultRequestHandler(
-    agent_executor=A2AExecutor(agent),
+# `agent`, `card`, and `FoundryTextExecutor` come from the server sample.
+handler = DefaultRequestHandler(
+    agent_executor=FoundryTextExecutor(agent, stream=True),
     task_store=InMemoryTaskStore(),
+    agent_card=card,
 )
-app = A2AStarletteApplication(agent_card=agent_card, http_handler=request_handler).build()
-# imetolewa na uvicorn kwenye lango la 9000
+app = Starlette(routes=[*create_agent_card_routes(card), *create_jsonrpc_routes(handler, "/")])
 ```
 
-Angalia msimbo wa wakala haubadiliki — `A2AExecutor` hubadilisha wakala uliopo kwa itifaki hii.
-Kadi ya Wakala ndiyo inayofanya iwe rahisi kugunduliwa kwa mteja yeyote wa A2A.
+Ona kwamba msimbo wa wakala **haujabadilishwa** — `A2AExecutor` hubadilisha wakala wako uliopo ili ufuate itifaki.
+Ya mfano `FoundryTextExecutor` huhifadhi kipengele kimoja cha mtiririko wa Responses: picha ya mwisho ya
+maandishi **hubadilisha** vipande vilivyotiririshwa badala ya kuongeza jibu mara ya pili.
+Kadi ya Wakala ndiyo inayoufanya **ugundulike** na mteja yeyote wa A2A.
 
 ---
 
 ## 4. Tumia wakala wa mbali — `a2a_client.py`
 
-Sehemu ya **Tumia** inaunganisha na wakala wa mbali kwa **URL**, hupakua Kadi yake ya Wakala, na kuuita
-kama wakala wa ndani halisi. Angalia [`a2a_client.py`](../../../lesson-7-multi-agent-a2a/a2a_client.py):
+Upande wa **kutumia** huunganisha kwenye wakala wa mbali **kwa kutumia URL,**, hupata Kadi yake ya Wakala na kumwita
+kama vile wakala wa ndani. Tazama [`a2a_client.py`](../../../lesson-7-multi-agent-a2a/a2a_client.py):
 
 ```python
+import httpx
+from a2a.client import A2ACardResolver
 from agent_framework.a2a import A2AAgent
 
-remote_agent = A2AAgent(name="remote-coding-assistant", url="http://localhost:9000")
-result = await remote_agent.run("Write a Python function that reverses a string.")
-print(result.text)
+async with httpx.AsyncClient(timeout=60) as http:
+    card = await A2ACardResolver(http, url).get_agent_card()
+    async with A2AAgent(agent_card=card, http_client=http) as remote_agent:
+        result = await remote_agent.run("Write a Python function that reverses a string.")
+        print(result.text)
 ```
 
-Hilo ndilo lengo la A2A: upande wa mpelezi wakala wa mbali hufanya kazi kama wakala mwingine yeyote wa
-`agent_framework`, hivyo unaweza kuutumia katika mchakato wa kazi au kuutumia — ingawa unaendeshwa
-katika mchakato tofauti, kwenye mashine tofauti, inayomilikiwa na timu tofauti.
+Hapa `url` kuna URL ya msingi ya seva inayoaminika. Kupitisha tu `url` kwa `A2AAgent` kungeunda
+kadi ya chini kabisa badala ya kupata ile iliyochapishwa.
 
-### Uendeshaji wake kutoka mwanzo hadi mwisho
+Hilo ndilo kusudi lote la A2A: kwa upande wa mpigaji, wakala wa mbali hufanya kazi kama wakala mwingine yeyote
+`agent_framework` , kwa hiyo unaweza kumweka kwenye mtiririko wa kazi au kumkabidhi kazi — ingawa anaendeshwa
+katika mchakato tofauti, kwenye mashine tofauti, na anamilikiwa na timu tofauti.
+
+### Iendeshe mwanzo hadi mwisho
+
+Tekeleza amri hizi kutoka **mzizi wa hazina**, ukitumia mazingira ya kozi kwenye vituo vyote viwili.
 
 ```bash
-# Terminali 1 — anza huduma ya A2A
-python a2a_server.py
+# Terminal 1 — leave the server running
+python lesson-7-multi-agent-a2a/a2a_server.py
 
-# Terminali 2 — liite
-python a2a_client.py "Write a Python function that reverses a string."
+# Terminal 2 — discover and call it
+python lesson-7-multi-agent-a2a/a2a_client.py "Write a Python function that reverses a string."
 ```
 
-Utaona jibu la mshauri wa uandishi wa msimbo likifika kupitia itifaki ya A2A. Fungua
-`http://localhost:9000/.well-known/agent-card.json` kwenye kivinjari kuona Kadi ya Wakala iliyochapishwa.
+Utaona jibu la msaidizi wa usimbaji likifika kupitia itifaki ya A2A. Fungua
+`http://localhost:9000/.well-known/agent-card.json` kwenye kivinjari ili kuona Kadi ya Wakala iliyochapishwa.
+Ikiwa porti 9000 inatumika, badilisha zote mbili `A2A_PORT` na `A2A_SERVER_URL` katika `.env`. Iache `A2A_HOST`
+kwenye loopback: onyesho hili **halina uthibitishaji**. Simamisha seva kwa Ctrl+C.
+
+**Bila Azure:** endesha `python -m unittest discover -s tests -p test_toolbox_a2a.py`. Jaribio la A2A
+huanzisha seva kwenye porti ya loopback inayopatikana, hugundua Kadi ya Wakala na kutuma ombi halisi la
+JSON-RPC kupitia `A2AAgent`. Wakala wa matokeo yanayobainika huchukua nafasi ya wakala unaotegemea modeli pekee.
 
 ---
 
-## 5. Masuala ya Biashara
+## 5. Masuala ya biashara
 
-Kubadilisha mawakala kuwa huduma zinazoshirikiana mtandaoni kunaingiza masuala yanayofanana na mfumo wowote uliosambazwa —
-pamoja na baadhi maalum za AI:
+Kugeuza mawakala kuwa huduma za mtandao huleta masuala yale yale ya mfumo wowote uliosambazwa —
+pamoja na machache mahususi kwa AI:
 
+- **Utambulisho na uthibitishaji.** Kadi ya Wakala ya `security_schemes` na `security_requirements`
+  **hufafanua**, lakini hazilazimishi uthibitishaji. Kabla ya kupeleka, tekeleza uthibitishaji na
+  uidhinishe vitambulisho vya kazi na muktadha vya kila mpigaji. Wateja wanaweza kuambatisha vitambulisho kwa kutumia
+  `auth_interceptor`; tumia HTTPS na URL za mawakala zinazoaminika kwa rika za mtandao.
+- **Usimamizi.** Unganisha A2A na [Toolbox ya Somo la 6](../lesson-6-toolbox/README.md): wakala wa mbali
+  anaweza kuchapishwa kama **zana ya A2A** ndani ya toolbox inayosimamiwa ili RBAC, uwekaji wa vitambulisho,
+  na sera za vizuizi zitumike katikati.
+- **Uangalizi.** Ombi sasa huvuka mipaka ya michakato, kwa hiyo eneza ufuatiliaji katika mwito wote.
+  Washa [Uangalizi wa Foundry / OpenTelemetry](../lesson-3-agent-evals/README.md) kwenye **zote mbili** za
+  kiorchestreta na kila wakala wa mbali ili upate ufuatiliaji mmoja wa mwanzo hadi mwisho.
+- **Uwekaji matoleo.** Kadi ya Wakala ina `version`. Ishughulikie kama API: mabadiliko yanayoongeza uwezo ni salama;
+  kuvunja mkataba wa ujuzi kunahitaji toleo jipya na kipindi cha uhamishaji kwa watumiaji.
+- **Uaminifu.** Mawakala wa mbali hushindwa kivyao. Weka muda wa kusubiri (`A2AAgent(timeout=...)`) na
+  shughulikia kushindwa kwa sehemu. `InMemoryTaskStore` hupoteza kazi seva inapowashwa upya; nakala za uzalishaji zinahitaji
+  hifadhi ya pamoja, endelevu yenye ukaguzi wa umiliki.
+- **Gharama.** Wakala wa mbali unaweza kufanya miito sifuri, mmoja au kadhaa ya modeli. Usambazaji kwa wengi unaweza kuzidisha matumizi ya tokeni
+  ; pendelea kuelekeza kwa **wakala** mmoja anayefaa badala ya kutangaza kwa wengi.
 
-- **Utambulisho & uthibitisho.** Kamwe usifunue wakala wa A2A asiyehifadhiwa. Kadi ya Wakala ina
-  `usalama` / `mifumo_ya_usalama`, na `A2AAgent` inakubali `auth_interceptor` ili waitumaji waite
-  vyeti (tokeni za kubeba za OAuth, funguo za API). Tumia Entra ID / vitambulisho vinavyosimamiwa kwa
-  uthibitishaji wa huduma kwa huduma katika uzalishaji; weka huduma nyuma ya lango.
-- **Utawala.** Changanya A2A na [Sanduku la Zana la Somo la 6](../lesson-6-toolbox/README.md): wakala wa mbali
-  unaweza kuchapishwa kama **zana ya A2A** ndani ya sanduku la zana linaloendeshwa hivyo RBAC, usimbaji wa vyeti,
-  na sera za miwongo za ulinzi zinaendelea kutekelezwa kati.
-- **Uangalizi.** Omba sasa linavuka mipaka ya mchakato, hivyo peana ufuatiliaji kwenye wito.
-  Washa [Uangalizi wa Foundry / OpenTelemetry](../lesson-3-agent-evals/README.md) katika **pande zote mbili** za
-  mpangaji na kila wakala wa mbali ili upate ufuatiliaji mmoja wa mwisho hadi mwisho.
-- **Toleo.** Kadi ya Wakala ina `toleo`. Iitike kama API: mabadiliko ya kuongeza ni salama;
-  kuvunja mkataba wa ujuzi huhitaji toleo jipya na dirisha la uhamaji kwa watumiaji.
-- **Uaminifu.** Wakala wa mbali hushindwa kwa uhuru. Weka muda wa kumalizika (`A2AAgent(timeout=...)`), shughulikia
-  kushindwa kwa sehemu, na usiruhusu mshirika mmoja polepole kuziba mpangilio mzima.
-- **Gharama.** Kila wito wa wakala wa mbali ni mwito wake wa mfano mwenyewe. Kuenea huongeza matumizi ya tokeni —
-  panga bajeti yake, na pendelea kupitisha kwa wakala **mmoja** bora badala ya kueneza kwa wengi.
+Kwa wakala anayepaswa kuendeshwa baadaye kwa ratiba au tukio badala ya kumwita rika mara moja, tazama
+[Somo la 10: taratibu](../lesson-10-routines/README.md) (onyesho la kuchungulia).
 
 ---
 
-## Mazoezi ya vitendo
+## Mazoezi ya Vitendo
 
-1. **Ongeza huduma ya pili.** Nakili `a2a_server.py` kufunua wakala wa **kutafuta-mfanyakazi** kwenye bandari
-   9001 na Kadi yake ya Wakala na ujuzi wake. Endesha zote mbili, na mteja aite kila moja.
-2. **Panga washiriki wa mbali.** Jenga `HandoffBuilder` ndogo (au ratiba rahisi) ambayo washiriki wake
-   ni `A2AAgent` wawili wanaoelekeza kwa huduma zako mbili. Pitisha swali kwa ile sahihi.
-3. **Linda hiyo.** Ongeza `auth_interceptor` kwa mteja na hitaji tokeni ya kubeba kwenye seva.
-   Nini kinavunjika ikiwa tokeni haipo? Utaweka tokeni wapi katika uzalishaji?
-4. **Handoff vs A2A.** Andika aya mbili fupi: lini utaendeleza handoff ya Somo la 2 ndani ya mchakato,
-   na lini ugumu wa ziada wa A2A unabainika? Toa mfano halisi wa kila mmoja.
+1. **Ongeza huduma ya pili.** Nakili `a2a_server.py` ili kufichua wakala wa **employee-search** kwenye porti
+   9001 ikiwa na Kadi ya Wakala na ujuzi wake. Endesha zote mbili, kisha mteja aziite zote.
+2. **Panga rika za mbali.** Jenga `HandoffBuilder` (kiorchestrator kidogo) ambacho washiriki wake
+   wanajumuisha wawili `A2AAgent`wanaoelekeza kwenye huduma zako mbili. Elekeza swali kwa wakala sahihi.
+3. **Ilinde.** Ongeza `auth_interceptor` kwa mteja na uhitaji tokeni ya bearer kwenye seva.
+   Nini huvunjika tokeni ikikosekana? Tokeni hiyo ungehifadhi wapi katika uzalishaji?
+4. **Makabidhiano dhidi ya A2A.** Andika aya mbili fupi: ni lini ungeendelea kutumia makabidhiano ya ndani ya mchakato ya Somo la 2,
+   na ni lini ugumu wa ziada wa A2A unahalalishwa? Toa mfano halisi wa kila moja.
 
 ---
 
 ## Rasilimali
 
-- [Agent-to-Agent (A2A) — Mfumo wa Wakala wa Microsoft](https://learn.microsoft.com/agent-framework/user-guide/agent-orchestration/a2a)
-- [Mpangilio wa wakala wengi — Mfumo wa Wakala wa Microsoft](https://learn.microsoft.com/agent-framework/user-guide/agent-orchestration/)
-- [Maelezo ya itifaki ya A2A](https://a2a-protocol.org/)
-- [A2A Python SDK (`a2a-sdk`)](https://github.com/a2aproject/a2a-python)
-- [Huduma ya Wakala ya Foundry — mifumo ya wakala wengi](https://learn.microsoft.com/azure/ai-foundry/agents/concepts/connected-agents)
+- [Mawakala wa A2A wanaojipangisha — Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/hosting/self-hosting/a2a/)
+- [Uwezo wa mtiririko wa kazi na uratibu wa mawakala wengi — Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/workflows/)
+- [Uainishaji wa itifaki ya A2A](https://a2a-protocol.org/)
+- [SDK ya A2A Python (`a2a-sdk`)](https://github.com/a2aproject/a2a-python)
+- [Unganisha kwenye mwisho wa A2A kutoka Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/agent-to-agent)
+- [Muhtasari wa Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Mawakala wa prompt katika Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Tumia kiunzi cha Microsoft Copilot pamoja na mawakala wa prompt (on العرض ya kuchungulia)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Tangazo la kiunzi cha Microsoft Copilot na ustahimilivu wa mawakala wanaopangishwa](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Mawakala wanaotumia kiunzi cha Microsoft Copilot katika Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Linganisha mawakala wa deklarativi na wa injini maalum kwa Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Muunganisho wa Microsoft Agent Framework na Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Unganisha kwenye mawakala wa mbali wa A2A kwa Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/a2a)
 
 ---
 
-**Iliyotangulia:** [Somo la 6 — Sanduku la Zana la Microsoft](../lesson-6-toolbox/README.md)
+**Iliyotangulia:** [Somo la 6 — Microsoft Toolbox](../lesson-6-toolbox/README.md)
 
 ---
 

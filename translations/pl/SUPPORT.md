@@ -1,32 +1,23 @@
-# TODO: Opiekun tego repozytorium nie edytował jeszcze tego pliku
-
-**WŁAŚCICIEL REPOZYTORIUM**: Czy chcesz wsparcie Customer Service & Support (CSS) dla tego produktu/projektu?
-
-- **Brak wsparcia CSS:** Wypełnij ten szablon informacjami o tym, jak zgłaszać problemy i uzyskać pomoc.
-- **Tak, wsparcie CSS:** Wypełnij formularz zgłoszeniowy na [aka.ms/onboardsupport](https://aka.ms/onboardsupport). CSS będzie współpracować z Tobą/pomagać Ci w ustaleniu kolejnych kroków.
-- **Nie jesteś pewien?** Wypełnij formularz tak, jakby odpowiedź brzmiała "Tak". CSS pomoże Ci podjąć decyzję.
-
-*Następnie usuń ten pierwszy nagłówek z tego pliku SUPPORT.MD przed opublikowaniem repozytorium.*
-
 # Wsparcie
 
 ## Jak zgłaszać problemy i uzyskać pomoc  
 
-Ten projekt używa GitHub Issues do śledzenia błędów i próśb o funkcje. Proszę przeszukać istniejące 
-zgłoszenia przed dodaniem nowych, aby uniknąć duplikatów. W przypadku nowych problemów zgłoś swój błąd lub 
-prośbę o funkcję jako nowe Issue.
+Ten projekt używa GitHub Issues do śledzenia błędów i próśb o nowe funkcje. Prosimy przeszukać istniejące
+zgłoszenia przed zgłoszeniem nowych, aby uniknąć duplikatów. W przypadku nowych zgłoszeń zgłoś błąd lub
+prośbę o nową funkcję jako nowe zgłoszenie.
 
-W celu uzyskania pomocy i pytań dotyczących korzystania z tego projektu, proszę **OPIEKUNIE REPOZYTORIUM: WSTAW TUTAJ INSTRUKCJE 
-JAK ZAANGAŻOWAĆ WŁAŚCICIELI REPOZYTORIUM LUB SPOŁECZNOŚĆ W CELU UZYSKANIA POMOCY. MOŻE TO BYĆ TAG STACK OVERFLOW LUB INNY
-KANAŁ. GDZIE BĘDZIESZ POMAGAĆ LUDZIOM?**.
+W przypadku pytań dotyczących nauki zobacz [Uzyskiwanie pomocy](./README.md#getting-help).
+Zgłaszając błąd w przykładzie, podaj lekcję, polecenie, wersje pakietów oraz zanonimizowany
+komunikat o błędzie. Nie publikuj `.env` plików, tokenów ani danych uwierzytelniających. Zgłaszaj problemy związane z bezpieczeństwem zgodnie z
+tą [polityką bezpieczeństwa](./SECURITY.md), a nie w publicznym zgłoszeniu.
 
 ## Polityka wsparcia Microsoft  
 
-Wsparcie dla tego **PROJEKTU lub PRODUKTU** jest ograniczone do zasobów wymienionych powyżej.
+Wsparcie w ramach tego kursu jest ograniczone do zasobów wymienionych powyżej.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Zastrzeżenie**:  
-Niniejszy dokument został przetłumaczony za pomocą usługi tłumaczenia AI [Co-op Translator](https://github.com/Azure/co-op-translator). Mimo że dokładamy starań, aby tłumaczenie było jak najbardziej precyzyjne, prosimy mieć na uwadze, że automatyczne tłumaczenia mogą zawierać błędy lub nieścisłości. Oryginalny dokument w języku źródłowym należy traktować jako źródło wiarygodne i autorytatywne. W przypadku informacji o kluczowym znaczeniu zalecane jest skorzystanie z profesjonalnego tłumaczenia wykonanego przez człowieka. Nie ponosimy odpowiedzialności za jakiekolwiek nieporozumienia lub błędne interpretacje wynikające z korzystania z tego tłumaczenia.
+**Zastrzeżenie**:
+Niniejszy dokument został przetłumaczony za pomocą usługi tłumaczenia AI [Co-op Translator](https://github.com/Azure/co-op-translator). Choć dążymy do dokładności, prosimy pamiętać, że automatyczne tłumaczenia mogą zawierać błędy lub niedokładności. Oryginalny dokument w jego języku źródłowym należy uznawać za autorytatywne źródło. W przypadku informacji krytycznych zalecane jest skorzystanie z profesjonalnego tłumaczenia wykonanego przez człowieka. Nie ponosimy odpowiedzialności za jakiekolwiek nieporozumienia lub błędne interpretacje wynikające z użycia tego tłumaczenia.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

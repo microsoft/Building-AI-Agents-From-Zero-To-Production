@@ -18,25 +18,38 @@ lesson-4-agentdeployment/         Deploy a hosted agent + OpenAI ChatKit front e
 lesson-5-hosted-agents-production/ Hosted Agents vs Capability Hosts, BYO storage, governance
 lesson-6-toolbox/                 Microsoft Toolbox: define + govern tools centrally
 lesson-7-multi-agent-a2a/         Multi-agent orchestration over the A2A protocol
+lesson-8-hosted-agents-on-aks/    Hosted agents on your own AKS cluster (preview) + AKS preflight check
+lesson-9-agent-optimizer/         Improve an agent with the Agent Optimizer (preview)
+lesson-10-routines/               Run agents on a schedule or an event with routines (preview)
+lesson-11-voice-agents/           Voice agents: a managed voice agent and a no-microphone client
+lesson-12-production-monitoring/  Tracing, KQL and continuous evaluation in production
+lesson-13-agent-cicd/             Evaluation and smoke-test gates for agents in GitHub Actions
+lesson-14-memory-and-skills/      Long-term memory and reusable skills (preview)
 ```
 
 เอกสารหลัก: `README.md` (เริ่มที่นี่), `MIGRATION-GUIDE.md` (รายละเอียดการย้าย SDK), `CHANGELOG.md`
 
 ## กฎทองคำ
 
-1. **อย่าคอมมิตความลับใดๆ** เฉพาะไฟล์ `*.env.example` เท่านั้นที่ถูกติดตาม; ไฟล์ `.env` จริงจะถูก
-   กำหนดให้ git เพิกเฉย อย่ารหัสปลายทาง กุญแจ โทเค็น หรือสตริงการเชื่อมต่อในตัวอย่างหรือเอกสาร
-2. **อย่าแตะต้อง `translations/` หรือ `translated_images/`** โฟลเดอร์เหล่านี้ถูกสร้างอัตโนมัติโดย
-   GitHub Action การแปล อย่ามือแก้ไข ให้ทำการเปลี่ยนแปลงต้นฉบับเฉพาะในไฟล์บทเรียนระดับบนสุดเท่านั้น
-
-3. **ไม่ใช้โมเดลที่เลิกใช้แล้ว** ใช้ **`gpt-5.1`** สำหรับแชท/ประเมินค่า และ **`gpt-5-codex`** สำหรับการเขียนโค้ด
-   อย่าใช้ `gpt-4o`, `gpt-4.1` หรือโมเดลใดที่ถูกเลิกใช้ และอย่าใช้ *GitHub Models*
-   (จะเลิกใช้ในวันที่ 30 กรกฎาคม 2026) — โมเดลทั้งหมดให้บริการผ่าน Microsoft Foundry
-4. **ใช้ SDK เวอร์ชันปัจจุบัน** ตัวอย่างมุ่งเป้าไปที่ `agent-framework` (ปักหมุดใน `requirements.txt`)
-   กับ `FoundryChatClient` และ **Responses API** อย่านำรูปแบบเก่าอย่าง
-   `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` กลับมาใช้
-5. **รักษาคำศัพท์ให้ทันสมัย**: *Microsoft Foundry* (ไม่ใช่ "Azure AI Foundry"), *Microsoft Agent
-   Framework*, *Hosted Agents*, *Capability Hosts*, *Microsoft Toolbox*, *MCP / Hosted MCP*, *A2A*
+1. **ห้ามคอมมิตข้อมูลลับ.** มีเพียง `*.env.example` ไฟล์เท่านั้นที่ถูกติดตาม ส่วนไฟล์จริง `.env` ไฟล์จะถูก
+   ละเว้นโดย Git ห้ามกำหนด endpoints, keys, tokens หรือ connection strings ไว้ตายตัวในตัวอย่างหรือเอกสาร
+2. **ห้ามแก้ไข `translations/` หรือ `translated_images/`.** รายการเหล่านี้สร้างขึ้นโดยอัตโนมัติผ่าน
+   GitHub Action สำหรับการแปล ห้ามแก้ไขด้วยตนเอง ให้แก้ไขซอร์สในไฟล์บทเรียนระดับบนสุด
+   เท่านั้น
+3. **ห้ามใช้โมเดลที่เลิกใช้งานแล้ว.** ใช้ **`gpt-5.1`** สำหรับแชต/สำหรับการประเมินผล และ **`gpt-5-codex`** สำหรับการเขียนโค้ด
+   โปรด **อย่า** นำมาใช้ `gpt-4o`, `gpt-4.1`หรือโมเดลที่เลิกใช้งานแล้วใด ๆ และอย่าใช้ *GitHub Models*
+   (ซึ่งเลิกให้บริการเมื่อ 30 กรกฎาคม 2026) — โมเดลทั้งหมดให้บริการผ่าน Microsoft Foundry โมเดลจะเลิกให้บริการตาม
+   [กำหนดการที่ Learn เผยแพร่](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule):
+   ณ วันที่ 10 ธันวาคม 2026 `gpt-5-codex` จะเลิกให้บริการในวันที่ 17 มีนาคม 2027 และ `gpt-5.1` ในวันที่ 13 กรกฎาคม 2027 การรันรายสัปดาห์จะ
+   `check_model_lifecycle.py` แจ้งเตือนล่วงหน้า 180 วัน และล้มเหลวเมื่อเหลือ 60 วัน เมื่อเกิดกรณีดังกล่าว ให้ปรับใช้
+   สิ่งทดแทน เปลี่ยนค่าเริ่มต้น `.env.example` ไฟล์ `azure.yaml` และเอกสารพร้อมกัน แล้วทำการตรวจสอบการทำงานจริงของ
+   บทเรียนซ้ำก่อนรวมการเปลี่ยนแปลง
+4. **ใช้ส่วนติดต่อ SDK เวอร์ชันปัจจุบัน.** ตัวอย่างกำหนดเป้าหมายเป็นแพ็กเกจคอมโพเนนต์ของ Agent Framework ที่ระบุเวอร์ชันไว้ใน `requirements.txt`
+   โดยใช้ `FoundryChatClient` และ **Responses API**. อย่านำ
+   `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` รูปแบบเดิมกลับมาใช้
+5. **ใช้คำศัพท์ให้เป็นปัจจุบัน**: *Microsoft Foundry* (ไม่ใช่ "Azure AI Foundry"), *Microsoft Agent
+   Framework*, *Hosted Agents*, *Capability Hosts*, *Microsoft Toolbox*, *MCP / Hosted MCP*, *A2A*,
+   *เอเจนต์ที่โฮสต์บนคลัสเตอร์ AKS ของคุณเอง (BYO AKS, preview)*.
 
 ## การตั้งค่า
 
@@ -62,24 +75,46 @@ cp .env.example .env         # จากนั้นกรอก endpoint โค
 
 ## การตรวจสอบการเปลี่ยนแปลง
 
-ไม่มีชุดทดสอบหน่วย; การตรวจสอบเป็นแบบสแตติก + แบบสด:
+ใช้ [คำสั่งตรวจสอบความถูกต้องใน README](./README.md#validate-the-samples).
+เรียกใช้ชุดทดสอบ contract ของ Python แต่ละชุดในสภาพแวดล้อมของตัวเอง `requirements.txt`.
 
-- **เกตสแตติก (ต้องผ่านก่อนคอมมิต):** คอมไพล์ byte ทุกตัวอย่าง
+- **ด่านตรวจแบบคงที่ (ต้องผ่านก่อนคอมมิต):** คอมไพล์ไบต์โค้ดตัวอย่างทุกรายการ
   ```bash
   python -m py_compile $(git ls-files '*.py')
   ```
-  บน Windows PowerShell:
+  ใน Windows PowerShell:
   ```powershell
   git ls-files '*.py' | ForEach-Object { python -m py_compile $_ }
   ```
-- **ลิงก์มาร์กดาวน์:** งาน CI `static` รัน `markdown-link-check`
-  (คอนฟิก: `.github/workflows/markdown-link-check-config.json`) ตรวจสอบว่าลิงก์ภายนอกใหม่ๆ
-  ถูกแก้ไขได้ (HTTP 200)
-- **ทดสอบควัน (Smoke test):** `.github/workflows/smoke-test-hosted-agent.yml` รัน AI Smoke Test action
-  กับโฮสต์เอเย่นต์ที่ติดตั้ง (`workflow_dispatch`, OIDC) การรันเอเย่นต์จริงต้องมีสิทธิ์ Azure
+- **ลิงก์ Markdown:** CI ตรวจสอบ Markdown ต้นฉบับทั้งหมดโดยใช้ lychee ตรวจสอบแองเคอร์ภายในเครื่องแบบออฟไลน์
+  และลิงก์สาธารณะด้วย `.github/lychee.toml`.
+- **การทดสอบสัญญาแบบออฟไลน์:** `tests/test_repository_contracts.py` ทำให้บิลด์ล้มเหลวเมื่อ azd
+  `azure.yaml` ชี้ไปยังโปรเจ็กต์ จุดเริ่มต้น หรือ Dockerfile ที่ไม่มีอยู่ อ่านตัวแปรที่ไม่มี README หรือ
+  `.env.example` เอกสารระบุไว้ หรือเมื่อชุดทดสอบหายไปจากเมทริกซ์ CI นอกจากนี้ยังสแกนซอร์สเพื่อหา
+  โมเดลที่เลิกใช้แล้ว ไคลเอนต์รุ่นเก่า เอ็นด์พอยต์ GitHub Models และตัวระบุหรือข้อมูลลับที่ใช้งานจริง ข้อความ
+  แจ้งข้อผิดพลาดจะระบุไฟล์และกฎ โดยไม่เปิดเผยค่าที่ตรงกัน
+- **นิยาม azd และคำสั่งที่มีเอกสารกำกับ:** งาน `manifests` งาน CI ติดตั้งส่วนขยาย azd ที่ระบุไว้
+  ใน `.github/azd-extensions.txt`เรียกใช้ `azd ai agent doctor --local-only` ในทุก `azure.yaml` รายการที่
+  พบ และเรียกใช้ `python .github/scripts/check_azd_docs.py`ซึ่งตรวจสอบตัวอย่าง Markdown และ
+  GitHub Actions `run:` บล็อกสำหรับ `azd` คำสั่ง คำสั่งย่อย และแฟล็กที่ไม่มีใน
+  CLI ที่ติดตั้ง คำขอดึงใช้ azd และ
+  เวอร์ชันส่วนขยายที่ตรึงไว้ ส่วนกำหนดการรายสัปดาห์ยังเรียกใช้รุ่นล่าสุด (`azd ext install
+  microsoft.foundry`)เพื่อให้การเปลี่ยนแปลงจากต้นทางปรากฏที่นั่นก่อนที่จะไปถึงผู้เรียน วาง
+  `docs-check: skip` ในบรรทัดก่อนบล็อกโค้ดเพื่อยกเว้นตัวอย่างคำสั่งที่เลิกใช้แล้วโดยตั้งใจ
+  ในเครื่อง ให้ติดตั้งส่วนขยายชุดเดียวกัน แล้วเรียกใช้สคริปต์จากรูทของรีโพซิทอรี
+- **วงจรชีวิตของโมเดล:** ตามกำหนดการรายสัปดาห์และการเรียกใช้ด้วยตนเอง (ไม่ใช่ในคำขอดึง เนื่องจากอ่านข้อมูลจาก
+  Microsoft Learn), `python .github/scripts/check_model_lifecycle.py` ค้นหาชื่อโมเดลทุกรายการที่ใช้ใน
+  ซอร์ส แล้วเปรียบเทียบกับกำหนดการเลิกใช้ของ Learn โดยจะเตือนล่วงหน้า 180 วันก่อนเลิกใช้ และทำให้ล้มเหลว
+  ล่วงหน้า 60 วัน หรือเมื่อโมเดลเลิกใช้แล้ว โมเดลที่หลักสูตรห้ามใช้จะถูกละเว้น
+- **การทดสอบควัน:** `.github/workflows/smoke-test-hosted-agent.yml` สามารถเรียกใช้การติดตั้งใช้งานที่โฮสต์ซึ่งมีอยู่แล้ว,
+  พรอมป์ต์เริ่มต้น หรือการติดตั้งใช้งาน harness แบบจัดการ (`workflow_dispatch` บน `main`, OIDC).
+  ไม่จำเป็นต้องใช้ข้อมูลประจำตัว Azure หรือการติดตั้งใช้งานสำหรับการตรวจสอบ PR บทเรียนการโฮสต์ AKS
+  (บทเรียนที่ 8) ครอบคลุมแบบออฟไลน์เท่านั้น: การทดสอบหน่วยและ `azd ai agent doctor --local-only`.
 
-CI (งาน `static`) ตรวจจับไฟล์ `.py` อัตโนมัติ ดังนั้นตัวอย่างใหม่จะถูกครอบคลุมโดยไม่ต้องแก้ไข
-workflow อย่าคอมมิตโค้ดที่ล้มเหลว `py_compile`
+CI ค้นพบโดยอัตโนมัติ `.py` ไฟล์และ `azure.yaml` นิยาม ดังนั้นตัวอย่างใหม่จึงถูกรวมไว้โดยไม่ต้องแก้ไข
+เวิร์กโฟลว์ ชุดทดสอบใหม่ (หนึ่ง `tests/` โฟลเดอร์ถัดจาก `requirements.txt`) ต้องมีรายการหนึ่งใน
+`python-samples` เมทริกซ์; การทดสอบสัญญาจะล้มเหลวจนกว่าจะเพิ่มรายการนี้ อย่าคอมมิตโค้ดที่ไม่ผ่าน
+`py_compile`.
 
 ## ข้อตกลงการคอมมิต
 
@@ -94,11 +129,11 @@ workflow อย่าคอมมิตโค้ดที่ล้มเหล�
 
 | การเปลี่ยนแปลง | ตำแหน่ง |
 |--------|----------|
-| เรื่องเล่า / ข้อความบทเรียน | `lesson-*/README.md` (ต้นฉบับเท่านั้น — หลีกเลี่ยง `translations/`) |
-| โค้ดที่รันได้ | `lesson-*/**.py`, `setup_vector_store.py` |
-| ขึ้นอยู่กับ | `requirements.txt` (ล็อกเวอร์ชันไว้) |
-| เอกสารตัวแปร Env | `.env.example`, `.env.example` ของบทเรียน |
-| CI / เกตสแตติก | `.github/workflows/` |
+| เนื้อหาหลักสูตร / ข้อความบทเรียน | `lesson-*/README.md` (ใช้เฉพาะแหล่งต้นทาง — ห้าม `translations/`) |
+| โค้ดที่เรียกใช้งานได้ | `lesson-*/**.py`, `setup_vector_store.py` |
+| สิ่งที่ต้องพึ่งพา | `requirements.txt` ไฟล์ (ตรึงเวอร์ชันไว้). Dependabot จะเปิดคำขออัปเดตแบบจัดกลุ่มทุกสัปดาห์ ให้รวมการอัปเดตได้ต่อเมื่อเวิร์กโฟลว์ตรวจสอบหลักสูตรผ่านเท่านั้น |
+| เอกสารตัวแปรสภาพแวดล้อม | `.env.example`ระดับบทเรียน `.env.example` |
+| CI / ด่านตรวจแบบสถิต | `.github/workflows/` |
 | ทักษะของหลักสูตรสำหรับผู้ช่วย AI | `.github/skills/` |
 
 ---

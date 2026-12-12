@@ -1,122 +1,170 @@
-# Lektion 4: Agentutplacering med Microsoft Foundry Hostade Agenter + ChatKit
+# Lektion 4: Agentdistribution med Microsoft Foundry Hosted Agents + ChatKit
 
-Denna lektion visar hur man distribuerar en verktygsanvändande agent till Microsoft Foundry som en hostad agent och skapar ett ChatKit-baserat frontend för att interagera med den.
+I den här lektionen visas hur du distribuerar en agent som använder verktyg till Microsoft Foundry som en hostad agent och skapar ett ChatKit-baserat gränssnitt för att interagera med den.
 
 ## Arkitektur
 
-Den hostade agenten är en **enkel `DevOnboardingAgent`** (körs på `gpt-5.1`) som svarar på frågor om onboarding för utvecklare med hjälp av två hostade verktyg: ett **Fil Söknings** verktyg över vektorlagret för anställdas katalog, och verktyget **Microsoft Learn MCP**. Ett ChatKit React frontend kommunicerar med en FastAPI backend, som anropar agenten via Foundrys **Responses API**.
+Den hostade agenten är en **enda `DevOnboardingAgent`** (som körs på `gpt-5.1`) och besvarar frågor om introduktion av utvecklare med hjälp av två hostade verktyg: ett **File Search-** verktyg över vektordatabasen för medarbetarkatalogen och verktyget **Microsoft Learn MCP** . Ett React-gränssnitt med ChatKit kommunicerar med en FastAPI-backend, som anropar agenten via Foundrys **Responses API**.
 
 ```mermaid
 flowchart TD
-    U["User's Browser<br/>ChatKit React frontend<br/>localhost:3000"] -->|HTTP / SSE| B["ChatKit Backend<br/>FastAPI + SQLite-butik<br/>localhost:8001"]
+    U["User's Browser<br/>ChatKit React frontend<br/>localhost:3000"] -->|HTTP / SSE| B["ChatKit Backend<br/>FastAPI + SQLite store<br/>localhost:8001"]
     B -->|Foundry Responses API| A
 
-    subgraph F["Microsoft Foundry (Hostad Agent)"]
+    subgraph F["Microsoft Foundry (Hosted Agent)"]
         A["DevOnboardingAgent<br/>model: gpt-5.1"]
-        A --> T1["Fil-sökningsverktyg<br/>medarbetar-katalogens vektordatabas"]
-        A --> T2["Microsoft Learn MCP-verktyg<br/>learn.microsoft.com/api/mcp"]
+        A --> T1["File Search tool<br/>employee-directory vector store"]
+        A --> T2["Microsoft Learn MCP tool<br/>learn.microsoft.com/api/mcp"]
     end
 ```
 
 ## Förutsättningar
 
-1. **Microsoft Foundry-projekt** i North Central US-regionen
-2. **Azure CLI** autentiserad (`az login`)
-3. **Azure Developer CLI** (`azd`) installerad
-4. **Python 3.12+** och **Node.js 18+**
-5. **Vektorlagring** skapad med anställdas data
+1. **Microsoft Foundry-projekt** i en region som stöder hostade agenter och de verktyg du använder
+   (North Central US används i kursens exempel; kontrollera [aktuell tillgänglighet](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents))
+2. **Azure CLI** autentiserat (`az login`)
+3. **Azure Developer CLI** (`azd`) med Microsoft Foundry-tillägget för rekommenderad distribution
+4. **Python 3.13** för den hostade körmiljön (ChatKit stöder även Python 3.12)och **Node.js 22.12+** för Vite
+5. En `gpt-5.1` distribution och en vektordatabas för medarbetarkatalogen **i samma projekt**. Använd [kursens skript för konfigurering av vektordatabasen](../../../setup_vector_store.py) vid behov.
+6. Rollen **Foundry Project Manager** för att distribuera, samt lämplig åtkomst till modeller och verktyg för agentens identitet. Se [behörigheter för hostade agenter](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions).
 
 ## Snabbstart
 
-### 1. Ställ in miljövariabler
+> **Varför en hostad agent?** Med en promptagent kan Foundry köra en konfiguration av modell, instruktioner
+> och verktyg som stöds; en hostad agent kör din egen kod och ditt eget ramverk.
+> I den här kursen behåller du kontrollen över Microsoft Agent Framework-orkestrering, beroenden och framtida
+> överlämningar, medan Foundry hanterar värdtjänsten.
+> Distributionen nedan börjar med en enda introduktionsagent som använder verktyg, inte det fullständiga arbetsflödet med flera agenter
+> från lektion 2–3.
+> Läs på nytt [Välja agenttyp i lektion 1](../lesson-1-agent-design/README.md#choosing-an-agent-type)
+> innan du väljer en körmiljö för ditt eget scenario.
+
+### 1. Konfigurera miljövariabler
 
 ```bash
 cd lesson-4-agentdeployment
 cp .env.example .env
-# Redigera .env med dina Microsoft Foundry-projektuppgifter
+# Set AZURE_AI_PROJECT_ENDPOINT, VECTOR_STORE_ID and the actual MODEL_DEPLOYMENT name.
 ```
 
 ### 2. Distribuera den hostade agenten
 
-**Alternativ A: Använd Azure Developer CLI (Rekommenderat)**
+**Alternativ A: Distribuera källkod med `azd` (rekommenderas; ingen Docker eller containerregister krävs).** Börja i
+`lesson-4-agentdeployment`. Manifestet använder det befintliga projektet och modellen; etablera inte
+ett nytt projekt bara för att köra det här exemplet. Med `azd` 1.40.2 och `azure.ai.agents` 1.3.1
+tillägget väljer en icke-interaktiv Python-stomme koddistribution som standard. Mallen väljer redan det här alternativet:
+anger Python 3.13 och `codeConfiguration` laddar upp `main.py`. `azd deploy` källkod för en fjärrversion; den
+bygger **inte** den intilliggande Dockerfile-filen. Tjänstens
+[`.agentignore`](../../../lesson-4-agentdeployment/hosted-agent/.agentignore) utelämnar den virtuella miljön, `.env` filer och
+andra lokala artefakter från uppladdningen. Distributioner och anrop kan medföra kostnader.
 
 ```bash
-cd hosted-agent
+azd ext install microsoft.foundry
 azd auth login
-azd agent deploy
+azd ai agent init --template ./hosted-agent/azure.yaml --src ./onboarding-deploy \
+  --agent-name "<your-unique-agent-name>" --project-id "<existing-foundry-project-ARM-ID>" \
+  --model-deployment "<existing-gpt-5.1-deployment-name>" --no-prompt
+cd onboarding-deploy
+azd env set MODEL_DEPLOYMENT "<existing-gpt-5.1-deployment-name>"
+azd env set VECTOR_STORE_ID "<employee-directory-vector-store-id>"
+azd deploy --no-prompt
+azd ai agent show --output json
+azd ai agent doctor
 ```
 
-**Alternativ B: Använd Docker + Azure Container Registry**
+Använd en ny målkatalog för `init`; kör senare `azd` kommandon och gör agentändringar i den
+initierade kopian. Använd projektets **resurs-ID** för `--project-id`, inte dess HTTPS API-slutpunkt.
+Distributionen läser `azd` miljön, **inte** din lektion `.env`. Foundry injicerar `FOUNDRY_PROJECT_ENDPOINT`;
+manifestet tillhandahåller modell- och vektordatabasvärdena. Vänta tills din version rapporterar
+**aktiv**, och ange sedan `HOSTED_AGENT_NAME` i lektionen `.env` till den **distribuerade agentens namn**
+från `show`. Om du återanvänder någon annans agentnamn skapas en version av den personens agent.
+Information om hur du granskar slutpunkten, sessionsfilerna och loggarna finns i [Hantera en distribuerad hostad
+agent](../lesson-5-hosted-agents-production/README.md#operate-a-deployed-hosted-agent).
+Se [värdtjänster med Agent Framework](https://learn.microsoft.com/azure/foundry/how-to/develop/framework-hosted-agents).
+
+**Alternativ B: Registrera en egen Linux-container.** Använd ett befintligt register. Du behöver skrivbehörighet
+och den hanterade identiteten för Foundry-projektet behöver **AcrPull** (eller **Container Registry Repository
+Reader** i ett ABAC-aktiverat register). Se [containerkrav och behörigheter](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent).
+Ange `IMAGE_URI` i lektionen `.env` till registrets inloggningsserver, lagringsplats och en unik tagg.
+Från `lesson-4-agentdeployment`:
 
 ```bash
 cd hosted-agent
-
-# Bygg containern
-docker build -t developer-onboarding-agent:latest .
-
-# Tagg för ACR
-docker tag developer-onboarding-agent:latest <your-acr>.azurecr.io/developer-onboarding-agent:latest
-
-# Skjut upp till ACR
+python -m venv .venv
+source .venv/bin/activate  # PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 az acr login --name <your-acr>
-docker push <your-acr>.azurecr.io/developer-onboarding-agent:latest
-
-# Distribuera via Microsoft Foundry-portalen eller SDK
+python deploy.py --build  # build linux/amd64, push and register; use --deploy if already pushed
+python deploy.py --status <returned-version>
 ```
 
-### 3. Starta ChatKit backend
+etablerar Foundry automatiskt varje registrerad version. Den valfria [Bicep-filen för registret](../../../lesson-4-agentdeployment/hosted-agent/infra/main.bicep)
+skapar endast ett ACR och en resursgrupp; den konfigurerar inte Foundry eller tilldelar registerroller.
+
+### 3. Starta ChatKit-backenden
+
+I en **ny terminal i lagringsplatsens rotkatalog**:
 
 ```bash
-cd chatkit-server
+cd lesson-4-agentdeployment/chatkit-server
 python -m venv .venv
-source .venv/bin/activate  # På Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+source .venv/bin/activate  # PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python app.py
 ```
 
-Servern kommer att starta på `http://localhost:8001`
+Servern läser in `../.env`. Besök `http://127.0.0.1:8001/health` för att kontrollera lokal beredskap
+utan att anropa Foundry. När du skickar ett meddelande använder den din utvecklaridentitet och standardversionen för den namngivna agenten
+. ChatKit lagrar sin egen lokala SQLite-transkription och skickar de senaste meddelandena
+med varje tur.
 
-### 4. Starta ChatKit frontend
+### 4. Starta ChatKit-gränssnittet
+
+I en annan **ny terminal i lagringsplatsens rotkatalog**:
 
 ```bash
-cd chatkit-server/frontend
-npm install
+cd lesson-4-agentdeployment/chatkit-server/frontend
+npm ci
 npm run dev
 ```
 
-Frontend kommer att starta på `http://localhost:3000`
+Öppna `http://localhost:3000`. Vite proxar `/chatkit` till `127.0.0.1:8001`; om du ändrar
+backendporten anger du `BACKEND_URL` när du startar Vite. Båda servrarna är **lokala demonstrationer för en enda användare**.
+Exponera inte proxyn eller backend-servern för andra användare. Produktion kräver autentisering, en användarspecifik
+lagringskontext, en same-origin- `/chatkit` väg och en registrerad offentlig `VITE_CHATKIT_API_DOMAIN_KEY`
+vid byggtillfället för gränssnittet. Webbläsaren behöver också åtkomst till OpenAI ChatKit CDN.
 
-### 5. Testa applikationen
+### 5. Testa programmet
 
-Öppna `http://localhost:3000` i din webbläsare och prova dessa frågor:
+Öppna `http://localhost:3000` i webbläsaren och prova följande frågor:
 
-**Sök anställda:**
-- "Jag är ny här! Har någon jobbat på Microsoft?"
-- "Vem har erfarenhet av Azure Functions?"
+**Sökning efter medarbetare:**
+- ”Jag är ny här! Har någon arbetat på Microsoft?”
+- ”Vem har erfarenhet av Azure Functions?”
 
 **Lärresurser:**
-- "Skapa en lärväg för Kubernetes"
-- "Vilka certifieringar bör jag ta för molnarkitektur?"
+- ”Skapa en utbildningsväg för Kubernetes”
+- ”Vilka certifieringar bör jag ta för molnarkitektur?”
 
 **Kodningshjälp:**
-- "Hjälp mig skriva Python-kod för att ansluta till CosmosDB"
-- "Visa mig hur man skapar en Azure Function"
+- ”Hjälp mig skriva Python-kod för att ansluta till CosmosDB”
+- ”Visa hur jag skapar en Azure Function”
 
-**Frågor med flera agenter:**
-- "Jag börjar som molningenjör. Vem bör jag kontakta och vad bör jag lära mig?"
+**Frågor som omfattar två verktyg:**
+- ”Jag börjar som molningenjör. Vem bör jag ta kontakt med och vad bör jag lära mig?”
 
 ## Projektstruktur
 
 ```
 lesson-4-agentdeployment/
 ├── .env.example                 # Environment variables template
-├── implementation-plan.md       # Detailed implementation guide
 ├── README.md                    # This file
 ├── hosted-agent/               # Microsoft Foundry hosted agent
-│   ├── main.py                 # Multi-agent workflow implementation
+│   ├── main.py                 # Single tool-using onboarding agent
 │   ├── requirements.txt        # Python dependencies
 │   ├── Dockerfile              # Container definition
-│   └── agent.yaml              # Agent deployment configuration
+│   ├── deploy.py               # Optional SDK container registration
+│   └── azure.yaml              # azd source deployment and runtime environment
 └── chatkit-server/             # ChatKit server application
     ├── app.py                  # FastAPI backend
     ├── store.py                # SQLite persistence layer
@@ -135,130 +183,166 @@ lesson-4-agentdeployment/
 
 ## Agenten och dess verktyg
 
-Den hostade agenten är en **enkel agent** (`DevOnboardingAgent`, definierad i `hosted-agent/main.py`) som hanterar tre onboarding-domäner. Istället för att orkestrera separata sub-agenter, exponerar den varje kapacitet som ett verktyg (eller förlitar sig direkt på modellen):
+Den hostade agenten är en **enda agent** (`DevOnboardingAgent`, definierad i `hosted-agent/main.py`) som hanterar tre introduktionsområden. I stället för att orkestrera separata underagenter gör den varje funktion tillgänglig som ett verktyg (eller förlitar sig direkt på modellen):
 
-| Kapacitet | Hur det hanteras | Verktyg |
+| Funktion | Hantering | Verktyg |
 |-----------|------------------|------|
-| **Sök och kopplingar mellan anställda** | Foundry-hostad Fil Sökning över vektorlagret för anställdas katalog | `client.get_file_search_tool(vector_store_ids=[...])` |
-| **Lärande & utbildning** | Microsoft Learn MCP-server (hostat MCP-verktyg) | `client.get_mcp_tool(url="https://learn.microsoft.com/api/mcp")` |
-| **Kodningshjälp** | Hanteras direkt av modellen `gpt-5.1` — inget externt verktyg | — |
+| **Sökning efter medarbetare och kontakter** | Foundry-hostad File Search över vektordatabasen för medarbetarkatalogen | `client.get_file_search_tool(vector_store_ids=[...])` |
+| **Lärande och utbildning** | Microsoft Learn MCP-server (hostat MCP-verktyg) | `client.get_mcp_tool(url="https://learn.microsoft.com/api/mcp")` |
+| **Kodningshjälp** | Hanteras direkt av `gpt-5.1` modellen – inget externt verktyg | — |
 
-Agenten skapas med `client.as_agent(name="DevOnboardingAgent", instructions=..., tools=[file_search_tool, learn_mcp_tool])` och körs med `from_agent_framework(agent).run()`.
+Agenten skapas med `Agent(client=client, ...)` och körs på port 8088 med
+`ResponsesHostServer(agent).run()`. Värdadaptern hanterar Responses-historiken; den inre modell-
+klienten lagrar inte också en dubblett av transkriptionen.
 
-> **Designanmärkning.** Tidigare utkast av denna lektion använde ett `HandoffBuilder` multi-agent arbetsflöde (Triage → specialister). Den levererade agenten är en enkel verktygsanvändande agent, vilket är enklare att distribuera och resonera kring för onboarding-typ frågor och svar. För ett exempel på multi-agent orkestrering och överlämningar, se Lektion 2 och Lektion 3.
+> **Designnotering.** Tidigare utkast till den här lektionen använde ett `HandoffBuilder` arbetsflöde med flera agenter (Triage → specialister). Den levererade agenten är en enda agent som använder verktyg, vilket gör den enklare att distribuera och förstå för frågor och svar om introduktion. Se lektion 2 och lektion 3 för exempel på orkestrering med flera agenter och överlämningar.
 
-## Röktestning av den hostade agenten (CI-gate)
+## Röktest av den hostade agenten (CI-grind)
 
-Att distribuera en hostad agent "framgångsrikt" bevisar endast att kontrollplanet accepterade
-definitionen — det bevisar **inte** att agenten faktiskt svarar. En saknad beroende,
-dålig modellriktning eller en utgången anslutning kan lämna en grön-men-tyst agent.
+En ”lyckad” distribution av en hostad agent visar bara att kontrollplanet godtog
+definitionen – den **bevisar** inte att agenten faktiskt svarar. Ett saknat beroende,
+felaktig modellroutning eller en utgången anslutning kan leda till en agent som ser frisk ut men inte svarar.
 
-Denna lektion levererar ett lättviktigt **röktest** som fungerar som en snabb, billig post-distribuerings-
-gate. Det använder [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test)
-GitHub Action för att POSTa promptar till agentens Foundry **Responses**-endpoint
+Den här lektionen innehåller ett enkelt **röktest** som fungerar som en snabb och billig kontroll efter distributionen
+. Det använder [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test)
+GitHub Action för att skicka POST-begäranden med frågor till agentens Foundry- **Responses-** slutpunkt
 (`POST {project_endpoint}/agents/{agent_name}/endpoint/protocols/openai/responses`)
-och kontrollera det returnerade textsvaret. Det fångar trasiga distributioner, autentiseringsregressioner,
-system-promptdrift och trådningsbrott på några sekunder.
+och verifiera den returnerade texten. Det upptäcker trasiga distributioner, regressionsfel i autentisering,
+förändringar i systemprompten och problem med trådhantering på några sekunder.
 
-> Röktester är **inte** en ersättning för de fullständiga utvärderingarna i
-> [Lektion 3](../lesson-3-agent-evals/README.md) — de är ett komplement. Röktester
-> besvarar *"är agenten nåbar, svarar och följer grundläggande promptförväntningar?"*;
-> utvärderingar besvarar *"hur bra är svaret?"*. Kör den billiga gaten vid varje distribution.
+> Röktester **är inte** en ersättning för de fullständiga utvärderingarna i
+> [lektion 3](../lesson-3-agent-evals/README.md) – de kompletterar dem. Röktester
+> besvarar frågan *"om agenten går att nå, svarar och följer grundläggande förväntningar på prompten?"*;
+> medan utvärderingar besvarar frågan *"hur bra svaret är?"*. . Kör den billiga kontrollen vid varje distribution.
 
 ### Vad som testas
 
 Katalogen finns i [`hosted-agent/tests/smoke-tests.json`](../../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)
-och täcker agentens tre domäner plus prompt-adherens och trådning över flera turer:
+och testar agentens tre områden samt följsamhet till prompten och konversationer med flera turer:
 
-| Test | Vad den verifierar |
+| Test | Vad det verifierar |
 |------|------------------|
-| `reachability` | Agent svarar med icke-tom, relevant text |
-| `employee-search` | Fil-sökningsdomänen returnerar ett giltigt `200` (svaret beror på data) |
-| `learning-path` | Lärdomän ekar ämnet och ger ett svar i form av en lärväg |
-| `coding-assistance` | Kodningsdomän returnerar ett kodformat Python-svar |
-| `prompt-adherence-offtopic` | Ofrågetema begäran omdirigeras, besvaras inte i detalj |
-| `threading-turn-1/2` | Konversationsstatus bevaras över turer via `previous_response_id` |
+| `reachability` | Agenten svarar med text som inte är tom och håller sig till ämnet |
+| `employee-search` | File Search-området returnerar ett fungerande `200` (svar som bygger på data) |
+| `learning-path` | Lärandeområdet upprepar ämnet och skapar ett svar i form av en utbildningsväg |
+| `coding-assistance` | Kodningsområdet returnerar ett Python-svar som liknar kod |
+| `prompt-adherence-offtopic` | Svaret undviker specifika termer för tårtrecept; detta är en indikator, inte en kvalitetsutvärdering |
+| `threading-turn-1/2` | Konversationstillståndet bevaras mellan turerna via `previous_response_id` |
 
 ### Kör det i CI
 
-Arbetsflödet i [`.github/workflows/smoke-test-hosted-agent.yml`](../../../.github/workflows/smoke-test-hosted-agent.yml)
-har två jobb:
+Arbetsflödet [för validering av Foundry-kursen](../../../.github/workflows/smoke-test-hosted-agent.yml)
+kontrollerar Python-beteende, byggen av gränssnittet, distributionspaketering och dokumentation utan ett Azure-
+konto. Se [Validera exemplen](../README.md#validate-the-samples) för de lokala kommandona.
+Det Azure-anslutna röktestet körs separat: välj **Validering av Foundry-kursen → Kör
+arbetsflöde** på `main`, välj `hosted` och ange en befintlig agent. Testet skickar frågor som medför kostnader;
+det distribuerar inga resurser.
 
-- **`static`** — en snabb, ingen-Azure-gate som körs vid varje pull request och push:
-  den kompilerar all Python-kod (`py_compile`) och kontrollerar Markdown-länkar. Inga hemligheter
-  krävs, så den fungerar på fork PRs.
-- **`smoke`** — den Azure-anslutna röktesten nedan. Den kan köras på begäran
-  (Actions → **Agent CI (static + smoke)** → Kör arbetsflöde) och kan kedjas efter din
-  distributionsarbetsflöde.
-
-Konfigurera dessa repository **variabler** och **hemligheter** för smoke-jobbet:
+Konfigurera följande lagringsplats- **variabler** och **hemligheter** för röktestjobbet:
 
 | Typ | Namn | Värde |
 |------|------|-------|
 | Variabel | `FOUNDRY_PROJECT_ENDPOINT` | `https://<account>.services.ai.azure.com/api/projects/<project>` |
-| Variabel | `HOSTED_AGENT_NAME` | Namn på distribuerad agent (t.ex. `dev-onboarding` — måste matcha din distribution) |
-| Hemlighet | `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | OIDC federerat identitet för `azure/login` |
+| Variabel | `HOSTED_AGENT_NAME` | Den distribuerade agentens namn (t.ex. `dev-onboarding` — måste stämma med din distribution) |
+| Hemlighet | `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | OIDC-federerad identitet för `azure/login` |
 
-Köraridentiteten behöver rollen **`Azure AI User`** på **Foundry projektomfång** så den kan
-anropa Responses (och samtal) data-plan endpoints. Tilldela med:
+Körningsidentiteten behöver rollen **Foundry User** med omfattningen **Foundry-projektet** för det här
+exemplets Responses- och konversationsåtgärder. Rollen kallades tidigare **Azure AI User**;
+roll-ID:t är oförändrat. Använd roll-ID:t under namnbytesövergången:
 
 ```bash
 az role assignment create \
   --assignee <object-id-or-appId-of-runner-identity> \
-  --role "Azure AI User" \
+  --role "53ca6127-db72-4b80-b1b0-d745d6d5456d" \
   --scope "/subscriptions/<sub>/resourceGroups/<rg>/providers/Microsoft.CognitiveServices/accounts/<account>/projects/<project>"
 ```
 
 ### Kör det lokalt
 
-Du kan köra samma katalog innan du pushar. Skaffa en data-planetoken scoped till
-`https://ai.azure.com/` och peka löparen till din distribution:
+Du kan köra samma katalog innan du skickar ändringarna. Skaffa en dataplanstoken med omfattningen
+`https://ai.azure.com/` och rikta körningen mot din distribution:
 
 ```bash
-# Publiken MÅSTE vara https://ai.azure.com/ (cognitiveservices.azure.com-token avslås)
-export FOUNDRY_TOKEN=$(az account get-access-token --resource https://ai.azure.com/ --query accessToken -o tsv)
-
-git clone https://github.com/JFolberth/ai-smoketest && cd ai-smoketest
-python runner.py \
+# From the course repo root; the runner can obtain a token from your active az login.
+git clone --branch v1.0.1 --depth 1 https://github.com/JFolberth/ai-smoketest
+python ai-smoketest/scripts/smoke-tests.py \
   --project-endpoint "https://<account>.services.ai.azure.com/api/projects/<project>" \
   --agent-name dev-onboarding \
-  --tests-file ../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json
+  --tests-file lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json
 ```
 
-Utgångskoder: `0` alla passerade, `1` en kontroll misslyckades, `2` löparfel (dålig katalog / token).
+Avslutningskoder: `0` alla godkända, `1` ett påstående misslyckades, `2` körningsfel (felaktig katalog / token).
+
+## Vad som har validerats
+
+Kontrollerat den 10 december 2026 mot ett tillfälligt Microsoft Foundry-projekt med en `gpt-5.1` distribution.
+
+| Steg | Resultat |
+|------|--------|
+| `setup_vector_store.py` väntar på indexering och besvarar sedan frågor om medarbetarkatalogen | Körs live |
+| Hostad agent körd lokalt: ett förankrat katalogsvar och ett kodningssvar | Körs live |
+| Källkodsdistribution med alternativ A, `show`, `doctor`, två anrop i en session som återkallar den första turen | Körs live med en tidigare version av `azure.ai.agents` tillägget (beta.22) och återigen med `azd` 1.40.2 och `azure.ai.agents` 1.3.1 |
+| Röktestfall i `hosted-agent/tests/smoke-tests.json` mot den distribuerade agenten | Den första körningen klarade 6 av 7 eftersom agenten besvarade en fråga utanför ämnet. Omfångsinstruktionerna i `main.py` skärptes och omkörningen klarade sedan 7 av 7 med båda verktygskedjorna |
+| ChatKit-backend mot den distribuerade agenten: strömmat svar och återspelning av konversationen efter en omstart | Körs live endast med den tidigare versionen av tillägget. Gränssnittet byggdes men testades inte i en webbläsare |
+| `azd ai agent delete --force` | Körs live; agenten och dess versioner togs bort |
+| Offline-tester (`hosted-agent` 2, `chatkit-server` 4), containerbygge och `/readiness` sond | Tester och containerbygge fungerar lokalt; `/readiness` returnerar HTTP 200 och Docker-hälsokontrollen godkänns. Dessa är konfigurerade som CI-kontroller för pull-begäranden; det omskrivna arbetsflödet har ännu inte körts på GitHub |
+
+**Kördes inte:** Alternativ B (`deploy.py` att skicka avbildningen till ditt eget containerregister och registrera den), det
+manuella smoke-testjobbet i GitHub Actions och containerbygget i GitHub-värdbaserad CI.
 
 ## Felsökning
 
-### Agent svarar inte
-- Verifiera att den hostade agenten är distribuerad och körs i Microsoft Foundry
-- Kontrollera att `HOSTED_AGENT_NAME` och `HOSTED_AGENT_VERSION` matchar din distribution
+### Agenten svarar inte
+- Kontrollera att den värdbaserade agenten har distribuerats och körs i Microsoft Foundry
+- Kontrollera att `HOSTED_AGENT_NAME` stämmer överens med din distribution och att en releaseversion är **aktiv**
 
-### Fel i vektorlagring
-- Säkerställ att `VECTOR_STORE_ID` är korrekt inställd
-- Verifiera att vektorlagret innehåller anställdas data
+### Vektorbutiksfel
+- Kontrollera att `VECTOR_STORE_ID` är korrekt inställt
+- Kontrollera att vektorbutiken innehåller medarbetardata
 
 ### Autentiseringsfel
-- Kör `az login` för att uppdatera referenser
-- Säkerställ att du har åtkomst till Microsoft Foundry-projektet
+- Kör `az login` för att uppdatera autentiseringsuppgifterna
+- Kontrollera att du har åtkomst till Microsoft Foundry-projektet
 
 ## Resurser
 
-- [Microsoft Foundry Hostade Agenterdokumentation](https://learn.microsoft.com/en-us/azure/ai-foundry/agents/concepts/hosted-agents)
+- [Värdbaserade agenter i Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents)
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
-- [ChatKit Integrationsprov](https://github.com/microsoft/agent-framework/tree/main/python/samples/demos/chatkit-integration)
+- [Självhostade exempel för OpenAI ChatKit](https://github.com/openai/openai-chatkit-advanced-samples)
 - [Azure Developer CLI](https://learn.microsoft.com/en-us/azure/developer/azure-developer-cli/overview)
-- [AI Smoke Test GitHub Action](https://github.com/marketplace/actions/ai-smoke-test)
-- [Röktesta Microsoft Foundry-agenter med GitHub Actions (blogg)](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
+- [GitHub-åtgärden AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test)
+- [Smoke-testa Microsoft Foundry-agenter med GitHub Actions (blogginlägg)](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
+- [Översikt över Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Promptagenter i Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Använd Microsoft Copilot-harnessen med promptagenter (förhandsversion)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Tillkännagivande av Microsoft Copilot-harnessen och motståndskraft hos värdbaserade agenter](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agenter som drivs av Microsoft Copilot-harnessen i Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Jämför deklarativa agenter och agenter med anpassad motor för Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Integration av Microsoft Agent Framework med Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Rollbaserad åtkomstkontroll i Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
 
 ---
 
 ## Nästa steg
 
-Din agent körs på Microsoft-hanterad infrastruktur. För att ta den till företagsproduktion —
-kontrollera var dess data bor (data suveränitet, privat nätverk, ta med din egen Azure
-Cosmos DB / Storage / AI Search) och styra dess verktyg — fortsätt till
-**[Lektion 5: Produktionshostade agenter](../lesson-5-hosted-agents-production/README.md)**, som
-förklarar den avgörande skillnaden mellan **Hostade Agenter** och **Kapabilitetsvärdar**.
+För en **dedikerad testagent**, kör `azd ai agent show --output json` i den initierade kopian
+och bekräfta namnet innan du kör `azd ai agent delete --force`. Detta tar bort **alla versioner**
+och avslutar agentens sessioner. Ta bort eventuella testkonversationer, medarbetarkatalogens
+vektorbutik **och dess separat uppladdade källfil** endast om du skapade dem för den här övningen.
+Ta bort eventuella avbildningar som du har skapat. Ta bort en dedikerad labb-
+resursgrupp först när du har bekräftat att den inte innehåller några delade projekt, modeller eller data. Stoppa de
+lokala servrarna och ta bort `chatkit-server/chatkit_onboarding.db` om du inte längre behöver transkriptet.
+
+Din agent körs på infrastruktur som hanteras av Microsoft. Om du vill använda den i en företagsproduktionsmiljö och
+styra var dess data lagras (datasuveränitet, privat nätverk, eget Azure
+Cosmos DB / Storage / AI Search) och styra dess verktyg – fortsätt till
+**[Lektion 5: Värdbaserade agenter i produktion](../lesson-5-hosted-agents-production/README.md)**, där
+förklaras den avgörande skillnaden mellan **värdbaserade agenter** och **kapabilitetsvärdar**.
+
+När agenten har distribuerats kan du också [köra den enligt ett schema med rutiner](../lesson-10-routines/README.md)
+(förhandsversion) och [övervaka den i produktion](../lesson-12-production-monitoring/README.md).
+Information om hur du kan styra ändringar med smoke-tester och utvärderingar och sedan befordra en testad version finns i
+[Lektion 13: CI/CD för agenter](../lesson-13-agent-cicd/README.md).
 
 ---
 
