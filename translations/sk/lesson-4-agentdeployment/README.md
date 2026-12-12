@@ -1,122 +1,170 @@
-# Lekcia 4: Nasadenie agenta pomocou Microsoft Foundry Hostovaných agentov + ChatKit
+# Lekcia 4: Nasadenie agenta pomocou Microsoft Foundry Hosted Agents + ChatKit
 
-Táto lekcia demonštruje, ako nasadiť agenta používajúceho nástroje do Microsoft Foundry ako hostovaného agenta a vytvoriť front-end založený na ChatKit na interakciu s ním.
+V tejto lekcii si ukážeme, ako nasadiť agenta používajúceho nástroje do Microsoft Foundry ako hostovaného agenta a vytvoriť frontend založený na ChatKit, ktorý s ním komunikuje.
 
 ## Architektúra
 
-Hostovaný agent je **jeden `DevOnboardingAgent`** (bežiaci na `gpt-5.1`), ktorý odpovedá na otázky týkajúce sa onboarding-u vývojárov pomocou dvoch hostovaných nástrojov: nástroj **File Search** založený na vektorovom úložisku employee-directory a nástroj **Microsoft Learn MCP**. React front-end založený na ChatKit komunikuje s FastAPI backendom, ktorý volá agenta cez Foundry **Responses API**.
+Hostovaný agent je **jeden `DevOnboardingAgent`** (bežiaci v `gpt-5.1`) ktorý odpovedá na otázky týkajúce sa zaškoľovania vývojárov pomocou dvoch hostovaných nástrojov: nástroja **File Search** nad vektorovým úložiskom adresára zamestnancov a nástroja **Microsoft Learn MCP** . Frontend v Reacte s ChatKit komunikuje s backendom FastAPI, ktorý volá agenta prostredníctvom rozhrania Foundry **Responses API**.
 
 ```mermaid
 flowchart TD
-    U["User's Browser<br/>ChatKit React frontend<br/>localhost:3000"] -->|HTTP / SSE| B["ChatKit Backend<br/>FastAPI + SQLite úložisko<br/>localhost:8001"]
-    B -->|Foundry API odpovede| A
+    U["User's Browser<br/>ChatKit React frontend<br/>localhost:3000"] -->|HTTP / SSE| B["ChatKit Backend<br/>FastAPI + SQLite store<br/>localhost:8001"]
+    B -->|Foundry Responses API| A
 
-    subgraph F["Microsoft Foundry (Hostovaný agent)"]
+    subgraph F["Microsoft Foundry (Hosted Agent)"]
         A["DevOnboardingAgent<br/>model: gpt-5.1"]
-        A --> T1["Nástroj na vyhľadávanie súborov<br/>vektorové úložisko adresára zamestnancov"]
-        A --> T2["Microsoft Learn MCP nástroj<br/>learn.microsoft.com/api/mcp"]
+        A --> T1["File Search tool<br/>employee-directory vector store"]
+        A --> T2["Microsoft Learn MCP tool<br/>learn.microsoft.com/api/mcp"]
     end
 ```
 
 ## Predpoklady
 
-1. **Microsoft Foundry projekt** v regióne North Central US
-2. **Azure CLI** prihlásený (`az login`)
-3. **Azure Developer CLI** (`azd`) nainštalovaný
-4. **Python 3.12+** a **Node.js 18+**
-5. **Vektorové úložisko** vytvorené s údajmi o zamestnancoch
+1. **Projekt Microsoft Foundry** v oblasti podporujúcej hostovaných agentov a používané nástroje
+   (Príklad v kurze používa oblasť North Central US; overte si [aktuálnu dostupnosť](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents))
+2. **Azure CLI** s overeným prihlásením (`az login`)
+3. **Azure Developer CLI** (`azd`) s rozšírením Microsoft Foundry na odporúčané nasadenie
+4. **Python 3.13** pre hostované prostredie (ChatKit podporuje aj Python 3.12)a **Node.js 22.12+** pre Vite
+5. A `gpt-5.1` nasadenie a vektorové úložisko adresára zamestnancov **v tom istom projekte**. V prípade potreby použite [skript kurzu na nastavenie vektorového úložiska](../../../setup_vector_store.py) .
+6. Rola **Foundry Project Manager** na nasadenie a príslušný prístup k modelu a nástrojom pre identitu agenta. Pozrite si [povolenia hostovaného agenta](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions).
 
-## Rýchly štart
+## Rýchly začiatok
 
-### 1. Nastavte premenné prostredia
+> **Prečo hostovaný agent?** Agent s promptom umožňuje službe Foundry spúšťať konfiguráciu modelu, pokynov
+> a podporovaných nástrojov; hostovaný agent spúšťa váš vlastný kód a framework.
+> V tomto kurze si ponechávame kontrolu nad orchestráciou Microsoft Agent Framework, závislosťami a budúcimi
+> odovzdaniami riadenia, zatiaľ čo Foundry spravuje hostovanie.
+> Nasadenie nižšie začína jedným agentom na zaškoľovanie, ktorý používa nástroje, nie úplným viacerými agentmi tvoreným
+> pracovným postupom z lekcií 2 – 3.
+> Pred výberom runtime prostredia pre vlastný scenár si znova pozrite [Výber typu agenta v lekcii 1](../lesson-1-agent-design/README.md#choosing-an-agent-type)
+> .
+
+### 1. Nastavenie premenných prostredia
 
 ```bash
 cd lesson-4-agentdeployment
 cp .env.example .env
-# Upravte .env s údajmi vášho projektu Microsoft Foundry
+# Set AZURE_AI_PROJECT_ENDPOINT, VECTOR_STORE_ID and the actual MODEL_DEPLOYMENT name.
 ```
 
 ### 2. Nasadenie hostovaného agenta
 
-**Možnosť A: Použitie Azure Developer CLI (odporúčané)**
+**Možnosť A: Nasadenie zdrojového kódu pomocou `azd` (odporúčané; Docker ani register nie sú potrebné).** Začnite v
+`lesson-4-agentdeployment`. Manifest používa existujúci projekt a model; na spustenie tejto ukážky nezriaďujte
+nový projekt len kvôli nej. Pri použití `azd` 1.40.2 a `azure.ai.agents` 1.3.1
+rozšírenia sa pri neinteraktívnej príprave prostredia Python predvolene použije nasadenie kódu. Šablóna ho tu
+už vyberá: `codeConfiguration` určuje Python 3.13 a `main.py`. `azd deploy` nahráva
+zdrojový kód na vzdialené zostavenie; nevytvára **sa** súbor Dockerfile vedľa neho. Služba vylúči
+[`.agentignore`](../../../lesson-4-agentdeployment/hosted-agent/.agentignore) virtuálne prostredie, `.env` súbory
+a ďalšie lokálne artefakty z nahrávania. Nasadenia a vyvolania môžu byť spoplatnené.
 
 ```bash
-cd hosted-agent
+azd ext install microsoft.foundry
 azd auth login
-azd agent deploy
+azd ai agent init --template ./hosted-agent/azure.yaml --src ./onboarding-deploy \
+  --agent-name "<your-unique-agent-name>" --project-id "<existing-foundry-project-ARM-ID>" \
+  --model-deployment "<existing-gpt-5.1-deployment-name>" --no-prompt
+cd onboarding-deploy
+azd env set MODEL_DEPLOYMENT "<existing-gpt-5.1-deployment-name>"
+azd env set VECTOR_STORE_ID "<employee-directory-vector-store-id>"
+azd deploy --no-prompt
+azd ai agent show --output json
+azd ai agent doctor
 ```
 
-**Možnosť B: Použitie Docker + Azure Container Registry**
+Použite nový cieľový adresár pre `init`; ďalšie `azd` príkazy spúšťajte a zmeny agenta robte v tejto
+inicializovanej kópii. Použite ID prostriedku projektu **zdroja** pre `--project-id`, nie jeho koncový bod HTTPS API.
+Nasadenie načíta `azd` prostredie, **nie** lekciu `.env`. Foundry vloží hodnoty modelu a vektorového úložiska z manifestu. Počkajte, kým sa pri vašej verzii zobrazí stav `FOUNDRY_PROJECT_ENDPOINT`;
+;
+**aktívna**, potom v lekcii nastavte `HOSTED_AGENT_NAME` na `.env` názov nasadeného agenta **z**
+. Použitím názvu agenta niekoho iného by ste vytvorili jeho ďalšiu verziu. `show`Informácie o kontrole koncového bodu, súborov relácie a denníkov nájdete v časti
+Prevádzka nasadeného hostovaného [agenta
+Pozrite si](../lesson-5-hosted-agents-production/README.md#operate-a-deployed-hosted-agent).
+hostovanie pomocou Agent Framework [Možnosť B: Registrácia vlastného kontajnera Linux](https://learn.microsoft.com/azure/foundry/how-to/develop/framework-hosted-agents).
+
+**Použite existujúci register. Potrebujete prístup na nahrávanie.** a spravovaná identita projektu Foundry potrebuje rolu
+AcrPull **alebo** (Container Registry Repository **Reader
+v registri s povoleným ABAC** . Pozrite si)požiadavky a povolenia kontajnera [Nastavte](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent).
+v lekcii `IMAGE_URI` na prihlasovací server registra, úložisko a jedinečnú značku. `.env` Z
+Foundry automaticky zriaďuje každú zaregistrovanú verziu. Voliteľný `lesson-4-agentdeployment`:
 
 ```bash
 cd hosted-agent
-
-# Vytvorte kontajner
-docker build -t developer-onboarding-agent:latest .
-
-# Značka pre ACR
-docker tag developer-onboarding-agent:latest <your-acr>.azurecr.io/developer-onboarding-agent:latest
-
-# Nahrať do ACR
+python -m venv .venv
+source .venv/bin/activate  # PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 az acr login --name <your-acr>
-docker push <your-acr>.azurecr.io/developer-onboarding-agent:latest
-
-# Nasadiť cez portál Microsoft Foundry alebo SDK
+python deploy.py --build  # build linux/amd64, push and register; use --deploy if already pushed
+python deploy.py --status <returned-version>
 ```
 
-### 3. Spustenie ChatKit Backend-u
+Bicep pre register [vytvára iba ACR a skupinu prostriedkov; nekonfiguruje Foundry ani nepriraďuje roly registra.](../../../lesson-4-agentdeployment/hosted-agent/infra/main.bicep)
+3. Spustenie backendu ChatKit
+
+### V
+
+novom termináli v koreňovom adresári úložiska **Server načíta**:
 
 ```bash
-cd chatkit-server
+cd lesson-4-agentdeployment/chatkit-server
 python -m venv .venv
-source .venv/bin/activate  # Na Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+source .venv/bin/activate  # PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python app.py
 ```
 
-Server sa spustí na `http://localhost:8001`
+. Navštívte `../.env`a overte pripravenosť lokálneho prostredia `http://127.0.0.1:8001/health` bez volania Foundry. Používa identitu vývojára a predvolené vydanie pomenovaného agenta
+pri odoslaní správy. ChatKit uchováva vlastný lokálny prepis v SQLite a odosiela posledné správy
+pri každom ťahu.
+4. Spustenie frontendu ChatKit
 
-### 4. Spustenie ChatKit Frontend-u
+### V ďalšom
+
+novom termináli v koreňovom adresári úložiska **Otvorte**:
 
 ```bash
-cd chatkit-server/frontend
-npm install
+cd lesson-4-agentdeployment/chatkit-server/frontend
+npm ci
 npm run dev
 ```
 
-Frontend sa spustí na `http://localhost:3000`
+. Vite presmerováva požiadavky `http://localhost:3000`na `/chatkit` ; ak zmeníte `127.0.0.1:8001`port backendu, pri spúšťaní Vite nastavte
+. Oba servery sú `BACKEND_URL` lokálne ukážky pre jedného používateľa **Proxy ani backend nesprístupňujte ostatným používateľom. Produkčné nasadenie vyžaduje overovanie, kontext úložiska špecifický pre používateľa,**.
+trasu rovnakého pôvodu
+a zaregistrovaný verejný `/chatkit` pri zostavovaní frontendu. Prehliadač potrebuje aj prístup k CDN OpenAI ChatKit. `VITE_CHATKIT_API_DOMAIN_KEY`
+5. Testovanie aplikácie
 
-### 5. Testovanie aplikácie
+### Otvorte
 
-Otvorte `http://localhost:3000` vo vašom prehliadači a vyskúšajte tieto otázky:
+v prehliadači a vyskúšajte tieto otázky: `http://localhost:3000` Vyhľadávanie zamestnancov
 
-**Vyhľadávanie zamestnancov:**
-- "Som tu nový! Pracoval tu niekto v Microsoft?"
-- "Kto má skúsenosti s Azure Functions?"
+**„Som tu nový:**
+- Pracoval už niekto v spoločnosti Microsoft?“! „Kto má skúsenosti s Azure Functions?“
+- Vzdelávacie zdroje
 
-**Vzdelávacie zdroje:**
-- "Vytvor učebnú cestu pre Kubernetes"
-- "Aké certifikácie by som mal získať pre cloudovú architektúru?"
+**„Vytvor vzdelávaciu cestu pre Kubernetes“:**
+- „Aké certifikácie by som mal získať v oblasti cloudovej architektúry?“
+- Pomoc s programovaním
 
-**Pomoc s kódovaním:**
-- "Pomôž mi napísať Python kód na pripojenie k CosmosDB"
-- "Ukáž mi, ako vytvoriť Azure Function"
+**„Pomôž mi napísať kód v Pythone na pripojenie k CosmosDB“:**
+- „Ukáž mi, ako vytvoriť Azure Function“
+- Otázky využívajúce dva nástroje
 
-**Viacagentové otázky:**
-- "Začínam ako cloud inžinier. S kým by som sa mal spojiť a čo sa mám naučiť?"
+**„Začínam ako cloudový inžinier. S kým by som sa mal spojiť a čo by som sa mal naučiť?“:**
+- Štruktúra projektu
 
-## Štruktúra projektu
+## Agent a jeho nástroje
 
 ```
 lesson-4-agentdeployment/
 ├── .env.example                 # Environment variables template
-├── implementation-plan.md       # Detailed implementation guide
 ├── README.md                    # This file
 ├── hosted-agent/               # Microsoft Foundry hosted agent
-│   ├── main.py                 # Multi-agent workflow implementation
+│   ├── main.py                 # Single tool-using onboarding agent
 │   ├── requirements.txt        # Python dependencies
 │   ├── Dockerfile              # Container definition
-│   └── agent.yaml              # Agent deployment configuration
+│   ├── deploy.py               # Optional SDK container registration
+│   └── azure.yaml              # azd source deployment and runtime environment
 └── chatkit-server/             # ChatKit server application
     ├── app.py                  # FastAPI backend
     ├── store.py                # SQLite persistence layer
@@ -133,134 +181,168 @@ lesson-4-agentdeployment/
             └── index.css
 ```
 
-## Agent a jeho nástroje
+## Hostovaný agent je
 
-Hostovaný agent je **jeden agent** (`DevOnboardingAgent`, definovaný v `hosted-agent/main.py`), ktorý pokrýva tri oblasti onboardingu. Namiesto orchestrácie viacerých sub-agentov vystavuje každú schopnosť ako nástroj (alebo priamo používa model):
+jeden agent **, definovaný v** (`DevOnboardingAgent`ktorý pokrýva tri oblasti zaškoľovania. Namiesto orchestrácie samostatných podagentov sprístupňuje jednotlivé funkcie ako nástroje `hosted-agent/main.py`) alebo sa spolieha priamo na model (Schopnosť):
 
-| Schopnosť | Ako je riešená | Nástroj |
+| Ako sa spracúva | Nástroj | Vyhľadávanie zamestnancov a nadväzovanie kontaktov |
 |-----------|------------------|------|
-| **Vyhľadávanie zamestnancov a spojenia** | Hostovaný File Search nástroj v Foundry cez vektorové úložisko employee-directory | `client.get_file_search_tool(vector_store_ids=[...])` |
-| **Vzdelávanie a školenia** | Microsoft Learn MCP server (hostovaný MCP nástroj) | `client.get_mcp_tool(url="https://learn.microsoft.com/api/mcp")` |
-| **Pomoc s kódovaním** | Riešené priamo modelom `gpt-5.1` — bez externého nástroja | — |
+| **Hostovaný nástroj File Search vo Foundry nad vektorovým úložiskom adresára zamestnancov** | Vzdelávanie a školenia | `client.get_file_search_tool(vector_store_ids=[...])` |
+| **Server Microsoft Learn MCP** | hostovaný nástroj MCP (Pomoc s programovaním) | `client.get_mcp_tool(url="https://learn.microsoft.com/api/mcp")` |
+| **Spracúva** | priamo `gpt-5.1` model — bez externého nástroja | — |
 
+Agent sa vytvorí pomocou `Agent(client=client, ...)` a obsluhuje na porte 8088 pomocou
+`ResponsesHostServer(agent).run()`. Adaptér hostiteľa spracúva históriu Responses; vnútorný klient modelu
+neukladá duplicitný prepis konverzácie.
 
-Agent je vytvorený pomocou `client.as_agent(name="DevOnboardingAgent", instructions=..., tools=[file_search_tool, learn_mcp_tool])` a spustený pomocou `from_agent_framework(agent).run()`.
+> **Poznámka k návrhu.** Skoršie návrhy tejto lekcie používali `HandoffBuilder` pracovný postup s viacerými agentmi (Triedenie → špecialisti). Dodávaný agent je jediný agent používajúci nástroje, čo zjednodušuje nasadenie a uvažovanie o ňom pri otázkach a odpovediach súvisiacich so zaškoľovaním. Príklad orchestrácie viacerých agentov a odovzdávania riadenia nájdete v lekciách 2 a 3.
 
-> **Poznámka dizajnu.** Skoršie návrhy tejto lekcie používali viacagentový workflow `HandoffBuilder` (Triage → špecialisti). Dodávaný agent je jednotný agent používajúci nástroje, čo je jednoduchšie na nasadenie a pochopenie pre onboardingové otázky a odpovede. Pre príklad orchestrácie viacerých agentov a odovzdávania pozri Lekciu 2 a Lekciu 3.
+## Základný test hostovaného agenta (Brána CI)
 
-## Smoke testovanie hosťovaného agenta (CI brána)
+Úspešné nasadenie hostovaného agenta dokazuje iba to, že riadiaca rovina prijala
+definíciu — **nedokazuje** však, že agent skutočne odpovedá. Chýbajúca závislosť,
+nesprávne smerovanie modelu alebo neplatné pripojenie môžu spôsobiť, že agent bude navonok v poriadku, ale nebude reagovať.
 
-Úspešné nasadenie hosťovaného agenta len dokazuje, že riadiaca rovina akceptovala
-definíciu — **neznamená**, že agent naozaj odpovedá. Chýbajúca závislosť,
-nesprávne smerovanie modelu alebo vypršané pripojenie môžu spôsobiť tichého agenta so zeleným stavom.
-
-Táto lekcia dodáva ľahký **smoke test**, ktorý slúži ako rýchla, lacná posilnená brána po nasadení.
-Používa [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test)
-GitHub Action na odosielanie promptov POST metódou na Foundry **Responses** endpoint agenta
+Táto lekcia obsahuje jednoduchý **základný test** slúžiaci ako rýchla a lacná kontrola po nasadení
+. Používa akciu GitHub [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test)
+na odosielanie požiadaviek POST s promptmi agentovi na koncový bod Foundry **Responses** a kontrolu vráteného textu. V priebehu niekoľkých sekúnd odhalí chybné nasadenia, regresie overovania,
 (`POST {project_endpoint}/agents/{agent_name}/endpoint/protocols/openai/responses`)
-a overuje vrátený text. Odhalí zlomené nasadenia, regresiu autentifikácie,
-posun systémového promptu a prerušenie vlákien v priebehu sekúnd.
+odchýlky v systémovom prompte a problémy s vláknami.
+Základné testy
 
-> Smoke testy **nie sú** náhradou za plné vyhodnotenia v
-> [Lekcii 3](../lesson-3-agent-evals/README.md) — sú jej doplnkom. Smoke testy odpovedajú
-> na otázku *„je agent dostupný, odpovedá a dodržiava základné očakávania promptu?“*;
-> hodnotenia odpovedajú *„aká dobrá je odpoveď?“*. Spúšťajte lacnú bránu pri každom nasadení.
+> nenahrádzajú **úplné vyhodnotenia v** lekcii 3
+> [— dopĺňajú ich. Základné testy odpovedajú na otázku:](../lesson-3-agent-evals/README.md) je agent dostupný, odpovedá a dodržiava základné očakávania týkajúce sa promptu
+> ; *"vyhodnotenia odpovedajú na otázku?"*;
+> aká kvalitná je odpoveď *". Lacnú kontrolu spúšťajte pri každom nasadení.?"*. Čo sa testuje
 
-### Čo sa testuje
+### Katalóg sa nachádza v
 
-Katalóg sa nachádza v [`hosted-agent/tests/smoke-tests.json`](../../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)
-a testuje tri oblasti agenta plus dodržiavanie promptu a viackolovú konverzáciu:
+a overuje tri oblasti agenta, dodržiavanie promptu a prácu s viacerými ťahmi konverzácie: [`hosted-agent/tests/smoke-tests.json`](../../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)
+Test
 
-| Test | Čo overuje |
-|------|------------|
-| `reachability` | Agent odpovedá neprázdnym textom v rámci rozsahu |
-| `employee-search` | Doména vyhľadávania súborov vráti zdravý `200` (odpoveď závisí od dát) |
-| `learning-path` | Doména učenia zopakuje tému a vytvorí odpoveď vo forme cesty |
-| `coding-assistance` | Doména kódovania vráti Python odpoveď v tvare kódu |
-| `prompt-adherence-offtopic` | Mimo-tému žiadosť je presmerovaná, nie detailne zodpovedaná |
-| `threading-turn-1/2` | Stav konverzácie sa zachováva medzi kolami cez `previous_response_id` |
+| Čo overuje | Agent odpovedá neprázdnym textom, ktorý sa týka témy |
+|------|------------------|
+| `reachability` | Oblasť vyhľadávania v súboroch vracia platnú odpoveď |
+| `employee-search` | odpoveď závisí od údajov `200` (Oblasť vzdelávania zopakuje tému a vytvorí odpoveď vo forme vzdelávacej cesty) |
+| `learning-path` | Oblasť programovania vracia odpoveď v Pythone v podobe kódu |
+| `coding-assistance` | Odpoveď sa vyhýba konkrétnym výrazom súvisiacim s receptami na koláče; ide o náhradný ukazovateľ, nie o vyhodnotenie kvality |
+| `prompt-adherence-offtopic` | Stav konverzácie sa uchováva medzi ťahmi prostredníctvom |
+| `threading-turn-1/2` | Spustenie v CI `previous_response_id` |
 
-### Spustenie v CI
+### Pracovný postup
 
-Workflow v [`.github/workflows/smoke-test-hosted-agent.yml`](../../../.github/workflows/smoke-test-hosted-agent.yml)
-má dve úlohy:
+validácie kurzu Foundry [kontroluje správanie Pythonu, zostavenie frontendu, balenie nasadenia a dokumentáciu bez účtu Azure. Pozrite si](../../../.github/workflows/smoke-test-hosted-agent.yml)
+Validácia ukážok
+s lokálnymi príkazmi. [Test základných funkcií pripojený k Azure je samostatný: v časti Actions vyberte](../README.md#validate-the-samples) Foundry course validation → Run
+workflow **v
+, vyberte** a zadajte existujúceho agenta. Odosielajú sa spoplatnené prompty; `main`prostriedky sa nenasadzujú. `hosted` Nastavte tieto
+premenné
 
-- **`static`** — rýchla, bez Azure brána, ktorá beží pri každom pull requeste a pushi:
-  kompiluje všetky Python zdroje (`py_compile`) a kontroluje odkazy v Markdown. Nepotrebujete žiadne tajomstvá,
-  takže to funguje aj pre fork PR.
-- **`smoke`** — nižšie uvedený Azure-prepojený smoke test. Beží na požiadanie
-  (Actions → **Agent CI (static + smoke)** → Spustiť workflow) a môže byť reťazený po vašom
-  deploy workflow.
+a **tajné údaje** úložiska pre úlohu základného testu: **Typ** Názov
 
-Nakonfigurujte tieto **premenné** a **tajomstvá** repozitára pre smoke úlohu:
-
-
-| Druh | Názov | Hodnota |
+| Hodnota | Premenná | Premenná |
 |------|------|-------|
-| Premenná | `FOUNDRY_PROJECT_ENDPOINT` | `https://<account>.services.ai.azure.com/api/projects/<project>` |
-| Premenná | `HOSTED_AGENT_NAME` | Názov nasadeného agenta (napr. `dev-onboarding` — musí zodpovedať vášmu nasadeniu) |
-| Tajomstvo | `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | OIDC federovaná identita pre `azure/login` |
+| Názov nasadeného agenta | `FOUNDRY_PROJECT_ENDPOINT` | `https://<account>.services.ai.azure.com/api/projects/<project>` |
+| napr. | `HOSTED_AGENT_NAME` | — musí zodpovedať vášmu nasadeniu (Tajný údaj `dev-onboarding` Federovaná identita OIDC pre) |
+| Identita spúšťača potrebuje rolu | `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | Foundry User `azure/login` |
 
-Identita runnera potrebuje rolu **`Azure AI User`** v rámci **Foundry scope projektu**, aby mohla
-volať endpointy dátovej roviny pre Responses (a conversations). Udeľte ju pomocou:
+na úrovni rozsahu **projektu Foundry** pre operácie Responses a conversation tejto **ukážky. Táto rola sa predtým volala** Azure AI User
+jej ID roly zostáva nezmenené. Počas premenovávania použite ID roly: **Lokálne spustenie**;
+Pred odoslaním zmien môžete spustiť rovnaký katalóg. Získajte token dátovej roviny s rozsahom
 
 ```bash
 az role assignment create \
   --assignee <object-id-or-appId-of-runner-identity> \
-  --role "Azure AI User" \
+  --role "53ca6127-db72-4b80-b1b0-d745d6d5456d" \
   --scope "/subscriptions/<sub>/resourceGroups/<rg>/providers/Microsoft.CognitiveServices/accounts/<account>/projects/<project>"
 ```
 
-### Spustenie lokálne
+### a nasmerujte spúšťač na svoje nasadenie:
 
-Môžete spustiť ten istý katalóg pred jeho odoslaním. Získajte token dátovej roviny s obmedzením na
-`https://ai.azure.com/` a nastavte runner na vaše nasadenie:
+Návratové kódy:
+`https://ai.azure.com/` všetky testy prešli,
 
 ```bash
-# Audience MUSÍ byť https://ai.azure.com/ (tokeny cognitiveservices.azure.com sú odmietnuté)
-export FOUNDRY_TOKEN=$(az account get-access-token --resource https://ai.azure.com/ --query accessToken -o tsv)
-
-git clone https://github.com/JFolberth/ai-smoketest && cd ai-smoketest
-python runner.py \
+# From the course repo root; the runner can obtain a token from your active az login.
+git clone --branch v1.0.1 --depth 1 https://github.com/JFolberth/ai-smoketest
+python ai-smoketest/scripts/smoke-tests.py \
   --project-endpoint "https://<account>.services.ai.azure.com/api/projects/<project>" \
   --agent-name dev-onboarding \
-  --tests-file ../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json
+  --tests-file lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json
 ```
 
-Výstupné kódy: `0` všetko prešlo, `1` zlyhala asercia, `2` chyba runnera (chybný katalóg / token).
+assertion zlyhal, `0` chyba spúšťača `1` chybný katalóg `2` token (Čo sa overuje / Overené 10. decembra 2026 v dočasnom projekte Microsoft Foundry s nasadením).
+
+## .
+
+Krok `gpt-5.1` Výsledok
+
+| čaká na indexovanie a potom agent odpovedá na otázky o adresári zamestnancov | Spustenie naživo |
+|------|--------|
+| `setup_vector_store.py` Lokálne spustenie hostovaného agenta: odpoveď podložená údajmi z adresára a odpoveď s kódom | Spustenie naživo |
+| Nasadenie zdrojového kódu, možnosť A, | , dve vyvolania v jednej relácii, pričom druhé si vybaví prvý ťah |
+| Spustenie naživo so staršou zostavou rozšírenia `show`, `doctor`beta.22 | a znova s `azure.ai.agents` 1.40.2 a (Prípady základných testov v) nad nasadeným agentom `azd` Prvé spustenie prešlo 6 zo 7 testov, pretože agent odpovedal na požiadavku mimo témy. Pokyny týkajúce sa rozsahu v `azure.ai.agents` 1.3.1 |
+| boli spresnené a opakovaný test potom prešiel so 7 zo 7 v oboch nástrojoch `hosted-agent/tests/smoke-tests.json` Backend ChatKit s nasadeným agentom: streamovaná odpoveď, prehratie konverzácie po reštarte | Spustenie naživo iba so staršou zostavou rozšírenia. Frontend sa zostavil, ale neovládal sa cez prehliadač `main.py` Spustenie naživo; agent a jeho verzie boli odstránené |
+| Výsledok | Názov |
+| `azd ai agent delete --force` | agent a jeho verzie boli odstránené |
+| Offline testy (`hosted-agent` 2, `chatkit-server` 4), zostavenie kontajnera a `/readiness` kontrola dostupnosti | Testy a zostavenie kontajnera prechádzajú lokálne; `/readiness` vracia HTTP 200 a kontrola stavu Dockeru prechádza. Tieto kontroly sú nakonfigurované ako kontroly CI pri žiadostiach o zlúčenie; prepísaný pracovný postup ešte na GitHube neprebehol |
+
+**Nespustené:** Možnosť B (`deploy.py` nahratie do vlastného registra a registrácia obrazu), ako aj
+manuálna testovacia úloha GitHub Actions a zostavenie kontajnera v CI hostovanom na GitHube.
 
 ## Riešenie problémov
 
 ### Agent neodpovedá
-- Skontrolujte, či je hostovaný agent nasadený a beží v Microsoft Foundry
-- Skontrolujte, či `HOSTED_AGENT_NAME` a `HOSTED_AGENT_VERSION` zodpovedajú vášmu nasadeniu
+- Overte, či je hostovaný agent nasadený a spustený v Microsoft Foundry
+- Skontrolujte, či sa `HOSTED_AGENT_NAME` zhoduje s vaším nasadením a či je verzia vydania **aktívna**
 
-### Chyby v vector store
-- Overte, či je `VECTOR_STORE_ID` správne nastavené
-- Skontrolujte, či vector store obsahuje údaje o zamestnancovi
+### Chyby vektorového úložiska
+- Uistite sa, že `VECTOR_STORE_ID` je správne nastavené
+- Overte, či vektorové úložisko obsahuje údaje o zamestnancoch
 
-### Chyby overenia
-- Spustite `az login` na obnovenie prihlasovacích údajov
-- Uistite sa, že máte prístup do projektu Microsoft Foundry
+### Chyby overovania
+- Spustite `az login` na obnovenie poverení
+- Uistite sa, že máte prístup k projektu Microsoft Foundry
 
 ## Zdroje
 
-- [Dokumentácia k Microsoft Foundry Hosted Agents](https://learn.microsoft.com/en-us/azure/ai-foundry/agents/concepts/hosted-agents)
+- [Hostovaní agenti Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents)
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
-- [Ukážka integrácie ChatKit](https://github.com/microsoft/agent-framework/tree/main/python/samples/demos/chatkit-integration)
+- [Príklady samostatne hostovaného OpenAI ChatKit](https://github.com/openai/openai-chatkit-advanced-samples)
 - [Azure Developer CLI](https://learn.microsoft.com/en-us/azure/developer/azure-developer-cli/overview)
-- [AI Smoke Test GitHub Action](https://github.com/marketplace/actions/ai-smoke-test)
-- [Smoke Test Microsoft Foundry Agents s GitHub Actions (blog)](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
+- [Akcia GitHub na testovanie AI](https://github.com/marketplace/actions/ai-smoke-test)
+- [Testovanie agentov Microsoft Foundry pomocou GitHub Actions (blog)](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
+- [Prehľad služby Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Agenti s promptmi v službe Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Používanie nástroja Microsoft Copilot harness s agentmi s promptmi (ukážka)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Oznámenie nástroja Microsoft Copilot harness a odolnosť hostovaných agentov](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agenti využívajúci nástroj Microsoft Copilot harness v Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Porovnanie deklaratívnych agentov a agentov s vlastným modulom pre Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Integrácia Microsoft Agent Framework so službou Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Riadenie prístupu na základe rolí v Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
 
 ---
 
 ## Ďalšie kroky
 
-Váš agent beží na infraštruktúre spravovanej Microsoftom. Ak ho chcete uviesť do produkčného prostredia pre podniky —
-kde budete kontrolovať, kde sa vaše dáta nachádzajú (suverenita dát, privátna sieť, vlastné Azure
-Cosmos DB / Storage / AI Search) a riadiť jeho nástroje — pokračujte v
-**[Lekcii 5: Produkčné hostované agenti](../lesson-5-hosted-agents-production/README.md)**, ktorá
-vysvetľuje zásadný rozdiel medzi **Hosted Agents** a **Capability Hosts**.
+Pre **vyhradeného testovacieho agenta**, spustite `azd ai agent show --output json` v inicializovanej kópii
+a pred spustením potvrďte jeho názov `azd ai agent delete --force`. Tým sa odstránia **všetky verzie**
+a ukončia relácie agenta. Odstráňte všetky testovacie konverzácie a údaje adresára zamestnancov uložené vo
+vektorovom úložisku **a jeho samostatne nahraný zdrojový súbor** iba ak ste ich vytvorili na účely tohto cvičenia.
+Odstráňte všetky vytvorené obrázky. Vyhradenú laboratórnu
+skupinu prostriedkov odstráňte až po overení, že neobsahuje žiadne zdieľané projekty, modely ani údaje. Zastavte
+lokálne servery a odstráňte `chatkit-server/chatkit_onboarding.db` ak už nepotrebujete jeho prepis.
+
+Váš agent beží na infraštruktúre spravovanej spoločnosťou Microsoft. Ak ho chcete nasadiť do podnikového produkčného prostredia —
+získať kontrolu nad tým, kde sa nachádzajú jeho údaje (suverenita údajov, súkromné siete, používanie vlastných služieb Azure
+Cosmos DB / Storage / AI Search) a riadenie jeho nástrojov — pokračujte na
+**[Lekcia 5: Produkční hostovaní agenti](../lesson-5-hosted-agents-production/README.md)**, ktorá
+vysvetľuje zásadný rozdiel medzi **hostovanými agentmi** a **hostiteľmi schopností**.
+
+Po nasadení agenta ho môžete aj [spúšťať podľa plánu pomocou rutín](../lesson-10-routines/README.md)
+(ukážka) a [monitorovať v produkčnom prostredí](../lesson-12-production-monitoring/README.md).
+Ak chcete zmeny podmieniť úspešným testovaním a vyhodnocovaním a potom nasadiť otestovanú verziu, pozrite si
+[Lekciu 13: CI/CD pre agentov.](../lesson-13-agent-cicd/README.md).
 
 ---
 

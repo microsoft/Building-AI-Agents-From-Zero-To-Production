@@ -1,297 +1,305 @@
-# الدرس 6: صندوق أدوات مايكروسوفت — أدوات مُدارة للوكلاء
+# الدرس 6: صندوق أدوات Microsoft — أدوات محكومة للوكلاء
 
-في [الدرس 5](../lesson-5-hosted-agents-production/README.md) يتم تشغيل الوكيل المُستضاف الخاص بك في
-بيئة الإنتاج مع وضع التخزين والحكم الذي تحتاجه منظمتك. لكن ارجع إلى
-وكيل الدرس 4: كل أداة كانت **مشفرة صلبًا** داخل `main.py` — عنوان URL الخاص بـ Microsoft Learn MCP،
-مخزن متجهات البحث في الملفات، وهكذا. هذا يعمل لوكيل واحد. لكنه **لا** يتوسع إلى
-منظمة بها عشرات من الوكلاء والفرق.
+بقلم [الدرس 5](../lesson-5-hosted-agents-production/README.md) يعمل وكيلك المستضاف ضمن
+الإنتاج مع وضع التخزين والحوكمة الذي تحتاجه مؤسستك. لكن ألقِ نظرة على
+وكيل الدرس 4: كانت كل أداة **مضمّنة برمجيًا** في `main.py` — عنوان URL لـ Microsoft Learn MCP، ومخزن المتجهات للبحث في الملفات، وما إلى ذلك. هذا مناسب لوكيل واحد. لكنه
+لا **يتوسع** ليخدم
+مؤسسة تضم عشرات الوكلاء والفرق.
 
-يقدم هذا الدرس **صندوق أدوات مايكروسوفت**: الطريقة التي يتيح بها Foundry لك تعريف مجموعة منتقاة من
-الأدوات **مرة واحدة**، إدارتها **مركزيًا**، وتمكين أي وكيل من استخدامها عبر **نقطة نهاية مُدارة واحدة،**
-ومتوافقة مع MCP.
+يقدّم هذا الدرس **Microsoft Toolbox**: وهي الطريقة التي تتيح لك بها Foundry تعريف مجموعة منتقاة من
+الأدوات **مرة واحدة**, وإدارتها **مركزيًا**, وإتاحتها لأي وكيل عبر **نقطة نهاية
+واحدة محكومة**. أصبحت خدمة [Toolbox متاحة عمومًا](https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-july-august-2026/);
+وقد تختلف حالة الإصدار للأدوات الفردية وعمليات تكامل العملاء.
 
-## أهداف التعلم
+## أهداف التعلّم
 
-بحلول نهاية هذا الدرس ستكون قادرًا على:
+بنهاية هذا الدرس، ستتمكن من:
 
-- شرح مشكلة انتشار الأدوات التي يحلها صندوق الأدوات.
-- وصف أعمدة **البناء** و**الاستهلاك** وأنواع الأدوات التي يمكن أن يحتويها صندوق الأدوات.
-- **بناء** إصدار من صندوق أدوات باستخدام Foundry SDK.
-- **استهلاك** صندوق أدوات من وكيل مستضاف باستخدام إطار عمل Microsoft Agent عبر نقطة نهاية MCP واحدة.
-- استخدام **الإصدار** لشحن تغييرات الأدوات بدون تغييرات في كود الوكيل أو إعادة نشر.
-- تطبيق **الحوكمة**: التحكم في الوصول بناءً على الأدوار، حقن بيانات الاعتماد، وسياسات الحماية (RAI).
+- شرح مشكلة انتشار الأدوات التي يعالجها Toolbox.
+- وصف كيفية إنشاء أدوات Toolbox واكتشافها واستهلاكها وحوكمتها.
+- **إنشاء** إصدار من Toolbox باستخدام Foundry SDK.
+- **استهلاك** Toolbox من وكيل محلي في Microsoft Agent Framework عبر نقطة نهاية MCP واحدة.
+- استخدام **إدارة الإصدارات** لإصدار تغييرات الأدوات دون تغيير شيفرة الوكيل أو إعادة نشره.
+- تطبيق **الحوكمة**: RBAC، وحقن بيانات الاعتماد، وضوابط (RAI) .
 
 ---
 
 ## المتطلبات الأساسية
 
-1. إتمام [الدرس 4](../lesson-4-agentdeployment/README.md) ومن الأفضل أيضًا
+1. إكمال [الدرس 4](../lesson-4-agentdeployment/README.md) ويُفضّل
    [الدرس 5](../lesson-5-hosted-agents-production/README.md).
-2. مشروع **Microsoft Foundry** مع صلاحية لإنشاء وإدارة موارد صندوق الأدوات.
-3. المصادقة على **Azure CLI**: `az login`. APIs صندوق أدوات Foundry تتطلب
-   نطاق رمز `https://ai.azure.com/.default` (مبين في الكود أدناه).
-4. **بايثون 3.12+** مع تثبيت تبعيات الدورة (`pip install -r ../requirements.txt`).
-5. نشر نموذج حالي وغير متقاعد (مثل `gpt-5.1`). تجنب GPT-4o / GPT-4.1 المتقاعدة.
+2. مشروع **Microsoft Foundry** تتوفر لديك صلاحية إنشاء موارد Toolbox وإدارتها.
+3. **Azure CLI** تمت المصادقة عليه: `az login`. يطلب النموذج رموزًا مميزة لـ
+   `https://ai.azure.com/.default` باستخدام هوية المطوّر لديك.
+4. **Python 3.12+** مع تثبيت تبعيات الدورة التدريبية (`python -m pip install -r requirements.txt`
+   من جذر المستودع).
+5. نشر نموذج (على سبيل المثال `gpt-5.1`). في الجذر `.env`اضبط `FOUNDRY_PROJECT_ENDPOINT`
+   على نقطة نهاية مشروعك و `FOUNDRY_MODEL` على **اسم النشر**.
 
 ---
 
 ## 1. المشكلة: انتشار الأدوات
 
-يمكن لوكيل واحد أن يعتمد على العديد من الأدوات — APIs REST، خوادم MCP، الموصلات، والتدفقات — كل
-منها له نموذج المصادقة الخاص به وفريقه المالك. عند التوسع عبر منظمة:
+قد يعتمد وكيل واحد على أدوات عديدة — مثل واجهات REST API وخوادم MCP والموصلات والتدفقات — لكل منها
+نموذج المصادقة الخاص بها والفريق المسؤول عنها. ومع التوسع على مستوى المؤسسة:
 
-- تقوم الفرق **بإعادة تنفيذ نفس الأدوات** بشكل مستقل.
-- تُكرّر **بيانات الاعتماد** عبر الوكلاء والمستودعات.
-- تصبح **الحوكمة غير متسقة** — كل وكيل ينفذ (أو ينسى) السياسة بمفرده.
-- هناك **رؤية محدودة** لما هي الأدوات الموجودة ومن يستخدمها.
+- تعيد الفرق **تنفيذ الأدوات نفسها** بشكل مستقل.
+- **تتكرر بيانات الاعتماد** بين الوكلاء والمستودعات.
+- **تصبح الحوكمة غير متسقة** — إذ يفرض كل وكيل (السياسة أو يتجاهلها) على حدة.
+- كما أن **الرؤية محدودة** بشأن الأدوات الموجودة أو الجهات التي تستخدمها.
 
-يتوقف المطورون — ليس لأن النماذج غير قادرة، ولكن لأن **تكامل الأدوات يصبح
+يتعثر المطورون — ليس لقصور النماذج، بل لأن **تكامل الأدوات يصبح
 عنق الزجاجة**.
 
 ```mermaid
 flowchart LR
-    subgraph BEFORE["❌ بدون صندوق الأدوات"]
-        A1[العميل أ] --> W1[واجهة برمجة التطبيقات على الويب + بيانات الاعتماد]
-        A1 --> M1[خادم MCP + بيانات الاعتماد]
-        A2[العميل ب] --> W2[واجهة برمجة التطبيقات على الويب + بيانات الاعتماد مرة أخرى]
-        A2 --> S1[بحث الذكاء الاصطناعي + بيانات الاعتماد]
-        A3[العميل ج] --> M2[خادم MCP + بيانات الاعتماد مرة أخرى]
+    subgraph BEFORE["❌ Without Toolbox"]
+        A1[Agent A] --> W1[Web API + creds]
+        A1 --> M1[MCP server + creds]
+        A2[Agent B] --> W2[Web API + creds again]
+        A2 --> S1[AI Search + creds]
+        A3[Agent C] --> M2[MCP server + creds again]
     end
 
-    subgraph AFTER["✅ مع صندوق الأدوات"]
-        B1[العميل أ] --> TB
-        B2[العميل ب] --> TB
-        B3[العميل ج] --> TB
-        TB["صندوق الأدوات<br/>(نقطة نهاية MCP واحدة)"] --> T1[بحث الويب]
-        TB --> T2[خادم MCP]
-        TB --> T3[بحث Azure AI]
-        TB -.governed by default.-> G[(بيانات الاعتماد · السياسة · المراقبة)]
+    subgraph AFTER["✅ With Toolbox"]
+        B1[Agent A] --> TB
+        B2[Agent B] --> TB
+        B3[Agent C] --> TB
+        TB["Toolbox<br/>(single MCP endpoint)"] --> T1[Web Search]
+        TB --> T2[MCP server]
+        TB --> T3[Azure AI Search]
+        TB -.governed by default.-> G[(Credentials · Policy · Observability)]
     end
 ```
 
-تمتلك المؤسسات بالفعل البنية التحتية — البوابات، خزائن بيانات الاعتماد، السياسات، الرصد.
-ما كان مفقودًا هو تجربة تطوير تغلف هذه العناصر في شيء **قابل لإعادة الاستخدام،
-قابل للاكتشاف، وتخضع لحوكمة افتراضية**. هذا هو صندوق الأدوات.
+لدى المؤسسات بالفعل البنية التحتية — البوابات وخزائن بيانات الاعتماد والسياسات وقابلية المراقبة.
+ما كان ينقص هو تجربة للمطورين تحزم هذه الإمكانات في شيء **قابل لإعادة الاستخدام،
+وقابل للاكتشاف ومحكوم افتراضيًا**. وهذا هو Toolbox.
 
 ---
 
-## 2. ما هو صندوق الأدوات
+## 2. ما هو Toolbox
 
-صندوق الأدوات هو **مورد مُدار في Foundry**. تقوم بتعريف مجموعة منتقاة من الأدوات مرة واحدة، تديرها
-مركزيًا في Foundry، وتكشفها من خلال **نقطة نهاية واحدة متوافقة مع MCP** يمكن لأي
+إن **Toolbox** هو **مورد مُدار في Foundry**. تعرّف مجموعة منتقاة من الأدوات مرة واحدة، وتديرها
+مركزيًا في Foundry، وتتيحها عبر **نقطة نهاية واحدة متوافقة مع MCP** يمكن لأي
+وكيل استهلاكها. وتتولى المنصة وقت التشغيل **حقن بيانات الاعتماد وتجديد الرموز المميزة و
+فرض سياسات المؤسسة**.
 
-يمكن للوكيل استهلاكه. في وقت التشغيل يدير النظام الأساسي **حقن بيانات الاعتماد، تحديث الرموز، وتنفيذ سياسات المؤسسة**.
- 
+ولأن Toolbox مورد مُدار، يمكنك إضافة الأدوات أو إزالتها أو إعادة تهيئتها **من دون
+تغيير شيفرة الوكيل** — إذ يتصل الوكيل دائمًا بنقطة النهاية نفسها.
 
-نظرًا لأن صندوق الأدوات هو مورد مُدار، يمكنك إضافة أدوات أو إزالتها أو إعادة تكوينها **دون تغيير الكود في وكيلك** — فالوكيل يتصل دائمًا بنفس نقطة النهاية.
- 
+يصف [استعراض Toolbox](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/toolbox-overview)
+أربع طرق للعمل مع الأدوات:
 
-يغطي صندوق الأدوات دورة حياة الأداة من خلال أربعة أعمدة؛ **الإنشاء** و **الاستهلاك** متوفرتان
-اليوم:
+| الركيزة | ما الذي تتيحه |
+|--------|-----------------|
+| **الإنشاء** | اختيار الأدوات، وتهيئة اتصالاتها، ونشر إصدار. |
+| **الاكتشاف** | استخدام البحث عن الأدوات للعثور على الأدوات المناسبة دون إدراج كل تعريف في كل طلب للنموذج. |
+| **الاستهلاك** | توصيل وكيل بنقطة نهاية واحدة متوافقة مع MCP لاكتشاف الأدوات واستدعائها. |
+| **الحوكمة** | إدارة الوصول والسياسات وترقية الإصدارات مركزيًا. |
 
-| العمود | الحالة | ما يتيحه |
-|--------|--------|-----------------|
-| **الإنشاء** | متوفر اليوم | اختيار الأدوات، تكوين المصادقة مركزيًا، نشر صندوق أدوات قابل لإعادة الاستخدام يمكن لأي فريق استهلاكه. |
-| **الاستهلاك** | متوفر اليوم | ربط أي وكيل بنقطة نهاية متوافقة مع MCP لاكتشاف جميع الأدوات في صندوق الأدوات وتنفيذها ديناميكيًا. |
+واجهة الاستهلاك **مفتوحة**: فيمكن لأي بيئة تشغيل أو عميل متوافق مع MCP استخدام Toolbox —
+مثل Microsoft Agent Framework وLangGraph وGitHub Copilot وClaude Code وMicrosoft Copilot Studio أو
+الشيفرة المخصصة.
 
-واجهة الاستهلاك **مفتوحة**: يمكن لأي وقت تشغيل أو عميل متوافق مع MCP استخدام صندوق الأدوات — 
-Microsoft Agent Framework، LangGraph، GitHub Copilot، Claude Code، Microsoft Copilot Studio، أو 
-كود مخصص.
+تُشارك صناديق الأدوات بين أنواع الوكلاء، ولا تقتصر على الوكلاء المستضافين.
+يمكن لوكيل المطالبة الذي يستخدم موائم Microsoft Copilot **((معاينة))** استدعاء Toolbox، لكن
+هوية مثيله تحتاج إلى دور **Foundry User** في المشروع، بشكل منفصل عن دور المستخدم لديك.
+عيّن هذا الدور بعد إنشاء الوكيل فقط؛ راجع
+[المتطلبات الأساسية لهوية الموائم](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness#prerequisites).
 
-### أنواع الأدوات التي يمكن أن يحتويها صندوق الأدوات
+### أنواع الأدوات التي يمكن أن يحتويها Toolbox
 
-البحث على الويب · MCP · Azure AI Search · مفسر الشفرة · البحث في الملفات · OpenAPI · **وكيل إلى وكيل
-(A2A)** · Fabric IQ · البحث في الأدوات · Work IQ · أتمتة المتصفح · مراجع المهارات، بالإضافة إلى 
-**سياسة الحماية (RAI)** المطبقة على طبقة صندوق الأدوات.
+بحث الويب · MCP · Azure AI Search · مفسّر التعليمات البرمجية · البحث في الملفات · OpenAPI · **من وكيل إلى وكيل
+(A2A)** · Fabric IQ · البحث عن الأدوات · Work IQ · أتمتة المتصفح · مراجع المهارات ((معاينة))، بالإضافة إلى
+**ضابط (RAI) للسياسات** مطبّق على مستوى Toolbox.
 
-> **نصيحة:** أضف `الوصف` إلى **كل** أداة حتى يتمكن النموذج من اختيار الأداة المناسبة. يسمح صندوق الأدوات 
-> بأقصى حد **أداة واحدة بدون اسم لكل نوع** — امنح كل مثيل إضافي من نفس النوع `اسم` فريد، وإلا ستواجه خطأ `invalid_payload`.
- 
+> **تلميح:** استخدم أسماء مميزة وأوصافًا واضحة ليسهل على النموذج التفريق بين الأدوات المتشابهة.
+> راجع [دليل Toolbox](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/toolbox)
+> للاطلاع على الدعم حسب الأداة والمنطقة والنموذج والعميل.
 
 ---
 
-## 3. بناء صندوق أدوات
+## 3. إنشاء Toolbox
 
-تتم إدارة صناديق الأدوات باستخدام Foundry SDKs (Python/.NET/JavaScript)، واجهة REST، `azd`، و
-**مجموعة أدوات Microsoft Foundry لبرنامج VS Code**. هذا هو نمط Python (`azure-ai-projects`):
+باستخدام `azure-ai-projects` حزمة الدورة التدريبية، استخدم `project.toolboxes.create_version` وفئة أدوات خاصة بـ
+Toolbox. ينشر المثال التالي إصدارًا يحتوي على بحث وثائق Microsoft Learn للقراءة فقط.
+بحث وثائق Microsoft Learn. **يؤدي تشغيله إلى الكتابة في مشروع Foundry لديك**. إذا كان لديك بالفعل
+Toolbox، فتجاوز هذه الخطوة واستخدم نقطة نهاية المستهلك الخاصة به.
 
 ```python
-from azure.identity import DefaultAzureCredential
+import os
+
 from azure.ai.projects import AIProjectClient
-from azure.ai.projects.models import MCPTool, ToolboxSearchPreviewTool, WebSearchTool
+from azure.ai.projects.models import MCPToolboxTool
+from azure.identity import AzureCliCredential
+from dotenv import load_dotenv
 
-endpoint = "https://<your-foundry-account>.services.ai.azure.com/api/projects/<your-project>"
-project = AIProjectClient(endpoint=endpoint, credential=DefaultAzureCredential())
-
-toolbox_version = project.toolboxes.create_toolbox_version(
-    name="agent-tools",
-    description="Web search + an MCP server + tool search",
-    tools=[
-        WebSearchTool(),
-        MCPTool(
-            server_label="myserver",
-            server_url="https://your-mcp-server.example.com",
-            require_approval="never",
-            project_connection_id="my-key-auth-connection",  # بيانات الاعتماد موجودة في Foundry
-        ),
-        ToolboxSearchPreviewTool(),
-    ],
-)
-print(f"Created toolbox: {toolbox_version.name}, version: {toolbox_version.version}")
+load_dotenv()
+with AzureCliCredential() as credential, AIProjectClient(
+    endpoint=os.environ["FOUNDRY_PROJECT_ENDPOINT"], credential=credential
+) as project:
+    version = project.toolboxes.create_version(
+        name="agent-tools",
+        tools=[
+            MCPToolboxTool(
+                server_label="learn",
+                server_url="https://learn.microsoft.com/api/mcp",
+                allowed_tools=["microsoft_docs_search"],
+                require_approval="always",
+            )
+        ],
+    )
+    print(version.name, version.version)
 ```
 
-لاحظ ما لا تفعله: لا أسرار في الوكيل. تحتفظ بيانات الاعتماد بواسطة 
-**اتصال** في Foundry (`project_connection_id`) ويتم حقنها بواسطة النظام الأساسي عند وقت الاتصال.
-
-> **ملاحظة المعاينة.** إدارة صندوق الأدوات **(إنشاء/تحديث الإصدارات)** هي ميزة معاينة.
-> عمليات `project.toolboxes.*` الموضحة أعلاه تعمل في إصدارات معاينة من SDK، وواجهة REST، و`azd`،
-> و**مجموعة أدوات Foundry لبرنامج VS Code** — هي **ليست** موجودة في `azure-ai-projects` المثبتة 
-> والمستخدمة في أماكن أخرى من هذه الدورة. اعتبر المقتطف أعلاه كهيكل خطوة الإنشاء؛ للمسار 
-> الكامل، أنشئ صندوق الأدوات في **بوابة Foundry** أو **مجموعة أدوات Foundry**. خطوة **الاستهلاك** أدناه 
-> تعمل حاليًا مع SDK المثبت في الدورة.
+لا يحتاج خادم Learn MCP العام إلى بيانات اعتماد لخدمة لاحقة. أما الخادم المحمي،
+فهيّئ اتصالًا في Foundry **connection** وأشِر إليه باستخدام `project_connection_id`؛ لا تضع مفتاح API
+في وكيلك. ويمكنك أيضًا إدارة صناديق الأدوات باستخدام REST API، `azd`أو Foundry Toolkit.
 
 ---
 
-## 4. استهلاك صندوق أدوات من وكيلك
+## 4. استهلاك Toolbox من وكيلك
 
-يكشف صندوق الأدوات عن نقطة نهاية **MCP**. هناك نمطان:
+يتيح Toolbox **نقطة نهاية MCP**. وهناك نمطان:
 
-| الدور | نقطة النهاية | متى تستخدم |
+| الدور | نقطة النهاية | متى تُستخدم |
 |------|----------|-------------|
-| **مستهلك صندوق الأدوات** | `{project_endpoint}/toolboxes/{name}/mcp?api-version=v1` | ربط الوكلاء. يخدم دائمًا **الإصدار الافتراضي**. |
-| **مطور صندوق الأدوات** | `{project_endpoint}/toolboxes/{name}/versions/{version}/mcp?api-version=v1` | اختبار إصدار معين قبل ترقيته. |
+| **مستهلك Toolbox** | `{project_endpoint}/toolboxes/{name}/mcp?api-version=v1` | توصيل الوكلاء. وتعرض دائمًا **الإصدار الافتراضي**. |
+| **مطوّر Toolbox** | `{project_endpoint}/toolboxes/{name}/versions/{version}/mcp?api-version=v1` | اختبار إصدار معين قبل ترقيته. |
 
+> **صِل الوكلاء بنقطة نهاية *المستهلك* لـ Toolbox.** ولأنها تعرض دائمًا الإصدار الافتراضي،
+> يمكنك ترقية الإصدارات الجديدة **دون تغيير شيفرة الوكيل أو إعادة نشره**.
 
-> **اتصل بالوكلاء على نقطة النهاية *المستهلك*.** لأنه يخدم دائمًا الإصدار الافتراضي، أنت
+### توصيل الوكيل المحلي
 
-> يمكن الترويج لإصدارات جديدة **دون تغيير كود العميل أو إعادة النشر**.
-
-### التكامل مع عميل مستضاف بإطار عمل Microsoft Agent
-
-تذكر أن عميل الدرس الرابع أضاف أداة MCP واحدة مشفرة ضمنياً باستخدام `client.get_mcp_tool(...)`. مع
-Toolbox، تشير بدلاً من ذلك إلى **أداة واحدة** `MCPStreamableHTTPTool` على نقطة نهاية صندوق الأدوات — ويحصل العميل
-على **كل** الأدوات في صندوق الأدوات، مع الحوكمة المركزية:
+[`toolbox_agent.py`](../../../lesson-6-toolbox/toolbox_agent.py) يستخدم `FoundryToolbox`الذي توفره حزمة
+الإصدار التجريبي السابق `agent-framework-foundry-hosting` . وعلى خلاف أداة MCP مستضافة يستدعيها نموذج الخدمة،
+يعمل هذا الموائم ضمن عملية الوكيل. وهو يصادق على **كل من** اكتشاف الأدوات واستدعاءها
+ويحوّل إعدادات الموافقة لكل أداة في Toolbox إلى طلبات موافقة في Agent Framework.
 
 ```python
-import httpx
-from azure.identity import DefaultAzureCredential, get_bearer_token_provider
-from agent_framework import MCPStreamableHTTPTool
+from agent_framework.foundry import FoundryChatClient, FoundryToolbox
 
-# المصادقة: تتطلب صندوق أدوات Foundry صلاحية https://ai.azure.com/.default
-credential = DefaultAzureCredential()
-token_provider = get_bearer_token_provider(credential, "https://ai.azure.com/.default")
-http_client = httpx.AsyncClient(auth=_ToolboxAuth(token_provider), timeout=120.0)
-
-TOOLBOX_ENDPOINT = os.environ["TOOLBOX_ENDPOINT"]  # تم حقنها بواسطة المنصة أثناء وقت التشغيل
-
-mcp_tool = MCPStreamableHTTPTool(
-    name="toolbox",
-    url=TOOLBOX_ENDPOINT,
-    http_client=http_client,
-    load_prompts=False,
-)
-
-agent = chat_client.as_agent(
-    name="my-toolbox-agent",
-    instructions="You are a helpful assistant with access to Foundry toolbox tools.",
-    tools=[mcp_tool],
-)
+# In the sample, `credential` is your AzureCliCredential and `endpoint` is TOOLBOX_ENDPOINT.
+toolbox = FoundryToolbox(credential, url=endpoint)
+agent = FoundryChatClient(credential=credential).as_agent(name="ToolboxAgent", tools=[toolbox])
 ```
 
-الملف `.env` المقابل (ملاحظة: استخدم نموذج **حالي** مثل `gpt-5.1`، **ليس** النموذج المنسحب
-`gpt-4o`):
+اضبط هذه المتغيرات في الجذر `.env`. استخدم نقطة نهاية HTTPS موثوقة خاصة بـ Toolbox لديك:
+يرسل الموائم رمز Foundry المميز لحامل الرمز إلى عنوان URL هذا.
 
 ```env
 FOUNDRY_PROJECT_ENDPOINT=https://<account>.services.ai.azure.com/api/projects/<project>
 TOOLBOX_ENDPOINT=https://<account>.services.ai.azure.com/api/projects/<project>/toolboxes/agent-tools/mcp?api-version=v1
-AZURE_AI_MODEL_DEPLOYMENT_NAME=gpt-5.1
+FOUNDRY_MODEL=gpt-5.1
 ```
 
-> **تحقق أولاً.** قبل ربط العميل الكامل، قم بتوصيل SDK عميل MCP (`pip install mcp`) بنقطة النهاية الخاصة بالإصدار
-> وقم بإدراج الأدوات لتأكيد تحميلها كما هو متوقع.
+> **تحقّق أولًا.** استخدم عميل MCP مصادقًا عليه مع **نقطة النهاية الخاصة بالإصدار** و
+> `tools/list` لمعاينة أسماء الأدوات. يثبت عرض القائمة إمكانية الاكتشاف، لا الوصول إلى الخدمة اللاحقة: اختبر استدعاء أداة
+> للقراءة فقط قبل ترقية الإصدار.
 
-### تشغيل مثال الاستهلاك
+### تشغيل نموذج الاستهلاك
 
-يشتمل هذا الدرس على مثال قابل للتشغيل على جانب الاستهلاك، [`toolbox_agent.py`](../../../lesson-6-toolbox/toolbox_agent.py). يستخدم
-نفس نمط `FoundryChatClient.get_mcp_tool(...)` الذي تعلمته في الدرس 2، ولكنه يشير إلى أداة MCP واحدة على
-نقطة نهاية **صندوق الأدوات** — لذا يحصل العميل على كل أداة محكومة في صندوق الأدوات:
+من جذر المستودع:
 
 ```bash
-# في ملف .env الخاص بك، قم بتعيين TOOLBOX_ENDPOINT إلى نقطة نهاية مستهلك الصندوق الخاص بك، ثم:
 python lesson-6-toolbox/toolbox_agent.py
 ```
 
-افتح عنوان URL المطبوعة `http://localhost:8096` واطرح سؤالاً يُستخدم فيه أحد أدوات
-صندوق الأدوات الخاص بك. أضف أداة أو حدث أداة في صندوق الأدوات واطرح السؤال مرة أخرى — **دون تغيير هذا
-الكود** — لمشاهدة الحوكمة المركزية والإصدار يعملان.
+افتح عنوان URL المحلي لـ DevUI المعروض للمنفذ **8096**. إذا طُلب منك ذلك، فاستخدم رمز DevUI المميز المعروض في
+محطتك الطرفية؛ فهو مخصص لهذه الجلسة المحلية فقط. في المثال أعلاه، اطلب: «ابحث في Microsoft
+Learn عن المتطلبات الأساسية لـ Foundry Toolbox». راجع اسم الأداة والوسيطات قبل
+الموافقة على البحث. إذا أعاد الاكتشاف أو الاستدعاء `401` أو `403`، فتحقّق من الهوية التي
+تصل إلى Toolbox، ومنفصلًا عن ذلك، من الاتصال الذي يصل إلى الخدمة اللاحقة.
+
+للتحقق من توصيلات النموذج **من دون Azure،**, شغّل `python -m unittest discover -s tests -p test_toolbox_a2a.py`.
+فهو يستخدم خادم MCP محليًا ورمزًا مميزًا اصطناعيًا، وليس مشروع Foundry.
 
 ---
 
-## 5. إصدار النسخ: نشر تغييرات الأدوات بأمان
+## 5. إدارة الإصدارات: إصدار تغييرات الأدوات بأمان
 
-يتيح الإصدار في صندوق الأدوات تحكمًا صريحًا في وقت تنفيذ التغييرات:
+تمنحك إدارة إصدارات Toolbox تحكمًا صريحًا في وقت سريان التغييرات:
 
-1. **إنشاء** إصدار جديد من صندوق الأدوات مع مجموعة الأدوات المحدثة.
-2. **اختبار** الإصدار عبر نقطة النهاية الخاصة بالإصدار (للمطور).
-3. **الترويج** له إلى `default_version` عندما تكون جاهزًا.
+1. **أنشئ** إصدارًا جديدًا من Toolbox بمجموعة الأدوات المحدّثة.
+2. **اختبره** باستخدام نقطة النهاية الخاصة بإصدار (المطوّر) .
+3. **رقّه** إلى `default_version` عندما تكون مستعدًا.
 
-كل عميل يشير إلى نقطة نهاية **المستهلك** يلتقط الإصدار المروج تلقائيًا — **بدون تغييرات في الكود، بدون إعادة نشر**. (الإصدار الأول الذي تُنشئه يُروج تلقائيًا كافتراضي.)
+سيحصل كل وكيل يشير إلى نقطة نهاية **المستهلك** على الإصدار الذي تمت ترقيته تلقائيًا — **من دون
+تغييرات في الشيفرة أو إعادة نشر**. (تُرقّى النسخة الأولى التي تنشئها تلقائيًا إلى الإصدار الافتراضي.)
 
-
-ثم تقلب الافتراضي لكل المستهلكين دفعة واحدة.
-
+وهذا يعادل في حوكمة الأدوات عملية نشر أزرق/وأخضر: تتحقق من التغيير بمعزل عن غيره،
+ثم تغيّر الإصدار الافتراضي لجميع المستهلكين دفعة واحدة.
 
 ---
 
-## 6. الحوكمة: كيف يحسن Toolbox التحكم
+## 6. الحوكمة: كيف يحسّن Toolbox التحكم
 
-صندوق الأدوات **محكوم افتراضيًا**. رافعات الحوكمة التي يجب أن تعرفها:
+إن Toolbox **محكوم افتراضيًا**. فيما يلي أدوات الحوكمة التي ينبغي أن تعرفها:
 
-- **التحكم بالوصول بناءً على الأدوار (RBAC).** منح دور **Foundry User** في المشروع لكل هوية: **المطور** الذي
-  يدير إصدارات صندوق الأدوات، و**الهوية المُدارة للعميل** (لعملاء مستضافين يستدعون الأدوات أثناء التشغيل)،
-  ولتدفقات OAuth، **المستخدم النهائي** الذي تُحاكي هويته.
-- **بيانات الاعتماد المركزية.** تعيش بيانات اعتماد الأدوات في **connections** في Foundry، وليس في كود العميل
-  أو ملفات `.env`. تقوم المنصة بحقنها وتجديد الرموز عند التشغيل.
-- **قواعد الحماية (سياسة RAI).** ألحق سياسة ذكاء مسؤول مسماة بإصدار صندوق الأدوات عبر
-  `policies.rai_config.rai_policy_name`. تعمل على **طبقة صندوق الأدوات**، مستقلة عن أي
-  فلتر محتوى على مستوى النموذج، تفحص مدخلات ومخرجات الأدوات.
-- **موافقة MCP.** تتحكم الخاصية `require_approval` لكل أداة MCP فيما إذا كانت مكالمة أداة MCP تحتاج موافقة —
-  نفس مفهوم سير عمل الموافقة الذي رأيته في [الدرس 5 §7](../lesson-5-hosted-agents-production/README.md#7-hosted-mcp-tools--approval-workflows).
-- **الشبكات الخاصة.** يدعم صندوق الأدوات تكوينات الشبكة الافتراضية للمؤسسات التي
-  تحافظ على المرور داخل شبكتها.
-- **الرؤية.** لأن الأدوات مفهرسة مركزيًا، تحصل أخيرًا على جرد لما
+- **RBAC.** امنح دور **Foundry User** في مشروع Toolbox إلى **المطوّر** الذي
+  يدير الإصدارات، ولكل **مستخدم نهائي** تُمرر هويته في تدفقات OAuth.
+  تحتاج وكلاء المطالبات أيضًا إلى تعيين الدور لهوية المثيل الخاصة بها. وبالنسبة إلى الوكلاء المستضافين،
+  تحقّق من متطلبات المصادقة لهوية الاستدعاء والاتصال، بدلًا من افتراض انتقال
+  صلاحيات المطوّر إلى بيئة التشغيل.
+- **بيانات اعتماد مركزية.** تُخزّن بيانات اعتماد الأدوات في **اتصالات Foundry،**, لا في شيفرة الوكيل
+  أو `.env` ملفاته. تحقنها المنصة وتجدّد الرموز المميزة وقت التشغيل.
+- **ضوابط الحماية (سياسة RAI).** أرفق سياسة مسماة للذكاء الاصطناعي المسؤول بإصدار من Toolbox عبر
+  `policies.rai_config.rai_policy_name`. وتعمل على **مستوى Toolbox**, بشكل مستقل عن أي
+  مرشح محتوى على مستوى النموذج، مع فحص مدخلات الأدوات ومخرجاتها.
+- **موافقة MCP.** `tools/list` تعرض السياسة الخاصة بكل أداة. ولا تقوم نقطة نهاية Toolbox **بـ**
+  حظر `tools/call` استدعاءات الأدوات `require_approval="always"`؛ إذ يجب على **بيئة تشغيل الوكيل** التوقف والانتظار
+  لقرار المستخدم قبل كل استدعاء. لا تتجاوز سياسة البيانات الوصفية للموائم باستخدام إعداد عام «عدم طلب الموافقة مطلقًا». راجع
+  «فرض الموافقة على الأدوات» [فرض الموافقة على الأدوات](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/use-toolbox-hosted-agent#enforce-tool-approval).
+- **الشبكات الخاصة.** يدعم Toolbox تكوينات الشبكات الظاهرية للمؤسسات التي
+  تحافظ على حركة المرور داخل شبكتها.
+- **الرؤية.** نظرًا إلى فهرسة الأدوات مركزيًا، ستحصل أخيرًا على قائمة بما
   هو موجود ومن يستخدمه.
 
 ---
 
-## تمارين تطبيقية
+## تمارين عملية
 
-1. **إعادة هيكلة الدرس 4.** عميل الدرس 4 يشفّر أداة Microsoft Learn MCP. ارسم كيف
-   ستنقل تلك الأداة إلى صندوق أدوات `agent-tools` وتُعيد توجيه `main.py` إلى نقطة استهلاك صندوق الأدوات.
-   ما التغييرات في `main.py`؟ ما الذي لم يعد موجودًا هناك؟
-2. **تصميم ترقية إصدار.** تحتاج لإضافة أداة بحث ويب إلى صندوق أدوات حي يستخدمه خمسة
-   عملاء. صف تسلسل الإنشاء → الاختبار → الترويج وشرح لماذا لا يحتاج أي من العملاء الخمسة
-   إلى إعادة نشر.
-3. **اختيار الهويات الموثقة.** لعميل مستضاف يستدعي أداة MCP قائمة على OAuth عبر
-   صندوق الأدوات، أدرج الهويات التي تحتاج إلى دور **Foundry User** ولماذا.
-4. **تعيين حواجز الحماية.** اشرح الفرق بين فلتر محتوى على مستوى النموذج
-   وحاجز حماية في صندوق الأدوات، وقدم سيناريو واحد تحتاج فيه حاجز الحماية في صندوق الأدوات تحديدًا.
+1. **إعادة هيكلة الدرس 4.** يضمّن وكيل الدرس 4 أداة Microsoft Learn MCP برمجيًا. وضّح كيف
+   ستنقل تلك الأداة إلى `agent-tools` Toolbox وتعيد توجيه `main.py` إلى مستهلك Toolbox
+   نقطة النهاية. ما الذي يتغير في `main.py`؟ وما الذي لم يعد موجودًا فيه؟
+2. **تصميم ترقية إصدار.** تحتاج إلى إضافة أداة بحث ويب إلى Toolbox مباشر تستخدمه خمسة
+   وكلاء. صِف تسلسل الإنشاء ← الاختبار ← الترقية واشرح لماذا لا يحتاج أي من الوكلاء الخمسة
+   إلى إعادة النشر.
+3. **اختيار هويات المصادقة.** بالنسبة إلى وكيل مستضاف يستدعي أداة MCP قائمة على OAuth عبر
+   Toolbox، اذكر الهويات التي تحتاج إلى دور **Foundry User** ولماذا.
+4. **موضع ضابط الحماية.** اشرح الفرق بين مرشح المحتوى على مستوى النموذج و
+   ضابط الحماية في Toolbox، واذكر حالة تحتاج فيها إلى ضابط الحماية في Toolbox تحديدًا.
+
+---
+
+## ذو صلة: المهارات
+
+يشارك Toolbox **الأدوات** (الأشياء التي يمكن للوكيل استدعاؤها). أما **المهارة** فتشارك **التعليمات** (حزمة ذات إصدار من المعرفة التي يتبعها الوكيل). [الدرس 14](../lesson-14-memory-and-skills/README.md) ((معاينة)) يقارن بين الاثنين ويوضح كيفية إنشاء مهارة وإدارة إصداراتها.
 
 ---
 
 ## الموارد
 
-- [إنشاء، اختبار، ونشر صندوق أدوات في Foundry](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/toolbox)
-- [فهرس الأدوات — خدمة عملاء Foundry](https://learn.microsoft.com/azure/foundry/agents/concepts/tool-catalog)
-- [إطار عمل Microsoft Agent — موفر Microsoft Foundry (الأدوات)](https://learn.microsoft.com/agent-framework/agents/providers/microsoft-foundry)
-- [نظرة عامة على الحواجز](https://learn.microsoft.com/azure/foundry/guardrails/guardrails-overview)
-- [البدء مع Foundry في VS Code (مجموعة أدوات Foundry)](https://learn.microsoft.com/azure/ai-foundry/how-to/develop/get-started-projects-vs-code)
+- [إنشاء Toolbox واختباره ونشره في Foundry](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/toolbox)
+- [كتالوج الأدوات — Foundry Agent Service](https://learn.microsoft.com/azure/foundry/agents/concepts/tool-catalog)
+- [Microsoft Agent Framework — موفر Microsoft Foundry (الأدوات)](https://learn.microsoft.com/agent-framework/agents/providers/microsoft-foundry)
+- [نظرة عامة على ضوابط الحماية](https://learn.microsoft.com/azure/foundry/guardrails/guardrails-overview)
+- [بدء استخدام Foundry في VS Code (Foundry Toolkit)](https://learn.microsoft.com/azure/ai-foundry/how-to/develop/get-started-projects-vs-code)
 - [بروتوكول سياق النموذج](https://modelcontextprotocol.io/)
+- [نظرة عامة على Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [وكلاء المطالبات في Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [استخدام موائم Microsoft Copilot مع وكلاء المطالبات ((معاينة))](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [إعلان موائم Microsoft Copilot ومرونة الوكلاء المستضافين](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [الوكلاء المدعومون بموائم Microsoft Copilot في Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [قارن بين الوكلاء التصريحيين ووكلاء المحركات المخصصة لـ Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [تكامل Microsoft Agent Framework مع Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 
 ---
 
-**السابق:** [الدرس 5 — عملاء مستضافون في الإنتاج](../lesson-5-hosted-agents-production/README.md)
-&nbsp;·&nbsp; **التالي:** [الدرس 7 — العملاء المتعددون و A2A](../lesson-7-multi-agent-a2a/README.md)
+**السابق:** [الدرس 5 — الوكلاء المستضافون للإنتاج](../lesson-5-hosted-agents-production/README.md)
+&nbsp;·&nbsp; **التالي:** [الدرس 7 — الوكلاء متعددو الأطراف وA2A](../lesson-7-multi-agent-a2a/README.md)
 
 ---
 

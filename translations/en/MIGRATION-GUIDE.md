@@ -1,9 +1,22 @@
 # Migration Guide — Microsoft Foundry Agent Framework (July 2026)
 
 This guide maps the SDK surface the course samples were originally written against
-onto the **current, published** Microsoft Agent Framework packages. Every mapping and
-signature below was verified by introspecting the installed packages
+onto the Microsoft Agent Framework packages used for the **July 2026 migration**. Every mapping and
+signature below was verified at that time by introspecting the installed packages
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
+
+> **SDK snapshot, not a current API reference.** The root `requirements.txt` now selects newer
+> package versions than this recorded migration. Use it for the course environment, and consult
+> the [current Foundry integration reference](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> and [model-provider reference](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
+> before updating SDK calls. The before/after snippets below are historical migration examples.
+
+For the current course, install the component packages in [requirements.txt](../../requirements.txt).
+In particular, don't port the old `client.get_toolbox()` call from the table below:
+use the [runnable Toolbox consumer](../../lesson-6-toolbox/toolbox_agent.py).
+For versioned agent resources rather than local framework agents, compare the
+[saved prompt and managed harness examples](./lesson-2-agent-development/saved-agents/README.md)
+with the [hosted runtime](./lesson-4-agentdeployment/README.md).
 
 > **Why this matters:** with the rebrand to **Microsoft Foundry**, the client surface moved
 > from `agent_framework.azure` (the old `AzureAI*` classes) to **`agent_framework.foundry`**
@@ -144,7 +157,7 @@ in `asyncio.run(...)` or an `async with` context.
 
 ---
 
-## 6. Advanced surfaces this course now uses
+## 6. Advanced surfaces at the time of migration
 
 | Capability | Import |
 |-----------|--------|
@@ -155,7 +168,7 @@ in `asyncio.run(...)` or an `async with` context.
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
 | **Hosted-agent runtime** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **Note.** These snippets are import- and signature-verified against the current packages.
+> **Note.** These snippets were import- and signature-verified against the July 2026 packages above.
 > End-to-end execution additionally requires a Microsoft Foundry project, a deployed chat
 > model, and (for file search) a populated vector store.
 

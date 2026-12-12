@@ -1,295 +1,305 @@
-# Lecția 6: Microsoft Toolbox — Unelte guvernate pentru agenți
+# Lecția 6: Microsoft Toolbox — instrumente guvernate pentru agenți
 
-După [Lecția 5](../lesson-5-hosted-agents-production/README.md) agentul găzduit rulează în
-producție cu stocarea și poziția de guvernanță de care organizația ta are nevoie. Dar uită-te înapoi la agentul din
-Lecția 4: fiecare unealtă era **codificată direct** în `main.py` — URL-ul MCP Microsoft Learn,
-magazinul vectorial pentru căutare în fișiere și așa mai departe. Aceasta funcționează pentru un singur agent. Nu
-se scalează la o organizație cu zeci de agenți și echipe.
+De la [Lecția 5](../lesson-5-hosted-agents-production/README.md) agentul găzduit rulează în
+producție, cu configurația de stocare și guvernanță de care are nevoie organizația ta. Dar privește din nou
+agentul din Lecția 4: fiecare instrument era **codificat direct** în `main.py` — URL-ul MCP Microsoft Learn, depozitul de vectori pentru căutarea fișierelor și așa mai departe. Funcționează pentru un singur agent. Dar
+nu se **extinde** la nivelul unei
+organizații cu zeci de agenți și echipe.
 
-Această lecție introduce **Microsoft Toolbox**: felul în care Foundry îți permite să definești un set curat de
-unelte **o singură dată**, să le gestionezi **centralizat** și să le expui oricărui agent printr-un **singur,
-endpoint guvernat**.
+Această lecție prezintă **Microsoft Toolbox**: modul în care Foundry îți permite să definești un set selectat de
+instrumente **o singură dată,**, să le gestionezi **centralizat**, și să le expui oricărui agent printr-un **singur
+punct final guvernat**. Serviciul [Toolbox este disponibil în general](https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-july-august-2026/);
+instrumentele individuale și integrările client pot avea un statut diferit de lansare.
 
-## Obiectivele de învățare
+## Obiective de învățare
 
-La finalul acestei lecții vei putea:
+La sfârșitul acestei lecții vei putea să:
 
-- Explica problema dispersiei uneltelor pe care Toolbox o rezolvă.
-- Descrie pilonii **Build** și **Consume** și tipurile de unelte pe care le poate conține un toolbox.
-- **Construi** o versiune de toolbox cu Foundry SDK.
-- **Consum** un toolbox de la un agent găzduit Microsoft Agent Framework printr-un singur endpoint MCP.
-- Folosi **versionarea** pentru a livra schimbări ale uneltelor fără modificări de cod sau redeploy-uri ale agentului.
-- Aplica **guvernanță**: RBAC, injectarea de credențiale și politici de tip guardrail (RAI).
+- Explici problema proliferării instrumentelor pe care o rezolvă Toolbox.
+- Descrii cum se construiesc, descoperă, utilizează și guvernează instrumentele toolbox.
+- **Construiești** o versiune de toolbox cu Foundry SDK.
+- **Utilizezi** un toolbox dintr-un agent local Microsoft Agent Framework printr-un singur punct final MCP.
+- Folosești **versiunile** pentru a lansa modificări ale instrumentelor fără modificări de cod ale agentului sau redeploy-uri.
+- Aplici **guvernanța**: RBAC, injectarea acreditărilor și politici de protecție (RAI) .
 
 ---
 
-## Precondiții
+## Cerințe preliminare
 
-1. Terminarea [Lecției 4](../lesson-4-agentdeployment/README.md) și ideal
+1. Ai parcurs [Lecția 4](../lesson-4-agentdeployment/README.md) și, de preferință,
    [Lecția 5](../lesson-5-hosted-agents-production/README.md).
-2. Un proiect **Microsoft Foundry** cu permisiuni pentru a crea și gestiona resurse toolbox.
-3. **Azure CLI** autentificat: `az login`. API-urile Foundry toolbox necesită
-   scope-ul tokenului `https://ai.azure.com/.default` (afișat în codul de mai jos).
-4. **Python 3.12+** cu dependențele cursului instalate (`pip install -r ../requirements.txt`).
-5. O implementare curentă, ne-retrasă de model (de exemplu `gpt-5.1`). Evită GPT-4o / GPT-4.1 retras.
+2. Un proiect **Microsoft Foundry** cu permisiunea de a crea și gestiona resurse toolbox.
+3. **Azure CLI** autentificat: `az login`. Exemplul solicită tokenuri pentru
+   `https://ai.azure.com/.default` folosind identitatea ta de dezvoltator.
+4. **Python 3.12+** cu dependențele cursului instalate (`python -m pip install -r requirements.txt`
+   din rădăcina depozitului).
+5. O implementare de model (de exemplu `gpt-5.1`). În rădăcina depozitului `.env`, setează `FOUNDRY_PROJECT_ENDPOINT`
+   la punctul final al proiectului și `FOUNDRY_MODEL` la numele **implementării**.
 
 ---
 
-## 1. Problema: dispersia uneltelor
+## 1. Problema: proliferarea instrumentelor
 
-Un singur agent poate depinde de multe unelte — API-uri REST, servere MCP, conectori și fluxuri — fiecare
-cu propriul model de autentificare și echipă responsabilă. Pe măsură ce se scalează într-o organizație:
+Un singur agent poate depinde de multe instrumente — API-uri REST, servere MCP, conectori și fluxuri — fiecare
+cu propriul model de autentificare și propria echipă responsabilă. Pe măsură ce extinzi utilizarea la nivelul unei organizații:
 
-- Echipele **reimplementează aceleași unelte** în mod independent.
-- **Credențialele sunt duplicate** între agenți și depozite.
-- **Guvernanța devine inconsistentă** — fiecare agent aplică (sau uită) politicile pe cont propriu.
-- Există **puțină vizibilitate** asupra uneltelor existente sau cine le folosește.
+- Echipele **reimplementează aceleași instrumente** în mod independent.
+- **Acreditările sunt duplicate** între agenți și depozite.
+- **Guvernanța devine inconsistentă** — fiecare agent aplică (sau ignoră) politica în mod independent.
+- Există **puțină vizibilitate** asupra instrumentelor existente și a celor care le folosesc.
 
-Dezvoltatorii trenează — nu pentru că modelele nu ar fi capabile, ci pentru că **integrarea uneltelor devine
+Dezvoltatorii se blochează — nu pentru că modelele nu sunt capabile, ci pentru că **integrarea instrumentelor devine
 blocajul**.
 
 ```mermaid
 flowchart LR
-    subgraph BEFORE["❌ Fără Toolbox"]
-        A1[Agent A] --> W1[API Web + acreditări]
-        A1 --> M1[Server MCP + acreditări]
-        A2[Agent B] --> W2[API Web + din nou acreditări]
-        A2 --> S1[Căutare AI + acreditări]
-        A3[Agent C] --> M2[Server MCP + din nou acreditări]
+    subgraph BEFORE["❌ Without Toolbox"]
+        A1[Agent A] --> W1[Web API + creds]
+        A1 --> M1[MCP server + creds]
+        A2[Agent B] --> W2[Web API + creds again]
+        A2 --> S1[AI Search + creds]
+        A3[Agent C] --> M2[MCP server + creds again]
     end
 
-    subgraph AFTER["✅ Cu Toolbox"]
+    subgraph AFTER["✅ With Toolbox"]
         B1[Agent A] --> TB
         B2[Agent B] --> TB
         B3[Agent C] --> TB
-        TB["Toolbox<br/>(endpoint MCP unic)"] --> T1[Căutare Web]
-        TB --> T2[Server MCP]
-        TB --> T3[Căutare AI Azure]
-        TB -.governed by default.-> G[(Acreditări · Politică · Observabilitate)]
+        TB["Toolbox<br/>(single MCP endpoint)"] --> T1[Web Search]
+        TB --> T2[MCP server]
+        TB --> T3[Azure AI Search]
+        TB -.governed by default.-> G[(Credentials · Policy · Observability)]
     end
 ```
 
-Întreprinderile au deja infrastructura — gateway-uri, sigurante pentru credențiale, politici, observabilitate.
-Ce lipsea era o experiență de dezvoltator care să ambaleze asta într-un ceva **refolosibil,
-descoperibil și guvernat implicit**. Aceasta este Toolbox.
+Întreprinderile au deja infrastructura — gateway-uri, seifuri de acreditări, politici, observabilitate.
+Ce lipsea era o experiență de dezvoltare care să o împacheteze într-un element **reutilizabil,
+ușor de descoperit și guvernat în mod implicit**. Acesta este Toolbox.
 
 ---
 
 ## 2. Ce este un Toolbox
 
-Un **Toolbox** este o **resursă gestionată Foundry**. Definiți o colecție de unelte curată o singură dată, le
-gestionați centralizat în Foundry și le expuneți prin **un singur endpoint compatibil MCP** pe care orice
-agent îl poate consuma. La rulare, platforma gestionează **injectarea credențialelor, reîmprospătarea tokenului și
-aplicarea politicilor întreprinderii**.
+Un **Toolbox** este o **resursă Foundry gestionată**. Definești o singură dată un set selectat de instrumente, le gestionezi
+centralizat în Foundry și le expui prin **un singur punct final compatibil cu MCP** pe care orice
+agent îl poate utiliza. În timpul execuției, platforma gestionează **injectarea acreditărilor, reîmprospătarea tokenurilor și
+aplicarea politicilor de întreprindere**.
 
-Deoarece un toolbox este o resursă gestionată, poți adăuga, elimina sau reconfigura unelte **fără
-a schimba codul agentului** — agentul se conectează mereu la același endpoint.
+Deoarece un toolbox este o resursă gestionată, poți adăuga, elimina sau reconfigura instrumente **fără să
+modifici codul agentului** — agentul se conectează întotdeauna la același punct final.
 
-Toolbox acoperă ciclul de viață al uneltei prin patru piloni; **Build** și **Consume** sunt disponibili
-astăzi:
+Prezentarea generală [Toolbox](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/toolbox-overview)
+descrie patru moduri de a lucra cu instrumentele:
 
-| Pilon | Status | Ce permite |
-|--------|--------|-----------------|
-| **Build** | Disponibil astăzi | Selectează unelte, configurează autentificarea central și publică un toolbox reutilizabil pe care orice echipă îl poate consuma. |
-| **Consume** | Disponibil astăzi | Conectează orice agent la un endpoint compatibil MCP pentru a descoperi dinamic și apela toate uneltele din toolbox. |
+| Componentă | Ce permite |
+|--------|-----------------|
+| **Construire** | Selectează instrumente, configurează conexiunile acestora și publică o versiune. |
+| **Descoperire** | Folosește căutarea instrumentelor pentru a găsi instrumente relevante fără a lista fiecare definiție în fiecare solicitare către model. |
+| **Utilizare** | Conectează un agent la un singur punct final compatibil cu MCP pentru a descoperi și apela instrumente. |
+| **Guvernanță** | Gestionează centralizat accesul, politicile și promovarea versiunilor. |
 
-Suprafața de consum este **deschisă**: orice runtime sau client compatibil MCP poate utiliza un toolbox —
+Suprafața de utilizare este **deschisă:**: orice runtime sau client compatibil cu MCP poate utiliza un toolbox —
 Microsoft Agent Framework, LangGraph, GitHub Copilot, Claude Code, Microsoft Copilot Studio sau
 cod personalizat.
 
-### Tipuri de unelte pe care un toolbox le poate conține
+Toolbox-urile sunt partajate între tipurile de agenți, nu sunt rezervate agenților găzduiți.
+Un agent cu prompt care folosește harness-ul Microsoft Copilot **(în versiune preliminară)** poate apela un toolbox, dar propria sa
+identitate de instanță are nevoie de rolul **Foundry User** în proiect, separat de rolul utilizatorului tău.
+Atribuie acest rol numai după ce agentul există; consultă
+[cerințele preliminare privind identitatea harness-ului](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness#prerequisites).
 
-Web Search · MCP · Azure AI Search · Code Interpreter · File Search · OpenAPI · **Agent-to-Agent
-(A2A)** · Fabric IQ · Tool Search · Work IQ · Browser Automation · Referințe de Skill-uri, plus o
-**politică Guardrail (RAI)** aplicată la nivelul toolbox-ului.
+### Tipuri de instrumente pe care le poate conține un toolbox
 
-> **Sfat:** Adaugă un `description` la **fiecare** unealtă pentru ca modelul să poată alege cea potrivită. Un toolbox
-> permite cel mult **o unealtă fără nume pe tip** — oferă fiecărei instanțe suplimentare a aceluiași tip un
-> `name` unic, altfel vei primi o eroare `invalid_payload`.
+Căutare web · MCP · Azure AI Search · Code Interpreter · File Search · OpenAPI · **Agent-la-agent
+(A2A)** · Fabric IQ · Căutare instrumente · Work IQ · Automatizarea browserului · Referințe la competențe (în versiune preliminară), precum și o
+**barieră de protecție (RAI) politică** aplicată la nivelul toolbox-ului.
+
+> **Sfat:** Folosește nume distincte și descrieri clare, astfel încât modelul să poată distinge instrumente similare.
+> Consultă [ghidul toolbox-ului](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/toolbox)
+> pentru informații despre compatibilitatea cu instrumentele, regiunile, modelele și clienții.
 
 ---
 
 ## 3. Construiește un toolbox
 
-Toolboxurile sunt gestionate cu SDK-urile Foundry (Python/.NET/JavaScript), API-ul REST, `azd` și
-**Microsoft Foundry Toolkit pentru VS Code**. Iată un exemplu în Python (`azure-ai-projects`):
+Cu `azure-ai-projects` pachetul cursului, folosește `project.toolboxes.create_version` și o clasă de instrument specifică toolbox-ului. Exemplul următor publică o versiune care conține căutarea în documentația Microsoft Learn, disponibilă doar pentru citire.
+Căutare în documentația Microsoft Learn.
+Executarea acestuia scrie în proiectul tău Foundry **Dacă deja**. ai un toolbox, omite acest pas și folosește punctul final pentru consumatori.
+Serverul public MCP Learn nu necesită acreditări în serviciul din aval. Pentru un server protejat,
 
 ```python
-from azure.identity import DefaultAzureCredential
+import os
+
 from azure.ai.projects import AIProjectClient
-from azure.ai.projects.models import MCPTool, ToolboxSearchPreviewTool, WebSearchTool
+from azure.ai.projects.models import MCPToolboxTool
+from azure.identity import AzureCliCredential
+from dotenv import load_dotenv
 
-endpoint = "https://<your-foundry-account>.services.ai.azure.com/api/projects/<your-project>"
-project = AIProjectClient(endpoint=endpoint, credential=DefaultAzureCredential())
-
-toolbox_version = project.toolboxes.create_toolbox_version(
-    name="agent-tools",
-    description="Web search + an MCP server + tool search",
-    tools=[
-        WebSearchTool(),
-        MCPTool(
-            server_label="myserver",
-            server_url="https://your-mcp-server.example.com",
-            require_approval="never",
-            project_connection_id="my-key-auth-connection",  # acreditările trăiesc în Foundry
-        ),
-        ToolboxSearchPreviewTool(),
-    ],
-)
-print(f"Created toolbox: {toolbox_version.name}, version: {toolbox_version.version}")
+load_dotenv()
+with AzureCliCredential() as credential, AIProjectClient(
+    endpoint=os.environ["FOUNDRY_PROJECT_ENDPOINT"], credential=credential
+) as project:
+    version = project.toolboxes.create_version(
+        name="agent-tools",
+        tools=[
+            MCPToolboxTool(
+                server_label="learn",
+                server_url="https://learn.microsoft.com/api/mcp",
+                allowed_tools=["microsoft_docs_search"],
+                require_approval="always",
+            )
+        ],
+    )
+    print(version.name, version.version)
 ```
 
-Observă ce **nu** faci: nu stochezi secrete în agent. Credințialele sunt deținute de o conexiune Foundry
-(`project_connection_id`) și injectate de platformă la momentul apelului.
-
-> **Notă de previzualizare.** Managementul Toolbox-ului (crearea/actualizarea versiunilor) este o funcționalitate în previzualizare.
-> Operațiile `project.toolboxes.*` prezentate mai sus sunt livrate în SDK-urile preview, API-ul REST, `azd`,
-> și **Foundry Toolkit pentru VS Code** — nu sunt incluse în `azure-ai-projects` fixat folosit
-> în restul acestui curs. Consideră fragmentul de cod de mai sus ca forma pasului Build; pentru
-> un traseu cu click, creează toolbox-ul în **portalul Foundry** sau **Foundry Toolkit**. Pasul
-> **Consume** de mai jos funcționează cu SDK-ul fixat al cursului astăzi.
+configurează o
+conexiune **Foundry** și fă referire la aceasta prin `project_connection_id`; nu pune o cheie API
+în agentul tău. Poți gestiona toolbox-urile și cu API-ul REST, `azd`, sau cu Foundry Toolkit.
 
 ---
 
-## 4. Consumă un toolbox din agentul tău
+## 4. Utilizează un toolbox din agentul tău
 
-Un toolbox expune un **endpoint MCP**. Există două modele:
+Un toolbox expune un **punct final MCP**. Există două modele:
 
-| Rol | Endpoint | Când să folosești |
+| Rol | Punct final | Când se folosește |
 |------|----------|-------------|
-| **Consumator Toolbox** | `{project_endpoint}/toolboxes/{name}/mcp?api-version=v1` | Conectează agenți. Servește întotdeauna **versiunea implicită**. |
-| **Dezvoltator Toolbox** | `{project_endpoint}/toolboxes/{name}/versions/{version}/mcp?api-version=v1` | Testează o versiune specifică înainte de a o promova. |
+| **Consumator de toolbox** | `{project_endpoint}/toolboxes/{name}/mcp?api-version=v1` | Conectează agenți. Oferă întotdeauna **versiunea implicită**. |
+| **Dezvoltator de toolbox** | `{project_endpoint}/toolboxes/{name}/versions/{version}/mcp?api-version=v1` | Testează o anumită versiune înainte de a o promova. |
 
-> **Conectează agenții la endpointul *consumer*.** Pentru că servește întotdeauna versiunea implicită, tu
+> **Conectează agenții la punctul final pentru *consumatori* Deoarece oferă întotdeauna versiunea implicită, poți.** promova versiuni noi
+> fără a modifica codul agentului sau a-l redeplasa **Conectează agentul local**.
 
-> poate promova versiuni noi **fără a modifica codul agentului sau a realoca**.
+### folosește
 
-### Integrarea cu un agent găzduit Microsoft Agent Framework
-
-Reamintiți-vă că agentul din Lecția 4 a adăugat un singur instrument MCP hardcodificat cu `client.get_mcp_tool(...)`. Cu
-Toolbox, în schimb, direcționați **un singur** `MCPStreamableHTTPTool` către endpoint-ul toolbox — iar agentul
-primește **fiecare** instrument din toolbox, guvernat central:
+[`toolbox_agent.py`](../../../lesson-6-toolbox/toolbox_agent.py) , furnizat de pachetul `FoundryToolbox`în versiune preliminară
+. Spre deosebire de un instrument MCP găzduit și apelat de serviciul modelului, `agent-framework-foundry-hosting` acest adaptor rulează în procesul agentului tău. Autentifică
+atât **descoperirea instrumentelor, cât și apelurile către instrumente** și transformă setările de aprobare pentru fiecare instrument din toolbox în solicitări de aprobare Agent Framework.
+Setează aceste variabile în rădăcina depozitului
 
 ```python
-import httpx
-from azure.identity import DefaultAzureCredential, get_bearer_token_provider
-from agent_framework import MCPStreamableHTTPTool
+from agent_framework.foundry import FoundryChatClient, FoundryToolbox
 
-# Auth: Cutia de unelte Foundry necesită domeniul https://ai.azure.com/.default
-credential = DefaultAzureCredential()
-token_provider = get_bearer_token_provider(credential, "https://ai.azure.com/.default")
-http_client = httpx.AsyncClient(auth=_ToolboxAuth(token_provider), timeout=120.0)
-
-TOOLBOX_ENDPOINT = os.environ["TOOLBOX_ENDPOINT"]  # injectat de platformă la rulare
-
-mcp_tool = MCPStreamableHTTPTool(
-    name="toolbox",
-    url=TOOLBOX_ENDPOINT,
-    http_client=http_client,
-    load_prompts=False,
-)
-
-agent = chat_client.as_agent(
-    name="my-toolbox-agent",
-    instructions="You are a helpful assistant with access to Foundry toolbox tools.",
-    tools=[mcp_tool],
-)
+# In the sample, `credential` is your AzureCliCredential and `endpoint` is TOOLBOX_ENDPOINT.
+toolbox = FoundryToolbox(credential, url=endpoint)
+agent = FoundryChatClient(credential=credential).as_agent(name="ToolboxAgent", tools=[toolbox])
 ```
 
-`.env` corespunzător (notă: folosiți un model **actual** precum `gpt-5.1`, **nu** modelul retras
-`gpt-4o`):
+. Folosește punctul final HTTPS de încredere al propriului toolbox: `.env`adaptorul trimite un token bearer Foundry către acel URL.
+Verifică mai întâi
 
 ```env
 FOUNDRY_PROJECT_ENDPOINT=https://<account>.services.ai.azure.com/api/projects/<project>
 TOOLBOX_ENDPOINT=https://<account>.services.ai.azure.com/api/projects/<project>/toolboxes/agent-tools/mcp?api-version=v1
-AZURE_AI_MODEL_DEPLOYMENT_NAME=gpt-5.1
+FOUNDRY_MODEL=gpt-5.1
 ```
 
-> **Verificați mai întâi.** Înainte de a conecta complet agentul, conectați un MCP client SDK (`pip install mcp`) la
-> endpoint-ul **specific versiunii** și listați instrumentele pentru a confirma încărcarea așa cum vă așteptați.
+> **Folosește un client MCP autentificat cu punctul final specific versiunii.** și **pentru a inspecta numele instrumentelor. Listarea confirmă descoperirea, nu accesul la serviciile din aval: testează un** apel de instrument doar pentru citire înainte de a promova versiunea.
+> `tools/list` Rulează exemplul de utilizare
+> Din rădăcina depozitului:
 
-### Rulați exemplul consume
+### Deschide URL-ul DevUI local afișat pentru portul
 
-Această lecție trimite un exemplu consumabil rulabil, [`toolbox_agent.py`](../../../lesson-6-toolbox/toolbox_agent.py). Folosește
-același tipar `FoundryChatClient.get_mcp_tool(...)` pe care l-ați învățat în Lecția 2, dar indică un singur
-instrument MCP către endpoint-ul dumneavoastră **toolbox** — astfel agentul primește toate instrumentele guvernate din toolbox:
+Dacă ți se solicită, folosește tokenul DevUI afișat în
 
 ```bash
-# În fișierul tău .env, setează TOOLBOX_ENDPOINT la endpoint-ul consumatorului tău de toolbox, apoi:
 python lesson-6-toolbox/toolbox_agent.py
 ```
 
-Deschideți URL-ul afișat `http://localhost:8096` și puneți o întrebare care să folosească unul dintre
-instrumentele din toolbox. Adăugați sau actualizați un instrument în toolbox și întrebați din nou — **fără a modifica acest
-cod** — pentru a vedea guvernarea centrală și versionarea în acțiune.
+terminal; acesta este valabil numai pentru această sesiune locală. Pentru exemplul de mai sus, solicită „Caută în Microsoft **8096**. Learn condițiile preliminare pentru un toolbox Foundry.” Verifică numele și argumentele instrumentului înainte de
+a aproba căutarea. Dacă descoperirea sau apelul returnează
+sau
+, verifică ce identitate accesează toolbox-ul și, separat, ce conexiune accesează serviciul din aval. `401` Pentru a verifica configurația exemplului `403`fără Azure,
+rulează
+
+Acesta folosește un server MCP cu loopback și un token sintetic, nu un proiect Foundry. **Pentru a verifica configurarea exemplului**, fără Azure, rulează `python -m unittest discover -s tests -p test_toolbox_a2a.py`.
+Folosește un server MCP cu loopback și un token sintetic, nu un proiect Foundry.
 
 ---
 
-## 5. Versionare: livrarea în siguranță a schimbărilor la instrumente
+## 5. Controlul versiunilor: lansează în siguranță modificări ale instrumentelor
 
-Versionarea toolbox-ului vă oferă control explicit asupra momentului în care schimbările își fac efectul:
+Versiunile Toolbox îți oferă control explicit asupra momentului în care intră în vigoare modificările:
 
-1. **Creați** o nouă versiune de toolbox cu setul actualizat de instrumente.
-2. **Testați** versiunea la endpoint-ul specific versiunii (dezvoltator).
-3. **Promovați** versiunea la `default_version` când sunteți gata.
+1. **Creează** o versiune nouă de toolbox cu setul actualizat de instrumente.
+2. **Testeaz-o** folosind punctul final specific versiunii pentru (dezvoltatori) .
+3. **Promoveaz-o** la `default_version` când ești gata.
 
-Fiecare agent indicat către endpoint-ul **consumer** preia automat versiunea promovată — **fără
-modificări de cod, fără realocare**. (Prima versiune creată este promovată automat la valoarea implicită.)
+Fiecare agent conectat la punctul final pentru **consumatori** preia automat versiunea promovată — **fără
+modificări de cod și fără redeploy**. (Prima versiune pe care o creezi este promovată automat la versiunea implicită.)
 
-Aceasta este echivalentul guvernării instrumentelor cu un deploy blue/green: validați o schimbare izolat,
-apoi schimbați valoarea implicită pentru toți consumatorii simultan.
+Acesta este echivalentul guvernanței instrumentelor cu o implementare albastră/și verde: validezi o modificare în izolare,
+apoi schimbi versiunea implicită pentru toți consumatorii deodată.
 
 ---
 
-## 6. Guvernare: cum Toolbox îmbunătățește controlul
+## 6. Guvernanță: cum îmbunătățește Toolbox controlul
 
-Toolbox este **guvernat implicit**. Pârghiile de guvernare pe care trebuie să le cunoașteți:
+Toolbox este **guvernat în mod implicit**. Mecanismele de guvernanță pe care trebuie să le cunoști:
 
-- **RBAC.** Acordați rolul **Foundry User** pe proiect fiecărei identități: **dezvoltatorului** care
-  gestionează versiunile toolbox, **identitatea gestionată a agentului** (pentru agenții găzduiți care apelează instrumente la
-  runtime) și, pentru fluxurile OAuth, **utilizatorul final** a cărei identitate este proxy-uită.
-- **Credențiale centralizate.** Credențialele instrumentelor trăiesc în conexiunile Foundry, nu în codul agentului
-  sau fișierele `.env`. Platforma le injectează și reînnoiește token-urile la runtime.
-- **Reguli de siguranță (politica RAI).** Atașați o politică AI responsabilă numită unei versiuni de toolbox prin
+- **RBAC.** Acordă rolul **Foundry User** în proiectul toolbox-ului **dezvoltatorului** care
+  gestionează versiunile și, pentru fluxurile OAuth, fiecărui **utilizator final** a cărui identitate este intermediată.
+  Agenții cu prompt au nevoie de această atribuire și pentru propria identitate de instanță. Pentru agenții găzduiți,
+  verifică identitatea apelantă și cerințele de autentificare ale conexiunii, în loc să presupui
+  că permisiunile tale de dezvoltator se aplică și în runtime.
+- **Acreditări centralizate.** Acreditările instrumentelor sunt păstrate în **conexiunile**, Foundry, nu în codul agentului
+  sau în `.env` fișiere. Platforma le injectează și reîmprospătează tokenurile în timpul execuției.
+- **Bariere de protecție (Politica RAI).** Atașează o politică de inteligență artificială responsabilă, cu nume, unei versiuni de toolbox prin
   `policies.rai_config.rai_policy_name`. Aceasta rulează la **nivelul toolbox-ului**, independent de orice
-  filtru de conținut la nivel de model, filtrând intrările și ieșirile instrumentelor.
-- **Aprobare MCP.** Controlul `require_approval` pentru fiecare instrument MCP determină dacă apelul necesită aprobare —
-  același concept de flux de lucru de aprobare pe care l-ați văzut în [Lecția 5 §7](../lesson-5-hosted-agents-production/README.md#7-hosted-mcp-tools--approval-workflows).
-- **Rețea privată.** Toolbox suportă configurații de rețea virtuală pentru întreprinderi care
-  păstrează traficul în interiorul rețelei lor.
-- **Vizibilitate.** Deoarece instrumentele sunt catalogate central, aveți în sfârșit un inventar al ceea ce
-  există și cine îl utilizează.
+  filtru de conținut la nivel de model, verificând intrările și ieșirile instrumentelor.
+- **Aprobarea MCP.** `tools/list` raportează politica aplicată fiecărui instrument. Punctul final toolbox **nu**
+  blochează `tools/call` apelurile `require_approval="always"`: **runtime-ul agentului** trebuie să se oprească și să aștepte
+  decizia utilizatorului înainte de fiecare apel. Nu suprascrie politica de metadate a adaptorului cu opțiunea generală „nu solicita niciodată”. Consultă
+  Aplicarea aprobării instrumentelor [Rețelistică privată](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/use-toolbox-hosted-agent#enforce-tool-approval).
+- **Toolbox acceptă configurații de rețea virtuală pentru întreprinderile care.** își mențin traficul în interiorul rețelei.
+  Vizibilitate
+- **Deoarece instrumentele sunt catalogate centralizat, ai în sfârșit un inventar al elementelor care.** există și al utilizatorilor acestora.
+  Exerciții practice
 
 ---
 
-## Exerciții practice
+## Refactorizează Lecția 4
 
-1. **Refactorizați Lecția 4.** Agentul din Lecția 4 încorporează hardcodificat instrumentul Microsoft Learn MCP. Conturați cum ați
-   muta acel instrument într-un toolbox `agent-tools` și ați redirecționa `main.py` către endpoint-ul de consum al toolbox-ului.
-   Ce modificări apar în `main.py`? Ce nu mai trăiește acolo?
-2. **Proiectați un bump de versiune.** Trebuie să adăugați un instrument Web Search într-un toolbox live folosit de cinci
-   agenți. Descrieți secvența creării → testării → promovării și explicați de ce niciunul dintre cei cinci agenți
-   nu trebuie realocat.
-3. **Alegeți identitățile de autentificare.** Pentru un agent găzduit care apelează un instrument MCP bazat pe OAuth printr-un
-   toolbox, listați ce identități au nevoie de rolul **Foundry User** și de ce.
-4. **Plasarea regulii de siguranță.** Explicați diferența dintre un filtru de conținut la nivel de model și o
-   regulă de toolbox și dați un scenariu în care aveți nevoie special de regula toolbox.
-
----
-
-## Resurse
-
-- [Creați, testați și implementați un toolbox în Foundry](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/toolbox)
-- [Catalog de instrumente — Foundry Agent Service](https://learn.microsoft.com/azure/foundry/agents/concepts/tool-catalog)
-- [Microsoft Agent Framework — furnizor Microsoft Foundry (instrumente)](https://learn.microsoft.com/agent-framework/agents/providers/microsoft-foundry)
-- [Prezentare generală a regulilor de siguranță](https://learn.microsoft.com/azure/foundry/guardrails/guardrails-overview)
-- [Începeți cu Foundry în VS Code (Foundry Toolkit)](https://learn.microsoft.com/azure/ai-foundry/how-to/develop/get-started-projects-vs-code)
-- [Model Context Protocol](https://modelcontextprotocol.io/)
+1. **Agentul din Lecția 4 codifică direct instrumentul MCP Microsoft Learn. Schițează cum ai.** muta instrumentul într-un
+   toolbox și ai redirecționa `agent-tools` către punctul final pentru consumatori al toolbox-ului `main.py` . Ce se schimbă în
+   ? Ce nu mai este păstrat acolo? `main.py`Proiectează o actualizare de versiune
+2. **Trebuie să adaugi un instrument Căutare web într-un toolbox activ folosit de cinci.** agenți. Descrie secvența creare → testare → promovare și explică de ce niciunul dintre cei cinci agenți
+   nu trebuie redeplasat.
+   Alege identitățile de autentificare
+3. **Pentru un agent găzduit care apelează un instrument MCP bazat pe OAuth printr-un.** toolbox, enumeră identitățile care au nevoie de rolul
+   Foundry User **și explică de ce.** Amplasarea barierei de protecție
+4. **Explică diferența dintre un filtru de conținut la nivel de model și o.** barieră de protecție toolbox și oferă un scenariu în care ai nevoie în mod special de bariera de protecție toolbox.
+   Legat de: competențe
 
 ---
 
-**Anterior:** [Lecția 5 — Agenți găzduiți în producție](../lesson-5-hosted-agents-production/README.md)
-&nbsp;·&nbsp; **Următor:** [Lecția 7 — Multi-Agent & A2A](../lesson-7-multi-agent-a2a/README.md)
+## Un toolbox partajează
+
+instrumente **acțiuni pe care le poate apela un agent** (. O)competență **partajează** instrucțiuni **un pachet versionat de cunoștințe pe care agentul îl urmează** (Lecția 14). [în versiune preliminară](../lesson-14-memory-and-skills/README.md) (compară cele două și arată cum se creează și se versionează o competență.) Resurse
+
+---
+
+## Creează, testează și implementează un toolbox în Foundry
+
+- [Catalog de instrumente — Foundry Agent Service](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/toolbox)
+- [Microsoft Agent Framework — furnizor Microsoft Foundry](https://learn.microsoft.com/azure/foundry/agents/concepts/tool-catalog)
+- [instrumente (Prezentarea generală a barierelor de protecție)](https://learn.microsoft.com/agent-framework/agents/providers/microsoft-foundry)
+- [Începe să folosești Foundry în VS Code](https://learn.microsoft.com/azure/foundry/guardrails/guardrails-overview)
+- [Foundry Toolkit (Model Context Protocol)](https://learn.microsoft.com/azure/ai-foundry/how-to/develop/get-started-projects-vs-code)
+- [Prezentarea generală a Foundry Agent Service](https://modelcontextprotocol.io/)
+- [Agenți cu prompt în Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Folosește harness-ul Microsoft Copilot cu agenți cu prompt](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [în versiune preliminară (Anunțul Microsoft Copilot harness și reziliența agenților găzduiți)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Agenți bazați pe Microsoft Copilot harness în Copilot Studio](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agenți bazați pe Microsoft Copilot harness în Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Comparați agenții declarativi și agenții cu motor personalizat pentru Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Integrarea Microsoft Agent Framework cu Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+
+---
+
+**Anterior:** [Lecția 5 — Agenți găzduiți pentru producție](../lesson-5-hosted-agents-production/README.md)
+&nbsp;·&nbsp; **Următorul:** [Lecția 7 — Multi-Agent & A2A](../lesson-7-multi-agent-a2a/README.md)
 
 ---
 

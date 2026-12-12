@@ -1,122 +1,170 @@
-# 4. Lecke: Ügynök telepítése Microsoft Foundry tárhelyes ügynökökkel + ChatKit
+# 4. lecke: Ügynök üzembe helyezése Microsoft Foundry hosted agents és ChatKit segítségével
 
-Ez a lecke bemutatja, hogyan lehet egy eszközhasználó ügynököt telepíteni a Microsoft Foundry-ra tárhelyes ügynökként, és létrehozni egy ChatKit-alapú frontend felületet a vele való interakcióhoz.
+Ez a lecke bemutatja, hogyan helyezhetünk üzembe egy eszközöket használó ügynököt a Microsoft Foundryban hosztolt ügynökként, és hogyan hozhatunk létre ChatKit-alapú felhasználói felületet a használatához.
 
 ## Architektúra
 
-A tárhelyes ügynök egy **egyedi `DevOnboardingAgent`** (a `gpt-5.1` modellen fut), amely fejlesztői beilleszkedési kérdésekre válaszol két tárhelyes eszköz segítségével: egy **File Search** eszközzel az alkalmazott-könyvtár vektor tárolón, és a **Microsoft Learn MCP** eszközzel. Egy ChatKit React frontend a FastAPI backenddel kommunikál, amely az ügynököt a Foundry **Responses API**-n keresztül hívja meg.
+A hosztolt ügynök egy **egyetlen `DevOnboardingAgent`** (futtatási környezet: `gpt-5.1`) amely a fejlesztők beléptetésével kapcsolatos kérdésekre válaszol két hosztolt eszköz segítségével: az egyik a **File Search** eszköz, amely az alkalmazotti címtár vektortárában keres, a másik pedig a **Microsoft Learn MCP** eszköz. A ChatKit React felhasználói felület egy FastAPI háttérrendszerrel kommunikál, amely a Foundry **Responses API**.
 
 ```mermaid
 flowchart TD
-    U["User's Browser<br/>ChatKit React frontend<br/>localhost:3000"] -->|HTTP / SSE| B["ChatKit háttérrendszer<br/>FastAPI + SQLite adatbázis<br/>localhost:8001"]
-    B -->|Foundry válaszok API| A
+    U["User's Browser<br/>ChatKit React frontend<br/>localhost:3000"] -->|HTTP / SSE| B["ChatKit Backend<br/>FastAPI + SQLite store<br/>localhost:8001"]
+    B -->|Foundry Responses API| A
 
-    subgraph F["Microsoft Foundry (Felügyelt Ügynök)"]
+    subgraph F["Microsoft Foundry (Hosted Agent)"]
         A["DevOnboardingAgent<br/>model: gpt-5.1"]
-        A --> T1["Fájlkereső eszköz<br/>alkalmazotti nyilvántartás vektortár"]
-        A --> T2["Microsoft Learn MCP eszköz<br/>learn.microsoft.com/api/mcp"]
+        A --> T1["File Search tool<br/>employee-directory vector store"]
+        A --> T2["Microsoft Learn MCP tool<br/>learn.microsoft.com/api/mcp"]
     end
 ```
 
 ## Előfeltételek
 
-1. **Microsoft Foundry projekt** a North Central US régióban
-2. **Azure CLI** bejelentkezve (`az login`)
-3. **Azure Developer CLI** (`azd`) telepítve
-4. **Python 3.12+** és **Node.js 18+**
-5. **Vektor tároló** létrehozva alkalmazotti adatokkal
+1. **Microsoft Foundry-projekt** egy olyan régióban, amely támogatja a hosztolt ügynököket és a használt eszközöket
+   (A kurzus példája a North Central US régiót használja; ellenőrizze az [aktuális rendelkezésre állást](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents))
+2. **Azure CLI** hitelesítve (`az login`)
+3. **Azure Developer CLI** (`azd`) a Microsoft Foundry bővítménnyel az ajánlott üzembe helyezéshez
+4. **Python 3.13** a hosztolt futtatókörnyezethez (A ChatKit a Python 3.12-t is támogatja), valamint **Node.js 22.12+** a Vite-hoz
+5. Egy `gpt-5.1` telepítés és egy alkalmazotti címtárat tartalmazó vektortár **ugyanabban a projektben**. Szükség esetén használja a [kurzus vektortár-beállító szkriptjét](../../../setup_vector_store.py) a beállításhoz.
+6. A **Foundry Project Manager** szerepkör az üzembe helyezéshez, valamint megfelelő modell- és eszközhozzáférés az ügynök identitása számára. Lásd: [hosztolt ügynökök jogosultságai](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions).
 
 ## Gyors kezdés
 
-### 1. Állítsd be a környezeti változókat
+> **Miért hosztolt ügynök?** A promptügynök lehetővé teszi, hogy a Foundry egy modellből, utasításokból
+> és támogatott eszközökből álló konfigurációt futtasson; a hosztolt ügynök a saját kódját és keretrendszerét futtatja.
+> Ebben a kurzusban a Microsoft Agent Framework vezérlése, a függőségek és a későbbi
+> feladatátadások a saját kezelésünkben maradnak, míg a hosztolást a Foundry kezeli.
+> Az alábbi üzembe helyezés egyetlen, eszközöket használó beléptetési ügynökkel indul, nem a 2–3. lecke teljes,
+> több ügynökös munkafolyamatával.
+> Tekintse át újra az [Ügynöktípus kiválasztása az 1. leckében](../lesson-1-agent-design/README.md#choosing-an-agent-type)
+> című részt, mielőtt futtatókörnyezetet választ a saját feladatához.
+
+### 1. Környezeti változók beállítása
 
 ```bash
 cd lesson-4-agentdeployment
 cp .env.example .env
-# Szerkeszd a .env fájlt a Microsoft Foundry projekt részleteivel
+# Set AZURE_AI_PROJECT_ENDPOINT, VECTOR_STORE_ID and the actual MODEL_DEPLOYMENT name.
 ```
 
-### 2. Telepítsd a tárhelyes ügynököt
+### 2. A hosztolt ügynök üzembe helyezése
 
-**A lehetőség A: Azure Developer CLI használata (ajánlott)**
+**A lehetőség: A forrás üzembe helyezése ezzel: `azd` (ajánlott; nem szükséges Docker vagy rendszerleíró adatbázis).** Kezdje itt:
+`lesson-4-agentdeployment`. A jegyzék a meglévő projektet és modellt használja; ne hozzon létre
+új projektet kizárólag a példa futtatásához. Az `azd` 1.40.2 verziójával és a `azure.ai.agents` 1.3.1
+bővítménnyel egy nem interaktív Python-projektváz alapértelmezés szerint kódalapú üzembe helyezést használ. Itt a sablon
+már ezt választja: a `codeConfiguration` a Python 3.13-at adja meg, az `main.py`. `azd deploy` pedig feltölti
+a forrást távoli buildeléshez; **nem** buildeli a mellette lévő Dockerfile-t. A szolgáltatás
+[`.agentignore`](../../../lesson-4-agentdeployment/hosted-agent/.agentignore) kizárja a feltöltésből a virtuális környezetet, a `.env` fájlokat és
+egyéb helyi elemeket. Az üzembe helyezés és a meghívások költségekkel járhatnak.
 
 ```bash
-cd hosted-agent
+azd ext install microsoft.foundry
 azd auth login
-azd agent deploy
+azd ai agent init --template ./hosted-agent/azure.yaml --src ./onboarding-deploy \
+  --agent-name "<your-unique-agent-name>" --project-id "<existing-foundry-project-ARM-ID>" \
+  --model-deployment "<existing-gpt-5.1-deployment-name>" --no-prompt
+cd onboarding-deploy
+azd env set MODEL_DEPLOYMENT "<existing-gpt-5.1-deployment-name>"
+azd env set VECTOR_STORE_ID "<employee-directory-vector-store-id>"
+azd deploy --no-prompt
+azd ai agent show --output json
+azd ai agent doctor
 ```
 
-**B lehetőség: Docker + Azure Container Registry használata**
+Használjon új célkönyvtárat ehhez: `init`; a későbbi `azd` parancsokat ebben az inicializált másolatban futtassa, és az ügynököt is itt
+módosítsa. A projekt **erőforrás-azonosítóját** használja ehhez: `--project-id`, ne a HTTPS API-végpontját.
+Az üzembe helyezés a `azd` környezetet olvassa be, **nem** a lecke `.env`fájlját. A Foundry biztosítja a `FOUNDRY_PROJECT_ENDPOINT`;
+értékét, a jegyzék pedig a modell és a vektortár értékeit. Várja meg, amíg a verzió állapota
+**active**, lesz, majd állítsa be a `HOSTED_AGENT_NAME` értékét a lecke `.env` fájljában az **üzembe helyezett ügynök nevére**
+innen: `show`. Ha valaki más ügynöknevét használja, annak az ügynöknek egy új verzióját hozza létre.
+A végpont, a munkamenetfájlok és a naplók vizsgálatáról lásd: [Üzembe helyezett hosztolt
+ügynök működtetése](../lesson-5-hosted-agents-production/README.md#operate-a-deployed-hosted-agent).
+Lásd még: [hosztolás az Agent Frameworkkel](https://learn.microsoft.com/azure/foundry/how-to/develop/framework-hosted-agents).
+
+**B lehetőség: Saját Linux-konténer regisztrálása.** Használjon meglévő rendszerleíró adatbázist. Feltöltési jogosultságra van szüksége,
+a Foundry-projekt felügyelt identitásának pedig **AcrPull** (vagy **Container Registry Repository
+Reader** szerepkörre egy ABAC-kompatibilis rendszerleíró adatbázisban). Lásd: [konténerkövetelmények és jogosultságok](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent).
+Állítsa be a `IMAGE_URI` értékét a lecke `.env` fájljában a rendszerleíró adatbázis bejelentkezési kiszolgálójára, az adattárra és egy egyedi címkére.
+Innen: `lesson-4-agentdeployment`:
 
 ```bash
 cd hosted-agent
-
-# A konténer építése
-docker build -t developer-onboarding-agent:latest .
-
-# Címke az ACR-hez
-docker tag developer-onboarding-agent:latest <your-acr>.azurecr.io/developer-onboarding-agent:latest
-
-# Feltöltés az ACR-be
+python -m venv .venv
+source .venv/bin/activate  # PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 az acr login --name <your-acr>
-docker push <your-acr>.azurecr.io/developer-onboarding-agent:latest
-
-# Telepítés a Microsoft Foundry portál vagy SDK segítségével
+python deploy.py --build  # build linux/amd64, push and register; use --deploy if already pushed
+python deploy.py --status <returned-version>
 ```
 
-### 3. Indítsd el a ChatKit backend-et
+A Foundry minden regisztrált verziót automatikusan kiépít. Az opcionális [registry Bicep](../../../lesson-4-agentdeployment/hosted-agent/infra/main.bicep)
+csak egy ACR-t és egy erőforráscsoportot hoz létre; nem konfigurálja a Foundryt, és nem rendel hozzá rendszerleíróadatbázis-szerepköröket.
+
+### 3. A ChatKit háttérrendszer indítása
+
+Egy **új terminálban az adattár gyökérkönyvtárában**:
 
 ```bash
-cd chatkit-server
+cd lesson-4-agentdeployment/chatkit-server
 python -m venv .venv
-source .venv/bin/activate  # Windows rendszeren: .venv\Scripts\activate
-pip install -r requirements.txt
+source .venv/bin/activate  # PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python app.py
 ```
 
-A szerver elindul a `http://localhost:8001` címen
+A kiszolgáló betölti a `../.env`fájlt. Keresse fel a `http://127.0.0.1:8001/health` címet a helyi készenléti állapot ellenőrzéséhez
+a Foundry meghívása nélkül. Üzenet küldésekor a rendszer az Ön fejlesztői identitását és a megnevezett ügynök alapértelmezett kiadását
+használja. A ChatKit saját helyi SQLite-átiratot tart fenn, és minden fordulóban elküldi
+a legutóbbi üzeneteket.
 
-### 4. Indítsd el a ChatKit frontend-et
+### 4. A ChatKit felhasználói felület indítása
+
+Egy másik **új terminálban az adattár gyökérkönyvtárában**:
 
 ```bash
-cd chatkit-server/frontend
-npm install
+cd lesson-4-agentdeployment/chatkit-server/frontend
+npm ci
 npm run dev
 ```
 
-A frontend elindul a `http://localhost:3000` címen
+Nyissa meg: `http://localhost:3000`. A Vite a `/chatkit` kéréseit ide továbbítja: `127.0.0.1:8001`; ha módosítja a
+háttérrendszer portját, állítsa be ezt: `BACKEND_URL` a Vite indításakor. Mindkét kiszolgáló **egyetlen felhasználóra tervezett helyi bemutató**.
+Ne tegye elérhetővé a proxyt vagy a háttérrendszert más felhasználók számára. Éles környezetben hitelesítésre, felhasználóspecifikus
+tárolókörnyezetre, azonos eredetű `/chatkit` útvonalra és a felhasználói felület buildelésekor regisztrált nyilvános `VITE_CHATKIT_API_DOMAIN_KEY`
+azonosítóra van szükség. A böngészőnek az OpenAI ChatKit CDN-hez is hozzá kell férnie.
 
-### 5. Teszteld az alkalmazást
+### 5. Az alkalmazás tesztelése
 
-Nyisd meg a `http://localhost:3000` webcímet a böngésződben, és próbáld ki ezeket a lekérdezéseket:
+Nyissa meg ezt: `http://localhost:3000` a böngészőben, és próbálja ki ezeket a kérdéseket:
 
-**Alkalmazotti keresés:**
-- "Új vagyok itt! Dolgozott már valaki a Microsoftnál?"
-- "Kinek van tapasztalata Azure Functions-ben?"
+**Alkalmazottak keresése:**
+- „Új vagyok itt!! Dolgozott már valaki a Microsoftnál?”
+- „Kinek van tapasztalata az Azure Functions használatában?”
 
-**Tanulási források:**
-- "Hozz létre egy tanulási útvonalat Kuberneteshez"
-- "Milyen tanúsítványokat érdemes szerezni felhőarchitektúrához?"
+**Tanulási erőforrások:**
+- „Készíts tanulási tervet a Kuberneteshez”
+- „Milyen tanúsítványokat érdemes megszereznem a felhőarchitektúrához?”
 
-**Kódolási segítség:**
-- "Segíts Python kódot írni CosmosDB-hez való kapcsolódáshoz"
-- "Mutasd meg, hogyan készítsünk Azure Function-t"
+**Segítség a programozáshoz:**
+- „Segíts Python-kódot írni a CosmosDB-hez való csatlakozáshoz”
+- „Mutasd meg, hogyan hozhatok létre Azure Functiont”
 
-**Több ügynök lekérdezések:**
-- "Cloud mérnökként kezdek. Kivel kellene kapcsolatot teremtenem és mit tanuljak?"
+**Két eszközt érintő kérdések:**
+- „Felhőmérnökként kezdek dolgozni. Kikkel érdemes kapcsolatba lépnem, és mit tanuljak?”
 
-## Projekt struktúra
+## A projekt felépítése
 
 ```
 lesson-4-agentdeployment/
 ├── .env.example                 # Environment variables template
-├── implementation-plan.md       # Detailed implementation guide
 ├── README.md                    # This file
 ├── hosted-agent/               # Microsoft Foundry hosted agent
-│   ├── main.py                 # Multi-agent workflow implementation
+│   ├── main.py                 # Single tool-using onboarding agent
 │   ├── requirements.txt        # Python dependencies
 │   ├── Dockerfile              # Container definition
-│   └── agent.yaml              # Agent deployment configuration
+│   ├── deploy.py               # Optional SDK container registration
+│   └── azure.yaml              # azd source deployment and runtime environment
 └── chatkit-server/             # ChatKit server application
     ├── app.py                  # FastAPI backend
     ├── store.py                # SQLite persistence layer
@@ -135,130 +183,166 @@ lesson-4-agentdeployment/
 
 ## Az ügynök és eszközei
 
-A tárhelyes ügynök egy **egyedi ügynök** (`DevOnboardingAgent`, amely a `hosted-agent/main.py` fájlban van definiálva), amely három beilleszkedési területet kezel. Ahelyett, hogy külön alsóügynököket szervezne össze, minden képességét eszközként teszi elérhetővé (vagy közvetlenül a modellre támaszkodik):
+A hosztolt ügynök **egyetlen ügynök** (`DevOnboardingAgent`, amelynek definíciója itt található: `hosted-agent/main.py`) és amely a beléptetés három területét kezeli. Külön alügynökök vezérlése helyett az egyes képességeket eszközként teszi elérhetővé (vagy közvetlenül a modellre támaszkodik):
 
 | Képesség | Kezelés módja | Eszköz |
 |-----------|------------------|------|
-| **Alkalmazotti keresés és kapcsolatok** | Foundry tárhelyes File Search az alkalmazott-könyvtár vektor tárolón | `client.get_file_search_tool(vector_store_ids=[...])` |
-| **Tanulás és képzés** | Microsoft Learn MCP szerver (tárhelyes MCP eszköz) | `client.get_mcp_tool(url="https://learn.microsoft.com/api/mcp")` |
-| **Kódolási segítség** | Közvetlenül a `gpt-5.1` modell kezeli — nincs külső eszköz | — |
+| **Alkalmazottak keresése és kapcsolatfelvétel** | Foundry által hosztolt File Search az alkalmazotti címtár vektortárában | `client.get_file_search_tool(vector_store_ids=[...])` |
+| **Tanulás és képzés** | Microsoft Learn MCP-kiszolgáló (hosztolt MCP-eszköz) | `client.get_mcp_tool(url="https://learn.microsoft.com/api/mcp")` |
+| **Programozási segítség** | Közvetlenül a `gpt-5.1` modell kezeli, külső eszköz nélkül | — |
 
-Az ügynököt a `client.as_agent(name="DevOnboardingAgent", instructions=..., tools=[file_search_tool, learn_mcp_tool])` hívással hozzuk létre, és a `from_agent_framework(agent).run()` indítja el.
+Az ügynök ezzel jön létre: `Agent(client=client, ...)` és a 8088-as porton érhető el ezzel:
+`ResponsesHostServer(agent).run()`. A gazdaadapter kezeli a Responses-előzményeket; a belső modell
+kliense nem tárol külön, duplikált átiratot.
 
-> **Tervezési megjegyzés.** A lecke korábbi változatai `HandoffBuilder` többügynökös munkafolyamatot használtak (Triage → szakértők). A jelenlegi ügynök egyetlen eszközt használó ügynök, amely egyszerűbben telepíthető és érthető a beilleszkedési kérdések-válaszokhoz. Többügynökös szervezés és átadások példájáért lásd a 2. és 3. leckét.
+> **Tervezési megjegyzés.** A lecke korábbi változatai `HandoffBuilder` több ügynökös munkafolyamatot használtak (Triage → specialisták). A mellékelt ügynök egyetlen, eszközöket használó ügynök, amelyet egyszerűbb üzembe helyezni és átlátni a beléptetési kérdések és válaszok esetén. A több ügynök vezérlésére és a feladatátadásokra a 2. és a 3. leckében talál példát.
 
-## Füsttesztelés a tárhelyes ügynökkel (CI kapu)
+## A hosztolt ügynök füsttesztelése (CI-kapu)
 
-Egy tárhelyes ügynök "sikeres" telepítése csak azt bizonyítja, hogy a vezérlő sík elfogadta
-a definíciót — **nem** bizonyítja, hogy az ügynök valóban válaszol. Egy hiányzó függőség,
-hibás modellútvonal, vagy lejárt kapcsolat zöld, de néma ügynököt eredményezhet.
+A hosztolt ügynök „sikeres” üzembe helyezése csak azt bizonyítja, hogy a vezérlősík elfogadta a
+definíciót; azt **nem** bizonyítja, hogy az ügynök ténylegesen válaszol. Egy hiányzó függőség,
+hibás modellirányítás vagy lejárt kapcsolat miatt az ügynök állapota megfelelő lehet, miközben nem válaszol.
 
-Ez a lecke egy könnyű **füsttesztet** tartalmaz, ami gyors, olcsó poszt-deploy kapuként működik.
-A [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test)
-GitHub Action-t használja, amely POST kéréseket küld az ügynök Foundry **Responses** végpontjára
+A leckéhez tartozik egy egyszerű **füstteszt** amely gyors és olcsó, üzembe helyezés utáni
+ellenőrzési kapuként szolgál. Az [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test)
+GitHub Action használatával POST-kérésekben promptokat küld az ügynök Foundry **Responses** végpontjára,
 (`POST {project_endpoint}/agents/{agent_name}/endpoint/protocols/openai/responses`)
-és az adott szöveget ellenőrzi. Ez másodpercek alatt felismeri a hibás telepítéseket, hitelesítési regressziókat,
-rendszerbeli prompt elcsúszásokat, és szálkezelési hibákat.
+és ellenőrzi a visszakapott szöveget. Másodpercek alatt észleli a hibás üzembe helyezéseket, a hitelesítési regressziókat,
+a rendszerprompt elcsúszását és a beszélgetési szálak hibáit.
 
-> A füsttesztek **nem** helyettesítik a teljes értékeléseket a
-> [3. Lecke](../lesson-3-agent-evals/README.md) alapján — kiegészítik azt. A füsttesztek
-> arra válaszolnak: *"elérhető-e, válaszol-e és követi-e az alap prompt elvárásokat az ügynök?"*;
-> az értékelések arra, hogy *"mennyire jó a válasz?"*. Futtasd az olcsó kaput minden telepítéskor.
+> A füsttesztek **nem** helyettesítik a teljes körű kiértékeléseket a
+> [3. leckében](../lesson-3-agent-evals/README.md) — hanem kiegészítik azokat. A füsttesztek
+> erre válaszolnak: *"elérhető-e az ügynök, válaszol-e, és követi-e az alapvető promptelvárásokat?"*;
+> a kiértékelések pedig erre: *"mennyire jó a válasz?"*. Futtassa az olcsó ellenőrzést minden üzembe helyezéskor.
 
 ### Mit tesztelünk
 
-A katalógus a [`hosted-agent/tests/smoke-tests.json`](../../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json) fájlban található,
-és teszteli az ügynök három területét, valamint a prompt követését és a többfordulós szálkezelést:
+A katalógus itt található: [`hosted-agent/tests/smoke-tests.json`](../../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)
+és az ügynök három területét, valamint a promptkövetést és a többfordulós beszélgetéskezelést teszteli:
 
-| Teszt | Amit ellenőriz |
+| Teszt | Mit ellenőriz |
 |------|------------------|
-| `reachability` | Az ügynök válaszol nem üres, a hatókörbe tartozó szöveggel |
-| `employee-search` | A file-search terület érvényes `200` választ ad (a válasz adatfüggő) |
-| `learning-path` | A tanulási terület visszaadja a témát és útvonal-szerű választ generál |
-| `coding-assistance` | A kódolási terület Python kódformátumú választ ad |
-| `prompt-adherence-offtopic` | Az off-topic kérés átirányításra kerül, nem kap részletes választ |
-| `threading-turn-1/2` | A beszélgetés állapota megmarad a fordulók között a `previous_response_id` segítségével |
+| `reachability` | Az ügynök nem üres, a témához kapcsolódó szöveggel válaszol |
+| `employee-search` | A fájlkeresési terület megfelelő `200` (a válasz az adatoktól függ) |
+| `learning-path` | A tanulási terület megismétli a témát, és tanulási útvonal jellegű választ ad |
+| `coding-assistance` | A programozási terület kód jellegű Python-választ ad |
+| `prompt-adherence-offtopic` | A válasz elkerüli a konkrét süteményrecept-kifejezéseket; ez közvetett ellenőrzés, nem minőségértékelés |
+| `threading-turn-1/2` | A beszélgetés állapota megmarad a fordulók között ennek segítségével: `previous_response_id` |
 
-### Futtasd CI-ben
+### Futtatás CI-ben
 
-A munkafolyamat a [`.github/workflows/smoke-test-hosted-agent.yml`](../../../.github/workflows/smoke-test-hosted-agent.yml)
-két munkafolyamatból áll:
+A [Foundry kurzus validálási munkafolyamata](../../../.github/workflows/smoke-test-hosted-agent.yml)
+Azure-fiók nélkül ellenőrzi a Python működését, a felhasználói felület buildelését, az üzembe helyezési csomagolást és a dokumentációt.
+A helyi parancsokhoz lásd: [A példák validálása](../README.md#validate-the-samples) című részt.
+Az Azure-hoz kapcsolódó füstteszt külön fut: az Actions felületén válassza a **Foundry course validation → Run
+workflow** lehetőséget ezen: `main`, válassza ki ezt: `hosted` és adjon meg egy meglévő ügynököt. A teszt díjköteles promptokat küld;
+erőforrásokat nem helyez üzembe.
 
-- **`static`** — egy gyors, Azure nélküli kapu, amely minden pull request és push esetén lefut:
-  összeállítja az összes Python forrást (`py_compile`) és ellenőrzi a Markdown linkeket. Nem igényel titkokat,
-  így fork PR-eknél is működik.
-- **`smoke`** — az Azure-hoz kapcsolt füstteszt az alábbiak szerint. Igény szerint
-  futtatható (Actions → **Agent CI (static + smoke)** → Run workflow), és összekapcsolható a
-  telepítési munkafolyamattal.
-
-Állítsd be az adatbázis **változókat** és **titkokat** a füstesethez:
+Állítsa be az alábbi adattárbeli **változókat** és **titkos kulcsokat** a füsttesztfeladathoz:
 
 | Típus | Név | Érték |
 |------|------|-------|
 | Változó | `FOUNDRY_PROJECT_ENDPOINT` | `https://<account>.services.ai.azure.com/api/projects/<project>` |
-| Változó | `HOSTED_AGENT_NAME` | Telepített ügynök neve (pl. `dev-onboarding` — meg kell egyeznie a telepítéseddel) |
-| Titok | `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | OIDC szövetséges hitelesítés az `azure/login` számára |
+| Változó | `HOSTED_AGENT_NAME` | Az üzembe helyezett ügynök neve (például `dev-onboarding` — egyeznie kell az üzembe helyezett ügynök nevével) |
+| Titkos kulcs | `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | OIDC összevont identitás ehhez: `azure/login` |
 
-A futtató identitásának szüksége van az **`Azure AI User`** szerepre a **Foundry projekt hatókörben**, hogy
-elérhesse a Válaszok (és beszélgetések) adat-sík végpontjait. Adja meg neki ezt:
+A futtató identitásának szüksége van a **Foundry User** szerepkörre **Foundry-projekt hatókörében** a példa
+Responses- és beszélgetési műveleteihez. Ezt a szerepkört korábban **Azure AI User**;
+néven hívták; szerepkör-azonosítója nem változott. Az átnevezés bevezetése során használja a szerepkör-azonosítót:
 
 ```bash
 az role assignment create \
   --assignee <object-id-or-appId-of-runner-identity> \
-  --role "Azure AI User" \
+  --role "53ca6127-db72-4b80-b1b0-d745d6d5456d" \
   --scope "/subscriptions/<sub>/resourceGroups/<rg>/providers/Microsoft.CognitiveServices/accounts/<account>/projects/<project>"
 ```
 
-### Futtasd helyileg
+### Futtatás helyben
 
-Ugyanezt a katalógust lefuttathatod helyileg is, mielőtt pusholnád. Szerezz egy
-adat-sík token-t a `https://ai.azure.com/` hatókörrel, és irányítsd a futtatót a telepítésedre:
+Ugyanezt a katalógust feltöltés előtt is futtathatja. Szerezzen be egy adatsíkhoz tartozó, erre a hatókörre érvényes tokent:
+`https://ai.azure.com/` és irányítsa a futtatót az üzembe helyezett ügynökre:
 
 ```bash
-# Az Audience-nek a https://ai.azure.com/ kell lennie (a cognitiveservices.azure.com tokenek elutasításra kerülnek)
-export FOUNDRY_TOKEN=$(az account get-access-token --resource https://ai.azure.com/ --query accessToken -o tsv)
-
-git clone https://github.com/JFolberth/ai-smoketest && cd ai-smoketest
-python runner.py \
+# From the course repo root; the runner can obtain a token from your active az login.
+git clone --branch v1.0.1 --depth 1 https://github.com/JFolberth/ai-smoketest
+python ai-smoketest/scripts/smoke-tests.py \
   --project-endpoint "https://<account>.services.ai.azure.com/api/projects/<project>" \
   --agent-name dev-onboarding \
-  --tests-file ../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json
+  --tests-file lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json
 ```
 
-Kilépési kódok: `0` minden sikeres, `1` állítás sikertelen, `2` futtató hiba (hibás katalógus / token).
+Kilépési kódok: `0` minden teszt sikeres, `1` egy ellenőrzés sikertelen, `2` futtatási hiba (hibás katalógus / token).
 
-## Hibakeresés
+## Mit validáltunk
 
-### Ügynök nem válaszol
-- Ellenőrizd, hogy a hosztolt ügynök telepítve és fut a Microsoft Foundry-ban
-- Ellenőrizd, hogy a `HOSTED_AGENT_NAME` és `HOSTED_AGENT_VERSION` egyeznek a telepítéseddel
+Ellenőrizve 2026. december 10-én egy ideiglenes Microsoft Foundry-projekttel és egy `gpt-5.1` telepítéssel.
 
-### Vektor tároló hibák
-- Győződj meg róla, hogy a `VECTOR_STORE_ID` helyesen van beállítva
-- Ellenőrizd, hogy a vektor tároló tartalmazza a munkavállalói adatokat
+| Lépés | Eredmény |
+|------|--------|
+| `setup_vector_store.py` megvárja az indexelést, majd az ügynök válaszol az alkalmazotti címtárral kapcsolatos kérdésekre | Élesben futtatva |
+| Hosztolt ügynök helyi futtatása: címtáradatokon alapuló válasz és programozási válasz | Élesben futtatva |
+| Az A lehetőség szerinti forrásalapú üzembe helyezés, `show`, `doctor`, két meghívás egy munkamenetben, amelyek felidézik az első fordulót | Élesben futtatva a `azure.ai.agents` bővítmény egy korábbi buildjével (beta.22) majd újra a `azd` 1.40.2 verziójával és ezzel: `azure.ai.agents` 1.3.1 |
+| Füsttesztek itt: `hosted-agent/tests/smoke-tests.json` az üzembe helyezett ügynökön | Az első futtatás 7-ből 6 teszten ment át, mert az ügynök válaszolt egy témán kívüli kérésre. A hatókörre vonatkozó utasításokat itt: `main.py` szigorítottuk, majd az újrafuttatás mindkét eszközkészlettel 7-ből 7 teszten átment |
+| ChatKit háttérrendszer az üzembe helyezett ügynökkel: streamelt válasz, beszélgetés visszajátszása újraindítás után | Élesben futtatva csak a bővítmény korábbi buildjével. A felhasználói felületet lebuildeltük, de böngészőben nem próbáltuk ki |
+| `azd ai agent delete --force` | Élesben futtatva; az ügynököt és verzióit eltávolítottuk |
+| Offline tesztek (`hosted-agent` 2, `chatkit-server` 4), konténerbuild és `/readiness` próba | A tesztek és a konténerbuild helyben sikeresen lefut; `/readiness` HTTP 200-at ad vissza, és a Docker állapot-ellenőrzése is sikeres. Ezek pull requestekhez beállított CI-ellenőrzések; az átírt munkafolyamat még nem futott le a GitHubon |
+
+**Nem futott:** B lehetőség (`deploy.py` saját regisztrációs adatbázisba való feltöltés és a rendszerkép regisztrálása), a
+kézi GitHub Actions smoke tesztfeladat és a GitHub által üzemeltetett CI-konténerbuild.
+
+## Hibaelhárítás
+
+### Az ügynök nem válaszol
+- Ellenőrizze, hogy az üzemeltetett ügynök telepítve van-e és fut-e a Microsoft Foundryban
+- Ellenőrizze, hogy a `HOSTED_AGENT_NAME` megfelel-e a telepítésének, és hogy egy kiadási verzió **aktív-e**
+
+### Vektortároló-hibák
+- Győződjön meg arról, hogy a `VECTOR_STORE_ID` megfelelően van beállítva
+- Ellenőrizze, hogy a vektortároló tartalmazza-e az alkalmazotti adatokat
 
 ### Hitelesítési hibák
-- Futtasd az `az login` parancsot a hitelesítő adatok frissítéséhez
-- Győződj meg róla, hogy hozzáférsz a Microsoft Foundry projekthez
+- Futtassa a `az login` hitelesítő adatok frissítéséhez
+- Győződjön meg arról, hogy hozzáfér a Microsoft Foundry-projekthez
 
-## Erőforrások
+## Források
 
-- [Microsoft Foundry Hosztolt Ügynökök Dokumentációja](https://learn.microsoft.com/en-us/azure/ai-foundry/agents/concepts/hosted-agents)
+- [A Microsoft Foundry által üzemeltetett ügynökök](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents)
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
-- [ChatKit Integrációs Minta](https://github.com/microsoft/agent-framework/tree/main/python/samples/demos/chatkit-integration)
+- [OpenAI ChatKit saját üzemeltetésű példák](https://github.com/openai/openai-chatkit-advanced-samples)
 - [Azure Developer CLI](https://learn.microsoft.com/en-us/azure/developer/azure-developer-cli/overview)
 - [AI Smoke Test GitHub Action](https://github.com/marketplace/actions/ai-smoke-test)
-- [Microsoft Foundry Ügynökök Smoke Test GitHub Actions-szel (blog)](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
+- [Microsoft Foundry-ügynökök smoke tesztelése GitHub Actions használatával (blogbejegyzés)](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
+- [A Foundry Agent Service áttekintése](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Promptügynökök a Foundry Agent Service-ben](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [A Microsoft Copilot harness használata promptügynökökkel (előzetes verzió)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [A Microsoft Copilot harness bejelentése és az üzemeltetett ügynökök ellenálló képessége](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [A Microsoft Copilot harness által működtetett ügynökök a Copilot Studióban](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [A Microsoft 365 Copilot deklaratív és egyéni motorú ügynökeinek összehasonlítása](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [A Microsoft Agent Framework integrációja a Foundry Agent Service-szel](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Szerepköralapú hozzáférés-vezérlés a Microsoft Foundryban](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
 
 ---
 
 ## Következő lépések
 
-Az ügynököd Microsoft által kezelt infrastruktúrán fut. Ahhoz, hogy vállalati szintű
-termelésre vidd —
-irányítva, hogy hol tárolódjanak az adatai (adat szuverenitás, privát hálózat, saját Azure Cosmos DB / Storage / AI Search használata) és az eszközei felett felügyeletet gyakorolva —
-folytasd a **[5. lecke: Termelési Hosztolt Ügynökök](../lesson-5-hosted-agents-production/README.md)** tanulást, ami
-elmagyarázza a döntő különbséget a **Hosztolt Ügynökök** és a **Képesség Szolgáltatók** között.
+Egy **dedikált tesztügynök**, futtatásához `azd ai agent show --output json` az inicializált másolatban
+futtatás előtt erősítse meg a nevét `azd ai agent delete --force`. Ez törli **az összes verziót**
+és megszünteti az ügynök munkameneteit. Távolítsa el a tesztbeszélgetéseket, az alkalmazotti címtár
+vektortárolóját **és a külön feltöltött forrásfájlját** csak akkor, ha ehhez a gyakorlathoz hozta létre őket.
+Távolítsa el az Ön által létrehozott képeket. Dedikált labor
+erőforráscsoportot csak akkor töröljön, ha meggyőződött arról, hogy az nem tartalmaz megosztott projekteket, modelleket vagy adatokat. Állítsa le a
+helyi kiszolgálókat, és törölje `chatkit-server/chatkit_onboarding.db` ha már nincs szüksége az átiratára.
+
+Az ügynöke a Microsoft által felügyelt infrastruktúrán fut. Ha vállalati éles környezetben szeretné használni —
+az adatok tárolási helyének szabályozásával (az adatszuverenitás, a privát hálózatkezelés és a saját Azure
+Cosmos DB / Storage / AI Search) használatával, valamint az eszközeinek szabályozásával — folytassa itt:
+**[5. lecke: Éles környezetben futó üzemeltetett ügynökök](../lesson-5-hosted-agents-production/README.md)**, amely
+elmagyarázza a lényeges különbséget a **Hosted Agents** és a **Capability Hosts**.
+
+Az ügynök üzembe helyezése után azt is [ütemezetten, rutinokkal futtathatja](../lesson-10-routines/README.md)
+(előzetes verzió) és [éles környezetben felügyelheti](../lesson-12-production-monitoring/README.md).
+Ha smoke tesztekkel és kiértékelésekkel szeretné ellenőrizni a módosításokat, majd előléptetni egy tesztelt verziót, tekintse meg ezt:
+[13. lecke: CI/CD ügynökökhöz](../lesson-13-agent-cicd/README.md).
 
 ---
 

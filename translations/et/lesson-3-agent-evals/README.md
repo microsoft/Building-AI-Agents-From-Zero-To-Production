@@ -1,169 +1,166 @@
-# Õpetus 3: Agentide hindamine Microsoft Foundry’ga
+# 3. õppetund: agentide hindamine Microsoft Foundry abil
 
-Tere tulemast **"AI agentide loomine nullist tootmisse"** kursuse kolmendale õppetunnile!
+Tere tulemast kursuse **"Tehisintellekti agentide loomine nullist tootmiskeskkonnani"** kolmandasse õppetundi!
 
-Õppetunnis [Lesson 2](../lesson-2-agent-development/README.md) ehitasite agente. Selles õppetunnis õpite,
-kuidas vastata veelgi raskemale küsimusele: **kas nad on head?** Agendi väljaandmine, mis töötab,
-on lihtne; teada, kas see suunab õigesti, jääb teie andmetele truuks ja kasutab oma
-tööriistu õieti, eristab demo tootmissüsteemist.
+Õppetunnis [2](../lesson-2-agent-development/README.md) lõite agendid. Selles õppetunnis
+õpite vastama palju raskemale küsimusele: **kas need on üldse head?** Töötava agendi
+väljalaskmine on lihtne; demo eristab tootmissüsteemist teadmine, kas agent suunab päringuid õigesti, tugineb teie andmetele ja kasutab
+oma tööriistu nõuetekohaselt.
 
-Selles õppetunnis käsitleme:
+Selles õppetunnis käsitleme järgmist:
 
-- Miks on agentide hindamine oluline ja kuidas see erineb traditsioonilisest testimisest
-- Erinevused **jälgitavuse**, **suitsutestide** ja **hindamiste** vahel
-- Mitme-agendi töövoog, mida me mõõdame
-- Sisseehitatud **Microsoft Foundry hindajad** (asjakohasus, põhjendatus, tööriistakutse täpsus, tööriista väljundi kasutamine)
-- Samm-sammult juhend hindamisploki läbiviimiseks failis [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py)
+- Miks on agentide hindamine oluline ja kuidas see erineb tavapärasest testimisest
+- Erinevus järgmiste mõistete vahel: **jälgitavus**, **esmased toimivustestid**, ja **hindamised**
+- Mitme agendiga töövoog, mida hakkame mõõtma
+- Sisseehitatud **Microsoft Foundry hindajad** (asjakohasus, andmepõhisus, tööriistakutsete täpsus, tööriistaväljundi kasutamine)
+- Samm-sammuline ülevaade hindamiskonveierist failis [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py)
 - Kuidas seda käivitada ja tulemusi lugeda
 
 ---
 
 ## Miks agente hinnata?
 
-Traditsiooniline üksustest kontrollib, kas `add(2, 2) == 4`. Agendid ei tööta nii — sama
-üleskutse võib iga kord anda erineva sõnastuse, tööriistu võib kutsuda eri järjekorras ja
-“õige” on tihti pigem skaala küsimus, mitte binaarvalik. Te ei saa täpsete stringide alusel
+Tavapärane ühiktest kontrollib, et `add(2, 2) == 4`. Agendid nii ei tööta: sama
+viip võib anda igal käivitamisel erineva sõnastuse, tööriistu võidakse kutsuda erinevas järjekorras ning
+„õigsus” on sageli pigem määraküsimus kui tõeväärtus. Täpsete sõnede vastavust kontrollida ei saa.
 
+Selle asemel hinnatakse agente eri **kvaliteedimõõtmete** järgi, kasutades mudelipõhiseid *hindajaid* (mida
+nimetatakse ka „LLM-as-a-judge”) ja deterministlikke tööriistakasutuse kontrolle. Nii saab vastata näiteks järgmistele küsimustele:
 
-Selle asemel hinnatakse agente mööda **kvaliteedi mõõtmeid**, kasutades mudelipõhiseid *hindajaid* (nn
+- Kas vastus käsitles tegelikult esitatud küsimust? (**asjakohasus**)
+- Kas vastus põhineb hangitud andmetel või agent hallutsineeris? (**andmepõhisus**)
+- Kas agent kutsus õige tööriista õigete argumentidega? (**tööriistakutsete täpsus**)
+- Kas agent kasutas tegelikult tööriista tagastatud tulemust? (**tööriistaväljundi kasutamine**)
 
-selliseid asju nagu:
+### Kolm üksteist täiendavat kvaliteedikihti
 
-- Kas vastus tegelikult käsitles küsimust? (**asjakohasus**)
-- Kas vastus toetub süsteemist toodud andmetele või kas agent lihtsalt mõtles midagi välja? (**põhjendatus**)
+Need ei ole omavahel konkureerivad võtted: tootmiskeskkonnas kasutatakse agendi puhul kõiki kolme.
 
-- Kas agent kasutas tõesti seda, mida tööriist tagastas? (**tööriista väljundi kasutamine**)
+| Kiht | Küsimus, millele see vastab | Kulu | Käivitamise aeg | Käsitletakse |
+|-------|--------------------|------|--------------|------------|
+| **Jälgitavus / jälitamine** | *Mida agent samm-sammult tegi?* | Telemeetria vastuvõtmine ja säilitamine võib olla tasuline | Pärast seadistamist pidevalt tootmiskeskkonnas | Selles õppetunnis |
+| **Esmased toimivustestid** | *Kas agent on kättesaadav ja järgib oma põhiviipa?* | Üks või mitu päringut töötavale mudelile | Selles kursuses käsitsi pärast juurutamist | [4. õppetund](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
+| **Hindamised** | *Kui **head** on vastused?* | Aeglasem, tasu arvestatakse mudelikasutuse järgi | Nõudmisel / igal ööl / enne väljalaset | Selles õppetunnis |
 
-### Kvaliteedi kolm täiendavat tasandit
-
-Need ei ole üksteisega konkurentsis olevad meetodid — tootmises kasutatakse kõiki kolme:
-
-| Tase | Küsimus, millele vastab | Hind | Millal käivitub | Kaetud õppetunnis |
-|-------|-----------------------|------|-------------|--------------------|
-| **Jälgitavus / jälgimine** | *Mida agent samm-sammult tegi?* | Tasuta (alati sees) | Jooksvalt tootmises | Selles õppetunnis |
-| **Hindamised** | *Kui **head** on vastused?* | Aeglasem, mudelipõhine tasu | Nõudmisel / öösel / eel-väljalaskmisel | Selles õppetunnis |
-
-Suitsutstestid vastavad küsimusele "kas see purunes?"; hindamised sellele, "kas see on hea?". Soovite mõlemat.
+Esmased toimivustestid vastavad küsimusele „kas see läks katki?”, hindamised küsimusele „kas see on hea?”. Vaja on mõlemat.
 
 ---
 
-## Eeltingimused
+## Eeldused
 
-1. Läbitud [Lesson 2](../lesson-2-agent-development/README.md) (agendid + vektoripood).
-2. **Microsoft Foundry** projekt.
+1. Läbitud on [2. õppetund](../lesson-2-agent-development/README.md) (agendid ja vektorandmehoidla).
+2. Vajalik on **Microsoft Foundry** projekt koos rolliga **Foundry User** ja vestlusmudeli juurutusega hindaja jaoks. Vaadake [pilvepõhise hindamise eeltingimusi](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation#prerequisites).
+3. **Azure CLI** on autenditud: `az login`.
+4. **Python 3.12+** ja aktiveeritud on 2. õppetunni virtuaalkeskkond. Käivitage repositooriumi juurkataloogist:
 
-4. **Python 3.12+** ja kursuse sõltuvused paigaldatud:
+   ```bash
+   python -m pip install -r requirements.txt
+   ```
 
+5. Kasutage uuesti repositooriumi juurkataloogis olevat faili `.env`:
 
-5. Keskkonnamuutujad (loo selles kaustas `.env` fail või ekspordi neid):
-
-   | Muutuja | Eesmärk |
-   |---------|---------|
-   | `FOUNDRY_PROJECT_ENDPOINT` | Sinu Foundry projekti lõpp-punkt (`https://<account>.services.ai.azure.com/api/projects/<project>`). Loeb agendid `FoundryChatClient` **ja** hindamisabiline. |
+   | Muutuja | Otstarve |
+   |----------|---------|
+   | `FOUNDRY_PROJECT_ENDPOINT` | Teie Foundry projekti lõpp-punkt (`https://<account>.services.ai.azure.com/api/projects/<project>`). Seda loevad agentide `FoundryChatClient` **ja** hindamise abifunktsioon. |
    | `FOUNDRY_MODEL` | Mudeli juurutus, millel **agendid** töötavad (nt `gpt-5.1`). |
+   | `FOUNDRY_CODING_MODEL` | Koodipäringute juurutus (vaikimisi `gpt-5-codex`). |
+   | `VECTOR_STORE_ID` | 2. õppetunnis loodud töötajate kataloogi vektorandmehoidla |
+   | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | Mudeli juurutus, mida kasutavad **hindajad** (vaikimisi `FOUNDRY_MODEL`, seejärel `gpt-5.1`) |
 
-   | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | Mudeli juurutus, mida kasutavad **hindajad** (vaikimisi `FOUNDRY_MODEL`, siis `gpt-5.1`) |
-
-> Agendid kasutavad `FoundryChatClient`i, mis loeb konfiguratsiooni `FOUNDRY_` eesliitega
-> muutujatest (`FOUNDRY_PROJECT_ENDPOINT`, `FOUNDRY_MODEL`). Pilvehindamisabiline
-> kasutab `azure-ai-projects` SDKd ja langeb tagasi `FOUNDRY_PROJECT_ENDPOINT` peale, kui
-> `AZURE_AI_PROJECT_ENDPOINT` pole seadistatud — nii et kaks `FOUNDRY_` muutujat on piisavad
-> terve õppetunni jooksutamiseks.
->
-> Hindajad ise on mudelipõhised, nii et `AZURE_AI_MODEL_DEPLOYMENT_NAME`
-
+> Hindajad töötavad ise mudeli abil, seega `AZURE_AI_MODEL_DEPLOYMENT_NAME`
+> määrab, milline juurutus hindab — see ei pea olema sama mudel, mida teie
 > agendid kasutavad.
 
 ---
 
-## Töövoog, mida hindame
+## Hinnatav töövoog
 
-
-mitmeagendi töövoogu: **triaaž** koordinaator annab üle kolmele spetsialistile.
+Millegi hindamiseks tuleb see kõigepealt käivitada. Selles õppetunnis kasutatakse taas **Developer Onboardingi**
+mitme agendiga töövoogu: **esmase suunamise** koordinaator annab töö üle kolmele spetsialistile.
 
 ```mermaid
 flowchart TD
-    User([Uus arendaja]) --> Triage[Kriteeriumide agent<br/>koordineerija]
-    Triage -->|organisatsiooni / inimeste küsimused| Employee[Töötajate otsinguagent<br/>failiotsingu tööriist]
-    Triage -->|koolitus / õppimine| Learning[Õppeagent<br/>Microsoft Learn MCP]
-    Triage -->|kodeerimisabi| Learning
-    Learning -->|kontekstiga üleandmine| Coding[Kodeerimisagent<br/>koodigeneratsioon]
-    Employee -. captured responses .-> Evals[(Foundry<br/>Hinnangud)]
+    User([New developer]) --> Triage[Triage Agent<br/>coordinator]
+    Triage -->|org / people questions| Employee[Employee Search Agent<br/>file-search tool]
+    Triage -->|training / learning| Learning[Learning Agent<br/>Microsoft Learn MCP]
+    Triage -->|coding help| Learning
+    Learning -->|hands off with context| Coding[Coding Agent<br/>code generation]
+    Employee -. captured responses .-> Evals[(Foundry<br/>Evaluations)]
     Learning -. captured responses .-> Evals
     Coding -. captured responses .-> Evals
     Triage -. captured responses .-> Evals
 ```
 
-Töövoog on ehitatud Microsoft Agent Framework’i **üleandmise** orkestreerimisega. Peamine mõte
-
-
-
-
-
-
-Failis [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py) on kuueastmeline plokk. Siin on, mida iga samm teeb
-
-
-
-
-Töövoog käivitatakse `run_stream(...)` abil ja sündmuste tagasi voogesitamisel kood salvestab
-iga agendi toodetud `response_id` ja `conversation_id`. Salvestatud vastused on hindamise
-alus — hindate *päris* tootmisse kujundatud vastuseid, mitte ümbertekitatud.
-
-### Samm 2 — Kokkuvõtte tegemine salvestatust
-
-Kiire kokkuvõte näitab, mitu vastust iga agent andis, et kinnitada töövoog
-tegelikult kasutas neid agente, keda kavatsete hinnata.
-
-### Samm 3 — Lõplike vastuste pärimine
-
-Iga agendi puhul tuuakse viimane `response_id` projekti OpenAI-ühilduva kliendi kaudu
-(`project_client.get_openai_client().responses.retrieve(...)`) nii, et saate lugeda
-teksti, mida hinnatakse.
-
-### Samm 4 — Hindamise loomine
-
-Hindamine luuakse nelja **sisseehitatud Foundry hindajaga**:
-
-| Hindaja | `evaluator_name` | Mida mõõdab |
-|----------|-----------------|--------------|
-| Asjakohasus | `builtin.relevance` | Kas vastus vastab kasutaja soovile? |
-| Kinnitatus | `builtin.groundedness` | Kas vastus põhineb kättesaadaval/ tööriistaandmetel (mitte ei ole leiutatud)? |
-| Tööriistakutse täpsus | `builtin.tool_call_accuracy` | Kas õigeid tööriistu kutsuti õigete argumentidega? |
-| Tööriistatulemuste kasutamine | `builtin.tool_output_utilization` | Kas agent kasutas tööriista tulemusi oma vastuses? |
-
-Iga hindaja initsialiseeritakse `AZURE_AI_MODEL_DEPLOYMENT_NAME` nimega juurutusega.
-
-> **Miks just need neli?** Asjakohasus ja kinnitatus mõõdavad *vastuse kvaliteeti*; kaks tööriistahindajat mõõdavad *agentset käitumist* — osa, mida traditsioonilised NLP mõõdikud üldse ei hõlma. Tööriistu kasutavas mitme agendi süsteemis peituvad tegelikud regressioonid sageli tööriistamõõdikes.
-
-
-
-### Samm 5 — Käivita hindamine
-
-Salvestatud `response_id`-d antakse andmeallikana `evals.runs.create(...)`-le. Teenus esitab iga salvestatud vastuse kõigi hindajate läbi.
-
-
-### Samm 6 — Jälgi ja loe tulemusi
-
-Kood kontrollib jooksu, kuni see on `completed` või `failed`, seejärel prindib tulemitihedused ja
-**`report_url`** — sügavlink Foundry portaalile, kus saad vaadata skoorid meetme kaupa,
-läbipääsu/ebaõnnestumise arve ja üksikuid hinnatud vastuseid.
+Töövoog on loodud Microsoft Agent Frameworki **üleandmise** orkestreerimisega. Hindamise
+seisukohalt on oluline, et **iga agendi vastus salvestatakse serveris** ja sellel on
+`response_id`. Just need ID-d antakse hindamisteenusele.
 
 ---
 
-## Käivita see
+## Hindamiskonveier samm-sammult
+
+[`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py) rakendab kuueetapilist konveierit. Vaatame, mida iga etapp teeb
+ja miks.
+
+### 1. samm — käivitage töövoog ja jälgige vastuste ID-sid
+
+Näide edastab `store=True` iga agendi vaikesuvandites ja käivitab `workflow.run(query, stream=True)`. Iga agendi puhul registreeritakse kõik eri väärtused väljal `AgentResponseUpdate.response_id`. Vastuse ID tähistab üht salvestatud mudelivastust, mitte tervet vestlust. Püsivalt salvestatud vastused on hindamise
+toormaterjal: hindate *tegelikke* tootmiskeskkonna omadele vastavaid vastuseid, mitte uuesti genereeritud
+vastuseid.
+
+### 2. samm — tehke kogutud andmetest kokkuvõte
+
+Lühikokkuvõte näitab, mitu vastust iga agent andis, et saaksite veenduda,
+kas töövoog kasutas tegelikult agente, mida soovite hinnata.
+
+### 3. samm — hankige viimased vastused
+
+Iga agendi viimane `response_id` hangitakse projekti OpenAI-ga ühilduva
+kliendi kaudu (`project_client.get_openai_client().responses.retrieve(...)`) , et saaksite eelvaadata
+hinnatavat teksti.
+
+### 4. samm — looge hindamine
+
+Hindamine luuakse nelja **Foundry sisseehitatud hindajaga**:
+
+| Hindaja | `evaluator_name` | Mida see mõõdab |
+|-----------|------------------|------------------|
+| Asjakohasus | `builtin.relevance` | Kas vastus käsitleb kasutaja päringut? |
+| Andmepõhisus | `builtin.groundedness` | Kas vastus põhineb hangitud/tööriistaandmetel (ega ole hallutsineeritud)? |
+| Tööriistakutsete täpsus | `builtin.tool_call_accuracy` | Kas kutsuti õigeid tööriistu õigete argumentidega? |
+| Tööriistaväljundi kasutamine | `builtin.tool_output_utilization` | Kas agent kasutas oma vastuses tegelikult tööriista tulemusi? |
+
+Iga hindaja lähtestatakse juurutusega, mille nimi on määratud muutujas `AZURE_AI_MODEL_DEPLOYMENT_NAME`.
+
+> **Miks just need neli?** Asjakohasus ja andmepõhisus mõõdavad *vastuse kvaliteeti*; kaks tööriistade
+> hindajat mõõdavad *agendile omast käitumist* — seda, mis jääb tavapärastel keeletöötluse mõõdikutel täiesti märkamata.
+> Tööriistu kasutava mitme agendiga süsteemi puhul peituvad tegelikud taandarengud sageli just tööriistamõõdikutes.
+
+### 5. samm — käivitage hindamine
+
+Kogutud `response_id`väärtused edastatakse funktsioonile `evals.runs.create(...)` andmeallikana.
+Teenus käitab iga salvestatud vastuse uuesti läbi kõigi hindajate.
+
+### 6. samm — jälgige hindamist ja lugege tulemusi
+
+Lõpetamisel väljastab näide tulemuste arvud ja
+**`report_url`** — süvalingi Foundry portaali, kus saate vaadata iga mõõdiku hindeid,
+läbitud/mitteläbitud kontrollide arvu ja üksikuid hinnatud vastuseid. Nurjunud või tühistatud käitus põhjustab vea. Näide lõpetab oleku pärimise 15 minuti järel; see **ei** tühista pilves toimuvat käitust. Kasutage väljastatud ID-d selle kontrollimiseks portaalis.
+
+---
+
+## Käivitamine
 
 ```bash
-cd lesson-3-agent-evals
-python agent-evals.py
+python lesson-3-agent-evals/agent-evals.py
 ```
 
-Vaikimisi hindab see esimese näidispäringu
-(`"Ma olen siin uus! Kas keegi on siin Microsoftis töötanud?"`). Kaks muud mitme eesmärgiga näidispäringut on
-kaasatud funktsiooni `run_evaluation_workflow()` — vaheta `query` muutuja, et proovida marsruutimise stsenaariume,
-mis kaasavad mitut agenti ühes jooksus.
+Vaikimisi hinnatakse esimest näidispäringut
+(`"I'm new here! Has anyone worked at Microsoft here?"`). Veel kaks õppimise ja koodi puudutavat näidispäringut
+on failis `run_evaluation_workflow()` — muutke muutujat `query` , et proovida suunamisstsenaariume,
+mis kasutavad ühe käituse jooksul rohkem agente.
 
-Oodatud konsooli voog:
+Eeldatav konsooliväljundi käik:
 
 ```
 Step 1: Running Developer Onboarding Workflow
@@ -179,51 +176,64 @@ Step 6: Monitoring Evaluation
 
 ---
 
-## Jälgitavus ja jälgimine
+## Jälgitavus ja jälitamine
 
-Hindamised ütlevad sulle *kui head* vastused olid; **jälgitavus** ütleb sulle *mis juhtus* nende tootmisel — iga agendi hüpe, tööriistakutse, tokenite arv ja latentsus. Microsoft Foundry-s
-saadavad agendi jooksud OpenTelemetry jälgi, mida saad portaalis vaadata, ning Agent Framework saab
-need eksportida Azure Monitori / Application Insightsi ühe kutsuga:
+Hindamised näitavad, *kui head* olid vastused; **jälgitavus** näitab, *mis juhtus*
+nende saamiseks. Hindamisskript kasutab salvestatud vastuste ID-sid ega lülita jälitamist sisse ega vaja Application Insightsi ressurssi. Selle kasutamiseks ühendage Application Insights projektiga, installige oma virtuaalkeskkonda valikuline eksportija ja lubage see üks kord failis `create_agents`, vahetult pärast selle loomist: `triage_client`:
 
+```bash
+python -m pip install "azure-monitor-opentelemetry>=1.8.10,<2"
+```
 
-Kasuta jälgimist halva hindmesskoori **silumiseks**: kui kinnitatus langeb, näitab jälgimine, kas failide otsimise tööriist ei tagastanud midagi või tagastas andmeid, mida agent siis ignoreeris (mis ongi täpselt see, mida tööriistatulemuste kasutamine hindab).
+```python
+await triage_client.configure_azure_monitor(enable_sensitive_data=False)
+```
 
-
-
-
----
-
-## Jooksudest heaks: kuidas seda praktikas kasutada
-
-- **Eelversiooni tõkkevara.** Käivita hindamised kindla esinduslike päringute kogumi vastu enne uue prompti või mudeli edutamist. Võrdle tulemusi eelmise versiooniga — langust käsitle regressioonina.
-
-- **Öine kvaliteedisignaal.** Planeeri hindamine, et püüda andmete või sõltuvuste muutuste sisse vajumist.
-
-- **Kombineeri suitsutestidega.** [Õppetükk 4 suitsutest](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
-on sinu kiire perjuurutusluba; hindamised on aeglasem ja põhjalikum kvaliteeditõke. Käivita odav test iga ühendamisel ja kallim test ajaks või enne versiooni väljaandmist.
-
-
+Kasutage jälitamist kehva hinde uurimiseks: näiteks kas töötajaagent kutsus failiotsingut üldse välja? Tegelike töötajaandmete puhul jätke tundliku sisu salvestamine välja lülitatuks. Telemeetria vastuvõtmine ja säilitamine võib olla tasuline.
 
 ---
 
-## Moderniseerimis märkus
+## „Töötab” asemel „hea”: kuidas seda praktikas kasutada
 
-See näide viiakse üle Microsoft Agent Framework Foundry praegusele API-le
-(`agent_framework.foundry`). Kui uuendad koodi, vaata repositooriumi juur `MIGRATION-GUIDE.md`
-faili kinnitatud enne/ja pärast impordi ja kliendi kaardistuste jaoks (näiteks `AzureAIClient` -> `FoundryChatClient` ning hostitud tööriista loomine
-`client.get_file_search_tool(...)` / `client.get_mcp_tool(...)` abil). Hindamiskontseptsioonid ja
-eespool kirjeldatud kuue sammuga töövoog jäävad samaks.
-
+- **Väljalaske-eelne kontroll.** Käivitage hindamised kindla esinduslike päringute kogumiga enne
+  uue viiba või mudeli kasutuselevõttu. Võrrelge hindeid eelmise versiooniga ja käsitlege langust
+  taandarenguna.
+- **Igaöine kvaliteedisignaal.** Ajastage hindamine, et tuvastada andmete või sõltuvuste
+  muutustest tingitud kõrvalekaldeid.
+- **Ühendage esmaste toimivustestidega.** Käivitage [4. õppetunni esmane toimivustest](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
+  juurutatud lõpp-punkti vastu. Põhjalikumaks kvaliteedikontrolliks kasutage hindamisi ajakava alusel või enne väljalaset; selles kursuses ei käivitu kumbki töötava süsteemi kontroll iga ühendamise järel automaatselt.
 
 ---
 
-## Ressursid
+## Märkus SDK ühilduvuse kohta
 
-- [Generatiivsete tehisintellekti mudelite ja rakenduste hindamine (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-approach-gen-ai)
-- [Sisseehitatud hindajad generatiivse AI jaoks](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-evaluators/agent-evaluators)
+Näide kasutab projektipõhist OpenAI klienti ja [salvestatud vastuste hindamise lepingut](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation-deployed-interactions). Järgige juhendi läbimisel kursuses kindlaks määratud sõltuvuste versioone. Kui tööriistapõhisel mõõdikul pole hinnet, kontrollige, kas vastus sisaldas tegelikult tööriistakutset või selle väljundit; ainult üleandmist sisaldav vastus ei ole täielik vastus.
+
+OpenAI klienditeek võib väljastada OpenAI Evals API aegumishoiatuse. See näide kutsub välja **teie Foundry projekti lõpp-punkti**, mitte `api.openai.com`; Azure'i teenuselepingu kohta kasutage ülaltoodud Microsoft Foundry juhendit.
+
+---
+
+## Kuhu edasi
+
+Hindamine ei lõpe kasutuselevõtuga. [12. õppetunnis](../lesson-12-production-monitoring/README.md) hinnatakse pideva hindamise abil tegelikku päringuliiklust, [9. õppetunnis](../lesson-9-agent-optimizer/README.md) kasutatakse hindamisandmestikku agendi automaatseks täiustamiseks (eelversioon)ja [13. õppetunnis](../lesson-13-agent-cicd/README.md) muudetakse hindamised ja esmased toimivustestid muudatustaotluste kontrollpunktideks.
+
+---
+
+## Materjalid
+
+- [Generatiivsete tehisintellektimudelite ja -rakenduste hindamine (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-approach-gen-ai)
+- [Generatiivse tehisintellekti sisseehitatud hindajad](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-evaluators/agent-evaluators)
 - [Jälgitavus Microsoft Foundrys](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/observability)
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
-- [Agendi üleandmise orkestreerimine](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff)
+- [Agentidevahelise üleandmise orkestreerimine](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff)
+- [Foundry Agent Service'i ülevaade](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Viibaagendid Foundry Agent Service'is](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Microsoft Copiloti käituskeskkonna kasutamine viibaagentidega (eelversioon)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Microsoft Copiloti käituskeskkonna väljakuulutamine ja majutatud agentide töökindlus](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Microsoft Copiloti käituskeskkonnal põhinevad agendid Copilot Studios](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Microsoft 365 Copiloti deklaratiivsete ja kohandatud mootoriga agentide võrdlus](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Microsoft Agent Frameworki integratsioon Foundry Agent Service'iga](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Agentide jälitamise ülevaade ja kulukaalutlused](https://learn.microsoft.com/en-us/azure/foundry/observability/concepts/trace-agent-concept)
 
 ---
 

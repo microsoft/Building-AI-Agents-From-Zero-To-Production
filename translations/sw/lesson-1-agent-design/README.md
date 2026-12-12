@@ -1,99 +1,191 @@
 # Somo la 1: Muundo wa Wakala wa AI
 
-Karibu kwenye somo la kwanza la "Kozi ya Kujenga Wakala wa AI Kuanzia Sifuri hadi Uzalishaji"!
+Katika somo hili, utabuni msaidizi kwa ajili ya wiki ya kwanza ya msanidi programu kazini. Utachagua aina ya wakala, utaamua nani anasimamia uelekezaji kati ya wataalamu, na utalinganisha kila kazi ya kumkaribisha mfanyakazi mpya na zana na data inayohitajika.
 
-Katika somo hili tutazungumzia:
+> **Kabla ya kuanza kozi.** Somo hili la kwanza linahusu dhana — hakuna msimbo wa kutekeleza.
+> Kuanzia [Somo la 2](../lesson-2-agent-development/README.md) na kuendelea utahitaji: usajili wa **Azure
+> ulio na ufikiaji wa** na ufikiaji wa **Microsoft Foundry**, uliowekwa **`gpt-5.1` muundo**
+> (`gpt-5-codex` kwa kazi za upangaji programu), **Python 3.12+**, na **Azure CLI**
+> (`az login`). Tazama [Mahitaji](../README.md#what-you-need) katika README ya kozi ili upate
+> orodha kamili na viungo.
 
-- Kufafanua ni nini Wakala wa AI
-  
-- Kujadili Programu ya Wakala wa AI tunayoijenga  
+## Mawakala wa AI ni Nini?
 
-- Kutambua zana na huduma zinazohitajika kwa kila wakala
-  
-- Kupanua Programu ya Wakala wetu
-  
-Hebu tuanze kwa kufafanua wakala ni nini na kwa nini tungetumia ndani ya programu.
+![Mawakala wa AI ni Nini?](../../../translated_images/sw/what-are-ai-agents.47a544a1d03481ab.webp)
 
-> **Kabla ya kuanza kozi.** Somo hili la kwanza ni la dhana — hakuna msimbo wowote wa kuendesha.
-> Kuanzia [Somo la 2](../lesson-2-agent-development/README.md) utahitaji: **usajili wa Azure** na ufikiaji wa **Microsoft Foundry**, mfano wa **mfululizo wa GPT-5 uliozinduliwa** (kwa mfano `gpt-5.1` — epuka GPT-4o / GPT-4.1 zilizotangazwa), **Python 3.12+**, na **Azure CLI** (`az login`). Angalia [Unachohitaji](../README.md#what-you-need) kwenye README ya kozi kwa orodha kamili na viungo.
+Wakala hutumia muundo na maagizo kuamua jinsi ya kutekeleza kazi. Kwa mfano, mfanyakazi mpya akiuliza “Nani anasimamia timu yangu?”, wakala wa wafanyakazi anapaswa kutafuta jibu badala ya kubahatisha.
 
+- **Muundo na maagizo:** Muundo hutafsiri ombi; maagizo yake yanaeleza kazi yake na wakati wa kuangalia saraka.
+- **Zana:** Zana huwezesha wakala kufanya jambo nje ya muundo, kama vile kutafuta faili au kuuliza API kuhusu masuala yaliyo wazi.
+- **Hali ya mazungumzo:** Hali huhifadhi muktadha kati ya zamu za mazungumzo. Kukumbuka jambo katika mazungumzo tofauti kunahitaji usanifu dhahiri wa uhifadhi na urejeshaji; hakufanyiki kiotomatiki.
 
+## Kuchagua aina ya wakala
 
+Kabla ya kuchagua zana, amua ni kiasi gani cha wakala unachohitaji kusimamia. Microsoft inaeleza aina za mawakala
+ndani ya kila jukwaa, kwa hiyo wakala wa prompt wa Foundry na wakala elekezi wa Microsoft 365
+si majina yanayoweza kubadilishana. Anza na swali hili la uzalishaji: **nani anamiliki uratibu
+na mazingira ya utekelezaji — Microsoft au wewe?** Uratibu ni mantiki inayochagua mwito unaofuata wa muundo,
+zana, mtaalamu au hatua ya idhini. Kupangishwa kunakosimamiwa haimaanishi lazima Microsoft imiliki
+mantiki hiyo: wakala aliyopangishwa huendesha msimbo wako kwenye miundombinu inayosimamiwa na Foundry.
 
+### Anza na jukwaa na mpaka wa umiliki
 
-## Wakala wa AI ni Nini?
+Tumia muhtasari huu kulinganisha kiwango cha udhibiti na hali yako ya kumkaribisha mfanyakazi mpya, badala ya
+kuchagua chaguo linalobadilika zaidi kwa chaguomsingi.
 
-![What Are AI Agents?](../../../translated_images/sw/what-are-ai-agents.47a544a1d03481ab.webp)
+| Jukwaa na chaguo | Unachotoa | Nani anamiliki uratibu na utekelezaji? | Lichague wakati |
+|---|---|---|---|
+| **Foundry Agent Service: wakala wa prompt** | Muundo, maagizo na zana zinazotumika, zilizohifadhiwa kama usanidi wenye matoleo | Foundry huendesha wakala na kuratibu muundo na zana zake; wewe humwita kupitia Responses API | Maagizo na zana zinazotumika zinatosha kwa kazi hiyo, bila msimbo maalum wa mazingira ya utekelezaji |
+| **Foundry Agent Service: wakala wa prompt unaotumia sauti** | Usanidi wa wakala wa sauti | Foundry husimamia uratibu; wateja huunganisha kupitia Voice Live | Unahitaji mawasiliano ya sauti ya wakati halisi bila kupangisha uratibu wa sauti |
+| **Foundry Agent Service: wakala aliyopangishwa** | Msimbo na mfumo wako, vilivyofungwa kama kontena | Unamiliki mantiki ya programu; Foundry hutoa endpoint, utambulisho, uongezaji wa uwezo, vipindi na uangalizi | Unahitaji uratibu maalum, middleware, hali, matawi ya mtiririko, idhini za binadamu au mtiririko wa mawakala wengi |
+| **Microsoft 365 Copilot: wakala elekezi** | Maagizo, maarifa na vitendo | Copilot hutoa mratibu na miundo yake, bila kuhitaji kupangisha injini ya ziada | Unataka kupanua Copilot ndani ya uratibu na vidhibiti vyake vya Microsoft 365 vilivyopo |
+| **Microsoft 365 Copilot: wakala wa injini maalum** | Miundo na uratibu wako | Unamiliki injini na kupanga upangishaji nje ya Microsoft 365 | Unahitaji mtiririko changamano au unaojiendesha, au ushirikiano kati ya mawakala |
 
-Ikiwa huu ni wakati wako wa kwanza kuchunguza jinsi ya kujenga Wakala wa AI, unaweza kuwa na maswali juu ya jinsi ya kufafanua hasa ni nini Wakala wa AI.
+Kozi hii inatumia **Microsoft Foundry**. Wakala aliyopangishwa anaweza kutumia Microsoft Agent Framework,
+LangGraph, OpenAI Agents SDK au mfumo mwingine; kontena ndilo mpaka wa usambazaji,
+si sharti la kutumia maktaba fulani ya uratibu. Ustahimilivu wa muda mrefu kwa mawakala
+waliopangishwa ulipatikana kwa ujumla tarehe **28 Oktoba 2026**. Upatikanaji huo haumfanyi kila
+programu kuwa imara kiotomatiki: jumuisha urejeshaji na ushughulikiaji wa vitendo vinavyojirudia katika usanifu wako.
 
-Kwa njia rahisi ya kufafanua Wakala wa AI ni kwa sehemu zinazounda:
+Kupiga simu kwa **Responses API moja kwa moja** ni chaguo jingine pale programu yako inapomiliki
+ufafanuzi na haihitaji rasilimali ya wakala iliyohifadhiwa. Usichanganye muundo huo na kusambaza
+wakala wa prompt wenye matoleo au programu iliyopangishwa. Mitiririko elekezi ya Foundry (ya onyesho la kuchunguzwa) ilikomeshwa
+tarehe **1 Desemba 2026**; kwa mitiririko mipya maalum, tumia uratibu unaotegemea msimbo kupitia Microsoft
+Agent Framework katika wakala aliyopangishwa.
 
-**Mfano Mkubwa wa Lugha (LLM)** - LLM itatoa nguvu kwa uwezo wa kuchakata lugha ya asili kutoka kwa mtumiaji kuelewa kazi wanayotaka kufanya pamoja na kuelewa maelezo ya zana zinazopatikana kusaidia kukamilisha kazi hizo.
+### Chukulia mfumo wa uendeshaji wa Microsoft Copilot kama chaguo la mazingira ya utekelezaji
 
-**Zana** - Hizi zitakuwa ni kazi, API, hifadhidata na huduma nyingine ambazo LLM inaweza kuchagua kutumia kukamilisha kazi zilizohitajiwa na mtumiaji.
+Mfumo wa uendeshaji wa **Microsoft Copilot** hutoa mzunguko wa wakala unaosimamiwa na Microsoft. Huchagua hatua kadiri
+kazi inavyoendelea, huitisha zana, hutumia ujuzi unaoweza kutumika tena, hushughulikia faili katika mazingira yaliyotengwa na
+hukabidhi kazi zenye mipaka kwa mawakala wadogo waliojengewa ndani. Si aina ya nne ya wakala wa Foundry.
 
-**Kumbukumbu** - Hii ni jinsi tunavyohifadhi mwingiliano wa muda mfupi na mrefu kati ya Wakala wa AI na mtumiaji. Kuhifadhi na kutoa taarifa hii ni muhimu kwa kufanya maboresho na kuhifadhi mapendeleo ya mtumiaji kwa muda.
+Katika Foundry, mfumo wa uendeshaji uliingia kwenye **hakiki ya umma tarehe 28 Oktoba 2026**. Uchague kwa
+**wakala wa prompt** anayehitaji kazi za hatua nyingi kwa zana, ujuzi, faili au amri bila kuhitaji timu yako
+kusimamia mzunguko huo. Rasilimali hubaki kuwa wakala wa prompt, anayeitwa kupitia endpoint yake maalum ya
+Responses API. Uwezo wake unajumuisha zana za mfumo wa faili, shell, utafutaji wa wavuti na mawakala wadogo,
+zana za ujuzi zilizofungashwa katika `SKILL.md` folda, na zana za MCP zinazooana. Kila mazungumzo huwa na
+nafasi ya kazi tofauti iliyotengwa.
 
-## Kesi Yetu ya Matumizi ya Wakala wa AI
+> **Jambo muhimu:** Katika Foundry, chagua mfumo wa uendeshaji wa Microsoft Copilot **(wa onyesho la kuchunguzwa)** tu wakati
+> wa kuunda wakala; kubadilisha wakala uliopo hakutumiki. Kutumia modeli yako mwenyewe hakutumiki
+> katika mazingira haya ya utekelezaji. Microsoft haipendekezi hakiki hii kwa matumizi ya uzalishaji.
 
-![What Are We Building?](../../../translated_images/sw/what-are-we-building.1ff3b9a752eb8570.webp)
+Linganisha mazingira haya mawili ya utekelezaji katika [maabara ya mawakala waliohifadhiwa](../lesson-2-agent-development/saved-agents/README.md):
+kwanza muulize wakala wa prompt wa chaguomsingi atoe orodha ya ukaguzi, kisha muulize mfumo wa uendeshaji uhifadhi moja na uisome kwenye zamu inayofuata.
 
-Kwa kozi hii, tutajenga programu ya Wakala wa AI inayosaidia watengenezaji wapya kujiunga na Timu yetu ya Maendeleo ya Wakala wa AI!
+Copilot Studio pia hutoa mfumo wa uendeshaji wa Microsoft Copilot pamoja na mfumo wake wa kawaida.
+Uandishi kwa lugha ya kawaida **(wa onyesho la kuchunguzwa)** unachukua nafasi ya uandishi dhahiri wa mada; ujuzi huchukua nafasi ya
+zana za prompt, na hooks huchukua nafasi ya mada kwa tabia ya mzunguko wa maisha. Unajumuisha Code
+Interpreter asilia na kumbukumbu **(ya onyesho la kuchunguzwa)**, kwa malipo yanayotegemea matumizi katika **Copilot Credits**.
+Uboreshaji wa Studio **(wa onyesho la kuchunguzwa)** unaweza kuunda wakala mpya wa mfumo wa uendeshaji kutoka kwa wakala wa kawaida; us
+idhani kuwa mipaka ya uchaguzi wa Foundry inatumika vivyo hivyo katika majukwaa yote.
 
-Kabla ya kufanya kazi yoyote ya maendeleo, hatua ya kwanza ya kuunda programu ya Wakala wa AI yenye mafanikio ni kufafanua kwa uwazi matukio tunayotarajia watumiaji wetu kufanya kazi nao.
+### Tenganisha maamuzi ya uzalishaji
 
-Kwa programu hii, tutatumia matukio haya:
+Chagua mzunguko unaosimamiwa na Microsoft ikiwa tabia zinazotumika zinatosha. Chagua wakala aliyopangishwa
+unapohitaji kumiliki mfumo, uratibu, middleware, vitegemezi au muundo wa mchakato.
+Katika hali zote mbili, kagua utambulisho, ruhusa za zana, mipaka ya idhini, ufuatiliaji na gharama kabla ya
+kusambaza. Mazingira ya utekelezaji yanayosimamiwa hayaondoi wajibu wako kuhusu vitendo vya zana zako.
 
-**Kesi ya Matukio 1**: Mfanyakazi mpya ana jiunga na shirika letu na anataka kujua zaidi kuhusu timu aliyoiandikishwa na jinsi ya kuungana nao.
+Kwa watumiaji wa Microsoft 365, mawakala elekezi hurithi vidhibiti vya usalama, uzingatiaji na
+AI inayowajibika vya Microsoft 365. Mawakala wa injini maalum hukupa udhibiti, lakini jukumu la usalama
+na uzingatiaji wa injini yako hubaki kwako. Mawakala wa Foundry pia wanaweza kuchapishwa kwenye Microsoft
+Teams na Microsoft 365 Copilot: mahali watumiaji wanapokutana na wakala hakubainishi nani anamiliki injini yake.
 
-**Kesi ya Matukio 2:** Mfanyakazi mpya anataka kujua ni kazi gani bora ya kwanza kwa ajili yao kuanza kufanya.
+> **Jambo muhimu:** Unataka Microsoft iendeshe mzunguko wa maamuzi? Chagua wakala elekezi au wakala wa
+> prompt wa Foundry; fikiria kutumia mfumo wa uendeshaji wa Copilot **(wa onyesho la kuchunguzwa)** katika Foundry baada tu ya kukubali masharti yake ya
+> hakiki. Unahitaji kumiliki mzunguko huo? Chagua wakala wa injini maalum au wakala wa Foundry aliyopangishwa.
 
-**Kesi ya Matukio 3:** Mfanyakazi mpya anataka kukusanya rasilimali za kujifunza na mifano ya msimbo kusaidia kuanza kukamilisha kazi hii.
+### Kwa nini kozi hii inatumia wakala aliyopangishwa
 
-## Kutambua Zana na Huduma
+Wakala wetu wa Kumkaribisha Msanidi Programu Mpya unajumuisha majukumu ya **Kutafuta Wafanyakazi**, **Kupendekeza Kazi** na
+**Msaidizi wa Msimbo** Microsoft Agent Framework hukuwezesha kumiliki uelekezaji wao,
+makabidhiano na uratibu wa mawakala wengi badala ya kutegemea mzunguko usiobadilika unaosimamiwa. **Hii ndiyo
+sababu ya Somo la 4 kusambaza wakala aliyopangishwa.** Usambazaji huo huanza kimakusudi na wakala mmoja anayetumia zana, anayeshughulikia utafutaji wa wafanyakazi, kujifunza na upangaji programu, si mtiririko kamili wa wataalamu; Masomo ya 2–3
+hufundisha makabidhiano, na Somo la 7 huongeza wenzao waliounganishwa kwa mtandao. Wakala aliyopangishwa hudumisha njia hiyo ya uratibu maalum
+bila kukulazimisha kusimamia miundombinu ya upangishaji mwenyewe.
+bila kukuhitaji usimamie miundombinu ya upangishaji mwenyewe.
 
-Sasa baada ya kuunda matukio haya, hatua inayofuata ni kuyalinganisha na zana na huduma ambazo wakala wetu wa AI atahitaji kukamilisha majukumu haya.
+## Matumizi ya Wakala Wetu wa AI
 
-Mchakato huu unashuka katika aina ya Uhandisi wa Muktadha ambapo tutazingatia kuhakikisha Wakala wetu wa AI wana muktadha sahihi kwa wakati unaofaa kukamilisha majukumu.
+![Tunajenga Nini?](../../../translated_images/sw/what-are-we-building.1ff3b9a752eb8570.webp)
 
-Tufanye hili kesi kwa kesi na tufanye muundo mzuri wa wakala kwa kuorodhesha kila kazi ya wakala, zana na matokeo yanayotakiwa.
+Katika kozi hii, tutajenga programu ya Wakala wa AI inayowasaidia wasanidi programu wapya kujiunga na Timu yetu ya Uundaji wa Mawakala wa AI!
 
-![Agent Design](../../../translated_images/sw/agent-design.07edb7ae37f47803.webp)
+Kabla ya kuanza kazi yoyote ya uundaji, hatua ya kwanza ya kuunda programu yenye mafanikio ya Wakala wa AI ni kufafanua hali zilizo wazi kuhusu jinsi tunavyotarajia watumiaji wetu washirikiane na Mawakala wetu wa AI.
 
-### Kesi ya Matukio 1 - Wakala wa Utafutaji wa Mfanyakazi
+Kwa programu hii, tutashughulikia hali hizi:
 
-**Kazi** -  Kujibu maswali kuhusu wafanyakazi katika shirika kama tarehe ya kujiunga, timu ya sasa, eneo na nafasi ya mwisho.
+**Hali ya 1**:  Mfanyakazi mpya anajiunga na shirika letu na anataka kujua zaidi kuhusu timu aliyojiunga nayo na jinsi ya kuwasiliana nayo.
 
-**Zana** - Hifadhidata ya orodha ya wafanyakazi wa sasa na chati ya shirika
+**Hali ya 2:** Mfanyakazi mpya anataka kujua ni kazi gani bora ya kwanza anapaswa kuanza nayo.
 
-**Matokeo** - Kuwa na uwezo wa kupata taarifa kutoka kwenye hifadhidata kujibu maswali ya jumla ya shirika na maswali ya wafanyakazi mahususi.
+**Hali ya 3:** Mfanyakazi mpya anataka kukusanya nyenzo za kujifunzia na sampuli za msimbo zitakazomsaidia kuanza kutekeleza kazi hii.
 
-### Kesi ya Matukio 2 - Wakala wa Mapendekezo ya Kazi
+## Kubainisha Zana na Huduma
 
-**Kazi** - Kulingana na uzoefu wa mtengenezaji wa mfanyakazi mpya, kutoa masuala 1-3 ambayo mfanyakazi huyo anaweza kufanya kazi nayo.
+Sasa kwa kuwa tumebuni hali hizi, hatua inayofuata ni kuziunganisha na zana na huduma ambazo mawakala wetu wa AI watahitaji ili kutekeleza kazi hizi.
 
-**Zana** - GitHub MCP Server kupata masuala yaliyo wazi na kujenga wasifu wa mtengenezaji
+Mchakato huu ni sehemu ya Uhandisi wa Muktadha, kwa kuwa tutalenga kuhakikisha Mawakala wetu wa AI wanapata muktadha unaofaa kwa wakati unaofaa ili kutekeleza kazi.
 
-**Matokeo** - Kuwa na uwezo wa kusoma marekebisho ya mwisho 5 ya Wasifu wa GitHub na masuala yaliyo wazi kwenye mradi wa GitHub na kutoa mapendekezo kulingana na mlingano
+Hebu tuchunguze kila hali moja baada ya nyingine na tufanye usanifu mzuri wa kiwakala kwa kuorodhesha kazi, zana na matokeo yanayotarajiwa ya kila wakala.
 
-### Kesi ya Matukio 3 - Wakala Msaidizi wa Msimbo
+![Muundo wa Wakala](../../../translated_images/sw/agent-design.07edb7ae37f47803.webp)
 
-**Kazi** - Kulingana na Masuala ya wazi yaliyo pendekezwa na Wakala wa "Mapendekezo ya Kazi", fanya utafiti na toa rasilimali pamoja na tengeneza vipande vya msimbo kusaidia mfanyakazi.
+### Hali ya 1 - Wakala wa Kutafuta Wafanyakazi
 
-**Zana** - Microsoft Learn MCP kupata rasilimali na Code Interpreter kuunda vipande vya msimbo vya kibinafsi.
+**Kazi** -   Kujibu maswali kuhusu wafanyakazi wa shirika, kama vile tarehe ya kuanza kazi, timu ya sasa, eneo na nafasi ya mwisho.
 
-**Matokeo** - Ikiwa mtumiaji ataomba msaada zaidi, mchakato unapaswa kutumia Learn MCP Server kutoa viungo na vipande vya rasilimali kisha kuhamisha kwa wakala wa Code Interpreter kuunda vipande vidogo vya msimbo pamoja na maelezo.
+**Zana** - Hifadhi data ya orodha ya sasa ya wafanyakazi na chati ya shirika
 
-## Kupanua Programu Yetu ya Wakala
+**Matokeo** - Kuweza kupata taarifa kutoka kwenye hifadhi ya data ili kujibu maswali ya jumla kuhusu shirika na maswali mahususi kuhusu wafanyakazi.
 
-Sasa baada ya kufafanua kila Wakala wetu, hebu tengeneze mchoro wa muundo utakaotuwezesha kuelewa jinsi wakala kila mmoja atakavyoshirikiana au kufanya kazi peke yake kulingana na kazi:
+### Hali ya 2 - Wakala wa Kupendekeza Kazi
 
-![Agent Architecture](../../../translated_images/sw/agent-architecture.4fd5efa371e77a3c.webp)
+**Kazi** - Kwa kutegemea uzoefu wa msanidi programu mpya, kupendekeza masuala 1–3 ambayo anaweza kuyafanyia kazi.
 
-## Hatua Zijazo
+**Zana** - Seva ya GitHub MCP ya kupata masuala yaliyo wazi na kuunda wasifu wa msanidi programu
 
-Sasa baada ya kubuni kila wakala na mfumo wetu wa wakala, hebu tuendelee kwenye somo lijalo ambapo tutatengeneza kila wakala huyu!
+**Matokeo** - Kulinganisha commits za hivi karibuni zinazoonekana za msanidi programu na masuala yaliyo wazi katika hifadhi anayobainisha. Ikiwa historia inayopatikana ni fupi mno kutoa pendekezo, eleza taarifa zinazokosekana.
+
+### Hali ya 3 - Wakala Msaidizi wa Msimbo
+
+**Kazi** - Kwa kutegemea Masuala Yaliyo Wazi yaliyopendekezwa na wakala wa “Kupendekeza Kazi”, kufanya utafiti, kutoa nyenzo na kutengeneza vipande vya msimbo vya kumsaidia mfanyakazi.
+
+**Zana** - Microsoft Learn MCP ya kutafuta nyenzo; muundo wa upangaji programu wa kutengeneza vipande maalum vya msimbo.
+
+**Matokeo** - Ukiomba usaidizi zaidi wa upangaji programu, mtiririko wa kazi hutumia Microsoft Learn MCP ili
+kutafuta nyenzo, kisha hukabidhi kazi kwa Wakala wa Upangaji Programu ili atengeneze vipande vya msimbo pamoja na maelezo.
+Sampuli ya upangaji programu iliyotolewa hutengeneza msimbo kwa kutumia muundo; haiutekelezi msimbo huo katika Code
+Interpreter.
+
+## Usanifu wa Programu Yetu ya Wakala
+
+Sasa kwa kuwa tumefafanua kila mmoja wa Mawakala wetu, hebu tutengeneze mchoro wa usanifu utakaotusaidia kuelewa jinsi kila wakala atakavyoshirikiana na wengine au kufanya kazi kivyake, kutegemea kazi husika:
+
+![Usanifu wa Wakala](../../../translated_images/sw/agent-architecture.4fd5efa371e77a3c.webp)
+
+Katika Somo la 2, mfumo wa kupendekeza kazi za GitHub huendeshwa kivyake. Nakili suala lililopendekezwa kwenye mtiririko wa kumkaribisha mfanyakazi mpya ikiwa unataka msaada wa kulitafiti au kulifanyia upangaji programu. Mtiririko wenyewe huelekeza kazi kati ya wataalamu wa wafanyakazi, kujifunza na upangaji programu.
+
+## Hatua Zinazofuata
+
+Sasa kwa kuwa tumebuni kila wakala na mfumo wetu wa kiwakala, tuendelee na somo linalofuata ambako tutatengeneza kila mmoja wa mawakala hawa!
+
+## Nyenzo
+
+- [Muhtasari wa Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Mawakala wa prompt katika Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Tumia mfumo wa uendeshaji wa Microsoft Copilot pamoja na mawakala wa prompt (hakiki)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Tangazo la mfumo wa uendeshaji wa Microsoft Copilot na ustahimilivu wa mawakala waliopangishwa](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Mawakala wanaotumia mfumo wa uendeshaji wa Microsoft Copilot katika Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Linganisha mawakala elekezi na mawakala wa injini maalum wa Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Muunganisho wa Microsoft Agent Framework na Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Kukomeshwa kwa mitiririko elekezi ya Foundry na uhamishaji](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/workflow#migration-guide)
+- [Ustahimilivu kwa mawakala waliopangishwa wanaotekeleza kazi kwa muda mrefu](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/long-running-agent-resilience)
+
+---
+
+**Inayofuata:** [Somo la 2 — Uundaji wa Wakala](../lesson-2-agent-development/README.md)
 
 ---
 

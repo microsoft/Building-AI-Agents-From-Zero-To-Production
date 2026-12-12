@@ -18,25 +18,38 @@ lesson-4-agentdeployment/         Deploy a hosted agent + OpenAI ChatKit front e
 lesson-5-hosted-agents-production/ Hosted Agents vs Capability Hosts, BYO storage, governance
 lesson-6-toolbox/                 Microsoft Toolbox: define + govern tools centrally
 lesson-7-multi-agent-a2a/         Multi-agent orchestration over the A2A protocol
+lesson-8-hosted-agents-on-aks/    Hosted agents on your own AKS cluster (preview) + AKS preflight check
+lesson-9-agent-optimizer/         Improve an agent with the Agent Optimizer (preview)
+lesson-10-routines/               Run agents on a schedule or an event with routines (preview)
+lesson-11-voice-agents/           Voice agents: a managed voice agent and a no-microphone client
+lesson-12-production-monitoring/  Tracing, KQL and continuous evaluation in production
+lesson-13-agent-cicd/             Evaluation and smoke-test gates for agents in GitHub Actions
+lesson-14-memory-and-skills/      Long-term memory and reusable skills (preview)
 ```
 
 Mga root docs: `README.md` (simulan dito), `MIGRATION-GUIDE.md` (detalye sa SDK migration), `CHANGELOG.md`.
 
 ## Mga gintong patakaran
 
-1. **Huwag kailanman mag-commit ng mga lihim.** Tanging `*.env.example` na mga file lang ang sinusubaybayan; ang totoong `.env` na mga file ay
-   hindi kasama sa git. Huwag i-hardcode ang mga endpoint, key, token, o connection string sa mga sample o dokumento.
-2. **Huwag hawakan ang `translations/` o `translated_images/`.** Ang mga ito ay awtomatikong ginagawa ng isang
-   translation GitHub Action. Huwag kailanman mano-manong i-edit ang mga ito; gumawa ng mga pagbabago sa pinagmulan lamang sa level ng gawain
-   na mga file.
-3. **Walang deprecated na mga modelo.** Gamitin ang **`gpt-5.1`** para sa chat/eval at **`gpt-5-codex`** para sa coding.
-   Huwag magpakilala ng `gpt-4o`, `gpt-4.1`, o anumang retiradong modelo, at huwag gumamit ng *GitHub Models*
-   (magreretiro sa Hulyo 30, 2026) — lahat ng modelo ay pinagsilbihan sa pamamagitan ng Microsoft Foundry.
-4. **Gamitin ang kasalukuyang SDK surface.** Ang mga sample ay nagtatarget sa `agent-framework` (nakapirmi sa `requirements.txt`)
-   gamit ang `FoundryChatClient` at ang **Responses API**. Huwag muling ipakilala ang mga lumang
-   `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` na mga pattern.
-5. **Panatilihing napapanahon ang terminolohiya**: *Microsoft Foundry* (hindi "Azure AI Foundry"), *Microsoft Agent
-   Framework*, *Hosted Agents*, *Capability Hosts*, *Microsoft Toolbox*, *MCP / Hosted MCP*, *A2A*.
+1. **Huwag kailanman mag-commit ng mga lihim.** Tanging `*.env.example` na file lang ang sinusubaybayan; ang mga aktuwal na `.env` file ay
+   hindi isinasama sa Git. Huwag mag-hardcode ng mga endpoint, key, token, o connection string sa mga sample o dokumentasyon.
+2. **Huwag galawin ang `translations/` o `translated_images/`.** Awtomatikong ginagawa ang mga ito ng isang
+   GitHub Action para sa pagsasalin. Huwag kailanman i-edit nang mano-mano ang mga ito; sa mga lesson
+   file lamang sa pinakamataas na antas gumawa ng mga pagbabago sa source.
+3. **Walang mga hindi na ginagamit na modelo.** Gamitin ang **`gpt-5.1`** para sa chat/eval at **`gpt-5-codex`** para sa coding.
+   Huwag **na** magpakilala ng `gpt-4o`, `gpt-4.1`, o anumang hindi na ginagamit na modelo, at huwag gamitin ang *GitHub Models*
+   (na itinigil noong Hulyo 30, 2026) — inihahatid ang lahat ng modelo sa pamamagitan ng Microsoft Foundry. Itinatakda ang pagreretiro ng mga modelo ayon sa
+   [iskedyul na inilathala ng Learn](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule):
+   batay sa petsang Disyembre 10, 2026, `gpt-5-codex` ay magre-retire sa Marso 17, 2027 at `gpt-5.1` sa Hulyo 13, 2027. Ang lingguhang
+   `check_model_lifecycle.py` takbo ay nagbibigay ng babala 180 araw bago ito at nabibigo 60 araw bago ito. Kapag nangyari iyon, i-deploy ang
+   kapalit, baguhin nang sabay ang mga default, `.env.example` file, `azure.yaml` at dokumentasyon, at ulitin ang
+   mga live na pagsusuri ng mga lesson bago mag-merge.
+4. **Gamitin ang kasalukuyang SDK surface.** Itinatakda ng mga sample bilang target ang mga component package ng Agent Framework na naka-pin sa `requirements.txt`
+   kasama ang `FoundryChatClient` at ang **Responses API**. Huwag ibalik ang mas lumang
+   `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` mga pattern.
+5. **Panatilihing napapanahon ang mga termino**: *Microsoft Foundry* (hindi "Azure AI Foundry"), *Microsoft Agent
+   Framework*, *Hosted Agents*, *Capability Hosts*, *Microsoft Toolbox*, *MCP / Hosted MCP*, *A2A*,
+   *hosted agent sa sarili mong AKS cluster (BYO AKS, preview)*.
 
 ## Setup
 
@@ -62,9 +75,10 @@ at port. Dahil ang mga sample ay tumatawag sa mga live Foundry endpoints, kailan
 
 ## Pagpapatunay ng mga pagbabago
 
-Walang unit-test suite; ang pagpapatunay ay static + live:
+Gamitin ang [mga validation command sa README](./README.md#validate-the-samples).
+Patakbuhin ang bawat Python contract suite sa environment para sa sarili nitong `requirements.txt`.
 
-- **Static gate (dapat pumasa bago mag-commit):** i-byte-compile ang bawat sample.
+- **Static na pagsusuri (dapat pumasa bago mag-commit):** i-byte-compile ang bawat sample.
   ```bash
   python -m py_compile $(git ls-files '*.py')
   ```
@@ -72,14 +86,35 @@ Walang unit-test suite; ang pagpapatunay ay static + live:
   ```powershell
   git ls-files '*.py' | ForEach-Object { python -m py_compile $_ }
   ```
-- **Mga markdown na link:** ang trabaho sa CI na `static` ay nagpapatakbo ng `markdown-link-check`
-  (config: `.github/workflows/markdown-link-check-config.json`). Suriin ang anumang bagong panlabas na link
-  kung gumagana (HTTP 200).
-- **Smoke test:** `.github/workflows/smoke-test-hosted-agent.yml` ay nagpapatakbo ng AI Smoke Test action
-  laban sa isang naka-deploy na hosted agent (`workflow_dispatch`, OIDC). Ang live na pagtakbo ng agent ay nangangailangan ng Azure access.
+- **Mga link sa Markdown:** Sinusuri ng CI ang lahat ng source Markdown gamit ang lychee. Suriin offline ang mga lokal na anchor
+  at mga pampublikong link gamit ang `.github/lychee.toml`.
+- **Mga offline contract test:** `tests/test_repository_contracts.py` nagpapabagsak sa build kapag ang isang azd
+  `azure.yaml` ay tumutukoy sa nawawalang proyekto, entry point o Dockerfile, nagbabasa ng variable na hindi nakatala sa README o
+  `.env.example` mga dokumento, o kapag nawawala ang test suite sa CI matrix. Sinusuri rin nito ang mga source para sa
+  mga retiradong modelo, legacy client, endpoint ng GitHub Models at mga live identifier o secret. Ang mga
+  mensahe nito ay tumutukoy sa file at tuntunin, hindi kailanman sa tumugmang value.
+- **Mga definition ng azd at mga dokumentadong command:** ang `manifests` ini-install ng CI job ang mga extension ng azd na nakalista
+  sa `.github/azd-extensions.txt`, pinapatakbo ang `azd ai agent doctor --local-only` sa bawat `azure.yaml` na
+  matagpuan nito, at pinapatakbo ang `python .github/scripts/check_azd_docs.py`na sumusuri sa mga halimbawa ng Markdown at
+  GitHub Actions `run:` mga block para sa `azd` mga command, subcommand at flag na wala sa naka-install na
+  CLI. Ginagamit ng mga pull request ang naka-pin na azd at
+  mga bersyon ng extension; pinapatakbo rin ng lingguhang iskedyul ang pinakabagong release (`azd ext install
+  microsoft.foundry`), kaya lumilitaw doon ang pagbabago mula sa upstream bago ito makarating sa mga mag-aaral. Ilagay ang
+  `docs-check: skip` sa linya bago ang code block para hindi isama ang sinadyang halimbawa ng retiradong command.
+  Sa lokal na environment, i-install ang parehong extension, pagkatapos ay patakbuhin ang script mula sa root ng repository.
+- **Siklo ng buhay ng modelo:** sa lingguhang iskedyul at mga manual na run (hindi sa mga pull request, dahil binabasa nito ang
+  Microsoft Learn), `python .github/scripts/check_model_lifecycle.py` hinahanap ang bawat pangalan ng modelo na ginagamit sa mga
+  source at inihahambing ito sa iskedyul ng pagreretiro sa Learn. Nagbibigay ito ng babala 180 araw bago ang pagreretiro at nagpapabagsak
+  60 araw bago nito, o kapag nagretiro na ang modelo. Hindi isinasama ang mga modelong ipinagbabawal ng kurso.
+- **Smoke test:** `.github/workflows/smoke-test-hosted-agent.yml` maaaring tumawag sa isang umiiral na naka-host na,
+  default na prompt, o managed harness deployment (`workflow_dispatch` sa `main`, OIDC).
+  Hindi kailangan ng mga kredensyal o deployment sa Azure para sa mga pagsusuri ng PR. Ang aralin tungkol sa pagho-host ng AKS
+  (Aralin 8) ay saklaw lamang offline: mga unit test at `azd ai agent doctor --local-only`.
 
-Ang CI (`static` job) ay awtomatikong naghahanap ng `.py` na mga file, kaya sakop ang mga bagong sample nang hindi ina-edit ang
-workflow. Huwag mag-commit ng code na pumapalya sa `py_compile`.
+Awtomatikong natutuklasan ng CI `.py` mga file at `azure.yaml` mga depinisyon, kaya nasasaklaw ang mga bagong sample nang hindi ine-edit
+ang workflow. Isang bagong test suite (isang `tests/` folder na katabi ng isang `requirements.txt`) ay nangangailangan ng isang entry sa
+`python-samples` matrix; mabibigo ang contract test hangga't hindi ito naidaragdag. Huwag mag-commit ng code na pumapalya
+`py_compile`.
 
 ## Mga konbensiyon sa pag-commit
 
@@ -94,12 +129,12 @@ workflow. Huwag mag-commit ng code na pumapalya sa `py_compile`.
 
 | Pagbabago | Lokasyon |
 |--------|----------|
-| Kuwento ng kurso / teksto ng leksyon | `lesson-*/README.md` (pinagmulan lamang — huwag kailanman sa `translations/`) |
-| Maaaring patakbuhin na code | `lesson-*/**.py`, `setup_vector_store.py` |
-| Mga dependencies | `requirements.txt` (panatilihing naka-pin ang mga bersyon) |
-| Dokumentasyon ng env var | `.env.example`, lesson-level `.env.example` |
-| CI / static gate | `.github/workflows/` |
-| Kasanayan sa kurso para sa mga AI assistant | `.github/skills/` |
+| salaysay ng kurso / teksto ng aralin | `lesson-*/README.md` (sa source lamang—huwag kailanman `translations/`) |
+| Maisasagawang code | `lesson-*/**.py`, `setup_vector_store.py` |
+| Mga dependency | `requirements.txt` mga file (panatilihing naka-pin ang mga bersyon). Nagbubukas ang Dependabot ng mga pinagsama-samang lingguhang update; pagsamahin lang ang mga ito kapag pumasa ang workflow ng pagpapatunay ng kurso |
+| Dokumentasyon ng mga environment variable | `.env.example`, sa antas ng aralin `.env.example` |
+| CI / static na pagsusuri | `.github/workflows/` |
+| Mga kasanayan sa kurso para sa mga AI assistant | `.github/skills/` |
 
 ---
 

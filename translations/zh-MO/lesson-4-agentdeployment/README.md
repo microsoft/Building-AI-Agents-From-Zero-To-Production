@@ -1,122 +1,170 @@
-# 第四課：使用 Microsoft Foundry 托管代理與 ChatKit 進行代理部署
+# 課程 4：使用 Microsoft Foundry Hosted Agents + ChatKit 部署代理程式
 
-本課程演示如何將使用工具的代理部署到 Microsoft Foundry 作為托管代理，並建立基於 ChatKit 的前端與其互動。
+本課程示範如何將可使用工具的代理程式部署至 Microsoft Foundry，作為託管代理程式，並建立以 ChatKit 為基礎的前端與之互動。
 
 ## 架構
 
-該托管代理是一個**單一的 `DevOnboardingAgent`**（運行於 `gpt-5.1`），使用兩個托管工具回答開發者入職相關問題：一個基於員工目錄向量存儲的<strong>文件搜尋</strong>工具，以及<strong>Microsoft Learn MCP</strong>工具。ChatKit React 前端與 FastAPI 後端通訊，後端透過 Foundry **Responses API** 呼叫代理。
+託管代理程式是 **單一 `DevOnboardingAgent`** (執行於 `gpt-5.1`) 並使用兩個託管工具回答開發人員入職問題： **File Search** 工具，用於員工目錄向量儲存區；以及 **Microsoft Learn MCP** 工具。ChatKit React 前端會與 FastAPI 後端通訊，而後端透過 Foundry **Responses API**.
 
 ```mermaid
 flowchart TD
-    U["User's Browser<br/>ChatKit React frontend<br/>localhost:3000"] -->|HTTP / SSE| B["ChatKit 後端<br/>FastAPI + SQLite 儲存<br/>localhost:8001"]
-    B -->|Foundry 回應 API| A
+    U["User's Browser<br/>ChatKit React frontend<br/>localhost:3000"] -->|HTTP / SSE| B["ChatKit Backend<br/>FastAPI + SQLite store<br/>localhost:8001"]
+    B -->|Foundry Responses API| A
 
-    subgraph F["Microsoft Foundry（託管代理）"]
+    subgraph F["Microsoft Foundry (Hosted Agent)"]
         A["DevOnboardingAgent<br/>model: gpt-5.1"]
-        A --> T1["檔案搜尋工具<br/>員工目錄向量儲存"]
-        A --> T2["Microsoft Learn MCP 工具<br/>learn.microsoft.com/api/mcp"]
+        A --> T1["File Search tool<br/>employee-directory vector store"]
+        A --> T2["Microsoft Learn MCP tool<br/>learn.microsoft.com/api/mcp"]
     end
 ```
 
-## 前置條件
+## 先決條件
 
-1. 位於北中美洲地區的 **Microsoft Foundry 專案**
-2. 已認證的 **Azure CLI**（`az login`）
-3. 安裝完成的 **Azure Developer CLI**（`azd`）
-4. **Python 3.12+** 及 **Node.js 18+**
-5. 已建立含員工資料的 <strong>向量存儲</strong>
+1. **Microsoft Foundry 專案** 位於支援託管代理程式及所用工具的區域
+   (本課程以美國中北部為例；請查看 [目前的可用情況](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents))
+2. **Azure CLI** 已完成驗證 (`az login`)
+3. **Azure Developer CLI** (`azd`) 並安裝 Microsoft Foundry 擴充功能（建議的部署方式需要此擴充功能）
+4. **Python 3.13** 用於託管執行環境 (ChatKit 亦支援 Python 3.12)，以及 **Node.js 22.12+** 用於 Vite
+5. 一個 `gpt-5.1` 部署項目及員工目錄向量儲存區 <strong>位於同一個專案</strong>. 如有需要，請使用 [課程向量儲存區設定指令碼](../../../setup_vector_store.py) 。
+6. 具備 **Foundry Project Manager** 角色以進行部署，並為代理程式的身分提供適當的模型及工具存取權限。請參閱 [託管代理程式權限](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions).
 
-## 快速開始
+## 快速入門
+
+> **為何選用託管代理程式?** 提示代理程式讓 Foundry 執行模型、指示
+> 及支援工具的設定；託管代理程式則執行你自己的程式碼及框架。
+> 本課程保留對 Microsoft Agent Framework 協調流程、相依項目及日後
+> 交接的控制權，同時由 Foundry 負責託管。
+> 以下部署從單一、可使用工具的入職代理程式開始，而非課程 2–3 的完整多代理程式
+> 工作流程。
+> 請先重溫 [課程 1 中的代理程式類型選擇指南](../lesson-1-agent-design/README.md#choosing-an-agent-type)
+> 再為自己的情境選擇執行環境。
 
 ### 1. 設定環境變數
 
 ```bash
 cd lesson-4-agentdeployment
 cp .env.example .env
-# 使用你的 Microsoft Foundry 項目詳情編輯 .env
+# Set AZURE_AI_PROJECT_ENDPOINT, VECTOR_STORE_ID and the actual MODEL_DEPLOYMENT name.
 ```
 
-### 2. 部署托管代理
+### 2. 部署託管代理程式
 
-**選項 A：使用 Azure Developer CLI（推薦）**
+**選項 A：部署來源程式碼，使用 `azd` (建議採用；無需 Docker 或容器登錄檔).** 請從
+`lesson-4-agentdeployment`開始。資訊清單會使用現有專案及模型；不要只為執行此範例而
+建立新專案。使用 `azd` 1.40.2 及 `azure.ai.agents` 1.3.1
+擴充功能時，非互動式 Python 樣板預設會採用程式碼部署。此處的樣板
+已選用此方式： `codeConfiguration` 指定 Python 3.13，並 `main.py`. `azd deploy` 上載
+來源程式碼以進行遠端建置；它不會 <strong>使用</strong> 旁邊的 Dockerfile 進行建置。服務的
+[`.agentignore`](../../../lesson-4-agentdeployment/hosted-agent/.agentignore) 會排除虛擬環境、 `.env` 檔案及
+其他本機成品，不會將它們上載。部署及呼叫可能會產生費用。
 
 ```bash
-cd hosted-agent
+azd ext install microsoft.foundry
 azd auth login
-azd agent deploy
+azd ai agent init --template ./hosted-agent/azure.yaml --src ./onboarding-deploy \
+  --agent-name "<your-unique-agent-name>" --project-id "<existing-foundry-project-ARM-ID>" \
+  --model-deployment "<existing-gpt-5.1-deployment-name>" --no-prompt
+cd onboarding-deploy
+azd env set MODEL_DEPLOYMENT "<existing-gpt-5.1-deployment-name>"
+azd env set VECTOR_STORE_ID "<employee-directory-vector-store-id>"
+azd deploy --no-prompt
+azd ai agent show --output json
+azd ai agent doctor
 ```
 
-**選項 B：使用 Docker + Azure Container Registry**
+請使用新的目標目錄來執行 `init`；之後執行的 `azd` 指令及代理程式變更，請在該
+已初始化的複本中進行。專案請使用其 **資源 ID** 作為 `--project-id`，而不是其 HTTPS API 端點。
+部署會讀取 `azd` 環境， <strong>而不是</strong> 你的課程 `.env`。Foundry 會注入 `FOUNDRY_PROJECT_ENDPOINT`;
+資訊清單則提供模型及向量儲存區的值。請等待你的版本顯示為
+<strong>使用中</strong>, ，然後在課程中將 `HOSTED_AGENT_NAME` 設定為 `.env` 已部署的代理程式 **名稱，該名稱可在**
+找到 `show`。重用其他人的代理程式名稱會建立其代理程式的新版本。
+如要檢查端點、工作階段檔案及記錄，請參閱 [操作已部署的託管
+代理程式](../lesson-5-hosted-agents-production/README.md#operate-a-deployed-hosted-agent).
+另請參閱 [使用 Agent Framework 進行託管](https://learn.microsoft.com/azure/foundry/how-to/develop/framework-hosted-agents).
+
+**選項 B：註冊你自己的 Linux 容器.** 使用現有的登錄檔。你需要推送權限
+而且 Foundry 專案的受控識別需要具備 **AcrPull** (或 **Container Registry Repository
+Reader** 角色（適用於已啟用 ABAC 的登錄檔）)。請參閱 [容器要求及權限](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent).
+在課程中將 `IMAGE_URI` 設定為 `.env` 登錄檔登入伺服器、存放庫及唯一標籤。
+從 `lesson-4-agentdeployment`:
 
 ```bash
 cd hosted-agent
-
-# 建構容器
-docker build -t developer-onboarding-agent:latest .
-
-# ACR 標籤
-docker tag developer-onboarding-agent:latest <your-acr>.azurecr.io/developer-onboarding-agent:latest
-
-# 推送到 ACR
+python -m venv .venv
+source .venv/bin/activate  # PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 az acr login --name <your-acr>
-docker push <your-acr>.azurecr.io/developer-onboarding-agent:latest
-
-# 通過 Microsoft Foundry 入口網站或 SDK 部署
+python deploy.py --build  # build linux/amd64, push and register; use --deploy if already pushed
+python deploy.py --status <returned-version>
 ```
+
+Foundry 會自動佈建每個已註冊的版本。可選用的 [登錄檔 Bicep](../../../lesson-4-agentdeployment/hosted-agent/infra/main.bicep)
+只會建立 ACR 及資源群組；不會設定 Foundry 或指派登錄檔角色。
 
 ### 3. 啟動 ChatKit 後端
 
+在 <strong>存放庫根目錄的新終端機中</strong>:
+
 ```bash
-cd chatkit-server
+cd lesson-4-agentdeployment/chatkit-server
 python -m venv .venv
-source .venv/bin/activate  # 在 Windows 上：.venv\Scripts\activate
-pip install -r requirements.txt
+source .venv/bin/activate  # PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python app.py
 ```
 
-伺服器將啟動於 `http://localhost:8001`
+伺服器會載入 `../.env`。前往 `http://127.0.0.1:8001/health` 檢查本機就緒狀態
+此操作不會呼叫 Foundry。傳送訊息時，系統會使用你的開發人員身分及指定代理程式的預設版本
+。ChatKit 會將對話記錄儲存在本機 SQLite，並在每一輪傳送最近的訊息
+。
 
 ### 4. 啟動 ChatKit 前端
 
+在另一個 <strong>存放庫根目錄的新終端機中</strong>:
+
 ```bash
-cd chatkit-server/frontend
-npm install
+cd lesson-4-agentdeployment/chatkit-server/frontend
+npm ci
 npm run dev
 ```
 
-前端將啟動於 `http://localhost:3000`
+開啟 `http://localhost:3000`。Vite 會將 `/chatkit` 代理至 `127.0.0.1:8001`；如要更改
+後端連接埠，請在啟動 Vite 時設定 `BACKEND_URL` 。兩個伺服器都是 <strong>供單一使用者使用的本機示範</strong>.
+請勿向其他使用者公開代理伺服器或後端。正式環境需要驗證、使用者專屬的
+儲存區內容、同源 `/chatkit` 路由，以及在前端建置時註冊的公開 `VITE_CHATKIT_API_DOMAIN_KEY`
+。瀏覽器亦需要能存取 OpenAI ChatKit CDN。
 
 ### 5. 測試應用程式
 
-在瀏覽器開啟 `http://localhost:3000`，試試以下查詢：
+在瀏覽器中開啟 `http://localhost:3000` 並試用以下查詢：
 
-**員工搜尋：**
-- 「我剛來這裡！有人在微軟工作過嗎？」
-- 「誰有 Azure Functions 的經驗？」
+**員工搜尋:**
+- 「我是新加入的員工! 有人曾在 Microsoft 工作過嗎？」
+- 「誰有使用 Azure Functions 的經驗？」
 
-**學習資源：**
-- 「建立 Kubernetes 的學習路徑」
-- 「我該考取哪些雲端架構相關的認證？」
+**學習資源:**
+- 「為 Kubernetes 制定學習路徑」
+- 「我應該考取哪些雲端架構認證？」
 
-**程式協助：**
-- 「幫我寫連接 CosmosDB 的 Python 程式碼」
+**程式編寫協助:**
+- 「請協助我編寫連接 CosmosDB 的 Python 程式碼」
 - 「示範如何建立 Azure Function」
 
-**多代理查詢：**
-- 「我剛開始做雲端工程師。應該聯絡誰？我要學什麼？」
+**涵蓋兩種工具的問題:**
+- 「我即將擔任雲端工程師。應該聯絡誰，以及應該學習甚麼？」
 
 ## 專案結構
 
 ```
 lesson-4-agentdeployment/
 ├── .env.example                 # Environment variables template
-├── implementation-plan.md       # Detailed implementation guide
 ├── README.md                    # This file
 ├── hosted-agent/               # Microsoft Foundry hosted agent
-│   ├── main.py                 # Multi-agent workflow implementation
+│   ├── main.py                 # Single tool-using onboarding agent
 │   ├── requirements.txt        # Python dependencies
 │   ├── Dockerfile              # Container definition
-│   └── agent.yaml              # Agent deployment configuration
+│   ├── deploy.py               # Optional SDK container registration
+│   └── azure.yaml              # azd source deployment and runtime environment
 └── chatkit-server/             # ChatKit server application
     ├── app.py                  # FastAPI backend
     ├── store.py                # SQLite persistence layer
@@ -133,134 +181,168 @@ lesson-4-agentdeployment/
             └── index.css
 ```
 
-## 代理與其工具
+## 代理程式及其工具
 
-該托管代理是<strong>單一代理</strong>（`DevOnboardingAgent`，定義於 `hosted-agent/main.py`），負責三個入職領域。它不使用多個子代理協調，而是將每項能力暴露成工具（或直接透過模型）：
+託管代理程式是 <strong>單一代理程式</strong> (`DevOnboardingAgent`，定義於 `hosted-agent/main.py`) ，負責處理三個入職範疇。它不會協調多個子代理程式，而是將每項功能提供為工具 (，或直接依靠模型處理):
 
-| 能力 | 處理方式 | 工具 |
+| 功能 | 處理方式 | 工具 |
 |-----------|------------------|------|
-| <strong>員工搜尋與聯繫</strong> | 透過員工目錄向量存儲的 Foundry 托管文件搜尋工具 | `client.get_file_search_tool(vector_store_ids=[...])` |
-| <strong>學習與訓練</strong> | Microsoft Learn MCP 伺服器（托管 MCP 工具） | `client.get_mcp_tool(url="https://learn.microsoft.com/api/mcp")` |
-| <strong>程式協助</strong> | 由 `gpt-5.1` 模型直接處理 — 無外部工具 | — |
+| <strong>員工搜尋及聯繫</strong> | Foundry 託管的 File Search，使用員工目錄向量儲存區 | `client.get_file_search_tool(vector_store_ids=[...])` |
+| <strong>學習及培訓</strong> | Microsoft Learn MCP 伺服器 (託管 MCP 工具) | `client.get_mcp_tool(url="https://learn.microsoft.com/api/mcp")` |
+| <strong>程式編寫協助</strong> | 由 `gpt-5.1` 模型直接處理 — 不使用外部工具 | — |
 
+代理程式使用 `Agent(client=client, ...)` 建立，並透過連接埠 8088 提供服務
+`ResponsesHostServer(agent).run()`。主機介接器會處理 Responses 歷史記錄；內部模型
+用戶端不會同時儲存重複的對話記錄。
 
-agent 係用 `client.as_agent(name="DevOnboardingAgent", instructions=..., tools=[file_search_tool, learn_mcp_tool])` 創建，然後用 `from_agent_framework(agent).run()` 服務。
+> **設計備註.** 本課程早期草稿曾使用 `HandoffBuilder` 多代理程式工作流程 (分類 → 專家代理程式)。正式提供的代理程式是單一、可使用工具的代理程式，部署及推理都較簡單，適合入職問答。如需多代理程式協調流程及交接的範例，請參閱課程 2 及課程 3。
 
-> **設計註解。** 早期版本嘅課程用咗 `HandoffBuilder` 多 agent 工作流程（Triage → 專家）。而目前交付嘅 agent 係單一使用工具嘅 agent，部署同使用時更簡單，啱用喺入門式 Q&A。至於多 agent 協調同轉交嘅例子，可以睇第 2 課同第 3 課。
+## 對託管代理程式進行冒煙測試 (CI 閘門)
 
-## Hosted agent 嘅簡易測試（CI 門檻）
+託管代理程式「成功」部署，只能證明控制平面已接受其
+定義；並 <strong>不能</strong> 證明代理程式確實能回答問題。缺少相依項目、
+模型路由錯誤或連線過期，都可能令代理程式狀態顯示成功，卻毫無回應。
 
-成功部署一個 hosted agent 只證明控制平臺接受咗
-定義 — 唔代表 agent 真係會應答。有可能係缺少依賴、
-模型路由錯誤，或者連線過期，令到 agent 呈現綠燈但無回應。
-
-本課程交付咗輕量嘅 <strong>煙霧測試</strong>，作為一個快、廉嘅部署後
-門檻。佢使用 [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test)
-GitHub Action 去 POST 提示字到 agent 嘅 Foundry **Responses** 端點
+本課程提供精簡的 <strong>冒煙測試</strong> 作為快速、低成本的部署後
+閘門。它使用 [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test)
+GitHub Action，將提示以 POST 方式傳送至代理程式的 Foundry **Responses** 端點
 (`POST {project_endpoint}/agents/{agent_name}/endpoint/protocols/openai/responses`)
-，並對返回嘅文字做斷言。佢能喺數秒內捕捉部署錯誤、認證回退、
-系統提示漂移、同會話線程中斷。
+並檢查傳回的文字。它可在數秒內找出部署故障、驗證回歸
+、系統提示偏移及對話串故障。
 
-> 煙霧測試並 <strong>唔係</strong> 代替完整嘅評估，
-> 可以睇 [第 3 課](../lesson-3-agent-evals/README.md) — 佢哋係互補嘅。煙霧測試
-> 回答 *「agent 係咪可達、會唔會回應、同遵守基本嘅提示規則？」*；
-> 評估回答 *「回應質量有幾好？」*。每次部署都跑呢個廉價門檻。
+> 冒煙測試 <strong>並非</strong> 取代課程 3 中的完整評估
+> [課程 3](../lesson-3-agent-evals/README.md) — 而是相輔相成。冒煙測試
+> 回答 *"代理程式是否可連線、有作出回應，以及是否遵循基本提示要求?"*;
+> ；評估則回答 *"回應的品質如何?"*. 每次部署都執行這項低成本閘門。
 
 ### 測試內容
 
-測試目錄喺 [`hosted-agent/tests/smoke-tests.json`](../../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)
-，涵蓋 agent 嘅三個領域，以及提示遵守同多輪對話線程：
+測試項目清單位於 [`hosted-agent/tests/smoke-tests.json`](../../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)
+涵蓋代理程式的三個範疇、提示遵循情況及多輪對話串接：
 
-| 測試 | 驗證咩內容 |
+| 測試 | 驗證內容 |
 |------|------------------|
-| `reachability` | Agent 回應非空、範圍內嘅文字 |
-| `employee-search` | 文件搜索域返回健康嘅 `200`（回覆依數據而定） |
-| `learning-path` | 學習域會回顯主題同產生路徑風格嘅答案 |
-| `coding-assistance` | 程式域返回一段 Python 代碼形式嘅答案 |
-| `prompt-adherence-offtopic` | 非主題請求會被重定向，唔詳細答覆 |
-| `threading-turn-1/2` | 通話狀態經由 `previous_response_id` 保留跨輪回 |
+| `reachability` | 代理程式會傳回非空白且切合範疇的文字 |
+| `employee-search` | 檔案搜尋範疇會傳回正常的 `200` (回覆（回覆內容取決於資料）) |
+| `learning-path` | 學習範疇會重述主題，並產生路徑式答案 |
+| `coding-assistance` | 程式編寫範疇會傳回符合程式碼格式的 Python 答案 |
+| `prompt-adherence-offtopic` | 回覆不會包含特定蛋糕食譜用語；這只是代理指標，並非品質評估 |
+| `threading-turn-1/2` | 透過 `previous_response_id` |
 
-### 喺 CI 內運行
+### 在 CI 中執行
 
-工作流程喺 [`.github/workflows/smoke-test-hosted-agent.yml`](../../../.github/workflows/smoke-test-hosted-agent.yml)
-，有兩個工作：
+此 [Foundry 課程驗證工作流程](../../../.github/workflows/smoke-test-hosted-agent.yml)
+會檢查 Python 行為、前端建置、部署封裝及文件，無需 Azure
+帳戶。請參閱 [驗證範例](../README.md#validate-the-samples) 以了解本機指令。
+連接 Azure 的冒煙測試則獨立執行：在 Actions 中選擇 **Foundry 課程驗證 → 執行
+工作流程** ，針對 `main`，選取 `hosted` 並指定現有代理程式。此測試會傳送可能產生費用的提示；
+不會部署資源。
 
-- **`static`** — 一個快速、無 Azure 嘅門檻，每個 pull request 同 push 都跑：
-  編譯所有 Python 源碼（`py_compile`）同檢查 Markdown 鏈接。無需秘密
-  ，所以支持 fork PR。
-- **`smoke`** — 以下呢個連接 Azure 嘅煙霧測試。佢係按需
-  運行（Actions → **Agent CI (static + smoke)** → Run workflow），可以串接喺你嘅
-  部署工作流程之後。
+請設定以下存放庫 <strong>變數</strong> 及 <strong>密碼</strong> 供冒煙測試工作使用：
 
-配置呢啲 repository <strong>變量</strong> 同 <strong>秘鑰</strong> 用於煙霧測試工作：
-
-
-| 類型 | 名稱 | 數值 |
+| 類型 | 名稱 | 值 |
 |------|------|-------|
 | 變數 | `FOUNDRY_PROJECT_ENDPOINT` | `https://<account>.services.ai.azure.com/api/projects/<project>` |
-| 變數 | `HOSTED_AGENT_NAME` | 已部署的代理名稱（例如 `dev-onboarding` — 必須與你的部署相符） |
-| 機密 | `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | 用於 `azure/login` 的 OIDC 聯邦身份 |
+| 變數 | `HOSTED_AGENT_NAME` | 已部署的代理程式名稱 (例如 `dev-onboarding` — 必須與你的部署相符) |
+| 密碼 | `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | 用於 OIDC 聯合識別的 `azure/login` |
 
-執行者身份需要在 **Foundry 專案範圍** 擁有 **`Azure AI User`** 角色，才能
-呼叫 Responses（和對話）資料平面端點。授予它此權限：
+執行程式身分需要具備 **Foundry User** 角色，範圍為 **Foundry 專案** ，以執行此
+範例的 Responses 及對話操作。此角色以前稱為 **Azure AI User**;
+；其角色 ID 維持不變。角色重新命名推行期間請使用角色 ID：
 
 ```bash
 az role assignment create \
   --assignee <object-id-or-appId-of-runner-identity> \
-  --role "Azure AI User" \
+  --role "53ca6127-db72-4b80-b1b0-d745d6d5456d" \
   --scope "/subscriptions/<sub>/resourceGroups/<rg>/providers/Microsoft.CognitiveServices/accounts/<account>/projects/<project>"
 ```
 
-### 本地執行
+### 在本機執行
 
-你可以在推送之前執行同一個目錄。取得範圍為 `https://ai.azure.com/` 的資料平面權杖，
-並將執行者指向你的部署：
+你可以在推送前執行相同的測試項目清單。取得範圍為
+`https://ai.azure.com/` 的資料平面權杖，並將執行程式指向你的部署：
 
 ```bash
-# 受眾必須係 https://ai.azure.com/（拒絕 cognitiveservices.azure.com 令牌）
-export FOUNDRY_TOKEN=$(az account get-access-token --resource https://ai.azure.com/ --query accessToken -o tsv)
-
-git clone https://github.com/JFolberth/ai-smoketest && cd ai-smoketest
-python runner.py \
+# From the course repo root; the runner can obtain a token from your active az login.
+git clone --branch v1.0.1 --depth 1 https://github.com/JFolberth/ai-smoketest
+python ai-smoketest/scripts/smoke-tests.py \
   --project-endpoint "https://<account>.services.ai.azure.com/api/projects/<project>" \
   --agent-name dev-onboarding \
-  --tests-file ../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json
+  --tests-file lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json
 ```
 
-退出代碼：`0` 表示全通過，`1` 表示某項斷言失敗，`2` 表示執行者錯誤（目錄或權杖錯誤）。
+結束代碼： `0` 全部通過， `1` 有斷言失敗， `2` 執行程式錯誤 (測試項目清單錯誤 / 權杖).
+
+## 驗證內容
+
+於 2026 年 12 月 10 日，使用臨時 Microsoft Foundry 專案及 `gpt-5.1` 部署進行檢查。
+
+| 步驟 | 結果 |
+|------|--------|
+| `setup_vector_store.py` 等待索引完成，然後代理程式回答員工目錄問題 | 即時執行 |
+| 在本機執行託管代理程式：有根據資料的目錄答案及程式編寫答案 | 即時執行 |
+| 選項 A 來源程式碼部署， `show`, `doctor`，在同一工作階段中呼叫兩次，並回想第一輪的內容 | 使用較早版本的 `azure.ai.agents` 擴充功能進行即時執行 (beta.22) ，以及再次使用 `azd` 1.40.2 和 `azure.ai.agents` 1.3.1 |
+| 中的冒煙測試案例 `hosted-agent/tests/smoke-tests.json` 針對已部署的代理程式執行 | 首次執行 7 項中有 6 項通過，因為代理程式回答了一個離題請求。其後收緊了 `main.py` 中的範疇指示，再次執行後兩種工具鏈均達到 7 項全數通過 |
+| 針對已部署代理程式執行 ChatKit 後端：串流回覆，以及重新啟動後重播對話 | 僅使用較早版本的擴充功能進行即時執行。前端已完成建置，但未透過瀏覽器操作 |
+| `azd ai agent delete --force` | 即時執行；代理程式及其版本已移除 |
+| 離線測試 (`hosted-agent` 2, `chatkit-server` 4)、容器建置及 `/readiness` 探測 | 本機測試及容器建置均已通過； `/readiness` 會傳回 HTTP 200，且 Docker 健康狀態檢查亦已通過。這些項目已設定為提取要求的 CI 檢查；重寫後的工作流程尚未在 GitHub 上執行 |
+
+**未執行:** 選項 B (`deploy.py` 將映像推送至自己的登錄庫並註冊該映像)，該
+手動 GitHub Actions 冒煙測試工作，以及由 GitHub 託管的 CI 容器建置。
 
 ## 疑難排解
 
-### 代理無回應
-- 確認 Microsoft Foundry 中的已部署代理正在運行
-- 檢查 `HOSTED_AGENT_NAME` 和 `HOSTED_AGENT_VERSION` 是否與你的部署相符
+### 代理程式沒有回應
+- 確認託管代理程式已部署並在 Microsoft Foundry 中執行
+- 檢查 `HOSTED_AGENT_NAME` 是否符合你的部署設定，而且發行版本是否處於 <strong>啟用</strong>
 
-### 向量庫錯誤
-- 確認 `VECTOR_STORE_ID` 設置正確
-- 確認向量庫包含員工資料
+### 向量儲存區錯誤
+- 確保 `VECTOR_STORE_ID` 已正確設定
+- 確認向量儲存區包含員工資料
 
-### 認證錯誤
+### 驗證錯誤
 - 執行 `az login` 以重新整理認證
-- 確認你有權訪問 Microsoft Foundry 專案
+- 確保你有權存取 Microsoft Foundry 專案
 
 ## 資源
 
-- [Microsoft Foundry 已部署代理文件](https://learn.microsoft.com/en-us/azure/ai-foundry/agents/concepts/hosted-agents)
+- [Microsoft Foundry 託管代理程式](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents)
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
-- [ChatKit 整合範例](https://github.com/microsoft/agent-framework/tree/main/python/samples/demos/chatkit-integration)
+- [OpenAI ChatKit 自行託管範例](https://github.com/openai/openai-chatkit-advanced-samples)
 - [Azure Developer CLI](https://learn.microsoft.com/en-us/azure/developer/azure-developer-cli/overview)
-- [AI 煙霧測試 GitHub 動作](https://github.com/marketplace/actions/ai-smoke-test)
-- [使用 GitHub Actions 對 Microsoft Foundry 代理進行煙霧測試（部落格）](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
+- [AI Smoke Test GitHub Action](https://github.com/marketplace/actions/ai-smoke-test)
+- [使用 GitHub Actions 對 Microsoft Foundry 代理程式進行冒煙測試 (網誌)](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
+- [Foundry Agent Service 概覽](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Foundry Agent Service 中的提示代理程式](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [在提示代理程式中使用 Microsoft Copilot harness (預覽)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Microsoft Copilot harness 公告及託管代理程式韌性](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Copilot Studio 中由 Microsoft Copilot harness 支援的代理程式](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [比較適用於 Microsoft 365 Copilot 的宣告式代理程式與自訂引擎代理程式](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Microsoft Agent Framework 與 Foundry Agent Service 的整合](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Microsoft Foundry 中的角色型存取控制](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
 
 ---
 
-## 下一步
+## 後續步驟
 
-你的代理運行於 Microsoft 管理的基礎設施上。若要推向企業生產環境 —
-控制資料所在位置（資料主權、私有網絡、自帶 Azure Cosmos DB / 儲存體 / AI 搜尋）並治理其工具 —
-請繼續參閱
-**[第 5 課：生產環境中已部署代理](../lesson-5-hosted-agents-production/README.md)**，其中解釋了
-<strong>已部署代理</strong> 與 <strong>能力主機</strong> 之間的關鍵差異。
+如要為 <strong>專用測試代理程式</strong>, 執行 `azd ai agent show --output json` 已初始化的副本中的
+並在執行前確認名稱 `azd ai agent delete --force`。這會刪除 <strong>所有版本</strong>
+並終止代理程式的工作階段。移除任何測試對話、員工目錄
+向量儲存區 <strong>及其另外上載的來源檔案</strong> 但僅限於你為本練習建立這些項目的情況。
+移除你建立的任何映像。只有在確認專用實驗室
+資源群組中沒有共用專案、模型或資料後，才將其刪除。停止
+本機伺服器，並刪除 `chatkit-server/chatkit_onboarding.db` （如不再需要其文字記錄）。
+
+你的代理程式會在由 Microsoft 管理的基礎結構上執行。若要將其用於企業級正式環境——
+控制其資料的存放位置 (資料主權、私人網絡、自備 Azure
+Cosmos DB / Storage / AI Search) 以及管理其工具——請繼續閱讀
+**[第 5 課：正式環境中的託管代理程式](../lesson-5-hosted-agents-production/README.md)**, 當中
+會說明 <strong>託管代理程式</strong> 與 <strong>功能主機</strong>.
+
+部署代理程式後，你亦可以 [使用 routines 按排程執行代理程式](../lesson-10-routines/README.md)
+(預覽) 並在正式環境中 [監察代理程式](../lesson-12-production-monitoring/README.md).
+如要使用冒煙測試及評估來把關變更，然後推廣經測試的版本，請參閱
+[第 13 課：CI/代理程式的 CD](../lesson-13-agent-cicd/README.md).
 
 ---
 

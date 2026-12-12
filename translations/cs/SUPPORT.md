@@ -1,28 +1,23 @@
-# TODO: Správce tohoto repozitáře tento soubor ještě neupravil
-
-**VLASTNÍK REPOZITÁŘE**: Chcete podporu Zákaznického servisu a podpory (CSS) pro tento produkt/projekt?
-
-- **Bez podpory CSS:** Vyplňte tuto šablonu s informacemi o tom, jak podávat problémy a získat pomoc.
-- **S podporou CSS:** Vyplňte vstupní formulář na [aka.ms/onboardsupport](https://aka.ms/onboardsupport). CSS s vámi bude spolupracovat/pomůže vám určit další kroky.
-- **Nejste si jisti?** Vyplňte vstupní formulář, jako by byla odpověď „Ano“. CSS vám pomůže rozhodnout.
-
-*Poté před zveřejněním repozitáře odstraňte tento první nadpis z tohoto souboru SUPPORT.MD.*
-
 # Podpora
 
 ## Jak podávat problémy a získat pomoc  
 
-Tento projekt používá GitHub Issues pro sledování chyb a požadavků na funkce. Před podáním nových problémů prosím vyhledejte existující problémy, abyste se vyhnuli duplicitám. Pro nové problémy podávejte svou chybu nebo požadavek na funkci jako nový Issue.
+Tento projekt používá GitHub Issues ke sledování chyb a požadavků na funkce. Před založením nových
+problémů nejprve vyhledejte existující problémy, abyste předešli duplicitám. U nových problémů nahlaste chybu nebo
+požadavek na funkci jako nový problém.
 
-Pro pomoc a otázky ohledně používání tohoto projektu, prosím **SPRÁVCE REPOZITÁŘE: VLOŽTE ZDE POKYNY, JAK SE SPOJIT S VLASTNÍKY REPOZITÁŘE NEBO KOMUNITOU PRO POMOC. MŮŽE TO BÝT TAG NA STACK OVERFLOW NEBO JINÝ KANÁL. KDE BUDETE LIDEM POMÁHAT?**.
+Máte-li otázky k učení, podívejte se na [Nápověda](./README.md#getting-help).
+Při hlášení selhání ukázky uveďte lekci, příkaz, verze balíčků a redigovanou
+chybovou zprávu. Nezveřejňujte `.env` soubory, tokeny ani přihlašovací údaje. Bezpečnostní problémy hlaste podle
+těchto [bezpečnostních zásad](./SECURITY.md), nikoli ve veřejném hlášení.
 
 ## Podpora Microsoftu  
 
-Podpora pro tento **PROJEKT nebo PRODUKT** je omezena na výše uvedené zdroje.
+Podpora tohoto kurzu je omezena na výše uvedené zdroje.
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Prohlášení o vyloučení odpovědnosti**:  
-Tento dokument byl přeložen pomocí AI překladatelské služby [Co-op Translator](https://github.com/Azure/co-op-translator). Přestože usilujeme o přesnost, mějte prosím na paměti, že automatické překlady mohou obsahovat chyby nebo nepřesnosti. Původní dokument v jeho mateřském jazyce by měl být považován za autoritativní zdroj. Pro důležité informace se doporučuje profesionální lidský překlad. Nejsme odpovědní za jakékoliv nedorozumění nebo nesprávné výklady vyplývající z použití tohoto překladu.
+**Prohlášení o omezení odpovědnosti**:
+Tento dokument byl přeložen pomocí AI překladatelské služby [Co-op Translator](https://github.com/Azure/co-op-translator). Přestože usilujeme o co největší přesnost, mějte prosím na paměti, že automatizované překlady mohou obsahovat chyby nebo nepřesnosti. Originální dokument v jeho mateřském jazyce by měl být považován za autoritativní zdroj. Pro kritické informace se doporučuje profesionální lidský překlad. Nejsme odpovědní za jakékoli nedorozumění nebo nesprávné interpretace vzniklé použitím tohoto překladu.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

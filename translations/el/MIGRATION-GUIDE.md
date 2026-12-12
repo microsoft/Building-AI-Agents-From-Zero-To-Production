@@ -1,22 +1,35 @@
-# Οδηγός Μετάβασης — Microsoft Foundry Agent Framework (Ιούλιος 2026)
+# Οδηγός μετεγκατάστασης — Microsoft Foundry Agent Framework (Ιούλιος 2026)
 
-Αυτός ο οδηγός αντιστοιχίζει την επιφάνεια SDK με την οποία γράφτηκαν αρχικά τα δείγματα μαθήματος
-στα **τρέχοντα, δημοσιευμένα** πακέτα Microsoft Agent Framework. Κάθε αντιστοίχιση και
-υπογραφή παρακάτω επαληθεύτηκε μέσω της επιθεώρησης των εγκατεστημένων πακέτων
+Αυτός ο οδηγός αντιστοιχίζει την επιφάνεια του SDK για την οποία γράφτηκαν αρχικά τα δείγματα του μαθήματος
+στα πακέτα του Microsoft Agent Framework που χρησιμοποιήθηκαν για τη **μετεγκατάσταση του Ιουλίου 2026**. Κάθε αντιστοίχιση και
+υπογραφή παρακάτω επαληθεύτηκε τότε μέσω επιθεώρησης των εγκατεστημένων πακέτων
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **Γιατί είναι σημαντικό:** με το rebrand σε **Microsoft Foundry**, η επιφάνεια του πελάτη μεταφέρθηκε
-> από το `agent_framework.azure` (τις παλιές κλάσεις `AzureAI*`) σε **`agent_framework.foundry`**
-> (`FoundryChatClient`, `FoundryAgent`). Οι παλιές κορυφαίες κλάσεις εργαλείων που φιλοξενούνται
-> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) αφαιρέθηκαν· τα φιλοξενούμενα
-> εργαλεία τώρα δημιουργούνται **από τον πελάτη** μέσω των μεθόδων κατασκευής `get_*_tool(...)`.
+> **στιγμιότυπο SDK, όχι τρέχουσα αναφορά API.** Η ρίζα `requirements.txt` επιλέγει πλέον νεότερες
+> εκδόσεις πακέτων από αυτές της καταγεγραμμένης μετεγκατάστασης. Χρησιμοποιήστε τον οδηγό για το περιβάλλον του μαθήματος και συμβουλευτείτε
+> την [τρέχουσα αναφορά ενσωμάτωσης του Foundry](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> και την [αναφορά παρόχων μοντέλων](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
+> πριν ενημερώσετε τις κλήσεις SDK. Τα παρακάτω αποσπάσματα πριν/και μετά είναι ιστορικά παραδείγματα μετεγκατάστασης.
+
+Για το τρέχον μάθημα, εγκαταστήστε τα πακέτα στοιχείων που περιλαμβάνονται στο [requirements.txt](../../requirements.txt).
+Συγκεκριμένα, μην μεταφέρετε την παλιά `client.get_toolbox()` κλήση από τον παρακάτω πίνακα:
+χρησιμοποιήστε τον [εκτελέσιμο καταναλωτή Toolbox](../../lesson-6-toolbox/toolbox_agent.py).
+Για εκδόσεις πόρων agent αντί για τοπικούς agents του framework, συγκρίνετε τα παραδείγματα
+[αποθηκευμένων προτροπών και διαχειριζόμενων harness](./lesson-2-agent-development/saved-agents/README.md)
+με το [φιλοξενούμενο περιβάλλον εκτέλεσης](./lesson-4-agentdeployment/README.md).
+
+> **Γιατί έχει σημασία:** με τη μετονομασία σε **Microsoft Foundry**, η επιφάνεια του client μετακινήθηκε
+> από `agent_framework.azure` (τις παλιές `AzureAI*` κλάσεις) σε **`agent_framework.foundry`**
+> (`FoundryChatClient`, `FoundryAgent`). Οι παλιές κλάσεις εργαλείων φιλοξενίας ανώτατου επιπέδου
+> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) καταργήθηκαν· τα φιλοξενούμενα
+> εργαλεία δημιουργούνται πλέον **από τον client** μέσω `get_*_tool(...)` εργοστασιακών μεθόδων.
 
 ---
 
-## 1. Εισαγωγή & αντιστοίχιση πελάτη
+## 1. Αντιστοίχιση εισαγωγών και client
 
-| Παλιό (δείγματα μαθήματος) | Νέο (Microsoft Foundry) |
-|----------------------------|-------------------------|
+| Παλιά (δείγματα μαθήματος) | Νέα (Microsoft Foundry) |
+|----------------------|-------------------------|
 | `from agent_framework.azure import AzureAIClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureAIAgentClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureOpenAIChatClient` | `from agent_framework.foundry import FoundryChatClient` |
@@ -24,10 +37,10 @@
 | `from agent_framework import HostedMCPTool` | `client.get_mcp_tool(...)` |
 | `from agent_framework import HostedFileSearchTool, HostedVectorStoreContent` | `client.get_file_search_tool(vector_store_ids=[...])` |
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
-| `MCPStreamableHTTPTool` (MCP από πλευράς πελάτη) | αμετάβλητο — εξακολουθεί να είναι `from agent_framework import MCPStreamableHTTPTool` |
+| `MCPStreamableHTTPTool` (MCP στην πλευρά του client) | αμετάβλητο — εξακολουθεί να `from agent_framework import MCPStreamableHTTPTool` |
 
-**Μετονομασία παραμέτρου διαπιστευτηρίων:** οι παλιοί πελάτες έπαιρναν `async_credential=...`·
-ο `FoundryChatClient` παίρνει `credential=...`.
+**Μετονομάστηκε η παράμετρος διαπιστευτηρίων:** οι παλιοί clients δέχονταν `async_credential=...`;
+`FoundryChatClient` δέχεται `credential=...`.
 
 ---
 
@@ -35,9 +48,9 @@
 
 ```python
 FoundryChatClient(
-    *, project_endpoint: str | None = None,   # ή ορίστε το AZURE_AI_PROJECT_ENDPOINT
+    *, project_endpoint: str | None = None,   # or set AZURE_AI_PROJECT_ENDPOINT
     project_client: AIProjectClient | None = None,
-    model: str | None = None,                 # ή ορίστε τη μεταβλητή περιβάλλοντος μοντέλου
+    model: str | None = None,                 # or set the model env var
     credential=None, ...
 )
 
@@ -51,13 +64,13 @@ client.get_mcp_tool(*, name: str, url: str | None = None,
                     approval_mode: "always_require" | "never_require" | dict | None = None,
                     allowed_tools: list[str] | None = None, ...)
 
-client.get_toolbox(name: str, *, version: str | None = None)   # Εργαλειοθήκη Microsoft
-client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Παρατηρησιμότητα
+client.get_toolbox(name: str, *, version: str | None = None)   # Microsoft Toolbox
+client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observability
 ```
 
 ---
 
-## 3. Πριν / μετά — ένας μόνος πράκτορας με ένα φιλοξενούμενο εργαλείο MCP
+## 3. Πριν / και μετά — ένας agent με φιλοξενούμενο εργαλείο MCP
 
 **Πριν** (`azure-learning-agent.py`):
 
@@ -98,7 +111,7 @@ agent = client.as_agent(
 
 ---
 
-## 4. Πριν / μετά — φιλοξενούμενη αναζήτηση αρχείων (αποθηκευτικό χώρο διανυσμάτων)
+## 4. Πριν / και μετά — φιλοξενούμενη αναζήτηση αρχείων (χώρος διανυσμάτων)
 
 **Πριν** (`employee-search-agent.py`):
 
@@ -130,7 +143,7 @@ agent = client.as_agent(
 
 ---
 
-## 5. Απαρχαιωμένο ασύγχρονο μοτίβο
+## 5. Καταργημένο ασύγχρονο μοτίβο
 
 **Πριν** (`learning-recommendation-agent.py`):
 
@@ -138,26 +151,26 @@ agent = client.as_agent(
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-Το `asyncio.get_event_loop()` είναι απαρχαιωμένο. Προτιμήστε το φιλοξενούμενο `client.get_mcp_tool(...)`
-(χωρίς χειροκίνητη σύνδεση), ή αν πρέπει να χρησιμοποιήσετε το `MCPStreamableHTTPTool` από την πλευρά του πελάτη,
-το τυλίγετε μέσα σε `asyncio.run(...)` ή σε πλαίσιο `async with`.
+`asyncio.get_event_loop()` έχει καταργηθεί. Προτιμήστε το φιλοξενούμενο `client.get_mcp_tool(...)`
+(χωρίς μη αυτόματη σύνδεση), ή, αν πρέπει να χρησιμοποιήσετε το MCP στην πλευρά του client `MCPStreamableHTTPTool`, τυλίξτε το
+σε `asyncio.run(...)` ή σε ένα περιβάλλον `async with` .
 
 ---
 
-## 6. Προχωρημένες επιφάνειες που χρησιμοποιεί τώρα αυτό το μάθημα
+## 6. Προηγμένες δυνατότητες κατά τη μετεγκατάσταση
 
 | Δυνατότητα | Εισαγωγή |
-|-----------|---------|
+|-----------|--------|
 | **Microsoft Toolbox** | `client.get_toolbox("<name>")`, `from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
 | **Foundry Memory** | `from agent_framework.foundry import FoundryMemoryProvider` |
-| **Observability / αξιολόγηση** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
+| **Παρατηρησιμότητα / αξιολόγηση** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
 | **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
-| **Περιβάλλον εκτέλεσης φιλοξενούμενου πράκτορα** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
+| **Περιβάλλον εκτέλεσης φιλοξενούμενων agent** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **Σημείωση.** Αυτά τα αποσπάσματα είναι επαληθευμένα ως προς την εισαγωγή και την υπογραφή έναντι των τρεχόντων πακέτων.
-> Η ολοκληρωμένη εκτέλεση απαιτεί επίσης ένα έργο Microsoft Foundry, ένα αναπτυγμένο μοντέλο συνομιλίας,
-> και (για αναζήτηση αρχείων) έναν πληρωμένο αποθηκευτικό χώρο διανυσμάτων.
+> **Σημείωση.** Αυτά τα αποσπάσματα επαληθεύτηκαν ως προς τις εισαγωγές και τις υπογραφές με τα παραπάνω πακέτα του Ιουλίου 2026.
+> Η εκτέλεση από άκρο σε άκρο απαιτεί επίσης ένα έργο Microsoft Foundry, ένα αναπτυγμένο μοντέλο συνομιλίας
+> και (για αναζήτηση αρχείων) έναν συμπληρωμένο χώρο διανυσμάτων.
 
 ---
 

@@ -1,122 +1,170 @@
-# Lesson 4: Agent Deployment with Microsoft Foundry Hosted Agents + ChatKit
+# ਪਾਠ 4: Microsoft Foundry Hosted Agents + ChatKit ਨਾਲ ਏਜੰਟ ਡਿਪਲੌਇਮੈਂਟ
 
-This lesson demonstrates how to deploy a tool-using agent to Microsoft Foundry as a hosted agent and create a ChatKit-based frontend to interact with it.
+ਇਹ ਪਾਠ ਦਿਖਾਉਂਦਾ ਹੈ ਕਿ ਟੂਲ ਵਰਤਣ ਵਾਲੇ ਏਜੰਟ ਨੂੰ Microsoft Foundry ਵਿੱਚ hosted agent ਵਜੋਂ ਕਿਵੇਂ ਡਿਪਲੌਇ ਕਰਨਾ ਹੈ ਅਤੇ ਉਸ ਨਾਲ ਸੰਚਾਰ ਕਰਨ ਲਈ ChatKit-ਅਧਾਰਿਤ ਫਰੰਟਐਂਡ ਕਿਵੇਂ ਬਣਾਉਣਾ ਹੈ।
 
-## Architecture
+## ਆਰਕੀਟੈਕਚਰ
 
-The hosted agent is a **single `DevOnboardingAgent`** (running on `gpt-5.1`) that answers developer-onboarding questions using two hosted tools: a **File Search** tool over the employee-directory vector store, and the **Microsoft Learn MCP** tool. A ChatKit React frontend talks to a FastAPI backend, which calls the agent through the Foundry **Responses API**.
+Hosted agent ਇੱਕ **ਇਕੱਲਾ `DevOnboardingAgent`** (ਚੱਲਦਾ ਹੈ `gpt-5.1`) ਜੋ ਦੋ hosted tools ਦੀ ਵਰਤੋਂ ਕਰਕੇ ਡਿਵੈਲਪਰਾਂ ਦੇ ਆਨਬੋਰਡਿੰਗ ਸਵਾਲਾਂ ਦੇ ਜਵਾਬ ਦਿੰਦਾ ਹੈ: ਇੱਕ **File Search** employee-directory vector store ਉੱਤੇ ਟੂਲ, ਅਤੇ **Microsoft Learn MCP** ਟੂਲ। ChatKit React ਫਰੰਟਐਂਡ FastAPI ਬੈਕਐਂਡ ਨਾਲ ਗੱਲ ਕਰਦਾ ਹੈ, ਜੋ Foundry **Responses API**.
 
 ```mermaid
 flowchart TD
-    U["User's Browser<br/>ChatKit React frontend<br/>localhost:3000"] -->|HTTP / SSE| B["ਚੈਟਕਿਟ ਬੈਕਐਂਡ<br/>FastAPI + SQLite ਸਟੋਰ<br/>localhost:8001"]
-    B -->|Foundry ਜਵਾਬਾਂ API| A
+    U["User's Browser<br/>ChatKit React frontend<br/>localhost:3000"] -->|HTTP / SSE| B["ChatKit Backend<br/>FastAPI + SQLite store<br/>localhost:8001"]
+    B -->|Foundry Responses API| A
 
-    subgraph F["Microsoft Foundry (ਹੋਸਟ ਕੀਤਾ ਏਜੰਟ)"]
+    subgraph F["Microsoft Foundry (Hosted Agent)"]
         A["DevOnboardingAgent<br/>model: gpt-5.1"]
-        A --> T1["ਫਾਇਲ ਖੋਜ ਟੂਲ<br/>employee-directory ਵੇਕਟਰ ਸਟੋਰ"]
-        A --> T2["Microsoft Learn MCP ਟੂਲ<br/>learn.microsoft.com/api/mcp"]
+        A --> T1["File Search tool<br/>employee-directory vector store"]
+        A --> T2["Microsoft Learn MCP tool<br/>learn.microsoft.com/api/mcp"]
     end
 ```
 
-## Prerequisites
+## ਲੋੜੀਂਦੀਆਂ ਚੀਜ਼ਾਂ
 
-1. **Microsoft Foundry Project** in North Central US region
-2. **Azure CLI** authenticated (`az login`)
-3. **Azure Developer CLI** (`azd`) installed
-4. **Python 3.12+** and **Node.js 18+**
-5. **Vector Store** created with employee data
+1. **Microsoft Foundry ਪ੍ਰੋਜੈਕਟ** ਅਜਿਹੇ ਖੇਤਰ ਵਿੱਚ ਜੋ hosted agents ਅਤੇ ਤੁਹਾਡੇ ਵਰਤੇ ਟੂਲਾਂ ਦਾ ਸਮਰਥਨ ਕਰਦਾ ਹੋਵੇ
+   (ਕੋਰਸ ਦੀ ਉਦਾਹਰਨ North Central US ਹੈ; ਜਾਂਚੋ [ਮੌਜੂਦਾ ਉਪਲਬਧਤਾ](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents))
+2. **Azure CLI** ਪ੍ਰਮਾਣਿਤ (`az login`)
+3. **Azure Developer CLI** (`azd`) Microsoft Foundry extension ਨਾਲ, ਜੋ ਸਿਫ਼ਾਰਸ਼ੀ ਡਿਪਲੌਇਮੈਂਟ ਲਈ ਹੈ
+4. **Python 3.13** hosted runtime ਲਈ (ChatKit Python 3.12 ਦਾ ਵੀ ਸਮਰਥਨ ਕਰਦਾ ਹੈ)ਅਤੇ **Node.js 22.12+** Vite ਲਈ
+5. ਇੱਕ `gpt-5.1` ਡਿਪਲੌਇਮੈਂਟ ਅਤੇ employee-directory vector store **ਉਸੇ ਪ੍ਰੋਜੈਕਟ ਵਿੱਚ**. ਲੋੜ ਪੈਣ 'ਤੇ ਵਰਤੋ [ਕੋਰਸ ਦੀ vector-store ਸੈੱਟਅੱਪ ਸਕ੍ਰਿਪਟ](../../../setup_vector_store.py) ।
+6. The **Foundry Project Manager** ਡਿਪਲੌਇ ਕਰਨ ਲਈ ਭੂਮਿਕਾ, ਅਤੇ ਏਜੰਟ ਦੀ ਪਛਾਣ ਲਈ ਢੁਕਵੀਂ ਮਾਡਲ ਅਤੇ ਟੂਲ ਪਹੁੰਚ। ਵੇਖੋ [hosted agent ਦੀਆਂ ਅਨੁਮਤੀਆਂ](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions).
 
-## Quick Start
+## ਤੁਰੰਤ ਸ਼ੁਰੂਆਤ
 
-### 1. Set Up Environment Variables
+> **Hosted agent ਕਿਉਂ?** Prompt agent Foundry ਨੂੰ ਮਾਡਲ, ਹਦਾਇਤਾਂ
+> ਅਤੇ ਸਮਰਥਿਤ ਟੂਲਾਂ ਦੀ ਸੰਰਚਨਾ ਚਲਾਉਣ ਦਿੰਦਾ ਹੈ; hosted agent ਤੁਹਾਡਾ ਆਪਣਾ ਕੋਡ ਅਤੇ ਫਰੇਮਵਰਕ ਚਲਾਉਂਦਾ ਹੈ।
+> ਇਸ ਕੋਰਸ ਵਿੱਚ Microsoft Agent Framework orchestration, dependencies ਅਤੇ ਭਵਿੱਖੀ
+> handoffs ਦਾ ਨਿਯੰਤਰਣ ਤੁਹਾਡੇ ਕੋਲ ਰਹਿੰਦਾ ਹੈ, ਜਦਕਿ Foundry hosting ਸੰਭਾਲਦਾ ਹੈ।
+> ਹੇਠਾਂ ਦਿੱਤੀ ਡਿਪਲੌਇਮੈਂਟ ਇੱਕ ਟੂਲ ਵਰਤਣ ਵਾਲੇ ਆਨਬੋਰਡਿੰਗ ਏਜੰਟ ਨਾਲ ਸ਼ੁਰੂ ਹੁੰਦੀ ਹੈ, Lessons 2–3 ਦੇ ਪੂਰੇ multi-agent
+> ਵਰਕਫਲੋ ਨਾਲ ਨਹੀਂ।
+> ਦੁਬਾਰਾ ਵੇਖੋ [Lesson 1 ਵਿੱਚ ਏਜੰਟ ਦੀ ਕਿਸਮ ਚੁਣਨਾ](../lesson-1-agent-design/README.md#choosing-an-agent-type)
+> ਆਪਣੇ ਦ੍ਰਿਸ਼ ਲਈ runtime ਚੁਣਨ ਤੋਂ ਪਹਿਲਾਂ।
+
+### 1. ਵਾਤਾਵਰਣ ਵੇਰੀਏਬਲ ਸੈੱਟ ਕਰੋ
 
 ```bash
 cd lesson-4-agentdeployment
 cp .env.example .env
-# ਆਪਣੇ Microsoft Foundry ਪ੍ਰੋਜੈਕਟ ਦੇ ਵੇਰਵੇ .env ਫਾਈਲ ਵਿੱਚ ਸੋਧੋ
+# Set AZURE_AI_PROJECT_ENDPOINT, VECTOR_STORE_ID and the actual MODEL_DEPLOYMENT name.
 ```
 
-### 2. Deploy the Hosted Agent
+### 2. Hosted Agent ਡਿਪਲੌਇ ਕਰੋ
 
-**Option A: Using Azure Developer CLI (Recommended)**
+**ਵਿਕਲਪ A: ਸਰੋਤ ਕੋਡ ਡਿਪਲੌਇ ਕਰੋ `azd` (ਸਿਫ਼ਾਰਸ਼ੀ; Docker ਜਾਂ registry ਦੀ ਲੋੜ ਨਹੀਂ).** ਸ਼ੁਰੂ ਕਰੋ
+`lesson-4-agentdeployment`. Manifest ਮੌਜੂਦਾ ਪ੍ਰੋਜੈਕਟ ਅਤੇ ਮਾਡਲ ਵਰਤਦਾ ਹੈ; ਸਿਰਫ਼
+ਇਹ ਨਮੂਨਾ ਚਲਾਉਣ ਲਈ ਨਵਾਂ ਪ੍ਰੋਜੈਕਟ ਨਾ ਬਣਾਓ। `azd` 1.40.2 ਅਤੇ `azure.ai.agents` 1.3.1
+extension ਨਾਲ, non-interactive Python scaffold ਮੂਲ ਰੂਪ ਵਿੱਚ code deployment ਚੁਣਦਾ ਹੈ। ਇੱਥੇ ਟੈਂਪਲੇਟ
+ਪਹਿਲਾਂ ਹੀ ਇਸਨੂੰ ਚੁਣਦਾ ਹੈ: `codeConfiguration` Python 3.13 ਨਿਰਧਾਰਤ ਕਰਦਾ ਹੈ ਅਤੇ `main.py`. `azd deploy` ਅੱਪਲੋਡ ਕਰਦਾ ਹੈ
+remote build ਲਈ ਸਰੋਤ; ਇਹ ਨਾਲ ਵਾਲੀ Dockerfile ਨੂੰ **ਨਹੀਂ** ਬਣਾਉਂਦਾ। ਸੇਵਾ ਦੀ
+[`.agentignore`](../../../lesson-4-agentdeployment/hosted-agent/.agentignore) ਵਰਚੁਅਲ ਵਾਤਾਵਰਣ, `.env` ਫ਼ਾਈਲਾਂ ਅਤੇ
+ਹੋਰ ਸਥਾਨਕ ਆਰਟੀਫੈਕਟਾਂ ਨੂੰ ਅੱਪਲੋਡ ਤੋਂ ਬਾਹਰ ਰੱਖਦੀ ਹੈ। ਡਿਪਲੌਇਮੈਂਟਾਂ ਅਤੇ ਇਨਵੋਕੇਸ਼ਨਾਂ ਲਈ ਖਰਚਾ ਲੱਗ ਸਕਦਾ ਹੈ।
 
 ```bash
-cd hosted-agent
+azd ext install microsoft.foundry
 azd auth login
-azd agent deploy
+azd ai agent init --template ./hosted-agent/azure.yaml --src ./onboarding-deploy \
+  --agent-name "<your-unique-agent-name>" --project-id "<existing-foundry-project-ARM-ID>" \
+  --model-deployment "<existing-gpt-5.1-deployment-name>" --no-prompt
+cd onboarding-deploy
+azd env set MODEL_DEPLOYMENT "<existing-gpt-5.1-deployment-name>"
+azd env set VECTOR_STORE_ID "<employee-directory-vector-store-id>"
+azd deploy --no-prompt
+azd ai agent show --output json
+azd ai agent doctor
 ```
 
-**Option B: Using Docker + Azure Container Registry**
+ਇਸ ਲਈ ਨਵੀਂ ਟਾਰਗੇਟ ਡਾਇਰੈਕਟਰੀ ਵਰਤੋ `init`; ਬਾਅਦ ਦੀਆਂ `azd` ਕਮਾਂਡਾਂ ਚਲਾਓ ਅਤੇ ਉਸ
+ਸ਼ੁਰੂ ਕੀਤੀ ਕਾਪੀ ਵਿੱਚ ਏਜੰਟ ਬਦਲੋ। ਪ੍ਰੋਜੈਕਟ **resource ID** ਇਸ ਲਈ ਵਰਤੋ `--project-id`, ਇਸਦੇ HTTPS API endpoint ਲਈ ਨਹੀਂ।
+ਡਿਪਲੌਇਮੈਂਟ ਪੜ੍ਹਦੀ ਹੈ `azd` ਵਾਤਾਵਰਣ, **ਨਾ ਕਿ** ਤੁਹਾਡਾ ਪਾਠ `.env`। Foundry `FOUNDRY_PROJECT_ENDPOINT`;
+manifest ਵੱਲੋਂ ਮਾਡਲ ਅਤੇ vector-store ਦੇ ਮੁੱਲ ਦਿੱਤੇ ਜਾਂਦੇ ਹਨ। ਉਡੀਕੋ ਜਦ ਤੱਕ ਤੁਹਾਡਾ ਵਰਜਨ ਇਹ ਨਾ ਦਿਖਾਏ
+**ਸਰਗਰਮ**, ਫਿਰ ਸੈੱਟ ਕਰੋ `HOSTED_AGENT_NAME` ਪਾਠ ਵਿੱਚ `.env` ਨੂੰ **ਡਿਪਲੌਇ ਕੀਤੇ ਏਜੰਟ ਦੇ ਨਾਮ**
+ਤੋਂ `show`। ਕਿਸੇ ਹੋਰ ਦਾ ਏਜੰਟ ਨਾਮ ਮੁੜ ਵਰਤਣ ਨਾਲ ਉਸਦੇ ਏਜੰਟ ਦਾ ਨਵਾਂ ਵਰਜਨ ਬਣ ਜਾਵੇਗਾ।
+endpoint, session ਫ਼ਾਈਲਾਂ ਅਤੇ logs ਦੇਖਣ ਲਈ ਵੇਖੋ [ਡਿਪਲੌਇ ਕੀਤੇ hosted agent ਨੂੰ ਚਲਾਉਣਾ
+ਏਜੰਟ](../lesson-5-hosted-agents-production/README.md#operate-a-deployed-hosted-agent).
+ਵੇਖੋ [Agent Framework ਨਾਲ hosting](https://learn.microsoft.com/azure/foundry/how-to/develop/framework-hosted-agents).
+
+**ਵਿਕਲਪ B: ਆਪਣਾ Linux container ਰਜਿਸਟਰ ਕਰੋ.** ਮੌਜੂਦਾ registry ਵਰਤੋ। ਤੁਹਾਡੇ ਕੋਲ push ਪਹੁੰਚ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ
+ਅਤੇ Foundry ਪ੍ਰੋਜੈਕਟ ਦੀ managed identity ਕੋਲ **AcrPull** (ਜਾਂ **Container Registry Repository
+Reader** ABAC-ਸਮਰਥਿਤ registry ਉੱਤੇ)। ਵੇਖੋ [container ਦੀਆਂ ਲੋੜਾਂ ਅਤੇ ਅਨੁਮਤੀਆਂ](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent).
+ਸੈੱਟ ਕਰੋ `IMAGE_URI` ਪਾਠ ਵਿੱਚ `.env` ਨੂੰ registry login server, repository ਅਤੇ ਵਿਲੱਖਣ tag ਵਜੋਂ।
+ਇਸ ਤੋਂ `lesson-4-agentdeployment`:
 
 ```bash
 cd hosted-agent
-
-# ਕੰਟੇਨਰ ਬਣਾਓ
-docker build -t developer-onboarding-agent:latest .
-
-# ACR ਲਈ ਟੈਗ
-docker tag developer-onboarding-agent:latest <your-acr>.azurecr.io/developer-onboarding-agent:latest
-
-# ACR ਤੇ ਪੁਸ਼ ਕਰੋ
+python -m venv .venv
+source .venv/bin/activate  # PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 az acr login --name <your-acr>
-docker push <your-acr>.azurecr.io/developer-onboarding-agent:latest
-
-# Microsoft Foundry ਪੋਰਟਲ ਜਾਂ SDK ਰਾਹੀਂ ਤੈਨਾਤ ਕਰੋ
+python deploy.py --build  # build linux/amd64, push and register; use --deploy if already pushed
+python deploy.py --status <returned-version>
 ```
 
-### 3. Start the ChatKit Backend
+Foundry ਹਰੇਕ ਰਜਿਸਟਰ ਕੀਤੇ ਵਰਜਨ ਦੀ ਆਪਣੇ ਆਪ ਵਿਵਸਥਾ ਕਰਦਾ ਹੈ। ਵਿਕਲਪਿਕ [registry Bicep](../../../lesson-4-agentdeployment/hosted-agent/infra/main.bicep)
+ਸਿਰਫ਼ ACR ਅਤੇ resource group ਬਣਾਉਂਦਾ ਹੈ; ਇਹ Foundry ਨੂੰ ਸੰਰਚਿਤ ਜਾਂ registry roles ਨਿਰਧਾਰਤ ਨਹੀਂ ਕਰਦਾ।
+
+### 3. ChatKit ਬੈਕਐਂਡ ਸ਼ੁਰੂ ਕਰੋ
+
+ਇੱਕ **repository ਦੇ ਮੁੱਖ ਫੋਲਡਰ ਵਿੱਚ ਨਵੇਂ ਟਰਮੀਨਲ**:
 
 ```bash
-cd chatkit-server
+cd lesson-4-agentdeployment/chatkit-server
 python -m venv .venv
-source .venv/bin/activate  # ਵਿੰਡੋਜ਼ 'ਤੇ: .venv\Scripts\activate
-pip install -r requirements.txt
+source .venv/bin/activate  # PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python app.py
 ```
 
-The server will start on `http://localhost:8001`
+ਸਰਵਰ ਲੋਡ ਕਰਦਾ ਹੈ `../.env`. ਸਥਾਨਕ ਤਿਆਰੀ ਜਾਂਚਣ ਲਈ ਇੱਥੇ ਜਾਓ `http://127.0.0.1:8001/health` Foundry ਨੂੰ ਕਾਲ ਕੀਤੇ ਬਿਨਾਂ
+ਸੁਨੇਹਾ ਭੇਜਣ 'ਤੇ ਇਹ ਤੁਹਾਡੀ developer identity ਅਤੇ ਨਾਮਜ਼ਦ ਏਜੰਟ ਦੀ ਮੂਲ ਰਿਲੀਜ਼ ਵਰਤਦਾ ਹੈ।
+ChatKit ਆਪਣੀ ਸਥਾਨਕ SQLite ਗੱਲਬਾਤ-ਲਿਖਤ ਰੱਖਦਾ ਹੈ ਅਤੇ ਹਰੇਕ ਵਾਰੀ ਨਾਲ ਹਾਲੀਆ ਸੁਨੇਹੇ ਭੇਜਦਾ ਹੈ।
+।
 
-### 4. Start the ChatKit Frontend
+### 4. ChatKit ਫਰੰਟਐਂਡ ਸ਼ੁਰੂ ਕਰੋ
+
+ਇੱਕ ਹੋਰ **repository ਦੇ ਮੁੱਖ ਫੋਲਡਰ ਵਿੱਚ ਨਵੇਂ ਟਰਮੀਨਲ**:
 
 ```bash
-cd chatkit-server/frontend
-npm install
+cd lesson-4-agentdeployment/chatkit-server/frontend
+npm ci
 npm run dev
 ```
 
-The frontend will start on `http://localhost:3000`
+ਖੋਲ੍ਹੋ `http://localhost:3000`. Vite `/chatkit` ਨੂੰ proxy ਕਰਦਾ ਹੈ `127.0.0.1:8001`; ਜੇ ਤੁਸੀਂ
+ਬੈਕਐਂਡ ਪੋਰਟ ਬਦਲੋ, ਤਾਂ Vite ਸ਼ੁਰੂ ਕਰਦੇ ਸਮੇਂ ਸੈੱਟ ਕਰੋ। ਦੋਵੇਂ ਸਰਵਰ `BACKEND_URL` ਹਨ **ਇੱਕ-ਵਰਤੋਂਕਾਰ ਵਾਲੇ ਸਥਾਨਕ ਡੈਮੋ**.
+proxy ਜਾਂ ਬੈਕਐਂਡ ਨੂੰ ਹੋਰ ਵਰਤੋਂਕਾਰਾਂ ਸਾਹਮਣੇ ਉਪਲਬਧ ਨਾ ਕਰੋ। Production ਲਈ authentication, ਵਰਤੋਂਕਾਰ-ਵਿਸ਼ੇਸ਼
+store context, same-origin `/chatkit` route ਅਤੇ ਰਜਿਸਟਰ ਕੀਤਾ public `VITE_CHATKIT_API_DOMAIN_KEY`
+ਫਰੰਟਐਂਡ build ਸਮੇਂ ਲੋੜੀਂਦਾ ਹੈ। ਬ੍ਰਾਊਜ਼ਰ ਨੂੰ OpenAI ChatKit CDN ਤੱਕ ਪਹੁੰਚ ਵੀ ਚਾਹੀਦੀ ਹੈ।
 
-### 5. Test the Application
+### 5. ਐਪਲੀਕੇਸ਼ਨ ਦੀ ਜਾਂਚ ਕਰੋ
 
-Open `http://localhost:3000` in your browser and try these queries:
+ਖੋਲ੍ਹੋ `http://localhost:3000` ਆਪਣੇ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਅਤੇ ਇਹ ਸਵਾਲ ਅਜ਼ਮਾਓ:
 
-**Employee Search:**
-- "I'm new here! Has anyone worked at Microsoft?"
-- "Who has experience with Azure Functions?"
+**ਕਰਮਚਾਰੀ ਖੋਜ:**
+- "ਮੈਂ ਇੱਥੇ ਨਵਾਂ ਹਾਂ! ਕੀ ਕਿਸੇ ਨੇ Microsoft ਵਿੱਚ ਕੰਮ ਕੀਤਾ ਹੈ?"
+- "Azure Functions ਦਾ ਤਜਰਬਾ ਕਿਸ ਕੋਲ ਹੈ?"
 
-**Learning Resources:**
-- "Create a learning path for Kubernetes"
-- "What certifications should I pursue for cloud architecture?"
+**ਸਿੱਖਣ ਦੇ ਸਰੋਤ:**
+- "Kubernetes ਲਈ ਸਿੱਖਣ ਦਾ ਰਾਹ ਬਣਾਓ"
+- "Cloud architecture ਲਈ ਮੈਨੂੰ ਕਿਹੜੇ ਸਰਟੀਫਿਕੇਸ਼ਨ ਕਰਨੇ ਚਾਹੀਦੇ ਹਨ?"
 
-**Coding Help:**
-- "Help me write Python code for connecting to CosmosDB"
-- "Show me how to create an Azure Function"
+**ਕੋਡਿੰਗ ਵਿੱਚ ਮਦਦ:**
+- "CosmosDB ਨਾਲ ਜੁੜਨ ਲਈ Python ਕੋਡ ਲਿਖਣ ਵਿੱਚ ਮੇਰੀ ਮਦਦ ਕਰੋ"
+- "ਮੈਨੂੰ ਦਿਖਾਓ ਕਿ Azure Function ਕਿਵੇਂ ਬਣਾਉਣਾ ਹੈ"
 
-**Multi-Agent Queries:**
-- "I'm starting as a cloud engineer. Who should I connect with and what should I learn?"
+**ਦੋ ਟੂਲਾਂ ਨਾਲ ਜੁੜੇ ਸਵਾਲ:**
+- "ਮੈਂ cloud engineer ਵਜੋਂ ਕੰਮ ਸ਼ੁਰੂ ਕਰ ਰਿਹਾ ਹਾਂ। ਮੈਨੂੰ ਕਿਸ ਨਾਲ ਸੰਪਰਕ ਕਰਨਾ ਚਾਹੀਦਾ ਹੈ ਅਤੇ ਕੀ ਸਿੱਖਣਾ ਚਾਹੀਦਾ ਹੈ?"
 
-## Project Structure
+## ਪ੍ਰੋਜੈਕਟ ਦੀ ਬਣਤਰ
 
 ```
 lesson-4-agentdeployment/
 ├── .env.example                 # Environment variables template
-├── implementation-plan.md       # Detailed implementation guide
 ├── README.md                    # This file
 ├── hosted-agent/               # Microsoft Foundry hosted agent
-│   ├── main.py                 # Multi-agent workflow implementation
+│   ├── main.py                 # Single tool-using onboarding agent
 │   ├── requirements.txt        # Python dependencies
 │   ├── Dockerfile              # Container definition
-│   └── agent.yaml              # Agent deployment configuration
+│   ├── deploy.py               # Optional SDK container registration
+│   └── azure.yaml              # azd source deployment and runtime environment
 └── chatkit-server/             # ChatKit server application
     ├── app.py                  # FastAPI backend
     ├── store.py                # SQLite persistence layer
@@ -133,132 +181,168 @@ lesson-4-agentdeployment/
             └── index.css
 ```
 
-## The Agent and Its Tools
+## ਏਜੰਟ ਅਤੇ ਇਸਦੇ ਟੂਲ
 
-The hosted agent is a **single agent** (`DevOnboardingAgent`, defined in `hosted-agent/main.py`) that handles three onboarding domains. Rather than orchestrating separate sub-agents, it exposes each capability as a tool (or relies on the model directly):
+Hosted agent ਇੱਕ **ਇਕੱਲਾ ਏਜੰਟ** (`DevOnboardingAgent`ਹੈ, ਜਿਸਦੀ ਪਰਿਭਾਸ਼ਾ `hosted-agent/main.py`) ਵਿੱਚ ਦਿੱਤੀ ਗਈ ਹੈ ਅਤੇ ਜੋ ਤਿੰਨ ਆਨਬੋਰਡਿੰਗ ਖੇਤਰਾਂ ਨੂੰ ਸੰਭਾਲਦਾ ਹੈ। ਵੱਖਰੇ sub-agents ਦੀ orchestration ਕਰਨ ਦੀ ਬਜਾਏ, ਇਹ ਹਰ ਸਮਰੱਥਾ ਨੂੰ ਇੱਕ ਟੂਲ ਵਜੋਂ ਉਪਲਬਧ ਕਰਦਾ ਹੈ (ਜਾਂ ਸਿੱਧਾ ਮਾਡਲ ਉੱਤੇ ਨਿਰਭਰ ਕਰਦਾ ਹੈ):
 
-| Capability | How it's handled | Tool |
+| ਸਮਰੱਥਾ | ਇਸਨੂੰ ਕਿਵੇਂ ਸੰਭਾਲਿਆ ਜਾਂਦਾ ਹੈ | ਟੂਲ |
 |-----------|------------------|------|
-| **Employee search & connections** | Foundry hosted File Search over the employee-directory vector store | `client.get_file_search_tool(vector_store_ids=[...])` |
-| **Learning & training** | Microsoft Learn MCP server (hosted MCP tool) | `client.get_mcp_tool(url="https://learn.microsoft.com/api/mcp")` |
-| **Coding assistance** | Handled by the `gpt-5.1` model directly — no external tool | — |
+| **ਕਰਮਚਾਰੀਆਂ ਦੀ ਖੋਜ ਅਤੇ ਸੰਪਰਕ** | employee-directory vector store ਉੱਤੇ Foundry hosted File Search | `client.get_file_search_tool(vector_store_ids=[...])` |
+| **ਸਿੱਖਣਾ ਅਤੇ ਸਿਖਲਾਈ** | Microsoft Learn MCP ਸਰਵਰ (hosted MCP ਟੂਲ) | `client.get_mcp_tool(url="https://learn.microsoft.com/api/mcp")` |
+| **ਕੋਡਿੰਗ ਸਹਾਇਤਾ** | ਇਹ ਸੰਭਾਲਦਾ ਹੈ `gpt-5.1` ਮਾਡਲ ਸਿੱਧਾ — ਕੋਈ ਬਾਹਰੀ ਟੂਲ ਨਹੀਂ | — |
 
-The agent is created with `client.as_agent(name="DevOnboardingAgent", instructions=..., tools=[file_search_tool, learn_mcp_tool])` and served with `from_agent_framework(agent).run()`.
+ਏਜੰਟ ਬਣਾਇਆ ਜਾਂਦਾ ਹੈ `Agent(client=client, ...)` ਅਤੇ port 8088 ਉੱਤੇ ਚਲਾਇਆ ਜਾਂਦਾ ਹੈ
+`ResponsesHostServer(agent).run()`. Host adapter Responses history ਸੰਭਾਲਦਾ ਹੈ; ਅੰਦਰਲਾ ਮਾਡਲ
+ਕਲਾਇੰਟ ਵੱਖਰੀ ਨਕਲ ਵਾਲੀ transcript ਵੀ ਨਹੀਂ ਰੱਖਦਾ।
 
-> **Design note.** Earlier drafts of this lesson used a `HandoffBuilder` multi-agent workflow (Triage → specialists). The shipped agent is a single tool-using agent, which is simpler to deploy and reason about for onboarding-style Q&A. For an example of multi-agent orchestration and handoffs, see Lesson 2 and Lesson 3.
+> **ਡਿਜ਼ਾਇਨ ਨੋਟ.** ਇਸ ਪਾਠ ਦੇ ਪੁਰਾਣੇ ਮਸੌਦਿਆਂ ਵਿੱਚ `HandoffBuilder` multi-agent ਵਰਕਫਲੋ (Triage → ਮਾਹਿਰ)ਵਰਤਿਆ ਗਿਆ ਸੀ। ਜਾਰੀ ਕੀਤਾ ਗਿਆ ਏਜੰਟ ਇੱਕ ਟੂਲ ਵਰਤਣ ਵਾਲਾ ਇਕੱਲਾ ਏਜੰਟ ਹੈ, ਜਿਸਨੂੰ ਆਨਬੋਰਡਿੰਗ-ਕਿਸਮ ਦੇ ਸਵਾਲ-ਜਵਾਬ ਲਈ ਡਿਪਲੌਇ ਕਰਨਾ ਅਤੇ ਸਮਝਣਾ ਸੌਖਾ ਹੈ। Multi-agent orchestration ਅਤੇ handoffs ਦੀ ਉਦਾਹਰਨ ਲਈ Lesson 2 ਅਤੇ Lesson 3 ਵੇਖੋ।
 
-## Smoke Testing the Hosted Agent (CI Gate)
+## Hosted Agent ਦੀ ਮੁੱਢਲੀ ਜਾਂਚ (CI ਗੇਟ)
 
-Deploying a hosted agent "successfully" only proves the control plane accepted the
-definition — it does **not** prove the agent actually answers. A missing dependency,
-bad model routing, or an expired connection can leave a green-but-silent agent.
+Hosted agent ਨੂੰ "ਸਫ਼ਲਤਾਪੂਰਵਕ" ਡਿਪਲੌਇ ਕਰਨਾ ਸਿਰਫ਼ ਇਹ ਸਾਬਤ ਕਰਦਾ ਹੈ ਕਿ control plane ਨੇ
+ਪਰਿਭਾਸ਼ਾ ਸਵੀਕਾਰ ਕੀਤੀ — ਇਹ **ਨਹੀਂ** ਸਾਬਤ ਕਰਦਾ ਕਿ ਏਜੰਟ ਅਸਲ ਵਿੱਚ ਜਵਾਬ ਦਿੰਦਾ ਹੈ। ਗੁੰਮ dependency,
+ਗਲਤ model routing ਜਾਂ ਮਿਆਦ ਪੁੱਗਿਆ connection ਕਾਰਨ agent ਹਰਾ ਦਿਖਾਈ ਦੇ ਸਕਦਾ ਹੈ ਪਰ ਜਵਾਬ ਨਹੀਂ ਦਿੰਦਾ।
 
-This lesson ships a lightweight **smoke test** that acts as a fast, cheap post-deploy
-gate. It uses the [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test)
-GitHub Action to POST prompts to the agent's Foundry **Responses** endpoint
+ਇਸ ਪਾਠ ਵਿੱਚ ਇੱਕ ਹਲਕਾ **smoke test** ਸ਼ਾਮਲ ਹੈ, ਜੋ ਡਿਪਲੌਇਮੈਂਟ ਤੋਂ ਬਾਅਦ ਤੇਜ਼ ਅਤੇ ਘੱਟ-ਖਰਚ ਵਾਲੇ
+ਗੇਟ ਵਜੋਂ ਕੰਮ ਕਰਦਾ ਹੈ। ਇਹ [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test)
+GitHub Action ਦੀ ਵਰਤੋਂ ਕਰਕੇ ਏਜੰਟ ਦੇ Foundry **Responses** endpoint ਨੂੰ prompts ਨਾਲ POST ਕਰਦਾ ਹੈ
 (`POST {project_endpoint}/agents/{agent_name}/endpoint/protocols/openai/responses`)
-and assert on the returned text. It catches broken deployments, auth regressions,
-system-prompt drift, and threading breakage in seconds.
+ਅਤੇ ਵਾਪਸ ਆਏ ਟੈਕਸਟ ਦੀ ਪੁਸ਼ਟੀ ਕਰਦਾ ਹੈ। ਇਹ ਟੁੱਟੀਆਂ ਡਿਪਲੌਇਮੈਂਟਾਂ, authentication ਦੀਆਂ ਸਮੱਸਿਆਵਾਂ,
+system-prompt ਵਿੱਚ ਤਬਦੀਲੀ ਅਤੇ threading ਦੀਆਂ ਖ਼ਰਾਬੀਆਂ ਨੂੰ ਸਕਿੰਟਾਂ ਵਿੱਚ ਪਕੜ ਲੈਂਦਾ ਹੈ।
 
-> Smoke tests are **not** a replacement for the full evaluations in
-> [Lesson 3](../lesson-3-agent-evals/README.md) — they are a complement. Smoke tests
-> answer *"is the agent reachable, responding, and following basic prompt expectations?"*;
-> evaluations answer *"how good is the response?"*. Run the cheap gate on every deploy.
+> Smoke tests **ਨਹੀਂ ਹਨ** ਵਿੱਚ ਦਿੱਤੇ ਪੂਰੇ evaluations ਦਾ ਬਦਲ
+> [Lesson 3](../lesson-3-agent-evals/README.md) — ਇਹ ਪੂਰਕ ਹਨ। Smoke tests
+> ਇਸਦਾ ਜਵਾਬ ਦਿੰਦੇ ਹਨ *"ਕੀ ਏਜੰਟ ਤੱਕ ਪਹੁੰਚ ਹੋ ਸਕਦੀ ਹੈ, ਕੀ ਉਹ ਜਵਾਬ ਦੇ ਰਿਹਾ ਹੈ ਅਤੇ ਕੀ ਉਹ ਬੁਨਿਆਦੀ prompt ਉਮੀਦਾਂ ਦੀ ਪਾਲਣਾ ਕਰਦਾ ਹੈ?"*;
+> evaluations ਇਹ ਪੁੱਛਦੇ ਹਨ *"ਜਵਾਬ ਕਿੰਨਾ ਚੰਗਾ ਹੈ?"*. ਹਰ ਡਿਪਲੌਇਮੈਂਟ 'ਤੇ ਇਹ ਘੱਟ-ਖਰਚ ਵਾਲਾ ਗੇਟ ਚਲਾਓ।
 
-### What gets tested
+### ਕੀ ਜਾਂਚਿਆ ਜਾਂਦਾ ਹੈ
 
-The catalog lives at [`hosted-agent/tests/smoke-tests.json`](../../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)
-and exercises the agent's three domains plus prompt adherence and multi-turn threading:
+ਕੈਟਾਲਾਗ ਇੱਥੇ ਹੈ [`hosted-agent/tests/smoke-tests.json`](../../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)
+ਅਤੇ ਏਜੰਟ ਦੇ ਤਿੰਨ ਖੇਤਰਾਂ ਦੇ ਨਾਲ prompt ਦੀ ਪਾਲਣਾ ਅਤੇ ਬਹੁ-ਵਾਰੀ threading ਦੀ ਜਾਂਚ ਕਰਦਾ ਹੈ:
 
-| Test | What it verifies |
+| ਜਾਂਚ | ਇਹ ਕੀ ਪੱਕਾ ਕਰਦੀ ਹੈ |
 |------|------------------|
-| `reachability` | Agent responds with non-empty, on-scope text |
-| `employee-search` | File-search domain returns a healthy `200` (reply is data-dependent) |
-| `learning-path` | Learning domain echoes the topic and produces a path-style answer |
-| `coding-assistance` | Coding domain returns a code-shaped Python answer |
-| `prompt-adherence-offtopic` | Off-topic request is redirected, not answered in detail |
-| `threading-turn-1/2` | Conversation state is retained across turns via `previous_response_id` |
+| `reachability` | ਏਜੰਟ ਗੈਰ-ਖਾਲੀ ਅਤੇ ਵਿਸ਼ੇ ਨਾਲ ਸੰਬੰਧਿਤ ਟੈਕਸਟ ਨਾਲ ਜਵਾਬ ਦਿੰਦਾ ਹੈ |
+| `employee-search` | File-search ਖੇਤਰ ਸਿਹਤਮੰਦ `200` (ਜਵਾਬ ਦਿੰਦਾ ਹੈ, ਜੋ ਡਾਟਾ ਉੱਤੇ ਨਿਰਭਰ ਹੁੰਦਾ ਹੈ) |
+| `learning-path` | ਸਿੱਖਣ ਵਾਲਾ ਖੇਤਰ ਵਿਸ਼ੇ ਨੂੰ ਦੁਹਰਾਉਂਦਾ ਹੈ ਅਤੇ ਸਿੱਖਣ ਦੇ ਰਾਹ ਵਰਗਾ ਜਵਾਬ ਦਿੰਦਾ ਹੈ |
+| `coding-assistance` | ਕੋਡਿੰਗ ਖੇਤਰ ਕੋਡ ਵਰਗਾ Python ਜਵਾਬ ਦਿੰਦਾ ਹੈ |
+| `prompt-adherence-offtopic` | ਜਵਾਬ ਵਿੱਚ ਖ਼ਾਸ ਕੇਕ-ਵਿਅੰਜਨ ਸ਼ਬਦ ਨਹੀਂ ਆਉਂਦੇ; ਇਹ ਗੁਣਵੱਤਾ ਦਾ ਮੁਲਾਂਕਣ ਨਹੀਂ, ਸਿਰਫ਼ ਇੱਕ ਪ੍ਰਤੀਨਿਧੀ ਜਾਂਚ ਹੈ |
+| `threading-turn-1/2` | ਗੱਲਬਾਤ ਦੀ ਸਥਿਤੀ ਨੂੰ ਵਾਰਾਂ ਵਿਚਕਾਰ ਬਰਕਰਾਰ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ `previous_response_id` |
 
-### Run it in CI
+### ਇਸਨੂੰ CI ਵਿੱਚ ਚਲਾਓ
 
-The workflow at [`.github/workflows/smoke-test-hosted-agent.yml`](../../../.github/workflows/smoke-test-hosted-agent.yml)
-has two jobs:
+ਇਹ [Foundry ਕੋਰਸ validation ਵਰਕਫਲੋ](../../../.github/workflows/smoke-test-hosted-agent.yml)
+Azure
+ਖਾਤੇ ਤੋਂ ਬਿਨਾਂ Python ਵਿਹਾਰ, ਫਰੰਟਐਂਡ builds, ਡਿਪਲੌਇਮੈਂਟ ਪੈਕੇਜਿੰਗ ਅਤੇ ਦਸਤਾਵੇਜ਼ਾਂ ਦੀ ਜਾਂਚ ਕਰਦਾ ਹੈ। ਵੇਖੋ [ਨਮੂਨਿਆਂ ਦੀ ਜਾਂਚ ਕਰੋ](../README.md#validate-the-samples) ਸਥਾਨਕ ਕਮਾਂਡਾਂ ਲਈ।
+Azure ਨਾਲ ਜੁੜਿਆ smoke test ਵੱਖਰਾ ਹੈ: Actions ਵਿੱਚ ਚੁਣੋ **Foundry course validation → Run
+ਵਰਕਫਲੋ** 'ਤੇ `main`ਚੁਣੋ `hosted` ਅਤੇ ਇਸਨੂੰ ਮੌਜੂਦਾ ਏਜੰਟ ਵੱਲ ਭੇਜੋ। ਇਹ ਖਰਚੇ ਵਾਲੇ prompts ਭੇਜਦਾ ਹੈ;
+ਇਹ ਸਰੋਤ ਡਿਪਲੌਇ ਨਹੀਂ ਕਰਦਾ।
 
-- **`static`** — a fast, no-Azure gate that runs on every pull request and push:
-  it compiles all Python sources (`py_compile`) and checks Markdown links. No secrets
-  required, so it works on fork PRs.
-- **`smoke`** — the Azure-connected smoke test below. It runs on demand
-  (Actions → **Agent CI (static + smoke)** → Run workflow) and can be chained after your
-  deploy workflow.
+ਇਹ repository **variables** ਅਤੇ **secrets** smoke job ਲਈ ਸੰਰਚਿਤ ਕਰੋ:
 
-Configure these repository **variables** and **secrets** for the smoke job:
-
-| Kind | Name | Value |
+| ਕਿਸਮ | ਨਾਮ | ਮੁੱਲ |
 |------|------|-------|
 | Variable | `FOUNDRY_PROJECT_ENDPOINT` | `https://<account>.services.ai.azure.com/api/projects/<project>` |
-| Variable | `HOSTED_AGENT_NAME` | Deployed agent name (e.g. `dev-onboarding` — must match your deployment) |
-| Secret | `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | OIDC federated identity for `azure/login` |
+| Variable | `HOSTED_AGENT_NAME` | ਡਿਪਲੌਇ ਕੀਤੇ ਏਜੰਟ ਦਾ ਨਾਮ (ਉਦਾਹਰਨ ਲਈ `dev-onboarding` — ਤੁਹਾਡੀ ਡਿਪਲੌਇਮੈਂਟ ਨਾਲ ਮੇਲ ਖਾਣਾ ਲਾਜ਼ਮੀ ਹੈ) |
+| Secret | `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | OIDC federated identity ਲਈ `azure/login` |
 
-The runner identity needs the **`Azure AI User`** role at **Foundry project scope** so it can
-call the Responses (and conversations) data-plane endpoints. Grant it with:
+Runner identity ਨੂੰ ਇਹ ਭੂਮਿਕਾ ਚਾਹੀਦੀ ਹੈ **Foundry User** ਇੱਥੇ **Foundry ਪ੍ਰੋਜੈਕਟ ਦੇ scope 'ਤੇ** ਇਸ
+ਨਮੂਨੇ ਦੇ Responses ਅਤੇ conversation ਕਾਰਜਾਂ ਲਈ। ਪਹਿਲਾਂ ਇਸ ਭੂਮਿਕਾ ਦਾ ਨਾਮ **Azure AI User**;
+ਸੀ; ਇਸਦਾ role ID ਬਦਲਿਆ ਨਹੀਂ ਹੈ। ਨਾਮ ਬਦਲਣ ਦੇ ਦੌਰਾਨ role ID ਵਰਤੋ:
 
 ```bash
 az role assignment create \
   --assignee <object-id-or-appId-of-runner-identity> \
-  --role "Azure AI User" \
+  --role "53ca6127-db72-4b80-b1b0-d745d6d5456d" \
   --scope "/subscriptions/<sub>/resourceGroups/<rg>/providers/Microsoft.CognitiveServices/accounts/<account>/projects/<project>"
 ```
 
-### Run it locally
+### ਇਸਨੂੰ ਸਥਾਨਕ ਤੌਰ 'ਤੇ ਚਲਾਓ
 
-You can run the same catalog before pushing. Acquire a data-plane token scoped to
-`https://ai.azure.com/` and point the runner at your deployment:
+ਤੁਸੀਂ push ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਇਹੀ ਕੈਟਾਲਾਗ ਚਲਾ ਸਕਦੇ ਹੋ।
+`https://ai.azure.com/` ਦੇ scope ਵਾਲਾ data-plane token ਪ੍ਰਾਪਤ ਕਰੋ ਅਤੇ runner ਨੂੰ ਆਪਣੀ ਡਿਪਲੌਇਮੈਂਟ ਵੱਲ ਭੇਜੋ:
 
 ```bash
-# Audience ਨੂੰ https://ai.azure.com/ ਹੋਣਾ ਲਾਜ਼ਮੀ ਹੈ (cognitiveservices.azure.com ਵਾਲੇ ਟੋਕਨ ਰੱਦ ਕੀਤੇ ਜਾਂਦੇ ਹਨ)
-export FOUNDRY_TOKEN=$(az account get-access-token --resource https://ai.azure.com/ --query accessToken -o tsv)
-
-git clone https://github.com/JFolberth/ai-smoketest && cd ai-smoketest
-python runner.py \
+# From the course repo root; the runner can obtain a token from your active az login.
+git clone --branch v1.0.1 --depth 1 https://github.com/JFolberth/ai-smoketest
+python ai-smoketest/scripts/smoke-tests.py \
   --project-endpoint "https://<account>.services.ai.azure.com/api/projects/<project>" \
   --agent-name dev-onboarding \
-  --tests-file ../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json
+  --tests-file lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json
 ```
 
-Exit codes: `0` all passed, `1` an assertion failed, `2` runner error (bad catalog / token).
+Exit codes: `0` ਸਾਰੇ ਪਾਸ ਹੋਏ, `1` ਇੱਕ assertion ਅਸਫ਼ਲ ਹੋਇਆ, `2` runner ਵਿੱਚ ਗੜਬੜ (ਗਲਤ ਕੈਟਾਲਾਗ / token).
 
-## Troubleshooting
+## ਕੀ validate ਕੀਤਾ ਗਿਆ ਹੈ
 
-### Agent not responding
-- Verify the hosted agent is deployed and running in Microsoft Foundry
-- Check the `HOSTED_AGENT_NAME` and `HOSTED_AGENT_VERSION` match your deployment
+10 ਦਸੰਬਰ 2026 ਨੂੰ ਇੱਕ ਅਸਥਾਈ Microsoft Foundry ਪ੍ਰੋਜੈਕਟ ਵਿੱਚ ਜਾਂਚਿਆ ਗਿਆ, ਜਿਸ ਵਿੱਚ `gpt-5.1` ਡਿਪਲੌਇਮੈਂਟ ਸੀ।
 
-### Vector store errors
-- Ensure `VECTOR_STORE_ID` is set correctly
-- Verify the vector store contains the employee data
+| ਪੜਾਅ | ਨਤੀਜਾ |
+|------|--------|
+| `setup_vector_store.py` indexing ਦੀ ਉਡੀਕ ਕਰਦਾ ਹੈ, ਫਿਰ ਏਜੰਟ employee-directory ਬਾਰੇ ਸਵਾਲਾਂ ਦੇ ਜਵਾਬ ਦਿੰਦਾ ਹੈ | ਲਾਈਵ ਚਲਾਇਆ |
+| ਸਥਾਨਕ ਤੌਰ 'ਤੇ ਚਲਾਇਆ hosted agent: ਸਰੋਤ-ਅਧਾਰਿਤ ਡਾਇਰੈਕਟਰੀ ਜਵਾਬ ਅਤੇ ਕੋਡਿੰਗ ਜਵਾਬ | ਲਾਈਵ ਚਲਾਇਆ |
+| ਵਿਕਲਪ A ਸਰੋਤ ਡਿਪਲੌਇਮੈਂਟ, `show`, `doctor`ਇੱਕ session ਵਿੱਚ ਦੋ invocations ਜੋ ਪਹਿਲੀ ਵਾਰੀ ਦੀ ਗੱਲ ਯਾਦ ਰੱਖਦੀਆਂ ਹਨ | ਇਸ ਦੇ ਪੁਰਾਣੇ build ਨਾਲ ਲਾਈਵ ਚਲਾਇਆ `azure.ai.agents` extension (beta.22) ਅਤੇ ਮੁੜ ਇਸ ਨਾਲ `azd` 1.40.2 ਅਤੇ `azure.ai.agents` 1.3.1 |
+| Smoke cases `hosted-agent/tests/smoke-tests.json` ਡਿਪਲੌਇ ਕੀਤੇ ਏਜੰਟ ਦੇ ਖ਼ਿਲਾਫ਼ | ਪਹਿਲੀ ਵਾਰੀ 7 ਵਿੱਚੋਂ 6 ਪਾਸ ਹੋਈ ਕਿਉਂਕਿ ਏਜੰਟ ਨੇ ਵਿਸ਼ੇ ਤੋਂ ਹਟ ਕੇ ਬੇਨਤੀ ਦਾ ਜਵਾਬ ਦਿੱਤਾ। ਵਿੱਚ scope ਹਦਾਇਤਾਂ `main.py` ਸਖ਼ਤ ਕੀਤੀਆਂ ਗਈਆਂ ਅਤੇ ਮੁੜ ਚਲਾਉਣ 'ਤੇ ਦੋਵਾਂ toolchains ਵਿੱਚ 7 ਵਿੱਚੋਂ 7 ਪਾਸ ਹੋਈਆਂ |
+| ਡਿਪਲੌਇ ਕੀਤੇ ਏਜੰਟ ਦੇ ਖ਼ਿਲਾਫ਼ ChatKit ਬੈਕਐਂਡ: streamed ਜਵਾਬ, restart ਤੋਂ ਬਾਅਦ ਗੱਲਬਾਤ ਮੁੜ ਚਲਾਉਣਾ | ਸਿਰਫ਼ ਪੁਰਾਣੇ extension build ਨਾਲ ਲਾਈਵ ਚਲਾਇਆ। ਫਰੰਟਐਂਡ build ਕੀਤਾ ਗਿਆ, ਪਰ ਬ੍ਰਾਊਜ਼ਰ ਰਾਹੀਂ ਨਹੀਂ ਚਲਾਇਆ ਗਿਆ |
+| `azd ai agent delete --force` | ਲਾਈਵ ਚਲਾਇਆ; ਏਜੰਟ ਅਤੇ ਇਸਦੇ ਵਰਜਨ ਹਟਾ ਦਿੱਤੇ ਗਏ |
+| ਆਫ਼ਲਾਈਨ ਟੈਸਟ (`hosted-agent` 2, `chatkit-server` 4), ਕੰਟੇਨਰ ਬਿਲਡ ਅਤੇ `/readiness` ਪ੍ਰੋਬ | ਟੈਸਟ ਅਤੇ ਕੰਟੇਨਰ ਬਿਲਡ ਸਥਾਨਕ ਤੌਰ ’ਤੇ ਸਫਲ ਹੁੰਦੇ ਹਨ; `/readiness` HTTP 200 ਵਾਪਸ ਕਰਦਾ ਹੈ ਅਤੇ Docker ਹੈਲਥ ਚੈੱਕ ਸਫਲ ਹੁੰਦੀ ਹੈ। ਇਹ ਪੁੱਲ-ਰਿਕਵੈਸਟ CI ਜਾਂਚਾਂ ਵਜੋਂ ਕੌਂਫਿਗਰ ਕੀਤੇ ਗਏ ਹਨ; ਮੁੜ-ਲਿਖਿਆ ਵਰਕਫਲੋ ਹਾਲੇ GitHub ’ਤੇ ਨਹੀਂ ਚੱਲਿਆ |
 
-### Authentication errors
-- Run `az login` to refresh credentials
-- Ensure you have access to the Microsoft Foundry project
+**ਨਹੀਂ ਚਲਾਇਆ:** ਵਿਕਲਪ B (`deploy.py` ਆਪਣੀ ਰਜਿਸਟਰੀ ’ਤੇ ਪੁਸ਼ ਕਰਨਾ ਅਤੇ ਇਮੇਜ ਰਜਿਸਟਰ ਕਰਨਾ),
+ਮੈਨੂਅਲ GitHub Actions ਸਮੋਕ ਜੌਬ ਅਤੇ GitHub ’ਤੇ ਹੋਸਟ ਕੀਤਾ CI ਕੰਟੇਨਰ ਬਿਲਡ।
 
-## Resources
+## ਸਮੱਸਿਆ-ਨਿਪਟਾਰਾ
 
-- [Microsoft Foundry Hosted Agents Documentation](https://learn.microsoft.com/en-us/azure/ai-foundry/agents/concepts/hosted-agents)
+### ਏਜੰਟ ਜਵਾਬ ਨਹੀਂ ਦੇ ਰਿਹਾ
+- ਪੁਸ਼ਟੀ ਕਰੋ ਕਿ ਹੋਸਟ ਕੀਤਾ ਏਜੰਟ Microsoft Foundry ਵਿੱਚ ਡਿਪਲੌਇ ਅਤੇ ਚੱਲ ਰਿਹਾ ਹੈ
+- ਜਾਂਚ ਕਰੋ ਕਿ `HOSTED_AGENT_NAME` ਤੁਹਾਡੇ ਡਿਪਲੌਇਮੈਂਟ ਨਾਲ ਮੇਲ ਖਾਂਦਾ ਹੈ ਅਤੇ ਰਿਲੀਜ਼ ਵਰਜਨ **ਸਰਗਰਮ ਹੈ**
+
+### ਵੈਕਟਰ ਸਟੋਰ ਦੀਆਂ ਗੜਬੜੀਆਂ
+- ਯਕੀਨੀ ਬਣਾਓ ਕਿ `VECTOR_STORE_ID` ਸਹੀ ਢੰਗ ਨਾਲ ਸੈੱਟ ਕੀਤਾ ਗਿਆ ਹੈ
+- ਪੁਸ਼ਟੀ ਕਰੋ ਕਿ ਵੈਕਟਰ ਸਟੋਰ ਵਿੱਚ ਕਰਮਚਾਰੀਆਂ ਦਾ ਡਾਟਾ ਮੌਜੂਦ ਹੈ
+
+### ਪ੍ਰਮਾਣੀਕਰਨ ਦੀਆਂ ਗੜਬੜੀਆਂ
+- ਚਲਾਓ `az login` ਪ੍ਰਮਾਣ-ਪੱਤਰ ਤਾਜ਼ਾ ਕਰਨ ਲਈ
+- ਯਕੀਨੀ ਬਣਾਓ ਕਿ ਤੁਹਾਡੇ ਕੋਲ Microsoft Foundry ਪ੍ਰੋਜੈਕਟ ਤੱਕ ਪਹੁੰਚ ਹੈ
+
+## ਸਰੋਤ
+
+- [Microsoft Foundry ਦੇ ਹੋਸਟ ਕੀਤੇ ਏਜੰਟ](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents)
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
-- [ChatKit Integration Sample](https://github.com/microsoft/agent-framework/tree/main/python/samples/demos/chatkit-integration)
+- [OpenAI ChatKit ਦੇ ਸਵੈ-ਹੋਸਟ ਕੀਤੇ ਉਦਾਹਰਨ](https://github.com/openai/openai-chatkit-advanced-samples)
 - [Azure Developer CLI](https://learn.microsoft.com/en-us/azure/developer/azure-developer-cli/overview)
 - [AI Smoke Test GitHub Action](https://github.com/marketplace/actions/ai-smoke-test)
-- [Smoke Test Microsoft Foundry Agents with GitHub Actions (blog)](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
+- [GitHub Actions ਨਾਲ Microsoft Foundry ਏਜੰਟਾਂ ਦਾ ਸਮੋਕ ਟੈਸਟ ਕਰੋ (ਬਲੌਗ)](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
+- [Foundry Agent Service ਬਾਰੇ ਜਾਣਕਾਰੀ](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Foundry Agent Service ਵਿੱਚ ਪ੍ਰੌਂਪਟ ਏਜੰਟ](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [ਪ੍ਰੌਂਪਟ ਏਜੰਟਾਂ ਨਾਲ Microsoft Copilot harness ਦੀ ਵਰਤੋਂ ਕਰੋ (ਪੂਰਵਦਰਸ਼ਨ)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Microsoft Copilot harness ਦੀ ਘੋਸ਼ਣਾ ਅਤੇ ਹੋਸਟ ਕੀਤੇ ਏਜੰਟਾਂ ਦੀ ਲਚਕਤਾ](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Copilot Studio ਵਿੱਚ Microsoft Copilot harness ਵੱਲੋਂ ਸੰਚਾਲਿਤ ਏਜੰਟ](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Microsoft 365 Copilot ਲਈ ਘੋਸ਼ਣਾਤਮਕ ਅਤੇ ਕਸਟਮ ਇੰਜਣ ਏਜੰਟਾਂ ਦੀ ਤੁਲਨਾ ਕਰੋ](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Foundry Agent Service ਨਾਲ Microsoft Agent Framework ਦਾ ਏਕੀਕਰਨ](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Microsoft Foundry ਵਿੱਚ ਭੂਮਿਕਾ-ਅਧਾਰਿਤ ਪਹੁੰਚ ਨਿਯੰਤਰਣ](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
 
 ---
 
-## Next Steps
+## ਅਗਲੇ ਕਦਮ
 
-Your agent runs on Microsoft-managed infrastructure. To take it to enterprise production —
-controlling where its data lives (data sovereignty, private networking, bring-your-own Azure
-Cosmos DB / Storage / AI Search) and governing its tools — continue to
-**[Lesson 5: Production Hosted Agents](../lesson-5-hosted-agents-production/README.md)**, which
-explains the crucial difference between **Hosted Agents** and **Capability Hosts**.
+ਇੱਕ **ਸਮਰਪਿਤ ਟੈਸਟ ਏਜੰਟ**, ਚਲਾਉਣ ਲਈ `azd ai agent show --output json` ਸ਼ੁਰੂਆਤੀ ਕਾਪੀ ਵਿੱਚ
+ਚਲਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਨਾਮ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ `azd ai agent delete --force`। ਇਸ ਨਾਲ ਮਿਟ ਜਾਂਦੇ ਹਨ **ਸਾਰੇ ਵਰਜਨ**
+ਅਤੇ ਏਜੰਟ ਦੇ ਸੈਸ਼ਨ ਖਤਮ ਹੋ ਜਾਂਦੇ ਹਨ। ਕੋਈ ਵੀ ਟੈਸਟ ਗੱਲਬਾਤ, ਕਰਮਚਾਰੀ-ਡਾਇਰੈਕਟਰੀ
+ਵੈਕਟਰ ਸਟੋਰ **ਅਤੇ ਇਸਦੀ ਵੱਖਰੇ ਤੌਰ ’ਤੇ ਅੱਪਲੋਡ ਕੀਤੀ ਸਰੋਤ ਫ਼ਾਈਲ** ਸਿਰਫ਼ ਤਾਂ ਹੀ ਹਟਾਓ ਜੇ ਤੁਸੀਂ ਇਹ ਇਸ ਅਭਿਆਸ ਲਈ ਬਣਾਏ ਸਨ।
+ਤੁਹਾਡੇ ਵੱਲੋਂ ਬਣਾਈਆਂ ਕੋਈ ਵੀ ਇਮੇਜਾਂ ਹਟਾਓ। ਸਮਰਪਿਤ ਲੈਬ
+ਸਰੋਤ ਸਮੂਹ ਨੂੰ ਸਿਰਫ਼ ਇਹ ਪੁਸ਼ਟੀ ਕਰਨ ਤੋਂ ਬਾਅਦ ਮਿਟਾਓ ਕਿ ਇਸ ਵਿੱਚ ਕੋਈ ਸਾਂਝੇ ਪ੍ਰੋਜੈਕਟ, ਮਾਡਲ ਜਾਂ ਡਾਟਾ ਨਹੀਂ ਹਨ। ਬੰਦ ਕਰੋ
+ਸਥਾਨਕ ਸਰਵਰ ਅਤੇ ਮਿਟਾਓ `chatkit-server/chatkit_onboarding.db` ਜੇ ਤੁਹਾਨੂੰ ਇਸਦੀ ਟ੍ਰਾਂਸਕ੍ਰਿਪਟ ਦੀ ਲੋੜ ਨਹੀਂ ਹੈ।
+
+ਤੁਹਾਡਾ ਏਜੰਟ Microsoft-ਪ੍ਰਬੰਧਿਤ ਬੁਨਿਆਦੀ ਢਾਂਚੇ ’ਤੇ ਚੱਲਦਾ ਹੈ। ਇਸਨੂੰ ਐਂਟਰਪ੍ਰਾਈਜ਼ ਉਤਪਾਦਨ ਵਿੱਚ ਲਿਜਾਣ ਲਈ —
+ਇਹ ਨਿਯੰਤਰਿਤ ਕਰਦੇ ਹੋਏ ਕਿ ਇਸਦਾ ਡਾਟਾ ਕਿੱਥੇ ਰਹਿੰਦਾ ਹੈ (ਡਾਟਾ ਸਰਬਭੌਮਤਾ, ਨਿੱਜੀ ਨੈੱਟਵਰਕਿੰਗ, ਆਪਣਾ Azure ਲਿਆਉਣਾ
+Cosmos DB / Storage / AI Search) ਅਤੇ ਇਸਦੇ ਟੂਲਾਂ ਦਾ ਪ੍ਰਬੰਧਨ — ਅੱਗੇ ਜਾਰੀ ਰੱਖੋ
+**[ਪਾਠ 5: ਉਤਪਾਦਨ ਲਈ ਹੋਸਟ ਕੀਤੇ ਏਜੰਟ](../lesson-5-hosted-agents-production/README.md)**, ਜੋ
+ਇਸ ਅਹਿਮ ਫ਼ਰਕ ਦੀ ਵਿਆਖਿਆ ਕਰਦਾ ਹੈ **Hosted Agents** ਅਤੇ **Capability Hosts**.
+
+ਏਜੰਟ ਡਿਪਲੌਇ ਹੋ ਜਾਣ ਤੋਂ ਬਾਅਦ, ਤੁਸੀਂ ਇਸਨੂੰ ਇਹਨਾਂ ਨਾਲ ਵੀ [ਰੁਟੀਨਾਂ ਰਾਹੀਂ ਤੈਅ-ਸਮੇਂ ’ਤੇ ਚਲਾ ਸਕਦੇ ਹੋ](../lesson-10-routines/README.md)
+(ਪੂਰਵਦਰਸ਼ਨ) ਅਤੇ [ਉਤਪਾਦਨ ਵਿੱਚ ਇਸਦੀ ਨਿਗਰਾਨੀ ਕਰ ਸਕਦੇ ਹੋ](../lesson-12-production-monitoring/README.md).
+ਸਮੋਕ ਟੈਸਟਾਂ ਅਤੇ ਮੁਲਾਂਕਣਾਂ ਨਾਲ ਤਬਦੀਲੀਆਂ ਨੂੰ ਰੋਕਣ ਅਤੇ ਫਿਰ ਜਾਂਚਿਆ ਹੋਇਆ ਵਰਜਨ ਅੱਗੇ ਭੇਜਣ ਲਈ, ਵੇਖੋ
+[ਪਾਠ 13: CI/ਏਜੰਟਾਂ ਲਈ CD](../lesson-13-agent-cicd/README.md).
 
 ---
 

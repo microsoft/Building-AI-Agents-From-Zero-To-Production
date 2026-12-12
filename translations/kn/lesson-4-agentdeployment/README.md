@@ -1,122 +1,170 @@
-# ಪಾಠ 4: ಮೈಕ್ರೋಸಾಫ್ಟ್ ಫೌಂಡ್ರಿ ಹೋಸ್ಟೆಡ್ ಏಜಂಟ್ಸ್ + ಚಾಟ್ ಕಿಟ್ ಬಳಸಿ ಏಜಂಟ್ ನಿಯೋಜನೆ
+# ಪಾಠ 4: Microsoft Foundry Hosted Agents + ChatKit ಬಳಸಿ ಏಜೆಂಟ್ ನಿಯೋಜನೆ
 
-ಈ ಪಾಠವು ಟುಲ್ ಬಳಕೆಯ ಏಜಂಟ್ನ್ನು ಮೈಕ್ರೋಸಾಫ್ಟ್ ಫೌಂಡ್ರಿಗೆ ಹೋಸ್ಟೆಡ್ ಏಜಂಟಾಗಿ ಹೇಗೆ ನಿಯೋಜಿಸಬೇಕೋ ಮತ್ತು ಅದಕ್ಕೆ ಸಂಭಾಷಣೆ ಮಾಡಲು ಚಾಟ್ ಕಿಟ್ ಆಧಾರಿತ ಫ್ರಂಟ್‌ಎಂಡ್ ಅನ್ನು ಹೇಗೆ ರಚಿಸಬೇಕೋ ತೋರಿಸುತ್ತದೆ.
+ಈ ಪಾಠದಲ್ಲಿ, ಉಪಕರಣಗಳನ್ನು ಬಳಸುವ ಏಜೆಂಟ್ ಅನ್ನು Microsoft Foundryಗೆ hosted agent ಆಗಿ ನಿಯೋಜಿಸುವುದು ಮತ್ತು ಅದರೊಂದಿಗೆ ಸಂವಹನ ನಡೆಸಲು ChatKit ಆಧಾರಿತ ಫ್ರಂಟ್‌ಎಂಡ್ ರಚಿಸುವುದನ್ನು ತೋರಿಸಲಾಗಿದೆ.
 
-## ವಾಸ್ತುಶಿಲ್ಪ
+## ಆರ್ಕಿಟೆಕ್ಚರ್
 
-ಹೋಸ್ಟೆಡ್ ಏಜಂಟ್ ಎಂಬುದು **ಒಕ ಕಾರ್ಯಾಚರಣೆ 'DevOnboardingAgent'** (ಚಲಿಸಲಾಗುತ್ತಿದೆ `gpt-5.1` ನಲ್ಲಿ) ಆಗಿದ್ದು, ಇದು ಎರಡು ಹೋಸ್ಟೆಡ್ ಟೂಲ್ಸ್ ಅನ್ನು ಉಪಯೋಗಿಸಿ ಡೆವಲಪರ್-ಒನ್ಬೋರ್ಡಿಂಗ್ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರ ನೀಡುತ್ತದೆ: ಉದ್ಯೋಗಿ-ಡೈರೆಕ್ಟರಿ ವೆಕ್ಟರ್ ಸ್ಟೋರ್ ಮೇಲೆ **ಫೈಲ್ ಸರ್ಚ್** ಟೂಲ್ ಮತ್ತು **ಮೈಕ್ರೋಸಾಫ್ಟ್ ಲರ್ನ್ MCP** ಟೂಲ್. ಚಾಟ್ ಕಿಟ್ ರಿಯಾಕ್ಟ್ ಫ್ರಂಟ್‌ಎಂಡ್ ಫ್ಯಾಸ್ಟ್ API ಬ್ಯಾಕೆಂಡ್ ಜೊತೆ ಸಂವಹನ ಮಾಡುತ್ತದೆ, ಅದು ಫೌಂಡ್ರಿ **ಪ್ರತ್ಯುತ್ತರಗಳು API** ಮೂಲಕ ಏಜಂಟ್ನ್ನು ಕರೆ ಮಾಡುತ್ತದೆ.
+hosted agent ಒಂದು **ಏಕೈಕ `DevOnboardingAgent`** (ಚಾಲನೆಯಲ್ಲಿರುವ `gpt-5.1`) ಎರಡು hosted ಉಪಕರಣಗಳನ್ನು ಬಳಸಿಕೊಂಡು ಡೆವಲಪರ್ onboarding ಕುರಿತ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸುತ್ತದೆ: ಒಂದು **File Search** ಉದ್ಯೋಗಿಗಳ ಡೈರೆಕ್ಟರಿ vector store ಮೇಲಿನ ಉಪಕರಣ, ಮತ್ತು **Microsoft Learn MCP** ಉಪಕರಣ. ChatKit React ಫ್ರಂಟ್‌ಎಂಡ್ FastAPI ಬ್ಯಾಕೆಂಡ್‌ನೊಂದಿಗೆ ಸಂವಹನ ನಡೆಸುತ್ತದೆ; ಅದು Foundryಯ **Responses API**.
 
 ```mermaid
 flowchart TD
-    U["User's Browser<br/>ChatKit React frontend<br/>localhost:3000"] -->|HTTP / SSE| B["ಚಾಟ್‌ಕಿಟ್ ಬ್ಯಾಕೆಂಡ್<br/>ಫಾಸ್ಟ್‌API + SQLite ಸಂಗ್ರಹ<br/>localhost:8001"]
-    B -->|ಫೌಂಡ್ರಿ ಪ್ರತಿಕ್ರಿಯಾ API| A
+    U["User's Browser<br/>ChatKit React frontend<br/>localhost:3000"] -->|HTTP / SSE| B["ChatKit Backend<br/>FastAPI + SQLite store<br/>localhost:8001"]
+    B -->|Foundry Responses API| A
 
-    subgraph F["ಮೈಕ್ರೋಸಾಫ್ಟ್ ಫೌಂಡ್ರಿ (ಹೋಸ್ಟ್ ಆಗಿರುವ ಏಜೆಂಟ್)"]
+    subgraph F["Microsoft Foundry (Hosted Agent)"]
         A["DevOnboardingAgent<br/>model: gpt-5.1"]
-        A --> T1["ಫೈಲ್ ಹುಡುಕಾಟ ಸಾಧನ<br/>ಕರ್ಮचारी-ಅಭಿವೃದ್ದಿ ವೆಕ್ಟರ್ ಸಂಗ್ರಹ"]
-        A --> T2["ಮೈಕ್ರೋಸಾಫ್ಟ್ ಲರ್ನ್ MCP ಸಾಧನ<br/>learn.microsoft.com/api/mcp"]
+        A --> T1["File Search tool<br/>employee-directory vector store"]
+        A --> T2["Microsoft Learn MCP tool<br/>learn.microsoft.com/api/mcp"]
     end
 ```
 
-## ಅಗತ್ಯಪೂರ್ವತಗಳು
+## ಪೂರ್ವಾಪೇಕ್ಷಿತಗಳು
 
-1. ಉತ್ತರ ಮಧ್ಯ ಅಮೆರಿಕ ದಕ್ಷಿಣ ಪ್ರಾಂತ್ಯದಲ್ಲಿ **ಮೈಕ್ರೋಸಾಫ್ಟ್ ಫೌಂಡ್ರಿ ಪ್ರಾಜೆಕ್ಟ್**
-2. **ಏಜುರ್ CLI** ಮೂಲಕ ಪ್ರಾಮಾಣೀಕರಣ (`az login`)
-3. **ಏಜುರ್ ಡೆವಲಪರ್ CLI** (`azd`) ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿದೆ
-4. **Python 3.12+** ಮತ್ತು **Node.js 18+**
-5. ಉದ್ಯೋಗಿ ಡೇಟಾ ಜೊತೆಗೆ ನಿರ್ಮಿಸಲಾದ **ವೆಕ್ಟರ್ ಸ್ಟೋರ್**
+1. **Microsoft Foundry ಪ್ರಾಜೆಕ್ಟ್** ನೀವು ಬಳಸುವ hosted agents ಮತ್ತು ಉಪಕರಣಗಳನ್ನು ಬೆಂಬಲಿಸುವ ಪ್ರದೇಶದಲ್ಲಿ
+   (ಈ ಕೋರ್ಸ್‌ನ ಉದಾಹರಣೆಗೆ North Central US ಬಳಸಲಾಗಿದೆ; ಪ್ರಸ್ತುತ [ಲಭ್ಯತೆಯನ್ನು](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents))
+2. **Azure CLI** ದೃಢೀಕೃತವಾಗಿರಬೇಕು (`az login`)
+3. **Azure Developer CLI** (`azd`) ಶಿಫಾರಸು ಮಾಡಲಾದ ನಿಯೋಜನೆಗಾಗಿ Microsoft Foundry ವಿಸ್ತರಣೆಯೊಂದಿಗೆ
+4. **Python 3.13** hosted runtimeಗಾಗಿ (ChatKit Python 3.12ನ್ನೂ ಬೆಂಬಲಿಸುತ್ತದೆ), ಹಾಗೆಯೇ **Node.js 22.12+** Viteಗಾಗಿ
+5. ಒಂದು `gpt-5.1` ನಿಯೋಜನೆ ಮತ್ತು ಉದ್ಯೋಗಿಗಳ ಡೈರೆಕ್ಟರಿ vector store **ಅದೇ ಪ್ರಾಜೆಕ್ಟ್‌ನಲ್ಲಿ**. ಅಗತ್ಯವಿದ್ದರೆ [ಕೋರ್ಸ್‌ನ vector-store ಸೆಟಪ್ ಸ್ಕ್ರಿಪ್ಟ್](../../../setup_vector_store.py) ಬಳಸಿ.
+6. ಏಜೆಂಟ್‌ನ ಗುರುತಿಗೆ ನಿಯೋಜನೆ ಮತ್ತು ಸೂಕ್ತ ಮಾದರಿ ಹಾಗೂ ಉಪಕರಣ ಪ್ರವೇಶಕ್ಕಾಗಿ **Foundry Project Manager** ಪಾತ್ರದ ಅಗತ್ಯವಿದೆ. ನೋಡಿ [hosted agent ಅನುಮತಿಗಳು](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions).
 
-## ವೇಗವಾಗಿ ಪ್ರಾರಂಭಿಸು
+## ತ್ವರಿತ ಪ್ರಾರಂಭ
+
+> **hosted agent ಏಕೆ??** Prompt agent ಮೂಲಕ Foundry ಮಾದರಿ, ಸೂಚನೆಗಳು
+> ಮತ್ತು ಬೆಂಬಲಿತ ಉಪಕರಣಗಳ ಸಂರಚನೆಯನ್ನು ರನ್ ಮಾಡುತ್ತದೆ; hosted agent ನಿಮ್ಮ ಸ್ವಂತ ಕೋಡ್ ಮತ್ತು ಫ್ರೇಮ್‌ವರ್ಕ್ ಅನ್ನು ರನ್ ಮಾಡುತ್ತದೆ.
+> ಈ ಕೋರ್ಸ್ Microsoft Agent Framework ಸಂಯೋಜನೆ, ಅವಲಂಬನೆಗಳು ಮತ್ತು ಮುಂದಿನ
+> ಹಸ್ತಾಂತರಗಳ ಮೇಲಿನ ನಿಯಂತ್ರಣವನ್ನು ನಿಮ್ಮಲ್ಲೇ ಉಳಿಸಿಕೊಂಡು, ಹೋಸ್ಟಿಂಗ್ ಅನ್ನು Foundry ನಿರ್ವಹಿಸುವಂತೆ ಮಾಡುತ್ತದೆ.
+> ಕೆಳಗಿನ ನಿಯೋಜನೆಯು ಒಂದೇ ಉಪಕರಣ-ಬಳಸುವ onboarding ಏಜೆಂಟ್‌ನಿಂದ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ; ಪಾಠ 2–3ರ ಸಂಪೂರ್ಣ ಬಹು-ಏಜೆಂಟ್
+> ವರ್ಕ್‌ಫ್ಲೋದಿಂದಲ್ಲ.
+> ನಿಮ್ಮದೇ ಪರಿಸ್ಥಿತಿಗೆ runtime ಆಯ್ಕೆಮಾಡುವ ಮೊದಲು [ಪಾಠ 1ರಲ್ಲಿ ಏಜೆಂಟ್ ಪ್ರಕಾರವನ್ನು ಆಯ್ಕೆಮಾಡುವುದು](../lesson-1-agent-design/README.md#choosing-an-agent-type)
+> ಎಂಬುದನ್ನು ಮತ್ತೊಮ್ಮೆ ನೋಡಿ.
 
 ### 1. ಪರಿಸರ ಚರಗಳನ್ನು ಹೊಂದಿಸಿ
 
 ```bash
 cd lesson-4-agentdeployment
 cp .env.example .env
-# ನಿಮ್ಮ Microsoft Foundry ಯೋಜನೆ ವಿವರಗಳೊಂದಿಗೆ .env ಅನ್ನು ಸಂಪಾದಿಸಿ
+# Set AZURE_AI_PROJECT_ENDPOINT, VECTOR_STORE_ID and the actual MODEL_DEPLOYMENT name.
 ```
 
-### 2. ಹೋಸ್ಟೆಡ್ ಏಜಂಟ್ನ್ನು ನಿಯೋಜಿಸಿ
+### 2. Hosted Agent ಅನ್ನು ನಿಯೋಜಿಸಿ
 
-**ಆಯ್ಕೆ A: ಏಜುರ್ ಡೆವಲಪರ್ CLI ಬಳಸಿ (ಶಿಫಾರಸು ಮಾಡಲಾಗಿದೆ)**
+**ಆಯ್ಕೆ A: ಮೂಲ ಕೋಡ್ ಅನ್ನು ನಿಯೋಜಿಸಿ; `azd` (ಶಿಫಾರಸು ಮಾಡಲಾಗಿದೆ; Docker ಅಥವಾ registry ಅಗತ್ಯವಿಲ್ಲ).** ಇಲ್ಲಿಂದ ಪ್ರಾರಂಭಿಸಿ
+`lesson-4-agentdeployment`. ಮ್ಯಾನಿಫೆಸ್ಟ್ ಈಗಿರುವ ಪ್ರಾಜೆಕ್ಟ್ ಮತ್ತು ಮಾದರಿಯನ್ನು ಬಳಸುತ್ತದೆ; ಈ ಮಾದರಿಯನ್ನು ಚಲಾಯಿಸಲು
+ಹೊಸ ಪ್ರಾಜೆಕ್ಟ್ ಒದಗಿಸಬೇಡಿ. ಇದರೊಂದಿಗೆ `azd` 1.40.2 ಮತ್ತು `azure.ai.agents` 1.3.1
+ವಿಸ್ತರಣೆಯಲ್ಲಿ, non-interactive Python scaffold ಪೂರ್ವನಿಯೋಜಿತವಾಗಿ code deployment ಆಯ್ಕೆಮಾಡುತ್ತದೆ. ಇಲ್ಲಿ ಟೆಂಪ್ಲೇಟ್
+ಈಗಾಗಲೇ ಅದನ್ನೇ ಆಯ್ಕೆಮಾಡಿದೆ: `codeConfiguration` Python 3.13 ಅನ್ನು ಸೂಚಿಸುತ್ತದೆ ಮತ್ತು `main.py`. `azd deploy` ಮೂಲ ಕೋಡ್ ಅನ್ನು
+ರಿಮೋಟ್ buildಗಾಗಿ ಅಪ್‌ಲೋಡ್ ಮಾಡುತ್ತದೆ; ಅದು ಪಕ್ಕದಲ್ಲಿರುವ Dockerfile ಅನ್ನು **ನಿರ್ಮಿಸುವುದಿಲ್ಲ** . ಸೇವೆಯ
+[`.agentignore`](../../../lesson-4-agentdeployment/hosted-agent/.agentignore) ಅಪ್‌ಲೋಡ್‌ನಿಂದ virtual environment, `.env` ಫೈಲ್‌ಗಳು ಮತ್ತು
+ಇತರ ಸ್ಥಳೀಯ ಕಲಾಕೃತಿಗಳನ್ನು ಹೊರಗಿಡುತ್ತದೆ. ನಿಯೋಜನೆಗಳು ಮತ್ತು ಆಹ್ವಾನಗಳಿಗೆ ಶುಲ್ಕ ವಿಧಿಸಬಹುದು.
 
 ```bash
-cd hosted-agent
+azd ext install microsoft.foundry
 azd auth login
-azd agent deploy
+azd ai agent init --template ./hosted-agent/azure.yaml --src ./onboarding-deploy \
+  --agent-name "<your-unique-agent-name>" --project-id "<existing-foundry-project-ARM-ID>" \
+  --model-deployment "<existing-gpt-5.1-deployment-name>" --no-prompt
+cd onboarding-deploy
+azd env set MODEL_DEPLOYMENT "<existing-gpt-5.1-deployment-name>"
+azd env set VECTOR_STORE_ID "<employee-directory-vector-store-id>"
+azd deploy --no-prompt
+azd ai agent show --output json
+azd ai agent doctor
 ```
 
-**ಆಯ್ಕೆ B: ಡೊಕರ್ + ಏಜುರ್ ಕಂಟೈನರ್ ರೆಜಿಸ್ಟ್ರಿ ಬಳಸಿ**
+ಇದಕ್ಕಾಗಿ ಹೊಸ ಗುರಿ ಡೈರೆಕ್ಟರಿಯನ್ನು ಬಳಸಿ `init`; ನಂತರದ `azd` ಕಮಾಂಡ್‌ಗಳನ್ನು ರನ್ ಮಾಡಿ ಮತ್ತು ಆ
+ಆರಂಭೀಕರಿಸಿದ ಪ್ರತಿಯಲ್ಲೇ ಏಜೆಂಟ್ ಬದಲಾವಣೆಗಳನ್ನು ಮಾಡಿ. ಪ್ರಾಜೆಕ್ಟ್‌ನ **ಸಂಪನ್ಮೂಲ ID** ಅನ್ನು `--project-id`ಇದರ HTTPS API ಎಂಡ್‌ಪಾಯಿಂಟ್‌ಗೆ ಬದಲಾಗಿ ಬಳಸಿ.
+ನಿಯೋಜನೆಯು `azd` ಪರಿಸರವನ್ನು ಓದುತ್ತದೆ; **ನಿಮ್ಮ ಪಾಠದ** ಅಲ್ಲ. `.env`ಮ್ಯಾನಿಫೆಸ್ಟ್ ಮಾದರಿ ಮತ್ತು vector-store ಮೌಲ್ಯಗಳನ್ನು ಒದಗಿಸುತ್ತದೆ. ನಿಮ್ಮ ಆವೃತ್ತಿ `FOUNDRY_PROJECT_ENDPOINT`;
+ಎಂದು ತೋರಿಸುವವರೆಗೆ ಕಾಯಿರಿ
+**ಸಕ್ರಿಯ**, ಆದ ನಂತರ ಪಾಠದಲ್ಲಿನ `HOSTED_AGENT_NAME` ಅನ್ನು ಹೊಂದಿಸಿ `.env` ನಿಯೋಜಿತ ಏಜೆಂಟ್‌ನ **ಹೆಸರಿಗೆ**
+ಇಂದ `show`. ಬೇರೆಯವರ ಏಜೆಂಟ್ ಹೆಸರನ್ನು ಮರುಬಳಸಿದರೆ ಅವರ ಏಜೆಂಟ್‌ನ ಹೊಸ ಆವೃತ್ತಿ ರಚನೆಯಾಗುತ್ತದೆ.
+ಎಂಡ್‌ಪಾಯಿಂಟ್, ಸೆಷನ್ ಫೈಲ್‌ಗಳು ಮತ್ತು ಲಾಗ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಲು, ನೋಡಿ [ನಿಯೋಜಿತ hosted
+agent ಅನ್ನು ನಿರ್ವಹಿಸಿ](../lesson-5-hosted-agents-production/README.md#operate-a-deployed-hosted-agent).
+ಇದನ್ನೂ ನೋಡಿ [Agent Framework ಬಳಸಿ ಹೋಸ್ಟಿಂಗ್](https://learn.microsoft.com/azure/foundry/how-to/develop/framework-hosted-agents).
+
+**ಆಯ್ಕೆ B: ನಿಮ್ಮದೇ Linux ಕಂಟೇನರ್ ಅನ್ನು ನೋಂದಾಯಿಸಿ.** ಈಗಿರುವ registry ಬಳಸಿ. ಅದಕ್ಕೆ push ಪ್ರವೇಶ ಬೇಕು
+ಮತ್ತು Foundry ಪ್ರಾಜೆಕ್ಟ್‌ನ managed identityಗೆ **AcrPull** (ಅಥವಾ **Container Registry Repository
+Reader** ABAC-ಸಕ್ರಿಯಗೊಳಿಸಿದ registryಯಲ್ಲಿ)ಪಾತ್ರದ ಅಗತ್ಯವಿದೆ. ನೋಡಿ [ಕಂಟೇನರ್ ಅವಶ್ಯಕತೆಗಳು ಮತ್ತು ಅನುಮತಿಗಳು](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent).
+ಹೊಂದಿಸಿ `IMAGE_URI` ಪಾಠದಲ್ಲಿನ `.env` ಅನ್ನು registry login server, repository ಮತ್ತು ವಿಶಿಷ್ಟ tagಗೆ ಹೊಂದಿಸಿ.
+ಇಂದ `lesson-4-agentdeployment`:
 
 ```bash
 cd hosted-agent
-
-# ಕಂಟೈನರ್ ಬರೆಯಿರಿ
-docker build -t developer-onboarding-agent:latest .
-
-# ACR ಗೆ ಟ್ಯಾಗ್ ಮಾಡಿ
-docker tag developer-onboarding-agent:latest <your-acr>.azurecr.io/developer-onboarding-agent:latest
-
-# ACR ಗೆ ಪುಶ್ ಮಾಡಿ
+python -m venv .venv
+source .venv/bin/activate  # PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 az acr login --name <your-acr>
-docker push <your-acr>.azurecr.io/developer-onboarding-agent:latest
-
-# Microsoft Foundry ಪೋರ್ಟಲ್ ಅಥವಾ SDK ಮೂಲಕ ನಿಯೋಜಿಸಿ
+python deploy.py --build  # build linux/amd64, push and register; use --deploy if already pushed
+python deploy.py --status <returned-version>
 ```
 
-### 3. ಚಾಟ್ ಕಿಟ್ ಬ್ಯಾಕೆಂಡ್ ಪ್ರಾರಂಭಿಸಿ
+Foundry ಪ್ರತಿ ನೋಂದಾಯಿತ ಆವೃತ್ತಿಯನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಒದಗಿಸುತ್ತದೆ. ಐಚ್ಛಿಕ [registry Bicep](../../../lesson-4-agentdeployment/hosted-agent/infra/main.bicep)
+ಒಂದು ACR ಮತ್ತು ಸಂಪನ್ಮೂಲ ಗುಂಪನ್ನು ಮಾತ್ರ ರಚಿಸುತ್ತದೆ; ಅದು Foundry ಅನ್ನು ಸಂರಚಿಸುವುದಿಲ್ಲ ಅಥವಾ registry ಪಾತ್ರಗಳನ್ನು ನಿಯೋಜಿಸುವುದಿಲ್ಲ.
+
+### 3. ChatKit ಬ್ಯಾಕೆಂಡ್ ಪ್ರಾರಂಭಿಸಿ
+
+ಒಂದು **repository rootನಲ್ಲಿರುವ ಹೊಸ ಟರ್ಮಿನಲ್‌ನಲ್ಲಿ**:
 
 ```bash
-cd chatkit-server
+cd lesson-4-agentdeployment/chatkit-server
 python -m venv .venv
-source .venv/bin/activate  # ವಿಂಡೋಸ್‌ನಲ್ಲಿ: .venv\Scripts\activate
-pip install -r requirements.txt
+source .venv/bin/activate  # PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python app.py
 ```
 
-ಸರ್ವರ್ ಅನ್ನು `http://localhost:8001` ನಲ್ಲಿ ಪ್ರಾರಂಭಿಸಲಾಗುತ್ತದೆ
+ಸರ್ವರ್ ಲೋಡ್ ಆಗುತ್ತದೆ `../.env`. ಸ್ಥಳೀಯ ಸಿದ್ಧತೆಯನ್ನು ಪರಿಶೀಲಿಸಲು ಭೇಟಿ ನೀಡಿ `http://127.0.0.1:8001/health` Foundryಗೆ ಕರೆ ಮಾಡದೆ
+. ಸಂದೇಶ ಕಳುಹಿಸಿದಾಗ ಇದು ನಿಮ್ಮ ಡೆವಲಪರ್ ಗುರುತು ಮತ್ತು ಹೆಸರಿಸಲಾದ ಏಜೆಂಟ್‌ನ ಪೂರ್ವನಿಯೋಜಿತ ಬಿಡುಗಡೆ ಆವೃತ್ತಿಯನ್ನು ಬಳಸುತ್ತದೆ.
+ChatKit ತನ್ನದೇ ಆದ ಸ್ಥಳೀಯ SQLite ಸಂಭಾಷಣೆ ದಾಖಲೆಯನ್ನು ಇಟ್ಟುಕೊಂಡು, ಪ್ರತಿ ಸುತ್ತಿನಲ್ಲೂ ಇತ್ತೀಚಿನ ಸಂದೇಶಗಳನ್ನು ಕಳುಹಿಸುತ್ತದೆ.
+ಪ್ರತಿ ಸುತ್ತಿನೊಂದಿಗೆ.
 
-### 4. ಚಾಟ್ ಕಿಟ್ ಫ್ರಂಟ್‌ಎಂಡ್ ಪ್ರಾರಂಭಿಸಿ
+### 4. ChatKit ಫ್ರಂಟ್‌ಎಂಡ್ ಪ್ರಾರಂಭಿಸಿ
+
+ಮತ್ತೊಂದು **repository rootನಲ್ಲಿರುವ ಹೊಸ ಟರ್ಮಿನಲ್‌ನಲ್ಲಿ**:
 
 ```bash
-cd chatkit-server/frontend
-npm install
+cd lesson-4-agentdeployment/chatkit-server/frontend
+npm ci
 npm run dev
 ```
 
-ಫ್ರಂಟ್‌ಎಂಡ್ `http://localhost:3000` ನಲ್ಲಿ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ
+ತೆರೆಯಿರಿ `http://localhost:3000`. Vite ಇದನ್ನು ಪ್ರಾಕ್ಸಿ ಮಾಡುತ್ತದೆ `/chatkit` ಇದಕ್ಕೆ `127.0.0.1:8001`; ನೀವು
+ಬ್ಯಾಕೆಂಡ್ ಪೋರ್ಟ್ ಬದಲಾಯಿಸಿದರೆ, Vite ಪ್ರಾರಂಭಿಸುವಾಗ ಹೊಂದಿಸಿ `BACKEND_URL` . ಎರಡೂ ಸರ್ವರ್‌ಗಳು **ಒಬ್ಬ ಬಳಕೆದಾರರ ಸ್ಥಳೀಯ ಡೆಮೊಗಳು**.
+ಪ್ರಾಕ್ಸಿ ಅಥವಾ ಬ್ಯಾಕೆಂಡ್ ಅನ್ನು ಇತರ ಬಳಕೆದಾರರಿಗೆ ಬಹಿರಂಗಪಡಿಸಬೇಡಿ. ಉತ್ಪಾದನಾ ಬಳಕೆಗೆ ದೃಢೀಕರಣ, ಬಳಕೆದಾರ-ನಿರ್ದಿಷ್ಟ
+store context, ಅದೇ originನ `/chatkit` route ಮತ್ತು ನೋಂದಾಯಿತ ಸಾರ್ವಜನಿಕ `VITE_CHATKIT_API_DOMAIN_KEY`
+ಅನ್ನು ಫ್ರಂಟ್‌ಎಂಡ್ build ಸಮಯದಲ್ಲಿ ಹೊಂದಿಸಬೇಕು. ಬ್ರೌಸರ್‌ಗೆ OpenAI ChatKit CDN ಪ್ರವೇಶವೂ ಬೇಕು.
 
 ### 5. ಅಪ್ಲಿಕೇಶನ್ ಪರೀಕ್ಷಿಸಿ
 
-ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಲ್ಲಿ `http://localhost:3000` ತೆರೆಯಿರಿ ಮತ್ತು ಈ ಪ್ರಶ್ನೆಗಳನ್ನು ಪ್ರಯತ್ನಿಸಿ:
+ತೆರೆಯಿರಿ `http://localhost:3000` ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಮತ್ತು ಈ ಪ್ರಶ್ನೆಗಳನ್ನು ಪ್ರಯತ್ನಿಸಿ:
 
-**ಉದ್ಯೋಗಿ ಹುಡುಕು:**
-- "ನಾನು ಇಲ್ಲಿ ಹೊಸವನಿದ್ದೇನೆ! ಮೈಕ್ರೋಸಾಫ್ಟ್‌ನಲ್ಲಿ ಯಾರಾದರೂ ಕೆಲಸ ಮಾಡಿದ್ದಾರೆಯೇ?"
-- "ಏಜೆಫ್ ಫಂಕ್ಷನ್ಸ್ ಜೊತೆ ಅನುಭವವಿರುವವರು ಯಾರು?"
+**ಉದ್ಯೋಗಿ ಹುಡುಕಾಟ:**
+- "ನಾನು ಇಲ್ಲಿ ಹೊಸಬ! ಯಾರಾದರೂ Microsoftನಲ್ಲಿ ಕೆಲಸ ಮಾಡಿದ್ದಾರೆಯೇ?"
+- "Azure Functionsನಲ್ಲಿ ಅನುಭವ ಹೊಂದಿರುವವರು ಯಾರು?"
 
-**ಕಲಿಕೆ ಸಂಪನ್ಮೂಲಗಳು:**
-- "ಕ್ಯೂಬರ್‌ನೇಟಿಸ್‌ಗಾಗಿ ಕಲಿಕೆಯ ಮಾರ್ಗವನ್ನು ರಚಿಸಿ"
-- "ಕ್ಲೌಡ್ ವಾಸ್ತುಶಿಲ್ಪಕ್ಕಾಗಿ ನಾನು ಯಾವ ಪ್ರಮಾಣಪತ್ರಗಳನ್ನು ಪಡೆದುಕೊಳ್ಳಬೇಕು?"
+**ಕಲಿಕಾ ಸಂಪನ್ಮೂಲಗಳು:**
+- "Kubernetesಗಾಗಿ ಕಲಿಕಾ ಮಾರ್ಗವನ್ನು ರಚಿಸಿ"
+- "ಕ್ಲೌಡ್ ಆರ್ಕಿಟೆಕ್ಚರ್‌ಗಾಗಿ ನಾನು ಯಾವ ಪ್ರಮಾಣೀಕರಣಗಳನ್ನು ಪಡೆಯಬೇಕು?"
 
 **ಕೋಡಿಂಗ್ ಸಹಾಯ:**
-- "ನನಗೆ Python ಕೋಡ್ ಬರೆಯಲು ಸಹಾಯ ಮಾಡಿ, CosmosDB ಗೆ ಸಂಪರ್ಕಿಸಲು"
-- "ನನಗೆ ಏಜೆರ್ ಫಂಕ್ಷನ್ ರಚಿಸುವುದನ್ನು ತೋರಿಸಿ"
+- "CosmosDBಗೆ ಸಂಪರ್ಕಿಸುವ Python ಕೋಡ್ ಬರೆಯಲು ನನಗೆ ಸಹಾಯ ಮಾಡಿ"
+- "Azure Function ರಚಿಸುವ ವಿಧಾನ ತೋರಿಸಿ"
 
-**ಬಹು ಏಜಂಟು ಪ್ರಶ್ನೆಗಳು:**
-- "ನಾನು ಕ್ಲೌಡ್ ಎಂಜಿನಿಯರ್ ಆಗಿ ಪ್ರಾರಂಭಿಸುತ್ತಿದ್ದೇನೆ. ಯಾರೊಂದಿಗೆ ಸಂಪರ್ಕಿಸಬೇಕೆಂದು ಮತ್ತು ಏನು ಕಲಿಯಬೇಕೆಂದು ತಿಳಿಸಿ?"
+**ಎರಡು ಉಪಕರಣಗಳನ್ನು ಒಳಗೊಂಡ ಪ್ರಶ್ನೆಗಳು:**
+- "ನಾನು ಕ್ಲೌಡ್ ಎಂಜಿನಿಯರ್ ಆಗಿ ಕೆಲಸ ಪ್ರಾರಂಭಿಸುತ್ತಿದ್ದೇನೆ. ನಾನು ಯಾರೊಂದಿಗೆ ಸಂಪರ್ಕ ಸಾಧಿಸಬೇಕು ಮತ್ತು ಏನು ಕಲಿಯಬೇಕು?"
 
 ## ಪ್ರಾಜೆಕ್ಟ್ ರಚನೆ
 
 ```
 lesson-4-agentdeployment/
 ├── .env.example                 # Environment variables template
-├── implementation-plan.md       # Detailed implementation guide
 ├── README.md                    # This file
 ├── hosted-agent/               # Microsoft Foundry hosted agent
-│   ├── main.py                 # Multi-agent workflow implementation
+│   ├── main.py                 # Single tool-using onboarding agent
 │   ├── requirements.txt        # Python dependencies
 │   ├── Dockerfile              # Container definition
-│   └── agent.yaml              # Agent deployment configuration
+│   ├── deploy.py               # Optional SDK container registration
+│   └── azure.yaml              # azd source deployment and runtime environment
 └── chatkit-server/             # ChatKit server application
     ├── app.py                  # FastAPI backend
     ├── store.py                # SQLite persistence layer
@@ -133,132 +181,168 @@ lesson-4-agentdeployment/
             └── index.css
 ```
 
-## ಏಜಂಟ್ ಮತ್ತು ಅದರ ಟೂಲ್ಸ್
+## ಏಜೆಂಟ್ ಮತ್ತು ಅದರ ಉಪಕರಣಗಳು
 
-ಹೋಸ್ಟೆಡ್ ಏಜಂಟ್ ಒಂದು **ಒಂದು ಏಜಂಟ್** (`DevOnboardingAgent`, `hosted-agent/main.py` ನಲ್ಲಿ ವ್ಯಾಖ್ಯಾನಿಸಲಾಗಿದೆ) ಆಗಿದ್ದು, ಮೂರು ಒನ್ಬೋರ್ಡಿಂಗ್ ಕ್ಷೇತ್ರಗಳನ್ನು ನಿರ್ವಹಿಸುತ್ತದೆ. ಬೇರೆ ಉಪ-ಏಜಂಟುಗಳನ್ನು ನಿರ್ವಹಿಸುವ ಬದಲು, ಇದು ಪ್ರತಿ ಸಾಮರ್ಥ್ಯವನ್ನು ಟೂಲ್ನಾಗಿಯೇ ಅಥವಾ ನೇರವಾಗಿ ಮಾದರಿಯನ್ನು ಉಪಯೋಗಿಸುವ ಮೂಲಕ ಒದಗಿಸುತ್ತದೆ:
+hosted agent ಒಂದು **ಏಕೈಕ ಏಜೆಂಟ್** (`DevOnboardingAgent`ಇದರಲ್ಲಿ ವ್ಯಾಖ್ಯಾನಿಸಲಾಗಿದೆ `hosted-agent/main.py`) ಮತ್ತು ಮೂರು onboarding ಕ್ಷೇತ್ರಗಳನ್ನು ನಿರ್ವಹಿಸುತ್ತದೆ. ಪ್ರತ್ಯೇಕ sub-agentಗಳನ್ನು ಸಂಯೋಜಿಸುವ ಬದಲು, ಪ್ರತಿ ಸಾಮರ್ಥ್ಯವನ್ನು ಒಂದು ಉಪಕರಣವಾಗಿ ಒದಗಿಸುತ್ತದೆ (ಅಥವಾ ಮಾದರಿಯನ್ನೇ ನೇರವಾಗಿ ಬಳಸುತ್ತದೆ):
 
-| ಸಾಮರ್ಥ್ಯ | ಇದು ಹೇಗೆ ನಿರ್ವಹಿಸಬಹುದು | ಟೂಲ್ |
+| ಸಾಮರ್ಥ್ಯ | ಅದನ್ನು ನಿರ್ವಹಿಸುವ ವಿಧಾನ | ಉಪಕರಣ |
 |-----------|------------------|------|
-| **ಉದ್ಯೋಗಿ ಹುಡುಕು ಮತ್ತು ಸಂಪರ್ಕಗಳು** | ಉದ್ಯೋಗಿ-ಡೈರೆಕ್ಟರಿ ವೆಕ್ಟರ್ ಸ್ಟೋರ್ ಮೇಲೆ ಫೌಂಡ್ರಿ ಹೋಸ್ಟೆಡ್ ಫೈಲ್ ಸರ್ಚ್ | `client.get_file_search_tool(vector_store_ids=[...])` |
-| **ಕಲಿಕೆ ಮತ್ತು ತರಬೇತಿ** | ಮೈಕ್ರೋಸಾಫ್ಟ್ ಲರ್ನ್ MCP ಸರ್ವರ್ (ಹೋಸ್ಟೆಡ್ MCP ಟೂಲ್) | `client.get_mcp_tool(url="https://learn.microsoft.com/api/mcp")` |
-| **ಕೋಡಿಂಗ್ ಸಹಾಯ** | `gpt-5.1` ಮಾದರಿಯಿಂದ ನೇರವಾಗಿ ನಿರ್ವಹಣೆ — ಹೊರಗಿನ ಟೂಲ್ ಇಲ್ಲ | — |
+| **ಉದ್ಯೋಗಿ ಹುಡುಕಾಟ ಮತ್ತು ಸಂಪರ್ಕಗಳು** | ಉದ್ಯೋಗಿಗಳ ಡೈರೆಕ್ಟರಿ vector store ಮೇಲಿನ Foundry hosted File Search | `client.get_file_search_tool(vector_store_ids=[...])` |
+| **ಕಲಿಕೆ ಮತ್ತು ತರಬೇತಿ** | Microsoft Learn MCP ಸರ್ವರ್ (hosted MCP ಉಪಕರಣ) | `client.get_mcp_tool(url="https://learn.microsoft.com/api/mcp")` |
+| **ಕೋಡಿಂಗ್ ನೆರವು** | ನೇರವಾಗಿ `gpt-5.1` ಮಾದರಿಯೇ ನಿರ್ವಹಿಸುತ್ತದೆ — ಬಾಹ್ಯ ಉಪಕರಣವಿಲ್ಲ | — |
 
-ಏಜಂಟ್ ಅನ್ನು `client.as_agent(name="DevOnboardingAgent", instructions=..., tools=[file_search_tool, learn_mcp_tool])` ಮೂಲಕ ರಚಿಸಲಾಗುತ್ತದೆ ಮತ್ತು `from_agent_framework(agent).run()` ಮೂಲಕ ಸೇವನೆ ಮಾಡಲಾಗುತ್ತದೆ.
+ಏಜೆಂಟ್ ಅನ್ನು ಇದರೊಂದಿಗೆ ರಚಿಸಲಾಗಿದೆ `Agent(client=client, ...)` ಮತ್ತು ಇದರೊಂದಿಗೆ 8088 ಪೋರ್ಟ್‌ನಲ್ಲಿ ಒದಗಿಸಲಾಗುತ್ತದೆ
+`ResponsesHostServer(agent).run()`. ಹೋಸ್ಟ್ ಅಡಾಪ್ಟರ್ Responses ಇತಿಹಾಸವನ್ನು ನಿರ್ವಹಿಸುತ್ತದೆ; ಒಳಗಿನ ಮಾದರಿ
+ಕ್ಲೈಂಟ್ ಮತ್ತೊಂದು ನಕಲಿ ಸಂಭಾಷಣೆ ದಾಖಲೆಯನ್ನು ಸಂಗ್ರಹಿಸುವುದಿಲ್ಲ.
 
-> ** ವಿನ್ಯಾಸ ಟಿಪ್ಪಣಿ.** ಈ ಪಾಠದ ಪೂರ್ವಪ್ರತಿಗಳು `HandoffBuilder` ಬಹು ಏಜಂಟ್ ಕಾರ್ಯಪ್ರವಾಹವನ್ನು ಬಳಸಿಕೊಂಡಿದ್ದರು (ಟ್ರಿಯಾಜ್ → ತಜ್ಞರು). ವಿತರಿಸಲಾದ ಏಜಂಟ್ ಒಂದು ಒಬ್ಬ ಟೂಲ್ ಬಳಕೆಯ ಏಜಂಟ್ ಆಗಿದ್ದು, ಒನ್ಬೋರ್ಡಿಂಗ್ ಶೈಲಿಯ ಪ್ರಶ್ನೋತ್ತರ ಗೆ ಸರಳವಾಗಿ ನಿಯೋಜಿಸಬಹುದು ಮತ್ತು ವಿಚಾರಿಸಬಹುದು. ಬಹು ಏಜಂಟ್ ಸಂಯೋಜನೆ ಮತ್ತು ಹ್ಯಾಂಡ್ಫೋಫ್ ಉದಾಹರಣೆಗಾಗಿ, ಪಾಠ 2 ಮತ್ತು ಪಾಠ 3 ನೋಡಿ.
+> **ವಿನ್ಯಾಸ ಟಿಪ್ಪಣಿ.** ಈ ಪಾಠದ ಹಿಂದಿನ ಕರಡುಗಳಲ್ಲಿ `HandoffBuilder` ಬಹು-ಏಜೆಂಟ್ ವರ್ಕ್‌ಫ್ಲೋ (Triage → ತಜ್ಞರು)ಬಳಸಲಾಗಿತ್ತು. ಪ್ರಕಟಿತ ಏಜೆಂಟ್ ಒಂದೇ ಉಪಕರಣ-ಬಳಸುವ ಏಜೆಂಟ್ ಆಗಿದ್ದು, onboarding ಮಾದರಿಯ ಪ್ರಶ್ನೋತ್ತರಕ್ಕಾಗಿ ನಿಯೋಜಿಸಲು ಮತ್ತು ಅರ್ಥಮಾಡಿಕೊಳ್ಳಲು ಸರಳವಾಗಿದೆ. ಬಹು-ಏಜೆಂಟ್ ಸಂಯೋಜನೆ ಮತ್ತು ಹಸ್ತಾಂತರಗಳ ಉದಾಹರಣೆಗೆ, ಪಾಠ 2 ಮತ್ತು ಪಾಠ 3 ನೋಡಿ.
 
-## ಹೋಸ್ಟೆಡ್ ಏಜಂಟ್ ಧೂಮಕೂಟ ಪರೀಕ್ಷೆ (CI ಗೇಟ್)
+## Hosted Agent‌ನ ಪ್ರಾಥಮಿಕ ಪರೀಕ್ಷೆ (CI ಗೇಟ್)
 
-ಹೋಸ್ಟೆಡ್ ಏಜಂಟ್ "ಯಶಸ್ವಿಯಾಗಿ" ನಿಯೋಜಿಸುವುದು ನಿಯಂತ್ರಣ ಸಮತಲವುนิವೃತ್ತಿ
-ಪಟ್ಟಿ ಸ್ವೀಕರಿಸಿದೆ ಎಂದು ಮಾತ್ರ ಸಾಬೀತುಮಾಡುತ್ತದೆ — ಇದರಿಂದ ಏಜಂಟ್ ನಿಜವಾಗಿಯೂ ಉತ್ತರಿಸುವುದಿಲ್ಲ ಎಂದು ಸಾಬೀತಾಗುವುದಿಲ್ಲ. ಒಂದು ಮಾದರಿ ದೋಷ,
-ಅಥವಾ ಅವಧಿ ಮುಗಿದ ಸಂಪರ್ಕ ಯಾವುದಾದರೂ ಹಸಿರು ಆದರೆ ಮೌನ ಏಜಂಟ್ ಬಿಟ್ಟುಕೊಡಬಹುದು.
+hosted agent ಅನ್ನು “ಯಶಸ್ವಿಯಾಗಿ” ನಿಯೋಜಿಸಿರುವುದರಿಂದ control plane ಅದರ
+ವ್ಯಾಖ್ಯಾನವನ್ನು ಸ್ವೀಕರಿಸಿದೆ ಎಂದಷ್ಟೇ ಖಚಿತವಾಗುತ್ತದೆ — ಅದು **ಏಜೆಂಟ್ ನಿಜವಾಗಿಯೂ ಉತ್ತರಿಸುತ್ತದೆ ಎಂಬುದನ್ನು** ಖಚಿತಪಡಿಸುವುದಿಲ್ಲ. ಅವಲಂಬನೆ ಇಲ್ಲದಿರುವುದು,
+ತಪ್ಪಾದ ಮಾದರಿ routing ಅಥವಾ ಅವಧಿ ಮೀರಿದ ಸಂಪರ್ಕದಿಂದ ಏಜೆಂಟ್ ಸಿದ್ಧವಾಗಿದೆ ಎಂದು ತೋರಿದರೂ ಮೌನವಾಗಿರಬಹುದು.
 
-ಈ ಪಾಠವು ದ್ರುತ, ದುಬಾರಿ ಇಲ್ಲದ ನಿಯೋಜನೋತ್ತರ
-ಗೇಟ್ ಆಗಿ ಕಾರ್ಯನಿರ್ವಹಿಸುವ ಅತ್ಯಲ್ಪ ತೂಕದ **ಧೂಮಕೂಟ ಪರೀಕ್ಷೆಯನ್ನು** ಒದಗಿಸುತ್ತದೆ. ಇದು [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test)
-ಗಿಟ್‌ಹಬ್ ಕ್ರಿಯೆಯನ್ನು ಉಪಯೋಗಿಸಿ ಏಜಂಟ್ ಫೌಂಡ್ರಿ **ಪ್ರತ್ಯುತ್ತರಗಳು** ಎಂಡ್‌ಪಾಯಿಂಟ್‌ಗೆ ಪ್ರಾಂಪ್ಟ್‌ಗಳನ್ನು POST ಮಾಡುತ್ತದೆ
+ಈ ಪಾಠದಲ್ಲಿ ಹಗುರವಾದ **ಪ್ರಾಥಮಿಕ ಪರೀಕ್ಷೆ** ಒದಗಿಸಲಾಗಿದೆ; ಇದು ನಿಯೋಜನೆಯ ನಂತರದ ವೇಗವಾದ, ಕಡಿಮೆ ವೆಚ್ಚದ
+ಗೇಟ್ ಆಗಿ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ. ಇದು [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test)
+GitHub Action ಬಳಸಿ ಏಜೆಂಟ್‌ನ Foundry **Responses** ಎಂಡ್‌ಪಾಯಿಂಟ್‌ಗೆ promptಗಳನ್ನು POST ಮಾಡಿ
 (`POST {project_endpoint}/agents/{agent_name}/endpoint/protocols/openai/responses`)
-ಮತ್ತು ಮರಳಿದ ಪಠ್ಯವನ್ನು ಸರಿಪಡಿಸುತ್ತದೆ. ಇದು ಕೆಡವಿದ ನಿಯೋಜನೆಗಳು, ಪ್ರಾಮಾಣೀಕರಣ ಹಿನ್ನಡೆಗಳು,
-ವ್ಯವಸ್ಥೆಯ ಪ್ರಾಂಪ್ಟ್ ಬೆರಗು ಮತ್ತು ಥ್ರೆಡಿಂಗ್ ತಪ್ಪುಗಳನ್ನು ಕ್ಷಣಗಳಲ್ಲಿ ಹಿಡಿಯುತ್ತದೆ.
+ಮರಳಿದ ಪಠ್ಯವನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ. ಇದು ಮುರಿದ ನಿಯೋಜನೆಗಳು, ದೃಢೀಕರಣದ ಹಿಂಜರಿತಗಳು,
+system promptನ ಅನಿರೀಕ್ಷಿತ ಬದಲಾವಣೆಗಳು ಮತ್ತು threading ಸಮಸ್ಯೆಗಳನ್ನು ಕೆಲವೇ ಸೆಕೆಂಡುಗಳಲ್ಲಿ ಪತ್ತೆಹಚ್ಚುತ್ತದೆ.
 
-> ಧೂಮಕೂಟ ಪರೀಕ್ಷೆಗಳು ಸಂಪೂರ್ಣ ಮೌಲ್ಯಮಾಪನಗಳ ಸ್ಥಳಪೂರಕವಲ್ಲ
-> [ಪಾಠ 3](../lesson-3-agent-evals/README.md) ನಲ್ಲಿ — ಅವುPar ಪರಿಪಾಲನೆ ರೂಪದಲ್ಲಿ. ಧೂಮಕೂಟ ಪರೀಕ್ಷೆಗಳು
-> ಉತ್ತರಿಸುತ್ತವೆ *"ಏಜಂಟ್ ತಲುಪಬಹುದಾ, ಪ್ರತಿಕ್ರಿಯಿಸುತ್ತಿದೆಯಾ ಮತ್ತು ಮೂಲಭೂತ ಪ್ರಾಂಪ್ಟ್ ನಿರೀಕ್ಷೆಗಳನ್ನು ಪಾಲಿಸುತ್ತಿದೆಯಾ?"*;
-> ಮೌಲ್ಯಮಾಪನಗಳು ಉತ್ತರಿಸುತ್ತವೆ *"ಉತ್ತರವು ಎಷ್ಟು ಉತ್ತಮ?"*. ಪ್ರತಿಯೊಂದು ನಿಯೋಜನದ ಮೇಲೆ ಈ ದುಬಾರಿ ಬಾಗಿಲನ್ನು ಓಡಿ.
+> Smoke testಗಳು **ಪೂರ್ಣ ಮೌಲ್ಯಮಾಪನಗಳಿಗೆ** ಪರ್ಯಾಯವಲ್ಲ; ಅವು
+> [ಪಾಠ 3ರ](../lesson-3-agent-evals/README.md) ಪರೀಕ್ಷೆಗಳಿಗೆ ಪೂರಕವಾಗಿವೆ. Smoke testಗಳು
+> ಇದನ್ನು *"ಏಜೆಂಟ್ ತಲುಪಬಹುದೇ, ಪ್ರತಿಕ್ರಿಯಿಸುತ್ತಿದೆಯೇ ಮತ್ತು ಮೂಲಭೂತ prompt ನಿರೀಕ್ಷೆಗಳನ್ನು ಪಾಲಿಸುತ್ತಿದೆಯೇ ಎಂದು ಪರಿಶೀಲಿಸುತ್ತವೆ?"*;
+> ಮೌಲ್ಯಮಾಪನಗಳು ಇದನ್ನು ಪರಿಶೀಲಿಸುತ್ತವೆ: *"ಪ್ರತಿಕ್ರಿಯೆ ಎಷ್ಟು ಉತ್ತಮವಾಗಿದೆ?"*. ಪ್ರತಿ ನಿಯೋಜನೆಯಲ್ಲೂ ಈ ಕಡಿಮೆ ವೆಚ್ಚದ ಗೇಟ್ ಅನ್ನು ರನ್ ಮಾಡಿ.
 
 ### ಏನು ಪರೀಕ್ಷಿಸಲಾಗುತ್ತದೆ
 
-ಕ್ಯಾಟಲಾಗ್ [`hosted-agent/tests/smoke-tests.json`](../../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)
-ನಲ್ಲಿ ಇರುತ್ತದೆ ಮತ್ತು ಏಜಂಟ್‌ನ ಮೂರು ಕ್ಷೇತ್ರಗಳು ಜೊತೆಗೆ ಪ್ರಾಂಪ್ಟ್ ಅನುಕರಣ ಮತ್ತು ಬಹು ತಿರುಗುಮುಖ ಥ್ರೆಡಿಂಗ್ ಅನ್ನು ಜಾಹೀರಾತು ಮಾಡುತ್ತದೆ:
+ಪರೀಕ್ಷೆಗಳ ಪಟ್ಟಿ ಇಲ್ಲಿದೆ [`hosted-agent/tests/smoke-tests.json`](../../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)
+ಮತ್ತು ಏಜೆಂಟ್‌ನ ಮೂರು ಕ್ಷೇತ್ರಗಳು, prompt ಪಾಲನೆ ಹಾಗೂ ಬಹು-ಸುತ್ತಿನ threading ಅನ್ನು ಪರೀಕ್ಷಿಸುತ್ತದೆ:
 
-| ಪರೀಕ್ಷೆ | ಇದರಿಂದ ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ |
+| ಪರೀಕ್ಷೆ | ಇದು ಪರಿಶೀಲಿಸುವುದು |
 |------|------------------|
-| `reachability` | ಏಜಂಟ್ ಖಾಲಿ ಅಲ್ಲದ, ವ್ಯಾಪ್ತಿಗೆ ಹೊಂದಿಕೆ ಮಾಡಲಾದ ಪಠ್ಯದಿಂದ ಪ್ರತಿಕ್ರಿಯಿಸುತ್ತದೆ |
-| `employee-search` | ಫೈಲ್-ಸರ್ಚ್ ಕ್ಷೇತ್ರವು ಆರೋಗ್ಯಕರ `200` ವಿನಂತಿಯನ್ನು ಮರಳಿಸುತ್ತದೆ (ಪ್ರತಿಕ್ರಿಯೆ ಡೇಟಾ-ನಿರ್ಧರಿತ) |
-| `learning-path` | ಕಲಿಕೆ ಕ್ಷೇತ್ರವು ವಿಷಯವನ್ನು ಪ್ರತಿಬಿಂಬಿಸುತ್ತದೆ ಮತ್ತು ಮಾರ್ಗ ಶೈಲಿಯ ಉತ್ತರವನ್ನು ತಯಾರಿಸುತ್ತದೆ |
-| `coding-assistance` | ಕೋಡಿಂಗ್ ಕ್ಷೇತ್ರವು ಕೋಡ್ ಆಕಾರದ Python ಉತ್ತರವನ್ನು ನೀಡುತ್ತದೆ |
-| `prompt-adherence-offtopic` | ವಿಷಯಕ್ಕಾಗಿ ಹೊರಗಿನ ವಿನಂತಿಯನ್ನು ಮಾರ್ಗದರ್ಶನ ಮಾಡುತ್ತದೆ, ವಿವರವಾಗಿ ಉತ್ತರಿಸುವುದಿಲ್ಲ |
-| `threading-turn-1/2` | ಸಂವಾದ ಸ್ಥಿತಿಯನ್ನು `previous_response_id` ಮೂಲಕ ತಿರುಗುಮುಖಗಳಾದಲ್ಲಿ ಉಳಿಸಿಕೊಂಡಿದೆ |
+| `reachability` | ಏಜೆಂಟ್ ವ್ಯಾಪ್ತಿಗೆ ಹೊಂದುವ, ಖಾಲಿಯಲ್ಲದ ಪಠ್ಯದೊಂದಿಗೆ ಪ್ರತಿಕ್ರಿಯಿಸುತ್ತದೆ |
+| `employee-search` | File-search ಕ್ಷೇತ್ರವು ಸರಿಯಾದ `200` (ಉತ್ತರವನ್ನು ನೀಡುತ್ತದೆ; ಅದು ಡೇಟಾವನ್ನು ಅವಲಂಬಿಸಿದೆ) |
+| `learning-path` | ಕಲಿಕಾ ಕ್ಷೇತ್ರವು ವಿಷಯವನ್ನು ಒಳಗೊಂಡು, ಮಾರ್ಗದ ಮಾದರಿಯ ಉತ್ತರವನ್ನು ನೀಡುತ್ತದೆ |
+| `coding-assistance` | ಕೋಡಿಂಗ್ ಕ್ಷೇತ್ರವು ಕೋಡ್‌ನಂತಿರುವ Python ಉತ್ತರವನ್ನು ನೀಡುತ್ತದೆ |
+| `prompt-adherence-offtopic` | ಉತ್ತರದಲ್ಲಿ ನಿರ್ದಿಷ್ಟ ಕೇಕ್ ಪಾಕವಿಧಾನದ ಪದಗಳು ಇರುವುದಿಲ್ಲ; ಇದು ಗುಣಮಟ್ಟದ ಮೌಲ್ಯಮಾಪನವಲ್ಲ, ಕೇವಲ ಪರ್ಯಾಯ ಸೂಚಕ |
+| `threading-turn-1/2` | ಸಂಭಾಷಣೆಯ ಸ್ಥಿತಿಯನ್ನು ಇದರ ಮೂಲಕ ಸುತ್ತುಗಳ ನಡುವೆ ಉಳಿಸಿಕೊಳ್ಳಲಾಗುತ್ತದೆ `previous_response_id` |
 
-### CI ನಲ್ಲಿ ನಡಿಸಿ
+### CIಯಲ್ಲಿ ರನ್ ಮಾಡಿ
 
-[`.github/workflows/smoke-test-hosted-agent.yml`](../../../.github/workflows/smoke-test-hosted-agent.yml) ನಲ್ಲಿ ಕೆಲಸ 2 ಕೆಲಸಗಳನ್ನು ಹೊಂದಿದೆ:
+ಈ [Foundry ಕೋರ್ಸ್ ಪರಿಶೀಲನಾ ವರ್ಕ್‌ಫ್ಲೋ](../../../.github/workflows/smoke-test-hosted-agent.yml)
+Azure
+ಖಾತೆಯಿಲ್ಲದೆಯೇ Python ವರ್ತನೆ, ಫ್ರಂಟ್‌ಎಂಡ್ buildಗಳು, ನಿಯೋಜನೆ ಪ್ಯಾಕೇಜಿಂಗ್ ಮತ್ತು ದಸ್ತಾವೇಜನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ. ನೋಡಿ [ಮಾದರಿಗಳನ್ನು ಪರಿಶೀಲಿಸಿ](../README.md#validate-the-samples) ಸ್ಥಳೀಯ ಕಮಾಂಡ್‌ಗಳಿಗಾಗಿ.
+Azureಗೆ ಸಂಪರ್ಕಿಸುವ smoke test ಪ್ರತ್ಯೇಕವಾಗಿದೆ: Actionsನಲ್ಲಿ, ಆಯ್ಕೆಮಾಡಿ **Foundry ಕೋರ್ಸ್ ಪರಿಶೀಲನೆ → ರನ್
+ವರ್ಕ್‌ಫ್ಲೋ** ಇದರಲ್ಲಿ `main`ಆಯ್ಕೆಮಾಡಿ `hosted` ಮತ್ತು ಈಗಿರುವ ಏಜೆಂಟ್ ಅನ್ನು ಸೂಚಿಸಿ. ಇದು ಶುಲ್ಕ ವಿಧಿಸಬಹುದಾದ promptಗಳನ್ನು ಕಳುಹಿಸುತ್ತದೆ;
+ಸಂಪನ್ಮೂಲಗಳನ್ನು ನಿಯೋಜಿಸುವುದಿಲ್ಲ.
 
-
-- **`static`** — ಪ್ರತಿ ಪುಲ್ ವಿನಂತಿ ಮತ್ತು ಪುಷ್‌ನಲ್ಲಿ ನಡೆಯುವ ತ್ವರಿತ, ಏಜುರ್ ಇಲ್ಲದ ಗೇಟ್:
-  ಇದು ಎಲ್ಲಾ Python ಮೂಲಗಳನ್ನು (`py_compile`) ಸಂಯೋಜಿಸುತ್ತದೆ ಮತ್ತು ಮಾರ್ಕ್ಡೌನ್ ಲಿಂಕ್‌ಗಳ ಪರಿಶೀಲನೆ ಮಾಡುತ್ತದೆ. ಯಾವುದೇ ರಹಸ್ಯಗಳು ಅವಶ್ಯಕವೇನಲ್ಲ, ಆದ್ದರಿಂದ ಇದು ಫೋರ್ಕ್ PR ಗಳಲ್ಲಿಯೂ ಕೆಲಸ ಮಾಡುತ್ತದೆ.
-
-- **`smoke`** — ಕೆಳಗಿನ ಏಜುರ್-ಸಂಪರ್ಕಿತ ಧೂಮಕೂಟ ಪರೀಕ್ಷೆ. ಇದು ವಿನಂತಿ ಮೇರೆಗೆ (ಕಾರ್ಯಗಳು → **Agent CI (static + smoke)** → ಕೆಲಸವನ್ನು ನಡೆಸಿ) ನಡೆಯುತ್ತದೆ ಮತ್ತು ನಿಮ್ಮ ನಿಯೋಜಣ ಕಾರ್ಯ ನಂತರ ಜೋಡಿಸಬಹುದು.
-
-
-
-ಈ ರಿಪೊಸಿಟರಿ **ಚರಗಳು** ಮತ್ತು **ರಹಸ್ಯಗಳು**ನ್ನು ಧೂಮಕೂಟ ಕೆಲಸಕ್ಕೆ ಸಂರಚಿಸಿ:
+ಈ repository **ಚರಗಳನ್ನು** ಮತ್ತು **ರಹಸ್ಯಗಳನ್ನು** smoke jobಗಾಗಿ ಸಂರಚಿಸಿ:
 
 | ಪ್ರಕಾರ | ಹೆಸರು | ಮೌಲ್ಯ |
 |------|------|-------|
-| ಬದಲಿಸುವುದು | `FOUNDRY_PROJECT_ENDPOINT` | `https://<account>.services.ai.azure.com/api/projects/<project>` |
-| ಬದಲಿಸುವುದು | `HOSTED_AGENT_NAME` | ನಿಯೋಜಿತ ಏಜೆಂಟ್ ಹೆಸರು (ಉದಾ. `dev-onboarding` — ನಿಮ್ಮ ನಿಯೋಜನೆಯೊಂದಿಗೆ ಹೊಂದಿಕೊಳ್ಳಬೇಕು) |
-| ರಹಸ್ಯ | `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | `azure/login` ಗೆ OIDC ಫೆಡರೆಟೆಡ್ ಗುರುತು |
+| ಚರ | `FOUNDRY_PROJECT_ENDPOINT` | `https://<account>.services.ai.azure.com/api/projects/<project>` |
+| ಚರ | `HOSTED_AGENT_NAME` | ನಿಯೋಜಿತ ಏಜೆಂಟ್‌ನ ಹೆಸರು (ಉದಾ. `dev-onboarding` — ನಿಮ್ಮ ನಿಯೋಜನೆಯ ಹೆಸರಿಗೆ ಹೊಂದಿರಬೇಕು) |
+| ರಹಸ್ಯ | `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | ಇದಕ್ಕಾಗಿ OIDC ಫೆಡರೇಟೆಡ್ ಗುರುತು `azure/login` |
 
-ರನ್ನರ್ ಗುರುತು **`Azure AI User`** ಪಾತ್ರವನ್ನು **Foundry ಪ್ರಾಜೆಕ್ಟ್ ವ್ಯಾಪ್ತಿಯಲ್ಲಿ** ಹೊಂದಿರಬೇಕು ताकि ಅದು 
-ಪ್ರತಿಕ್ರಿಯೆಗಳು (ಮತ್ತು ಸಂಭಾಷಣೆಗಳು) ಡೇಟಾ-ಪ್ಲೇನ್ ಎಂಡ್‌ಪಾಯಿಂಟ್‌ಗಳು ಕರೆ ಮಾಡಬಹುದು. ಇದು ಅನುಮತಿಸಿ:
+runner ಗುರುತಿಗೆ **Foundry User** ಪಾತ್ರವು **Foundry ಪ್ರಾಜೆಕ್ಟ್ ವ್ಯಾಪ್ತಿಯಲ್ಲಿ** ಇದರ
+ಮಾದರಿಯ Responses ಮತ್ತು conversation ಕಾರ್ಯಾಚರಣೆಗಳಿಗೆ ಅಗತ್ಯವಿದೆ. ಈ ಪಾತ್ರವನ್ನು ಹಿಂದೆ **Azure AI User**;
+ಎಂದು ಕರೆಯಲಾಗುತ್ತಿತ್ತು; ಅದರ ಪಾತ್ರ ID ಬದಲಾಗಿಲ್ಲ. ಹೆಸರು ಬದಲಾವಣೆಯ ಅವಧಿಯಲ್ಲಿ ಪಾತ್ರ ID ಬಳಸಿ:
 
 ```bash
 az role assignment create \
   --assignee <object-id-or-appId-of-runner-identity> \
-  --role "Azure AI User" \
+  --role "53ca6127-db72-4b80-b1b0-d745d6d5456d" \
   --scope "/subscriptions/<sub>/resourceGroups/<rg>/providers/Microsoft.CognitiveServices/accounts/<account>/projects/<project>"
 ```
 
-### ಅದನ್ನು ಸ್ಥಳೀಯವಾಗಿ ಚಲಾಯಿಸಿ
+### ಸ್ಥಳೀಯವಾಗಿ ರನ್ ಮಾಡಿ
 
-ನೀವು ಅದೇ ಕ್ಯಾಟಲಾಗ್ ಅನ್ನು ಪುಶ್ ಮಾಡುವ ಮುನ್ನ ನಡೆಸಬಹುದು. ಡೇಟಾ-ಪ್ಲೇನ್ ಟೋಕನ್ ಅನ್ನು ಪಡೆದು
-`https://ai.azure.com/` ಗೆ ವ್ಯಾಪ್ತಿ ಹೊಂದಿಸಿ ಮತ್ತು ರನ್ನರ್ ಅನ್ನು ನಿಮ್ಮ ನಿಯೋಜನೆ ಕಡೆ ತಿರುಗಿಸಿ:
+push ಮಾಡುವ ಮೊದಲು ಇದೇ ಪರೀಕ್ಷೆಗಳ ಪಟ್ಟಿಯನ್ನು ರನ್ ಮಾಡಬಹುದು. ವ್ಯಾಪ್ತಿಯನ್ನು
+`https://ai.azure.com/` ಹೊಂದಿರುವ data-plane token ಪಡೆದು, runner ಅನ್ನು ನಿಮ್ಮ ನಿಯೋಜನೆಗೆ ಸೂಚಿಸಿ:
 
 ```bash
-# ಪ್ರೇಕ್ಷಕ https://ai.azure.com/ ಆಗಿರಬೇಕಾಗಿದೆ (cognitiveservices.azure.com ಟೋಕನ್ಗಳು ನಿರಾಕರಿಸಲಾಗುತ್ತದೆ)
-export FOUNDRY_TOKEN=$(az account get-access-token --resource https://ai.azure.com/ --query accessToken -o tsv)
-
-git clone https://github.com/JFolberth/ai-smoketest && cd ai-smoketest
-python runner.py \
+# From the course repo root; the runner can obtain a token from your active az login.
+git clone --branch v1.0.1 --depth 1 https://github.com/JFolberth/ai-smoketest
+python ai-smoketest/scripts/smoke-tests.py \
   --project-endpoint "https://<account>.services.ai.azure.com/api/projects/<project>" \
   --agent-name dev-onboarding \
-  --tests-file ../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json
+  --tests-file lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json
 ```
 
-ನಿರ್ಗಮನ ಕೋಡ್ಗಳು: `0` ಎಲ್ಲವೂ успешно, `1` ಒಂದು ನಿರ್ಧಾರ ವಿಫಲ, `2` ರನ್ನರ್ ದೋಷ (ತಪ್ಪಾದ ಕ್ಯಾಟಲಾಗ್ / ಟೋಕನ್).
+Exit codeಗಳು: `0` ಎಲ್ಲವೂ ಯಶಸ್ವಿ, `1` assertion ವಿಫಲವಾಗಿದೆ, `2` runner ದೋಷ (ತಪ್ಪಾದ ಪರೀಕ್ಷೆಗಳ ಪಟ್ಟಿ / token).
 
-## ಸಮಸ್ಯೆ ಪರಿಹಾರ
+## ಏನು ಪರಿಶೀಲಿಸಲಾಗಿದೆ
 
-### ಏಜೆಂಟ್ ಪ್ರತಿಕ್ರಿಯೆ ನೀಡುತ್ತಿಲ್ಲ
-- ಉಪಯುಕ್ತ ಏಜೆಂಟ್ ಮೈಸಕ್ರೋಸಾಫ್ಟ್ ಫೌಂಡ್ರಿಯಲ್ಲಿ ನಿಯೋಜಿಸಲ್ಪಟ್ಟಿದೆ ಮತ್ತು ಚಲಿಸುತ್ತಿದೆ ಎಂಬುದನ್ನು ಪರಿಶೀಲಿಸಿ
-- `HOSTED_AGENT_NAME` ಮತ್ತು `HOSTED_AGENT_VERSION` ನಿಮ್ಮ ನಿಯೋಜನೆಯೊಂದಿಗೆ ಹೊಂದಿಕೊಂಡಿವೆ ಎಂದು ಪರಿಶೀಲಿಸಿ
+10 ಡಿಸೆಂಬರ್ 2026ರಂದು ತಾತ್ಕಾಲಿಕ Microsoft Foundry ಪ್ರಾಜೆಕ್ಟ್‌ನಲ್ಲಿ `gpt-5.1` ನಿಯೋಜನೆಯೊಂದಿಗೆ ಪರಿಶೀಲಿಸಲಾಗಿದೆ.
+
+| ಹಂತ | ಫಲಿತಾಂಶ |
+|------|--------|
+| `setup_vector_store.py` ಇಂಡೆಕ್ಸಿಂಗ್‌ಗಾಗಿ ಕಾಯುತ್ತದೆ; ನಂತರ ಏಜೆಂಟ್ ಉದ್ಯೋಗಿಗಳ ಡೈರೆಕ್ಟರಿ ಕುರಿತ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸುತ್ತದೆ | ನೇರವಾಗಿ ರನ್ ಮಾಡಿ |
+| ಸ್ಥಳೀಯವಾಗಿ hosted agent ರನ್: ಆಧಾರಿತ ಡೈರೆಕ್ಟರಿ ಉತ್ತರ ಮತ್ತು ಕೋಡಿಂಗ್ ಉತ್ತರ | ನೇರವಾಗಿ ರನ್ ಮಾಡಿ |
+| ಆಯ್ಕೆ A ಮೂಲ ಕೋಡ್ ನಿಯೋಜನೆ, `show`, `doctor`ಒಂದೇ ಸೆಷನ್‌ನಲ್ಲಿ ಎರಡು ಆಹ್ವಾನಗಳು; ಎರಡನೆಯದು ಮೊದಲ ಸುತ್ತನ್ನು ನೆನಪಿಸಿಕೊಳ್ಳುತ್ತದೆ | ಇದರ ಹಿಂದಿನ build ಬಳಸಿ ನೇರವಾಗಿ ರನ್ ಮಾಡಿ `azure.ai.agents` ವಿಸ್ತರಣೆ (beta.22) ಮತ್ತು ಮತ್ತೆ `azd` 1.40.2 ಬಳಸಿ `azure.ai.agents` 1.3.1 |
+| ಇಲ್ಲಿನ Smoke ಪರೀಕ್ಷೆಗಳು `hosted-agent/tests/smoke-tests.json` ನಿಯೋಜಿತ ಏಜೆಂಟ್ ವಿರುದ್ಧ | ಮೊದಲ ಬಾರಿ 7ರಲ್ಲಿ 6 ಪರೀಕ್ಷೆಗಳು ಯಶಸ್ವಿಯಾದವು; ಏಕೆಂದರೆ ಏಜೆಂಟ್ ವಿಷಯಕ್ಕೆ ಸಂಬಂಧಿಸದ ವಿನಂತಿಗೆ ಉತ್ತರಿಸಿತು. ಇದರಲ್ಲಿನ ವ್ಯಾಪ್ತಿ ಸೂಚನೆಗಳನ್ನು `main.py` ಬಿಗಿಗೊಳಿಸಿದ ನಂತರ ಮರುಪರೀಕ್ಷೆಯಲ್ಲಿ ಎರಡೂ toolchainಗಳಲ್ಲಿ 7ರಲ್ಲಿ 7 ಯಶಸ್ವಿಯಾದವು |
+| ನಿಯೋಜಿತ ಏಜೆಂಟ್ ವಿರುದ್ಧ ChatKit ಬ್ಯಾಕೆಂಡ್: streamed ಉತ್ತರ ಮತ್ತು ಮರುಪ್ರಾರಂಭದ ನಂತರವೂ ಸಂಭಾಷಣೆಯ ಮರುಪ್ಲೇ | ಹಿಂದಿನ extension build ಬಳಸಿ ಮಾತ್ರ ನೇರವಾಗಿ ರನ್ ಮಾಡಲಾಗಿದೆ. ಫ್ರಂಟ್‌ಎಂಡ್ build ಮಾಡಲಾಗಿದೆ; ಬ್ರೌಸರ್ ಮೂಲಕ ಪರೀಕ್ಷಿಸಿಲ್ಲ |
+| `azd ai agent delete --force` | ನೇರವಾಗಿ ರನ್ ಮಾಡಿ; ಏಜೆಂಟ್ ಮತ್ತು ಅದರ ಆವೃತ್ತಿಗಳನ್ನು ತೆಗೆದುಹಾಕಲಾಗಿದೆ |
+| ಆಫ್‌ಲೈನ್ ಪರೀಕ್ಷೆಗಳು (`hosted-agent` 2, `chatkit-server` 4), ಕಂಟೇನರ್ ನಿರ್ಮಾಣ ಮತ್ತು `/readiness` ಪ್ರೋಬ್ | ಪರೀಕ್ಷೆಗಳು ಮತ್ತು ಕಂಟೇನರ್ ನಿರ್ಮಾಣ ಸ್ಥಳೀಯವಾಗಿ ಯಶಸ್ವಿಯಾಗುತ್ತವೆ; `/readiness` ಇದು HTTP 200 ಅನ್ನು ಹಿಂತಿರುಗಿಸುತ್ತದೆ ಮತ್ತು Docker ಆರೋಗ್ಯ ಪರಿಶೀಲನೆಯೂ ಯಶಸ್ವಿಯಾಗುತ್ತದೆ. ಇವುಗಳನ್ನು ಪುಲ್ ರಿಕ್ವೆಸ್ಟ್ CI ಪರಿಶೀಲನೆಗಳಾಗಿ ಕಾನ್ಫಿಗರ್ ಮಾಡಲಾಗಿದೆ; ಮರುಬರೆದ ವರ್ಕ್‌ಫ್ಲೋ ಇನ್ನೂ GitHub‌ನಲ್ಲಿ ರನ್ ಆಗಿಲ್ಲ |
+
+**ನಡೆಸಿಲ್ಲ:** ಆಯ್ಕೆ B (`deploy.py` ನಿಮ್ಮದೇ ರಿಜಿಸ್ಟ್ರಿಗೆ ತಳ್ಳುವುದು ಮತ್ತು ಚಿತ್ರವನ್ನು ನೋಂದಾಯಿಸುವುದು), ಮತ್ತು
+ಕೈಯಾರೆ ಚಾಲನೆಗೊಳಿಸುವ GitHub Actions ಸ್ಮೋಕ್ ಜಾಬ್, ಮತ್ತು GitHub-ಹೋಸ್ಟ್ ಮಾಡಿದ CI ಕಂಟೇನರ್ ನಿರ್ಮಾಣ.
+
+## ದೋಷನಿವಾರಣೆ
+
+### ಏಜೆಂಟ್ ಪ್ರತಿಕ್ರಿಯಿಸುತ್ತಿಲ್ಲ
+- ಹೋಸ್ಟ್ ಮಾಡಿದ ಏಜೆಂಟ್ Microsoft Foundryಯಲ್ಲಿ ನಿಯೋಜಿತವಾಗಿದೆ ಮತ್ತು ಚಾಲನೆಯಲ್ಲಿದೆ ಎಂದು ಪರಿಶೀಲಿಸಿ
+- ಪರಿಶೀಲಿಸಿ `HOSTED_AGENT_NAME` ನಿಮ್ಮ ನಿಯೋಜನೆಗೆ ಹೊಂದಿಕೆಯಾಗುತ್ತದೆ ಮತ್ತು ಬಿಡುಗಡೆ ಆವೃತ್ತಿಯೊಂದು **ಸಕ್ರಿಯವಾಗಿದೆ**
 
 ### ವೆಕ್ಟರ್ ಸ್ಟೋರ್ ದೋಷಗಳು
-- `VECTOR_STORE_ID` ಸರಿಯಾಗಿ ಹೊಂದಿಸಲಾಗಿದೆ ಎಂದು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ
-- ವೆಕ್ಟರ್ ಸ್ಟೋರ್ ಉದ್ಯೋಗಿ ಡೇಟಾವನ್ನು ಒಳಗೊಂಡಿದೆ ಎಂದು ಪರಿಶೀಲಿಸಿ
+- ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ `VECTOR_STORE_ID` ಸರಿಯಾಗಿ ಹೊಂದಿಸಲಾಗಿದೆ
+- ವೆಕ್ಟರ್ ಸ್ಟೋರ್‌ನಲ್ಲಿ ಉದ್ಯೋಗಿಗಳ ಡೇಟಾ ಇದೆ ಎಂದು ಪರಿಶೀಲಿಸಿ
 
-### ಪ್ರಾಮಾಣೀಕರಣ ದೋಷಗಳು
-- ಪ್ರಮಾಣಪತ್ರಗಳನ್ನು ನವೀಕರಿಸಲು `az login` ಅನ್ನು ಚಲಾಯಿಸಿ
-- ನಿಮಗೆ ಮೈಸಕ್ರೋಸಾಫ್ಟ್ ಫೌಂಡ್ರಿ ಪ್ರಾಜೆಕ್ಟ್ ಗೆ ಪ್ರವೇಶವಿದೆ ಎಂದು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ
+### ದೃಢೀಕರಣ ದೋಷಗಳು
+- ಚಲಾಯಿಸಿ `az login` ರುಜುವಾತುಗಳನ್ನು ರಿಫ್ರೆಶ್ ಮಾಡಲು
+- Microsoft Foundry ಪ್ರಾಜೆಕ್ಟ್‌ಗೆ ನಿಮಗೆ ಪ್ರವೇಶವಿದೆ ಎಂದು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ
 
 ## ಸಂಪನ್ಮೂಲಗಳು
 
-- [Microsoft Foundry Hosted Agents Documentation](https://learn.microsoft.com/en-us/azure/ai-foundry/agents/concepts/hosted-agents)
+- [Microsoft Foundry ಹೋಸ್ಟ್ ಮಾಡಿದ ಏಜೆಂಟ್‌ಗಳು](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents)
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
-- [ChatKit Integration Sample](https://github.com/microsoft/agent-framework/tree/main/python/samples/demos/chatkit-integration)
+- [OpenAI ChatKit ಸ್ವಯಂ-ಹೋಸ್ಟ್ ಮಾಡಿದ ಉದಾಹರಣೆಗಳು](https://github.com/openai/openai-chatkit-advanced-samples)
 - [Azure Developer CLI](https://learn.microsoft.com/en-us/azure/developer/azure-developer-cli/overview)
 - [AI Smoke Test GitHub Action](https://github.com/marketplace/actions/ai-smoke-test)
-- [Smoke Test Microsoft Foundry Agents with GitHub Actions (blog)](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
+- [GitHub Actions ಮೂಲಕ Microsoft Foundry ಏಜೆಂಟ್‌ಗಳ ಸ್ಮೋಕ್ ಪರೀಕ್ಷೆ (ಬ್ಲಾಗ್)](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
+- [Foundry Agent Service ಅವಲೋಕನ](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Foundry Agent Serviceನಲ್ಲಿನ ಪ್ರಾಂಪ್ಟ್ ಏಜೆಂಟ್‌ಗಳು](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [ಪ್ರಾಂಪ್ಟ್ ಏಜೆಂಟ್‌ಗಳೊಂದಿಗೆ Microsoft Copilot harness ಬಳಸಿ (ಪೂರ್ವವೀಕ್ಷಣೆ)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Microsoft Copilot harness ಪ್ರಕಟಣೆ ಮತ್ತು ಹೋಸ್ಟ್ ಮಾಡಿದ ಏಜೆಂಟ್‌ಗಳ ಸ್ಥಿತಿಸ್ಥಾಪಕತೆ](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Copilot Studioನಲ್ಲಿ Microsoft Copilot harness‌ನಿಂದ ಚಾಲಿತವಾಗುವ ಏಜೆಂಟ್‌ಗಳು](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Microsoft 365 Copilotಗಾಗಿ ಘೋಷಣಾತ್ಮಕ ಮತ್ತು ಕಸ್ಟಮ್ ಎಂಜಿನ್ ಏಜೆಂಟ್‌ಗಳನ್ನು ಹೋಲಿಸಿ](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Foundry Agent Serviceನೊಂದಿಗೆ Microsoft Agent Framework ಏಕೀಕರಣ](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Microsoft Foundryಯಲ್ಲಿ ಪಾತ್ರ-ಆಧಾರಿತ ಪ್ರವೇಶ ನಿಯಂತ್ರಣ](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
 
 ---
 
 ## ಮುಂದಿನ ಹಂತಗಳು
 
-ನಿಮ್ಮ ಏಜೆಂಟ್ ಮೈಸಕ್ರೋಸಾಫ್ಟ್ ನಿರ್ವಹಿತ инф್ರಾಸ್ಟ್ರಕ್ಚರ್‌ನಲ್ಲಿ ಚಾಲನೆಗೊಳ್ಳುತ್ತದೆ. ಅದನ್ನು ಎಂಟರ್‌ಪ್ರೈಸ್ ಉತ್ಪಾದನೆಗೆ ತಂದೊಯ್ಯಲು —
-ಅದರ ಡೇಟಾ ಎಲ್ಲಿ ಇರುತ್ತದೆ ಎಂಬುದನ್ನು ನಿಯಂತ್ರಿಸುವುದು (ಡೇಟಾ ಪ್ರತ್ಯುತ್ಥಾನ, ಖಾಸಗಿ ನೆಟ್ವರ್ಕಿಂಗ್,bring-your-own Azure 
-Cosmos DB / Storage / AI Search) ಮತ್ತು ಅದರ ಸಾಧನಗಳನ್ನು ಆಡಳಿತ ಮಾಡುವುದು — ಮುಂದುವರಿಯಿರಿ 
-**[ಪಾಠ 5: ಉತ್ಪಾದನಾ ನಿರ್ವಹಿತ ಏಜೆಂಟ್ಗಳು](../lesson-5-hosted-agents-production/README.md)**, ಇದು 
-**ನಿರ್ವಹಿತ ಏಜೆಂಟ್ಗಳು** ಮತ್ತು **ಸಾಮರ್ಥ್ಯದ ಹೋಸ್ಟ್‌ಗಳು** ನಡುವಿನ ಪ್ರಮುಖ ಭೇದವನ್ನು ವಿವರಿಸುತ್ತದೆ.
+ಒಂದು **ಮೀಸಲಾದ ಪರೀಕ್ಷಾ ಏಜೆಂಟ್‌ಗಾಗಿ**, ಚಲಾಯಿಸಿ `azd ai agent show --output json` ಆರಂಭಿಕವಾಗಿ ಸಿದ್ಧಪಡಿಸಿದ ಪ್ರತಿಯಲ್ಲಿ
+ಮತ್ತು ಚಲಾಯಿಸುವ ಮೊದಲು ಹೆಸರನ್ನು ದೃಢಪಡಿಸಿ `azd ai agent delete --force`. ಇದರಿಂದ ಅಳಿಸಲ್ಪಡುತ್ತವೆ **ಎಲ್ಲಾ ಆವೃತ್ತಿಗಳು**
+ಮತ್ತು ಏಜೆಂಟ್‌ನ ಸೆಷನ್‌ಗಳು ಕೊನೆಗೊಳ್ಳುತ್ತವೆ. ಯಾವುದೇ ಪರೀಕ್ಷಾ ಸಂಭಾಷಣೆಗಳು, ಉದ್ಯೋಗಿ ಡೈರೆಕ್ಟರಿಯ
+ವೆಕ್ಟರ್ ಸ್ಟೋರ್ **ಮತ್ತು ಪ್ರತ್ಯೇಕವಾಗಿ ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ ಅದರ ಮೂಲ ಫೈಲ್ ಅನ್ನು ತೆಗೆದುಹಾಕಿ** ಈ ಅಭ್ಯಾಸಕ್ಕಾಗಿ ಅವುಗಳನ್ನು ನೀವೇ ರಚಿಸಿದ್ದರೆ ಮಾತ್ರ.
+ನೀವು ರಚಿಸಿದ ಯಾವುದೇ ಚಿತ್ರಗಳನ್ನು ತೆಗೆದುಹಾಕಿ. ಮೀಸಲಾದ ಪ್ರಯೋಗಾಲಯದ
+ಸಂಪನ್ಮೂಲ ಗುಂಪಿನಲ್ಲಿ ಹಂಚಿಕೆಯ ಪ್ರಾಜೆಕ್ಟ್‌ಗಳು, ಮಾದರಿಗಳು ಅಥವಾ ಡೇಟಾ ಇಲ್ಲವೆಂದು ಖಚಿತಪಡಿಸಿದ ನಂತರವೇ ಅದನ್ನು ಅಳಿಸಿ. ನಿಲ್ಲಿಸಿ
+ಸ್ಥಳೀಯ ಸರ್ವರ್‌ಗಳನ್ನು ಮತ್ತು ಅಳಿಸಿ `chatkit-server/chatkit_onboarding.db` ಅದರ ಪ್ರತಿಲಿಪಿ ಇನ್ನು ಅಗತ್ಯವಿಲ್ಲದಿದ್ದರೆ.
+
+ನಿಮ್ಮ ಏಜೆಂಟ್ Microsoft ನಿರ್ವಹಿಸುವ ಮೂಲಸೌಕರ್ಯದಲ್ಲಿ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ. ಅದನ್ನು ಎಂಟರ್‌ಪ್ರೈಸ್ ಉತ್ಪಾದನಾ ಪರಿಸರಕ್ಕೆ ಕೊಂಡೊಯ್ಯಲು —
+ಅದರ ಡೇಟಾ ಎಲ್ಲಿ ಇರಬೇಕೆಂಬುದನ್ನು ನಿಯಂತ್ರಿಸುವುದು (ಡೇಟಾ ಸಾರ್ವಭೌಮತ್ವ, ಖಾಸಗಿ ನೆಟ್‌ವರ್ಕಿಂಗ್, ನಿಮ್ಮದೇ Azure ಬಳಕೆ
+Cosmos DB / Storage / AI Search) ಮತ್ತು ಅದರ ಸಾಧನಗಳನ್ನು ನಿಯಂತ್ರಿಸುವುದು — ಮುಂದುವರಿಯಿರಿ
+**[ಪಾಠ 5: ಉತ್ಪಾದನಾ ಹೋಸ್ಟ್ ಮಾಡಿದ ಏಜೆಂಟ್‌ಗಳು](../lesson-5-hosted-agents-production/README.md)**, ಇದು
+ಇವುಗಳ ನಡುವಿನ ಮಹತ್ವದ ವ್ಯತ್ಯಾಸವನ್ನು ವಿವರಿಸುತ್ತದೆ **ಹೋಸ್ಟ್ ಮಾಡಿದ ಏಜೆಂಟ್‌ಗಳು** ಮತ್ತು **ಸಾಮರ್ಥ್ಯ ಹೋಸ್ಟ್‌ಗಳು**.
+
+ಏಜೆಂಟ್ ಅನ್ನು ನಿಯೋಜಿಸಿದ ನಂತರ, ನೀವು ಇದನ್ನೂ ಮಾಡಬಹುದು [ದಿನಚರಿಗಳೊಂದಿಗೆ ವೇಳಾಪಟ್ಟಿಯಲ್ಲಿ ಅದನ್ನು ಚಲಾಯಿಸಿ](../lesson-10-routines/README.md)
+(ಪೂರ್ವವೀಕ್ಷಣೆ) ಮತ್ತು [ಉತ್ಪಾದನೆಯಲ್ಲಿ ಅದನ್ನು ಮೇಲ್ವಿಚಾರಣೆ ಮಾಡಿ](../lesson-12-production-monitoring/README.md).
+ಸ್ಮೋಕ್ ಪರೀಕ್ಷೆಗಳು ಮತ್ತು ಮೌಲ್ಯಮಾಪನಗಳ ಮೂಲಕ ಬದಲಾವಣೆಗಳನ್ನು ತಡೆಹಿಡಿದು, ನಂತರ ಪರೀಕ್ಷಿತ ಆವೃತ್ತಿಯನ್ನು ಪ್ರಚಾರ ಮಾಡಲು, ನೋಡಿ
+[ಪಾಠ 13: CI/ಏಜೆಂಟ್‌ಗಳಿಗಾಗಿ CD](../lesson-13-agent-cicd/README.md).
 
 ---
 
