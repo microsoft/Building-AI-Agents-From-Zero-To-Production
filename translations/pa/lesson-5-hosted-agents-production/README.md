@@ -1,176 +1,272 @@
-# ਪਾਠ 5: ਪ੍ਰੋਡਕਸ਼ਨ ਹੁਸਟਡ ਏਜੰਟ — ਸਟੋਰੇਜ, ਮੈਮੋਰੀ & ਸ਼ਾਸਨ
+# ਪਾਠ 5: ਪ੍ਰੋਡਕਸ਼ਨ ਹੋਸਟ ਕੀਤੇ ਏਜੰਟ — ਸਟੋਰੇਜ, ਮੈਮੋਰੀ ਅਤੇ ਗਵਰਨੈਂਸ
 
-In [ਪਾਠ 4](../lesson-4-agentdeployment/README.md) ਤੁਸੀਂ Developer Onboarding
-ਏਜੰਟ ਨੂੰ **Microsoft Foundry ਹੁਸਟਡ ਏਜੰਟ** ਵਜੋਂ ਤਾਇਨਾਤ ਕੀਤਾ ਅਤੇ ਇਸਦੇ ਸਾਹਮਣੇ ਇੱਕ ChatKit ਫਰੰਟਐਂਡ ਰੱਖਿਆ। ਉਹ
-ਪਾਠ ਨੇ ਜਵਾਬ ਦਿੱਤਾ *"ਮੈਂ ਇੱਕ ਏਜੰਟ ਕਿਵੇਂ ਸ਼ਿਪ ਕਰਾਂ?"*. ਇਹ ਪਾਠ ਅਗਲੇ ਆਉਣ ਵਾਲੇ ਸਵਾਲਾਂ ਦੇ ਜਵਾਬ ਦਿੰਦਾ ਹੈ
-ਇੱਕ ਉਦਯੋਗ ਵਿੱਚ: **ਮੇਰੇ ਏਜੰਟ ਦਾ ਡੇਟਾ ਕਿੱਥੇ ਸੰਭਾਲਿਆ ਜਾਂਦਾ ਹੈ? ਕੌਣ ਇਸਨੂੰ ਨਿਯੰਤ੍ਰਿਤ ਕਰਦਾ ਹੈ? ਮੈਂ ਕਿਵੇਂ ਕੰਪਲਾਇੰਸ,
-ਨੈੱਟਵਰਕਿੰਗ, ਅਤੇ ਸ਼ਾਸਨ ਦੀਆਂ ਲੋੜਾਂ ਪੂਰੀਆਂ ਕਰਾਂ?**
+ਵਿੱਚ [ਪਾਠ 4](../lesson-4-agentdeployment/README.md) ਤੁਸੀਂ Developer Onboarding
+ਏਜੰਟ ਨੂੰ ਇੱਕ **Microsoft Foundry Hosted Agent** ਵਜੋਂ ਡਿਪਲੌਇ ਕੀਤਾ ਅਤੇ ਇਸ ਦੇ ਸਾਹਮਣੇ ChatKit ਫਰੰਟਐਂਡ ਰੱਖਿਆ। ਉਸ
+ਪਾਠ ਨੇ ਇਸ ਸਵਾਲ ਦਾ ਜਵਾਬ ਦਿੱਤਾ *"ਮੈਂ ਏਜੰਟ ਕਿਵੇਂ ਜਾਰੀ ਕਰਾਂ?"*. ਇਹ ਪਾਠ ਅਗਲੇ ਸਵਾਲਾਂ ਦੇ ਜਵਾਬ ਦਿੰਦਾ ਹੈ
+ਇੱਕ ਐਂਟਰਪ੍ਰਾਈਜ਼ ਵਿੱਚ: **ਮੇਰੇ ਏਜੰਟ ਦਾ ਡਾਟਾ ਕਿੱਥੇ ਸਟੋਰ ਹੁੰਦਾ ਹੈ? ਇਸ ਨੂੰ ਕੌਣ ਨਿਯੰਤਰਿਤ ਕਰਦਾ ਹੈ? ਮੈਂ ਅਨੁਕੂਲਤਾ,
+ਨੈੱਟਵਰਕਿੰਗ ਅਤੇ ਗਵਰਨੈਂਸ ਦੀਆਂ ਲੋੜਾਂ ਕਿਵੇਂ ਪੂਰੀਆਂ ਕਰਾਂ?**
 
-ਇਸ ਪਾਠ ਵਿੱਚ ਸਭ ਤੋਂ ਮਹੱਤਵਪੂਰਣ ਵਿਚਾਰ **ਹੁਸਟਡ ਏਜੰਟ** ਅਤੇ ਇੱਕ
-**ਕੈਪੇਬਿਲਿਟੀ ਹੋਸਟ** — ਦੋ ਧਾਰਣਾਵਾਂ ਜੋ ਆਸਾਨੀ ਨਾਲ ਗਲਤ ਸਮਝੀਆਂ ਜਾ ਸਕਦੀਆਂ ਹਨ ਪਰ ਪੂਰੀ ਤਰ੍ਹਾਂ ਵੱਖ-ਵੱਖ
+ਇਸ ਪਾਠ ਦਾ ਸਭ ਤੋਂ ਮਹੱਤਵਪੂਰਨ ਵਿਚਾਰ ਇੱਕ **Hosted Agent** ਅਤੇ ਇੱਕ
+**Capability Host** ਵਿਚਕਾਰਲਾ ਫ਼ਰਕ ਹੈ — ਇਹ ਦੋ ਧਾਰਨਾਵਾਂ ਆਸਾਨੀ ਨਾਲ ਗੁੰਝਲ ਵਿੱਚ ਪੈ ਸਕਦੀਆਂ ਹਨ, ਪਰ ਪੂਰੀ ਤਰ੍ਹਾਂ ਵੱਖਰੀਆਂ
 ਸਮੱਸਿਆਵਾਂ ਹੱਲ ਕਰਦੀਆਂ ਹਨ।
 
-## ਸਿਖਣ ਦੇ ਉਦੇਸ਼
+## ਸਿੱਖਣ ਦੇ ਉਦੇਸ਼
 
-ਇਸ ਪਾਠ ਦੇ ਅੰਤ ਤੱਕ ਤੁਸੀਂ ਸਮਰੱਥ ਹੋਵੋਗੇ:
+ਇਸ ਪਾਠ ਦੇ ਅੰਤ ਤੱਕ ਤੁਸੀਂ ਇਹ ਕਰ ਸਕੋਗੇ:
 
-- ਵਖਿਆਨ ਕਰੋ ਕਿ ਇੱਕ **ਹੁਸਟਡ ਏਜੰਟ** ਤੁਹਾਨੂੰ ਕੀ ਦਿੰਦਾ ਹੈ (Microsoft-ਪਰਬੰਧਿਤ ਐਕਜ਼ੈਕਿਊਸ਼ਨ) ਅਤੇ ਇਹ ਕੀ **ਨਹੀਂ** ਦਿੰਦਾ।
-- ਸਮਝਾਓ ਕਿ **ਕੈਪੇਬਿਲਿਟੀ ਹੋਸਟ** ਕੀ ਹੈ ਅਤੇ ਠੀਕ ਕਦੋਂ ਤੁਹਾਨੂੰ ਇੱਕ ਦੀ ਲੋੜ ਹੁੰਦੀ ਹੈ।
-- **ਬੇਸਿਕ ਏਜੰਟ ਸੈਟਅਪ** (Microsoft-ਪਰਬੰਧਿਤ ਸਟੋਰੇਜ) ਅਤੇ **ਸਟੈਂਡਰਡ ਏਜੰਟ ਸੈਟਅਪ**
-  (ਆਪਣੇ Azure ਸਰੋਤ ਲਿਆਓ) ਵਿਚੋਂ ਚੁਣੋ।
-- ਸਮਝੋ ਕਿ **ਗੱਲਬਾਤ ਇਤਿਹਾਸ, ਫਾਇਲ ਅਪਲੋਡ, ਅਤੇ ਵੇਕਟਰ ਸਟੋਅਰਜ਼** ਕਿਵੇਂ ਸਥਾਈ ਕੀਤੇ ਜਾਂਦੇ ਹਨ, ਅਤੇ ਕਿਵੇਂ
-  ਉਨ੍ਹਾਂ ਨੂੰ ਆਪਣੇ Azure Cosmos DB, Azure Storage, ਅਤੇ Azure AI Search ਵਲ ਰੀਡਾਇਰੈਕਟ ਕਰਨਾ ਹੈ।
-- ਸ਼ਾਸਨ ਨਿਯੰਤਰਣ ਲਗੂ ਕਰੋ: ਡੇਟਾ ਰਾਜਸਤਾ, ਨਿੱਜੀ ਨੈੱਟਵਰਕਿੰਗ, ਅਤੇ **Hosted MCP tool approval**.
+- ਸਮਝਾਉਣਾ ਕਿ ਇੱਕ **Hosted Agent** ਤੁਹਾਨੂੰ ਕੀ ਦਿੰਦਾ ਹੈ (Microsoft ਵੱਲੋਂ ਪ੍ਰਬੰਧਿਤ ਐਗਜ਼ਿਕਿਊਸ਼ਨ) ਅਤੇ ਇਹ ਕੀ **ਨਹੀਂ**.
+- ਚੁਣਨਾ ਕਿ ਆਰਕੇਸਟ੍ਰੇਸ਼ਨ ਦਾ ਮਾਲਕ ਕੌਣ ਹੈ: ਇੱਕ ਪ੍ਰੋਂਪਟ ਏਜੰਟ, Microsoft Copilot harness **(ਪ੍ਰੀਵਿਊ)** ਵਿੱਚ
+  Foundry, ਜਾਂ ਤੁਹਾਡਾ hosted-agent ਕੋਡ।
+- ਸਮਝਾਉਣਾ ਕਿ ਇੱਕ **Capability Host** ਕੀ ਹੈ ਅਤੇ ਤੁਹਾਨੂੰ ਇਹ ਬਿਲਕੁਲ ਕਦੋਂ ਚਾਹੀਦਾ ਹੈ।
+- ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਚੁਣਨਾ **ਮੁੱਢਲੀ ਏਜੰਟ ਸੈਟਅੱਪ** (Microsoft ਵੱਲੋਂ ਪ੍ਰਬੰਧਿਤ ਸਟੋਰੇਜ) ਅਤੇ **ਮਿਆਰੀ ਏਜੰਟ ਸੈਟਅੱਪ**
+  (ਆਪਣੇ Azure ਸਰੋਤ ਲਿਆਓ).
+- ਸਮਝਣਾ ਕਿ ਕਿਵੇਂ **ਗੱਲਬਾਤ ਦਾ ਇਤਿਹਾਸ, ਫ਼ਾਈਲ ਅੱਪਲੋਡ ਅਤੇ ਵੈਕਟਰ ਸਟੋਰ** ਸੰਭਾਲੇ ਜਾਂਦੇ ਹਨ, ਅਤੇ ਉਹਨਾਂ ਨੂੰ ਆਪਣੇ Azure Cosmos DB, Azure Storage ਅਤੇ Azure AI Search ਵੱਲ
+  ਕਿਵੇਂ ਰੀਡਾਇਰੈਕਟ ਕਰਨਾ ਹੈ।
+- ਗਵਰਨੈਂਸ ਨਿਯੰਤਰਣ ਲਾਗੂ ਕਰਨਾ: ਡਾਟਾ ਸਰਬਭੌਮਤਾ, ਨਿੱਜੀ ਨੈੱਟਵਰਕਿੰਗ ਅਤੇ **Hosted MCP ਟੂਲ ਮਨਜ਼ੂਰੀ**.
 
 ---
 
-## ਲੋੜੀਂਦੀਆਂ ਸ਼ਰਤਾਂ
+## ਪੂਰਵ-ਲੋੜਾਂ
 
-1. Completed [ਪਾਠ 4](../lesson-4-agentdeployment/README.md) — ਤੁਹਾਡੇ ਕੋਲ ਇੱਕ ਹੁਸਟਡ ਏਜੰਟ ਤਾਇਨਾਤ ਹੈ।
-2. ਇੱਕ **Microsoft Foundry** ਪ੍ਰੋਜੈਕਟ, ਅਤੇ ਇੱਕ Azure ਅਕਾਊਂਟ ਜਿਸ ਨੂੰ ਸਰੋਤ ਬਣਾਉਣ ਦੀ ਅਨੁਮਤੀ ਹੈ
-   (Cosmos DB, Storage, Azure AI Search) ਅਤੇ ਸਬਸਕ੍ਰਿਪਸ਼ਨ/ਰਿਸੋਰਸ ਗਰੁੱਪ ਵਿੱਚ ਭੂਮਿਕਾਵਾਂ ਸੌਂਪਣ ਦੀ ਸਮਰੱਥਾ।
+1. ਪੂਰਾ ਕੀਤਾ ਹੋਇਆ [ਪਾਠ 4](../lesson-4-agentdeployment/README.md) — ਤੁਸੀਂ ਇੱਕ ਹੋਸਟ ਕੀਤਾ ਏਜੰਟ ਡਿਪਲੌਇ ਕਰ ਚੁੱਕੇ ਹੋ।
+2. ਇੱਕ **Microsoft Foundry** ਪ੍ਰੋਜੈਕਟ, ਅਤੇ ਸਰੋਤ ਬਣਾਉਣ ਦੀ ਇਜਾਜ਼ਤ ਵਾਲਾ Azure ਖਾਤਾ
+   (Cosmos DB, Storage, Azure AI Search) ਅਤੇ ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਵਿੱਚ ਭੂਮਿਕਾਵਾਂ ਸੌਂਪਣ ਲਈ/ਸਰੋਤ ਸਮੂਹ।
 3. **Azure CLI** ਪ੍ਰਮਾਣਿਤ: `az login` (ਅਤੇ `az account set --subscription <id>` ਜੇ ਤੁਹਾਡੇ ਕੋਲ
-   ਇੱਕ ਤੋਂ ਵੱਧ ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਹੈ)।
-4. **Azure Developer CLI** (`azd`) ਇੰਸਟਾਲ ਕੀਤਾ ਹੋਇਆ — ਸਟੈਂਡਰਡ-ਸੈਟਅਪ ਪ੍ਰੋਵੀਜ਼ਨਿੰਗ ਫਲੋ ਲਈ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ।
-5. **Python 3.12+** ਨਾਲ ਕੋਰਸ ਦੀਆਂ ਡੀਪੈਂਡੰਸੀਜ਼ ਇੰਸਟਾਲ ਕੀਤੀਆਂ ਹੋਣ (`pip install -r ../requirements.txt`)।
-6. ਇੱਕ ਮੌਜੂਦਾ, ਗੈਰ-ਰੀਟਾਇਰਡ ਮਾਡਲ ਡਿਪਲੋਇਮੈਂਟ (ਉਦਾਹਰਣ ਲਈ `gpt-5.1`). ਰੀਟਾਇਰਡ GPT-4o / GPT-4.1 ਤੋਂ ਬਚੋ।
+   ਇੱਕ ਤੋਂ ਵੱਧ ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਹਨ).
+4. ਜੇ ਤੁਸੀਂ ਵਿਕਲਪਿਕ ਪ੍ਰੋਵਿਜ਼ਨਿੰਗ ਪ੍ਰਕਿਰਿਆ ਅਪਣਾਉਂਦੇ ਹੋ, ਤਾਂ **Bicep ਵਾਲਾ Azure CLI** ਅਤੇ ਕੋਟਾ
+   ਚੁਣੇ ਹੋਏ ਮਾਡਲ, SKU ਅਤੇ ਖੇਤਰ ਲਈ। ਇਸ ਪਾਠ ਲਈ Python ਪੈਕੇਜ ਸਥਾਪਤ ਕਰਨ ਦੀ ਲੋੜ ਨਹੀਂ ਹੈ।
 
-> ਇਹ ਪਾਠ ਜ਼ਿਆਦਾਤਰ ਧਾਰਨਾਤਮਕ ਅਤੇ ਕੰਟਰੋਲ-ਪਲੇਨ ਕੇਂਦਰਿਤ ਹੈ। ਤੁਸੀਂ ਇਸਨੂੰ ਸ਼ੁਰੂ ਤੋਂ ਅੰਤ ਤੱਕ ਬਿਨਾਂ
-> ਕਿਸੇ ਪ੍ਰੋਵੀਜ਼ਨਿੰਗ ਦੇ ਪੜ੍ਹ ਸਕਦੇ ਹੋ, ਫਿਰ ਜਦੋਂ ਤੁਸੀਂ ਤਿਆਰ ਹੋ ਤਾਂ ਹੱਥ-ਓਨ ਅਭਿਆਸ ਵਰਤੋਂ ਇੱਕ
-> ਸਟੈਂਡਰਡ ਸੈਟਅਪ ਨੂੰ ਕਨਫਿਗਰ ਕਰਨ ਲਈ।
-
----
-
-## 1. ਹੁਸਟਡ ਏਜੰਟ: Foundry ਤੁਹਾਡੇ ਲਈ ਕੀ ਪ੍ਰਬੰਧ ਕਰਦਾ ਹੈ
-
-ਇੱਕ **ਹੁਸਟਡ ਏਜੰਟ** ਉਹ ਏਜੰਟ ਹੈ ਜਿਸਦਾ *ਐਕਜ਼ੈਕਿਊਸ਼ਨ ਵਾਤਾਵਰਣ* ਪੂਰੀ ਤਰ੍ਹਾਂ Microsoft
-Foundry Agent Service ਦੁਆਰਾ ਪ੍ਰਬੰਧਿਤ ਕੀਤਾ ਜਾਂਦਾ ਹੈ। ਜਦੋਂ ਤੁਸੀਂ ਇਕHosted ਏਜੰਟ ਤਾਇਨਾਤ ਕਰਦੇ ਹੋ (ਜਿਵੇਂ ਤੁਸੀਂ ਪਾਠ 4 ਵਿੱਚ ਕੀਤਾ), Foundry ਇਹ ਮੁਹੱਈਆ ਕਰਦਾ ਹੈ:
-
-- **Compute** — ਉਹ ਰਨਟਾਈਮ ਜੋ ਤੁਹਾਡੇ ਏਜੰਟ ਕੋਡ ਅਤੇ ਟੂਲ ਚਲਾਉਂਦਾ ਹੈ।
-- **Scaling** — ਨਕਲਾਂ ਲੋਡ ਦੇ ਨਾਲ ਉੱਪਰ-ਹੇਠਾਂ ਹੁੰਦੀਆਂ ਹਨ (ਦੇਖੋ `agent.yaml` `scale` ਪਾਠ 4 ਵਿੱਚ)।
-- **Identity** — ਏਜੰਟ ਲਈ ਇੱਕ ਪ੍ਰਬੰਧਿਤ ਪਛਾਣ, ਤਾਂ ਕਿ ਇਹ Azure ਨੂੰ ਬਿਨਾਂ ਸੀਕ੍ਰੇਟਸ ਦੇ ਪ੍ਰਮਾਣਿਤ ਕਰ ਸਕੇ।
-- **Observability** — ਟ੍ਰੇਸਿੰਗ ਅਤੇ ਟੈਲੀਮੇਟਰੀ (ਦੇਖੋ ਪਾਠ 3 ਦਾ observability ਭਾਗ)।
-- **Session management** — ਥਰੇਡ/ਗੱਲਬਾਤਾਂ, ਇਸ ਲਈ ਬਹੁ-ਦੌਰ ਚੈਟ ਪਹਿਲੀਆਂ ਵਾਰੀਾਂ "ਯਾਦ" ਰੱਖਦੀ ਹੈ।
-
-> **ਮੁੱਖ ਬਿੰਦੂ:** ਤੁਹਾਨੂੰ ਸਿਰਫ਼ ਇੱਕ **ਹੁਸਟਡ ਏਜੰਟ** ਨੂੰ *ਚਲਾਉਣ* ਲਈ **ਕੈਪੇਬਿਲਿਟੀ ਹੋਸਟ** ਸੰਰਚਿਤ ਕਰਨ ਦੀ ਲੋੜ **ਨਹੀਂ** ਹੈ।
-> ਇੱਕ ਏਜੰਟ। ਇੱਕ ਹੁਸਟਡ ਏਜੰਟ Microsoft-ਪਰਬੰਧਿਤ ਢਾਂਚੇ ਉੱਤੇ ਬਾਕਸ ਤੋਂ ਬਾਹਰ ਹੀ ਕੰਮ ਕਰਦਾ ਹੈ।
+> ਇਹ ਪਾਠ ਮੁੱਖ ਤੌਰ 'ਤੇ ਧਾਰਨਾਤਮਕ ਹੈ ਅਤੇ ਕੰਟਰੋਲ ਪਲੇਨ 'ਤੇ ਕੇਂਦ੍ਰਿਤ ਹੈ। ਤੁਸੀਂ ਕੁਝ ਵੀ
+> ਪ੍ਰੋਵਿਜ਼ਨ ਕੀਤੇ ਬਿਨਾਂ ਇਸ ਨੂੰ ਸ਼ੁਰੂ ਤੋਂ ਅੰਤ ਤੱਕ ਪੜ੍ਹ ਸਕਦੇ ਹੋ, ਫਿਰ ਜਦੋਂ ਤੁਸੀਂ ਤਿਆਰ ਹੋਵੋ ਤਾਂ
+> ਮਿਆਰੀ ਸੈਟਅੱਪ ਦੀ ਸੰਰਚਨਾ ਲਈ ਅਭਿਆਸ ਕਰੋ।
 
 ---
 
-## 2. ਹੁਸਟਡ ਏਜੰਟਸ ਬਨਾਮ ਕੈਪੇਬਿਲਿਟੀ ਹੋਸਟ
+## 1. ਹੋਸਟ ਕੀਤੇ ਏਜੰਟ: Foundry ਤੁਹਾਡੇ ਲਈ ਕੀ ਪ੍ਰਬੰਧਿਤ ਕਰਦਾ ਹੈ
 
-**ਹੁਸਟਡ ਏਜੰਟ ਅਤੇ ਕੈਪੇਬਿਲਿਟੀ ਹੋਸਟ ਵੱਖ-ਵੱਖ ਸਮੱਸਿਆਵਾਂ ਹੱਲ ਕਰਦੇ ਹਨ।**
+ਇੱਕ **Hosted Agent** ਉਹ ਏਜੰਟ ਹੈ ਜਿਸ ਦਾ *ਐਗਜ਼ਿਕਿਊਸ਼ਨ ਵਾਤਾਵਰਣ* ਪੂਰੀ ਤਰ੍ਹਾਂ Microsoft ਵੱਲੋਂ ਪ੍ਰਬੰਧਿਤ ਹੁੰਦਾ ਹੈ
+Foundry Agent Service ਦੁਆਰਾ। ਜਦੋਂ ਤੁਸੀਂ ਹੋਸਟ ਕੀਤਾ ਏਜੰਟ ਡਿਪਲੌਇ ਕਰਦੇ ਹੋ (ਜਿਵੇਂ ਤੁਸੀਂ ਪਾਠ 4 ਵਿੱਚ ਕੀਤਾ ਸੀ), Foundry ਇਹ ਮੁਹੱਈਆ ਕਰਦਾ ਹੈ:
 
-**ਹੁਸਟਡ ਏਜੰਟ** ਮਾਇਕਰੋਸਾਫਟ-ਪਰਬੰਧਿਤ ਐਕਜ਼ੈਕਿਊਸ਼ਨ ਵਾਤਾਵਰਣ ਪ੍ਰਦਾਨ ਕਰਦੇ ਹਨ, ਜਿਸ ਵਿੱਚ ਕੰਪਿਊਟ, ਸਕੇਲਿੰਗ,
-ਪਛਾਣ, ਵੇਖਣਯੋਗਤਾ ਅਤੇ ਸੈਸ਼ਨ ਪ੍ਰਬੰਧਨ. ਤੁਹਾਨੂੰ ਸਿਰਫ਼ ਚਲਾਉਣ ਲਈ **ਕੈਪੇਬਿਲਿਟੀ ਹੋਸਟ** ਦੀ ਲੋੜ **ਨਹੀਂ** ਹੈ
-ਇੱਕ **ਹੁਸਟਡ ਏਜੰਟ**।
+- **ਕੰਪਿਊਟ** — ਉਹ ਰਨਟਾਈਮ ਜੋ ਤੁਹਾਡੇ ਏਜੰਟ ਕੋਡ ਅਤੇ ਟੂਲ ਚਲਾਉਂਦਾ ਹੈ।
+- **ਕੰਪਿਊਟ ਦਾ ਆਕਾਰ** — Foundry ਸੈਂਡਬਾਕਸ ਵੰਡ ਦਾ ਪ੍ਰਬੰਧ ਕਰਦਾ ਹੈ; ਪਾਠ 4 ਦੀ `azure.yaml` ਬੇਨਤੀ
+  ਹਰੇਕ ਸੈਂਡਬਾਕਸ ਲਈ CPU ਅਤੇ ਮੈਮੋਰੀ ਦੀ ਹੈ।
+- **ਪਛਾਣ** — ਏਜੰਟ ਲਈ ਇੱਕ ਪ੍ਰਬੰਧਿਤ ਪਛਾਣ, ਤਾਂ ਜੋ ਇਹ ਰਾਜ਼ਾਂ ਤੋਂ ਬਿਨਾਂ Azure ਨਾਲ ਪ੍ਰਮਾਣਿਤ ਹੋ ਸਕੇ।
+- **ਨਿਰੀਖਣਯੋਗਤਾ** — ਟ੍ਰੇਸਿੰਗ ਅਤੇ ਟੈਲੀਮੈਟਰੀ (ਪਾਠ 3 ਦਾ ਨਿਰੀਖਣਯੋਗਤਾ ਭਾਗ ਵੇਖੋ).
+- **ਸੈਸ਼ਨ ਪ੍ਰਬੰਧਨ** — ਪਲੇਟਫਾਰਮ ਹੋਸਟ ਕੀਤੇ ਸੈਸ਼ਨਾਂ ਦਾ ਪ੍ਰਬੰਧ ਕਰਦਾ ਹੈ। ਕਾਲ ਕਰਨ ਵਾਲਿਆਂ ਨੂੰ ਫਿਰ ਵੀ ਪਛਾਣਨਾ ਪਵੇਗਾ
+  ਕਿਹੜੀ ਗੱਲਬਾਤ ਹੈ, ਜਵਾਬਾਂ ਨੂੰ ਲੜੀਵਾਰ ਜੋੜਨਾ ਪਵੇਗਾ ਜਾਂ ਅਗਲੀ ਵਾਰੀ ਲਈ ਲੋੜੀਂਦਾ ਇਤਿਹਾਸ ਭੇਜਣਾ ਪਵੇਗਾ।
 
-**ਕੈਪੇਬਿਲਿਟੀ ਹੋਸਟ** ਸਿਰਫ਼ ਤਦਾਂ ਲੋੜੀਂਦੇ ਹਨ ਜਦੋਂ ਤੁਸੀਂ ਚਾਹੁੰਦੇ ਹੋ ਕਿ Agent Service **ਗਾਹਕ-ਮਲਕੀਅਤ ਵਾਲੇ
-ਸਰੋਤ** ਦੀ ਥਾਂ Microsoft-ਪਰਬੰਧਿਤ ਸਟੋਰੇਜ ਵਰਤੇ। ਜੇ ਤੁਸੀਂ ਡਿਫੌਲਟ ਨਾਲ ਖੁਸ਼ ਹੋ
-Microsoft-ਪਰਬੰਧਿਤ ਸਟੋਰੇਜ, ਵੇਕਟਰ ਖੋਜ ਅਤੇ ਗੱਲਬਾਤ ਦੀ ਲਗਾਤਾਰਤਾ, **ਤਾਂ ਕੋਈ ਕੈਪੇਬਿਲਿਟੀ ਹੋਸਟ
-ਸੰਰਚਨਾ ਲਾਜ਼ਮੀ ਨਹੀਂ ਹੈ।**
+> **ਮੁੱਖ ਗੱਲ:** ਤੁਹਾਨੂੰ **ਨਹੀਂ** ਸਿਰਫ਼ ਇੱਕ Hosted *ਚਲਾਉਣ* ਲਈ Capability Host ਸੰਰਚਿਤ ਕਰਨ ਦੀ
+> ਲੋੜ ਹੈ। ਹੋਸਟ ਕੀਤਾ ਏਜੰਟ Microsoft ਵੱਲੋਂ ਪ੍ਰਬੰਧਿਤ ਬੁਨਿਆਦੀ ਢਾਂਚੇ 'ਤੇ ਤੁਰੰਤ ਕੰਮ ਕਰਦਾ ਹੈ।
 
-ਜੇ ਤੁਹਾਡੀ ਸੰਗਠਨ ਨੂੰ **ਡੇਟਾ ਰਾਜਸਤਾ, ਨਿੱਜੀ ਨੈੱਟਵਰਕਿੰਗ, ਕੰਪਲਾਇੰਸ ਨਿਯੰਤਰਣ ਜਾਂ
-storage in your own Azure Cosmos DB, Azure Storage Account and Azure AI Search resources**, ਤਾਂ
-ਤੁਸੀਂ **ਕੈਪੇਬਿਲਿਟੀ ਹੋਸਟ** ਸੰਰਚਿਤ ਕਰਦੇ ਹੋ ਤਾਂ ਜੋ Agent Service ਉਹਨਾਂ ਸਰੋਤਾਂ ਨਾਲ ਜੁੜ ਸਕੇ।
+> **ਹੋਸਟਿੰਗ ਵਿਕਲਪ (ਪ੍ਰੀਵਿਊ).** ਮੂਲ ਰੂਪ ਵਿੱਚ Foundry ਕੰਪਿਊਟ ਵੀ ਚਲਾਉਂਦਾ ਹੈ। ਜੇ ਤੁਹਾਡੀ
+> ਸੰਸਥਾ ਨੂੰ ਏਜੰਟ ਵਰਕਲੋਡ ਆਪਣੇ Kubernetes ਸੀਮਾ ਦੇ ਅੰਦਰ ਚਲਾਉਣੇ ਲਾਜ਼ਮੀ ਹਨ, ਤਾਂ Foundry
+> ਉਸੇ ਕੰਟੇਨਰ ਏਜੰਟ ਨੂੰ ਤੁਹਾਡੇ ਮਾਲਕੀ ਵਾਲੇ **AKS ਕਲੱਸਟਰ 'ਤੇ ਹੋਸਟ ਕਰ ਸਕਦਾ ਹੈ**. ਇਸ ਨਾਲ ਕਲੱਸਟਰ ਦੇ ਸੰਚਾਲਨ ਦੀ ਜ਼ਿੰਮੇਵਾਰੀ ਤੁਹਾਡੇ ਕੋਲ ਆ ਜਾਂਦੀ ਹੈ
+> ਅਤੇ ਕੁਝ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ ਵੱਖਰੀਆਂ ਹੁੰਦੀਆਂ ਹਨ। ਵੇਖੋ [ਪਾਠ 8](../lesson-8-hosted-agents-on-aks/README.md).
 
-ਇੱਕ ਵਾਕ ਵਿੱਚ:
+### ਡਿਪਲੌਇ ਕੀਤੇ ਹੋਸਟ ਕੀਤੇ ਏਜੰਟ ਦਾ ਸੰਚਾਲਨ
 
-> ਇੱਕ **ਹੁਸਟਡ ਏਜੰਟ** *ਇਸ ਗੱਲ ਬਾਰੇ ਹੈ ਕਿ ਤੁਹਾਡਾ ਏਜੰਟ ਕਿੱਥੇ ਚਲਦਾ ਹੈ*। ਇੱਕ **ਕੈਪੇਬਿਲਿਟੀ ਹੋਸਟ** *ਇਸ ਗੱਲ ਬਾਰੇ ਹੈ ਕਿ ਤੁਹਾਡੇ
-> ਏਜੰਟ ਦਾ ਡੇਟਾ ਕਿੱਥੇ ਰਹਿੰਦਾ ਹੈ*।
+ਪਾਠ 4 ਦੀ **ਸ਼ੁਰੂ ਕੀਤੀ ਡਿਪਲੌਇਮੈਂਟ ਡਾਇਰੈਕਟਰੀ** ਵਿੱਚੋਂ ਵਰਜਨ ਅਤੇ ਇਸ ਦੇ ਕਾਲ ਕਰਨ ਯੋਗ
+ਐਂਡਪੌਇੰਟ ਦੀ ਜਾਂਚ ਕਰੋ। `show` ਦੱਸਦਾ ਹੈ ਕਿ ਵਰਜਨ ਸਰਗਰਮ ਹੈ ਜਾਂ ਨਹੀਂ; `endpoint show` ਦੱਸਦਾ ਹੈ ਕਿ ਕਲਾਇੰਟ ਇਸ ਤੱਕ ਕਿਵੇਂ
+ਪਹੁੰਚ ਸਕਦੇ ਹਨ। ਕੋਈ ਵੀ ਕਮਾਂਡ ਮਾਡਲ ਨੂੰ ਬੇਨਤੀ ਨਹੀਂ ਭੇਜਦੀ।
 
-| ਚਿੰਤਾ | ਹੁਸਟਡ ਏਜੰਟ | ਕੈਪੇਬਿਲਿਟੀ ਹੋਸਟ |
+```bash
+azd ai agent show --output json
+azd ai agent endpoint show --output json
+azd ai agent sessions create
+azd ai agent sessions list
+```
+
+ਇਸ ਦੀ ਵਰਤੋਂ ਕਰੋ `agent_session_id` ਵੱਲੋਂ ਵਾਪਸ ਕੀਤੇ `create` ਨੂੰ `SESSION_ID` ਹੇਠਾਂ (Bash)ਵਿੱਚ। ਇਹ ਸੈਸ਼ਨ ਹੈ
+VM-ਅਲੱਗ ਕੀਤਾ ਸੈਂਡਬਾਕਸ, **ਨਾ ਕਿ** ਟ੍ਰਾਂਸਕ੍ਰਿਪਟ। ਆਮ ਤੌਰ 'ਤੇ ਪਹਿਲੀ ਵਾਰ ਚਲਾਉਣ 'ਤੇ ਇਹ ਬਣ ਜਾਂਦਾ ਹੈ;
+ਪਹਿਲੀ ਬੇਨਤੀ ਤੋਂ ਪਹਿਲਾਂ ਫ਼ਾਈਲ ਰੱਖਣੀ ਹੋਵੇ ਤਾਂ ਇਸ ਨੂੰ ਖੁਦ ਬਣਾਓ।
+
+```bash
+SESSION_ID="<agent_session_id>"
+azd ai agent sessions show "$SESSION_ID"
+azd ai agent files list --session-id "$SESSION_ID"
+azd ai agent monitor --session-id "$SESSION_ID" --type system --tail 10
+azd ai agent sessions stop "$SESSION_ID"
+azd ai agent sessions delete "$SESSION_ID"
+```
+
+`stop` ਚੱਲ ਰਿਹਾ ਕੰਪਿਊਟ ਛੱਡਦਾ ਹੈ ਅਤੇ ਇੱਕ ਆਮ ਸੈਸ਼ਨ ਦੀਆਂ ਫ਼ਾਈਲਾਂ ਬਰਕਰਾਰ ਰੱਖਦਾ ਹੈ; `delete` ਪੱਕੇ ਤੌਰ 'ਤੇ
+ਸੈਸ਼ਨ ਅਤੇ ਇਸ ਦੀਆਂ ਫ਼ਾਈਲਾਂ ਹਟਾ ਦਿੰਦਾ ਹੈ। ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕੋਈ ਵੀ Responses ਗੱਲਬਾਤ ਨੂੰ ਮਿਟਾਉਣ ਦਾ ਬਦਲ ਨਹੀਂ ਹੈ।
+Foundry ਸਕੇਲ ਕਰਦਾ ਹੈ **ਹਰੇਕ ਸੈਸ਼ਨ ਮੁਤਾਬਕ**, ਨਾ ਕਿ ਹਰੇਕ ਰੈਪਲਿਕਾ ਮੁਤਾਬਕ: ਪਾਠ 4 ਦੀ CPU ਅਤੇ RAM ਵੰਡ ਦਾ ਬਿਲ
+ਹਰੇਕ ਸਰਗਰਮ ਸੈਂਡਬਾਕਸ ਲਈ ਲੱਗਦਾ ਹੈ, ਜਿਸ ਵਿੱਚ ਮੁਅੱਤਲ ਹੋਣ ਤੱਕ ਦਾ ਨਿਸ਼ਕ੍ਰਿਆ ਸਮਾਂ ਵੀ ਸ਼ਾਮਲ ਹੈ। ਜਾਂਚੋ [ਹੋਸਟ ਕੀਤੇ ਏਜੰਟ ਦੀ ਖੇਤਰੀ
+ਉਪਲਬਧਤਾ ਅਤੇ ਕੀਮਤ](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agents#limits-pricing-and-availability)
+ਡਿਪਲੌਇਮੈਂਟ ਖੇਤਰ ਚੁਣਨ ਤੋਂ ਪਹਿਲਾਂ। ਇਸ ਅਭਿਆਸ ਲਈ ਪ੍ਰੀਵਿਊ ਸਵਿੱਚਾਂ ਦੀ ਲੋੜ ਨਹੀਂ ਹੈ।
+ਏਜੰਟ ਨੂੰ ਸਮਾਂ-ਸੂਚੀ ਜਾਂ ਘਟਨਾ ਦੇ ਆਧਾਰ 'ਤੇ ਆਪਣੇ ਆਪ ਚਲਾਉਣ ਲਈ ਵੇਖੋ [ਪਾਠ 10: ਰੂਟੀਨ](../lesson-10-routines/README.md) (ਪ੍ਰੀਵਿਊ).
+ਪੁਲ-ਬੇਨਤੀ ਮੁਲਾਂਕਣ ਗੇਟਾਂ, ਸਮੋਕ ਟੈਸਟਾਂ, ਪੜਾਅਵਾਰ ਡਿਪਲੌਇਮੈਂਟ ਅਤੇ ਪ੍ਰਮੋਸ਼ਨ ਲਈ ਵੇਖੋ
+[ਪਾਠ 13: CI/ਏਜੰਟਾਂ ਲਈ CD](../lesson-13-agent-cicd/README.md).
+
+---
+
+## 2. ਹੋਸਟ ਕੀਤਾ ਏਜੰਟ, ਪ੍ਰੋਂਪਟ ਏਜੰਟ ਜਾਂ Copilot harness?
+
+ਵਿੱਚ [ਪਾਠ 1](../lesson-1-agent-design/README.md#choosing-an-agent-type), ਤੁਸੀਂ ਡਿਪਲੌਇਮੈਂਟ ਦੇ ਵੇਰਵੇ ਚੁਣਨ ਤੋਂ ਪਹਿਲਾਂ ਏਜੰਟ ਦੀ ਕਿਸਮ ਚੁਣੀ ਸੀ। ਇੱਕ
+Hosted Agent **ਦਾ ਸਬੰਧ ਇਸ ਗੱਲ ਨਾਲ ਹੈ ਕਿ** ਤੁਹਾਡਾ ਏਜੰਟ *ਕਿੱਥੇ ਚੱਲਦਾ ਹੈ*, ਪਰ
+ਕਿਸਮ ਅਤੇ ਰਨਟਾਈਮ ਦੀ ਚੋਣ ਇਹ ਵੀ ਨਿਰਧਾਰਤ ਕਰਦੀ ਹੈ ਕਿ **ਆਰਕੇਸਟ੍ਰੇਸ਼ਨ ਦਾ ਮਾਲਕ ਕੌਣ ਹੈ**. Foundry ਵੱਲੋਂ ਹੋਸਟਿੰਗ
+ਦਾ ਮਤਲਬ ਇਹ ਨਹੀਂ ਕਿ Foundry ਤੁਹਾਡੇ ਕੰਟਰੋਲ ਫ਼ਲੋ ਨੂੰ ਪਰਿਭਾਸ਼ਿਤ ਕਰਦਾ ਹੈ।
+
+| Foundry ਵਿੱਚ ਚੋਣ | ਆਰਕੇਸਟ੍ਰੇਸ਼ਨ ਦਾ ਮਾਲਕ ਕੌਣ ਹੈ? | ਤੁਸੀਂ ਕੀ ਸੰਭਾਲਦੇ ਹੋ | ਇਸ ਨੂੰ ਕਦੋਂ ਚੁਣਨਾ ਹੈ |
+|---|---|---|---|
+| **ਪ੍ਰੋਂਪਟ ਏਜੰਟ** | Foundry ਸੰਰਚਿਤ ਮਾਡਲ ਅਤੇ ਸਮਰਥਿਤ ਟੂਲਾਂ ਦਾ ਤਾਲਮੇਲ ਕਰਦਾ ਹੈ | ਵਰਜਨਬੱਧ ਪਰਿਭਾਸ਼ਾ: ਮਾਡਲ, ਹਦਾਇਤਾਂ ਅਤੇ ਟੂਲ | ਜਦੋਂ ਕੰਮ ਲਈ ਸੰਰਚਨਾ ਕਾਫ਼ੀ ਹੋਵੇ |
+| **Microsoft Copilot harness ਵਾਲਾ ਪ੍ਰੋਂਪਟ ਏਜੰਟ (ਪ੍ਰੀਵਿਊ)** | Microsoft ਪ੍ਰਬੰਧਿਤ ਲੂਪ, ਟੂਲ, ਹੁਨਰ, ਸੈਂਡਬਾਕਸ ਵਰਕਸਪੇਸ ਅਤੇ ਬਿਲਟ-ਇਨ ਸਬਏਜੰਟ ਸੌਂਪਣ ਦੀ ਵਿਵਸਥਾ ਚਲਾਉਂਦਾ ਹੈ | ਪ੍ਰੋਂਪਟ-ਏਜੰਟ ਦੀ ਪਰਿਭਾਸ਼ਾ ਅਤੇ ਸਮੀਖਿਆ ਕੀਤੇ ਟੂਲ ਤੇ ਹੁਨਰ | ਜਦੋਂ ਤੁਹਾਨੂੰ ਰਨਟਾਈਮ ਚਲਾਏ ਬਿਨਾਂ ਕਈ ਪੜਾਵਾਂ ਵਾਲੇ ਟੂਲ, ਹੁਨਰ, ਫ਼ਾਈਲ ਜਾਂ ਕਮਾਂਡ ਦੇ ਕੰਮ ਦੀ ਲੋੜ ਹੋਵੇ |
+| **ਹੋਸਟ ਕੀਤਾ ਏਜੰਟ** | ਤੁਸੀਂ ਫਰੇਮਵਰਕ ਅਤੇ ਐਪਲੀਕੇਸ਼ਨ ਕੰਟਰੋਲ ਫ਼ਲੋ ਦੇ ਮਾਲਕ ਹੋ; Foundry ਹੋਸਟਿੰਗ ਪ੍ਰਬੰਧਿਤ ਕਰਦਾ ਹੈ | ਕੋਡ, ਕੰਟੇਨਰ, ਨਿਰਭਰਤਾਵਾਂ, ਮਿਡਲਵੇਅਰ ਅਤੇ ਰਿਕਵਰੀ ਵਿਹਾਰ | ਜਦੋਂ ਤੁਹਾਨੂੰ ਕਸਟਮ ਸਟੇਟ, ਬ੍ਰਾਂਚਿੰਗ, ਮਨੁੱਖੀ ਮਨਜ਼ੂਰੀਆਂ, ਹੈਂਡਆਫ਼ ਜਾਂ ਕਈ ਏਜੰਟਾਂ ਦੇ ਆਰਕੇਸਟ੍ਰੇਸ਼ਨ ਦੀ ਲੋੜ ਹੋਵੇ |
+
+harness ਇੱਕ **ਪ੍ਰੋਂਪਟ ਏਜੰਟ ਲਈ ਰਨਟਾਈਮ ਦੀ ਚੋਣ**, ਹੈ, ਕੋਈ ਹੋਰ ਏਜੰਟ ਕਿਸਮ ਨਹੀਂ। ਪ੍ਰੋਂਪਟ ਏਜੰਟ
+harness ਦੇ ਨਾਲ ਜਾਂ ਬਿਨਾਂ Responses API ਰਾਹੀਂ ਚਲਾਏ ਜਾਂਦੇ ਹਨ। ਹੋਸਟ ਕੀਤਾ ਏਜੰਟ ਚੁਣੋ ਜੇ
+ਤੁਹਾਨੂੰ ਪ੍ਰਬੰਧਿਤ ਲੂਪ ਦੀ ਸੰਰਚਨਾ ਕਰਨ ਦੀ ਬਜਾਏ ਫਰੇਮਵਰਕ, ਨਿਰਭਰਤਾਵਾਂ ਜਾਂ ਪ੍ਰਕਿਰਿਆ ਮਾਡਲ
+ਬਦਲਣ ਦੀ ਲੋੜ ਹੈ। ਹੋਸਟ ਕੀਤੇ ਏਜੰਟਾਂ ਲਈ ਲੰਮੇ ਸਮੇਂ ਤੱਕ ਚੱਲਣ ਵਾਲੀ ਲਚਕਤਾ ਆਮ ਉਪਲਬਧਤਾ ਵਿੱਚ
+**28 ਅਕਤੂਬਰ 2026 ਨੂੰ**; ਆ ਗਈ; ਫਿਰ ਵੀ ਤੁਹਾਡੀ ਐਪਲੀਕੇਸ਼ਨ ਨੂੰ ਚੈੱਕਪੌਇੰਟ ਅਤੇ ਦੁਹਰਾਈ ਕਾਰਵਾਈ ਤੋਂ ਸੁਰੱਖਿਆ ਦੀ ਲੋੜ ਹੈ।
+ਸਿਰਫ਼ ਗੱਲਬਾਤ ਬਰਕਰਾਰ ਰੱਖਣ ਨਾਲ ਇਹ ਸਮਰੱਥ ਨਹੀਂ ਹੁੰਦੀ।
+
+> **ਮੁੱਖ ਗੱਲ:** Foundry ਵਿੱਚ Microsoft Copilot harness **(ਪ੍ਰੀਵਿਊ)**. ਇਸ ਨੂੰ ਸਿਰਫ਼
+> ਏਜੰਟ ਬਣਾਉਂਦੇ ਸਮੇਂ ਚੁਣੋ; ਮੌਜੂਦਾ ਏਜੰਟ 'ਤੇ ਸਵਿੱਚ ਕਰਨਾ ਸਮਰਥਿਤ ਨਹੀਂ ਹੈ। ਆਪਣਾ ਮਾਡਲ ਲਿਆਉਣਾ
+> ਸਮਰਥਿਤ ਨਹੀਂ ਹੈ, ਅਤੇ Microsoft ਉਤਪਾਦਨ ਵਰਕਲੋਡਾਂ ਲਈ ਇਸ ਪ੍ਰੀਵਿਊ ਰਨਟਾਈਮ ਦੀ ਸਿਫ਼ਾਰਸ਼ ਨਹੀਂ ਕਰਦਾ।
+
+ਡਾਟਾ ਸੰਬੰਧੀ ਫ਼ੈਸਲੇ ਨੂੰ ਵੱਖਰਾ ਰੱਖੋ। **Capability Hosts** ਫਿਰ ਵੀ ਇਹ ਨਿਰਧਾਰਤ ਕਰਦੇ ਹਨ ਕਿ ਸਮਰਥਿਤ Agent Service
+ਡਾਟਾ ਕਿੱਥੇ ਰਹਿੰਦਾ ਹੈ, ਭਾਵੇਂ ਤੁਸੀਂ ਕੋਈ ਵੀ ਏਜੰਟ ਕਿਸਮ ਚੁਣੋ; ਇਹ ਆਰਕੇਸਟ੍ਰੇਸ਼ਨ ਇੰਜਣ ਨਹੀਂ ਚੁਣਦੇ।
+harness ਦਾ ਗੱਲਬਾਤ ਵਰਕਸਪੇਸ ਟਿਕਾਊ ਆਉਟਪੁੱਟ ਸਟੋਰੇਜ ਦਾ ਬਦਲ ਨਹੀਂ ਹੈ, ਅਤੇ
+Capability Host ਹਰ ਸੈਂਡਬਾਕਸ ਫ਼ਾਈਲ ਜਾਂ ਬਾਹਰੀ ਟੂਲ ਦੇ ਡਾਟੇ ਨੂੰ ਰੀਡਾਇਰੈਕਟ ਕਰਨ ਵਾਲਾ ਸਵਿੱਚ ਨਹੀਂ ਹੈ।
+ਹਰੇਕ ਜੁੜੀ ਸੇਵਾ ਦੀ ਸਟੋਰੇਜ ਅਤੇ ਮਨਜ਼ੂਰੀ ਸੀਮਾ ਦੀ ਸਮੀਖਿਆ ਕਰੋ।
+
+Copilot Studio ਆਪਣੇ ਮਿਆਰੀ harness ਦੇ ਨਾਲ Microsoft Copilot harness ਵੀ ਦਿੰਦਾ ਹੈ।
+ਇਸ ਦੀ ਕੁਦਰਤੀ-ਭਾਸ਼ਾ ਲੇਖਨ ਸਮਰੱਥਾ **(ਪ੍ਰੀਵਿਊ)**, ਹੁਨਰ, hooks, ਮੂਲ Code Interpreter ਅਤੇ ਮੈਮੋਰੀ
+**(ਪ੍ਰੀਵਿਊ)** ਦੀ ਆਪਣੀ ਸਹਾਇਤਾ ਅਤੇ ਵਰਤੋਂ-ਆਧਾਰਿਤ Copilot Credits ਬਿਲਿੰਗ ਹੈ।
+Studio ਦਾ ਅੱਪਗ੍ਰੇਡ **(ਪ੍ਰੀਵਿਊ)** ਮਿਆਰੀ ਏਜੰਟ ਤੋਂ ਨਵਾਂ harness ਏਜੰਟ ਬਣਾਉਂਦਾ ਹੈ, ਨਾ ਕਿ
+ਮੌਜੂਦਾ ਏਜੰਟ ਨੂੰ ਉਸੇ ਥਾਂ ਬਦਲਦਾ ਹੈ।
+Foundry ਦੀਆਂ ਪ੍ਰੀਵਿਊ ਸੀਮਾਵਾਂ ਜਾਂ ਬਿਲਿੰਗ ਸੰਬੰਧੀ ਧਾਰਨਾਵਾਂ ਨੂੰ ਕਿਸੇ ਹੋਰ ਪਲੇਟਫਾਰਮ 'ਤੇ ਲਾਗੂ ਨਾ ਕਰੋ।
+
+---
+
+## 3. ਹੋਸਟ ਕੀਤੇ ਏਜੰਟ ਬਨਾਮ Capability Hosts
+
+**ਹੋਸਟ ਕੀਤੇ ਏਜੰਟ ਅਤੇ Capability Hosts ਵੱਖਰੀਆਂ ਸਮੱਸਿਆਵਾਂ ਹੱਲ ਕਰਦੇ ਹਨ.**
+
+**ਹੋਸਟ ਕੀਤੇ ਏਜੰਟ** Microsoft ਵੱਲੋਂ ਪ੍ਰਬੰਧਿਤ ਐਗਜ਼ਿਕਿਊਸ਼ਨ ਵਾਤਾਵਰਣ ਦਿੰਦੇ ਹਨ, ਜਿਸ ਵਿੱਚ ਕੰਪਿਊਟ, ਸਕੇਲਿੰਗ,
+ਪਛਾਣ, ਨਿਰੀਖਣਯੋਗਤਾ ਅਤੇ ਸੈਸ਼ਨ ਪ੍ਰਬੰਧਨ ਸ਼ਾਮਲ ਹਨ। ਤੁਹਾਨੂੰ **ਨਹੀਂ** ਸਿਰਫ਼ ਇੱਕ Hosted Agent ਚਲਾਉਣ ਲਈ Capability Hosts ਦੀ
+ਲੋੜ ਹੈ।
+
+**Capability Hosts** ਸਿਰਫ਼ ਉਦੋਂ ਲੋੜੀਂਦੇ ਹਨ ਜਦੋਂ ਤੁਸੀਂ Agent Service ਤੋਂ **ਗਾਹਕ ਦੀ ਮਾਲਕੀ ਵਾਲੇ
+ਸਰੋਤ** Microsoft ਵੱਲੋਂ ਪ੍ਰਬੰਧਿਤ ਸਟੋਰੇਜ ਦੀ ਥਾਂ ਵਰਤਵਾਉਣਾ ਚਾਹੁੰਦੇ ਹੋ। ਜੇ ਤੁਸੀਂ ਮੂਲ
+Microsoft-ਪ੍ਰਬੰਧਿਤ ਸਟੋਰੇਜ, ਵੈਕਟਰ ਖੋਜ ਅਤੇ ਗੱਲਬਾਤ ਦੀ ਸਥਿਰਤਾ ਨਾਲ ਸੰਤੁਸ਼ਟ ਹੋ, ਤਾਂ **ਕਿਸੇ Capability Host ਦੀ
+ਸੰਰਚਨਾ ਦੀ ਲੋੜ ਨਹੀਂ ਹੈ.**
+
+ਜੇ ਤੁਹਾਡੀ ਸੰਸਥਾ ਨੂੰ **ਡਾਟਾ ਸਰਬਭੌਮਤਾ, ਅਨੁਕੂਲਤਾ ਨਿਯੰਤਰਣ ਜਾਂ ਆਪਣੇ
+Azure Cosmos DB, Azure Storage Account ਅਤੇ Azure AI Search ਸਰੋਤਾਂ**, ਵਿੱਚ ਸਟੋਰੇਜ ਦੀ ਲੋੜ ਹੈ,
+ਤਾਂ Agent Service ਨੂੰ ਉਹਨਾਂ ਸਰੋਤਾਂ ਨਾਲ ਜੋੜਨ ਲਈ Capability Hosts ਸੰਰਚਿਤ ਕਰੋ।
+ਨੈੱਟਵਰਕਿੰਗ ਵੱਖਰੇ ਤੌਰ 'ਤੇ ਚੁਣੋ: ਨਿੱਜੀ ਨੈੱਟਵਰਕਿੰਗ ਮੁੱਢਲੇ ਜਾਂ ਮਿਆਰੀ ਸੈਟਅੱਪ ਨਾਲ ਸਮਰਥਿਤ ਹੈ,
+ਇਹਨਾਂ [ਨੈੱਟਵਰਕਿੰਗ ਲੋੜਾਂ](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/networking-options).
+
+ਦੇ ਅਧੀਨ। ਇੱਕ ਵਾਕ ਵਿੱਚ:
+
+> ਇੱਕ **Hosted Agent** ਦਾ ਸਬੰਧ ਇਸ ਨਾਲ ਹੈ ਕਿ *ਤੁਹਾਡਾ ਏਜੰਟ ਕਿੱਥੇ ਚੱਲਦਾ ਹੈ*. ਇੱਕ **Capability Host** ਦਾ ਸਬੰਧ ਇਸ ਨਾਲ ਹੈ ਕਿ *ਤੁਹਾਡੇ
+> ਏਜੰਟ ਦਾ ਡਾਟਾ ਕਿੱਥੇ ਰਹਿੰਦਾ ਹੈ*.
+
+| ਮੁੱਦਾ | Hosted Agent | Capability Host |
 |---------|--------------|-----------------|
-| ਕੰਪਿਊਟ / ਸਕੇਲਿੰਗ / ਪਛਾਣ | ✅ Provided | — |
-| ਵੇਖਣਯੋਗਤਾ / ਟ੍ਰੇਸਿੰਗ | ✅ Provided | — |
-| ਗੱਲਬਾਤ & ਥਰੇਡ ਸੈਸ਼ਨ ਪ੍ਰਬੰਧਨ | ✅ Provided | ਰੀਡਾਇਰੈਕਟ ਕਰਦਾ ਹੈ *ਜਿੱਥੇ ਇਹ ਸਟੋਰ ਕੀਤਾ ਜਾਂਦਾ ਹੈ* |
-| ਗੱਲਬਾਤ ਇਤਿਹਾਸ ਕਿੱਥੇ ਸਟੋਰ ਹੁੰਦਾ ਹੈ | Microsoft-managed by default | Your Azure Cosmos DB |
-| ਅਪਲੋਡ ਕੀਤੀਆਂ ਫਾਇਲਾਂ ਕਿੱਥੇ ਸਟੋਰ ਹੁੰਦੀਆਂ ਹਨ | Microsoft-managed by default | Your Azure Storage Account |
-| ਵੇਕਟਰ ਐਮਬੈਡੀੰਗ ਕਿੱਥੇ ਸਟੋਰ ਹੁੰਦੇ ਹਨ | Microsoft-managed by default | Your Azure AI Search |
-| ਕੀ ਏਜੰਟ ਚਲਾਉਣ ਲਈ ਲਾਜ਼ਮੀ ਹੈ? | ✅ Yes (ਇਹ *ਖੁਦ* ਏਜੰਟ ਹੋਸਟ ਹੈ) | ❌ No — optional |
-| ਕੀ ਡੇਟਾ ਰਾਜਸਤਾ / BYO ਸਟੋਰੇਜ ਲਈ ਲਾਜ਼ਮੀ ਹੈ? | ❌ Not sufficient alone | ✅ Yes |
+| ਕੰਪਿਊਟ / ਸਕੇਲਿੰਗ / ਪਛਾਣ | ✅ ਮੁਹੱਈਆ ਹੈ | — |
+| ਨਿਰੀਖਣਯੋਗਤਾ / ਟ੍ਰੇਸਿੰਗ | ✅ ਮੁਹੱਈਆ ਹੈ | — |
+| ਗੱਲਬਾਤ ਅਤੇ ਥ੍ਰੈੱਡ ਸੈਸ਼ਨ ਪ੍ਰਬੰਧਨ | ✅ ਮੁਹੱਈਆ ਹੈ | ਰੀਡਾਇਰੈਕਟ ਕਰਦਾ ਹੈ *ਕਿੱਥੇ ਸਟੋਰ ਹੁੰਦਾ ਹੈ* |
+| ਗੱਲਬਾਤ ਦਾ ਇਤਿਹਾਸ ਕਿੱਥੇ ਸਟੋਰ ਹੁੰਦਾ ਹੈ | ਮੂਲ ਰੂਪ ਵਿੱਚ Microsoft ਵੱਲੋਂ ਪ੍ਰਬੰਧਿਤ | ਤੁਹਾਡਾ Azure Cosmos DB |
+| ਅੱਪਲੋਡ ਕੀਤੀਆਂ ਫ਼ਾਈਲਾਂ ਕਿੱਥੇ ਸਟੋਰ ਹੁੰਦੀਆਂ ਹਨ | ਮੂਲ ਰੂਪ ਵਿੱਚ Microsoft ਵੱਲੋਂ ਪ੍ਰਬੰਧਿਤ | ਤੁਹਾਡਾ Azure Storage Account |
+| ਵੈਕਟਰ ਐਮਬੈਡਿੰਗ ਕਿੱਥੇ ਸਟੋਰ ਹੁੰਦੀਆਂ ਹਨ | ਮੂਲ ਰੂਪ ਵਿੱਚ Microsoft ਵੱਲੋਂ ਪ੍ਰਬੰਧਿਤ | ਤੁਹਾਡਾ Azure AI Search |
+| ਕੀ ਏਜੰਟ ਚਲਾਉਣ ਲਈ ਲਾਜ਼ਮੀ ਹੈ? | ਸਿਰਫ਼ ਜੇ ਤੁਸੀਂ ਹੋਸਟ ਕੀਤਾ ਏਜੰਟ ਕਿਸਮ ਚੁਣਦੇ ਹੋ | ❌ ਨਹੀਂ — ਵਿਕਲਪਿਕ |
+| ਕੀ ਡਾਟਾ ਸਰਬਭੌਮਤਾ ਲਈ ਲਾਜ਼ਮੀ ਹੈ / ਆਪਣਾ ਸਟੋਰੇਜ ਲਿਆਉਣਾ? | ❌ ਇਕੱਲੇ ਕਾਫ਼ੀ ਨਹੀਂ | ✅ ਹਾਂ |
 
 ---
 
-## 3. ਬੇਸਿਕ vs ਸਟੈਂਡਰਡ ਏਜੰਟ ਸੈਟਅਪ
+## 4. ਮੁੱਢਲਾ ਬਨਾਮ ਮਿਆਰੀ ਏਜੰਟ ਸੈਟਅੱਪ
 
-Foundry ਦੋ ਡੇਟਾ ਸੰਰਚਨਾਵਾਂ ਨੂੰ **ਬੇਸਿਕ** ਅਤੇ **ਸਟੈਂਡਰਡ** ਏਜੰਟ ਸੈਟਅਪ ਵਜੋਂ ਵਰਣਨ ਕਰਦਾ ਹੈ।
+Foundry ਡਾਟਾ ਸੰਰਚਨਾਵਾਂ ਨੂੰ ਇਹਨਾਂ ਨਾਂਵਾਂ ਨਾਲ ਦਰਸਾਉਂਦਾ ਹੈ **ਮੁੱਢਲਾ** ਅਤੇ **ਮਿਆਰੀ** ਏਜੰਟ ਸੈਟਅੱਪ।
 
 ```mermaid
 flowchart TD
-    Q{"ਕੀ ਤੁਹਾਨੂੰ ਆਪਣੇ Azure ਸੰਸਾਧਨਾਂ ਵਿੱਚ ਡੇਟਾ ਸੰਪ੍ਰਭੁਤਾ,<br/>ਨਿੱਜੀ ਨੈੱਟਵਰਕਿੰਗ, ਜਾਂ ਸਟੋਰੇਜ ਦੀ ਲੋੜ ਹੈ?"}
-    Q -->|ਨਹੀਂ| BASIC
-    Q -->|ਹਾਂ| STD
+    Q{"Do you need supported agent data<br/>stored in your own Azure resources?"}
+    Q -->|No| BASIC
+    Q -->|Yes| STD
 
-    subgraph BASIC["ਬੇਸਿਕ ਏਜੰਟ ਸੈਟਅਪ (ਡਿਫ਼ੌਲਟ)"]
-        A1["ਹੋਸਟਡ ਏਜੰਟ"]
-        A1 --> M1["Microsoft-ਦੁਆਰਾ ਪ੍ਰਬੰਧਿਤ<br/>ਗੱਲਬਾਤ ਸਟੋਰੇਜ"]
-        A1 --> M2["Microsoft-ਦੁਆਰਾ ਪ੍ਰਬੰਧਿਤ<br/>ਫਾਇਲ ਸਟੋਰੇਜ"]
-        A1 --> M3["Microsoft-ਦੁਆਰਾ ਪ੍ਰਬੰਧਿਤ<br/>ਵੇਕਟਰ ਖੋਜ"]
+    subgraph BASIC["Basic agent setup (default)"]
+        A1["Hosted Agent"]
+        A1 --> M1["Microsoft-managed<br/>conversation storage"]
+        A1 --> M2["Microsoft-managed<br/>file storage"]
+        A1 --> M3["Microsoft-managed<br/>vector search"]
     end
 
-    subgraph STD["ਸਟੈਂਡਰਡ ਏਜੰਟ ਸੈਟਅਪ (ਸਮਰੱਥਾ ਹੋਸਟਾਂ)"]
-        B1["ਹੋਸਟਡ ਏਜੰਟ"]
-        B1 --> C1["ਤੁਹਾਡਾ Azure Cosmos DB<br/>(threadStorageConnections)"]
-        B1 --> C2["ਤੁਹਾਡਾ Azure Storage Account<br/>(storageConnections)"]
-        B1 --> C3["ਤੁਹਾਡਾ Azure AI Search<br/>(vectorStoreConnections)"]
+    subgraph STD["Standard agent setup (Capability Hosts)"]
+        B1["Hosted Agent"]
+        B1 --> C1["Your Azure Cosmos DB<br/>(threadStorageConnections)"]
+        B1 --> C2["Your Azure Storage Account<br/>(storageConnections)"]
+        B1 --> C3["Your Azure AI Search<br/>(vectorStoreConnections)"]
     end
 ```
 
-### ਕਦੋਂ ਬੇਸਿਕ ਸੈਟਅਪ 'ਤੇ ਰਹਿਣਾ (ਕੋਈ ਕੈਪੇਬਿਲਿਟੀ ਹੋਸਟ ਨਹੀਂ)
+### ਮੁੱਢਲੇ ਸੈਟਅੱਪ 'ਤੇ ਕਦੋਂ ਰਹਿਣਾ ਹੈ (ਕੋਈ Capability Host ਨਹੀਂ)
 
-- ਵਿਕਾਸ, ਪ੍ਰੋਟੋਟਾਈਪਿੰਗ, ਅਤੇ ਟੈਸਟਿੰਗ।
-- ਅੰਦਰੂਨੀ ਟੂਲ ਜਿੱਥੇ Microsoft-ਪਰਬੰਧਿਤ ਸਟੋਰੇਜ ਤੁਹਾਡੀ ਡੇਟਾ-ਹੈਂਡਲਿੰਗ ਨੀਤੀ ਨੂੰ ਪੂਰਾ ਕਰਦਾ ਹੈ।
-- ਤੁਸੀਂ ਘੱਟ ਤੋਂ ਘੱਟ ਇੰਫਰਾਸਟਰੱਕਚਰ ਨਾਲ ਇੱਕ ਕੰਮ ਕਰ ਰਹੇ ਏਜੰਟ ਤੱਕ ਸਭ ਤੋਂ ਤੇਜ਼ ਰਸਤਾ ਚਾਹੁੰਦੇ ਹੋ।
+- ਵਿਕਾਸ, ਪ੍ਰੋਟੋਟਾਈਪਿੰਗ ਅਤੇ ਜਾਂਚ।
+- ਅੰਦਰੂਨੀ ਟੂਲ ਜਿੱਥੇ Microsoft-ਪ੍ਰਬੰਧਿਤ ਸਟੋਰੇਜ ਤੁਹਾਡੀ ਡਾਟਾ-ਸੰਭਾਲ ਨੀਤੀ ਨੂੰ ਪੂਰਾ ਕਰਦੀ ਹੈ।
+- ਜਦੋਂ ਤੁਸੀਂ ਘੱਟ ਤੋਂ ਘੱਟ ਬੁਨਿਆਦੀ ਢਾਂਚੇ ਨਾਲ ਕੰਮ ਕਰਦਾ ਏਜੰਟ ਸਭ ਤੋਂ ਤੇਜ਼ੀ ਨਾਲ ਬਣਾਉਣਾ ਚਾਹੁੰਦੇ ਹੋ।
 
-### ਜਦੋਂ ਤੁਹਾਨੂੰ ਸਟੈਂਡਰਡ ਸੈਟਅਪ ਦੀ ਲੋੜ ਹੁੰਦੀ ਹੈ (ਕੈਪੇਬਿਲਿਟੀ ਹੋਸਟ)
+### ਮਿਆਰੀ ਸੈਟਅੱਪ ਦੀ ਲੋੜ ਕਦੋਂ ਹੁੰਦੀ ਹੈ (Capability Hosts)
 
-- **ਡੇਟਾ ਰਾਜਸਤਾ** — ਸਾਰਾ ਏਜੰਟ ਡੇਟਾ ਤੁਹਾਡੇ Azure subscription/region ਵਿੱਚ ਹੀ ਰਹਿਣਾ ਚਾਹੀਦਾ ਹੈ।
-- **ਸੁਰੱਖਿਆ ਨਿਯੰਤਰਣ** — ਤੁਹਾਨੂੰ ਆਪਣੇ ਸਟੋਰੇਜ ਅਕਾਊਂਟ, ਡੈਟਾਬੇਸ, ਅਤੇ ਖੋਜ ਸੇਵਾਵਾਂ ਵਰਤਣੀਆਂ ਹੋਣਗੀਆਂ।
-- **ਕੰਪਲਾਇੰਸ** — ਤੁਹਾਡੇ ਕੋਲ ਨਿਯਮਕ ਜਾਂ ਸੰਗਠਨਾਤਮਕ ਲੋੜਾਂ ਹੋ ਸਕਦੀਆਂ ਹਨ ਕਿ ਡੇਟਾ ਕਿੱਥੇ ਰਹੇ।
-- **ਨਿੱਜੀ ਨੈੱਟਵਰਕਿੰਗ** — ਟ੍ਰੈਫਿਕ ਤੁਹਾਡੇ ਵਰਚੁਅਲ ਨੈੱਟਵਰਕ ਦੇ ਅੰਦਰ ਹੀ ਰਹਿਣਾ ਚਾਹੀਦਾ ਹੈ (ਆਪਣਾ ਵਰਚੁਅਲ ਨੈੱਟਵਰਕ ਲਿਆਓ)।
+- **ਡਾਟਾ ਸਰਬਭੌਮਤਾ** — ਸਮਰਥਿਤ Agent Service ਡਾਟਾ ਤੁਹਾਡੀ Azure ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਦੇ/ਖੇਤਰ ਵਿੱਚ ਹੀ ਰਹਿਣਾ ਚਾਹੀਦਾ ਹੈ।
+- **ਸੁਰੱਖਿਆ ਨਿਯੰਤਰਣ** — ਤੁਹਾਨੂੰ ਆਪਣੇ ਸਟੋਰੇਜ ਖਾਤੇ, ਡਾਟਾਬੇਸ ਅਤੇ ਖੋਜ ਸੇਵਾਵਾਂ ਵਰਤਣੀਆਂ ਲਾਜ਼ਮੀ ਹਨ।
+- **ਅਨੁਕੂਲਤਾ** — ਤੁਹਾਡੇ ਕੋਲ ਡਾਟਾ ਕਿੱਥੇ ਰਹਿੰਦਾ ਹੈ, ਇਸ ਬਾਰੇ ਨਿਯਮਕ ਜਾਂ ਸੰਸਥਾਗਤ ਲੋੜਾਂ ਹਨ।
 
-> **Microsoft ਤੋਂ ਸਿਫਾਰਸ਼:** *ਵੱਖ-ਵੱਖ* Foundry ਖਾਤੇ/ਪ੍ਰੋਜੈਕਟ ਸਟੈਂਡਰਡ ਵਿਰੁੱਧ
-> ਬੇਸਿਕ ਸੈਟਅਪ ਲਈ ਵਰਤੋ। ਇੱਕੋ Foundry ਖਾਤੇ ਵਿੱਚ ਸੈਟਅਪ ਕਿਸਮਾਂ ਨੂੰ ਮਿਲਾਉਣ ਤੋਂ ਬਚੋ।
+ਸਿਰਫ਼ ਨਿੱਜੀ ਨੈੱਟਵਰਕਿੰਗ ਲਈ ਮਿਆਰੀ ਸੈਟਅੱਪ ਲਾਜ਼ਮੀ ਨਹੀਂ ਹੈ। ਮੁੱਢਲਾ ਅਤੇ ਮਿਆਰੀ ਦੋਵੇਂ ਸੈਟਅੱਪ
+ਆਪਣੇ ਵਰਚੁਅਲ ਨੈੱਟਵਰਕਾਂ ਦੀ ਵਰਤੋਂ ਦਾ ਸਮਰਥਨ ਕਰਦੇ ਹਨ; ਮਿਆਰੀ ਸੈਟਅੱਪ ਇਸ ਤੋਂ ਇਲਾਵਾ ਸਮਰਥਿਤ ਏਜੰਟ ਡਾਟਾ ਤੁਹਾਡੇ ਸਰੋਤਾਂ ਵਿੱਚ ਰੱਖਦਾ ਹੈ।
+
+> **Microsoft ਦੀ ਸਿਫ਼ਾਰਸ਼:** ਵਰਤੋ *ਵੱਖਰੇ* Foundry ਖਾਤੇ/ਅਤੇ ਪ੍ਰੋਜੈਕਟ, ਮਿਆਰੀ ਅਤੇ
+> ਮੁੱਢਲੇ ਸੈਟਅੱਪ ਲਈ। ਮੌਜੂਦਾ ਏਜੰਟ ਪਰਿਭਾਸ਼ਾਵਾਂ, ਫ਼ਾਈਲਾਂ, ਗੱਲਬਾਤਾਂ ਅਤੇ ਵੈਕਟਰ ਸਟੋਰ **ਨਹੀਂ
+> ਮਾਈਗ੍ਰੇਟ ਹੁੰਦੇ** ਜਦੋਂ ਤੁਸੀਂ ਸਟੋਰੇਜ ਬਦਲਦੇ ਹੋ। ਆਪਣੇ ਚੱਲ ਰਹੇ ਪਾਠ 4 ਪ੍ਰੋਜੈਕਟ 'ਤੇ ਪ੍ਰਯੋਗ ਨਾ ਕਰੋ।
 
 ---
 
-## 4. ਕੈਪੇਬਿਲਿਟੀ ਹੋਸਟ ਕਿਵੇਂ ਕੰਮ ਕਰਦੇ ਹਨ
+## 5. Capability Hosts ਕਿਵੇਂ ਕੰਮ ਕਰਦੇ ਹਨ
 
-ਇੱਕ **ਕੈਪੇਬਿਲਿਟੀ ਹੋਸਟ** ਇੱਕ ਸਬ-ਰਿਸੋਰਸ ਹੈ ਜਿਸਨੂੰ ਤੁਸੀਂ **ਦੋ ਸਕੋਪਸ** 'ਤੇ ਸੰਰਚਿਤ ਕਰਦੇ ਹੋ: Foundry **ਖਾਤਾ**
-ਅਤੇ Foundry **ਪ੍ਰੋਜੈਕਟ**. ਇਹ Agent Service ਨੂੰ ਦੱਸਦਾ ਹੈ ਕਿ ਏਜੰਟ ਡੇਟਾ ਕਿੱਥੇ ਸਟੋਰ ਅਤੇ ਪ੍ਰੋਸੈਸ ਕੀਤਾ ਜਾਣਾ ਚਾਹੀਦਾ ਹੈ:
-ਗੱਲਬਾਤ ਇਤਿਹਾਸ, ਫਾਇਲ ਅਪਲੋਡ, ਅਤੇ ਵੇਕਟਰ ਸਟੋਰ।
+ਇੱਕ **Capability Host** ਇੱਕ ਉਪ-ਸਰੋਤ ਹੈ ਜਿਸ ਨੂੰ ਤੁਸੀਂ **ਦੋ ਸਕੋਪਾਂ**: 'ਤੇ ਸੰਰਚਿਤ ਕਰਦੇ ਹੋ: Foundry **ਖਾਤਾ**
+ਅਤੇ Foundry **ਪ੍ਰੋਜੈਕਟ**. ਇਹ Agent Service ਨੂੰ ਦੱਸਦਾ ਹੈ ਕਿ ਏਜੰਟ ਡਾਟਾ ਕਿੱਥੇ ਸਟੋਰ ਅਤੇ ਪ੍ਰੋਸੈਸ ਕਰਨਾ ਹੈ:
+ਗੱਲਬਾਤ ਦਾ ਇਤਿਹਾਸ, ਫ਼ਾਈਲ ਅੱਪਲੋਡ ਅਤੇ ਵੈਕਟਰ ਸਟੋਰ।
 
-ਦੋ ਨਿਯਮ ਸਭ ਤੋਂ ਜ਼ਰੂਰੀ ਹਨ:
+ਦੋ ਨਿਯਮ ਸਭ ਤੋਂ ਮਹੱਤਵਪੂਰਨ ਹਨ:
 
-1. **ਖਾਤਾ ਪਹਿਲਾਂ।** ਤੁਸੀਂ ਪ੍ਰੋਜੈਕਟ ਕੈਪੇਬਿਲਿਟੀ ਹੋਸਟ ਨਹੀਂ ਬਣਾ ਸਕਦੇ ਜਦ ਤੱਕ ਇੱਕ
-   ਖਾਤਾ-ਸਤਰੀ ਕੈਪੇਬਿਲਿਟੀ ਹੋਸਟ ਪਹਿਲਾਂ ਹੀ ਮੌਜੂਦ ਨਾ ਹੋਵੇ।
+1. **ਪਹਿਲਾਂ ਖਾਤਾ, ਫਿਰ ਪ੍ਰੋਜੈਕਟ.** ਤੁਸੀਂ ਪ੍ਰੋਜੈਕਟ ਕੈਪੇਬਿਲਟੀ ਹੋਸਟ ਨਹੀਂ ਬਣਾ ਸਕਦੇ ਜਦ ਤੱਕ
+   ਖਾਤਾ-ਪੱਧਰੀ ਕੈਪੇਬਿਲਟੀ ਹੋਸਟ ਪਹਿਲਾਂ ਤੋਂ ਮੌਜੂਦ ਨਾ ਹੋਵੇ।
+2. **ਸੰਰਚਨਾ ਵਿਰਾਸਤ ਵਿੱਚ ਨਹੀਂ ਮਿਲਦੀ.** Agent Service ਜਿਸ **ਪ੍ਰੋਜੈਕਟ** ਕੈਪੇਬਿਲਟੀ ਹੋਸਟ ਨੂੰ
+   ਅਸਲ ਵਿੱਚ ਪੜ੍ਹਦੀ ਹੈ, ਉਹੀ ਫ਼ੈਸਲਾ ਕਰਦਾ ਹੈ ਕਿ ਕਿਹੜੇ ਸਟੋਰੇਜ/ਗੱਲਬਾਤ/ਅਤੇ ਵੈਕਟਰ ਸਰੋਤ ਵਰਤਣੇ ਹਨ। ਖਾਤਾ-ਪੱਧਰੀ
+   ਕਨੈਕਸ਼ਨ *ਆਪਣੇ ਆਪ* ਪ੍ਰੋਜੈਕਟ ਵੱਲੋਂ ਵਰਤੇ ਨਹੀਂ ਜਾਂਦੇ — ਪ੍ਰੋਜੈਕਟ ਕੈਪੇਬਿਲਟੀ ਹੋਸਟ ਨੂੰ
+   ਉਹਨਾਂ ਦਾ ਸਪਸ਼ਟ ਹਵਾਲਾ ਦੇਣਾ ਚਾਹੀਦਾ ਹੈ।
 
-2. **ਕੰਫਿਗਰੇਸ਼ਨ ਦਾ ਵਾਰਸਾ ਨਹੀਂ।** **ਪ੍ਰੋਜੈਕਟ** ਕੈਪੇਬਿਲਿਟੀ ਹੋਸਟ ਉਹ ਹੈ ਜੋ Agent Service
-   ਅਸਲ ਵਿੱਚ ਪੜ੍ਹਦਾ ਹੈ ਤਾਂ ਜੋ ਇਹ ਫੈਸਲਾ ਕਰ ਸਕੇ ਕਿ ਕਿਹੜੇ ਸਟੋਰੇਜ/ਗੱਲਬਾਤ/ਵੇਕਟਰ ਸਰੋਤ ਵਰਤਣੇ ਹਨ। ਅਕਾਊਂਟ-ਸਤਰ
-   ਕਨੈਕਸ਼ਨ ਪ੍ਰੋਜੈਕਟ ਵੱਲੋਂ *ਆਪੇ* ਸਵੈਚਾਲਿਤ ਤੌਰ 'ਤੇ ਵਰਤੇ ਨਹੀਂ ਜਾਂਦੇ — ਪ੍ਰੋਜੈਕਟ ਕੈਪੇਬਿਲਿਟੀ ਹੋਸਟ ਨੂੰ
-   ਉਨਾਂ ਨੂੰ ਖਾਸ ਤੌਰ 'ਤੇ ਹਵਾਲਾ ਦੇਣਾ ਚਾਹੀਦਾ ਹੈ.
+### ਮਿਆਰੀ ਸੈਟਅੱਪ ਲਈ ਲੋੜੀਂਦੇ ਕਨੈਕਸ਼ਨ
 
-### ਸਟੈਂਡਰਡ ਸੈਟਅੱਪ ਲਈ ਲੋੜੀਂਦੇ ਕਨੈਕਸ਼ਨ
+ਕੈਪੇਬਿਲਟੀ ਹੋਸਟ ਉਹਨਾਂ **ਕਨੈਕਸ਼ਨਾਂ** (ਦਾ ਹਵਾਲਾ ਦਿੰਦੇ ਹਨ ਜੋ ਤੁਹਾਡੇ Foundry ਖਾਤੇ/ਜਾਂ ਪ੍ਰੋਜੈਕਟ ਵਿੱਚ ਬਣਾਏ ਗਏ ਹਨ) ਅਤੇ ਤੁਹਾਡੇ Azure ਸਰੋਤਾਂ ਵੱਲ
+ਇਸ਼ਾਰਾ ਕਰਦੇ ਹਨ:
 
-ਕੈਪੇਬਿਲਿਟੀ ਹੋਸਟ ਉਹ **ਕਨੈਕਸ਼ਨ** (ਤੁਹਾਡੇ Foundry account/project ਵਿੱਚ ਬਣਾਏ ਗਏ) ਨੂੰ ਹਵਾਲਾ ਕਰਦੇ ਹਨ ਜੋ ਦਰਸਾਉਂਦੇ ਹਨ
-ਤੁਹਾਡੇ Azure ਸਰੋਤ:
-
-| ਕੈਪੇਬਿਲਿਟੀ ਹੋਸਟ ਪ੍ਰਾਪਰਟੀ | ਸਟੋਰ ਕਰਦਾ ਹੈ | ਤੁਹਾਡਾ Azure ਸਰੋਤ |
+| ਕੈਪੇਬਿਲਟੀ ਹੋਸਟ ਦੀ ਵਿਸ਼ੇਸ਼ਤਾ | ਕੀ ਸਟੋਰ ਕਰਦੀ ਹੈ | ਤੁਹਾਡਾ Azure ਸਰੋਤ |
 |--------------------------|--------|---------------------|
-| `threadStorageConnections` | Agent ਪਰਿਭਾਸ਼ਾਵਾਂ + ਗੱਲਬਾਤ ਇਤਿਹਾਸ | Azure Cosmos DB |
-| `storageConnections` | ਫਾਈਲ ਅਪਲੋਡ / ਬਲੌਬ ਸਟੋਰੇਜ | Azure Storage Account |
-| `vectorStoreConnections` | ਪੁਨਰ-ਪ੍ਰਾਪਤੀ/ਖੋਜ ਲਈ ਵੇਕਟਰ ਇੰਬੈਡਿੰਗ | Azure AI Search |
-| `aiServicesConnections` *(ਵਿਕਲਪਿਕ)* | ਤੁਹਾਡੇ ਆਪਣੇ ਮਾਡਲ ਡਿਪਲੋਇਮੈਂਟ | Azure OpenAI |
+| `threadStorageConnections` | ਏਜੰਟ ਪਰਿਭਾਸ਼ਾਵਾਂ ਅਤੇ ਗੱਲਬਾਤ ਦਾ ਇਤਿਹਾਸ | Azure Cosmos DB |
+| `storageConnections` | ਫ਼ਾਈਲ ਅੱਪਲੋਡ / ਬਲੌਬ ਸਟੋਰੇਜ | Azure Storage Account |
+| `vectorStoreConnections` | ਪ੍ਰਾਪਤੀ ਲਈ ਵੈਕਟਰ ਐਮਬੈਡਿੰਗ/ਖੋਜ | Azure AI Search |
+| `aiServicesConnections` *(ਵਿਕਲਪਿਕ)* | ਤੁਹਾਡੀਆਂ ਆਪਣੀਆਂ ਮਾਡਲ ਡਿਪਲੌਇਮੈਂਟਾਂ | Azure OpenAI |
 
-Each connection must have `authType`, `category`, `target` (ਸੇਵਾ **endpoint URL**, ਨਾ ਕਿ
-   resource ID), and `metadata.ResourceId` (ਪੂਰਾ Azure resource ID) populated, or Agent Service
-cannot resolve the resource at runtime.
+ਹਰੇਕ ਕਨੈਕਸ਼ਨ ਵਿੱਚ ਇਹ ਹੋਣਾ ਲਾਜ਼ਮੀ ਹੈ `authType`, `category`, `target` (ਸੇਵਾ ਦਾ **ਐਂਡਪੌਇੰਟ URL**, ਨਾ ਕਿ
+ਸਰੋਤ ID), ਅਤੇ `metadata.ResourceId` (ਪੂਰੀ Azure ਸਰੋਤ ID) ਭਰੀ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ, ਨਹੀਂ ਤਾਂ Agent Service
+ਰਨਟਾਈਮ 'ਤੇ ਸਰੋਤ ਲੱਭ ਨਹੀਂ ਸਕਦੀ।
 
-### Configuring the capability hosts (control plane)
+### ਕੈਪੇਬਿਲਟੀ ਹੋਸਟਾਂ ਦੀ ਸੰਰਚਨਾ (ਕੰਟਰੋਲ ਪਲੇਨ)
 
-ਕੈਪੇਬਿਲਿਟੀ ਹੋਸਟਾਂ ਨੂੰ ਇਸ ਵੇਲੇ **Azure Resource Manager REST API** ਰਾਹੀਂ ਪ੍ਰਬੰਧ ਕੀਤਾ ਜਾਂਦਾ ਹੈ (ਹੁਣ ਤੱਕ ਕੋਈ
-SDK for capability-host management yet). First create the **account** capability host:
+ਨਵੇਂ ਟੈਸਟ ਵਾਤਾਵਰਣ ਲਈ Microsoft ਦਾ [ਮਿਆਰੀ ਸੈਟਅੱਪ Bicep ਟੈਂਪਲੇਟ](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/41-standard-agent-setup).
+ਵਰਤੋ। ਇਹ ਸਟੋਰੇਜ ਸੇਵਾਵਾਂ ਬਣਾਉਂਦਾ ਜਾਂ ਉਹਨਾਂ ਨਾਲ ਜੁੜਦਾ ਹੈ, ਕਨੈਕਸ਼ਨਾਂ ਅਤੇ ਭੂਮਿਕਾ ਅਸਾਈਨਮੈਂਟਾਂ ਦੀ ਸੰਰਚਨਾ ਕਰਦਾ ਹੈ,
+ਅਤੇ ਲੋੜੀਂਦੇ ਕ੍ਰਮ ਵਿੱਚ ਕੈਪੇਬਿਲਟੀ ਹੋਸਟ ਬਣਾਉਂਦਾ ਹੈ। ਟੈਂਪਲੇਟ ਦੇ ਪੈਰਾਮੀਟਰ ਪੜ੍ਹੋ **ਡਿਪਲੌਇ**
+ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ: ਸਮਰਥਿਤ `gpt-5.1` ਮਾਡਲ ਵਰਜਨ ਅਤੇ ਆਪਣੇ ਖੇਤਰ ਲਈ ਸਮਰੱਥਾ ਚੁਣੋ, ਮੂਲ ਮਾਡਲ ਸਵੀਕਾਰ ਕਰਨ ਦੀ ਬਜਾਏ
+ਅਤੇ ਵਿਕਲਪਿਕ ਟੈਲੀਮੈਟਰੀ ਸਰੋਤਾਂ ਦੀ ਸਮੀਖਿਆ ਕਰੋ। ਇਸ ਨਾਲ ਖਰਚਾ ਹੋ ਸਕਦਾ ਹੈ
+ਭਾਵੇਂ ਕੋਈ ਵੀ ਏਜੰਟ ਨਾ ਚਲਾਏ। ਇਸ ਦੀ ਥਾਂ [ਨਿੱਜੀ-ਨੈੱਟਵਰਕ ਸੈਟਅੱਪ](https://learn.microsoft.com/azure/foundry/agents/how-to/virtual-networks)
+ਵਰਤੋ, ਜੇ ਜਨਤਕ-ਨੈੱਟਵਰਕ ਟੈਂਪਲੇਟ ਦੀ ਬਜਾਏ ਇਹ ਲੋੜੀਂਦਾ ਹੋਵੇ।
+
+ਹੇਠ ਲਿਖੀਆਂ **Azure Resource Manager** ਬੇਨਤੀਆਂ ਸਿਰਫ਼ ਦੋ capability-host
+ਸਰੋਤਾਂ ਨੂੰ ਦਰਸਾਉਂਦੀਆਂ ਹਨ; ਇਹ **ਨਹੀਂ** ਪਿੱਛੇ ਦੀਆਂ ਸੇਵਾਵਾਂ, ਅਨੁਮਤੀਆਂ ਜਾਂ ਕਨੈਕਸ਼ਨ ਬਣਾਉਂਦੀਆਂ। ਪਹਿਲਾਂ
+ਬਣਾਓ **ਖਾਤਾ** capability host ਅਤੇ ਸਫਲ ਪ੍ਰੋਵਿਜ਼ਨਿੰਗ ਦੀ ਉਡੀਕ ਕਰੋ:
 
 ```http
 PUT https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{rg}/providers/Microsoft.CognitiveServices/accounts/{account}/capabilityHosts/{name}?api-version=2025-06-01
@@ -180,7 +276,7 @@ PUT https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{
 }
 ```
 
-Then create the **project** capability host that references your connections:
+ਫਿਰ ਬਣਾਓ **ਪ੍ਰੋਜੈਕਟ** capability host ਜੋ ਤੁਹਾਡੇ ਕਨੈਕਸ਼ਨਾਂ ਦਾ ਹਵਾਲਾ ਦਿੰਦਾ ਹੈ:
 
 ```http
 PUT https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{rg}/providers/Microsoft.CognitiveServices/accounts/{account}/projects/{project}/capabilityHosts/{name}?api-version=2025-06-01
@@ -195,117 +291,165 @@ PUT https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{
 }
 ```
 
-> **ਯਾਦ ਰੱਖਣ ਲਈ ਪਾਬੰਦੀਆਂ:**
-> - **ਹਰ ਸਕੋਪ ਲਈ ਇੱਕ capability host.** ਇੱਕੋ ਹੀ ਸਕੋਪ 'ਤੇ ਦੂਜਾ ਬਣਾਇਆ ਗਿਆ ਤਾਂ `409 Conflict` ਵਾਪਸ ਆਉਂਦਾ ਹੈ।
-> - **ਕੋਈ ਅੱਪਡੇਟ ਨਹੀਂ।** ਸੈੱਟਿੰਗ ਬਦਲਣ ਲਈ ਤੁਹਾਨੂੰ **ਡਿਲੀਟ ਅਤੇ ਦੁਬਾਰਾ ਬਣਾਉਣਾ** ਪਵੇਗਾ।
-> - **ਡਿਲੀਸ਼ਨ ਨੁਕਸਾਨਦਾਇਕ ਹੈ।** ਕੈਪੇਬਿਲਿਟੀ ਹੋਸਟ ਨੂੰ ਮਿਟਾਉਣ ਨਾਲ ਏਜੰਟਾਂ ਦੀ ਫਾਇਲਾਂ,
->   ਗੱਲਬਾਤਾਂ, ਅਤੇ ਉਹਨਾਂ ਵੇਕਟਰ ਸਟੋਰਾਂ ਤੱਕ ਪਹੁੰਚ ਜੋ ਇਹ ਦਰਸਾ ਰਿਹਾ ਸੀ, ਹਟ ਜਾਂਦੀ ਹੈ।
+> **ਯਾਦ ਰੱਖਣ ਵਾਲੀਆਂ ਪਾਬੰਦੀਆਂ:**
+> - **ਹਰ ਸਕੋਪ ਲਈ ਇੱਕ capability host.** ਉਸੇ ਸਕੋਪ ਵਿੱਚ ਦੂਜਾ ਬਣਾਉਣ ਨਾਲ ਇਹ ਮਿਲਦਾ ਹੈ `409 Conflict`.
+> - **ਅੱਪਡੇਟ ਨਹੀਂ.** ਸੰਰਚਨਾ ਬਦਲਣ ਲਈ ਤੁਹਾਨੂੰ **ਮਿਟਾ ਕੇ ਮੁੜ ਬਣਾਉਣਾ** ਪਵੇਗਾ।
+> - **ਮਿਟਾਉਣ ਨਾਲ ਨੁਕਸਾਨ ਹੁੰਦਾ ਹੈ.** capability host ਮਿਟਾਉਣ ਨਾਲ ਏਜੰਟਾਂ ਦੀਆਂ ਫ਼ਾਈਲਾਂ,
+>   ਗੱਲਬਾਤਾਂ ਅਤੇ ਉਹਨਾਂ ਵੈਕਟਰ ਸਟੋਰਾਂ ਤੱਕ ਪਹੁੰਚ ਹਟ ਜਾਂਦੀ ਹੈ ਜਿਨ੍ਹਾਂ ਵੱਲ ਇਹ ਇਸ਼ਾਰਾ ਕਰਦਾ ਸੀ।
 
-### Verify it works
+### ਇਹ ਪੁਸ਼ਟੀ ਕਰੋ ਕਿ ਇਹ ਕੰਮ ਕਰਦਾ ਹੈ
 
-After configuration, run a test conversation and confirm that:
+ਸੰਰਚਨਾ ਤੋਂ ਬਾਅਦ, ਇੱਕ ਟੈਸਟ ਗੱਲਬਾਤ ਚਲਾਓ ਅਤੇ ਪੁਸ਼ਟੀ ਕਰੋ ਕਿ:
 
-- Conversations appear in **your Azure Cosmos DB**.
-- Uploaded files appear in **your Azure Storage account**.
-- Vector data appears in **your Azure AI Search index**.
-
----
-
-## 5. Memory & context management
-
-"Session management" (ਇੱਕ Hosted Agent ਫੀਚਰ) ਅਤੇ "ਕਿੱਥੇ threads ਸਟੋਰ ਕੀਤੇ ਜਾਂਦੇ ਹਨ" (ਇੱਕ Capability Host
-concern) ਮਿਲ ਕੇ ਤੁਹਾਡੇ ਏਜੰਟ ਨੂੰ **ਮੈਮੋਰੀ** ਦਿੰਦੇ ਹਨ:
-
-- A **thread** (conversation) holds the ordered turns of a chat. The Responses API threads calls
-  together via `previous_response_id` (ਤੁਸੀਂ ਇਹ Lesson 4 smoke tests ਵਿੱਚ ਵੇਖਿਆ ਸੀ).
-- On **basic setup**, thread/conversation state lives in Microsoft-managed storage.
-- On **standard setup**, that same state is persisted to **your Azure Cosmos DB** via
-  `threadStorageConnections` — ਤੁਹਾਨੂੰ ਟਿਕਾਊ, ਖੋਜਯੋਗ, ਸੁਵੈਰਣ ਗੱਲਬਾਤ ਇਤਿਹਾਸ ਦਿੰਦਾ ਹੈ.
-
-This is the difference between an agent that "remembers within a session" and an enterprise
-system where every conversation is retained in your own compliance boundary.
+- ਗੱਲਬਾਤਾਂ ਇੱਥੇ ਦਿਖਾਈ ਦਿੰਦੀਆਂ ਹਨ **ਤੁਹਾਡੇ Azure Cosmos DB ਵਿੱਚ**.
+- ਅੱਪਲੋਡ ਕੀਤੀਆਂ ਫ਼ਾਈਲਾਂ ਇੱਥੇ ਦਿਖਾਈ ਦਿੰਦੀਆਂ ਹਨ **ਤੁਹਾਡੇ Azure Storage ਖਾਤੇ ਵਿੱਚ**.
+- ਵੈਕਟਰ ਡੇਟਾ ਇੱਥੇ ਦਿਖਾਈ ਦਿੰਦਾ ਹੈ **ਤੁਹਾਡੇ Azure AI Search ਇੰਡੈਕਸ ਵਿੱਚ**.
 
 ---
 
-## 6. Governance & security checklist
+## 6. ਮੈਮੋਰੀ ਅਤੇ ਸੰਦਰਭ ਪ੍ਰਬੰਧਨ
 
-Use this checklist when promoting a hosted agent from prototype to production:
+"ਸੈਸ਼ਨ ਪ੍ਰਬੰਧਨ" (ਇੱਕ Hosted Agent ਵਿਸ਼ੇਸ਼ਤਾ) ਅਤੇ "ਥ੍ਰੈੱਡ ਕਿੱਥੇ ਸਟੋਰ ਕੀਤੇ ਜਾਂਦੇ ਹਨ" (ਇੱਕ Capability Host
+ਦੀ ਚਿੰਤਾ) ਮਿਲ ਕੇ ਤੁਹਾਡੇ ਏਜੰਟ ਨੂੰ **ਮੈਮੋਰੀ**:
 
-- [ ] **Decide basic vs standard setup** using the questions in §3 — document the decision.
-- [ ] **Data sovereignty:** if required, configure Capability Hosts so conversation history
-      (Cosmos DB), files (Storage), and vectors (AI Search) stay in your subscription/region.
-- [ ] **Private networking:** for standard setup, restrict traffic with Bring Your Own Virtual
-      Network so data cannot leave your network (this helps prevent data ਨਿਕਾਸ).
-- [ ] **RBAC:** grant least privilege. Creating capability hosts needs **Contributor** on the
-      Foundry account; assigning access to your Azure resources needs **User Access Administrator**
-or **Owner**.
-- [ ] **Hosted MCP tool governance:** review every MCP server your agent can call and set an
-      **approval mode** (see §7). Never expose an unreviewed external tool to a production agent.
-- [ ] **Observability:** confirm tracing/telemetry is on (Lesson 3) so you can audit tool calls.
-- [ ] **Cost:** BYO resources (Cosmos DB, AI Search, Storage) are billed to *ਤੁਹਾਡੇ* subscription —
-      size and monitor them. Basic setup folds storage into the managed service.
+- ਇੱਕ Foundry **ਗੱਲਬਾਤ** ਵਿਵਸਥਿਤ ਚੈਟ ਆਈਟਮਾਂ ਰੱਖਦੀ ਹੈ। ਵਿਕਲਪਕ ਤੌਰ 'ਤੇ, Responses API ਇਹ ਕਰ ਸਕਦੀ ਹੈ
+  ਕਾਲਾਂ ਨੂੰ ਲੜੀਵਾਰ ਜੋੜਨਾ `previous_response_id`, ਜਿਵੇਂ ਕਿ Lesson 4 ਦੇ ਸਮੋਕ ਟੈਸਟਾਂ ਵਿੱਚ। ਇਹ
+  ਮਨਮਾਨੀ ਪ੍ਰੋਸੈਸ ਸਥਿਤੀ ਸਟੋਰ ਕਰਨ ਜਾਂ ਪਿਛਲੀਆਂ ਸਾਰੀਆਂ ਚੈਟਾਂ ਯਾਦ ਰੱਖਣ ਦੇ ਬਰਾਬਰ ਨਹੀਂ ਹੈ।
+- ਵਿੱਚ **ਮੁੱਢਲੀ ਸੰਰਚਨਾ**, ਥ੍ਰੈੱਡ/ਦੀ ਗੱਲਬਾਤ ਸਥਿਤੀ Microsoft-ਪ੍ਰਬੰਧਿਤ ਸਟੋਰੇਜ ਵਿੱਚ ਰਹਿੰਦੀ ਹੈ।
+- ਵਿੱਚ **ਮਿਆਰੀ ਸੰਰਚਨਾ**, ਉਹੀ ਸਥਿਤੀ ਇੱਥੇ ਸੁਰੱਖਿਅਤ ਕੀਤੀ ਜਾਂਦੀ ਹੈ **ਤੁਹਾਡੇ Azure Cosmos DB ਵਿੱਚ** ਰਾਹੀਂ
+  `threadStorageConnections` — ਜਿਸ ਨਾਲ ਗੱਲਬਾਤ ਦਾ ਇਤਿਹਾਸ ਟਿਕਾਊ, ਪੁੱਛਗਿੱਛਯੋਗ ਅਤੇ ਤੁਹਾਡੇ ਨਿਯੰਤਰਣ ਹੇਠ ਰਹਿੰਦਾ ਹੈ।
+
+Lesson 4 ਦਾ **ChatKit ਥ੍ਰੈੱਡ** ਬੈਕਐਂਡ ਦੇ SQLite ਡੇਟਾਬੇਸ ਵਿੱਚ ਇੱਕ ਵੱਖਰਾ ਰਿਕਾਰਡ ਹੈ। ਇਸ ਦੇ
+ਹਾਲੀਆ ਆਈਟਮਾਂ ਅਗਲੀ ਬੇਨਤੀ 'ਤੇ ਮੁੜ ਚਲਾਈਆਂ ਜਾਂਦੀਆਂ ਹਨ। Capability Host **ਨਹੀਂ** ਉਸ
+ਡੇਟਾਬੇਸ, ਟ੍ਰੇਸ, MCP ਟ੍ਰੈਫ਼ਿਕ ਜਾਂ ਬਾਹਰੀ ਟੂਲ ਡੇਟਾ ਨੂੰ Cosmos DB ਵਿੱਚ ਲਿਜਾਂਦਾ। ਧਾਰਣ, ਪਹੁੰਚ ਅਤੇ ਮਿਟਾਉਣ ਦੀਆਂ ਨੀਤੀਆਂ ਬਣਾਉਂਦੇ ਸਮੇਂ ਇਹਨਾਂ ਕਾਪੀਆਂ
+ਦਾ ਵੱਖਰੇ ਤੌਰ 'ਤੇ ਹਿਸਾਬ ਰੱਖੋ।
+
+**ਲੰਬੇ ਸਮੇਂ ਦੀ ਮੈਮੋਰੀ (ਪੂਰਵਦਰਸ਼ਨ).** ਇੱਕ ਗੱਲਬਾਤ ਇੱਕ ਚੈਟ ਯਾਦ ਰੱਖਦੀ ਹੈ। ਵੱਖ-ਵੱਖ ਗੱਲਬਾਤਾਂ ਦੌਰਾਨ ਵਰਤੋਂਕਾਰ ਦੇ ਤੱਥ
+ਯਾਦ ਰੱਖਣ ਲਈ Foundry memory store ਵਰਤੋ, ਜਿਸ ਬਾਰੇ
+[Lesson 14](../lesson-14-memory-and-skills/README.md).
 
 ---
 
-## 7. Hosted MCP tools & approval workflows
+## 7. ਪ੍ਰਸ਼ਾਸਨ ਅਤੇ ਸੁਰੱਖਿਆ ਜਾਂਚ-ਸੂਚੀ
 
-The Developer Onboarding Agent in Lesson 4 already uses a **Hosted MCP tool** — the
-[Microsoft Learn MCP ਸਰਵਰ](https://learn.microsoft.com/api/mcp) — added with:
+Hosted Agent ਨੂੰ ਪ੍ਰੋਟੋਟਾਈਪ ਤੋਂ ਉਤਪਾਦਨ ਵਿੱਚ ਲਿਜਾਂਦੇ ਸਮੇਂ ਇਹ ਜਾਂਚ-ਸੂਚੀ ਵਰਤੋ:
+
+- [ ] **ਏਜੰਟ ਦੀ ਕਿਸਮ ਅਤੇ ਰਨਟਾਈਮ ਦੀ ਚੋਣ ਦਰਜ ਕਰੋ;** ਪੂਰਵਦਰਸ਼ਨ ਵਾਲੇ ਰਨਟਾਈਮ, ਜਿਵੇਂ ਕਿ
+      Microsoft Copilot harness **(ਪੂਰਵਦਰਸ਼ਨ)** ਨੂੰ Foundry ਵਿੱਚ, ਉਤਪਾਦਨ ਵਿੱਚ ਨਾ ਵਰਤੋ।
+- [ ] **ਮੁੱਢਲੀ ਜਾਂ ਮਿਆਰੀ ਸੰਰਚਨਾ ਚੁਣੋ** §4 ਵਿੱਚ ਦਿੱਤੇ ਸਵਾਲਾਂ ਦੇ ਆਧਾਰ 'ਤੇ—ਫ਼ੈਸਲਾ ਦਰਜ ਕਰੋ।
+- [ ] **ਡੇਟਾ ਦੀ ਸਰਵਭੌਮਤਾ:** ਜੇ ਲੋੜੀਂਦੀ ਹੋਵੇ, ਤਾਂ Capability Hosts ਨੂੰ ਇਸ ਤਰ੍ਹਾਂ ਸੰਰਚਿਤ ਕਰੋ ਕਿ ਗੱਲਬਾਤ ਦਾ ਇਤਿਹਾਸ
+      (Cosmos DB)ਵਿੱਚ, ਫ਼ਾਈਲਾਂ (Storage)ਵਿੱਚ, ਅਤੇ ਵੈਕਟਰ (AI Search) ਤੁਹਾਡੇ ਸਬਸਕ੍ਰਿਪਸ਼ਨ/ਦੇ ਖੇਤਰ ਵਿੱਚ ਹੀ ਰਹਿਣ।
+- [ ] **ਨਿੱਜੀ ਨੈੱਟਵਰਕਿੰਗ:** ਮੁੱਢਲੀ ਜਾਂ
+      ਮਿਆਰੀ ਸੰਰਚਨਾ ਲਈ ਸਮਰਥਿਤ BYO ਵਰਚੁਅਲ-ਨੈੱਟਵਰਕ ਸੰਰਚਨਾ ਚੁਣੋ, ਅਤੇ ਇਹ ਮੰਨਣ ਦੀ ਬਜਾਏ ਕਿ ਸਾਰਾ ਟੂਲ ਟ੍ਰੈਫ਼ਿਕ ਤੁਹਾਡੇ ਨੈੱਟਵਰਕ
+      ਦੇ ਅੰਦਰ ਹੀ ਰਹਿੰਦਾ ਹੈ, ਬਾਹਰ ਜਾਣ ਵਾਲੀਆਂ ਨਿਰਭਰਤਾਵਾਂ ਦੀ ਸਮੀਖਿਆ ਕਰੋ।
+- [ ] **RBAC:** ਘੱਟੋ-ਘੱਟ ਲੋੜੀਂਦੀਆਂ ਅਨੁਮਤੀਆਂ ਦਿਓ। capability hosts ਬਣਾਉਣ ਲਈ ਲੋੜੀਂਦਾ ਹੈ **Contributor** Foundry ਖਾਤੇ 'ਤੇ; ਤੁਹਾਡੇ Azure ਸਰੋਤਾਂ ਤੱਕ ਪਹੁੰਚ ਦੇਣ ਲਈ ਲੋੜੀਂਦਾ ਹੈ
+      Foundry ਖਾਤੇ 'ਤੇ; ਤੁਹਾਡੇ Azure ਸਰੋਤਾਂ ਤੱਕ ਪਹੁੰਚ ਦੇਣ ਲਈ ਲੋੜੀਂਦਾ ਹੈ **User Access Administrator**
+      ਜਾਂ **Owner**.
+- [ ] **Hosted MCP ਟੂਲ ਪ੍ਰਸ਼ਾਸਨ:** ਉਹਨਾਂ ਸਾਰੇ MCP ਸਰਵਰਾਂ ਦੀ ਸਮੀਖਿਆ ਕਰੋ ਜਿਨ੍ਹਾਂ ਨੂੰ ਤੁਹਾਡਾ ਏਜੰਟ ਕਾਲ ਕਰ ਸਕਦਾ ਹੈ ਅਤੇ ਇੱਕ
+      **ਮਨਜ਼ੂਰੀ ਮੋਡ** (§8 ਵੇਖੋ)ਸੈੱਟ ਕਰੋ। ਕਿਸੇ ਗੈਰ-ਸਮੀਖਿਆਸ਼ੁਦਾ ਬਾਹਰੀ ਟੂਲ ਨੂੰ ਉਤਪਾਦਨ ਏਜੰਟ ਸਾਹਮਣੇ ਕਦੇ ਨਾ ਰੱਖੋ।
+- [ ] **ਨਿਗਰਾਨੀਯੋਗਤਾ:** ਪੁਸ਼ਟੀ ਕਰੋ ਕਿ ਟ੍ਰੇਸਿੰਗ/ਟੈਲੀਮੈਟਰੀ ਚਾਲੂ ਹੈ (Lesson 3) ਤਾਂ ਜੋ ਤੁਸੀਂ ਟੂਲ ਕਾਲਾਂ ਦਾ ਆਡਿਟ ਕਰ ਸਕੋ।
+- [ ] **ਲਾਗਤ:** BYO ਸਰੋਤਾਂ (Cosmos DB, AI Search, Storage) ਦਾ ਬਿਲ *ਤੁਹਾਡੀ* ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਨੂੰ ਆਵੇਗਾ—
+      ਉਹਨਾਂ ਦਾ ਆਕਾਰ ਨਿਰਧਾਰਤ ਕਰੋ ਅਤੇ ਨਿਗਰਾਨੀ ਕਰੋ। ਮੁੱਢਲੀ ਸੰਰਚਨਾ ਵਿੱਚ ਸਟੋਰੇਜ ਪ੍ਰਬੰਧਿਤ ਸੇਵਾ ਵਿੱਚ ਸ਼ਾਮਲ ਹੁੰਦੀ ਹੈ।
+
+---
+
+## 8. Hosted MCP ਟੂਲ ਅਤੇ ਮਨਜ਼ੂਰੀ ਵਰਕਫ਼ਲੋ
+
+Lesson 4 ਵਿੱਚ Developer Onboarding Agent ਪਹਿਲਾਂ ਹੀ ਇੱਕ **Hosted MCP ਟੂਲ** ਵਰਤਦਾ ਹੈ—
+[Microsoft Learn MCP server](https://learn.microsoft.com/en-us/training/support/mcp) —ਜੋ ਇਸ ਤਰ੍ਹਾਂ ਜੋੜਿਆ ਗਿਆ ਹੈ:
 
 ```python
 client.get_mcp_tool(
-    name="Microsoft Learn MCP",
+    name="microsoft_learn",
     url="https://learn.microsoft.com/api/mcp",
     approval_mode="never_require",
 )
 ```
 
-The **Model Context Protocol (MCP)** is an open standard that lets an agent discover and call
-external tools over a uniform interface. **Hosted MCP tools** let Foundry call an MCP server on the
-agent's behalf. Two governance levers matter in production:
+The **Model Context Protocol (MCP)** ਇੱਕ ਖੁੱਲ੍ਹਾ ਮਿਆਰ ਹੈ, ਜੋ ਏਜੰਟ ਨੂੰ ਖੋਜਣ ਅਤੇ ਕਾਲ ਕਰਨ ਦਿੰਦਾ ਹੈ
+ਇੱਕਸਾਰ ਇੰਟਰਫ਼ੇਸ ਰਾਹੀਂ ਬਾਹਰੀ ਟੂਲ। **Hosted MCP ਟੂਲ** Foundry ਨੂੰ ਇੱਕ MCP ਸਰਵਰ ਨੂੰ
+ਏਜੰਟ ਦੀ ਤਰਫ਼ੋਂ ਕਾਲ ਕਰਨ ਦਿੰਦੇ ਹਨ। ਉਤਪਾਦਨ ਵਿੱਚ ਪ੍ਰਸ਼ਾਸਨ ਦੇ ਦੋ ਨਿਯੰਤਰਣ ਮਹੱਤਵਪੂਰਨ ਹਨ:
 
-- **`approval_mode`** — controls whether a human/caller must approve each tool invocation.
-  - `never_require` is convenient for a trusted, read-only server like Microsoft Learn.
-  - For servers that can **write** or reach sensitive systems, require approval so a call is
-    reviewed before it executes. This is your **approval workflow**.
-- **Server allow-listing** — only connect MCP servers you have reviewed and trust. Treat an MCP
-  URL like any other production dependency.
+- **`approval_mode`** — ਇਹ ਨਿਰਧਾਰਤ ਕਰਦਾ ਹੈ ਕਿ ਮਨੁੱਖੀ/ਕਾਲਰ ਨੂੰ ਹਰ ਟੂਲ ਕਾਲ ਦੀ ਮਨਜ਼ੂਰੀ ਦੇਣੀ ਲਾਜ਼ਮੀ ਹੈ ਜਾਂ ਨਹੀਂ।
+  - `never_require` Microsoft Learn ਵਰਗੇ ਭਰੋਸੇਯੋਗ, ਸਿਰਫ਼-ਪੜ੍ਹਨ ਵਾਲੇ ਸਰਵਰ ਲਈ ਇਹ ਸੁਵਿਧਾਜਨਕ ਹੈ।
+  - ਜਿਹੜੇ ਸਰਵਰ **ਲਿਖ ਸਕਦੇ ਹਨ** ਜਾਂ ਸੰਵੇਦਨਸ਼ੀਲ ਸਿਸਟਮਾਂ ਤੱਕ ਪਹੁੰਚਦੇ ਹਨ, ਉਹਨਾਂ ਲਈ ਮਨਜ਼ੂਰੀ ਲਾਜ਼ਮੀ ਕਰੋ ਤਾਂ ਜੋ ਕਾਲ
+    ਚੱਲਣ ਤੋਂ ਪਹਿਲਾਂ ਸਮੀਖਿਆ ਕੀਤੀ ਜਾਵੇ। ਇਹ ਤੁਹਾਡਾ **ਮਨਜ਼ੂਰੀ ਵਰਕਫ਼ਲੋ**.
+- **ਸਰਵਰ ਮਨਜ਼ੂਰ-ਸੂਚੀ** — ਸਿਰਫ਼ ਉਹਨਾਂ MCP ਸਰਵਰਾਂ ਨਾਲ ਕਨੈਕਟ ਕਰੋ ਜਿਨ੍ਹਾਂ ਦੀ ਤੁਸੀਂ ਸਮੀਖਿਆ ਕੀਤੀ ਹੈ ਅਤੇ ਜਿਨ੍ਹਾਂ 'ਤੇ ਭਰੋਸਾ ਕਰਦੇ ਹੋ। ਕਿਸੇ MCP
+  URL ਨੂੰ ਹੋਰ ਉਤਪਾਦਨ ਨਿਰਭਰਤਾਵਾਂ ਵਾਂਗ ਸਮਝੋ।
 
-> **Try it:** change the Lesson 4 agent's `approval_mode` to require approval, redeploy, and
-> observe how tool calls now pause for confirmation before running.
-
----
-
-## Hands-on exercises
-
-1. **Classify a scenario.** For each of these, decide *basic* or *standard* setup and justify it:
-   (a) ਇੱਕ ਹੈਕਥੌਨ ਡੈਮੋ, (b) ਇੱਕ ਹੇਲਥਕੇਅਰ ਓਨਬੋਰਡਿੰਗ ਸਹਾਇਕ ਜੋ PII ਸੰਭਾਲਦਾ ਹੈ, (c) ਇੱਕ ਆਂਤਰਿਕ
-   FAQ bot, (d) a bank agent that must keep all data in-region.
-2. **Map the storage.** For the Lesson 4 agent, list which capability-host property would store
-   its (a) chat history, (b) uploaded employee files, (c) vector embeddings.
-3. **Design an approval workflow.** Add a hypothetical "create Jira ticket" MCP tool to the agent.
-   What `approval_mode` would you use and why?
-4. **ਲਾਗਤ ਤਰਕ-ਵਿਚਾਰ।** ਬੇਸਿਕ ਤੋਂ
-   ਸਟੈਂਡਰਡ ਸੈਟਅੱਪ 'ਤੇ ਜਾਣ ਦੇ ਲਾਗਤ ਪ੍ਰਭਾਵ, ਇੱਕ ਉੱਚ-ਟ੍ਰੈਫਿਕ ਏਜੰਟ ਲਈ, ਬਾਰੇ ਦੋ ਜਾਂ ਤਿੰਨ ਵਾਕ ਲਿਖੋ.
+> **ਡਿਜ਼ਾਈਨ ਅਭਿਆਸ:** ਕਾਗਜ਼ 'ਤੇ ਨੀਤੀ ਨੂੰ ਬਦਲ ਕੇ `always_require`ਕਰੋ। ਤੁਸੀਂ ਕਿੱਥੇ ਦਿਖਾਓਗੇ
+> ਟੂਲ ਦਾ ਨਾਮ ਅਤੇ ਆਰਗੂਮੈਂਟ, ਸਮੀਖਿਆਕਾਰ ਦੀ ਪਛਾਣ ਦੀ ਪੁਸ਼ਟੀ ਕਿਵੇਂ ਕਰੋਗੇ, ਅਤੇ ਉਸਦੀ ਮਨਜ਼ੂਰੀ ਜਾਂ ਅਸਵੀਕ੍ਰਿਤੀ
+> ਏਜੰਟ ਨੂੰ ਵਾਪਸ ਕਿਵੇਂ ਭੇਜੋਗੇ? Lesson 4 ਦਾ ਸਿਰਫ਼-ਟੈਕਸਟ ChatKit ਅਡੈਪਟਰ **ਨਹੀਂ** ਉਸ ਆਉਣ-ਜਾਣ ਵਾਲੇ ਪ੍ਰਵਾਹ ਨੂੰ ਲਾਗੂ ਕਰਦਾ;
+> ਸਿਰਫ਼ ਫ਼ਲੈਗ ਬਦਲਣ ਨਾਲ ਪੁਸ਼ਟੀਕਰਨ UI ਨਹੀਂ ਬਣੇਗਾ।
 
 ---
 
-## Resources
+## ਕੀ ਤਸਦੀਕ ਕੀਤਾ ਗਿਆ
 
-- [ਕੈਪੇਬਿਲਿਟੀ ਹੋਸਟ — Microsoft Foundry](https://learn.microsoft.com/azure/foundry/agents/concepts/capability-hosts)
-- [ਸਟੈਂਡਰਡ ਏਜੰਟ ਸੈਟਅੱਪ (ਬਿਲਟ-ਇਨ ਐਂਟਰਪ੍ਰਾਈਜ਼ ਤਿਆਰੀ)](https://learn.microsoft.com/azure/foundry/agents/concepts/standard-agent-setup)
+10 ਦਸੰਬਰ 2026 ਨੂੰ ਜਾਂਚਿਆ ਗਿਆ, `azd` 1.40.2 ਅਤੇ `azure.ai.agents` 1.3.1 ਨਾਲ, ਇੱਕ ਅਸਥਾਈ
+Microsoft Foundry ਪ੍ਰੋਜੈਕਟ ਉੱਤੇ, Lesson 4 ਦੇ ਏਜੰਟ ਦੀ ਵਰਤੋਂ ਕਰਕੇ।
 
-- [ਆਪਣੇ ਖੁਦ ਦੇ ਸਰੋਤਾਂ ਦੀ ਵਰਤੋਂ ਕਰੋ](https://learn.microsoft.com/azure/foundry/agents/how-to/use-your-own-resources)
-
-- [ਆਪਣਾ ਏਜੰਟ ਵਾਤਾਵਰਣ ਸੈੱਟ ਕਰੋ (ਬੇਸਿਕ ਬਨਾਮ ਸਟੈਂਡਰਡ)](https://learn.microsoft.com/azure/foundry/agents/environment-setup)
-- [Foundry Agent Service ਲਈ ਨਿੱਜੀ ਨੈਟਵਰਕਿੰਗ ਸੈੱਟ ਕਰੋ](https://learn.microsoft.com/azure/foundry/agents/how-to/virtual-networks)
-- [ਆਪਣੇ ਪ੍ਰੋਜੈਕਟ ਵਿੱਚ ਇੱਕ ਕਨੈਕਸ਼ਨ ਜੋੜੋ](https://learn.microsoft.com/azure/foundry/how-to/connections-add)
-- [Microsoft Learn MCP ਸਰਵਰ](https://learn.microsoft.com/training/support/mcp)
-- [ਮਾਡਲ ਸੰਦਰਭ ਪ੍ਰੋਟੋਕੋਲ](https://modelcontextprotocol.io/)
+- **ਲਾਈਵ ਚਲਾਇਆ:** `azd ai agent endpoint show`, `files list`, `monitor`, `sessions stop`, `sessions delete` ਅਤੇ `delete --force`.
+- **CLI ਦੀ ਬਜਾਏ SDK ਰਾਹੀਂ ਲਾਈਵ ਚਲਾਇਆ:** ਸੈਸ਼ਨ ਬਣਾਉਣ, ਸੂਚੀਬੱਧ ਕਰਨ ਅਤੇ ਦਿਖਾਉਣ ਲਈ। ਟੈਸਟ ਮਸ਼ੀਨ 'ਤੇ ਸਾਈਨ-ਇਨ ਦੀ ਦੇਰੀ ਕਾਰਨ, ਇਸਦੇ ਸਮਾਨ
+  ਟੈਸਟ ਮਸ਼ੀਨ 'ਤੇ ਕਮਾਂਡਾਂ `azd ai agent sessions create`, `list` ਅਤੇ `show` ਕਾਲਾਂ ਕਦੇ-ਕਦੇ ਅਸਫਲ ਹੋਈਆਂ, ਇਸ ਲਈ
+  ਵਿੱਚ ਦਿੱਤੀਆਂ ਸਹੀ ਕਮਾਂਡਾਂ [ਤੈਨਾਤ ਕੀਤੇ Hosted Agent ਦਾ ਸੰਚਾਲਨ](#operate-a-deployed-hosted-agent) ਨਹੀਂ ਹਨ
+  ਉਹਨਾਂ ਤਿੰਨ ਸਬਕਮਾਂਡਾਂ ਲਈ ਲਾਈਵ-ਤਸਦੀਕਸ਼ੁਦਾ (ਹਾਲਾਂਕਿ ਇਹ CLI ਮਦਦ ਵਿੱਚ ਮੌਜੂਦ ਹਨ).
+- **ਨਹੀਂ ਚਲਾਇਆ:** Capability Hosts ਵਾਲੀ ਮਿਆਰੀ ਸੰਰਚਨਾ (ਭਾਗ 3 ਤੋਂ 5)ਵਿੱਚ, ਆਪਣੇ ਸਟੋਰੇਜ ਦੀ ਵਰਤੋਂ ਅਤੇ
+  ਪ੍ਰਸ਼ਾਸਨ ਜਾਂਚ-ਸੂਚੀ। ਇਹਨਾਂ ਭਾਗਾਂ ਨੂੰ ਡਿਜ਼ਾਈਨ ਮਾਰਗਦਰਸ਼ਨ ਸਮਝੋ, ਅਤੇ ਆਪਣੇ ਮਾਹੌਲ ਵਿੱਚ ਚਲਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਹਰ ਕਮਾਂਡ ਦੀ ਲਿੰਕ ਕੀਤੇ
+  Learn ਪੰਨੇ ਨਾਲ ਜਾਂਚ ਕਰੋ।
 
 ---
 
-**ਪਿਛਲਾ:** [ਪਾਠ 4 — ਏਜੰਟ ਡਿਪਲਾਇਮੈਂਟ](../lesson-4-agentdeployment/README.md) &nbsp;·&nbsp; **ਅਗਲਾ:** [ਪਾਠ 6 — Microsoft ਟੂਲਬਾਕਸ](../lesson-6-toolbox/README.md)
+## ਵਿਹਾਰਕ ਅਭਿਆਸ
+
+1. **ਇੱਕ ਦ੍ਰਿਸ਼ ਦੀ ਵਰਗੀਕਰਨ ਕਰੋ.** ਇਹਨਾਂ ਵਿੱਚੋਂ ਹਰ ਇੱਕ ਲਈ ਫ਼ੈਸਲਾ ਕਰੋ ਕਿ *ਮੁੱਢਲੀ* ਜਾਂ *ਮਿਆਰੀ* ਸੰਰਚਨਾ ਢੁੱਕਵੀਂ ਹੈ ਅਤੇ ਕਾਰਨ ਦੱਸੋ:
+   (a) ਹੈਕਾਥਾਨ ਡੈਮੋ, (b) PII ਸੰਭਾਲਣ ਵਾਲਾ ਸਿਹਤ-ਸੇਵਾ ਆਨਬੋਰਡਿੰਗ ਸਹਾਇਕ, (c) ਅੰਦਰੂਨੀ
+   FAQ ਬੋਟ, (d) ਇੱਕ ਬੈਂਕ ਏਜੰਟ ਜਿਸ ਨੂੰ ਸਾਰਾ ਡੇਟਾ ਖੇਤਰ ਦੇ ਅੰਦਰ ਰੱਖਣਾ ਲਾਜ਼ਮੀ ਹੈ।
+2. **ਸਟੋਰੇਜ ਦਾ ਨਕਸ਼ਾ ਬਣਾਓ.** Lesson 4 ਦੇ ਏਜੰਟ ਲਈ, ਸੂਚੀ ਬਣਾਓ ਕਿ ਕਿਹੜੀ capability-host ਵਿਸ਼ੇਸ਼ਤਾ ਇਹ ਸਟੋਰ ਕਰੇਗੀ
+   ਇਸਦੀ (a) ਚੈਟ ਹਿਸਟਰੀ, (b) ਅੱਪਲੋਡ ਕੀਤੀਆਂ ਕਰਮਚਾਰੀ ਫ਼ਾਈਲਾਂ, (c) ਵੈਕਟਰ ਐਮਬੈਡਿੰਗਾਂ।
+3. **ਮਨਜ਼ੂਰੀ ਵਰਕਫ਼ਲੋ ਡਿਜ਼ਾਈਨ ਕਰੋ.** ਏਜੰਟ ਵਿੱਚ ਇੱਕ ਕਾਲਪਨਿਕ "Jira ਟਿਕਟ ਬਣਾਓ" MCP ਟੂਲ ਸ਼ਾਮਲ ਕਰੋ।
+   ਤੁਸੀਂ `approval_mode` ਕੀ ਵਰਤੋਗੇ ਅਤੇ ਕਿਉਂ?
+4. **ਲਾਗਤ ਦਾ ਲੈਣ-ਦੇਣ.** ਵੱਧ ਟ੍ਰੈਫ਼ਿਕ ਵਾਲੇ ਏਜੰਟ ਲਈ ਮੁੱਢਲੀ ਤੋਂ
+   ਮਿਆਰੀ ਸੰਰਚਨਾ ਵੱਲ ਜਾਣ ਦੀ ਲਾਗਤ ਸੰਬੰਧੀ ਪ੍ਰਭਾਵਾਂ ਬਾਰੇ ਦੋ ਜਾਂ ਤਿੰਨ ਵਾਕ ਲਿਖੋ।
+5. **ਇੱਕ ਦ੍ਰਿਸ਼ ਦੀ ਵਰਗੀਕਰਨ ਕਰੋ: prompt agent, prompt agent + Copilot harness, ਜਾਂ hosted agent.**
+   ਇਹਨਾਂ ਲਈ ਚੁਣੋ: (a) ਸਮਰਥਿਤ ਖੋਜ ਟੂਲਾਂ ਵਾਲਾ FAQ, (b) ਇੱਕ ਸਿਰਫ਼-ਪੂਰਵਦਰਸ਼ਨ ਪ੍ਰਯੋਗ ਜੋ ਖੋਜ ਕਰਦਾ ਹੈ
+   skills ਅਤੇ shell ਕਮਾਂਡਾਂ ਨਾਲ ਫ਼ਾਈਲਾਂ ਵਿੱਚ, ਅਤੇ (c) ਇੱਕ ਉਤਪਾਦਨ ਆਨਬੋਰਡਿੰਗ ਵਰਕਫ਼ਲੋ ਜਿਸ ਵਿੱਚ ਕਸਟਮ
+   ਮਿਡਲਵੇਅਰ, ਮਨਜ਼ੂਰੀਆਂ ਅਤੇ ਮਾਹਰਾਂ ਨੂੰ ਸੌਂਪਣਾ ਸ਼ਾਮਲ ਹੈ। ਸਮਝਾਓ ਕਿ ਆਰਕੇਸਟ੍ਰੇਸ਼ਨ ਦੀ ਮਾਲਕੀ ਕਿਸ ਕੋਲ ਹੈ ਅਤੇ ਕਿਉਂ
+   Microsoft Copilot harness **(ਪੂਰਵਦਰਸ਼ਨ)** Foundry ਵਿੱਚ ਉਤਪਾਦਨ ਲਈ ਢੁੱਕਵਾਂ ਵਿਕਲਪ ਨਹੀਂ ਹੈ।
+
+---
+
+## ਸਰੋਤ
+
+- [ਮਿਆਰੀ ਸੰਰਚਨਾ ਲਈ Bicep ਟੈਂਪਲੇਟ ਅਤੇ ਪੂਰਵ-ਲੋੜਾਂ](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/41-standard-agent-setup)
+- [Capability hosts — Microsoft Foundry](https://learn.microsoft.com/azure/foundry/agents/concepts/capability-hosts)
+- [ਮਿਆਰੀ ਏਜੰਟ ਸੰਰਚਨਾ (ਅੰਦਰੂਨੀ ਉੱਦਮ ਲਈ ਤਿਆਰੀ ਬਿਲਟ-ਇਨ)](https://learn.microsoft.com/azure/foundry/agents/concepts/standard-agent-setup)
+- [ਆਪਣੇ ਸਰੋਤ ਵਰਤੋ](https://learn.microsoft.com/azure/foundry/agents/how-to/use-your-own-resources)
+- [ਆਪਣਾ ਏਜੰਟ ਮਾਹੌਲ ਸੈੱਟ ਅੱਪ ਕਰੋ (ਮੁੱਢਲੀ ਬਨਾਮ ਮਿਆਰੀ)](https://learn.microsoft.com/azure/foundry/agents/environment-setup)
+- [Foundry ਲਈ ਨਿੱਜੀ ਨੈੱਟਵਰਕਿੰਗ ਸੈੱਟ ਅੱਪ ਕਰੋ](https://learn.microsoft.com/azure/foundry/agents/how-to/virtual-networks)
+- [ਆਪਣੇ ਪ੍ਰੋਜੈਕਟ ਨਾਲ ਇੱਕ ਕਨੈਕਸ਼ਨ ਜੋੜੋ](https://learn.microsoft.com/azure/foundry/how-to/connections-add)
+- [Microsoft Learn MCP server](https://learn.microsoft.com/training/support/mcp)
+- [Model Context Protocol](https://modelcontextprotocol.io/)
+- [Foundry Agent Service ਬਾਰੇ ਸੰਖੇਪ ਜਾਣਕਾਰੀ](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Foundry Agent Service ਵਿੱਚ prompt agents](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [prompt agents ਨਾਲ Microsoft Copilot harness ਵਰਤੋ (ਪੂਰਵਦਰਸ਼ਨ)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Microsoft Copilot harness ਦੀ ਘੋਸ਼ਣਾ ਅਤੇ hosted-agent ਦੀ ਲਚਕਤਾ](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Copilot Studio ਵਿੱਚ Microsoft Copilot harness ਨਾਲ ਚੱਲਣ ਵਾਲੇ ਏਜੰਟ](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Microsoft 365 Copilot ਲਈ declarative ਅਤੇ custom engine ਏਜੰਟਾਂ ਦੀ ਤੁਲਨਾ ਕਰੋ](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Foundry Agent Service ਨਾਲ Microsoft Agent Framework ਦਾ ਏਕੀਕਰਨ](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [ਲੰਬੇ ਸਮੇਂ ਤੱਕ ਚੱਲਣ ਵਾਲੇ hosted agents ਲਈ ਲਚਕਤਾ](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/long-running-agent-resilience)
+- [Foundry Agent Service ਲਈ ਨੈੱਟਵਰਕਿੰਗ ਵਿਕਲਪ](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/networking-options)
+- [ਆਪਣੇ AKS ਕਲੱਸਟਰ 'ਤੇ Hosted Agent (ਪੂਰਵਦਰਸ਼ਨ)](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-own-aks) — ਵੇਖੋ [Lesson 8](../lesson-8-hosted-agents-on-aks/README.md)
+- [Copilot Studio ਵਿੱਚ harnesses](https://learn.microsoft.com/en-us/microsoft-copilot-studio/harnesses-overview)
+- [Copilot Studio ਵਿੱਚ Microsoft Copilot harness 'ਤੇ ਅੱਪਗ੍ਰੇਡ ਕਰੋ (ਪੂਰਵਦਰਸ਼ਨ)](https://learn.microsoft.com/en-us/microsoft-copilot-studio/upgrade-to-microsoft-copilot-from-standard-harness)
+
+---
+
+**ਸਫ਼ਾਈ:** ਜੇ ਤੁਸੀਂ ਇੱਕ ਸਮਰਪਿਤ ਲੈਬ ਬਣਾਈ ਸੀ, ਤਾਂ ਇਸਦੇ ਸਰੋਤਾਂ ਦੀ ਸਮੀਖਿਆ ਕਰੋ ਅਤੇ ਲੈਬ
+resource group ਨੂੰ ਕੰਮ ਮੁਕੰਮਲ ਹੋਣ 'ਤੇ ਮਿਟਾਓ। ਸਿਰਫ਼ ਏਜੰਟ ਮਿਟਾਉਣ ਨਾਲ ਇਸਦੇ BYO
+ਖੋਜ, ਡੇਟਾਬੇਸ, ਸਟੋਰੇਜ ਜਾਂ ਨਿਗਰਾਨੀ ਸਰੋਤਾਂ ਦੇ ਬਿਲ ਆਉਣੇ ਬੰਦ ਨਹੀਂ ਹੁੰਦੇ। ਸਾਂਝੇ ਸਰੋਤ ਨਾ ਮਿਟਾਓ।
+
+**ਪਿਛਲਾ:** [Lesson 4 — ਏਜੰਟ ਤੈਨਾਤੀ](../lesson-4-agentdeployment/README.md) &nbsp;·&nbsp; **ਅਗਲਾ:** [Lesson 6 — Microsoft Toolbox](../lesson-6-toolbox/README.md)
 
 ---
 
