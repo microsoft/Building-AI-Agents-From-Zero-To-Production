@@ -1,43 +1,56 @@
-# 마이그레이션 가이드 — Microsoft Foundry 에이전트 프레임워크 (2026년 7월)
+# 마이그레이션 가이드 — Microsoft Foundry Agent Framework (2026년 7월)
 
-이 가이드는 과정 샘플이 원래 작성된 SDK 표면을
-현재 <strong>공개된</strong> Microsoft Agent Framework 패키지에 매핑합니다. 아래의 모든 매핑 및
-시그니처는 설치된 패키지
-(`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`)를 인트로스펙션하여 검증되었습니다.
+이 가이드는 과정 샘플이 처음 작성될 당시 기준으로 삼았던 SDK 표면을
+다음에서 사용되는 Microsoft Agent Framework 패키지에 대응시킵니다: **2026년 7월 마이그레이션**. 각 매핑과
+아래 서명은 당시 설치된 패키지를 조사해 검증한 것입니다
+(`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **중요한 이유:** <strong>Microsoft Foundry</strong>로 리브랜딩하면서 클라이언트 표면이
-> `agent_framework.azure` (이전 `AzureAI*` 클래스)에서 **`agent_framework.foundry`**
-> (`FoundryChatClient`, `FoundryAgent`)로 이동했습니다. 이전 최상위 호스팅 도구 클래스
-> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`)는 제거되었으며; 호스팅된
-> 도구는 이제 클라이언트에서 `get_*_tool(...)` 팩토리 메서드를 통해 생성됩니다.
+> **SDK 스냅샷이며, 최신 API 참조 문서가 아닙니다.** 루트 `requirements.txt` 은 이제 이 기록된 마이그레이션 당시보다 최신 버전의
+> 패키지를 선택합니다. 과정 환경에서는 이 내용을 사용하고, 업데이트하기 전에
+> 다음 문서를 참고하세요: [현재 Foundry 통합 참조 문서](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> 및 [모델 공급자 참조 문서](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
+> SDK 호출을 업데이트하기 전에. 아래의 이전/이후 스니펫은 과거의 마이그레이션 예시입니다.
+
+현재 과정을 위해서는 다음에 구성 요소 패키지를 설치하세요: [requirements.txt](../../requirements.txt).
+특히 아래 표에 있는 예전 `client.get_toolbox()` 호출을 그대로 옮기지 마세요:
+다음을 사용하세요: [실행 가능한 Toolbox 소비자](../../lesson-6-toolbox/toolbox_agent.py).
+로컬 프레임워크 에이전트 대신 버전이 지정된 에이전트 리소스를 사용하려면 다음을 비교하세요:
+[저장된 프롬프트 및 관리형 하네스 예시](./lesson-2-agent-development/saved-agents/README.md)
+와 [호스팅 런타임](./lesson-4-agentdeployment/README.md).
+
+> **중요한 이유:** 브랜드가 다음으로 변경되면서 **Microsoft Foundry**, 클라이언트 표면이 바뀌었습니다
+> 다음에서 `agent_framework.azure` (기존 `AzureAI*` 클래스로) 다음으로 **`agent_framework.foundry`**
+> (`FoundryChatClient`, `FoundryAgent`). 기존의 최상위 호스팅 도구 클래스는
+> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) 제거되었으며, 호스팅
+> 도구는 이제 생성됩니다 <strong>클라이언트에서</strong> 다음 방법을 통해 `get_*_tool(...)` 팩터리 메서드.
 
 ---
 
-## 1. 임포트 및 클라이언트 매핑
+## 1. 가져오기 및 클라이언트 매핑
 
-| 이전 (과정 샘플) | 새 (Microsoft Foundry) |
+| 이전 (과정 샘플) | 신규 (Microsoft Foundry) |
 |----------------------|-------------------------|
 | `from agent_framework.azure import AzureAIClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureAIAgentClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureOpenAIChatClient` | `from agent_framework.foundry import FoundryChatClient` |
-| `from agent_framework import ChatAgent` | `client.as_agent(...)` → `Agent` 반환 |
+| `from agent_framework import ChatAgent` | `client.as_agent(...)` → 반환값 `Agent` |
 | `from agent_framework import HostedMCPTool` | `client.get_mcp_tool(...)` |
 | `from agent_framework import HostedFileSearchTool, HostedVectorStoreContent` | `client.get_file_search_tool(vector_store_ids=[...])` |
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
-| `MCPStreamableHTTPTool` (클라이언트 측 MCP) | 변경 없음 — 계속 `from agent_framework import MCPStreamableHTTPTool` |
+| `MCPStreamableHTTPTool` (클라이언트 측 MCP) | 변경 없음 — 여전히 `from agent_framework import MCPStreamableHTTPTool` |
 
-**자격 증명 매개변수 이름 변경:** 이전 클라이언트는 `async_credential=...`를 사용했지만;
-`FoundryChatClient`는 `credential=...`를 사용합니다.
+**자격 증명 매개변수 이름 변경:** 기존 클라이언트는 다음을 받았습니다: `async_credential=...`;
+`FoundryChatClient` 은 다음을 받습니다: `credential=...`.
 
 ---
 
-## 2. 검증된 시그니처
+## 2. 검증된 서명
 
 ```python
 FoundryChatClient(
-    *, project_endpoint: str | None = None,   # 또는 AZURE_AI_PROJECT_ENDPOINT 설정
+    *, project_endpoint: str | None = None,   # or set AZURE_AI_PROJECT_ENDPOINT
     project_client: AIProjectClient | None = None,
-    model: str | None = None,                 # 또는 모델 환경 변수 설정
+    model: str | None = None,                 # or set the model env var
     credential=None, ...
 )
 
@@ -51,13 +64,13 @@ client.get_mcp_tool(*, name: str, url: str | None = None,
                     approval_mode: "always_require" | "never_require" | dict | None = None,
                     allowed_tools: list[str] | None = None, ...)
 
-client.get_toolbox(name: str, *, version: str | None = None)   # 마이크로소프트 도구 모음
-client.configure_azure_monitor(enable_sensitive_data: bool = False)  # 관측 가능성
+client.get_toolbox(name: str, *, version: str | None = None)   # Microsoft Toolbox
+client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observability
 ```
 
 ---
 
-## 3. 이전 / 이후 — 호스팅된 MCP 도구가 있는 단일 에이전트
+## 3. 이전 / 이후 — 호스팅 MCP 도구를 사용하는 단일 에이전트
 
 <strong>이전</strong> (`azure-learning-agent.py`):
 
@@ -98,7 +111,7 @@ agent = client.as_agent(
 
 ---
 
-## 4. 이전 / 이후 — 호스팅된 파일 검색 (벡터 스토어)
+## 4. 이전 / 이후 — 호스팅 파일 검색 (벡터 저장소)
 
 <strong>이전</strong> (`employee-search-agent.py`):
 
@@ -130,7 +143,7 @@ agent = client.as_agent(
 
 ---
 
-## 5. 사용 중단된 비동기 패턴
+## 5. 더 이상 사용되지 않는 비동기 패턴
 
 <strong>이전</strong> (`learning-recommendation-agent.py`):
 
@@ -138,26 +151,26 @@ agent = client.as_agent(
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()`는 사용 중단(deprecated)되었습니다. 수동 연결 없이 호스팅된 `client.get_mcp_tool(...)`
-를 사용하는 것이 좋으며, 클라이언트 측 `MCPStreamableHTTPTool`을 꼭 사용해야 한다면,
-`asyncio.run(...)` 또는 `async with` 컨텍스트로 래핑하세요.
+`asyncio.get_event_loop()` 은 더 이상 사용되지 않습니다. 호스팅 방식을 사용하는 것이 좋습니다: `client.get_mcp_tool(...)`
+(수동 연결 없이), 또는 클라이언트 측 방식을 반드시 사용해야 한다면 `MCPStreamableHTTPTool`, 이를 다음으로 감싸세요:
+다음 `asyncio.run(...)` 또는 다음 `async with` 컨텍스트에서.
 
 ---
 
-## 6. 이 과정에서 이제 사용하는 고급 표면
+## 6. 마이그레이션 당시의 고급 표면
 
-| 기능 | 임포트 |
+| 기능 | 가져오기 |
 |-----------|--------|
 | **Microsoft Toolbox** | `client.get_toolbox("<name>")`, `from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
 | **Foundry Memory** | `from agent_framework.foundry import FoundryMemoryProvider` |
-| **관찰성 / 평가** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
+| **관측 가능성 / 평가** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
 | **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
-| **호스팅된 에이전트 런타임** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
+| **호스팅 에이전트 런타임** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **참고.** 이 코드 조각들은 현재 패키지와 임포트 및 시그니처가 검증되었습니다.
-> 엔드 투 엔드 실행을 위해서는 Microsoft Foundry 프로젝트, 배포된 채팅
-> 모델 및 (파일 검색을 위해) 채워진 벡터 스토어가 추가로 필요합니다.
+> **참고.** 위 스니펫은 2026년 7월 패키지를 대상으로 가져오기 및 서명을 검증했습니다.
+> 엔드투엔드 실행에는 Microsoft Foundry 프로젝트와 배포된 채팅
+> 모델, 그리고 (파일 검색용) 데이터가 채워진 벡터 저장소가 추가로 필요합니다.
 
 ---
 
