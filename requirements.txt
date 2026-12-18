@@ -9,7 +9,7 @@ agent-framework-devui==1.0.0b261208
 agent-framework-foundry-hosting==1.0.0b261208
 
 # Foundry project client, Responses API, developer sign-in and configuration.
-azure-ai-projects==2.11.0
+azure-ai-projects==2.12.0
 openai==3.66.0
 azure-identity==1.27.1
 python-dotenv==1.2.4
