@@ -1,39 +1,39 @@
-# Õppetund 12: agentide jälgimine tootmiskeskkonnas (jälgimine, KQL, pidev hindamine)
+# 12. õppetund: agentide jälgimine tootmiskeskkonnas (jälgimine, KQL, pidev hindamine)
 
 > **Olek:** kontrollitud 10. detsembril 2026. Serveripoolne jälgimine on üldiselt saadaval; kliendipoolne
-> jälgimine, pidev hindamine ja hindamismärguanded on **(eelvaates)**. Toimingud, mis käivitati
-> reaalajas Microsoft Foundry projektiga, on loetletud jaotises **Valideeritu**.
+> jälgimine, pidev hindamine ja hindamisteavitused on **(eelversioonis)**. Käivitatud sammud
+> Microsoft Foundry projekti reaalajas keskkonnas on loetletud jaotises **Mida on valideeritud**.
 
-[Õppetund 3](../lesson-3-agent-evals/README.md) õpetas teid agenti enne käivitamist hindama ja
-tutvustas vaadeldavust. See õppetund käsitleb aega **pärast käivitamist**: saate teada, mida päris kasutajad
-kogevad, kui kiire ja kulukas see on ning kas kvaliteet halveneb, ilma et peaksite logisid käsitsi läbi vaatama.
+[3. õppetund](../lesson-3-agent-evals/README.md) õpetas teid agenti enne käivitamist hindama ja
+tutvustas jälgitavust. See õppetund räägib sellest, mida teha **pärast käivitamist**: saate teada, mida päris kasutajad
+kogevad, kui kiire ja kulukas see on ning kas kvaliteet halveneb, ilma et peaksite logisid käsitsi läbi lugema.
 
 ## Mida õpite
 
-- Ühendage tööruumipõhine **Application Insightsi** ressurss Foundry projektiga, et iga agendi käivitus tekitaks jälgi.
-- Lisage **kliendipoolne jälgimine** (eelvaates) et teie enda kood ja agendi käivitus kasutaksid sama jälje ID-d.
-- Pärige telemeetriat **KQL-i abil**: viimaste käivituste, latentsusaja protsentiilide, veamäära, tokenikasutuse ja kulu kohta.
-- Lisage **pideva hindamise reegel** (eelvaates) et osa reaalajas vastustest hinnataks automaatselt, ja seejärel vaadake tulemusi.
-- Saage teada, mida `azd ai agent monitor` teeb (ainult majutatud agentide puhul) ja milline on märguannete roll.
+- Ühendage tööruumipõhine **Application Insightsi** ressurss Foundry projektiga, et iga agendi käivitamine tekitaks jälgi.
+- Lisage **kliendipoolne jälgimine** (eelversioonis) et teie kood ja agendi käivitamine jagaksid sama jälje ID-d.
+- Pärige telemeetriat **KQL-iga**: viimaste käivitamiste, latentsuse protsentiilide, veamäära, tokenite kasutuse ja kulu kohta.
+- Lisage **pideva hindamise reegel** (eelversioonis) et valimit reaalajas vastustest hinnataks automaatselt, ja seejärel vaadake tulemusi.
+- Saage teada, mida `azd ai agent monitor` teeb (ainult hostitud agentide puhul) ja milline on teavituste roll.
 
 ## Eeltingimused
 
-- Õppetunnid 1–3 läbitud; Microsoft Foundry projekt, milles on `gpt-5.1` juurutus; `az login` läbitud.
+- Õppetunnid 1–3 on läbitud; Microsoft Foundry projekt, milles on `gpt-5.1` juurutus; `az login` valmis.
 - Python 3.12+ ja `pip install -r requirements.txt` hoidla juurkaustas, lisaks
   `pip install -r lesson-12-production-monitoring/requirements.txt`.
-- õigused Application Insightsi ressursi ja Log Analyticsi tööruumi loomiseks ning **Log Analyticsi lugeja**
-  õigused nende jaoks päringute käitamiseks ning **Foundry kasutaja** projekti hallatava identiteedi jaoks (mida hindamisreeglid vajavad).
-- `cp lesson-12-production-monitoring/.env.example lesson-12-production-monitoring/.env` ja täitke kohatäitjad.
+- õigused Application Insightsi ressursi ja Log Analyticsi tööruumi loomiseks, **Log Analytics Readeri**
+  õigused päringute käitamiseks ning **Foundry Useri** õigused projekti hallatavale identiteedile (mida hindamisreeglid vajavad).
+- `cp lesson-12-production-monitoring/.env.example lesson-12-production-monitoring/.env` ja kohatäidete täitmine.
 
 ## 1. Ühendage Application Insights projektiga
 
-Looge Log Analyticsi tööruum ja tööruumipõhine Application Insightsi ressurss ning ühendage need:
-valige Foundry portaalis **Kasutamine > Haldus** (või **Koosta > Agendid > Jäljed**) ja **Ühenda** Application Insightsi ressurss. Seejärel liiguvad viipade ja majutatud agentide serveripoolsed jäljed automaatselt;
+Looge Log Analyticsi tööruum ja tööruumipõhine Application Insightsi ressurss ning seejärel ühendage need:
+valige Foundry portaalis **Operate > Admin** (või **Build > Agents > Traces**) ja **Connect** an
+Application Insightsi ressurss. Seejärel suunatakse viibade ja hostitud agentide serveripoolsed jäljed automaatselt sinna;
 te ei pea koodi lisama.
-Portaal teeb seda ühe klõpsuga. Skriptimise korral looge ressursid käsuga
 
-, seejärel lisage projektile `az`ühendus kategooriaga
-ühendus on projekti alamüksus ARM-is `AppInsights` (Lisage ühendusstring):
+Portaal teeb selle ühe klõpsuga. Skriptiga tegemiseks looge ressursid käsuga `az`, seejärel lisage projekti ühendus
+kategooriaga `AppInsights` (ühendus on ARM-is projekti alamüksus):
 
 ```powershell
 az monitor log-analytics workspace create -g <rg> -n <workspace>
@@ -47,11 +47,11 @@ az monitor app-insights component create -g <rg> -a <app-insights> -l <region> -
 az monitor app-insights component show -g <rg> -a <app-insights> --query connectionString -o tsv
 ```
 
-väärtusena `.env` ja komponendi ARM-i ID väärtusena `APPLICATIONINSIGHTS_CONNECTION_STRING` . App Insightsi ressursi loomisel luuakse teie ressursirühma ka
-`APPINSIGHTS_RESOURCE_ID`Tõrgete anomaaliad *nutikas tuvastaja* märguandereegel; pidage seda meeles jaotises
-Puhastamine [Puhastamine](#clean-up).
+Sisestage ühendusstring `.env` asukohas `APPLICATIONINSIGHTS_CONNECTION_STRING` ja komponendi ARM-i ID väärtusena
+`APPINSIGHTS_RESOURCE_ID`. App Insightsi ressursi loomisel luuakse teie ressursirühma ka *Failure Anomalies* nutikas tuvastaja
+teavituse reegel; pidage seda meeles jaotises [Puhastamine](#clean-up).
 
-## 2. Looge agent ja väljastage jäljed
+## 2. Looge agent ja väljastage jälgi
 
 ```powershell
 python lesson-12-production-monitoring/demo_agent.py create
@@ -63,16 +63,16 @@ python lesson-12-production-monitoring/demo_agent.py create
 python lesson-12-production-monitoring/enable_tracing.py
 ```
 
-`enable_tracing.py` (kliendipoolse jälgimisega, **eelvaates**) konfigureerib Azure Monitori eksportija, esitab projekti Responsesi lõpp-punkti kaudu kolm
-küsimust ja prindib välja **jälje ID**. Päringud tuleb saata
-projekti lõpp-punkti kaudu koos `agent_reference`-iga, vastasel juhul ei näe pidev hindamine neid.
-Viipasid ega vastuseid **ei** salvestata, kui te ei edasta `--record-content`; kasutage seda ainult arenduses.
+`enable_tracing.py` (kliendipoolne jälgimine, **eelversioonis**) konfigureerib Azure Monitori eksportija, esitab projekti Responsesi lõpp-punkti kaudu kolm
+küsimust ja prindib **jälje ID**. Päringud peavad käima läbi
+projekti lõpp-punkti, millel on `agent_reference`, vastasel juhul ei näe pidev hindamine neid.
+Viipasid ja vastuseid **ei** salvestata, kui te ei edasta `--record-content`; kasutage seda ainult arenduses.
 `--entra-auth` ekspordib ühendusstringi võtme asemel teie Entra identiteediga (pole reaalajas kontrollitud).
 
-Telemeetria ilmumine Application Insightsis võtab mõne minuti. Oodake üks kord ja tehke seejärel päring. Kohe pärast Application Insightsi
-ühendamist võib teenusel kuluda mitu minutit, enne kui serveripoolseid spanne sinna suunama hakatakse:
-reaalajas kontrollis saatsid kolm esimest käivitust kohe pärast ühendamist ainult kliendipoolseid spanne ning
-hiljem saadetud käivitused mõlemat tüüpi. Kui serveripoolsed spannid puuduvad, saatke pärast lühikest ootamist veel küsimusi.
+Telemeetria ilmumine Application Insightsis võtab mõne minuti. Oodake üks kord ja seejärel tehke päring. Kohe pärast
+Application Insightsi ühendamist võib teenusel kuluda mitu minutit, enne kui ta hakkab sinna serveripoolseid viibasid suunama:
+reaalajas kontrollimisel saatsid kolm esimest kohe pärast ühendamist tehtud käivitust ainult kliendipoolseid viibasid ning
+hiljem saadetud käivitused tekitasid mõlemat tüüpi viibasid. Kui serveripoolsed viibad puuduvad, esitage pärast lühikest ootamist veel küsimusi.
 
 ## 3. Pärige telemeetriat KQL-iga
 
@@ -94,29 +94,29 @@ python lesson-12-production-monitoring/query_traces.py tokens --hours 168 --inpu
 python lesson-12-production-monitoring/query_traces.py volume --hours 168
 ```
 
-Ülaltoodud hinnad on kohatäited; kasutage Foundry hinnakirjas olevaid kehtivaid hindu.
-Agendi spanne salvestatakse tabelisse `dependencies` . Päringutes kasutatavad väljad, mida kõiki reaalajas käivitamisel täheldati:
+Ülaltoodud hinnad on kohatäited; kasutage Foundry hinnakirja kehtivaid väärtusi.
+Agendi viibad salvestatakse tabelisse `dependencies` . Päringutes kasutatavaid välju vaadeldi kõiki reaalajas käivitamisel:
 
 | Väli `customDimensions` | Tähendus |
 |---|---|
 | `gen_ai.operation.name` | `invoke_agent`, `chat`, `execute_tool`, `create_conversation` |
-| `gen_ai.agent.name`, `gen_ai.agent.version` | Milline agent ja versioon spanni tekitas |
-| `gen_ai.request.model`, `gen_ai.response.model` | Taotletud mudel ja vastanud mudel (vastusele lisatakse kuupäevalaiend) |
-| `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` | Tokeneid mudeli kutse kohta, `chat` spannidel |
+| `gen_ai.agent.name`, `gen_ai.agent.version` | Milline agent ja versioon viiba tekitas |
+| `gen_ai.request.model`, `gen_ai.response.model` | Küsitud mudel ja vastanud mudel (vastusel on kuupäevalaiend) |
+| `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` | Tokeneid mudelikutse kohta, `chat` viibad |
 | `gen_ai.conversation.id`, `gen_ai.response.id` | Jälje ühendamine vestluse või vastusega |
 
 Kaks asja, mis inimesi üllatavad:
 
-- **Iga käivitus kuvatakse kaks korda..** Teenus väljastab `invoke_agent <name>:<version>` ning kliendipoolse jälgimise korral väljastab teie protsess
-  oma `invoke_agent <name>`. Teenuse spanni puhul on `gen_ai.agent.version`; käivituste, mahu ja
-  tõrgete päringutes jäetakse alles ainult see spann, nii et iga käivitus loetakse üks kord.
-- **Mudelite nimedele lisatakse kuupäevalaiend** (näiteks `gpt-5.1-2025-11-13`), seega rühmitage mudeli, mitte juurutuse nime järgi.
+- **Iga käivitamine kuvatakse kaks korda.** Teenus väljastab `invoke_agent <name>:<version>` ning kliendipoolse jälgimise korral väljastab ka
+  teie protsess `invoke_agent <name>`. Teenuse viibal on `gen_ai.agent.version`; käivituste, mahu ja
+  vigade päringutes arvestatakse ainult seda, et iga käivitamist loetaks üks kord.
+- **Mudelite nimedel on kuupäevalaiend** (näiteks `gpt-5.1-2025-11-13`), seega rühmitage mudeli, mitte juurutuse nime järgi.
 
-Reaalajas käivitamisel täheldati (3 küsimuse puhul): `chat` p50 umbes 1,7 s, teenuse `invoke_agent` p50 umbes 2,5 s ning
-266 sisend- ja 505 väljundtokenit. Tõrgete päring ei tagastanud ridu, sest tõrkeid ei esinenud. Tööriistakutse
-tõrgete päringud (`execute_tool`) koostatakse samamoodi, kuid neid **pole reaalajas kontrollitud**: demonstratsiooniagendil pole tööriistu.
+Reaalajas käivitamisel täheldati (3 küsimust): `chat` p50 umbes 1,7 s, teenuse `invoke_agent` p50 umbes 2,5 s ning
+266 sisendtokenit ja 505 väljundtokenit. Vigade päring ei tagastanud ridu, sest midagi ei ebaõnnestunud. Tööriistakutse
+tõrgete päringud (`execute_tool`) on kirjutatud samamoodi, kuid neid **pole reaalajas kontrollitud**: demonstratsiooniagent ei kasuta tööriistu.
 
-## 4. Hinnake reaalajas liiklust pideva hindamise abil (eelvaates)
+## 4. Hinnake reaalajas liiklust pideva hindamisega (eelversioonis)
 
 ```powershell
 python lesson-12-production-monitoring/create_evaluation_rule.py evaluators
@@ -138,24 +138,24 @@ python lesson-12-production-monitoring/create_evaluation_rule.py pause continuou
 python lesson-12-production-monitoring/create_evaluation_rule.py resume continuous
 ```
 
-Reegel käivitub `responseCompleted`ja valib vastustest protsendi (`--sampling-rate`) ning piirab kulu parameetriga
-`--max-hourly-runs` (teenuse vaikesäte on 100 käivitust tunnis). Igast valimisse sattunud vastusest saab üks hindamis
-käivitus, mida hindajad hindavad (vaikimisi: asjakohasus, ülesandest kinnipidamine, vägivald). Kasutage päris
-liikluse puhul väikest valimimäära. Üks `scheduled` variant (`--interval-hours`, `--max-traces`) hindab hiljutisi jälgi ajastatud käivitusega; see on
-**eelvaates** ja seda **pole reaalajas kontrollitud**.
+Reegel käivitub `responseCompleted`, võtab vastustest valimi protsendi (`--sampling-rate`) ja piirab kulu väärtusega
+`--max-hourly-runs` (teenuse vaikimisi piirang on 100 käivitust tunnis). Igast valimisse sattunud vastusest saab üks hindamiskäivitus,
+mille hindajad skoorivad (vaikimisi: asjakohasus, ülesande täitmine, vägivald). Kasutage päris
+liikluses väikest valimimäära. Üks `scheduled` variant (`--interval-hours`, `--max-traces`) hindab hiljutisi jälgi ajastatud käivitusega; see on
+**eelversioonis** ja seda **pole reaalajas kontrollitud**.
 
-Reaalajas tulemus: kolm vastust andsid kolm lõpetatud käivitust. Agendile õigesti keeldutud teemaväline päring
-sai asjakohasuse eest hindeks 1,0 ega ületanud seda lävendit. See tuletab meelde, et enne tegutsemist tuleb tõrked läbi vaadata:
-keeldumine võib olla õige käitumine.
+Reaalajas tulemus: kolm vastust tekitasid kolm lõpetatud käivitust. Agendile teemavälise päringu esitanud kasutaja, mille agent õigesti
+tagasi lükkas, sai asjakohasuse hindeks 1,0 ja ei läbinud seda lävendit. See tuletab meelde, et enne nende põhjal
+tegutsemist tuleb tõrkeid uurida: keeldumine võib olla õige käitumine.
 
-**Milline API??** Kursus kasutab `openai_client.evals.create` koos `project_client.evaluation_rules.create_or_update`
--iga, sest seda kirjeldab praegu Learn-i pideva hindamise leht. OpenAI SDK väljastab teate,
-`DeprecationWarning` et Evals API on aegunud, ning Learn seda ei maini. Kontrollige lehte uuesti
-enne selle lahenduse kasutuselevõttu; selles õppetunnis asendust ei oletata.
+**Millist API-t?** Kursus kasutab `openai_client.evals.create` koos `project_client.evaluation_rules.create_or_update`
+sellega, sest seda dokumenteerib praegu Learn pideva hindamise leht. OpenAI SDK väljastab teate,
+`DeprecationWarning` et Evals API on aegunud, ning Learn seda ei maini. Vaadake leht
+enne selle põhjal arendamist uuesti üle; see õppetund ei paku asendust oletuse põhjal.
 
-## 5. Jälgige reaalajas logisid käsuga `azd ai agent monitor`
+## 5. Vaadake reaalajas logisid käsuga `azd ai agent monitor`
 
-Majutatud **agendi** puhul (õppetundides 4, 5 ja 8) saate konteineri logisid voogedastada:
+Kui tegemist on **hostitud** agendiga ((õppetunnid 4, 5 ja 8),) saate konteineri logisid voogedastada:
 
 ```powershell
 azd ai agent monitor --follow --tail 100 --type console
@@ -167,32 +167,32 @@ azd ai agent monitor --follow --tail 100 --type console
 azd ai agent monitor --session-id <session-id> --utc --raw
 ```
 
-See ei tööta selle õppetunni viibaagendi puhul. Lipud kontrolliti versiooniga `azd ai agent monitor
+Selle õppetunni viibaagendi puhul see ei tööta. Lipud kontrolliti versiooniga `azd ai agent monitor
 --help` (azd agents 1.3.1) kuid käsku **pole reaalajas kontrollitud**.
 
-## 6. Märguanded ja armatuurlaud (mis edasi)
+## 6. Teavitused ja armatuurlaud (mis edasi)
 
-Pole reaalajas kontrollitud, välja arvatud see, et Application Insightsi loomisel luuakse ka *Tõrgete anomaaliate* märguandereegel.
-Foundry **Koosta > Agendid > Jälgi** vahekaardil kuvatakse korduvad hindamised, ajastatud punase meeskonna testid (eelvaates)
-ja hindamismärguanded (eelvaates). Järgmine samm on Azure Monitori märguandereeglid teie enda KQL-päringute põhjal, (näiteks kui veamäär ületab
-lävendi) ; looge need jaotises „Valideeritu“ olevate päringute põhjal. `kql_queries.py`.
+Reaalajas pole kontrollitud, välja arvatud see, et Application Insightsi loomisel luuakse ka *Failure Anomalies* teavituse reegel.
+Foundry **Build > Agents > Monitor** vahekaardil kuvatakse korduvaid hindamisi, ajastatud punase meeskonna teste (eelversioonis)
+ja hindamisteavitusi (eelversioonis). Azure Monitori teavitusreeglid teie enda KQL-päringute põhjal, (näiteks kui veamäär ületab
+lävendi,) on järgmine samm; looge need jaotises `kql_queries.py`.
 
-## Valideeritu
+## Mida on valideeritud
 
 Valideeritud 10. detsembril 2026 versioonidega azd agents 1.3.1, azure-ai-projects 2.11.0,
-azure-monitor-opentelemetry 1.8.12, azure-monitor-query 2.0.0 ja openai 3.63.0, päris projekti põhjal:
-ressursside ja projektiühenduse loomine, `demo_agent.py create`, `enable_tracing.py`,
-`query_traces.py` (`runs`, `volume` ning `errors` koos lõpliku filtriga `gen_ai.agent.version`, kontrollitud
-mõlemat tüüpi spanne hõlmava toorloenduse suhtes; `trace`, `latency` ning `tokens` varasema käivituse puhul),
-`create_evaluation_rule.py` (hindajad, pidev, loend, tulemused, peatamine, jätkamine, kustutamine) ja puhastamine.
-Päring `errors` ei tagastanud ridu, sest tõrkeid ei esinenud, seega ei kontrollitud selle tõrketeed reaalajas.
+azure-monitor-opentelemetry 1.8.12, azure-monitor-query 2.0.0 ja openai 3.63.0, kasutades reaalajas projekti:
+ressursside, projektiühenduse, `demo_agent.py create`, `enable_tracing.py`,
+`query_traces.py` (`runs`, `volume` ja `errors` loomine, lõpliku filtriga väärtusel `gen_ai.agent.version`, kontrollitud
+mõlemat tüüpi viibade toorloenduse suhtes; `trace`, `latency` ja `tokens` varasema käivituse korral),
+`create_evaluation_rule.py` (hindajad, continuous, list, results, pause, resume, delete) ning puhastamine.
+Päring `errors` ei tagastanud ridu, sest midagi ei ebaõnnestunud, seega ei kontrollitud selle tõrkeharu toimimist reaalajas.
 **Pole reaalajas kontrollitud:** ajastatud reegel, `--entra-auth`, `--record-content`, `azd ai agent monitor`,
-tööriistakutse tõrgete päringud, märguandereeglid ja portaali vaated. Võrguühenduseta testid jaotises
-`tests/test_production_monitoring.py` ei vaja võrguühendust.
+tööriistakutse tõrgete päringud, teavitusreeglid ja portaali vaated. Võrguühendust pole vaja
+`tests/test_production_monitoring.py` ühiktestide käitamiseks.
 
 ## Puhastamine
 
-Kustutage selles järjekorras. Kõigepealt ajastatud reeglid, et need lõpetaksid kulu tekitamise:
+Kustutage järgmises järjekorras. Kõigepealt ajastatud reeglid, et need lõpetaks arvelduse:
 
 ```powershell
 python lesson-12-production-monitoring/create_evaluation_rule.py delete continuous
@@ -216,26 +216,26 @@ az monitor log-analytics workspace delete -g <rg> -n <workspace> --yes --force t
 
 | Sümptom | Lahendus |
 |---|---|
-| Päringud ei tagasta ridu | Oodake pärast käivitust mõni minut; kontrollige ajavahemikku ja `MONITORED_AGENT_NAME`. |
+| Päringud ei tagasta ridu | Oodake pärast käivitamist mõni minut; kontrollige ajavahemikku ja `MONITORED_AGENT_NAME`. |
 | `Failed to invoke the Azure CLI` | Aeglane masin; määrake `AZURE_CLI_TOKEN_TIMEOUT=600`. |
-| Hindamiskäivitused lõpevad tõrkega | Kutsuge agenti projekti Responsesi lõpp-punkti kaudu koos `agent_reference`. |
-| Hindamisreegli taotlus lükatakse tagasi | Andke projekti hallatavale identiteedile **Foundry kasutaja** õigus Foundry ressursile. |
-| Päring on keelatud | Lisage **Log Analyticsi lugeja** (ja kaitstud tabelite jaoks Privileged Monitoring Data Reader). |
+| Hindamiskäivitused lõpevad tõrkega | Kutsuge agenti projekti Responsesi lõpp-punkti kaudu, kasutades `agent_reference`. |
+| Hindamisreegli taotlus lükatakse tagasi | Andke projekti hallatavale identiteedile **Foundry Useri** õigused Foundry ressursile. |
+| Päring on keelatud | Lisage **Log Analytics Readeri** (ja kaitstud tabelite jaoks Privileged Monitoring Data Readeri õigused). |
 | Päringu API tagastab HTTP 429 | Abifunktsioon ootab ja proovib uuesti; vähendage ajavahemikku. |
-| Loendused näivad kahekordsed | Loendate kliendi- ja teenusespanne; filtreerige välja `gen_ai.agent.version`. |
+| Loendused näivad kahekordsed | Loendate kliendi- ja teenuseviipasid; filtreerige väärtuse järgi `gen_ai.agent.version`. |
 
 ## Allikad
 
 - [Foundry agentide jälgimise seadistamine](https://learn.microsoft.com/azure/foundry/observability/how-to/trace-agent-setup)
-- [Kliendipoolne jälgimine (eelvaates)](https://learn.microsoft.com/azure/foundry/observability/how-to/trace-agent-client-side)
-- [Pidev ja ajastatud hindamine (eelvaates)](https://learn.microsoft.com/azure/foundry/observability/how-to/continuous-scheduled-evaluation)
+- [Kliendipoolne jälgimine (eelversioonis)](https://learn.microsoft.com/azure/foundry/observability/how-to/trace-agent-client-side)
+- [Pidev ja ajastatud hindamine (eelversioonis)](https://learn.microsoft.com/azure/foundry/observability/how-to/continuous-scheduled-evaluation)
 - [Agentide jälgimise armatuurlaud](https://learn.microsoft.com/azure/foundry/observability/how-to/how-to-monitor-agents-dashboard)
 
 ## Järgmised sammud
 
-- Kasutage neid signaale agendi täiustamiseks [õppetunnis 9](../../../lesson-9-agent-optimizer).
-- Seadke väljalasetele hindamistulemuste põhjal värav ja juurutage turvaliselt [õppetunnis 13](../../../lesson-13-agent-cicd).
-- Ajastage korduvad või sündmuspõhised käivitused [õppetund 10: rutiinid](../lesson-10-routines/README.md) (eelvaates).
+- Kasutage neid signaale agendi täiustamiseks [9. õppetunnis](../../../lesson-9-agent-optimizer).
+- Väravate hindamine enne väljalaskeid ja turvaline tarnimine [13. õppetunnis](../../../lesson-13-agent-cicd).
+- Ajastage korduvad või sündmuspõhised käivitused [10. õppetund: rutiinid](../lesson-10-routines/README.md) (eelversioonis).
 
 ---
 

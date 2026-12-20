@@ -1,10 +1,10 @@
-# Lesson 4: Agent Deployment wit Microsoft Foundry Hosted Agents + ChatKit
+# Lesson 4: How to Deploy Agent with Microsoft Foundry Hosted Agents + ChatKit
 
-Dis lesson dey show how to deploy agent wey dey use tools go Microsoft Foundry as hosted agent, then create ChatKit-based frontend wey go interact wit am.
+Dis lesson show how to deploy agent wey dey use tools to Microsoft Foundry as hosted agent, and create frontend wey use ChatKit to interact wit am.
 
 ## Architecture
 
-The hosted agent na **single `DevOnboardingAgent`** (wey dey run for `gpt-5.1`) wey dey answer developer-onboarding questions wit two hosted tools: **File Search** tool wey dey use employee-directory vector store, and **Microsoft Learn MCP** tool. ChatKit React frontend dey talk to FastAPI backend, wey dey call the agent through Foundry **Responses API**.
+Di hosted agent na **single `DevOnboardingAgent`** (wey dey run for `gpt-5.1`) wey dey answer questions about how new developers fit start work, using two hosted tools: **File Search** tool wey dey search employee-directory vector store, and di **Microsoft Learn MCP** tool. ChatKit React frontend dey talk to FastAPI backend, wey dey call di agent through Foundry **Responses API**.
 
 ```mermaid
 flowchart TD
@@ -18,26 +18,26 @@ flowchart TD
     end
 ```
 
-## Wetín You Need Before You Start
+## Wetin You Need Before You Start
 
-1. **Microsoft Foundry project** for region wey dey support hosted agents and the tools wey you go use
-   (North Central US na the example for this course; check [current availability](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents))
-2. **Azure CLI** wey don authenticate (`az login`)
-3. **Azure Developer CLI** (`azd`) wit Microsoft Foundry extension for the deployment wey we recommend
-4. **Python 3.13** for the hosted runtime (ChatKit dey support Python 3.12 too), and **Node.js 22.12+** for Vite
-5. A `gpt-5.1` deployment and employee-directory vector store **for the same project**. Use the [course vector-store setup script](../../../setup_vector_store.py) if e necessary.
-6. The **Foundry Project Manager** role to deploy, plus correct model and tool access for the agent identity. See [hosted agent permissions](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions).
+1. **Microsoft Foundry project** for region wey support hosted agents and di tools wey you go use
+   (North Central US na di example for dis course; check [current availability](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents))
+2. **Azure CLI** wey you don log into (`az login`)
+3. **Azure Developer CLI** (`azd`) wey get Microsoft Foundry extension, na di one we recommend for deployment
+4. **Python 3.13** for di hosted runtime (ChatKit still support Python 3.12), and **Node.js 22.12+** for Vite
+5. One `gpt-5.1` deployment and employee-directory vector store **for di same project**. Use di [course vector-store setup script](../../../setup_vector_store.py) if you need am.
+6. Di **Foundry Project Manager** role to deploy, plus correct model and tool access for di agent identity. See [hosted agent permissions](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions).
 
 ## Quick Start
 
-> **Why use hosted agent?** Prompt agent lets Foundry run one setup of model, instructions
+> **Why use hosted agent?** Prompt agent dey make Foundry run model setup, instructions
 > and supported tools; hosted agent dey run your own code and framework.
-> This course still dey use Microsoft Agent Framework to control orchestration, dependencies and future
-> handoffs, while Foundry dey manage hosting.
-> The deployment wey follow start wit one onboarding agent wey dey use one tool, e no be the full multi-agent
+> Dis course make you still own Microsoft Agent Framework orchestration, dependencies and future
+> handoffs, while Foundry manage di hosting.
+> Di deployment wey dey below start wit one onboarding agent wey dey use tool, e no be di full multi-agent
 > workflow from Lessons 2–3.
 > Go back and check [Choosing an agent type in Lesson 1](../lesson-1-agent-design/README.md#choosing-an-agent-type)
-> before you choose runtime for your own situation.
+> before you choose runtime for your own use case.
 
 ### 1. Set Up Environment Variables
 
@@ -47,16 +47,16 @@ cp .env.example .env
 # Set AZURE_AI_PROJECT_ENDPOINT, VECTOR_STORE_ID and the actual MODEL_DEPLOYMENT name.
 ```
 
-### 2. Deploy the Hosted Agent
+### 2. Deploy di Hosted Agent
 
-**Option A: Deploy source code wit `azd` (na the one we recommend; Docker or registry no dey needed).** Start for
-`lesson-4-agentdeployment`. The manifest dey use the project and model wey don exist; no provision
-new project just to run this sample. Wit `azd` 1.40.2 and the `azure.ai.agents` 1.3.1
-extension, Python scaffold wey no dey interactively ask questions dey choose code deployment by default. For here, the template
+**Option A: Deploy source code with `azd` (na di one we recommend; Docker or registry no dey needed).** Start for
+`lesson-4-agentdeployment`. Di manifest dey use di project and model wey don dey; no provision
+new project just to run dis sample. With `azd` 1.40.2 and di `azure.ai.agents` 1.3.1
+extension, Python scaffold wey no dey interact default to code deployment. For dis case, di template
 don already choose am: `codeConfiguration` dey specify Python 3.13 and `main.py`. `azd deploy` upload
-source code for remote build; e **no** build the Dockerfile wey dey beside am. The service
-[`.agentignore`](../../../lesson-4-agentdeployment/hosted-agent/.agentignore) dey exclude virtual environment, `.env` files and
-other local files from the upload. Deployment and invocation fit cost money.
+source code for remote build; e no dey **build** di Dockerfile wey dey beside am. Di service
+[`.agentignore`](../../../lesson-4-agentdeployment/hosted-agent/.agentignore) dey leave out di virtual environment, `.env` files and
+other local files from di upload. Deployment and invocation fit cost money.
 
 ```bash
 azd ext install microsoft.foundry
@@ -72,20 +72,20 @@ azd ai agent show --output json
 azd ai agent doctor
 ```
 
-Use fresh target directory for `init`; run the later `azd` commands and change the agent inside that
-initialized copy. Use the project **resource ID** for `--project-id`, no be the HTTPS API endpoint.
-The deployment dey read the `azd` environment, **no be** your lesson `.env`. Foundry dey add `FOUNDRY_PROJECT_ENDPOINT`;
-the manifest dey provide model and vector-store values. Wait till your version show say e don
-**active**, then set `HOSTED_AGENT_NAME` for the lesson `.env` to the **name of the deployed agent**
-from `show`. If you reuse another person agent name, e go create version of their agent.
-To check the endpoint, session files and logs, see [Operate a deployed hosted
+Use fresh target directory for `init`; run di `azd` commands wey follow and make changes to agent inside dat
+copy wey don initialize. Use di project **resource ID** for `--project-id`, no be HTTPS API endpoint.
+Di deployment dey read di `azd` environment, **e no dey use** your lesson `.env`. Foundry go add `FOUNDRY_PROJECT_ENDPOINT`;
+di manifest dey provide model and vector-store values. Wait make your version show say na
+**active**, then set `HOSTED_AGENT_NAME` for di lesson `.env` to di **deployed agent name**
+wey come from `show`. If you reuse another person agent name, e go create one version of dia agent.
+To check endpoint, session files and logs, see [Operate a deployed hosted
 agent](../lesson-5-hosted-agents-production/README.md#operate-a-deployed-hosted-agent).
 See [hosting with Agent Framework](https://learn.microsoft.com/azure/foundry/how-to/develop/framework-hosted-agents).
 
-**Option B: Register your own Linux container.** Use registry wey already dey. You need permission to push
-and the managed identity of the Foundry project need **AcrPull** (or **Container Registry Repository
-Reader** for registry wey get ABAC enable). See [container requirements and permissions](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent).
-Set `IMAGE_URI` for the lesson `.env` to the registry login server, repository and unique tag.
+**Option B: Register your own Linux container.** Use registry wey don dey. You need permission to push,
+and managed identity for di Foundry project need **AcrPull** (or **Container Registry Repository
+Reader** for registry wey use ABAC). See [container requirements and permissions](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent).
+Set `IMAGE_URI` for di lesson `.env` to di registry login server, repository and unique tag.
 From `lesson-4-agentdeployment`:
 
 ```bash
@@ -98,12 +98,12 @@ python deploy.py --build  # build linux/amd64, push and register; use --deploy i
 python deploy.py --status <returned-version>
 ```
 
-Foundry dey create each registered version automatically. The optional [registry Bicep](../../../lesson-4-agentdeployment/hosted-agent/infra/main.bicep)
-dey create only ACR and resource group; e no dey set up Foundry or assign registry roles.
+Foundry go provision each version wey you register automatically. Di optional [registry Bicep](../../../lesson-4-agentdeployment/hosted-agent/infra/main.bicep)
+na only ACR and resource group e create; e no dey set up Foundry or assign registry roles.
 
-### 3. Start the ChatKit Backend
+### 3. Start di ChatKit Backend
 
-For one **new terminal for repository root**:
+For **new terminal for repository root**:
 
 ```bash
 cd lesson-4-agentdeployment/chatkit-server
@@ -113,12 +113,12 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-The server dey load `../.env`. Visit `http://127.0.0.1:8001/health` to check local readiness
-without calling Foundry. E dey use your developer identity and the default release of the named agent
+Di server go load `../.env`. Visit `http://127.0.0.1:8001/health` to check say e ready locally
+without calling Foundry. E dey use your developer identity and default release for di agent wey you name
 when you send message. ChatKit dey keep its own local SQLite transcript and send recent messages
-wit each turn.
+with each turn.
 
-### 4. Start the ChatKit Frontend
+### 4. Start di ChatKit Frontend
 
 For another **new terminal for repository root**:
 
@@ -128,19 +128,23 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000`. Vite dey proxy `/chatkit` go `127.0.0.1:8001`; if you change the
-backend port, set `BACKEND_URL` when you start Vite. The two servers na **local demos for one user only**.
-No expose the proxy or backend to other users. Production need authentication, user-specific
-store context, same-origin `/chatkit` route, and public `VITE_CHATKIT_API_DOMAIN_KEY`
-wey don register during frontend build. Browser need access to OpenAI ChatKit CDN too.
+Open `http://localhost:3000`. Vite dey proxy `/chatkit` go to `127.0.0.1:8001`; if you change di
+backend port, set `BACKEND_URL` when you start Vite. Di two servers na **local demos for one user**.
+Di backend dey accept `/chatkit` requests only from di exact browser origin
+`http://localhost:3000` wey get `application/json` content type. Dem go reject requests wey no get Origin,
+`null`, or get different Origin, including API calls from command line wey no get origin.
+Dis browser request checks no be authentication.
+No expose di proxy or backend to other users. Production need authentication, user-specific
+store context, same-origin `/chatkit` route, and registered public `VITE_CHATKIT_API_DOMAIN_KEY`
+for frontend build time. Browser still need access to OpenAI ChatKit CDN.
 
-### 5. Test the Application
+### 5. Test di Application
 
-Open `http://localhost:3000` for your browser and try these questions:
+Open `http://localhost:3000` for your browser and try dis queries:
 
 **Employee Search:**
-- "I just start work here! Has anybody work for Microsoft before?"
-- "Who get experience wit Azure Functions?"
+- "I just start work here! Anybody don work for Microsoft before?"
+- "Who get experience with Azure Functions?"
 
 **Learning Resources:**
 - "Create learning path for Kubernetes"
@@ -150,8 +154,8 @@ Open `http://localhost:3000` for your browser and try these questions:
 - "Help me write Python code to connect to CosmosDB"
 - "Show me how to create Azure Function"
 
-**Questions wey need two tools:**
-- "I dey start as cloud engineer. Who I suppose connect wit, and wetín I suppose learn?"
+**Questions wey involve two tools:**
+- "I dey start as cloud engineer. Who I suppose connect with, and wetin I suppose learn?"
 
 ## Project Structure
 
@@ -181,74 +185,74 @@ lesson-4-agentdeployment/
             └── index.css
 ```
 
-## The Agent and Its Tools
+## Di Agent and Its Tools
 
-The hosted agent na **one agent** (`DevOnboardingAgent`, wey dey defined for `hosted-agent/main.py`) wey dey handle three onboarding areas. Instead of coordinating separate sub-agents, e dey provide each ability as tool (or e fit rely directly on the model):
+Di hosted agent na **one agent** (`DevOnboardingAgent`, wey dem define for `hosted-agent/main.py`) wey dey handle three onboarding areas. Instead of coordinating separate sub-agents, e dey make each ability available as tool (or e fit rely directly on di model):
 
-| Ability | How e dey work | Tool |
+| Ability | How dem dey handle am | Tool |
 |-----------|------------------|------|
-| **Employee search and connections** | Foundry hosted File Search for the employee-directory vector store | `client.get_file_search_tool(vector_store_ids=[...])` |
+| **Employee search and connections** | Foundry hosted File Search over employee-directory vector store | `client.get_file_search_tool(vector_store_ids=[...])` |
 | **Learning and training** | Microsoft Learn MCP server (hosted MCP tool) | `client.get_mcp_tool(url="https://learn.microsoft.com/api/mcp")` |
-| **Coding assistance** | The `gpt-5.1` model dey handle am directly — no external tool | — |
+| **Coding assistance** | Di `gpt-5.1` model dey handle am directly — no external tool | — |
 
-Dem create the agent wit `Agent(client=client, ...)` and serve am for port 8088 wit
-`ResponsesHostServer(agent).run()`. The host adapter dey handle Responses history; the model
-client no dey also store duplicate transcript.
+Dem dey create di agent with `Agent(client=client, ...)` and serve am for port 8088 with
+`ResponsesHostServer(agent).run()`. Di host adapter dey handle Responses history; di inner model
+client no dey store another copy of di transcript.
 
-> **Design note.** Earlier versions of this lesson use `HandoffBuilder` multi-agent workflow (Triage → specialists). The version wey dem release na one agent wey dey use tools, and e easier to deploy and understand for onboarding-style Q&A. To see example of multi-agent orchestration and handoffs, check Lesson 2 and Lesson 3.
+> **Design note.** Earlier drafts of dis lesson use `HandoffBuilder` multi-agent workflow (Triage → specialists). Di agent wey dem ship na one agent wey dey use tools, wey make am simpler to deploy and understand for onboarding-style Q&A. For example of multi-agent orchestration and handoffs, see Lesson 2 and Lesson 3.
 
-## Smoke Testing the Hosted Agent (CI Gate)
+## Smoke Testing di Hosted Agent (CI Gate)
 
-If hosted agent deploy "successfully," e only prove say control plane accept the
-definition — e **no** prove say the agent dey answer. Missing dependency,
-wrong model routing, or expired connection fit make agent show green but no dey respond.
+If hosted agent deploy "successfully", na only proof say control plane accept di
+definition — e no **prove** say di agent dey actually answer. Missing dependency,
+wrong model routing, or expired connection fit make agent show green but no answer.
 
-This lesson include lightweight **smoke test** wey dey act as quick, low-cost check after deployment
-gate. E dey use the [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test)
-GitHub Action to POST prompts to the agent Foundry **Responses** endpoint
+Dis lesson get lightweight **smoke test** wey dey act as quick, cheap check after deployment
+gate. E dey use di [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test)
+GitHub Action to POST prompts to di agent Foundry **Responses** endpoint
 (`POST {project_endpoint}/agents/{agent_name}/endpoint/protocols/openai/responses`)
-and check the text wey come back. E dey catch broken deployments, auth problems,
-system-prompt changes, and threading problems within seconds.
+and check di text wey e return. E dey catch deployment problems, authentication regression,
+changes wey drift from system prompt, and threading problem within seconds.
 
-> Smoke tests **no be** replacement for the full evaluations for
-> [Lesson 3](../lesson-3-agent-evals/README.md) — dem dey work alongside am. Smoke tests dey
-> answer *"whether the agent dey reachable, dey respond, and dey follow basic prompt expectations?"*;
-> evaluations dey answer *"how good the response be?"*. Run the low-cost gate every time you deploy.
+> Smoke tests **no be** replacement for full evaluations for
+> [Lesson 3](../lesson-3-agent-evals/README.md) — dem dey work together. Smoke tests dey
+> answer dis question: *"can you reach di agent, e dey respond, and e dey follow basic prompt expectations?"*;
+> evaluations dey answer dis one: *"how good di response be?"*. Run dis cheap check every time you deploy.
 
-### Wetín dem dey test
+### Wetin dem dey test
 
-The catalog dey for [`hosted-agent/tests/smoke-tests.json`](../../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)
-and e dey test the agent three areas, prompt following and multi-turn threading:
+Di catalog dey for [`hosted-agent/tests/smoke-tests.json`](../../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)
+and e dey test di agent three areas, whether e follow prompt, and multi-turn threading:
 
-| Test | Wetín e dey confirm |
+| Test | Wetin e dey check |
 |------|------------------|
-| `reachability` | Agent dey respond wit non-empty text wey concern the topic |
-| `employee-search` | File-search area dey return correct `200` (reply wey depend on data) |
-| `learning-path` | Learning area dey repeat the topic and produce answer wey look like learning path |
-| `coding-assistance` | Coding area dey return Python answer wey look like code |
-| `prompt-adherence-offtopic` | Reply dey avoid specific cake-recipe words; na proxy, e no be quality evaluation |
-| `threading-turn-1/2` | Conversation state dey remain between turns through `previous_response_id` |
+| `reachability` | Agent dey answer with text wey no empty and stay on topic |
+| `employee-search` | File-search area dey return correct `200` (answer wey depend on data) |
+| `learning-path` | Learning area dey repeat di topic and produce answer wey look like learning path |
+| `coding-assistance` | Coding area dey return Python answer wey resemble code |
+| `prompt-adherence-offtopic` | Answer no dey use specific cake-recipe terms; dis na rough check, no be quality evaluation |
+| `threading-turn-1/2` | Conversation state dey remain across turns through `previous_response_id` |
 
 ### Run am for CI
 
-The [Foundry course validation workflow](../../../.github/workflows/smoke-test-hosted-agent.yml)
+Di [Foundry course validation workflow](../../../.github/workflows/smoke-test-hosted-agent.yml)
 dey check Python behavior, frontend builds, deployment packaging and documentation without Azure
-account. See [Validate the samples](../README.md#validate-the-samples) for commands wey you fit run locally.
-The Azure-connected smoke test dey separate: for Actions, choose **Foundry course validation → Run
-workflow** for `main`, choose `hosted` and connect am to agent wey already dey exist. E dey send prompts wey cost money;
+account. See [Validate the samples](../README.md#validate-the-samples) for di local commands.
+Azure-connected smoke test dey separate: for Actions, choose **Foundry course validation → Run
+workflow** for `main`, choose `hosted` and point am to agent wey don dey. E go send prompts wey you go pay for;
 e no dey deploy resources.
 
-Set these repository **variables** and **secrets** for the smoke job:
+Set up dis repository **variables** and **secrets** for di smoke job:
 
 | Type | Name | Value |
 |------|------|-------|
 | Variable | `FOUNDRY_PROJECT_ENDPOINT` | `https://<account>.services.ai.azure.com/api/projects/<project>` |
-| Variable | `HOSTED_AGENT_NAME` | Name of deployed agent (for example `dev-onboarding` — e suppose match your deployment) |
+| Variable | `HOSTED_AGENT_NAME` | Deployed agent name (for example, `dev-onboarding` — e must match your deployment) |
 | Secret | `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | OIDC federated identity for `azure/login` |
 
-The runner identity need the **Foundry User** role for **Foundry project scope** for this
-sample Responses and conversation operations. Dem use to call this role before **Azure AI User**;
-the role ID no change. Use the role ID while dem dey roll out the rename:
+Runner identity need di **Foundry User** role for **Foundry project scope** for dis
+sample Responses and conversation operations. Dem bin call dis role **Azure AI User**;
+before; di role ID no change. Use di role ID while dem dey roll out di new name:
 
 ```bash
 az role assignment create \
@@ -259,8 +263,8 @@ az role assignment create \
 
 ### Run am locally
 
-You fit run the same catalog before you push. Get data-plane token wey scope dey set to
-`https://ai.azure.com/` and point the runner to your deployment:
+You fit run di same catalog before you push. Get data-plane token wey scope to
+`https://ai.azure.com/` and point di runner to your deployment:
 
 ```bash
 # From the course repo root; the runner can obtain a token from your active az login.
@@ -271,78 +275,78 @@ python ai-smoketest/scripts/smoke-tests.py \
   --tests-file lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json
 ```
 
-Exit codes: `0` every test pass, `1` assertion fail, `2` runner error (bad catalog / token).
+Exit codes: `0` all pass, `1` one assertion fail, `2` runner error (bad catalog / token).
 
-## Wetín dem validate
+## Wetin dem validate
 
-Dem check am on 10 December 2026 against temporary Microsoft Foundry project wit `gpt-5.1` deployment.
+Dem check am on 10 December 2026 against temporary Microsoft Foundry project wey get `gpt-5.1` deployment.
 
 | Step | Result |
 |------|--------|
-| `setup_vector_store.py` dey wait for indexing, then the agent dey answer questions about employee directory | Run am live |
-| Hosted agent run locally: answer grounded in directory and coding answer | Run am live |
-| Option A source deployment, `show`, `doctor`, two invocations for one session wey remember the first turn | Run am live wit earlier build of the `azure.ai.agents` extension (beta.22) and again wit `azd` 1.40.2 and `azure.ai.agents` 1.3.1 |
-| Smoke cases for `hosted-agent/tests/smoke-tests.json` against the deployed agent | The first run pass 6 out of 7 because the agent answer request wey no concern the topic. Dem make the scope instructions for `main.py` stricter and replay pass 7 out of 7 after that, for both toolchains |
-| ChatKit backend against the deployed agent: streamed reply, conversation replay after restart | Run am live wit only the earlier extension build. Dem build the frontend, but dem no use am through browser |
-| `azd ai agent delete --force` | Run am live; dem remove the agent and its versions |
-| Offline test dem (`hosted-agent` 2, `chatkit-server` 4), container build and `/readiness` probe | Test and container build dey pass for local; `/readiness` e dey return HTTP 200 and Docker health check dey pass. Dem don set these as pull-request CI checks; the rewritten workflow never run for GitHub yet |
+| `setup_vector_store.py` e wait make indexing finish, then agent dey answer employee-directory questions | Run for real |
+| Run hosted agent locally: answer about directory wey get evidence, and coding answer | Run for real |
+| Option A source deployment, `show`, `doctor`, two invocations for one session wey remember di first turn | Run for real with earlier build of di `azure.ai.agents` extension (beta.22) and again with `azd` 1.40.2 and `azure.ai.agents` 1.3.1 |
+| Smoke test cases for `hosted-agent/tests/smoke-tests.json` against di deployed agent | Di first run pass 6 out of 7 because di agent answer one request wey no relate to di topic. Dem make di scope instructions for `main.py` stricter, then di replay pass 7 out of 7 with both toolchains |
+| ChatKit backend tó ń ṣiṣẹ́ pẹ̀lú agent tí a ti deploy: ìdáhùn tó ń wá díẹ̀díẹ̀, àti bí ìjíròrò ṣe ń padà lẹ́yìn restart | Ṣiṣẹ́ live pẹ̀lú build extension tó ti wà tẹ́lẹ̀ nìkan. A kọ frontend náà, ṣùgbọ́n a kò fi browser ṣiṣẹ́ lórí rẹ̀ |
+| `azd ai agent delete --force` | Ṣiṣẹ́ live; a ti yọ agent náà àti àwọn version rẹ̀ kúrò |
+| Àwọn test offline (`hosted-agent` 2, `chatkit-server` 4), build container àti `/readiness` probe | Àwọn test àti build container ń kọjá ní local; `/readiness` ó ń dá HTTP 200 padà, Docker health check náà sì ń kọjá. A ti ṣètò àwọn wọ̀nyí gẹ́gẹ́ bí PR CI checks; workflow tí a tún kọ kò tíì ṣiṣẹ́ lórí GitHub |
 
-**Dem never run am:** Option B (`deploy.py` push am go your own registry and register the image), the
-manual GitHub Actions smoke job, and the GitHub-hosted CI container build.
+**A kò tíì ṣiṣẹ́:** Aṣàyàn B (`deploy.py` títẹ̀ sí registry tìrẹ àti fíforúkọsílẹ̀ image náà), àti
+manual GitHub Actions smoke job, àti build container CI tí GitHub ń ṣiṣẹ́
 
-## How to fix problem
+## Bí a ṣe ń yanjú ìṣòro
 
-### Agent no dey respond
-- Make sure say dem don deploy the hosted agent and e dey run for Microsoft Foundry
-- Check say `HOSTED_AGENT_NAME` match your deployment and say one release version dey **active**
+### Agent kò dáhùn
+- Ṣàyẹ̀wò pé a ti deploy hosted agent náà àti pé ó ń ṣiṣẹ́ ní Microsoft Foundry
+- Ṣàyẹ̀wò pé `HOSTED_AGENT_NAME` bá deployment rẹ mu àti pé release version kan wà ní ipò **tó ń ṣiṣẹ́**
 
-### Vector store errors
-- Make sure say `VECTOR_STORE_ID` set am correctly
-- Check say the vector store get the employee data
+### Àwọn àṣìṣe vector store
+- Rí i dájú pé `VECTOR_STORE_ID` ti ṣètò dáadáa
+- Ṣàyẹ̀wò pé vector store náà ní data àwọn òṣìṣẹ́ nínú
 
-### Authentication errors
-- Run `az login` to refresh credentials
-- Make sure say you get access to the Microsoft Foundry project
+### Àwọn àṣìṣe ìfìdí ìdánimọ̀
+- Ṣiṣẹ́ `az login` láti tún àwọn credential ṣe
+- Rí i dájú pé o ní àṣẹ láti wọlé sí project Microsoft Foundry náà
 
-## Resources
+## Àwọn ohun èlò ìtọ́kasí
 
-- [Microsoft Foundry hosted agents](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents)
+- [Àwọn hosted agent Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents)
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
-- [OpenAI ChatKit examples wey you fit host yourself](https://github.com/openai/openai-chatkit-advanced-samples)
+- [Àwọn àpẹẹrẹ OpenAI ChatKit tí a self-host](https://github.com/openai/openai-chatkit-advanced-samples)
 - [Azure Developer CLI](https://learn.microsoft.com/en-us/azure/developer/azure-developer-cli/overview)
 - [AI Smoke Test GitHub Action](https://github.com/marketplace/actions/ai-smoke-test)
-- [Test Microsoft Foundry Agents with GitHub Actions (blog)](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
-- [Overview of Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
-- [Prompt agents for Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
-- [Use Microsoft Copilot harness with prompt agents (preview)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
-- [Microsoft Copilot harness announcement and how hosted agents dey handle problems](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
-- [Agents wey Microsoft Copilot harness dey power for Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
-- [Compare declarative agents and custom engine agents for Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
-- [How Microsoft Agent Framework dey integrate with Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
-- [Role-based access control for Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
+- [Fi GitHub Actions ṣe Smoke Test àwọn Microsoft Foundry Agent (àkọsílẹ̀ blog)](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
+- [Àkótán Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Prompt agent nínú Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Lo Microsoft Copilot harness pẹ̀lú prompt agent (preview)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Ìkéde Microsoft Copilot harness àti resilience àwọn hosted agent](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Àwọn agent tí Microsoft Copilot harness ń ṣiṣẹ́ fún ní Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Fi àwọn declarative agent àti custom engine agent wé fún Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Ìsopọ̀ Microsoft Agent Framework pẹ̀lú Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Ìṣàkóso àṣẹ gẹ́gẹ́ bí ipa nínú Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
 
 ---
 
-## Wetin to do next
+## Àwọn ìgbésẹ̀ tó kàn
 
-For one **test agent wey na only for testing**, run `azd ai agent show --output json` inside the copy wey you don initialize
-and confirm the name before you run am `azd ai agent delete --force`. This one dey delete **all versions**
-and end the agent sessions. Remove any test conversations, the employee-directory
-vector store **and the source file wey you upload separately** only if na you create dem for this exercise.
-Remove any images wey you create. Delete one lab
-resource group only after you confirm say e no get any shared projects, models or data. Stop the
-local servers and delete `chatkit-server/chatkit_onboarding.db` if you no need the transcript again.
+Fún **agent ìdánwò pàtó kan**, ṣiṣẹ́ `azd ai agent show --output json` ní inú copy tí a ti initialize
+kí o sì jẹ́rìí sí orúkọ náà kí o tó ṣiṣẹ́ `azd ai agent delete --force`. Èyí yóò pa **gbogbo version**
+kúrò, yóò sì fòpin sí sessions agent náà. Yọ gbogbo ìjíròrò ìdánwò kúrò, àti employee-directory
+vector store **àti source file tí a upload lọ́tọ̀ rẹ̀** kìkì bí o bá dá wọn sílẹ̀ fún ìdánwò yìí.
+Yọ gbogbo image tí o dá sílẹ̀ kúrò. Pa lab
+resource group kan kìkì lẹ́yìn tó o ti jẹ́rìí pé kò ní shared project, model tàbí data kankan. Dá
+server local dúró, kí o sì pa `chatkit-server/chatkit_onboarding.db` bí o kò bá nílò transcript rẹ̀ mọ́.
 
-Your agent dey run for infrastructure wey Microsoft manage. To move am go enterprise production —
-where you dey control where im data dey (data sovereignty, private networking, bring-your-own Azure
-Cosmos DB / Storage / AI Search) and how you govern im tools — continue to
-**[Lesson 5: Production Hosted Agents](../lesson-5-hosted-agents-production/README.md)**, wey
-explain the important difference between **Hosted Agents** and **Capability Hosts**.
+Agent rẹ ń ṣiṣẹ́ lórí infrastructure tí Microsoft ń ṣàkóso. Tó o bá fẹ́ mú un lọ sí production ilé-iṣẹ́ —
+ṣíṣàkóso ibi tí data rẹ̀ ń gbé (data sovereignty, private networking, àti lílo Azure tìrẹ
+Cosmos DB / Storage / AI Search) àti ṣíṣàkóso àwọn tool rẹ̀ — tẹ̀síwájú sí
+**[Ẹ̀kọ́ 5: Àwọn Hosted Agent fún Production](../lesson-5-hosted-agents-production/README.md)**, èyí tí
+ń ṣàlàyé ìyàtọ̀ pàtàkì tó wà láàárín **Hosted Agents** àti **Capability Hosts**.
 
-After you don deploy the agent, you fit still [run am on schedule with routines](../lesson-10-routines/README.md)
-(preview) and [monitor am for production](../lesson-12-production-monitoring/README.md).
-To use smoke tests and evaluations check changes, then promote one version wey you don test, see
-[Lesson 13: CI/CD for Agents](../lesson-13-agent-cicd/README.md).
+Lẹ́yìn tí o bá ti deploy agent náà, o tún lè [ṣiṣẹ́ ẹ́ ní àkókò tí a ṣètò pẹ̀lú routines](../lesson-10-routines/README.md)
+(preview) àti [ṣàkíyèsí rẹ̀ ní production](../lesson-12-production-monitoring/README.md).
+Tó o bá fẹ́ lo smoke test àti evaluation láti ṣàyẹ̀wò àwọn àyípadà, lẹ́yìn náà gbé version tí a ti dán wò síwájú, wo
+[Ẹ̀kọ́ 13: CI/CD fún Agents](../lesson-13-agent-cicd/README.md).
 
 ---
 

@@ -1,16 +1,16 @@
 # Pärast juurutamist
 
-Kontrolli, et sinu agendi versioon oleks **aktiivne** Foundry portaalis enne selle käivitamist
-[4. õppetunni ChatKiti taustaprogramm](../README.md#3-start-the-chatkit-backend). Versiooni loomine käivitab
-ettevalmistamise; eraldi `start` käsku.
+Kontrollige, et teie agendi versioon oleks **aktiivne** Foundry portaalis enne
+[4. õppetunni ChatKit-taustaprogrammi käivitamist](../README.md#3-start-the-chatkit-backend). Versiooni loomine käivitab
+ressursside ettevalmistamise; eraldi `start` -käsku pole.
 
-Soovitatav `azd` tee juurutab koodi **olemasolevasse** projekti. Valikulised `infra/`
+Soovitatud `azd` tee juurutab koodi **olemasolevasse** projekti. Valikulised `infra/`
 Bicep-failid loovad ainult registri ja ressursirühma; need **ei** loo Foundry
-projekti, määra registriõigusi ega juuruta agendi koodi. Neid ei kasutata `azure.yaml`.
+i, määra registriõigusi ega juuruta agendi koodi. Neid ei kasutata `azure.yaml`.
 
-Kui oled lõpetanud, eemalda treeningagendi versioonid ja kõik loodud pildid. Kustuta ressursi
-rühm ainult siis, kui see oli mõeldud üksnes selle harjutuse jaoks. Ära kustuta jagatud Foundry projekti ega mudeli
-juurutust või töötajate vektorhoidlat.
+Kui olete lõpetanud, eemaldage õppeagendi versioonid ja kõik loodud pildid. Kustutage ressursi
+rühm ainult siis, kui see oli pühendatud sellele harjutusele. Ärge kustutage jagatud Foundry projekti, mudeli
+juurutust ega töötajate vektorsalvestit.
 
 ---
 

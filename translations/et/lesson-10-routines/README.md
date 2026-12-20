@@ -1,74 +1,74 @@
 # Õppetund 10: käivita agente ajakava või sündmuse alusel rutiinidega (eelvaade)
 
-> **Eelvaade.** Rutiinid ja `azd ai routine` laiendus on eelvaates ning võivad muutuda. Seda õppetundi kontrolliti Microsoft Learnis ja reaalteenuses 10. detsembril 2026 (`azure.ai.routines` 1.0.0, `azure-ai-projects` 2.11.0).
+> **Eelvaade.** Rutiinid ja `azd ai routine` laiendus on eelvaates ja võivad muutuda. Seda õppetundi kontrolliti Microsoft Learniga ja aktiivse teenusega 10. detsembril 2026 (`azure.ai.routines` 1.0.0, `azure-ai-projects` 2.11.0).
 
-Seni käivitasid iga agendi käivituse ise. A **rutiin** annab Microsoft Foundryle korralduse käivitada agent sinu eest, kui käivitustingimus täitub: kindlal ajal, croni ajakava alusel või sündmuse saabumisel. Selles õppetunnis lood väikese „standup’i kokkuvõtte“ agendi, käivitad selle ühekordse ja cron-rutiiniga, vaatad käivitusi ning kustutad kõik loodud ressursid.
+Seni käivitasid iga agendi käituse ise. A **rutiin** annab Microsoft Foundryle korralduse käivitada sinu eest agent, kui päästik käivitub: kindlal ajal, croni ajakava alusel või sündmuse saabumisel. Selles õppetunnis lood väikese „standup’i kokkuvõtte” agendi, käivitad selle ühekordse ja croni rutiiniga, vaatad käitused üle ning kustutad kõik.
 
-## Kontrollitud toimingud
+## Mida on valideeritud
 
 | Osa | Olek |
 |------|--------|
-| Ühenduseta testid (`tests/test_routines.py`): YAML-i skeem, croni miinimumintervall, abiloogika, README käsud, identifikaatorid puuduvad | Läbitud lokaalselt; CI käivitab testid iga tõmbetaotluse korral |
-| Agendi ja rutiinide loomine Pythoni SDK-ga; nii ühekordne rutiin kui ka `*/5` cron-rutiin käivitusid ja lõpetasid; `enable`, `disable`, `dispatch`, `list`, `delete` | Reaalajas käivitamine 10. detsembril 2026 |
-| `azd ai routine create --file`, `show`, `delete` | Reaalajas käivitamine. `list` tagastas „Rutiine ei leitud“, kuigi rutiinid olid olemas; kasuta SDK-d `list` (vaata [Tõrkeotsing](#troubleshooting)) |
-| Agendi vastuse lugemine rutiini käivituse kohta | **Kontrollimata.** Käivituse kirje sisaldab `response_id`, kuid meie testis tagastas selle toomine Responses API-st 404 |
-| Sündmusepäästikud (`github_issue`, Teams `custom`) | **Ei käivitatud.** Need vajavad GitHubi või Teamsi ühendust; neid kirjeldatakse ainult Learnis |
-| `azd ai routine update`, ja `create` koos `--trigger/--at/--time-zone` lippudega | **Reaalajas ei käivitatud** |
+| Võrguühenduseta testid (`tests/test_routines.py`): YAML-i skeem, croni miinimum, abifunktsioonide loogika, README käsud, identifikaatoreid pole | Kohalikult läbitud; CI käivitab need igal tõmbetaotlusel |
+| agendi ja rutiinide loomine Pythoni SDK-ga; ühekordne rutiin ja `*/5` croni rutiin käivitusid ja lõpetasid; `enable`, `disable`, `dispatch`, `list`, `delete` | Reaalajas käitus 10. detsembril 2026 |
+| `azd ai routine create --file`, `show`, `delete` | Käitus reaalajas. `list` tagastas „No routines found”, kuigi rutiinid olid olemas; kasuta SDK-d `list` (vt [Tõrkeotsing](#troubleshooting)) |
+| agendi vastuse lugemine rutiini käituse jaoks | **Pole kontrollitud.** Käituskirje sisaldab `response_id`, kuid meie testis tagastas selle Responses API-st hankimine 404 |
+| Sündmusepäästikud (`github_issue`Teams `custom`) | **Ei käivitatud.** Need vajavad GitHubi või Teamsi ühendust; neid kirjeldatakse ainult Learnis |
+| `azd ai routine update`, ja `create` koos `--trigger/--at/--time-zone` lippudega | **Ei käivitatud reaalajas** |
 
 ## Õpieesmärgid
 
 - Selgita, mis on rutiin ja mis see ei ole.
-- Vali päästik (ühekordne, korduv, sündmus) ning arvesta selle piirangutega.
+- Vali päästik (ühekordne, korduv või sündmus) ning arvesta selle piirangutega.
 - Kirjuta rutiin YAML-failina või loo see käsurealt või Pythoni abil.
-- Vaata käivituste ajalugu, peata rutiin ja **kustuta see** nii et see lõpetaks tokenite kulutamise.
+- Loe käituste ajalugu, peata rutiin ja **kustuta see** et see lõpetaks tokenite kulutamise.
 
-## Eeltingimused
+## Eeldused
 
-- Õppetunnid 1–2 (viibaga agent) ning majutatud variandi jaoks [Õppetund 4](../lesson-4-agentdeployment/README.md) ja [Õppetund 5](../lesson-5-hosted-agents-production/README.md).
-- Microsoft Foundry projekt koos `gpt-5.1` juurutusega piirkonnas, mida [toetatakse](https://learn.microsoft.com/azure/foundry/agents/how-to/use-routines) (mitte UK West, Switzerland West, Japan West, UAE North ega Norway East).
-- Projektis on vaja **Foundry Useri** rolli (või kõrgemat rolli) .
-- Python 3.12+, Azure CLI (`az login`) ja Azure Developer CLI (`azd`) koos rutiinide laiendiga: `azd ext install azure.ai.routines`.
+- Õppetunnid 1–2 (viibaagent) ja majutatud juhtumi puhul [Õppetund 4](../lesson-4-agentdeployment/README.md) ja [Õppetund 5](../lesson-5-hosted-agents-production/README.md).
+- Microsoft Foundry projekt koos `gpt-5.1` juurutusega, ühes [toetatud piirkonnas](https://learn.microsoft.com/azure/foundry/agents/how-to/use-routines) (mitte UK West, Switzerland West, Japan West, UAE North ega Norway East).
+- Foundry **kasutaja** roll (või kõrgem) projektis.
+- Python 3.12+, Azure CLI (`az login`) ja Azure Developer CLI (`azd`) koos routines-laiendusega: `azd ext install azure.ai.routines`.
 
-> **Kulu.** Rutiin käivitub korduvalt ja iga käivitus kasutab mudelit, kuni rutiini kustutad. Kustuta kõik loodud rutiinid. Jaotis [Puhastamine](#clean-up) peaks sul kõigepealt meeles olema, mitte viimasena.
+> **Maksumus.** Rutiin käivitub korduvalt ja iga käivitus käivitab mudeli, kuni selle kustutad. Kustuta kõik loodud rutiinid. Jaotis [Puhastamine](#clean-up) olgu sul esimesena meeles, mitte viimasena.
 
 ## 1. Mis on rutiin
 
-Rutiin on salvestatud reegel: **üks päästik** pluss **üks toiming**. Päästiku täitumisel kutsub Foundry sinu agenti salvestatud sisendiga. Rutiin ei ole järgmine:
+Rutiin on salvestatud reegel: **üks päästik** pluss **üks toiming**. Päästiku käivitumisel kutsub Foundry sinu agenti salvestatud sisendiga. Rutiin ei ole:
 
 | See ei ole | Miks |
 |-----------|-----|
-| A2A [A2A](../lesson-7-multi-agent-a2a/README.md) kutse | A2A puhul kutsub üks agent teist välja, kuni sina ootad. Rutiinil pole helistajat: selleks on platvorm, hiljem. |
-| CI-töö või cron sinu arvutis | See käivitub Foundrys agendi identiteediga isegi siis, kui su sülearvuti on välja lülitatud. |
-| Majutatud agendi enda tsükkel | Majutatud agent käivitab sinu koodi, kui teda kutsutakse. Rutiin otsustab, *millal* teda kutsuda. Ainult majutatud agentidele mõeldud meeldetuletustööriist võimaldab agendil endal käivituse ajastada. |
+| Üks [A2A](../lesson-7-multi-agent-a2a/README.md) kutse | A2A tähendab, et üks agent kutsub teise välja, kuni sina ootad. Rutiinil pole väljakutsujat: hiljem on väljakutsujaks platvorm. |
+| CI-töö või cron sinu masinas | See töötab Foundrys agendi identiteediga isegi siis, kui su sülearvuti on välja lülitatud. |
+| Majutatud agendi enda tsükkel | Majutatud agent käivitab sinu koodi, kui teda kutsutakse. Rutiin otsustab *millal* teda kutsuda. Ainult majutatud agentidele mõeldud meeldetuletustööriist võimaldab agendil selle asemel ise ajastada. |
 
 ### Päästikud
 
 | Päästik `type` | Käivitub | Piirangud |
 |----------------|-------|--------|
-| `schedule` | 5-väljalise cron-avaldiste alusel | Käivituste vahe peab olema vähemalt 5 minutit (teenus lükkab tagasi `*/2 * * * *`); `time_zone` nõutav (IANA või Windowsi ajavööndinimi) |
+| `schedule` | 5-väljalise cron-avaldise alusel | Käituste vahele peab jääma vähemalt 5 minutit (teenus lükkab tagasi `*/2 * * * *`); `time_zone` nõutav (IANA või Windowsi nimi) |
 | `timer` | Üks kord, ISO 8601 ajana koos UTC nihkega | Ühekordne; ei kordu |
-| `github_issue` | Probleemi avamisel või sulgemisel | Vajab GitHubi ühendust, omanikku, hoidlat ja `issue_event` |
-| `custom` (Teamsi) | uue kanaliteate korral | Vajab Teamsi ühendust ja kanali üksikasju |
+| `github_issue` | Kui probleem avatakse või suletakse | Vajab GitHubi ühendust, omanikku, hoidlat ja `issue_event` |
+| `custom` (Teamsi) | Uue kanalisõnumi korral | Vajab Teamsi ühendust ja kanali üksikasju |
 
 ### Toiming, sisend ja identiteet
 
-- Toiming on `invoke_agent_responses_api` (Responses-protokoll) või `invoke_agent_invocations_api`. Määra sihtmärk täpselt ühega järgmistest: `agent_name` või `agent_endpoint_id`. Viiba- ja majutatud agendid töötavad; töövooagendid mitte.
-- `input` on see, mille agent saab. Sündmusepäästikute puhul asendab sündmuse sisu selle.
-- Vaikimisi käivitub rutiin **agendi identiteediga**. `authorization.identity: creator` käivitab selle sinu identiteediga, kuid saad seda määrata ainult rutiini loomisel.
-- Ebaõnnestunud edastusi proovitakse uuesti (kuni 5 korda). Käivitus märgitakse lõpetatuks, kui agendi lõpp-punkt võtab kutse vastu 2xx olekukoodiga, mitte siis, kui agent on oma töö lõpetanud.
+- Toiming on `invoke_agent_responses_api` (Responses-protokoll) või `invoke_agent_invocations_api`. Sihtmärk tuleb nimetada täpselt ühega järgmistest `agent_name` või `agent_endpoint_id`. Viiba- ja majutatud agendid töötavad; töövooagendid mitte.
+- `input` on see, mida agent saab. Sündmusepäästikute korral asendab selle sündmuse andmekoormus.
+- Vaikimisi käivitatakse rutiin **agendi identiteedina**. `authorization.identity: creator` käivitab selle sinu nimel, kuid saad selle määrata ainult rutiini loomisel.
+- Ebaõnnestunud väljakutseid proovitakse uuesti (kuni 5 korda). Käitus märgitakse lõpetatuks, kui agendi lõpp-punkt võtab kutse vastu 2xx-olekukoodiga, mitte siis, kui agent oma töö lõpetab.
 
 ### YAML-fail või käsurida?
 
 | Kasuta | Millal |
 |-----|------|
-| YAML-faili (`--file`või `manage_routines.py create FILE`) | ülevaadatav, korratav, lisatav lähtekoodihoidlasse |
-| Lipud (`azd ai routine create --trigger ...`) | kiire katse |
+| YAML-fail (`--file`, või `manage_routines.py create FILE`) | Ülevaadatav, korratav, lisatav lähtekoodihoidlasse |
+| Lipud (`azd ai routine create --trigger ...`) | Kiire katse |
 
-**Väljade nimed erinevad tööriistati.** Failid asukohas [`routines/`](../../../lesson-10-routines/routines) kasutavad camelCase-nimesid, mida `azd` ootab (`cronExpression`, `timeZone`, `agentName`). `azd` lükati tagasi snake_case vormis `--file` meie testis. REST API ja Pythoni SDK kasutavad snake_case (`cron_expression`), seega `manage_routines.py` teisendab need sinu eest.
+**Väljade nimed erinevad tööriistati.** Failid [`routines/`](../../../lesson-10-routines/routines) kasutavad camelCase-nimesid `azd` eeldab (`cronExpression`, `timeZone`, `agentName`). `azd` tagasi lükatud snake_case versioonis `--file` meie testis. REST API ja Pythoni SDK kasutavad snake_case (`cron_expression`), seega `manage_routines.py` teisendab selle sinu eest.
 
 ## 2. Loo sihtagent
 
-Näidisagent sisaldab ainult juhiseid: see muudab mõned märkmed kolme punktiga standup’i kokkuvõtteks. Määra lõpp-punkt ja loo seejärel agent.
+Näidisagent sisaldab ainult juhiseid: see muudab mõned märkmed kolmepunktiliseks püstijala koosoleku kokkuvõtteks. Määra lõpp-punkt ja seejärel loo agent.
 
 ```powershell
 cd lesson-10-routines
@@ -94,9 +94,9 @@ python standup_agent.py create
 python standup_agent.py ask
 ```
 
-## 3. Rutiini eelvaade ilma seda käivitamata
+## 3. Vaata rutiini eelvaadet ilma seda saatmata
 
-`--dry-run` valideerib faili (croni miinimumintervalli, ajavööndi, ühe päästiku ja ühe agendivälja) ning prindib SDK päringu sisu. Midagi ei looda.
+`--dry-run` valideerib faili (croni miinimumi, ajavööndi, ühe päästiku ja ühe agendivälja) ning prindib SDK päringu sisu. Midagi ei looda.
 
 ```powershell
 python manage_routines.py create routines/weekday-digest.yaml --name standup-weekday --dry-run
@@ -106,9 +106,9 @@ python manage_routines.py create routines/weekday-digest.yaml --name standup-wee
 python manage_routines.py create routines/weekday-digest.yaml --name standup-weekday --dry-run
 ```
 
-## 4. Käivita üks kord, viie minuti pärast
+## 4. Käivita üks kord viie minuti pärast
 
-`--run-in-minutes` asendab faili kohatäitja kuupäeva UTC-s väärtusega „praegu pluss N minutit“.
+`--run-in-minutes` asendab faili kohatäite kuupäeva väärtusega „praegu pluss N minutit” UTC-s.
 
 ```powershell
 python manage_routines.py create routines/one-time-digest.yaml --name standup-once --run-in-minutes 5
@@ -122,9 +122,9 @@ python manage_routines.py show standup-once
 python manage_routines.py runs standup-once
 ```
 
-Kohe pärast loomist `runs` kuvab juba ühe käivituse, `Running` olekus `queued`. Vaata uuesti pärast aja saabumist: see muutub olekuks `Finished` / `completed`, millel on `attempt_source` `timer_delivery`, üks `response_id` ja üks `task_id`. Meie testis lõppes käivitus umbes sekund pärast päästiku aega.
+Kohe pärast loomist `runs` kuvatakse juba üks käitus, `Running` olekus `queued`. Kontrolli uuesti pärast aja saabumist: see muutub olekuks `Finished` / `completed`, kus on `attempt_source` `timer_delivery`, üks `response_id` ja üks `task_id`. Meie testis lõppes käitus umbes üks sekund pärast selle päästiku aega.
 
-Käivita rutiin nõudmisel käsuga `dispatch`; sisend kehtib ainult selle käivituse puhul:
+Käivita rutiin nõudmisel käsuga `dispatch`; sisend kehtib ainult selle käituse kohta:
 
 ```powershell
 python manage_routines.py dispatch standup-once --input "Yesterday: tests. Today: docs. Blockers: none."
@@ -152,11 +152,11 @@ python manage_routines.py disable standup-weekday
 python manage_routines.py enable standup-weekday
 ```
 
-Kaks `*.disabled.yaml` faili näitavad käsuga loodud rutiine `enabled: false`: reede kokkuvõte ja üks, mis kasutab `authorization.identity: creator`. Loo need keelatuna, loe neid käsuga `show`ja luba ainult siis, kui seda tõesti soovid.
+Kaks `*.disabled.yaml` faili näitavad käsuga loodud rutiine `enabled: false`: reede kokkuvõte ning teine, mis kasutab `authorization.identity: creator`. Loo need keelatuna, vaata neid käsuga `show`ja luba ainult siis, kui seda tõesti soovid.
 
-## 6. Sama käsuga `azd`
+## 6. Sama ka `azd`
 
-`azd` loeb samu faile. Käskude jaoks on vaja projekti lõpp-punkti (`-p`või `azd ai project set`) ning sisselogitud `az` seanssi. Aeglases arvutis võib esimene kutse sisselogimistõrkega ebaõnnestuda, kuni Azure CLI token vahemällu salvestatakse; käivita `az account get-access-token` üks kord ja proovi uuesti.
+`azd` loeb samu faile. Käsud vajavad projekti lõpp-punkti (`-p`, või `azd ai project set`) ja sisselogitud `az` seanssi. Aeglases masinas võib esimene kutse sisselogimisveaga ebaõnnestuda, kuni Azure CLI token on vahemällu salvestatud; käivita `az account get-access-token` üks kord ja proovi uuesti.
 
 ```powershell
 azd ai routine create standup-azd --file routines/friday-wrap-up.disabled.yaml
@@ -176,11 +176,11 @@ azd ai routine run list standup-azd --top 5
 azd ai routine dispatch standup-azd --input "Yesterday: demo. Today: retro. Blockers: none."
 ```
 
-Lipud sobivad kiireteks katseteks, näiteks `azd ai routine create NAME --trigger recurring --cron "0 9 * * 1-5" --time-zone UTC --action agent-response --agent-name standup-digest --enabled=false`. Päästiku tüübi, toimingu tüübi ja edastuse identiteedi saab määrata ainult loomisel; `update` muudab ülejäänud seadeid. Käivita `azd ai routine create --help` kogu loendi vaatamiseks.
+Lipud on kiireteks katseteks, näiteks `azd ai routine create NAME --trigger recurring --cron "0 9 * * 1-5" --time-zone UTC --action agent-response --agent-name standup-digest --enabled=false`. Päästiku tüübi, toimingu tüübi ja väljakutse identiteedi saab määrata ainult loomisel; `update` muudab ülejäänud seadeid. Käivita `azd ai routine create --help` täieliku loendi kuvamiseks.
 
 ## Puhastamine
 
-Kustuta **kõigepealt rutiinid ja seejärel agent**. Alles jäetud rutiin käivitub pidevalt agendi puhul, mida enam pole, või kulutab selle olemasolul endiselt tokeneid. Nimed, mille all midagi ei loodud, annavad lihtsalt teate „ei leitud“.
+Kustuta **kõigepealt rutiinid ja seejärel agent**. Alles jäetud rutiin jätkab käivitumist agendil, mida enam pole, või kulutab edasi tokeneid, kui agent on alles. Nimed, mida ei loodudki, annavad lihtsalt teada „not found”.
 
 ```powershell
 python manage_routines.py delete standup-once
@@ -198,32 +198,32 @@ python manage_routines.py list
 python standup_agent.py delete
 ```
 
-`list` ei tohiks enne agendi kustutamist enam midagi sinu oma näidata.
+`list` peaks enne agendi kustutamist näitama, et sinu omi pole.
 
-## Ühenduseta osade testimine
+## Testi võrguühenduseta osi
 
-Hoidla juurkataloogis käivita: `python -m unittest discover -v -s tests -p test_routines.py`. Azure’i juurdepääsu pole vaja.
+Hoidla juurkaustast: `python -m unittest discover -v -s tests -p test_routines.py`. Azure'i juurdepääsu pole vaja.
 
 ## Tõrkeotsing
 
 | Sümptom | Põhjus ja lahendus |
 |---------|---------------|
-| `must not run more frequently than once every 5 minutes` | Cron-intervall alla 5 minuti. Kasuta vähemalt `*/5` või pikemat intervalli. |
-| `routine property "...cron_expression" is not supported; use "cronExpression"` | Andsid käsule `azd` loomiseks snake_case faili. Kasuta camelCase’i või loo see käsuga `manage_routines.py`. |
-| `azd` ebaõnnestub veaga `AzureDeveloperCLICredential: exit status 1` | Aeglane `az` tokeni hankimine. Käivita `az account get-access-token` üks kord ja proovi siis uuesti. |
-| `azd ai routine list` annab teate „Rutiine ei leitud“ | Nähtud versioonis 1.0.0, kuigi teenuses olid rutiinid olemas. Kasuta käsku `python manage_routines.py list`. |
+| `must not run more frequently than once every 5 minutes` | Croni intervall alla 5 minuti. Kasuta `*/5` või aeglasemat. |
+| `routine property "...cron_expression" is not supported; use "cronExpression"` | Andsid `azd` loomiskäsule snake_case faili. Kasuta camelCase'i või loo see käsuga `manage_routines.py`. |
+| `azd` nurjub veaga `AzureDeveloperCLICredential: exit status 1` | Aeglane `az` tokeni hankimine. Käivita `az account get-access-token` üks kord ja proovi uuesti. |
+| `azd ai routine list` näitab „No routines found” | Nähtud versioonis 1.0.0, kuigi teenuses olid rutiinid. Kasuta `python manage_routines.py list`. |
 | Ühekordne rutiin ei käivitu kunagi | `at` on minevikus, sellel puudub UTC nihe või rutiin on keelatud. |
-| 404 käivituse `response_id` | toomisel. Meie testis loe käivituse kirjet hoopis käsuga `runs` . |
-| Õiguste viga | Projektis on vaja Foundry Useri rolli või kõrgemat. |
+| 404 käituse hankimisel `response_id` | Nähtud meie testis; loe käituskirjet hoopis `runs` asemel. |
+| Õiguste viga | Sul peab projektis olema Foundry Useri või kõrgem roll. |
 
 ## Järgmised sammud
 
-- Jälgi rutiinide käivitusi, kulusid ja tõrkeid [Õppetund 12: tootmiskeskkonna seire](../lesson-12-production-monitoring/README.md).
-- Võrdle agentidevaheliste kutsetega [Õppetund 7: A2A](../lesson-7-multi-agent-a2a/README.md).
+- Jälgi rutiinide käitusi, kulusid ja tõrkeid jaotises [Õppetund 12: tootmiskeskkonna seire](../lesson-12-production-monitoring/README.md).
+- Võrdle agentidevaheliste kutsetega jaotises [Õppetund 7: A2A](../lesson-7-multi-agent-a2a/README.md).
 
 ## Allikad
 
-- [Käivita agente rutiinidega (Microsoft Learn)](https://learn.microsoft.com/azure/foundry/agents/how-to/use-routines)
+- [Agentide käivitamine rutiinidega (Microsoft Learn)](https://learn.microsoft.com/azure/foundry/agents/how-to/use-routines)
 - [Meeldetuletustööriist majutatud agentidele (Microsoft Learn)](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/reminder-tool)
 
 ---

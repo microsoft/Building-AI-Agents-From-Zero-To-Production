@@ -1,17 +1,17 @@
 # Tugi
 
-## Kuidas esitada probleeme ja saada abi  
+## Kuidas probleemidest teatada ja abi saada
 
-See projekt kasutab GitHub Issuesit vigade ja funktsioonisoovide jälgimiseks. Palun otsi olemasolevaid
-probleeme enne uute probleemide esitamist, et vältida duplikaate. Uute probleemide korral esita oma viga või
-funktsioonisoov uue Issue'ina.
+See projekt kasutab vigade ja funktsioonisoovide jälgimiseks GitHub Issuesit. Palun otsige enne uute probleemide teatamist duplikaatide vältimiseks olemasolevaid
+probleemikirjeid. Uue probleemi korral esitage oma vea või
+funktsioonisoov uue probleemikirjena.
 
-Õppimisküsimuste korral vaadake [Abi saamine](./README.md#getting-help).
-Näidise tõrkest teatades lisage õppetund, käsk, pakettide versioonid ja redigeeritud
-veateade. Ärge postitage `.env` faile, tokeneid ega mandaate. Teatage turvaprobleemidest, järgides
-seda [turvapoliitikat](./SECURITY.md), mitte avaliku probleemina.
+Õppimisega seotud küsimuste korral vaadake jaotist [Abi saamine](./README.md#getting-help).
+Näidisveast teatamisel lisage õppetükk, käsk, pakettide versioonid ja tundlikust teabest puhastatud
+veateade. Ärge postitage `.env` faile, tokeneid ega mandaate. Teatage turbeprobleemidest, kasutades
+seda [turvapoliitikat](./SECURITY.md), mitte avalikus probleemikirjes.
 
-## Microsofti tugipoliitika  
+## Microsofti tugiteenuste poliitika
 
 Selle kursuse tugi piirdub eespool loetletud ressurssidega.
 

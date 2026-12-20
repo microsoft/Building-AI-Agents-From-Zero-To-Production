@@ -1,73 +1,73 @@
-# 5&#46; õppetund&#58; tootmiskeskkonna hallatavad agendid — salvestusruum, mälu ja juhtimine
+# Õppetund 5: tootmiskeskkonna hallatavad agendid — salvestusruum, mälu ja juhtimine
 
-Õppetunnis [4&#46; õppetunnis](../lesson-4-agentdeployment/README.md) juurutasid arendajate sisseelamisagendi
-agendina, mis on **Microsoft Foundry hallatav agent** ning lisasid sellele ChatKiti kasutajaliidese&#46; See
-õppetund vastas küsimusele *"kuidas agent tootmisse viia?"*. See õppetund vastab järgmistele küsimustele
-ettevõtte kontekstis&#58; **Kus minu agendi andmeid talletatakse? Kes neid haldab? Kuidas täita vastavus&#45;,
-võrgu&#45; ja juhtimisnõudeid?**
+Eelmises [Õppetund 4](../lesson-4-agentdeployment/README.md) juurutasid arendaja sisseelamis
+agendi **Microsoft Foundry hallatava agendina** ja lisasid selle ette ChatKiti kasutajaliidese. See
+õppetund vastas küsimusele *"kuidas agent kasutusele võtta?"*. See õppetund vastab järgmistele küsimustele
+ettevõttes: **Kus minu agendi andmeid talletatakse? Kes neid haldab? Kuidas täita vastavus-,
+võrgu- ja juhtimisnõudeid?**
 
 Selle õppetunni kõige olulisem mõte on erinevus **hallatava agendi** ja
-**võimekuse hosti** vahel — need on kaks kergesti segiaetavat mõistet, mis lahendavad täiesti erinevaid
-probleeme&#46;
+**võimekuse hosti** vahel — need on kaks mõistet, mida on lihtne segamini ajada, kuid mis lahendavad täiesti erinevaid
+probleeme.
 
 ## Õpieesmärgid
 
-Õppetunni lõpuks oskad&#58;
+Õppetunni lõpuks oskad:
 
-- selgitada, mida **hallatav agent** pakub (Microsofti hallatav käituskeskkond) ja mida see **ei**.
-- valida, kelle hallata jääb orkestreerimine&#58; prompt&#45;agent, Microsoft Copiloti **(eelversiooni)** Foundry
-  raamistik või sinu hallatava agendi kood&#46;
-- selgitada, mis on **võimekuse host** ja millal seda täpselt vajad&#46;
-- valida järgmiste vahel&#58; **agendi põhihäälestus** (Microsofti hallatav salvestusruum) ja **agendi standardhäälestus**
-  (sinu hallatavad Azure&#39;i ressursid).
-- mõista, kuidas **vestluste ajalugu, failide üleslaadimised ja vektorihoidlad** talletatakse ning kuidas
-  suunata need ümber oma Azure Cosmos DB&#45;sse, Azure Storage&#39;i ja Azure AI Searchi&#46;
-- rakendada juhtimiskontrolle&#58; andmete suveräänsus, privaatvõrgundus ja **hallatava MCP&#45;tööriista kinnitamine**.
+- selgitada, mida **hallatav agent** pakub (Microsofti hallatavat käituskeskkonda) ja mida see **ei**.
+- valida, kes juhib orkestreerimist: viipagent, Microsoft Copiloti raamistiku **(eelversioon)** Foundrys või sinu hallatava agendi kood.
+  Foundrys või sinu hallatava agendi kood.
+- selgitada, mis on **võimekuse host** ja millal seda täpselt vaja läheb.
+- valida järgmiste vahel: **põhiline agendi seadistus** (Microsofti hallatav salvestusruum) ja **standardne agendi seadistus**
+  (sinu Azure’i ressursid).
+- mõista, kuidas **vestluste ajalugu, failide üleslaadimised ja vektorsalved** säilitatakse ning kuidas
+  suunata need ümber enda Azure Cosmos DB-sse, Azure Storage’i ja Azure AI Searchi.
+- rakendada juhtimiskontrolle: andmesuveräänsus, privaatvõrk ja **hallatava MCP-tööriista kinnitamine**.
 
 ---
 
-## Eeldused
+## Eeltingimused
 
-1. Läbitud on [4&#46; õppetund](../lesson-4-agentdeployment/README.md) — sul on juurutatud hallatav agent&#46;
-2. Microsoft Foundry **projekt ning Azure&#39;i konto, millel on ressursside loomise õigus** ja Azure&#39;i konto, millel on ressursside loomise õigus
-   (Cosmos DB, Storage, Azure AI Search) ning tellimuses rollide määramise õigus/ressursirühm&#46;
-3. **Azure CLI** autenditud&#58; `az login` (ja `az account set --subscription <id>` kui sul on
+1. Läbitud [Õppetund 4](../lesson-4-agentdeployment/README.md) — hallatav agent on juurutatud.
+2. Sul on **Microsoft Foundry** projekt ja Azure’i konto, millel on ressursside loomise õigus
+   (Cosmos DB-s, Storage’is ja Azure AI Searchis) ning tellimuse/ressursirühmas rollide määramise õigus.
+3. **Azure CLI** autenditud: `az login` (ja `az account set --subscription <id>` kui sul on
    rohkem kui üks tellimus).
-4. Kui järgid valikulist ettevalmistusprotseduuri, **Azure CLI ja Bicep** ning valitud mudeli, SKU ja piirkonna jaoks kvoot&#46; Selle õppetunni jaoks pole vaja Pythoni pakette installida&#46;
-   selle õppetunni jaoks pole vaja Pythoni pakette installida&#46;
+4. Kui järgid valikulist ettevalmistustoimingut, vajad **Azure CLI-d koos Bicepiga** ning valitud
+   mudeli, SKU ja piirkonna jaoks piisavat kvooti. Selle õppetunni jaoks pole vaja Pythoni pakette installida.
 
-> See õppetund käsitleb peamiselt kontseptsioone ja juhtimistasandit&#46; Saad selle algusest lõpuni läbi lugeda ilma midagi
-> ette valmistamata ning teha praktilised harjutused siis, kui oled valmis konfigureerima
-> standardhäälestust&#46;
+> See õppetund keskendub peamiselt mõistetele ja juhtimistasandile. Võid selle algusest lõpuni läbi lugeda ilma midagi
+> ette valmistamata ning kasutada praktilisi harjutusi siis, kui oled valmis konfigureerima
+> standardset seadistust.
 
 ---
 
-## 1&#46; Hallatavad agendid&#58; mida Foundry sinu eest haldab
+## 1. Hallatavad agendid: mida Foundry sinu eest haldab
 
-Hallatav **agent** on agent, mille *käituskeskkonda* haldab täielikult Microsoft
-Foundry Agent Service&#46; Hallatava agendi juurutamisel (nagu tegid 4&#46; õppetunnis)pakub Foundry järgmist&#58;
+A **hallatav agent** on agent, mille *käituskeskkonda* haldab täielikult Microsoft
+Foundry Agent Service. Kui juurutad hallatava agendi (nagu tegid õppetunnis 4), pakub Foundry järgmist:
 
-- **Arvutusressursid** — käituskeskkond, kus käivitatakse sinu agendi kood ja tööriistad&#46;
-- **Arvutusressursside suuruse määramine** — Foundry haldab liivakastide eraldamist; 4&#46; õppetunni `azure.yaml` taotlused
-  määravad iga liivakasti protsessori ja mälu&#46;
-- **Identiteet** — agendil on hallatav identiteet, millega ta autentib end Azure&#39;is ilma saladusi kasutamata&#46;
-- **Jälgitavus** — jäljed ja telemeetria (vaata 3&#46; õppetunni jälgitavuse jaotist).
-- **Seansihaldus** — platvorm haldab hallatavaid seansse&#46; Kutsujad peavad siiski määrama
-  vestluse, siduma vastused omavahel või saatma järgmise vooru jaoks vajaliku ajaloo&#46;
+- **Arvutusressursid** — käituskeskkond, mis käivitab agendi koodi ja tööriistad.
+- **Arvutusressursside suuruse määramine** — Foundry haldab liivakasti eraldamist; õppetunni 4 `azure.yaml` päringud
+  määravad iga liivakasti CPU ja mälu.
+- **Identiteet** — agendil on hallatav identiteet, et Azure’is autentida ilma saladusteta.
+- **Vaadeldavus** — jälitamine ja telemeetria (vt õppetunni 3 vaadeldavuse jaotist).
+- **Seansihaldus** — platvorm haldab hallatavaid seansse. Kutsujad peavad siiski määratlema
+  vestluse, siduma vastused või saatma järgmise vooru jaoks vajaliku ajaloo.
 
-> **Oluline:** Sa **ei** pea võimekuse hosti konfigureerima lihtsalt selleks, et *käitada* hallatavat
-> agenti&#46; Hallatav agent töötab kohe Microsofti hallatavas taristus&#46;
+> **Põhipunkt:** Sa ei **pea** võimekuse hosti konfigureerima lihtsalt selleks, et *käitada* hallatavat
+> agenti. Hallatav agent töötab kohe Microsofti hallatavas taristus.
 
-> **Majutamise võimalus (eelversioon).** Vaikimisi haldab Foundry ka arvutusressursse&#46; Kui sinu
-> organisatsioon peab käitama agentide töökoormusi enda Kubernetes&#45;klastri piires, saab Foundry majutada
-> sama konteineragendi sinu hallatavas **AKS&#45;klastris**. See tähendab, et klastri haldamise eest vastutad sina
-> ja funktsioonid erinevad&#46; Vaata [8&#46; õppetundi](../lesson-8-hosted-agents-on-aks/README.md).
+> **Majutusvõimalus (eelversioon).** Vaikimisi haldab arvutusressursse samuti Foundry. Kui sinu
+> organisatsioon peab käitama agendikoormusi oma Kubernetes-klastri piires, saab Foundry majutada
+> sama konteineragendi sinu omanduses olevas **AKS-klastris**. Klasterdamise haldamine jääb siis sinu ülesandeks
+> ning funktsioonid erinevad. Vt [õppetund 8](../lesson-8-hosted-agents-on-aks/README.md).
 
 ### Juurutatud hallatava agendi kasutamine
 
-4&#46; õppetunni **lähtestatud juurutuskataloogis** vaata versiooni ja selle kutsutavat
-lõpp&#45;punkti&#46; `show` näitab, kas versioon on aktiivne; `endpoint show` näitab, kuidas kliendid saavad selleni
-jõuda&#46; Kumbki käsk ei saada mudelile päringut&#46;
+Õppetunnis 4 **initsialiseeritud juurutuskataloogis** vaata versiooni ja selle kutsutavat
+lõpp-punkti. `show` näitab, kas versioon on aktiivne; `endpoint show` näitab, kuidas kliendid saavad sellega
+ühendust võtta. Kumbki käsk ei saada mudelipäringut.
 
 ```bash
 azd ai agent show --output json
@@ -76,9 +76,9 @@ azd ai agent sessions create
 azd ai agent sessions list
 ```
 
-Kasuta `agent_session_id` tagastatud väärtust, mille annab `create` allpool oleva `SESSION_ID` käsu jaoks (Bash)&#46; See seanss on
-virtuaalmasinast eraldatud liivakast, **mitte** transkriptsioon&#46; Tavaliselt loob selle sinu eest esimene käivitamine;
-loo seanss selgesõnaliselt, kui pead faili ette valmistama enne esimest päringut&#46;
+Kasuta `agent_session_id` tagastatud väärtust `create` alloleva `SESSION_ID` jaoks (Bash). See seanss on
+virtuaalmasinast eraldatud liivakast, **mitte** vestluse transkriptsioon. Tavaliselt loob esimene käivitamine selle sinu eest;
+loo see selgesõnaliselt, kui pead faili ette valmistama enne esimest päringut.
 
 ```bash
 SESSION_ID="<agent_session_id>"
@@ -89,97 +89,97 @@ azd ai agent sessions stop "$SESSION_ID"
 azd ai agent sessions delete "$SESSION_ID"
 ```
 
-`stop` vabastab kasutusel olevad arvutusressursid ja säilitab tavalise seansi failid; `delete` lõplikult
-eemaldab seansi ja selle failid&#46; Kumbki pole asendus Responses&#45;vestluse kustutamisele&#46;
-Foundry skaleerib **seansi**, mitte koopia kohta&#58; 4&#46; õppetunni protsessori&#45; ja mälueraldise eest esitatakse arve
-iga aktiivse liivakasti eest, sealhulgas jõudeoleku eest kuni peatamiseni&#46; Kontrolli [hallatavate agentide piirkondlikku
-saadavust ja hinda](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agents#limits-pricing-and-availability)
-enne juurutuspiirkonna valimist&#46; Selle harjutuse jaoks pole eelversiooni sätteid vaja&#46;
-Agendi automaatseks käivitamiseks ajakava või sündmuse alusel vaata [10&#46; õppetund&#58; rutiinid](../lesson-10-routines/README.md) (eelversioon).
-Tõmbepäringute hindamisväravate, suitsutestide, etapiviisilise juurutamise ja edutamise kohta vaata
-[13&#46; õppetund&#58; CI/ja agentide CD](../lesson-13-agent-cicd/README.md).
+`stop` vabastab töötavad arvutusressursid ja säilitab tavalise seansi failid; `delete` lõplikult
+kustutab seansi ja selle failid. Kumbki ei asenda Responsesi vestluse kustutamist.
+Foundry skaleerib **seansi**, kaupa, mitte koopia kaupa: õppetunni 4 CPU ja RAM-i eraldamise eest esitatakse arve
+iga aktiivse liivakasti eest, sealhulgas jõudeoleku aja eest kuni peatamiseni. Enne piirkonna valimist kontrolli [hallatavate agentide piirkondlikku
+saadavust ja hindu](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agents#limits-pricing-and-availability)
+. Selle harjutuse jaoks pole eelversiooni lüliteid vaja.
+Agendi automaatseks käivitamiseks ajakava või sündmuse alusel vt [Õppetund 10: rutiinid](../lesson-10-routines/README.md) (eelversioon).
+Tõmbetaotluste hindamisväravate, suitsutestide, etapiviisilise juurutamise ja edutamise kohta vt
+[Õppetund 13: agentide/CI/CD](../lesson-13-agent-cicd/README.md).
 
 ---
 
-## 2&#46; Hallatav agent, prompt&#45;agent või Copiloti raamistik?
+## 2. Hallatav agent, viipagent või Copiloti raamistik?
 
-1&#46; õppetunnis [1&#46; õppetund](../lesson-1-agent-design/README.md#choosing-an-agent-type)valisid agendi tüübi
-enne juurutuse üksikasjade valimist&#46; Hallatav **agent** puudutab seda, *kus sinu agent töötab*, aga
-tüüp ja käituskeskkonna valik määravad ka **selle, kelle hallata jääb orkestreerimine**. Foundry majutamine
-ei tähenda, et Foundry määrab sinu koodi juhtvoo&#46;
+Õppetunnis [1. õppetund](../lesson-1-agent-design/README.md#choosing-an-agent-type)valisid agendi tüübi
+enne juurutamise üksikasjade valimist. A **hallatav agent** puudutab seda, *kus sinu agent töötab*, kuid
+tüüp ja käituskeskkonna valik määravad ka **selle, kes juhib orkestreerimist**. Foundry hostimine
+ei tähenda, et sinu koodi juhtvoo määraks Foundry.
 
-| Valik Foundrys | Kelle hallata jääb orkestreerimine? | Mida sina hooldad | Vali see, kui |
+| Valik Foundrys | Kes juhib orkestreerimist? | Mida sina haldad | Vali see siis, kui |
 |---|---|---|---|
-| **Prompt&#45;agent** | Foundry koordineerib konfigureeritud mudelit ja toetatud tööriistu | Versioonihaldusega määratlus&#58; mudel, juhised ja tööriistad | Konfiguratsioon katab ülesande |
-| **Prompt&#45;agent Microsoft Copiloti raamistikuga (eelversioon)** | Microsoft haldab juhitavat tsüklit, tööriistu, oskusi, liivakasti tööruumi ja sisseehitatud alamagentide delegeerimist | Prompt&#45;agendi määratlus ning üle vaadatud tööriistad ja oskused | Sul on vaja mitmeastmelist tööd tööriistade, oskuste, failide või käskudega, ilma et peaksid käituskeskkonda haldama |
-| **Hallatav agent** | Sina haldad raamistiku ja rakenduse juhtvoogu; Foundry haldab majutamist | Kood, konteiner, sõltuvused, vahevara ja taastumiskäitumine | Sul on vaja kohandatud olekut, hargnemist, inimeste kinnitusi, üleandmisi või mitme agendi orkestreerimist |
+| **Viipagent** | Foundry koordineerib konfigureeritud mudelit ja toetatud tööriistu | Versioonitud määratlus: mudel, juhised ja tööriistad | Ülesanne on seadistusega kaetud |
+| **Microsoft Copiloti raamistikuga viipagent (eelversioon)** | Microsoft haldab juhitud tsüklit, tööriistu, oskusi, liivakasti tööruumi ja sisseehitatud alamagentide delegeerimist | Viipagendi määratlus ning üle vaadatud tööriistad ja oskused | Vajad mitmeastmelist tööd tööriistade, oskuste, failide või käskudega, kuid ei soovi käituskeskkonda hallata |
+| **Hallatav agent** | Sina juhid raamistiku ja rakenduse juhtvoogu; Foundry haldab majutamist | Kood, konteiner, sõltuvused, vahevara ja taastumiskäitumine | Vajad kohandatud olekut, harunemist, inimeste kinnitusi, üleandmisi või mitme agendi orkestreerimist |
 
-Raamistik on **prompt&#45;agendi käituskeskkonna valik,**, mitte eraldi agendi tüüp&#46; Prompt&#45;agendid
-raamistikuga või ilma selleta käivitatakse Responses API kaudu&#46; Vali hallatav agent, kui
-pead haldatud tsükli konfigureerimise asemel muutma raamistikku, sõltuvusi või
-protsessimudelit&#46; Hallatavate agentide pikaajaline töökindlus muutus üldiselt kättesaadavaks
-**28&#46; oktoobril 2026**; sinu rakendus vajab endiselt kontrollpunkte ja kaitset toimingu korduva käivitamise eest&#46;
-Seda ei lubata kasutusele pelgalt vestluse säilitamisega&#46;
+Raamistik on **viipagendi käituskeskkonna valik,**, mitte eraldi agenditüüp. Viipagente
+käivitatakse raamistikuga või ilma selleta Responses API kaudu. Vali hallatav agent, kui
+pead muutma raamistikku, sõltuvusi või protsessimudelit, mitte seadistama
+hallatavat tsüklit. Hallatavate agentide pikaajaline vastupidavus muutus üldiselt kättesaadavaks
+**28. oktoobril 2026**; sinu rakendus vajab endiselt kontrollpunkte ja kaitset topelttoimingute eest.
+Seda ei lubata kasutada pelgalt vestluse säilitamisega.
 
-> **Oluline:** Microsoft Copiloti raamistik Foundrys on **(eelversioon)**. Vali see ainult
-> agendi loomisel; olemasoleva agendi vahetamine pole toetatud&#46; Oma mudeli kasutamine pole
-> toetatud ja Microsoft ei soovita seda eelversiooni käituskeskkonda tootmiskoormuste jaoks&#46;
+> **Põhipunkt:** Microsoft Copiloti raamistik Foundrys on **(eelversioon)**. Vali see ainult
+> agendi loomisel; olemasoleva agendi vahetamine pole toetatud. Oma mudeli kasutamine pole
+> toetatud ning Microsoft ei soovita seda eelversiooni käituskeskkonda tootmiskoormuste jaoks.
 
-Hoia andmetega seotud otsus eraldi&#46; **Võimekuse hostid** määravad endiselt, kus asuvad toetatud Agent Service&#39;i
-andmed, olenemata valitud agendi tüübist; need ei vali orkestreerimismootorit&#46;
-Raamistiku vestluse tööruum ei asenda püsivat väljundandmete salvestusruumi ning
-võimekuse host ei suuna ümber iga liivakasti faili ega välise tööriista andmeid&#46;
-Vaata üle iga ühendatud teenuse salvestusruumi&#45; ja kinnitamispiirangud&#46;
+Hoia andmeotsus sellest eraldi. **Võimekuse hostid** määravad endiselt, kus toetatud Agent Service’i
+andmed asuvad, olenemata valitud agenditüübist; need ei vali orkestreerimismootorit.
+Raamistiku vestluse tööruum ei asenda püsivat väljundsalvestust ning
+võimekuse host pole lüliti, millega suunata ümber iga liivakasti faili või välise tööriista andmeid.
+Vaata üle iga ühendatud teenuse salvestus- ja kinnitamispiirid.
 
-Copilot Studio pakub lisaks standardraamistikule ka Microsoft Copiloti raamistikku&#46;
-Selle loomulikus keeles koostamise **(eelversioonis)**, oskustel, haakidel, sisseehitatud kooditõlgil ja mälul
-**(on oma tugi ja kasutuspõhine Copiloti krediitide arveldamine&#46;)** on oma tugi ja kasutuspõhine Copiloti krediitide arveldamine&#46;
-Studio täiendustoiming **(eelversioonis)** loob standardagendist uue raamistikuga agendi, mitte ei
-vaheta olemasolevat agenti kohapeal&#46;
-Ära kanna Foundry eelversiooni piiranguid ega arvelduse eeldusi üle teisele platvormile&#46;
+Copilot Studio pakub Microsoft Copiloti raamistikku ka oma standardraamistiku kõrval.
+Selle loomuliku keele abil koostamise **(eelversiooni)**, oskustel, haakidel, natiivselt toetatud Code Interpreteril ja mälul
+**(eelversioonil)** on oma tugi ning kasutuspõhine Copilot Creditite arveldus.
+Studio versiooniuuenduse **(eelversioon)** loob standardagendist uue raamistikuga agendi, mitte ei
+vaheta olemasolevat agenti kohapeal välja.
+Ära kanna Foundry eelversiooni piiranguid ega arveldusloogikat üle teisele platvormile.
 
 ---
 
-## 3&#46; Hallatavad agendid ja võimekuse hostid
+## 3. Hallatavad agendid ja võimekuse hostid
 
 **Hallatavad agendid ja võimekuse hostid lahendavad erinevaid probleeme.**
 
 **Hallatavad agendid** pakuvad Microsofti hallatavat käituskeskkonda, sealhulgas arvutusressursse, skaleerimist,
-identiteeti, jälgitavust ja seansihaldust&#46; Sa **ei** pea hallatava agendi käitamiseks
-võimekuse hoste kasutama&#46;
+identiteeti, vaadeldavust ja seansihaldust. Sa **ei** pea hallatava agendi käitamiseks
+võimekuse hoste kasutama.
 
-**Võimekuse hoste** on vaja ainult siis, kui soovid, et Agent Service kasutaks **kliendi omanduses olevaid
-ressursse** Microsofti hallatava salvestusruumi asemel&#46; Kui vaikimisi kasutatav
-Microsofti hallatav salvestusruum, vektorotsing ja vestluste püsimine sulle sobivad, **pole võimekuse hosti
+**Võimekuse hoste** on vaja ainult siis, kui soovid, et Agent Service kasutaks **kliendi omanduses
+ressursse** Microsofti hallatava salvestusruumi asemel. Kui vaikimisi kasutatav
+Microsofti hallatav salvestusruum, vektorotsing ja vestluste püsimälus hoidmine sobivad, **pole võimekuse hosti
 konfigureerimine vajalik.**
 
-Kui sinu organisatsioon nõuab **andmete suveräänsust, vastavuskontrolle või salvestamist enda
-Azure Cosmos DB, Azure Storage Accounti ja Azure AI Searchi ressurssidesse,**, siis
-konfigureeri võimekuse hostid, et ühendada Agent Service nende ressurssidega&#46;
-Vali võrgundus eraldi&#58; privaatvõrgundus on toetatud nii põhihäälestuse kui ka standardhäälestusega,
-järgides [võrgundusnõudeid](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/networking-options).
+Kui sinu organisatsioon nõuab **andmesuveräänsust, vastavuskontrolle või andmete talletamist sinu enda
+Azure Cosmos DB, Azure Storage Accounti ja Azure AI Searchi ressurssides,**, siis
+konfigureeri võimekuse hostid, et ühendada Agent Service nende ressurssidega.
+Vali võrgulahendus eraldi: privaatvõrku toetavad põhi- ja standardseadistus,
+kui järgid [võrgundusnõudeid](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/networking-options).
 
-Ühe lausega&#58;
+Ühe lausega:
 
-> hallatav **agent** puudutab seda, *kus sinu agent töötab*. võimekuse **host** puudutab seda, *kus sinu
-> agendi andmed asuvad*.
+> Hallatav agent **puudutab seda,** kus sinu agent töötab *Võimekuse host*. puudutab seda, **kus sinu** agendi andmed asuvad *Murekoht
+> Hallatav agent*.
 
-| Murekoht | Hallatav agent | Võimekuse host |
+| Võimekuse host | Arvutusressursid | skaleerimine |
 |---------|--------------|-----------------|
-| Arvutusressursid / skaleerimine / identiteet | ✅ Pakutakse | — |
-| Jälgitavus / jäljed | ✅ Pakutakse | — |
-| Vestluse ja lõime seansihaldus | ✅ Pakutakse | Ümbersuunamine *talletuskoha muutmine* |
-| Kus vestluste ajalugu talletatakse | Vaikimisi Microsofti hallatav | Sinu Azure Cosmos DB |
-| Kus üleslaaditud faile talletatakse | Vaikimisi Microsofti hallatav | Sinu Azure Storage Account |
-| Kus vektormanuseid talletatakse | Vaikimisi Microsofti hallatav | Sinu Azure AI Search |
-| Kas agendi käitamiseks on vajalik? | Ainult siis, kui valid hallatava agendi tüübi | ❌ Ei — valikuline |
-| Andmete suveräänsuse jaoks vajalik / Oma salvestusruumi kasutamine? | ❌ Üksi ei piisa | ✅ Jah |
+| identiteet / ✅ Pakutakse / Vaadeldavus | jälitamine | — |
+| ✅ Pakutakse / Vestluste ja lõimede seansihaldus | ✅ Pakutakse | — |
+| Ümbersuunamised | kus neid talletatakse | Vestluste ajaloo talletamise koht *Vaikimisi Microsofti hallatav* |
+| Sinu Azure Cosmos DB | Üleslaaditud failide talletamise koht | Vaikimisi Microsofti hallatav |
+| Sinu Azure Storage Account | Vektormanustuste talletamise koht | Vaikimisi Microsofti hallatav |
+| Sinu Azure AI Search | Kas agendi käitamiseks vajalik? | Ainult siis, kui valid hallatava agendi tüübi |
+| ❌ Ei — valikuline | Andmesuveräänsuse tagamiseks vajalik | Kasuta oma salvestusruumi? |
+| ❌ Üksi ei piisa / ✅ Jah | 4. Põhi- ja standardne agendi seadistus | Foundry nimetab kaht andmekonfiguratsiooni |
 
 ---
 
-## 4&#46; Agendi põhi&#45; ja standardhäälestus
+## põhi-
 
-Foundry nimetab neid kahte andmekonfiguratsiooni **põhi&#45;** ja **standard&#45;** agendi häälestuseks&#46;
+ja **standardseks** agendi seadistuseks. **Millal jääda põhiseadistuse juurde** võimekuse host puudub
 
 ```mermaid
 flowchart TD
@@ -202,71 +202,71 @@ flowchart TD
     end
 ```
 
-### Millal piirduda põhihäälestusega (võimekuse hosti pole vaja)
+### Arendus, prototüüpimine ja testimine. (Sisetööriistad, mille puhul Microsofti hallatav salvestusruum vastab sinu andmekäitluseeskirjadele.)
 
-- Arendus, prototüüpimine ja testimine&#46;
-- Sisetööriistad, mille puhul Microsofti hallatav salvestusruum vastab sinu andmekäitluseeskirjadele&#46;
-- Soovid võimalikult kiiret teed toimiva agendini ja võimalikult vähe taristut&#46;
+- Soovid agendi võimalikult kiiresti tööle saada ja kasutada võimalikult vähe taristut.
+- Millal vajad standardseadistust
+- võimekuse hostid
 
-### Millal vajad standardhäälestust (Võimekuse hostid)
+### Andmesuveräänsus (— toetatud Agent Service’i andmed peavad jääma sinu Azure’i tellimuse)
 
-- **Andmete suveräänsus** — toetatud Agent Service&#39;i andmed peavad jääma sinu Azure&#39;i tellimuse/piirkonda&#46;
-- **Turvakontroll** — pead kasutama enda salvestuskontosid, andmebaase ja otsinguteenuseid&#46;
-- **Vastavus** — sul on regulatiivsed või organisatsioonilised nõuded andmete asukohale&#46;
+- **piirkonda.** Turvakontroll/— pead kasutama enda salvestuskontosid, andmebaase ja otsinguteenuseid.
+- **Vastavus** — sul on regulatiivsed või organisatsioonilised nõuded andmete asukoha kohta.
+- **Ainuüksi privaatvõrk ei nõua standardseadistust. Nii põhi- kui ka standardseadistus toetavad** oma virtuaalvõrkude kasutamist; standardseadistus paigutab lisaks toetatud agendiandmed sinu ressurssidesse.
 
-Ainuüksi privaatvõrgundus ei nõua standardhäälestust&#46; Nii põhi&#45; kui ka standardhäälestus toetavad
-sinu hallatavaid virtuaalvõrke; lisaks paigutab standardhäälestus toetatud agentide andmed sinu ressurssidesse&#46;
+Microsofti soovitus
+kasuta
 
-> **Microsofti soovitus:** kasuta *eraldi* Foundry kontosid/ja projekte standard&#45; ja
-> põhihäälestuse jaoks&#46; Olemasolevaid agendimääratlusi, faile, vestlusi ega vektorihoidlaid **ei
-> migrita** salvestusruumi vahetamisel&#46; Ära katseta oma toimiva 4&#46; õppetunni projektiga&#46;
+> **eraldi:** Foundry kontosid *ja projekte standardseadistuse ja* põhiseadistuse jaoks. Olemasolevaid agendimääratlusi, faile, vestlusi ja vektorsalve/ei
+> mig­reerita **salvestusruumi vahetamisel. Ära katseta oma toimivas õppetunni 4 projektis.
+> 5. Kuidas võimekuse hostid töötavad** A
 
 ---
 
-## 5&#46; Kuidas võimekuse hostid töötavad
+## võimekuse host
 
-Võimekuse **host** on alamressurss, mille konfigureerid **kahel tasemel&#58;**: Foundry **konto**
-ja Foundry **projekt**. See annab Agent Service&#39;ile teada, kuhu agentide andmeid salvestada ja töödelda&#58;
-vestluste ajalugu, failide üleslaadimised ja vektorihoidlad&#46;
+on alamressurss, mille konfigureerid **kahes ulatuses:** Foundry **konto**: ja Foundry **projekt**
+See määrab Agent Service’ile, kus agendiandmeid talletada ja töödelda: **vestluste ajalugu, failide üleslaadimised ja vektorsalved.**. Kõige olulisemad on kaks reeglit:
+Konto enne projekti
 
-Kõige olulisemad on kaks reeglit&#58;
+Projektitaseme võimekuse hosti ei saa luua, kui
 
-1. **Kõigepealt konto, siis projekt.** Projektitaseme võimekuse hosti ei saa luua, kui
-   kontotaseme võimekuse hosti pole juba olemas&#46;
-2. **Konfiguratsiooni ei pärita.** Agent Service loeb tegelikult **projekti** võimekuse hosti,
-   et otsustada, milliseid salvestusruumi,/vestluse ja/vektorressursse kasutada&#46; Kontotaseme
-   ühendusi *ei* kasutata projektis automaatselt — projekti võimekuse host peab neile
-   selgesõnaliselt viitama&#46;
+1. **kontotaseme võimekuse host.** pole juba olemas.
+   Konfiguratsiooni ei pärandata
+2. **Agent Service loeb tegelikult.** projekti **võimekuse hosti** et otsustada, milliseid salvestusruumi,
+   vestluste ja/vektorressursse kasutada. Kontotaseme/ühendusi
+   ei kasutata *automaatselt projektis — projekti võimekuse host peab* neile selgesõnaliselt viitama.
+   Standardseadistuse jaoks vajalikud ühendused
 
-### Standardhäälestuseks vajalikud ühendused
+### Võimekuse hostid viitavad Foundry konto
 
-Võimekuse hostid viitavad **ühendustele,** (mis on loodud sinu Foundry kontos/või projektis) ja osutavad
-sinu Azure&#39;i ressurssidele&#58;
+projektis loodud **ühendustele,** (mis osutavad sinu Azure’i ressurssidele:/Võimekuse hosti atribuut) Talletab
+Sinu Azure’i ressurss
 
-| Võimekuse hosti atribuut | Talletab | Sinu Azure&#39;i ressurss |
+| Agendimääratlused ja vestluste ajalugu | Azure Cosmos DB | Failide üleslaadimised |
 |--------------------------|--------|---------------------|
-| `threadStorageConnections` | Agendi määratlused ja vestluste ajalugu | Azure Cosmos DB |
-| `storageConnections` | Failide üleslaadimised / blob&#45;salvestusruum | Azure Storage Account |
-| `vectorStoreConnections` | Vektormanused otsingu jaoks/otsing | Azure AI Search |
-| `aiServicesConnections` *(valikuline)* | Sinu enda mudelijuurutused | Azure OpenAI |
+| `threadStorageConnections` | bloobisalvestusruum | Azure Storage Account |
+| `storageConnections` | Vektormanustused otsingu jaoks / otsing | Azure AI Search |
+| `vectorStoreConnections` | valikuline/Sinu enda mudelijuurutused | Azure OpenAI |
+| `aiServicesConnections` *(Iga ühendus peab sisaldama teenuse)* | lõpp-punkti URL-i, | mitte |
 
-Igal ühendusel peab olema täidetud `authType`, `category`, `target` (teenuse **lõpp&#45;punkti URL,**, mitte
-ressursi ID,)ning `metadata.ResourceId` (Azure&#39;i ressursi täielik ID,) muidu ei saa Agent Service
-ressurssi käitusajal tuvastada&#46;
+ressursi ID-d `authType`, `category`, `target` (ja **täielikku Azure’i ressursi ID-d**, ning need peavad olema täidetud, vastasel korral ei saa Agent Service
+ressurssi käitamise ajal lahendada.)Võimekuse hostide konfigureerimine `metadata.ResourceId` (juhtimistasandil) Uue testkeskkonna jaoks kasuta Microsofti
+standardseadistuse Bicepi malli
 
-### Võimekuse hostide konfigureerimine (juhtimistasandil)
+### See loob salvestusteenused või loob nendega ühenduse, konfigureerib ühendused ja rollimäärangud (ning loob nõutud järjekorras võimekuse hostid. Vaata enne juurutamist malli parameetrid)
 
-Uue testkeskkonna jaoks kasuta Microsofti [standardhäälestuse Bicepi malli](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/41-standard-agent-setup).
-See loob või ühendab salvestusteenused, konfigureerib ühendused ja rollimäärangud
-ning loob võimekuse hostid nõutud järjekorras&#46; Vaata enne juurutamist üle malli parameetrid&#58; **enne**
-juurutamist vali toetatud `gpt-5.1` mudeliversioon ja oma piirkonna võimsus, selle asemel et
-vaikemudeliga nõustuda, ning vaata üle valikulised telemeetriarssursid&#46; Sellega võivad kaasneda tasud
-isegi siis, kui keegi agenti ei käivita&#46; Kasuta [privaatvõrgu häälestust](https://learn.microsoft.com/azure/foundry/agents/how-to/virtual-networks)
-avaliku võrgu malli asemel, kui see on nõutud&#46;
+üle: [vali oma piirkonna jaoks toetatud](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/41-standard-agent-setup).
+mudeli versioon ja võimsus, selle asemel et
+vaikemudeliga nõustuda, ning vaata üle valikulised telemeetriaressursid. See võib tekitada kulusid **isegi siis, kui keegi agenti ei käivita. Kasuta**
+privaatvõrgu seadistust `gpt-5.1` avaliku võrgu malli asemel, kui see on nõutav.
+kontotaseme võimekuse host peab juba olemas olema.
+--- [...](https://learn.microsoft.com/azure/foundry/agents/how-to/virtual-networks)
+...
 
-Järgmised **Azure Resource Manager** päringud näitavad vaid kaht võimekushosti
-ressursid; need **ei** loo aluseks olevaid teenuseid, õigusi ega ühendusi. Esmalt
-looge **konto** võimekushost ja oodake, kuni see on edukalt ette valmistatud:
+Järgmised **Azure Resource Manageri** päringud näitavad vaid kaht võimaluste hosti
+ressurssi; need ei **loo** taustal olevaid teenuseid, õigusi ega ühendusi&#46; Esmalt
+looge **konto** võimaluste host ja oodake, kuni ettevalmistamine on edukalt lõpule viidud&#58;
 
 ```http
 PUT https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{rg}/providers/Microsoft.CognitiveServices/accounts/{account}/capabilityHosts/{name}?api-version=2025-06-01
@@ -276,7 +276,7 @@ PUT https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{
 }
 ```
 
-Seejärel looge **projekti** võimekushost, mis viitab teie ühendustele:
+Seejärel looge **projekti** võimaluste host, mis viitab teie ühendustele&#58;
 
 ```http
 PUT https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{rg}/providers/Microsoft.CognitiveServices/accounts/{account}/projects/{project}/capabilityHosts/{name}?api-version=2025-06-01
@@ -291,72 +291,72 @@ PUT https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{
 }
 ```
 
-> **Meeles peetavad piirangud:**
-> - **Üks võimekushost ulatuse kohta.** Teise loomine samas ulatuses tagastab `409 Conflict`.
-> - **Uuendada ei saa.** Konfiguratsiooni muutmiseks peate **võimekushosti kustutama ja uuesti looma** .
-> - **Kustutamine on pöördumatu.** Võimekushosti kustutamisel kaotavad agendid juurdepääsu failidele,
->   vestlustele ja vektorpoodidele, millele see osutas.
+> **Pidage meeles piiranguid:**
+> - **Iga ulatuse kohta üks võimaluste host.** Teine samas ulatuses host tagastab `409 Conflict`.
+> - **Uuendusi pole.** Konfiguratsiooni muutmiseks peate **võimaluste hosti kustutama ja uuesti looma** &#46;
+> - **Kustutamine on hävitav.** Võimaluste hosti kustutamine eemaldab agentide juurdepääsu failidele,
+>   vestlustele ja vektorpoodidele, millele see viitas&#46;
 
 ### Kontrollige, kas see töötab
 
-Pärast konfigureerimist käivitage proovivestlus ja veenduge, et:
+Pärast konfigureerimist käivitage testvestlus ja veenduge, et&#58;
 
-- Vestlused kuvatakse **teie Azure Cosmos DB-s**.
-- Üles laaditud failid kuvatakse **teie Azure Storage'i kontol**.
-- Vektorandmed kuvatakse **teie Azure AI Searchi indeksis**.
+- vestlused ilmuvad **teie Azure Cosmos DB&#45;s**.
+- üles laaditud failid ilmuvad **teie Azure Storage&#39;i kontole**.
+- vektoriandmed ilmuvad **teie Azure AI Searchi indeksisse**.
 
 ---
 
-## 6. Mälu ja konteksti haldamine
+## 6&#46; Mälu ja konteksti haldamine
 
-„Seansihaldus” (Hosted Agenti funktsioon) ja „kus lõimesid talletatakse” (Capability Hosti
-mõiste) koosmõju annab teie agendile **mälu**:
+„Seansihaldus” (on hostitud agendi funktsioon) ja „kus lõimed salvestatakse” (võimaluste hosti
+kaudu) saavad kokku ning annavad teie agendile **mälu**:
 
-- Foundry **vestlus** sisaldab järjestatud vestluselemente. Teise võimalusena saab Responses API
-  kõnesid aheldada `previous_response_id`, nagu Lesson 4 suitsutestides. See ei ole sama mis
-  suvalise protsessioleku talletamine või kõigi varasemate vestluste meelespidamine.
-- Põhihäälestuse korral **põhihäälestus**, lõime/vestlusolek asub Microsofti hallatavas salvestusruumis.
-- Standardhäälestuse korral **standardhäälestus**, talletatakse sama olek püsivalt **teie Azure Cosmos DB-sse** kaudu
-  `threadStorageConnections` — nii saate püsiva, päringutega otsitava ja suveräänse vestlusajaloo.
+- Foundry **vestlus** sisaldab järjestatud vestluselemente&#46; Teise võimalusena saab Responses API
+  kõnesid aheldada `previous_response_id`, nagu 4&#46; õppetunni suitsutestides&#46; See ei ole
+  sama mis suvalise protsessiolekuseisu salvestamine või kõigi varasemate vestluste meelespidamine&#46;
+- Põhihäälestuse **korral**, lõime/vestluse olekut hoitakse Microsofti hallatavas salvestusruumis&#46;
+- Standardhäälestuse **korral**, salvestatakse see sama olek **teie Azure Cosmos DB&#45;sse** teenuse kaudu
+  `threadStorageConnections` — nii saate püsiva, päringutega uuritava ja suveräänse vestlusajaloo&#46;
 
-Lesson 4 **ChatKiti lõim** on taustaprogrammi SQLite'i andmebaasis eraldi kirje. Selle
-hiljutised elemendid esitatakse järgmise päringu korral uuesti. Capability Host ei **vii** seda
-andmebaasi, jälgi, MCP-liiklust ega väliste tööriistade andmeid Cosmos DB-sse. Arvestage nende koopiatega
-säilitamis-, juurdepääsu- ja kustutuspoliitikaid kavandades eraldi.
+4&#46; õppetunni **ChatKiti lõim** on taustaprogrammi SQLite&#39;i andmebaasis eraldi kirje&#46; Selle
+hiljutised elemendid esitatakse järgmisel päringul uuesti&#46; Võimaluste host ei **teisalda** seda
+andmebaasi, jälgi, MCP&#45;liiklust ega väliste tööriistade andmeid Cosmos DB&#45;sse&#46; Arvestage nende koopiatega
+säilitamis&#45;, juurdepääsu&#45; ja kustutuspoliitikate kavandamisel eraldi&#46;
 
-**Pikaajaline mälu (eelvaade).** Vestlus jätab meelde ühe vestluse. Kasutaja faktide meeldejätmiseks
+**Pikaajaline mälu (eelversioon).** Vestlus jätab meelde ühe vestluse&#46; Kasutaja faktide meelespidamiseks
 eri vestluste vahel kasutage Foundry mälupoodi, mida käsitletakse
-[Lesson 14-s](../lesson-14-memory-and-skills/README.md).
+[14&#46; õppetunnis](../lesson-14-memory-and-skills/README.md).
 
 ---
 
-## 7. Juhtimise ja turbe kontroll-loend
+## 7&#46; Juhtimise ja turbe kontroll&#45;loend
 
-Kasutage seda kontroll-loendit, kui viite hostitud agendi prototüübist tootmiskeskkonda:
+Kasutage seda kontroll&#45;loendit hostitud agendi prototüübist tootmiskeskkonda viimisel&#58;
 
-- [ ] **Dokumenteerige agendi tüüp ja käituskeskkonna valik;** ärge kasutage tootmiskeskkonnas eelvaate käituskeskkondi, nagu
-      Microsoft Copiloti harness **(eelvaade)** Foundrys.
-- [ ] **Otsustage põhi- või standardhäälestuse kasuks** jaotise §4 küsimuste põhjal ning dokumenteerige otsus.
-- [ ] **Andmesuveräänsus:** vajaduse korral konfigureerige Capability Hostid nii, et vestluste ajalugu
-      (Cosmos DB-s,)failid (Storage'is)ja vektorid (AI Searchis) jääksid teie tellimuse/piirkonda.
-- [ ] **Privaatvõrgundus:** valige põhi- või standardhäälestuse jaoks toetatud BYO virtuaalvõrgu konfiguratsioon
-      ning vaadake üle väljaminevad sõltuvused, selle asemel et eeldada, et kogu tööriistaliiklus jääb
-      teie võrgu sisse.
-- [ ] **RBAC:** andke minimaalsed õigused. Võimekushostide loomiseks on vaja **Contributori rolli** Foundry kontol; Azure'i ressurssidele juurdepääsu määramiseks on vaja
-      rolli **User Access Administrator**
-      või **Owneri rolli**.
-- [ ] **Hostitud MCP-tööriistade juhtimine:** vaadake üle iga MCP-server, mida teie agent saab kasutada, ja määrake
-      **kinnitusrežiim** (vt §8). Ärge kunagi lubage tootmisagendil kasutada üle vaatamata välist tööriista.
-- [ ] **Jälgitavus:** veenduge, et jälitamine/ja telemeetria oleksid sisse lülitatud (Lesson 3-s,) et saaksite tööriistakutseid auditeerida.
-- [ ] **Kulu:** BYO-ressursside ((Cosmos DB, AI Search, Storage)) eest esitatakse arve *teie* tellimusele —
-      määrake nende suurus ja jälgige neid. Põhihäälestuse korral kuulub salvestusruum hallatud teenuse juurde.
+- [ ] **Dokumenteerige agendi tüüp ja käituskeskkonna valik;** ärge viige Foundrys tootmiskeskkonda eelversioonis käituskeskkondi, nagu
+      Microsoft Copiloti raamistik **(eelversioon)** &#46;
+- [ ] **Otsustage põhi&#45; või standardhäälestuse kasuks** kasutades jaotise §4 küsimusi — dokumenteerige otsus&#46;
+- [ ] **Andmete suveräänsus:** vajaduse korral konfigureerige võimaluste hostid nii, et vestlusajalugu
+      (Cosmos DB&#45;s,)failid (Storage&#39;is)ja vektorid (AI Searchis) jääksid teie tellimuse/piirkonda&#46;
+- [ ] **Privaatvõrgundus:** valige toetatud oma virtuaalvõrgu konfiguratsioon põhi&#45; või
+      standardhäälestuse jaoks ning vaadake väljaminevad sõltuvused üle, selle asemel et eeldada, et kogu tööriistaliiklus jääb
+      teie võrku&#46;
+- [ ] **RBAC:** andke vähimate õiguste põhimõttel juurdepääs&#46; Võimaluste hostide loomiseks on vaja **Contributori** õigust
+      Foundry kontole; teie Azure&#39;i ressurssidele juurdepääsu määramiseks on vaja **User Access Administratori**
+      või **Owneri**.
+- [ ] **Hostitud MCP&#45;tööriistade haldus:** vaadake üle kõik MCP&#45;serverid, mida teie agent saab kutsuda, ja määrake
+      **kinnitamisrežiim** (vt §8)&#46; Ärge kunagi lubage tootmisagendil kasutada ülevaatamata välist tööriista&#46;
+- [ ] **Vaadeldavus:** veenduge, et jälgimine/telemeetria oleks sisse lülitatud (3&#46; õppetunnis) et saaksite tööriistakutseid auditeerida&#46;
+- [ ] **Kulu:** oma ressursid (Cosmos DB, AI Search ja Storage) arveldatakse *teie* tellimuse kaudu —
+      määrake nende suurus ja jälgige neid&#46; Põhihäälestuse korral kuulub salvestusruum hallatava teenuse hulka&#46;
 
 ---
 
-## 8. Hostitud MCP-tööriistad ja kinnitamise töövood
+## 8&#46; Hostitud MCP&#45;tööriistad ja kinnitamise töövood
 
-Lesson 4 arendaja sisseelamisagent kasutab juba **hostitud MCP-tööriista** —
-[Microsoft Learn MCP server](https://learn.microsoft.com/en-us/training/support/mcp) — mis lisati järgmiselt:
+4&#46; õppetunni arendaja sisseelamisagent kasutab juba **hostitud MCP&#45;tööriista** —
+[Microsoft Learn MCP&#45;serverit](https://learn.microsoft.com/en-us/training/support/mcp) — mis lisati nii&#58;
 
 ```python
 client.get_mcp_tool(
@@ -366,90 +366,90 @@ client.get_mcp_tool(
 )
 ```
 
-See **Model Context Protocol (MCP)** on avatud standard, mis võimaldab agendil ühtse liidese kaudu avastada ja kasutada
-väliseid tööriistu. **Hostitud MCP-tööriistad** võimaldavad Foundryl agendi nimel MCP-serverit kasutada
-. Tootmiskeskkonnas on olulised kaks juhtimishooba:
+Model Context Protocol **&#40;mudelikonteksti protokoll, (MCP&#41;)** on avatud standard, mis võimaldab agendil ühtse liidese kaudu väliseid tööriistu leida ja kasutada&#46;
+Välised tööriistad **Hostitud MCP&#45;tööriistad** võimaldavad Foundryl agendi nimel MCP&#45;serverit kasutada&#46; Tootmiskeskkonnas on olulised kaks haldusvõimalust&#58;
+agendi nimel&#46; Tootmiskeskkonnas on olulised kaks haldusvõimalust&#58;
 
-- **`approval_mode`** — määrab, kas inimene/peab iga tööriista kasutuskutse heaks kiitma.
-  - `never_require` on mugav usaldusväärse, kirjutuskaitstud serveri, näiteks Microsoft Learni puhul.
-  - Serverite puhul, mis saavad **kirjutada** või pääsevad ligi tundlikele süsteemidele, nõudke kinnitust, et kutse
-    vaadataks enne käivitamist üle. See on teie **kinnitamise töövoog**.
-- **Serverite lubatud loend** — ühendage ainult MCP-serverid, mille olete üle vaadanud ja mida usaldate. Käsitlege MCP
-  URL-i nagu mis tahes muud tootmissõltuvust.
+- **`approval_mode`** — määrab, kas inimkasutaja/peab iga tööriistakutse heaks kiitma&#46;
+  - `never_require` sobib usaldusväärse kirjutuskaitstud serveri &#40;nt Microsoft Learn&#41; puhul&#46;
+  - Serverite puhul, mis saavad **andmeid kirjutada** või tundlikele süsteemidele ligi pääseda, nõudke kinnitust, et kutse
+    vaadataks enne täitmist üle&#46; See on teie **kinnitamise töövoog**.
+- **Serverite lubatud loend** — ühendage ainult selliseid MCP&#45;servereid, mille olete üle vaadanud ja mida usaldate&#46; Käsitlege MCP
+  URL&#45;i nagu iga muud tootmissõltuvust&#46;
 
-> **Projekteerimisharjutus:** muutke poliitikat paberil nii, et selle väärtuseks oleks `always_require`. Kus kuvaksite
-> tööriista nime ja argumendid, autentiksite ülevaataja ning saadaksite tema kinnituse või tagasilükkamise
-> agendile tagasi? Lesson 4 ainult tekstipõhine ChatKiti adapter ei **rakenda** seda edasi-tagasi suhtlust;
-> ainult lipu muutmine ei loo kinnitusliidest.
+> **Kavandamisülesanne:** muutke põhimõtteid paberil nii, et `always_require`&#46; Kus näitaksite
+> tööriista nime ja argumente, autentiksite ülevaataja ning saadaksite tema heakskiidu või tagasilükkamise
+> agendile tagasi? 4&#46; õppetunni ainult tekstipõhine ChatKiti adapter ei **rakenda** seda edasi&#45;tagasi suhtlust;
+> ainuüksi lipu muutmine ei loo kinnitusliidest&#46;
 
 ---
 
 ## Mida kontrolliti
 
-Kontrollitud 10. detsembril 2026 versioonidega `azd` 1.40.2 ja `azure.ai.agents` 1.3.1 ajutise
-Microsoft Foundry projekti vastu, kasutades Lesson 4 agenti.
+Kontrollitud 10&#46; detsembril 2026 versioonidega `azd` 1&#46;40&#46;2 ja `azure.ai.agents` 1&#46;3&#46;1 ajutise
+Microsoft Foundry projekti ja 4&#46; õppetunni agendiga&#46;
 
-- **Käivitati päriselt:** `azd ai agent endpoint show`, `files list`, `monitor`, `sessions stop`, `sessions delete` ja `delete --force`.
-- **Käivitati päriselt SDK kaudu, mitte CLI kaudu:** seansi luues, loetledes ja kuvades. Testmasina sisselogimisviivitus põhjustas samaväärsete
-  käskude `azd ai agent sessions create`, `list` ja `show` kutsete aeg-ajalt ebaõnnestumise, seega
-  jaotises kirjeldatud täpseid käske [Hostitud agendi käitamine](#operate-a-deployed-hosted-agent) ei ole
-  nende kolme alamkäsu puhul päriselt kontrollitud (need käsud on CLI spikris olemas).
-- **Ei käivitatud:** standardhäälestust Capability Hostidega (jaotised 3–5), oma salvestusruumi kasutamist ning
-  juhtimise kontroll-loendit. Käsitlege neid jaotisi juhistena ning kontrollige lingitud
-  Learn'i lehelt enne käivitamist, kas iga käsk sobib teie keskkonnaga.
+- **Käivitatud otse:** `azd ai agent endpoint show`, `files list`, `monitor`, `sessions stop`, `sessions delete` ja `delete --force`.
+- **Käivitage otse SDK kaudu, mitte CLI kaudu:** seansi loomine, loetlemine ja kuvamine&#46; Testmasina aeglane sisselogimine muutis samaväärsed
+  käsud `azd ai agent sessions create`, `list` ning `show` kutsed aeg&#45;ajalt ebaõnnestusid, seega
+  täpsed käsud lehel [Hostitud agendi kasutamine](#operate-a-deployed-hosted-agent) ei ole
+  nende kolme alamkäsu puhul otse kontrollitud (need on CLI abiteabes olemas).
+- **Ei käivitatud:** standardhäälestust võimaluste hostidega (jaotistes 3–5), oma salvestusruumiga ja
+  juhtimise kontroll&#45;loendiga&#46; Käsitlege neid jaotisi juhistena ning kontrollige iga käsku lingitud
+  Learni lehelt enne selle käivitamist oma keskkonnas&#46;
 
 ---
 
 ## Praktilised harjutused
 
-1. **Liigitage stsenaarium.** Otsustage iga järgmise juhtumi puhul, kas sobib *põhi-* või *standard* häälestus, ja põhjendage otsust:
-   (a) häkatoni demo, (b) tervishoiu sisseelamisassistent, mis käsitleb isikuandmeid, (c) ettevõttesisene
-   KKK-bot, (d) pangaagent, mis peab hoidma kõiki andmeid oma piirkonnas.
-2. **Kaardistage salvestusruum.** Loetlege Lesson 4 agendi puhul, milline võimekushosti atribuut talletaks
-   selle (a) vestluste ajaloo, (b) üles laaditud töötajate failid, (c) vektorpõimingud.
-3. **Kavandage kinnitamise töövoog.** Lisage agendile hüpoteetiline „loo Jira pilet” MCP-tööriist.
+1. **Liigitage stsenaarium.** Otsustage iga järgmise juhtumi puhul, kas tegu on *põhi&#45;* või *standardhäälestusega* ja põhjendage valikut&#58;
+   (a) häkatoni demo, (b) terviseandmeid &#40;PII&#41; töötlev tervishoiuvaldkonna sisseelamisassistent, (c) sisemine
+   KKK&#45;bot, (d) pangandusagent, mis peab hoidma kõik andmed piirkonnas&#46;
+2. **Kaardistage salvestusruum.** Loetlege 4&#46; õppetunni agendi puhul, milline võimaluste hosti atribuut salvestaks
+   selle (a) vestlusajaloo, (b) üles laaditud töötajate failid, (c) vektorpõimingud&#46;
+3. **Kavandage kinnitamise töövoog.** Lisage agendile hüpoteetiline MCP&#45;tööriist „loo Jira pilet”&#46;
    Mida `approval_mode` kasutaksite ja miks?
-4. **Kulude kompromiss.** Kirjutage kaks või kolm lauset selle kohta, milline on suure liiklusega agendi põhi-
-   häälestuselt standardhäälestusele ülemineku mõju kuludele.
-5. **Liigitage stsenaarium: prompt-agent, prompt-agent + Copiloti harness või hostitud agent.**
-   Valige lahendus (a) toetatud otsingutööriistu kasutava KKK jaoks, (b) ainult eelvaates oleva katse jaoks, mis uurib
-   faile oskuste ja shell-käskude abil, ning (c) tootmiskeskkonna sisseelamise töövoo jaoks, millel on kohandatud
-   vahevara, kinnitused ja spetsialistidele üleandmised. Selgitage, kellele kuulub orkestreerimine ja miks
-   Microsoft Copiloti harnessi **(eelvaade)** Foundrys ei ole tootmiskeskkonna valik.
+4. **Kulude kompromiss.** Kirjutage kaks või kolm lauset selle kohta, millised on suure liiklusega agendi puhul põhihäälestuselt
+   standardhäälestusele ülemineku kulumõjud&#46;
+5. **Liigitage stsenaarium&#58; viibaagent, viibaagent koos Copiloti raamistikuga või hostitud agent.**
+   Valige sobiv lahendus järgmistele juhtudele&#58; (a) KKK, mis kasutab toetatud otsingutööriistu, (b) ainult eelversioonina saadaolev katse, mis uurib
+   oskuste ja shell&#45;käskude abil faile, ja (c) tootmiskeskkonna sisseelamise töövoog kohandatud
+   vahevara, kinnituste ja spetsialistidele suunamisega&#46; Selgitage, kelle vastutusel on orkestreerimine ja miks
+   Microsoft Copiloti raamistik **(eelversioonina)** pole Foundrys tootmiskeskkonna jaoks sobiv valik&#46;
 
 ---
 
 ## Ressursid
 
 - [Standardhäälestuse Bicepi mall ja eeltingimused](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/41-standard-agent-setup)
-- [Capability hostid — Microsoft Foundry](https://learn.microsoft.com/azure/foundry/agents/concepts/capability-hosts)
-- [Standardagendi häälestus (sisseehitatud ettevõttevalmidus)](https://learn.microsoft.com/azure/foundry/agents/concepts/standard-agent-setup)
+- [Võimaluste hostid — Microsoft Foundry](https://learn.microsoft.com/azure/foundry/agents/concepts/capability-hosts)
+- [Agendi standardhäälestus (sisseehitatud ettevõttevalmidus)](https://learn.microsoft.com/azure/foundry/agents/concepts/standard-agent-setup)
 - [Kasutage oma ressursse](https://learn.microsoft.com/azure/foundry/agents/how-to/use-your-own-resources)
-- [Agendikeskkonna häälestamine (põhi- ja standardhäälestus)](https://learn.microsoft.com/azure/foundry/agents/environment-setup)
-- [Foundry Agent Service'i privaatvõrgunduse häälestamine](https://learn.microsoft.com/azure/foundry/agents/how-to/virtual-networks)
+- [Agendikeskkonna häälestamine (põhi&#45; või standardhäälestus)](https://learn.microsoft.com/azure/foundry/agents/environment-setup)
+- [Foundry Agent Service&#39;i privaatvõrgu häälestamine](https://learn.microsoft.com/azure/foundry/agents/how-to/virtual-networks)
 - [Ühenduse lisamine projekti](https://learn.microsoft.com/azure/foundry/how-to/connections-add)
-- [Microsoft Learn MCP server](https://learn.microsoft.com/training/support/mcp)
+- [Microsoft Learn MCP&#45;server](https://learn.microsoft.com/training/support/mcp)
 - [Model Context Protocol](https://modelcontextprotocol.io/)
-- [Foundry Agent Service'i ülevaade](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
-- [Prompt-agendid Foundry Agent Service'is](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
-- [Microsoft Copiloti harnessi kasutamine prompt-agentidega (eelvaade)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
-- [Microsoft Copiloti harnessi teadaanne ja hostitud agentide vastupidavus](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
-- [Microsoft Copiloti harnessi toel agendid Copilot Studios](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Foundry Agent Service&#39;i ülevaade](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Viibaagendid Foundry Agent Service&#39;is](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Microsoft Copiloti raamistiku kasutamine viibaagentidega (eelversioon)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Microsoft Copiloti raamistiku teadaanne ja hostitud agentide vastupidavus](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Microsoft Copiloti raamistikul põhinevad agendid Copilot Studios](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
 - [Microsoft 365 Copiloti deklaratiivsete ja kohandatud mootoriga agentide võrdlus](https://learn.microsoft.com/en-us/plugins/agents-overview)
-- [Microsoft Agent Frameworki integreerimine Foundry Agent Service'iga](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Microsoft Agent Frameworki integreerimine Foundry Agent Service&#39;iga](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 - [Pikaajaliste hostitud agentide vastupidavus](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/long-running-agent-resilience)
-- [Foundry Agent Service'i võrgundusvalikud](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/networking-options)
-- [Hostitud agent teie enda AKS-klastris (eelvaade)](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-own-aks) — vt [Lesson 8](../lesson-8-hosted-agents-on-aks/README.md)
-- [Harnessid Copilot Studios](https://learn.microsoft.com/en-us/microsoft-copilot-studio/harnesses-overview)
-- [Microsoft Copiloti harnessile üleminek Copilot Studios (eelvaade)](https://learn.microsoft.com/en-us/microsoft-copilot-studio/upgrade-to-microsoft-copilot-from-standard-harness)
+- [Foundry Agent Service&#39;i võrgundusvalikud](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/networking-options)
+- [Hostitud agent teie enda AKS&#45;klastris (eelversioon)](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-own-aks) — vt [8&#46; õppetund](../lesson-8-hosted-agents-on-aks/README.md)
+- [Copilot Studio raamistikud](https://learn.microsoft.com/en-us/microsoft-copilot-studio/harnesses-overview)
+- [Microsoft Copiloti raamistikule üleminek Copilot Studios (eelversioon)](https://learn.microsoft.com/en-us/microsoft-copilot-studio/upgrade-to-microsoft-copilot-from-standard-harness)
 
 ---
 
-**Puhastamine:** Kui seadistasite spetsiaalse laborikeskkonna, vaadake selle ressursid üle ja kustutage pärast lõpetamist labori
-ressursirühm. Ainult agendi kustutamine ei lõpeta BYO
-otsingu-, andmebaasi-, salvestus- ega jälgimisressursside eest arveldamist. Ärge kustutage jagatud ressursse.
+**Puhastamine:** Kui ette valmistasite spetsiaalse laborikeskkonna, vaadake selle ressursid üle ja eemaldage labori
+ressursirühm, kui olete lõpetanud&#46; Ainult agendi kustutamine ei peata selle enda kasutatavate
+otsingu&#45;, andmebaasi&#45;, salvestus&#45; ega seireressursside eest arveldamist&#46; Ärge kustutage ühiskasutatavaid ressursse&#46;
 
-**Eelmine:** [Lesson 4 — Agendi juurutamine](../lesson-4-agentdeployment/README.md) &nbsp;·&nbsp; **Järgmine:** [Lesson 6 — Microsofti tööriistakast](../lesson-6-toolbox/README.md)
+**Eelmine:** [4&#46; õppetund — agendi juurutamine](../lesson-4-agentdeployment/README.md) &nbsp;·&nbsp; **Järgmine:** [6&#46; õppetund — Microsofti tööriistakast](../lesson-6-toolbox/README.md)
 
 ---
 

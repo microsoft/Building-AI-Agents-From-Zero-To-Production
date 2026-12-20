@@ -1,49 +1,49 @@
-# Lesson 11: Give your agent voice wit Foundry voice agents
+# Lesson 11: Give your agent voice with Foundry voice agents
 
-> **Status (dem check am against Microsoft Learn for 10 December 2026).** Microsoft Foundry **voice agents dey
-> generally available (GA)**. Some parts wey surround dem still dey **preview**: GPT-Live voice agents
-> (`sub_protocol: live`), di `microsoft-realtime-flash-1` model, SIP bindings, telephony campaigns,
-> post-call delivery, inline subagents, and WebRTC. Na only di GA path this lesson dey use, and e mark every
-> preview part. *Preview* mean say no service-level agreement dey, features fit change, and Microsoft no
+> **Status (we don check am against Microsoft Learn on 10 December 2026).** Microsoft Foundry **voice agents
+> dey generally available (GA)**. Some things around dem still dey **preview**: GPT-Live voice agents
+> (`sub_protocol: live`), the `microsoft-realtime-flash-1` model, SIP bindings, telephony campaigns,
+> post-call delivery, inline subagents, and WebRTC. This lesson dey use only the GA path and mark every
+> preview feature. *Preview* mean say no service-level agreement dey, features fit change, and Microsoft no
 > recommend am for production.
 
-> **Wetin don validate.** Run am live for 10 December 2026 against one throwaway Foundry project:
-> `azd ai agent init --kind prompt-voice` (azd 1.40.2, `azure.ai.agents` 1.3.1), create di managed
+> **Wetin we validate.** Run live on 10 December 2026 against one temporary Foundry project:
+> `azd ai agent init --kind prompt-voice` (azd 1.40.2, `azure.ai.agents` 1.3.1), to create the managed
 > voice agent, and `voice_client.py` wit `--text` and `--wav` (greeting, tool call, transcript and audio
-> back). **No run:** `azd deploy` reach end (see di last section), di microphone client, di
-> hosted-wrapper path and di playground. Di offline tests dey run for CI without Azure account.
+> back). **No run:** `azd deploy` reach the end (see the last section), the microphone client, the
+> hosted-wrapper path and the playground. The offline tests dey run for CI without Azure account.
 
-For [Lesson 2](../lesson-2-agent-development/README.md) una build text agents. Plenty real users no
-wan type: dem wan talk hands-free and hear answer under one second. One **voice agent**
-dey do exactly dat. For dis lesson, you go create one wit one `azd` command, deploy am, and hold
+For [Lesson 2](../lesson-2-agent-development/README.md) you build text agents. Plenty real users no
+want type: dem wan talk without using hand, and hear answer in less than one second. One **voice agent**
+dey do exactly dat. For this lesson, you go create one with one `azd` command, deploy am, then get
 conversation wit am from Python **without microphone**.
 
 ## Wetin you go learn
 
-- How voice agent differ from di text agents wey you build before.
-- Di two ways to run one: **managed** (Foundry dey host everything) or one **hosted wrapper** (your code
-  dey generate di answers).
+- How voice agent dey different from the text agents wey you build before.
+- The two ways to run one: **managed** (Foundry dey host everything) or one **hosted wrapper** (your code
+  dey generate the answers).
 - Wetin realtime model, voice, turn detection and transcription settings dey do.
-- How client dey connect through WebSocket, and di order of events wey you dey see for conversation.
-- How to test wit typed text or recorded audio file, and (if you like) wit microphone.
-- Latency, cost, region and security basics.
+- How client dey connect through WebSocket, and the order of events wey you go see for conversation.
+- How to test with typed text or recorded audio file, and (if you want) with microphone.
+- Basic things about latency, cost, region and security.
 
 ## Wetin you need before you start
 
 1. [Lesson 2](../lesson-2-agent-development/README.md) (you sabi wetin agent, instructions and tool be).
 2. One Microsoft Foundry project for region wey voice agents dey available (see
-   [supported regions](https://learn.microsoft.com/azure/foundry/agents/concepts/limits-quotas-regions#supported-regions)
-   and di **Models** page for your project).
-3. Di **Foundry User** role for di project (e dey let you create and call agents).
-4. Azure CLI don sign in (`az login`), **Azure Developer CLI (`azd`) 1.37.0 or newer** wit di
-   `azure.ai.agents` extension **1.0.0 or newer** (dem run di lesson wit azd 1.40.2 and extension 1.3.1), and
+   [regions wey dem support](https://learn.microsoft.com/azure/foundry/agents/concepts/limits-quotas-regions#supported-regions)
+   and the **Models** page for your project).
+3. The **Foundry User** role for the project (e allow you create and call agents).
+4. You don sign in for Azure CLI (`az login`), **Azure Developer CLI (`azd`) 1.37.0 or newer** with the
+   `azure.ai.agents` extension **1.0.0 or newer** (we run the lesson with azd 1.40.2 and extension 1.3.1), and
    **Python 3.12 or newer**.
 5. **Cost note.** Voice agents dey charge for realtime model input and output (audio tokens), speech
-   recognition for transcript, and any phone or avatar features wey you add. Short test conversation
-   cost na cents; leaving session open no cost anything. See
+   recognition for the transcript, and any phone or avatar features wey you add. One short test conversation
+   costs small change; leaving session open no cost. See
    [Pricing for voice-based agents](https://learn.microsoft.com/azure/foundry/agents/concepts/voice-agent-pricing).
 
-Set up Python from di lesson folder:
+Set up Python from the lesson folder:
 
 ```powershell
 cd lesson-11-voice-agents
@@ -61,73 +61,73 @@ pip install -r requirements.txt
 
 ---
 
-## 1. Voice agent or text agent?
+## 1. Voice agent abi text agent?
 
-One **voice agent** na Foundry agent wey im runtime be live **speech-to-speech** session instead of
-request and response. Audio dey flow both ways through one open connection. Foundry dey run di
-session through **Voice Live**, di service wey dey handle speech recognition, **turn taking** (knowing
-when you don stop to talk), di model, and speech synthesis.
+A **voice agent** na Foundry agent wey im runtime be live **speech-to-speech** session instead of
+request and response. Audio dey flow both ways through one connection wey dey open. Foundry dey run the
+session through **Voice Live**, the service wey dey handle speech recognition, **turn taking** (to know
+when you don stop to talk), the model, and speech synthesis.
 
 | | Text agent (Lesson 2) | Voice agent |
 |---|---|---|
-| Input and output | Text, one request and one response | Audio dey stream both ways (text still dey work) |
+| Input and output | Text, one request and one response | Audio dey stream both ways (text sef dey work) |
 | Connection | HTTPS (Responses API) | One WebSocket for each conversation |
-| Who dey decide when turn don end | You (you send message) | Di service (turn detection) |
+| Who dey decide when turn go end | You (you send message) | The service (turn detection) |
 | User fit interrupt? | No | Yes (barge-in) |
-| Test wit `azd ai agent invoke` | Yes | **No.** E no be voice client. Use playground or Voice Live client like di one for dis lesson |
-| Interaction mode | Fit change | **E dey fixed when you create am.** To change am, create another agent |
+| Test with `azd ai agent invoke` | Yes | **No.** E no be voice client. Use the playground or Voice Live client like the one for this lesson |
+| Interaction mode | Fit change | **Dem set am when dem create am.** To change am, create another agent |
 
-Two **architectures** dey exist. Di service dey pick one based on di model wey you select:
+Two **architectures** dey exist. The service dey choose one based on the model wey you select:
 
-| Architecture | Flow | Choose am when |
+| Architecture | How e work | Choose am when |
 |---|---|---|
-| **Native speech-to-speech** (realtime model) | audio in, model, audio out | You want conversation wey sound most natural and get lowest latency. Dis lesson dey use am |
-| **Cascaded** | speech recognition, text model, speech synthesis | You need text model, full control over transcription or Azure voices, and you fit accept more latency |
+| **Native speech-to-speech** (realtime model) | audio in, model, audio out | You want conversation wey sound natural pass and get the lowest latency. This lesson dey use am |
+| **Cascaded** | speech recognition, text model, speech synthesis | You need text model, full control of transcription or Azure voices, and you no mind more latency |
 
-## 2. Managed or hosted wrapper?
+## 2. Managed abi hosted wrapper?
 
 | Option | Wetin dey run your logic | Status | Use am when |
 |---|---|---|---|
-| **Managed voice agent** (`kind: prompt-voice`, `modelType: managed`) | Foundry. No code, no container, **you no need your own model deployment** | GA | Instructions plus tools dey enough. **Dis lesson** |
-| Managed voice agent wit your own model (`modelType: self_deployed`) | Foundry, for deployment wey you create | GA | You must use your own deployment (quota, compliance, cascaded text model) |
-| **Hosted voice wrapper** (`conversationEngine: { type: hosted_agent }`) | Your hosted agent ([Lesson 4](../lesson-4-agentdeployment/README.md)) dey generate di answer text; voice wrapper dey add speech | Check di Learn article: dem mark some parts as preview | Your logic need custom code, like framework or private data access |
+| **Managed voice agent** (`kind: prompt-voice`, `modelType: managed`) | Foundry. No code, no container, **you no need deploy your own model** | GA | Instructions plus tools dey enough. **This lesson** |
+| Managed voice agent with your own model (`modelType: self_deployed`) | Foundry, on deployment wey you create | GA | You must use your own deployment (quota, compliance, cascaded text model) |
+| **Hosted voice wrapper** (`conversationEngine: { type: hosted_agent }`) | Your hosted agent ([Lesson 4](../lesson-4-agentdeployment/README.md)) dey generate the answer text; voice wrapper dey add speech | Check the Learn article: dem mark some parts as preview | Your logic need custom code, like framework or private data access |
 
-Both managed options give you di same client experience. Di hosted wrapper dey add two services together for one
-`azure.yaml` (di hosted target and one voice wrapper wey point to am wit `conversationEngine`). Dis lesson
-no dey deploy am; start from di
+Both managed options give you the same client experience. The hosted wrapper dey add two services inside one
+`azure.yaml` (the hosted target and voice wrapper wey point to am with `conversationEngine`). This lesson
+no deploy am; start from the
 [Learn walkthrough](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-voice-agent-cli).
 
-## 3. Di settings wey shape conversation
+## 3. Settings wey shape conversation
 
-| Setting | Wetin e dey do | For dis lesson |
+| Setting | Wetin e do | For this lesson |
 |---|---|---|
-| **Model** (`model.id`) | Di realtime speech model. Wit `modelType: managed`, di **service** dey host am | `gpt-realtime-2.1` |
-| **Voice** (`voice`, or `audio.output.voice`) | How di agent dey sound. Azure standard voices like `en-US-AvaNeural` | `en-US-AvaNeural` |
-| **Turn detection** (`audio.input.turnDetection`) | When caller don finish to talk. E dey on by default. Types include `server_vad` (silence based), `semantic_vad` and di Azure semantic types | Default |
-| **Transcription** (`audio.input.transcription`) | Text of wetin caller talk, for logs and display. One model *name* like `azure-speech`, no be deployment | Default |
-| **Greeting** (`greeting`) | Wetin di agent dey talk when session start | One template |
+| **Model** (`model.id`) | The realtime speech model. With `modelType: managed`, the **service** dey host am | `gpt-realtime-2.1` |
+| **Voice** (`voice`, or `audio.output.voice`) | How the agent sound. Azure standard voices like `en-US-AvaNeural` | `en-US-AvaNeural` |
+| **Turn detection** (`audio.input.turnDetection`) | When the caller don finish talking. E dey on by default. Types include `server_vad` (silence based), `semantic_vad` and the Azure semantic types | Default |
+| **Transcription** (`audio.input.transcription`) | Text of wetin the caller talk, for logs and display. One model *name* like `azure-speech`, no be deployment | Default |
+| **Greeting** (`greeting`) | Wetin the agent talk when session start | One template |
 | **Instructions** | Voice prompts dey short: personality, environment ("on a call"), tone, goal, guardrails | See `azure.yaml` |
-| **Tools** (`tools`) | Functions wey di agent fit call. Your client dey run one `function` tool and return di result | `get_onboarding_checklist` |
+| **Tools** (`tools`) | Functions wey agent fit call. Your client dey run one `function` tool and return the result | `get_onboarding_checklist` |
 | **Audio format** | 24 kHz, 16-bit mono PCM by default | Same |
 
-Open am `azure.yaml` for dis folder. Everything wey you set above na one service block, without code.
-Learn dey call di full list of advanced fields
+Open `azure.yaml` inside this folder. Everything wey you set above dey inside one service block, without code.
+Learn dey call the full list of advanced fields
 [Configure a voice agent](https://learn.microsoft.com/azure/foundry/agents/how-to/configure-voice-agent).
 
-> **Choose di model wit retirement schedule open.** Dem don publish retirement
-> schedule for realtime models. For 10 December 2026 Learn list `gpt-realtime` (2025-08-28) as one wey go retire for 2 March 2027 (replacement
-> `gpt-realtime-2.1`), `gpt-realtime-mini` for 15 June 2027 (replacement `gpt-realtime-2.1-mini`) and
-> `gpt-live-1` for 10 September 2027 (replacement `gpt-live-1.1`). Di `azd` help still show
-> `gpt-realtime` as di default, so dis lesson dey set `gpt-realtime-2.1` am clearly. Check di
+> **Choose the model with the retirement schedule open.** Realtime models dey retire according to published
+> schedule. On 10 December 2026, Learn list `gpt-realtime` (2025-08-28) wey go retire on 2 March 2027 (replacement
+> `gpt-realtime-2.1`), `gpt-realtime-mini` on 15 June 2027 (replacement `gpt-realtime-2.1-mini`) and
+> `gpt-live-1` on 10 September 2027 (replacement `gpt-live-1.1`). The `azd` help still show
+> `gpt-realtime` as im default, so this lesson dey set `gpt-realtime-2.1` explicitly. Check the
 > [model retirement schedule](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)
-> before you build. Di course policy wey dey apply to `gpt-5.1` text agents no apply to realtime models. Dem
-> na separate model families wit their own dates.
+> before you build. The course policy wey dey cover `gpt-5.1` text agents no apply to realtime models. Dem
+> be separate model families with their own dates.
 
-## 4. Create and deploy di voice agent
+## 4. Create and deploy the voice agent
 
-`azd ai agent init --kind prompt-voice` dey create di manifest for you. Dis repository already get di
-result wit Dev Buddy instructions, greeting and tool, so you fit skip `init` and use `azure.yaml` am as e be.
-To see wetin `init` dey generate, run am for empty scratch folder:
+`azd ai agent init --kind prompt-voice` dey create the manifest for you. This repository already get the
+result with Dev Buddy instructions, greeting and tool, so you fit skip `init` and use `azure.yaml` as e be.
+To see wetin `init` dey generate, run am inside empty scratch folder:
 
 ```powershell
 azd ai agent init --kind prompt-voice --agent-name dev-onboarding-voice --model gpt-realtime-2.1 --voice en-US-AvaNeural
@@ -137,14 +137,14 @@ azd ai agent init --kind prompt-voice --agent-name dev-onboarding-voice --model 
 azd ai agent init --kind prompt-voice --agent-name dev-onboarding-voice --model gpt-realtime-2.1 --voice en-US-AvaNeural
 ```
 
-Di command dey write `kind: prompt-voice`, `modelType: managed`, `model.id` and `voice`. Di `--voice`
-flag na only for **new** voice agents: if you wan change voice later, edit `azure.yaml`. Note say `init` against one
-existing project e still dey write di project endpoint inside `azure.yaml`. No commit dat file if e get your real
+The command dey write `kind: prompt-voice`, `modelType: managed`, `model.id` and `voice`. The `--voice`
+flag na only for **new** voice agents: to change voice later, edit `azure.yaml`. Note say `init` against an
+existing project dey also write the project endpoint inside `azure.yaml`. No commit that file with your real
 endpoint inside am.
 
-To deploy di agent for dis lesson, copy `azure.yaml` go inside empty folder, then run `azd ai agent init`
-and choose your project, or point am to project wey you don get already. Di steps below assume say you dey inside one
-folder wey im `azure.yaml` dey define di `dev-onboarding-voice` service and one azd environment:
+To deploy the agent for this lesson, copy `azure.yaml` inside empty folder, then run `azd ai agent init`
+and choose your project, or point am to project wey you already get. The steps below assume say you dey inside
+folder wey `azure.yaml` dey define the `dev-onboarding-voice` service and one azd environment:
 
 ```powershell
 azd provision
@@ -160,15 +160,15 @@ azd ai agent show dev-onboarding-voice --output json
 azd ai agent endpoint show dev-onboarding-voice --output json
 ```
 
-`azd provision` na only when di project never exist before you need am; if you dey reuse existing project,
-skip am. For endpoint output, find `endpoints.voice` wey end with `/endpoint/protocols/voice?api-version=v1`.
-Na di WebSocket address for di voice protocol.
+`azd provision` na only wetin you need when the project never exist; if you dey reuse existing project,
+skip am. For the endpoint output, find `endpoints.voice` wey end with `/endpoint/protocols/voice?api-version=v1`.
+Na the WebSocket address for the voice protocol.
 
 ## 5. Connect from Python without microphone
 
-`voice_client.py` dey open Voice Live WebSocket to your agent wit Foundry SDK
+`voice_client.py` dey open Voice Live WebSocket to your agent with the Foundry SDK
 (`azure-ai-projects` 2.11.0, `project.voice_agents.realtime.connect`) and your own sign-in
-(`DefaultAzureCredential`). E only need di project endpoint and agent name:
+(`DefaultAzureCredential`). E only need the project endpoint and agent name:
 
 ```powershell
 $env:FOUNDRY_PROJECT_ENDPOINT = "<project-endpoint>"
@@ -182,33 +182,33 @@ export VOICE_AGENT_NAME="dev-onboarding-voice"
 python voice_client.py --text "What should I do on day two?" --save-audio reply.wav
 ```
 
-Di client dey print di greeting, run your question, answer any tool call locally, and print di transcript,
-how much audio come back, di time wey e take before first audio, and di event types wey e receive. To make am hear recorded
-question like say na microphone, pass one 24 kHz, 16-bit, mono WAV file wit `--wav question.wav`; di client
+The client dey print the greeting, run your question, answer any tool call locally, and print the transcript,
+how much audio come back, time to first audio, and the event types wey e receive. To make am hear recorded
+question like say e come from microphone, pass 24 kHz, 16-bit, mono WAV file with `--wav question.wav`; the client
 dey stream am at real-time speed, then add one second of silence so turn detection go notice say you don stop.
 
-### Di event flow
+### The event flow
 
-You no need memorize di protocol, but if you sabi di order e go help you debug:
+You no need memorize the protocol, but if you know the order e go help you debug:
 
-| Step | Event (server to client unless e talk otherwise) | Meaning |
+| Step | Event (server to client, unless we talk otherwise) | Meaning |
 |---|---|---|
-| 1 | `session.created`, `session.updated` | Di session don open wit your agent settings |
-| 2 | `response.created`, then `response.output_audio.delta` and `response.output_audio_transcript.*` | Di greeting dey play |
-| 3 | `conversation.item.create` and `response.create` (client to server) | You send typed turn. For audio, you send `input_audio_buffer.append` instead |
-| 4 | `input_audio_buffer.speech_started` / `speech_stopped` | Turn detection don see say you start and stop to talk (audio only) |
-| 5 | `conversation.item.input_audio_transcription.completed` | Di text of wetin you talk |
-| 6 | `response.function_call_arguments.done` | Di agent want your tool. You reply wit one `function_call_output` item and `response.create` |
-| 7 | `response.output_audio.delta` (many), `response.output_audio_transcript.done` | Di spoken answer, for small chunks wey you play as dem arrive |
-| 8 | `response.done` | Di turn don end. `status` na `completed`, or e dey talk why e no fit |
+| 1 | `session.created`, `session.updated` | The session open with your agent settings |
+| 2 | `response.created`, then `response.output_audio.delta` and `response.output_audio_transcript.*` | The greeting play |
+| 3 | `conversation.item.create` and `response.create` (client to server) | You send typed turn. If na audio, send `input_audio_buffer.append` instead |
+| 4 | `input_audio_buffer.speech_started` / `speech_stopped` | Turn detection notice when you start and stop to talk (audio only) |
+| 5 | `conversation.item.input_audio_transcription.completed` | The text of wetin you talk |
+| 6 | `response.function_call_arguments.done` | The agent want your tool. You reply with `function_call_output` item and `response.create` |
+| 7 | `response.output_audio.delta` (plenty), `response.output_audio_transcript.done` | The spoken answer, in small chunks wey you play as dem arrive |
+| 8 | `response.done` | The turn don end. `status` na `completed`, or e explain why not |
 
-Everything na JSON text for one WebSocket; audio na base64 inside `delta`. For browser, you go use
-di same events, na why SDK dey expose dem as typed objects.
+Evri tin na JSON text for one WebSocket; audio dey inside as base64 `delta`. For browser, you go use
+di same events, na why SDK dey show dem as typed objects.
 
 ## 6. Optional: use microphone
 
-`voice_mic.py` dey stream your microphone go the agent and play di answer, with barge-in (when you talk,
-audio wey dey queue go drop). Use headset make the agent no hear itself.
+`voice_mic.py` dey stream wetin your microphone pick to di agent and play di answer, and e fit cut in (when you talk,
+audio wey dey queue go drop). Use headset so di agent no go hear itself.
 
 ```powershell
 pip install -r requirements-mic.txt
@@ -220,26 +220,26 @@ pip install -r requirements-mic.txt
 python voice_mic.py
 ```
 
-> Dis step na **optional and dem no validate am** for dis course: the test machine no get audio hardware. If
-> e no work well, test the same agent for Foundry portal playground (**Build > Agents >** your agent **> Open
-> for playground**) to separate client problem from agent problem.
+> Dis step na **optional and dem no validate am** for dis course: di test machine no get audio hardware. If
+> e no dey work well, test di same agent for Foundry portal playground (**Build > Agents >** your agent **> Open
+> for playground**) to know whether na client problem or agent problem.
 
 ## 7. Latency, cost, regions and security
 
-- **Latency.** Natural conversation need the first audio make e come well under one second. The client dey print
-  *time till first audio*. Tool calls dey add to am, so make tools fast, and use interim response (a short
-  "one moment") for the slow ones. Cascaded architecture dey add one hop for every stage.
-- **Cost.** Charges dey follow audio tokens and speech services, so even long session wey get silence still
-  dey cost. Close sessions wey you no need again. The `response.done` event fit include estimated cost wey
-  the client dey print. Treat am as estimate, no be bill.
-- **Regions and models.** Availability dey depend on project region, model, voice and subscription.
-  Check the portal **Models** page, no be only dis lesson.
-- **Security.** No ever put keys or tokens for web page or mobile app. The Python client dey sign in with
-  your Microsoft Entra ID identity. Browser app suppose get short-lived credential from **your own
-  back end**, wey hold the identity and the Foundry User role. No log full audio or transcripts:
-  voice fit identify person, na why `.gitignore` e no include `*.wav`.
-- **Guardrails.** Talk for your instructions say the agent no suppose ask for passwords or tokens, as
-  the instructions for dis lesson do, and add content-safety policy like for [Lesson 5](../lesson-5-hosted-agents-production/README.md).
+- **Latency.** Natural conversation need di first audio to come out well under one second. Di client dey print
+  *time to first audio*. Tool calls dey add to am, so make tools fast, and use interim response (wey short like
+  "one moment") for slow ones. Cascaded architecture add one hop for each stage.
+- **Cost.** Charges dey follow audio tokens and speech services, so even long session wey no get sound still
+  dey cost money. Close sessions wey you no need again. Di `response.done` event fit include estimated cost wey
+  di client dey print. See am as estimate, no be bill.
+- **Regions and models.** Availability depend on project region, model, voice and subscription.
+  Check di portal **Models** page, no be only dis lesson.
+- **Security.** No ever put keys or tokens for web page or mobile app. Di Python client dey sign in with
+  your Microsoft Entra ID identity. Browser app suppose get credential wey no go last long from **your own
+  back end**, wey hold di identity and Foundry User role. No log full audio or transcripts: person fit
+  identify somebody from voice, na why `.gitignore` dey exclude `*.wav`.
+- **Guardrails.** Talk for your instructions say di agent no suppose ask for passwords or tokens, as
+  di instructions for dis lesson do, and add content-safety policy like [Lesson 5](../lesson-5-hosted-agents-production/README.md).
 
 ## 8. Clean up
 
@@ -251,53 +251,53 @@ azd ai agent delete dev-onboarding-voice --force
 azd ai agent delete dev-onboarding-voice --force
 ```
 
-Add `--force` because agent wey get live or recent sessions no go delete otherwise. Delete the local
-`reply.wav` files. If `azd` create dedicated project for you, `azd down` e go remove the **whole resource
-group**: no ever run am against project wey you share.
+Add `--force` because agent wey get live or recent sessions no go delete if you no do am. Delete di local
+`reply.wav` files. If `azd` create special project for you, `azd down` go remove di **whole resource
+group**: no ever run am against project wey you dey share.
 
 ## Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `azd ai agent invoke` say e no fit start voice conversation | Voice agents no be text agents | Use `voice_client.py` or the playground |
-| `Setup problem: Set FOUNDRY_PROJECT_ENDPOINT` | The variable no dey there | Set am to the project endpoint (with `/api/projects/<project>`) |
+| `azd ai agent invoke` dey talk say e no fit start voice conversation | Voice agents no be text agents | Use `voice_client.py` or di playground |
+| `Setup problem: Set FOUNDRY_PROJECT_ENDPOINT` | Di variable no dey there | Set am to di project endpoint (with `/api/projects/<project>`) |
 | `Could not get an access token` | You never sign in | Run `az login` |
-| `403` or permission error when e dey connect | Role no dey there | Ask for **Foundry User** for the project |
-| Dem reject model or voice during deploy | E no dey available for your region | Choose another model or voice for the portal **Models** page, or another region |
+| `403` or permission error when e dey connect | Role no dey | Ask for **Foundry User** for di project |
+| Dem reject model or voice during deployment | E no dey available for your region | Choose another model or voice for di portal **Models** page, or another region |
 | `needs 24 kHz, 16-bit, mono PCM` | WAV format no correct | `ffmpeg -i input.wav -ar 24000 -ac 1 -sample_fmt s16 question.wav` |
-| The agent finish without audio | Dem remove audio output modality | Keep `outputModalities` as default or include `audio` |
+| Di agent finish without audio | Dem remove audio output modality | Keep `outputModalities` as default or include `audio` |
 | No transcript of wetin you talk | Dem disable transcription | Set `audio.input.transcription.model` to `azure-speech` |
-| The agent dey answer itself again and again | Speakers dey feed sound into microphone | Wear headset |
-| `Timed out waiting for the agent` | Tool slow or capacity issue | Increase `--timeout`, check the tool |
+| Di agent dey answer itself again and again | Speakers dey send sound enter microphone | Wear headset |
+| `Timed out waiting for the agent` | Tool slow or capacity no dey enough | Increase `--timeout`, check di tool |
 
 ## Wetin dem validate
 
-Dem check am live, with `azure-ai-projects` 2.11.0 and the managed model `gpt-realtime-2.1` (no model
-deployment of your own dey needed):
+Dem check am live, with `azure-ai-projects` 2.11.0 and di managed model `gpt-realtime-2.1` (no model
+deployment of your own need):
 
 - **`azd ai agent init`** with `--kind prompt-voice --model gpt-realtime-2.1 --voice en-US-AvaNeural`
-  produce the manifest shape we use here (`modelType: managed`, `model.id`, top-level `voice`). E write
-  your real project endpoint inside the generated `azure.yaml`, so no commit that file.
-- **`azd deploy`** accept the manifest and reach "Deploying voice agent", but for the test machine e
-  fail three times with `AzureDeveloperCLICredential: exit status 1`: a slow `az` token request pass
-  azd's short sign-in timeout. We create the same agent version with Python SDK instead
-  (`agents.create_version` with the same model, instructions, greeting and tool). If you see dis error,
-  warm up with `az account get-access-token`, then try again. Dis course no confirm clean azd deploy.
-- **`--text "What should I do on day two?"`**: the greeting come as audio (about 9 s), the agent call
-  `get_onboarding_checklist` with `{"day": 2}`, read the three items back, and stream about 14 s of audio
-  with transcript. Time till first audio na 0.78 s, including the tool call. About 120 events, mostly
+  produce di manifest shape wey dem use here (`modelType: managed`, `model.id`, top-level `voice`). E write
+  your real project endpoint inside di generated `azure.yaml`, so no commit dat file.
+- **`azd deploy`** accept di manifest and reach "Deploying voice agent", but for di test machine e
+  fail three times with `AzureDeveloperCLICredential: exit status 1`: slow `az` token request pass
+  azd short sign-in timeout. We create di same agent version with Python SDK instead
+  (`agents.create_version` with di same model, instructions, greeting and tool). If you see dis error,
+  warm am up with `az account get-access-token`, then try again. Dis course no confirm clean azd deploy.
+- **`--text "What should I do on day two?"`**: di greeting come as audio (around 9 s), di agent call
+  `get_onboarding_checklist` with `{"day": 2}`, read di three items back, and stream around 14 s of audio
+  with transcript. Time to first audio na 0.78 s, including di tool call. Around 120 events, mostly
   `response.output_audio_transcript.delta`, `response.output_audio.delta`,
-  `response.function_call_arguments.delta` and `response.output_item.added`. The service report about
-  0.013 USD for the turn (na estimate).
-- **`--wav`** with 24 kHz mono file wey stream in real time: the agent answer and call the tool
-  (first audio at 1.5 s), but the client print `Heard: (nothing)`, so input transcript no come back for
-  that run. Treat transcript of your own speech as something we never confirm.
-- Cleanup: dem delete the agent with force, and listing afterwards show say no agent remain.
+  `response.function_call_arguments.delta` and `response.output_item.added`. Di service report around
+  0.013 USD for di turn (na estimate).
+- **`--wav`** with 24 kHz mono file wey stream in real time: di agent answer and call di tool
+  (first audio na 1.5 s), but di client print `Heard: (nothing)`, so input transcript no come back for
+  dat run. No treat transcript of your own speech as confirmed.
+- Cleanup: dem delete di agent with force, and one listing afterwards show say no one remain.
 
 ## Sources
 
 - [Quickstart: Create voice-based prompt agent](https://learn.microsoft.com/azure/foundry/agents/quickstarts/prompt-voice-agent)
-- [Configure voice agent](https://learn.microsoft.com/azure/foundry/agents/how-to/configure-voice-agent)
+- [Set up voice agent](https://learn.microsoft.com/azure/foundry/agents/how-to/configure-voice-agent)
 - [Agents for Microsoft Foundry (voice agents, GA and preview features)](https://learn.microsoft.com/azure/foundry/agents/overview)
 - [Deploy hosted voice agent](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-voice-agent-cli)
 - [Pricing for voice-based agents](https://learn.microsoft.com/azure/foundry/agents/concepts/voice-agent-pricing)

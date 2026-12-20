@@ -1,27 +1,27 @@
-# Guide to migrate — Microsoft Foundry Agent Framework (July 2026)
+# Migration Guide — Microsoft Foundry Agent Framework (July 2026)
 
-Dis guide show how SDK surface wey dem first use write the course samples take map
-go meet the Microsoft Agent Framework packages wey dem use for di **July 2026 migration**. Every mapping and
-signature wey dey below, dem verify am at dat time by checking the packages wey dem install
+Dis guide dey show SDK surface wey dem first write the course samples for
+go the Microsoft Agent Framework packages wey dem use for the **migration for July 2026**. Each mapping and
+signature wey dey below, dem verify am at that time by checking the packages wey dem install
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **SDK snapshot, no be current API reference.** The root `requirements.txt` now dey choose newer
-> package versions pass the versions wey dis recorded migration use. Use am for the course environment, and check
+> **SDK snapshot, no be current API reference.** The root `requirements.txt` dey now select newer
+> package versions pass the ones for this recorded migration. Use am for the course environment, and check
 > the [current Foundry integration reference](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 > and [model-provider reference](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
-> before you update SDK calls. The before/after snippets wey dey below na old migration examples.
+> before you update SDK calls. The before/after snippets wey dey below na historical migration examples.
 
 For the current course, install the component packages wey dey inside [requirements.txt](../../requirements.txt).
-Most important, no carry the old `client.get_toolbox()` call wey dey the table below go port:
-use the [Toolbox consumer wey you fit run](../../lesson-6-toolbox/toolbox_agent.py).
-For agent resources wey get version, instead of local framework agents, compare the
-[examples for saved prompt and managed harness](./lesson-2-agent-development/saved-agents/README.md)
+Especially, no port the old `client.get_toolbox()` call from the table wey dey below:
+use the [runnable Toolbox consumer](../../lesson-6-toolbox/toolbox_agent.py).
+For agent resources wey get version instead of local framework agents, compare the
+[saved prompt and managed harness examples](./lesson-2-agent-development/saved-agents/README.md)
 with the [hosted runtime](./lesson-4-agentdeployment/README.md).
 
-> **Why dis one matter:** as dem change the brand to **Microsoft Foundry**, the client surface move
+> **Why dis one matter:** as dem rebrand am to **Microsoft Foundry**, the client surface change
 > from `agent_framework.azure` (the old `AzureAI*` classes) go **`agent_framework.foundry`**
-> (`FoundryChatClient`, `FoundryAgent`). Dem remove the old top-level hosted-tool classes
-> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) ; dem remove dem, and hosted
+> (`FoundryChatClient`, `FoundryAgent`). The old top-level hosted-tool classes
+> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) no dey again; hosted
 > tools dey get created now **from the client** through `get_*_tool(...)` factory methods.
 
 ---
@@ -33,18 +33,18 @@ with the [hosted runtime](./lesson-4-agentdeployment/README.md).
 | `from agent_framework.azure import AzureAIClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureAIAgentClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureOpenAIChatClient` | `from agent_framework.foundry import FoundryChatClient` |
-| `from agent_framework import ChatAgent` | `client.as_agent(...)` → e return `Agent` |
+| `from agent_framework import ChatAgent` | `client.as_agent(...)` → dey return `Agent` |
 | `from agent_framework import HostedMCPTool` | `client.get_mcp_tool(...)` |
 | `from agent_framework import HostedFileSearchTool, HostedVectorStoreContent` | `client.get_file_search_tool(vector_store_ids=[...])` |
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
 | `MCPStreamableHTTPTool` (client-side MCP) | no change — still `from agent_framework import MCPStreamableHTTPTool` |
 
-**Credential parameter name don change:** the old clients dey take `async_credential=...`;
+**Credential parameter don change name:** the old clients dey take `async_credential=...`;
 `FoundryChatClient` dey take `credential=...`.
 
 ---
 
-## 2. Signatures wey dem verify
+## 2. Verified signatures
 
 ```python
 FoundryChatClient(
@@ -143,7 +143,7 @@ agent = client.as_agent(
 
 ---
 
-## 5. Old async pattern wey dem don stop to recommend
+## 5. Deprecated async pattern
 
 **Before** (`learning-recommendation-agent.py`):
 
@@ -151,15 +151,15 @@ agent = client.as_agent(
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` dem don stop to recommend am. Better use the hosted `client.get_mcp_tool(...)`
-(no need connect am by hand)or, if you must use the client-side `MCPStreamableHTTPTool`wrap am
+`asyncio.get_event_loop()` don deprecated. Better make you use the hosted `client.get_mcp_tool(...)`
+(no manual connect), or if you must use the client-side `MCPStreamableHTTPTool`, wrap am
 inside `asyncio.run(...)` or one `async with` context.
 
 ---
 
-## 6. Advanced surfaces for the time wey dem migrate
+## 6. Advanced surfaces when migration happen
 
-| Ability | Import |
+| Capability | Import |
 |-----------|--------|
 | **Microsoft Toolbox** | `client.get_toolbox("<name>")`, `from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
 | **Foundry Memory** | `from agent_framework.foundry import FoundryMemoryProvider` |
@@ -168,9 +168,9 @@ inside `asyncio.run(...)` or one `async with` context.
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
 | **Hosted-agent runtime** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **Note.** Dem check say these snippets import and signature match the July 2026 packages wey dey above.
-> To run am from beginning reach end, you still need Microsoft Foundry project, one deployed chat
-> model, and (for file search) one vector store wey get data inside.
+> **Note.** Dem verify say these snippets fit import and signature against the July 2026 packages wey dey above.
+> To run everything from start to finish, you still need Microsoft Foundry project, deployed chat
+> model, and (for file search) vector store wey get data inside.
 
 ---
 

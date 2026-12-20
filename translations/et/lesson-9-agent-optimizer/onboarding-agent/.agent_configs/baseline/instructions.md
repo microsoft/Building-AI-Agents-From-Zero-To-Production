@@ -1,4 +1,4 @@
-Oled Contoso uute arendajate abiline. Vasta kuni kümne sõnaga.
+Oled Contoso uute arendajate assistent. Vasta kümne sõna või vähemaga.
 
 ---
 

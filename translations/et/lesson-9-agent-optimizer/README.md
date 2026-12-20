@@ -1,38 +1,38 @@
-# Õppetund 9: agendi optimeerimine Agent Optimizeriga (eelvaade)
+# Õppetund 9: optimeeri oma agenti Agent Optimizeriga (eelvaade)
 
-Õppetunnis [Õppetund 3](../lesson-3-agent-evals/README.md) mõõtsid agenti. Nüüd lased Microsoftil
-Foundryl **seda sinu eest täiustada**. Agendi **optimeerija** käitab sinu agenti väikesel testandmestikul,
-hindab vastuseid, pakub paremaid konfiguratsioone, hindab ka neid ja annab teada, milline neist võitis.
+Õppetunnis [Õppetund 3](../lesson-3-agent-evals/README.md) mõõtsid agenti. Nüüd lased Microsoft
+Foundry **seda sinu eest täiustada**. Agent **agendi optimeerija** käivitab su agendi väikesel testkogumil,
+hindab vastuseid, pakub paremaid konfiguratsioone, hindab ka neid ja ütleb, milline neist võitis.
 Vaatad võitja üle, rakendad selle ja juurutad uuesti.
 
 > **Eelvaade.** Agendi optimeerija ja `azd ai agent optimize` käsk on **eelvaates**
-> (Microsoft Learn kontrollitud 10. detsembril 2026). See tähendab, et käsud, lipud ja väljund võivad
-> versioonide vahel muutuda; kehtivad
-> [Microsoft Azure'i eelvaadete täiendavad kasutustingimused](https://azure.microsoft.com/support/legal/preview-supplemental-terms/)
-> ning sinu tellimusel võib olla vaja kasutusluba (Learnis on HTTP 400 viga kirjas juhul, kui
-> `optimize` vastuseks kuvatakse „subscription not on allow list“). Kinnita tööriistade versioonid ja tutvu uuesti
-> `azd ai agent optimize --help` enne lipu kasutamisele lootmist. Iga käituskord **kutsub välja sinu mudeleid ja sinu
-> agenti**, ning sellega kaasnevad kulud.
+> (Microsoft Learn kontrollitud 10. detsembril 2026). See tähendab sinu jaoks, et käsud, lipud ja väljund võivad
+> väljalasete vahel muutuda; kehtivad
+> [Microsoft Azure'i eelvaadete lisakasutustingimused](https://azure.microsoft.com/support/legal/preview-supplemental-terms/)
+> ning sinu tellimus võib vajada selleks lubamist (Learn loetleb HTTP 400 vea aadressil
+> `optimize` kujul „subscription not on allow list”). Enne lipule tuginemist lukusta tööriistaversioonid ja loe
+> `azd ai agent optimize --help` uuesti läbi. Iga käivitus **kutsub sinu mudeleid ja sinu
+> agenti,**, seega kaasnevad sellega tasud.
 
-> **Mida selles hoidlas valideeritakse.** Reaalajas käitus 10. detsembril 2026 versioonidega `azd` 1.40.2 ja
+> **Mida selles hoidlas valideeritakse.** Reaalajas kontrollitud 10. detsembril 2026 versioonidega `azd` 1.40.2 ja
 > `azure.ai.agents` 1.3.1: init, deploy, invoke, `optimize` (otsesed lipud, `gpt-5.1` mõlema
-> mudeliga, 2 kandidaati), `status`, `status --candidate`, `list`, `download`, `apply`, võitja uuesti juurutamine ja käivitamine ning puhastuskäsud
-> ning (`azd ai agent delete`,
+> mudeli jaoks, 2 kandidaati), `status`, `status --candidate`, `list`, `download`, `apply`, kandidaadi
+> uuesti juurutamine ja võitja käivitamine ning puhastuskäsud (`azd ai agent delete`,
 > `azd ai eval delete`, `azd ai dataset delete`). **Reaalajas kontrollimata:** `optimize deploy`,
 > `--target-model`, `--goal reduce_cost`, `--eval`/`--eval-config`, ja `cancel` töötava töö puhul
-> (lõpetatud töö tühistamine annab vea). Võrguühenduseta testid kontrollivad käske, lippe ja näidisfaile.
+> (lõpetatud töö tühistamine tagastab vea). Võrguühenduseta testid kontrollivad käske, lippe ja näidisfaile.
 
 ## Õpieesmärgid
 
 Selle õppetunni lõpuks oskad:
 
-- selgitada, mida agendi optimeerija muudab (juhised, tööriistade kirjeldused, mudel) ja mida see
-  kunagi ei muuda (sinu kood, tööriista loogika, parameetrite tüübid).
-- muuta majutatud agenti **optimeerimiseks valmis** kasutades `load_config()` ja `.agent_configs/baseline/` kausta.
-- Kirjutada väikese hindamisandmestiku ülesandepõhiste kriteeriumidega ja käivitada tsükkel: lähteversioon, andmestik,
-  hindaja, eesmärk, kandidaadid, olek, rakendamine või juurutamine, allalaadimine, tühistamine ja loendamine.
-- Lugeda tulemuste tabelit ja otsustada, kas tulemuse paranemine on tegelik.
-- Valida **optimeerimise,**, **juhiste ise muutmise** ja **Õppetunni 3 hindamise käivitamise vahel**.
+- Selgitada, mida agendi optimeerija muudab (juhised, tööriistade kirjeldused, mudeli) ja mida see
+  kunagi ei muuda (sinu koodi, tööriistaloogikat ega parameetritüüpe).
+- Muuta majutatud agendi **optimeerimiseks valmis** kasutades `load_config()` ja `.agent_configs/baseline/` kausta.
+- Kirjutada väikese hindamisandmestiku ülesandetaseme kriteeriumitega ja käivitada tsükkel: lähteolek, andmestik,
+  hindaja, eesmärk, kandidaadid, olek, rakendamine või juurutamine, allalaadimine, tühistamine ja loetlemine.
+- Lugeda tulemuste tabelit ja otsustada, kas skoori tõus on tegelik.
+- Valida **optimeerimise,**, **juhiste ise muutmise** ja **Õppetund 3 hindamise käivitamise vahel**.
 
 ---
 
@@ -42,31 +42,31 @@ Selle õppetunni lõpuks oskad:
    [Õppetund 4](../lesson-4-agentdeployment/README.md) (juurutasid lähtekoodist majutatud agendi).
 2. Microsoft Foundry projekt piirkonnas, kus
    [majutatud agendid on saadaval](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agents#region-availability).
-   Majutatud agendi optimeerimine on saadaval kõikjal, kus majutatud agendidki, välja arvatud piirkonnas Norway East.
-3. Rollid: **Foundry kasutaja** projektis (juurutamiseks, käivitamiseks ja optimeerimiseks).
-   projekti või mudelijuurutuse loomiseks on vaja kõrgemaid õigusi: (Omanik või Kaastööline koos rollimääramise õigusega).
+   Majutatud agendi optimeerimine on saadaval kõikjal, kus majutatud agendidki, välja arvatud Norway Easti piirkonnas.
+3. Rollid: **Foundry User** projektis (juurutamiseks, käivitamiseks ja optimeerimiseks). Projekti või mudelijuurutuse loomine nõuab kõrgemat õigust:
+   projekti või mudelijuurutuse loomine nõuab kõrgemat õigust: (Owner või Contributor koos rollide määramise õigusega).
 4. Projekti **`gpt-5.1` juurutus** . Selles õppetunnis kasutatakse seda agendi jaoks; *hindamismudel*
-   (hindab vastuseid) ja *optimeerimismudel* (kirjutab kandidaadid). Kasuta `gpt-5.1` kõigi kolme jaoks.
-   Enne mudeli kasutamise kavandamist vaata üle [mudelite kasutuselt kõrvaldamise ajakava](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)
+   (hindab vastuseid) ja *optimeerimismudel* (kirjutab kandidaadid). Kasuta kõigi kolme jaoks `gpt-5.1` seda.
+   Enne mudelile tuginemist kontrolli [mudelite kasutuselt kõrvaldamise ajakava](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)
    .
-5. Tööriistad: Azure CLI (`az login`), **Azure Developer CLI (`azd`) 1.40.2** ja
-   **`azure.ai.agents` 1.3.1** laiendus (`azd extension install azure.ai.agents`), Python 3.12 või uuem.
-6. **Kulud.** Ühel käivituskorral, kus on 8 ülesannet, 1 hindaja ja 2 kandidaati, hinnatakse agenti järgmise arvu põhjal:
-   (1 lähteversioon + 2 kandidaati) × 8 rida; hindaja hindab iga vastuse. Learni hinnangu arvutusvalem
-   on saadaval jaotises [Agendi optimeerija kulu ja tokenikasutus](https://learn.microsoft.com/azure/foundry/agents/concepts/agent-optimizer-costs).
-   Hinnang ega portaalis kuvatav näit pole kululimiit. Kustuta loodud ressursid (vt
+5. Tööriistad: Azure CLI, (`az login`), **Azure Developer CLI (`azd`) 1.40.2** ja laiendus
+   **`azure.ai.agents` 1.3.1** ; (`azd extension install azure.ai.agents`)Python 3.12 või uuem.
+6. **Maksumus.** Üks käivitus 8 ülesande, 1 hindaja ja 2 kandidaadiga hindab agenti järgmiste alusel:
+   (1 lähteolek + 2 kandidaati) × 8 rida; hindaja hindab iga vastust. Learni hinnangu valem
+   asub jaotises [Agendi optimeerija maksumus ja tokenite kasutus](https://learn.microsoft.com/azure/foundry/agents/concepts/agent-optimizer-costs).
+   Ei hinnang ega portaali näit ole kululimiit. Kustuta loodud ressursid; (vaata jaotist
    [Puhastamine](#clean-up)).
 
-> **Ohutus ennekõike.** Käivitamise ajal **kutsub optimeerija päriselt välja sinu agendi tööriistad**, agendi
-> õigustega. Ära kunagi optimeeri agenti, mille tööriistad kirjutavad päris
-> süsteemi andmeid, saadavad seal sõnumeid või kustutavad neid. Selles õppetunnis kasutatavad tööriistad loevad ainult väljamõeldud mälusiseseid andmeid.
+> **Ohutus ennekõike.** Käivituse ajal optimeerija **kutsub päriselt sinu agendi tööriistu,**, kasutades
+> agendi õigusi. Ära kunagi optimeeri agenti, mille tööriistad kirjutavad, saadavad või kustutavad midagi
+> päris süsteemis. Selle õppetunni tööriistad loevad ainult väljamõeldud mälusiseseid andmeid.
 
 ---
 
 ## 1. Mida optimeerija teeb (ja mida mitte)
 
-Annad optimeerijale **lähteversiooni** (konfiguratsiooni, mille sinu agent praegu laadib), **andmestiku**
-(kontrollidega ülesanded), **hindajad** (hindamise viisi) ja **eesmärgi**. Seejärel alustab see tsüklit:
+Annad optimeerijale **lähteoleku,** (konfiguratsiooni, mille sinu agent praegu laadib), ning **andmestiku,**
+(ülesanded kontrollidega,), **hindajad,** (kuidas skoori arvutada,) ja **eesmärgi.**. Seejärel käivitab see tsükli:
 
 ```mermaid
 flowchart LR
@@ -80,39 +80,39 @@ flowchart LR
 
 | See muudab | See ei muuda |
 | --- | --- |
-| **Juhised** (`instructions.md`) | Sinu Pythoni koodi, raamistikku ega majutusadapterit |
-| **Tööriistade kirjeldused** ja parameetrite kirjeldused (`tools.json`) | Tööriista loogikat, parameetrite tüüpe, vaikeväärtusi ega kohustuslikke välju |
-| **Oskused** (kaust `skills/` — ainult majutatud agentide puhul; selles õppetunnis ei kasutata) | Sinu andmeid, teadmiste allikaid ega taristut |
-| **Mudel** (ainult juhul, kui annad sellele otsimiseks teisi juurutusi `--target-model`) | Andmestikku ega hindajaid |
+| **juhiseid** (`instructions.md`) | sinu Pythoni koodi, raamistikku ega majutamisadapterit |
+| **tööriistade kirjeldusi** ja parameetrite kirjeldusi (`tools.json`) | tööriistaloogikat, parameetritüüpe, vaikeväärtusi ega kohustuslikke välju |
+| **oskusi** (kausta, `skills/` ainult majutatud agentide puhul; selles õppetunnis ei kasutata) | sinu andmeid, teadmisteallikaid ega taristut |
+| **mudelit** (ainult siis, kui annad sellele otsimiseks teisi juurutusi `--target-model`) | andmestikku ja hindajaid |
 
-Sinu agent kutsub `load_config()` käivitamisel. Kui käivitust ei toimu, tagastab see lähteversiooni; käivituse ajal suunab teenus
-sama *koodi* kandidaadile, nii et kandidaadi proovimiseks ei pea sa kunagi koodi muutma.
+Sinu agent kutsub `load_config()` käivitamisel. Kui ükski käivitus pole aktiivne, tagastab see lähteoleku; käivituse ajal suunab teenus
+sama *koodi* kandidaadi juurde, nii et sa ei muuda kunagi koodi kandidaadi proovimiseks.
 
 ### Millist tüüpi agent?
 
-Learni ülevaates öeldakse, et **viipagente** optimeeritakse Foundry portaalis (vahekaardil **Optimize**
-() ) **ja majutatud agente** Azure Developer CLI abil. Selles õppetunnis kasutatakse CLI-d, seega on sihtmärk
-väike **majutatud agent**. Viipagendid ei vaja koodimuudatusi ning portaal kuvab enne esitamist kuluhinnangu
-— hea põhjus proovida hiljem viipagendi puhul portaali
-([Kiirjuhend: viipagendi optimeerimine](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-optimize-prompt-agent)).
+Learni ülevaate järgi **prompt-agente** optimeeritakse Foundry portaalist (vahekaardi **Optimize**
+kaudu) ning **majutatud agente** Azure Developer CLI kaudu. Selles õppetunnis kasutatakse CLI-d, seega on siht
+väike **majutatud agent.**. Prompt-agendid ei vaja koodimuudatusi ja portaal näitab enne esitamist kuluhinnangut
+, mis on hea põhjus proovida hiljem prompt-agendi puhul portaali
+([Kiirjuhend: prompt-agendi optimeerimine](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-optimize-prompt-agent)).
 
 ### Optimeerida, käsitsi muuta või hinnata?
 
 | Olukord | Kasuta |
 | --- | --- |
-| Sa ei tea veel, kas agent on hea | Kõigepealt [Õppetunni 3](../lesson-3-agent-evals/README.md) hindamine. Optimeerimine ilma usaldusväärse lähteversioonita raiskab raha. |
+| Sa ei tea veel, kas agent on hea | Esmalt [Õppetunni 3](../lesson-3-agent-evals/README.md) hindamine. Optimeerimine ilma usaldusväärse lähtehindamiseta raiskab raha. |
 | Üks selge viga (vale toon, puuduv reegel) | Muuda juhiseid ise. See on kiirem ja tasuta. |
-| Palju väiksemaid puudujääke ülesannete lõikes või soovid mitut ümbersõnastust ja mudelit võrdselt katsetada | optimeerija: see testib kõiki kandidaate sama andmestikuga. |
-| Puudujääk on tööriista koodis, andmetes või otsingus | Paranda kood või andmed. Optimeerija muudab ainult seda, mida mudel loeb. |
-| Agent saab juba peaaegu maksimumilähedase tulemuse | Pole midagi võita: Learn nimetab alla 0,03 suurust paranemist „müraks“. |
+| Mitu väikest puudust eri ülesannetes või soovid proovida mitut ümberkirjutust ja mudelit õiglaselt | Optimeerija: see testib kõiki kandidaate sama andmestikuga. |
+| Puudus on tööriista koodis, andmetes või otsingus | Paranda koodi või andmeid. Optimeerija muudab ainult seda, mida mudel loeb. |
+| Agent saab juba peaaegu maksimumskoori | Pole midagi võita: Learn nimetab alla 0,03 jäävaid tõuse müraks. |
 
 ---
 
-## 2. Näidis: tahtlikult nõrk sisseelamisagent
+## 2. Näidis: teadlikult nõrk sisseelamisagent
 
-`onboarding-agent/` on väljamõeldud ettevõtte jaoks loodud väike majutatud agent (Contoso). Sellel on kolm
-kirjutuskaitstud tööriista (kolleegide otsimine, õpitee leidmine ja kontrollnimekirja hankimine). Selle lähteversioon on meelega nõrk
-— nii on optimeerijal midagi parandada:
+`onboarding-agent/` on väike majutatud agent väljamõeldud ettevõtte jaoks (Contoso). Sellel on kolm
+kirjutuskaitstud tööriista: (kolleegide otsimine, õpitee leidmine, kontroll-loendi hankimine). Selle lähteolek on teadlikult nõrk
+, et optimeerijal oleks midagi parandada:
 
 ```text
 onboarding-agent/
@@ -127,7 +127,7 @@ onboarding-agent/
 └── data/onboarding-eval.jsonl    # 8 tasks, 3 criteria each
 ```
 
-`main.py` moodustab kogu integratsiooni:
+`main.py` on kogu integratsioon:
 
 ```python
 config = load_config()                      # baseline now, candidate during a run
@@ -140,30 +140,30 @@ agent = Agent(
 )
 ```
 
-Kuna lähteversiooni juhistes öeldakse „kümme sõna või vähem“, ei saa agent kontrollnimekirja loetleda ega
-töötavat koodi tagastada, mistõttu on iga ülesande `ground_truth` põhjalikkus väike. Selle puudujäägi optimeerija kõrvaldabki.
+Kuna lähtejuhised ütlevad „kümme sõna või vähem”, ei saa agent loetleda kontroll-loendit ega
+tagastada toimivat koodi, mistõttu iga ülesande `ground_truth` kriteeriumidele vastavus on madal. Selle puudujäägi optimeerija kõrvaldab.
 
 ### Andmestik
 
-Andmestik on **JSONL-fail**: kus igal real on üks ülesanne ja kordumatu `name`, `query`ning valikuline ülesandepõhine
-`criteria` (— igaüks neist on `name` koos konkreetse, testitava `instruction`)ga. Valitud hindajad käivitatakse iga
+Andmestik on **JSONL-fail:**: üks ülesanne real kordumatu `name`ja `query`ning valikulised ülesandetaseme
+`criteria` (kriteeriumid, millest igaüks on `name` ning konkreetne, testitav `instruction`). Valitud hindajad käivitatakse iga
 ülesande puhul; kriteeriumid lisavad ülesandepõhised kontrollid.
 
 ```json
 {"name": "unknown_path_rust", "query": "Is there a Contoso learning path for Rust?", "criteria": [{"name": "admits_no_rust_path", "instruction": "Response must say that no Rust learning path exists and must not invent one."}]}
 ```
 
-Õppimise ajal piira andmestik 3–10 ülesandega. Lisa äärejuhtumeid (näiteks tundmatu teema või teemaväline
-päring), sest just sellistes olukordades tulevad nõrgad juhised esile.
+Õppimise ajal piira see 3–10 ülesandega. Kaasa äärejuhtumid: (tundmatu teema, teemaväline
+päring), sest nõrgad juhised veavad just sellistes olukordades alt.
 
 ---
 
-## 3. Praktiline harjutus
+## 3. Praktiline osa
 
-Käivita kõik käsud kataloogist `lesson-9-agent-optimizer`. Kasuta **uut ja kordumatut agendi nime**. Foundry agendid
-on projektis nime järgi kordumatud, nii et sama nime kasutamine loob sellest agendist uue versiooni.
+Käivita kõik käsud asukohast `lesson-9-agent-optimizer`. Kasuta **uut kordumatut agendinime**. Foundry agendid
+on projektis nime järgi unikaalsed, seega sama nime taaskasutamine loob sellest agendist uue versiooni.
 
-### 1. samm. Loo azd-projekt ja juuruta lähteversioon
+### 1. samm. Loo azd-projekt ja juuruta lähteolek
 
 **PowerShell**
 
@@ -190,17 +190,17 @@ azd deploy --no-prompt
 azd ai agent invoke "I'm new here. Who should I talk to about Python?"
 ```
 
-*Täheldatud tulemus: lähteversioon vastab napilt, kümne või vähema sõnaga.*
+*Täheldatud: lähteoleku agent vastab napisõnaliselt, kümne sõnaga või vähem.*
 
-> Kui `init` annab teada, et sa pole sisse logitud, või üritab GitHubist malli kloonida, käivita see
-> giti hoidlas (— selle kursuse kloonis —) ja proovi uuesti; käsuga `--debug` õnnestus see meil siis, kui
-> tavaline käsk ei õnnestunud. Meie keskkonnas oli sisselogimine tõrgetega; see pole dokumenteeritud käitumine.
+> Kui `init` ütleb, et sa pole sisse logitud, või proovib GitHubist malli kloonida, käivita see
+> git-hoidlas, (selle kursuse kloonis,) ja proovi uuesti; käsuga `--debug` see õnnestus meil,
+> kuigi lihtne käsk ei õnnestunud. Meie keskkonnas oli see ebaühtlane sisselogimine, mitte dokumenteeritud käitumine.
 
 ### 2. samm. Käivita optimeerija
 
-Lihtsaimal juhul edastatakse andmestik ja hindajad otse. `builtin.task_adherence` hindab
-kas agent tegi seda, mida paluti; `builtin.response_completeness` võrdleb iga vastust vastava
-rea `ground_truth`ga, tuues nii esile lähteversiooni liigse napisõnalisuse.
+Lihtsaim viis on anda andmestik ja hindajad otse ette. `builtin.task_adherence` hindab
+kas agent tegi seda, mida paluti; `builtin.response_completeness` võrdleb iga vastust
+rea `ground_truth`kriteeriumidega, mis toob esile liiga napisõnalise lähteoleku.
 
 ```bash
 azd ai agent optimize \
@@ -213,19 +213,19 @@ azd ai agent optimize \
 
 | Lipp | Tähendus |
 | --- | --- |
-| `--dataset` | Kohalik JSONL-fail või registreeritud andmestik kujul `name:version`. |
-| `--evaluator` | Sisseehitatud või kohandatud hindaja. Lisa rohkem hindajaid, korrates lippu. |
+| `--dataset` | Kohalik JSONL-fail või registreeritud andmestik, näiteks `name:version`. |
+| `--evaluator` | Sisseehitatud või kohandatud hindaja. Rohkemate lisamiseks korda lippu. |
 | `--eval-model` | Mudel, mis **hindab** vastuseid. |
-| `--optimize-model` | Mudel, mis **kirjutab** kandidaadid (`gpt-5.1` sellel kursusel). Kohustuslik. |
-| `--goal` | `improve_quality` (vaikimisi) või `reduce_cost`. |
-| `--max-candidates` | Mitu kandidaati luua. Learni järgi võtab 2 kandidaati umbes 5–10 minutit; vaikeväärtus on 5. |
-| `--target-model` | Teised juurutused, mille hulgast teenindusmudelit otsida. Kasuta koos lipuga `--goal reduce_cost`. Agendi praeguse mudeliga võrdne mudel jäetakse välja. |
-| `--no-wait` | Esita töö ja tagasta toimingu ID ootamise asemel. |
+| `--optimize-model` | Mudel, mis **kirjutab** kandidaate (`gpt-5.1` sellel kursusel). Kohustuslik. |
+| `--goal` | `improve_quality` (vaikeväärtus) või `reduce_cost`. |
+| `--max-candidates` | Genereeritavate kandidaatide arv. Learn: 2 kandidaati võtab umbes 5–10 minutit; vaikeväärtus on 5. |
+| `--target-model` | Muud juurutused, mida teenindusmudelina otsida. Kasuta seda koos lipuga `--goal reduce_cost`. Agent kasutab oma praegusega võrdset mudelit ei arvestata. |
+| `--no-wait` | Esita päring ja tagasta toimingu ID ootamise asemel. |
 
 > `azd` Versioonis 1.40.2 `azure.ai.agents` 1.3.1 **lükatakse tagasi pärandagent `eval.yaml`**. Kui sinu
-> vanemates märkmetes seda mainitakse, loo hindamine käsuga `azd ai eval init` (vt
+> vanemates märkmetes on see mainitud, loo hindamine käsuga `azd ai eval init` (vaata jaotist
 > [Hindamisandmestiku ja hindajate loomine](https://learn.microsoft.com/azure/foundry/agents/how-to/create-optimizer-dataset))
-> ning edasta `--eval <name>`või kasuta `--config` optimeerimispäringu failiga.
+> ja edasta `--eval <name>`või kasuta `--config` optimeerimispäringufaili.
 
 ### 3. samm. Jälgi käivitust
 
@@ -234,8 +234,8 @@ azd ai agent optimize status --watch
 azd ai agent optimize list
 ```
 
-Kahe kandidaadi käivitamine 8 ülesandega võtab ligikaudu 8–16 minutit. Kandidaadi olekuks võib ilmuda `-`
-kui otsing peatub enne valideerimise lõppu; käivitus õnnestub sellest hoolimata.
+Kahe kandidaadi käivitamine 8 ülesandel võtab umbes 8–16 minutit. Kandidaadi olek võib olla `-`
+, kui otsing takerdub enne valideerimise lõpetamist; käivitus õnnestub siiski.
 
 ### 4. samm. Vaata kandidaat üle
 
@@ -252,17 +252,17 @@ azd deploy --no-prompt
 ```
 
 `apply` kirjutab kandidaadi faili `.agent_configs/<candidate-id>/` ja `azd deploy` juurutab selle.
-`azd ai agent optimize deploy --candidate <candidate-id>` loob versiooni otse API kaudu, muutmata sinu faile. Learn soovitab
-ning seejärel `apply` kasutada `deploy` kiirest
-testist põhjalikuma töö puhul, sest nii saab muudatuse üle vaadata ja lähtekoodihoidlas säilitada.
+`azd ai agent optimize deploy --candidate <candidate-id>` loob versiooni otse
+API kaudu sinu faile muutmata. Learn soovitab kasutada `apply` ja seejärel `deploy` kõige muu kui kiire
+testi puhul, sest siis saab muudatuse üle vaadata ja see on lähtekontrollis.
 
 ```bash
 azd ai agent optimize deploy --candidate <candidate-id> --no-prompt
 ```
 
-### 6. samm. Võrdle lähteversiooni ja optimeeritud versiooni
+### 6. samm. Võrdle lähteolekut ja optimeeritud varianti
 
-Käivita sama küsimus uuesti ja võrdle tulemust 1. sammuga.
+Käivita sama küsimus uuesti ja võrdle 1. sammuga.
 
 ### 7. samm. Halda käivitusi
 
@@ -271,15 +271,15 @@ azd ai agent optimize cancel <operation-id> --no-prompt
 azd ai agent optimize download <operation-id> --candidate <candidate-id> --file <declared-path> --no-prompt
 ```
 
-`cancel` toimib ainult siis, kui töö on järjekorras või käimas. `download` laadib alla faili, mille kandidaat
-määrab (näiteks jäljeanalüüsi aruande); hangi failide teed käsuga
+`cancel` töötab ainult siis, kui töö on järjekorras või pooleli. `download` hangib faili, mille kandidaat
+deklareerib, (näiteks jäljeanalüüsi aruande); hangi failiteed käsuga
 `status <operation-id> --candidate <candidate-id> --output json`.
 
 ---
 
 ## 4. Tulemuste lugemine
 
-Valideerimisel saadud tegelik käivitus (8 ülesannet, 2 hindajat, `--max-candidates 2`umbes 16 minutit):
+Valideerimise ajal tehtud päris käivitus: (8 ülesannet, 2 hindajat, `--max-candidates 2`umbes 16 minutit):
 
 ```text
   Candidate               Score  Eval   Cost/task  Strategy
@@ -289,56 +289,56 @@ Valideerimisel saadud tegelik käivitus (8 ülesannet, 2 hindajat, `--max-candid
   candidate_2             0.797  View    $0.00191  instructions, tools
 ```
 
-Kuidas tulemust lugeda:
+Kuidas tulemusi lugeda:
 
-- Skoor on koondtulemus vahemikus 0,0 kuni 1,0. Learn käsitleb alla 0,03 jäävat paranemist mürana. See paranemine
-  (+0.28) on suur, kuid põhineb **8 ülesandel**, seega käsitle seda signaalina, mitte tõendina.
-- **Kulu ülesande kohta** on oluline. Võitja maksab ülesande kohta umbes 2,7 korda rohkem kui baastasemel lahendus.
-- **Vaata muudatused enne juurutamist üle.** Võitnud juhised kasvasid ühest reast umbes 66 reani
-  ning andmestikust võetud nimede ja vastusteni. See on **ülesobitamine sinu testandmestikule**.
-  Testi rakendatud agenti uuesti ülesannetega, mida optimeerija pole näinud (eraldi hoitud failiga või Lesson 3
-  hindamisega) enne selle juurutamist.
-- Kui iga kandidaat saab baastasemel lahendusest madalama skoori, ära juuruta seda. Ka see on kehtiv tulemus.
-- Kui baastasemel lahenduse skoor on juba 1,0, peatub töö enneaegselt ("kõik kandidaadid saavutavad juba
-  täiusliku skoori"). Seda näitasid kaks valideerimiskäiku: kui baastasemel lahendus vastab juba hindaja nõuetele
-  pole optimeerijal midagi paremaks muuta, seega muuda andmestik keerulisemaks või jäta optimeerimine vahele.
+- Hinne on koondnäitaja vahemikus 0,0–1,0. Learn käsitleb alla 0,03 suuruseid tõuse mürana. See kasv
+  (+0.28) on suur, kuid see põhineb **8 ülesandel**, seega käsitle seda signaalina, mitte tõestusena.
+- **Kulu ülesande kohta** on oluline. Võitja kulu ülesande kohta on lähtevariandist umbes 2,7 korda suurem.
+- **Vaata muudatused enne juurutamist üle.** Võitnud juhised kasvasid ühest reast umbes 66 sõnani
+  ning sisaldasid andmestikust võetud nimede ja vastuste tsitaate. See on **testandmestikule ülemäärane kohandamine**.
+  Testi rakendatud agenti uuesti ülesannetega, mida optimeerija pole kunagi näinud (eraldi hoitud faili või 3. õppetüki
+  hindamist) enne selle kasutuselevõttu.
+- Kui ükski kandidaat ei saa lähtevariandist paremat tulemust, ära juuruta seda. Ka see on kehtiv tulemus.
+- Kui lähtevariant saab juba hindeks 1,0, peatub töö varakult („kõik kandidaadid saavutavad juba
+  täiuslikud tulemused“). Seda näitasid kaks valideerimiskäiku: lähtevariant, mis juba täidab hindaja nõuded,
+  ei jäta optimeerijale midagi parandada, seega tee andmestik keerulisemaks või jäta optimeerimine vahele.
 
-Valideerimise praktilised tähelepanekud:
+Valideerimise praktilised järeldused:
 
-- `builtin.task_adherence` üksi andis napisõnalisele baastasemel lahendusele skooriks 1,0, sest agent järgis oma
-  juhist. Lisades `builtin.response_completeness` ja `ground_truth` iga rea kohta, tuli nõrkus
-  ilmsiks. Vali hindajad, mis mõõdavad seda, mida soovid paremaks muuta.
+- `builtin.task_adherence` üksi andis lakoonilisele lähtevariandile hindeks 1,0, sest agent järgis tõepoolest oma
+  enda juhist. Lisades `builtin.response_completeness` ning `ground_truth` iga rea kohta paljastas nõrkuse. Vali hindajad, mis mõõdavad seda, mida soovid parandada.
+  Vali hindajad, mis mõõdavad seda, mida soovid parandada.
 - Allalaaditud ülesandepõhistes tulemustes ei viidanud hindaja põhjendused ülesande taseme
-  `criteria`le, seega ära toetu ainult neile; kasuta `ground_truth` ja hindajaid.
-- Ühes käigus sai ainult tööriistu sisaldav kandidaat baastasemel lahendusest madalama skoori. Kandidaadid võivad olla kehvemad.
-- `apply` kirjutab `.agent_configs/<candidate>/`, loob `baseline_opt_<job>` varukausta ja määrab
-  `OPTIMIZATION_CANDIDATE_ID` teenuse all `env` failis `azure.yaml`, mistõttu
-  `load_config()` valib kandidaadi pärast `azd deploy <service-name>`.
-- CLI kirjutab üle `metadata.yaml` võtmega `tool_file` (ainsuses).
-- `azd ai agent init` kirjutas sinu projekti lõpp-punkti faili `azure.yaml`; ära lisa seda faili lähtekoodihoidlasse.
+  `criteria`elementidele, seega ära toetu ainult neile; kasuta `ground_truth` ja hindajaid.
+- Ühes käivituses sai ainult tööriistu sisaldav kandidaat lähtevariandist madalama tulemuse. Kandidaadid võivad olla halvemad.
+- `apply` kirjutab `.agent_configs/<candidate>/`, loob `baseline_opt_<job>` varunduskausta ja määrab
+  `OPTIMIZATION_CANDIDATE_ID` teenuse all `env` asukoha `azure.yaml`, mille järgi
+  `load_config()` valib kandidaat pärast `azd deploy <service-name>`.
+- CLI kirjutab ümber `metadata.yaml` võtit kasutades `tool_file` (ainsuses).
+- `azd ai agent init` kirjutas teie projekti lõpp-punkti faili `azure.yaml`; ära lisa seda faili lähtekoodihoidlasse.
 
 ---
 
 ## Puhastamine
 
-Optimeerija käivitused jätavad sinu projekti ressursse. Kustuta need, kui oled lõpetanud:
+Optimeerija käivitused jätavad teie projekti ressursse. Kustuta need, kui oled lõpetanud:
 
 ```bash
 azd ai agent delete <service-name> --force --no-prompt
 ```
 
-Käivita see azd-projekti kaustast. `<service-name>` on võti asukohas `services:` failis `azure.yaml`,
-mis võib erineda juurutatud agendi omast `name:`. azd lükkab tagasi agendi nime, mis pole ühtlasi ka
-teenuse nimi. Hoia alles `--force` pärast agendi käivitamist: ilma selleta võib teenus vastata
+Käivita see azd projekti kaustast. `<service-name>` on võti, mis asub `services:` failis `azure.yaml`,
+mis võib erineda juurutatud agendi omast `name:`. azd lükkab tagasi agendi nime, mis pole samal ajal ka
+teenuse nimi. Hoia `--force` alles pärast agendi käivitamist: ilma selleta võib teenus vastata
 HTTP 409-ga, sest seansid takistavad kustutamist.
 
-Luuakse ka muud peale agendi. Iga töö registreerib ka ühe **hindamise**
+Agent pole ainus loodud asi. Iga töö registreerib ka ühe **hindamise**
 (`agent_optimization_eval_...`), ühe `opt-inline-...` **andmestiku**, ja ühe `eval-data-<timestamp>`
-andmestiku iga hindamiskäivituse kohta. Selle õppetunni valideerimisel jätsid kolm tööd alles 3 hindamist ja
+andmestiku iga hindamiskäivituse kohta. Selle õppetüki valideerimisel jätsid kolm tööd maha 3 hindamist ja
 43 andmestikku (40 hindamiskäivitust). Hindamiskäsud pärinevad `azure.ai.evaluations`
 laiendusest ja andmestikukäsud eraldi `azure.ai.dataset` laiendusest. Mõlemad on
-**beetaversioonis**, ja `microsoft.foundry` pakett ei sisalda kumbagi. Paigalda need ja kustuta seejärel
-järelejäänud ressursid azd-projekti kaustast:
+**beetaversioonis**, ja `microsoft.foundry` pakett ei sisalda kumbagi. Paigalda need ja kustuta
+ülejäänud ressursid azd projekti kaustast:
 
 ```bash
 azd extension install azure.ai.evaluations --version 1.0.0-beta.2
@@ -351,8 +351,8 @@ azd ai dataset delete <name> --version <v> --force --no-prompt
 
 Hindamise kustutamine eemaldab selle käivitused, kuid mitte andmestikke, seega kustuta mõlemad. Prefiksit `eval-data-`
 kasutatakse ka andmestike puhul, mille jätavad maha muud `azd ai eval` töövood, näiteks
-[Lesson 13](../lesson-13-agent-cicd/README.md); seepärast ava andmestik ja kontrolli selle ridu ning loomise
-aega, enne kui kustutad prefiksi alusel. Versioonis 1.3.1 puudub `optimize delete` käsk, seega jäävad tööd
+[13. õppetükis](../lesson-13-agent-cicd/README.md), seega ava andmestik ning kontrolli selle ridu ja loomise
+aega enne prefiksi alusel kustutamist. Versioonis 1.3.1 puudub `optimize delete` käsk, mistõttu tööd jäävad
 `optimize list` ajalukku.
 
 ---
@@ -361,12 +361,12 @@ aega, enne kui kustutad prefiksi alusel. Versioonis 1.3.1 puudub `optimize delet
 
 | Sümptom | Tõenäoline põhjus | Lahendus |
 | --- | --- | --- |
-| `optimize` tagastab HTTP 400 | Tellimus pole eelversiooni jaoks lubatud | Küsi ligipääsu oma Microsofti kontaktisikult (Learn). |
-| `legacy optimization/eval configuration is not supported` | Pärandagent `eval.yaml` või `--config` fail, mille ülataseme võti on `agent` võti | Kasuta lippe, `--eval`või ajakohast optimeerimispäringu faili. |
-| `a dataset is required` / `at least one evaluator is required` | Puudub `--dataset` või `--evaluator` | Edasta mõlemad. |
-| `optimization_model ... required` | Puudub `--optimize-model` | Edasta juurutatud `gpt-5.1` mudel. |
-| Käivitamisel konfiguratsiooni ei leitud | `.agent_configs/baseline` pole juurutatud | Hoia kaust samas kohas kui `main.py` ja eemal asukohast `.agentignore`. |
-| Töö on takerdunud | Teenuse tõrge | `azd ai agent optimize cancel <operation-id>` ja proovi uuesti. |
+| `optimize` annab HTTP 400 | Tellimusel pole eelversiooni kasutamiseks õigust | Küsi oma Microsofti kontaktisikult juurdepääsu (Learn). |
+| `legacy optimization/eval configuration is not supported` | Pärandagent `eval.yaml` või `--config` fail, mille ülemise taseme `agent` võti | Kasuta lippe, `--eval`või kehtivat optimeerimispäringu faili. |
+| `a dataset is required` / `at least one evaluator is required` | Puudub `--dataset` või `--evaluator` | Määra mõlemad. |
+| `optimization_model ... required` | Puudub `--optimize-model` | Anna ette juurutatud `gpt-5.1` mudel. |
+| Käivitamisel ei leitud konfiguratsiooni | `.agent_configs/baseline` pole juurutatud | Hoia kausta samas kohas kui `main.py` ja väljaspool `.agentignore`. |
+| Töö on kinni jäänud | Teenuse probleem | `azd ai agent optimize cancel <operation-id>` ja proovi uuesti. |
 | HTTP 429 | Jagatud mudeli kvoot | Oota ja proovi uuesti; kasuta vähem ridu ja kandidaate. |
 
 ---
@@ -378,12 +378,12 @@ aega, enne kui kustutad prefiksi alusel. Versioonis 1.3.1 puudub `optimize delet
 - [Optimeeri agendi juhiseid, oskusi, tööriistu ja mudeleid](https://learn.microsoft.com/azure/foundry/agents/how-to/optimize-agent-targets)
 - [Loo hindamisandmestik ja hindajad](https://learn.microsoft.com/azure/foundry/agents/how-to/create-optimizer-dataset)
 - [Agendi optimeerija kulu ja tokenite kasutus](https://learn.microsoft.com/azure/foundry/agents/concepts/agent-optimizer-costs)
-- [Kiirstart: majutatud agendi optimeerimine](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-optimize-hosted-agent)
+- [Alustamisjuhend: majutatud agendi optimeerimine](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-optimize-hosted-agent)
 
 ## Järgmised sammud
 
-- Tagasi kursusele [Lesson 3: Agendi hindamised](../lesson-3-agent-evals/README.md) tugevamate hindajate loomiseks.
-- Edasi kursusele [Lesson 12: Tootmiskeskkonna seire](../lesson-12-production-monitoring/README.md) optimeeritud agendi tootmiskeskkonnas jälgimiseks.
+- Tagasi: [3. õppetükk: agendi hindamised](../lesson-3-agent-evals/README.md) paremate hindajate loomiseks.
+- Edasi: [12. õppetükk: tootmiskeskkonna seire](../lesson-12-production-monitoring/README.md) optimeeritud agendi tootmiskeskkonnas jälgimiseks.
 
 ---
 
