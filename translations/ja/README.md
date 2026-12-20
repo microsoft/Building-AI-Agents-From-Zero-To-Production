@@ -1,17 +1,17 @@
-# AIエージェントをゼロから本番環境へ
+# AIエージェントをゼロから本番環境まで構築する
 
-![AIエージェントをゼロから本番環境へ](../../translated_images/ja/repo-thumbnail.083b24afed61b6dd.webp)
+![AIエージェントをゼロから本番環境まで構築する](../../translated_images/ja/repo-thumbnail.083b24afed61b6dd.webp)
 
 ### 🌐 多言語対応
 
 #### 翻訳の管理： [Co-op Translator](https://github.com/Azure/co-op-translator)
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
-[アラビア語](../ar/README.md) | [ベンガル語](../bn/README.md) | [ブルガリア語](../bg/README.md) | [ビルマ語 (ミャンマー)](../my/README.md) | [中国語 (簡体字)](../zh-CN/README.md) | [中国語 (繁体字、香港)](../zh-HK/README.md) | [中国語 (繁体字、マカオ)](../zh-MO/README.md) | [中国語 (繁体字、台湾)](../zh-TW/README.md) | [クロアチア語](../hr/README.md) | [チェコ語](../cs/README.md) | [デンマーク語](../da/README.md) | [オランダ語](../nl/README.md) | [エストニア語](../et/README.md) | [フィンランド語](../fi/README.md) | [フランス語](../fr/README.md) | [ドイツ語](../de/README.md) | [ギリシャ語](../el/README.md) | [ヘブライ語](../he/README.md) | [ヒンディー語](../hi/README.md) | [ハンガリー語](../hu/README.md) | [インドネシア語](../id/README.md) | [イタリア語](../it/README.md) | [日本語](./README.md) | [カンナダ語](../kn/README.md) | [クメール語](../km/README.md) | [韓国語](../ko/README.md) | [リトアニア語](../lt/README.md) | [マレー語](../ms/README.md) | [マラヤーラム語](../ml/README.md) | [マラーティー語](../mr/README.md) | [ネパール語](../ne/README.md) | [ナイジェリア・ピジン語](../pcm/README.md) | [ノルウェー語](../no/README.md) | [ペルシア語 (ファルシー語)](../fa/README.md) | [ポーランド語](../pl/README.md) | [ポルトガル語 (ブラジル)](../pt-BR/README.md) | [ポルトガル語 (ポルトガル)](../pt-PT/README.md) | [パンジャーブ語 (グルムキー文字)](../pa/README.md) | [ルーマニア語](../ro/README.md) | [ロシア語](../ru/README.md) | [セルビア語 (キリル文字)](../sr/README.md) | [スロバキア語](../sk/README.md) | [スロベニア語](../sl/README.md) | [スペイン語](../es/README.md) | [スワヒリ語](../sw/README.md) | [スウェーデン語](../sv/README.md) | [タガログ語 (フィリピン語)](../tl/README.md) | [タミル語](../ta/README.md) | [テルグ語](../te/README.md) | [タイ語](../th/README.md) | [トルコ語](../tr/README.md) | [ウクライナ語](../uk/README.md) | [ウルドゥー語](../ur/README.md) | [ベトナム語](../vi/README.md)
+[アラビア語](../ar/README.md) | [ベンガル語](../bn/README.md) | [ブルガリア語](../bg/README.md) | [ビルマ語 (ミャンマー)](../my/README.md) | [中国語 (簡体字)](../zh-CN/README.md) | [中国語 (繁体字（香港）)](../zh-HK/README.md) | [中国語 (繁体字（マカオ）)](../zh-MO/README.md) | [中国語 (繁体字（台湾）)](../zh-TW/README.md) | [クロアチア語](../hr/README.md) | [チェコ語](../cs/README.md) | [デンマーク語](../da/README.md) | [オランダ語](../nl/README.md) | [エストニア語](../et/README.md) | [フィンランド語](../fi/README.md) | [フランス語](../fr/README.md) | [ドイツ語](../de/README.md) | [ギリシャ語](../el/README.md) | [ヘブライ語](../he/README.md) | [ヒンディー語](../hi/README.md) | [ハンガリー語](../hu/README.md) | [インドネシア語](../id/README.md) | [イタリア語](../it/README.md) | [日本語](./README.md) | [カンナダ語](../kn/README.md) | [クメール語](../km/README.md) | [韓国語](../ko/README.md) | [リトアニア語](../lt/README.md) | [マレー語](../ms/README.md) | [マラヤーラム語](../ml/README.md) | [マラーティー語](../mr/README.md) | [ネパール語](../ne/README.md) | [ナイジェリア・ピジン語](../pcm/README.md) | [ノルウェー語](../no/README.md) | [ペルシャ語 (ペルシア語)](../fa/README.md) | [ポーランド語](../pl/README.md) | [ポルトガル語 (ブラジル)](../pt-BR/README.md) | [ポルトガル語 (ポルトガル)](../pt-PT/README.md) | [パンジャブ語 (グルムキー文字)](../pa/README.md) | [ルーマニア語](../ro/README.md) | [ロシア語](../ru/README.md) | [セルビア語 (キリル文字)](../sr/README.md) | [スロバキア語](../sk/README.md) | [スロベニア語](../sl/README.md) | [スペイン語](../es/README.md) | [スワヒリ語](../sw/README.md) | [スウェーデン語](../sv/README.md) | [タガログ語 (フィリピン語)](../tl/README.md) | [タミル語](../ta/README.md) | [テルグ語](../te/README.md) | [タイ語](../th/README.md) | [トルコ語](../tr/README.md) | [ウクライナ語](../uk/README.md) | [ウルドゥー語](../ur/README.md) | [ベトナム語](../vi/README.md)
 
-> **ローカルにクローンする?**
+> **ローカルにクローンする場合?**
 >
-> このリポジトリには50以上の言語への翻訳が含まれているため、ダウンロードサイズが大幅に増加します。翻訳を含めずにクローンするには、スパースチェックアウトを使用してください。
+> このリポジトリには50以上の言語への翻訳が含まれているため、ダウンロードサイズが大幅に大きくなります。翻訳を含めずにクローンするには、スパースチェックアウトを使用します。
 >
 > **Bash / macOS / Linux:**
 > ```bash
@@ -27,86 +27,89 @@
 > git sparse-checkout set --no-cone "/*" "!translations" "!translated_images"
 > ```
 >
-> これにより、ダウンロードを大幅に高速化しながら、コースを完了するために必要なものをすべて取得できます。
+> これで、ダウンロード時間を大幅に短縮しながら、コースを完了するために必要なものがすべて揃います。
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE END -->
 
 ## AIエージェント開発ライフサイクルの基礎を学ぶコース
 
 [![GitHubライセンス](https://img.shields.io/github/license/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](./LICENSE)
 [![GitHubコントリビューター](https://img.shields.io/github/contributors/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/graphs/contributors/?WT.mc_id=academic-105485-koreyst)
-[![GitHubの課題](https://img.shields.io/github/issues/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/issues/?WT.mc_id=academic-105485-koreyst)
-[![GitHubプルリクエスト](https://img.shields.io/github/issues-pr/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/pulls/?WT.mc_id=academic-105485-koreyst)
-[![プルリクエスト歓迎](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com?WT.mc_id=academic-105485-koreyst)
+[![GitHubのIssue](https://img.shields.io/github/issues/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/issues/?WT.mc_id=academic-105485-koreyst)
+[![GitHubのプルリクエスト](https://img.shields.io/github/issues-pr/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/pulls/?WT.mc_id=academic-105485-koreyst)
+[![PR歓迎](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com?WT.mc_id=academic-105485-koreyst)
 
 [Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6)
 
 ## 🌱 はじめに
 
-このコースでは、AIエージェントの構築とデプロイの基礎を扱うレッスンを提供しています。
+このコースでは、AIエージェントの構築とデプロイの基礎を扱うレッスンを学びます。
 
-各レッスンは前のレッスンを土台としているため、最初から始めて最後まで順に進めることをおすすめします。
+各レッスンは前のレッスンを土台にしているため、最初から始めて最後まで順番に進めることをおすすめします。
 
-AIエージェントのトピックについてさらに知りたい場合は、こちらをご覧ください： [初心者向けAIエージェントコース](https://aka.ms/ai-agents-beginners).
+AIエージェントのトピックについてさらに詳しく知りたい場合は、 [初心者向けAIエージェントコース](https://aka.ms/ai-agents-beginners).
 
-### ほかの学習者と交流し、質問への回答を得る
+### 他の受講者と交流し、質問への回答を得る
 
-行き詰まったり、AIエージェントの構築について質問があったりする場合は、専用のDiscordチャンネルに参加してください： [Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6).
+行き詰まったり、AIエージェントの構築について質問があったりする場合は、専用のDiscordチャンネルに参加してください。 [Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6).
 
 ### 必要なもの
 
-レッスン1と5では設計および本番環境に関する判断を扱います。その他のレッスンには実行可能なサンプルが含まれています。次の操作で [このリポジトリをフォーク](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/fork) して、自分用のコピーを作成できます。
+レッスン1と5では設計と本番環境に関する判断を扱います。その他のレッスンには実行可能なサンプルが含まれています。このリポジトリを [フォークして](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/fork) 独自のコピーを作成できます。
 
-このコースでは現在、以下を使用します：
+このコースでは現在、次のものを使用します。
 
 - [Microsoft Agent Framework (MAF)](https://learn.microsoft.com/agent-framework/overview/)
-- [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) — デプロイ済みの **GPT-5シリーズ** モデルを含むプロジェクト (たとえば `gpt-5.1`)。使用 <strong>しないで</strong> 廃止されたGPT-4o / GPT-4.1モデルを。
-- [Azure CLI](https://learn.microsoft.com/cli/azure/authenticate-azure-cli?view=azure-cli-latest) — 次の方法でサインインしてください： `az login` サンプルを実行する前に
+- [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) — デプロイ済みの **GPT-5シリーズ** モデルを含むプロジェクト (例： `gpt-5.1`)。 <strong>使用</strong> しないでください / 廃止されたGPT-4oおよびGPT-4.1モデルは。
+- [Azure CLI](https://learn.microsoft.com/cli/azure/authenticate-azure-cli?view=azure-cli-latest) — サンプルを実行する前に、 `az login` でサインインしてください
 - **Python 3.12以降**
 
 開始する前に、これらのサービスを利用できることを確認してください。
 
-**モデルのライフサイクル:** Foundryモデルは公開されたスケジュールに従って廃止されます。2026年12月10日時点で、Microsoft Learnには次のように記載されています： `gpt-5-codex` (コーディングエージェントのモデルは) 廃止予定： **2027年3月17日** 、また `gpt-5.1` 、 **2027年7月13日**; には、より新しいGPT-5およびGPT-6モデルが一般提供されています。ほとんどのテキストエージェントのサンプルでは、次のような環境変数からデプロイ名を読み込みます： `FOUNDRY_MODEL`, `FOUNDRY_CODING_MODEL` または `MODEL_DEPLOYMENT`。必須の場合もあれば、既定値が設定されている場合もあります。新しいモデルに切り替えるには、そのモデルをデプロイし、サンプルの変数または保存済みエージェントの構成を変更してください。一部のマニフェストではモデルが直接指定されており、レッスン8の `azure.yaml`などが該当します。開始前に [モデルの廃止スケジュール](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule) を確認してください。週次のCIチェックでは、このコースで指定されているモデルの廃止が近づくと警告が表示されます。
+**モデルのライフサイクル:** Foundryのモデルは、公開されたスケジュールに従って廃止されます。2026年12月10日時点で、Microsoft Learnには次のように記載されています。 `gpt-5-codex` (コーディングエージェントのモデルは) 廃止予定日が **2027年3月17日** 、また `gpt-5.1` は **2027年7月13日**; より新しいGPT-5およびGPT-6モデルが一般提供されています。ほとんどのテキストエージェントのサンプルでは、次のような環境変数からデプロイ名を読み込みます。 `FOUNDRY_MODEL`, `FOUNDRY_CODING_MODEL` または `MODEL_DEPLOYMENT`。必須の場合もあれば、既定値が設定されている場合もあります。より新しいモデルに移行するには、そのモデルをデプロイし、サンプルの変数または保存済みエージェント構成を変更してください。一部のマニフェストでは、レッスン8の `azure.yaml`など、モデルが直接指定されています。開始前に、 [モデルの廃止スケジュール](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule) を確認してください。週次CIチェックでは、このコースで言及しているモデルの廃止が近づくと警告が表示されます。
 
 ### コンテナーで開発する
 
-この [devcontainer構成](../../.devcontainer/devcontainer.json) では、Python 3.12、
+この [devcontainerの構成](../../.devcontainer/devcontainer.json) はパブリックの
+`mcr.microsoft.com/devcontainers/python:3-3.12-bookworm` イメージを使用し、Python 3.12、
 Node.js 22、Azure CLI、Azure Developer CLI (`azd`)、Docker CLI、PythonおよびBicep用の
-VS Code拡張機能が提供されます。GitHub Codespacesでも動作します。
+VS Code拡張機能を提供します。GitHub Codespacesでも動作します。 `3-` のプレフィックスは
+イメージのメジャーバージョンを固定し、 `3.12` はPythonをコースのCIで使われるバージョンに固定します。
+コンテナーのセットアップにプライベートレジストリやAzureへのサインインは必要ありません。
 
-1. ローカルで開発する場合は、Docker Desktop (またはDocker互換のランタイム) とVS Codeの **Dev Containers** 拡張機能をインストールしてから、Dockerを起動してください。
-2. このリポジトリをVS Codeで開き、コマンドパレットから **Dev Containers: Reopen in Container** を実行するか、このリポジトリのCodespaceを作成します。
-3. セットアップによってルートのPython要件がインストールされるまで待ってください。これはPythonと新しいターミナル用に自動選択されます。ホストOSで作成した仮想環境は有効化しないでください。 `/home/vscode/.venvs/course`。
-4. ルートに `.env` を基に [`.env.example`](../../.env.example)（既存の値はそのまま残す）、Microsoft Foundryのプロジェクトとモデルの設定を入力してください。
-5. コンテナーのターミナルで、次のコマンドを使用してサインインします： `az login --use-device-code`。デプロイのレッスンでは、さらに次のコマンドも実行します： `azd auth login --use-device-code`.
+1. ローカルで開発するには、Docker Desktop (またはDocker互換のランタイム) と、VS Codeの **Dev Containers** 拡張機能をインストールし、Dockerを起動してください。
+2. このリポジトリをVS Codeで開き、コマンドパレットから **Dev Containers: Reopen in Container** を実行するか、このリポジトリ用のCodespaceを作成します。
+3. セットアップがルートのPython要件を `/home/vscode/.venvs/course`にインストールするのを待ちます。この環境はPythonと新しいターミナル用に自動選択されます。ホストOSで作成した仮想環境は有効にしないでください。
+4. ルートに `.env` ファイルを [`.env.example`](../../.env.example)から作成し、既存の値はそのまま保持して、Microsoft Foundryプロジェクトとモデルの設定を入力します。
+5. コンテナーのターミナルで、 `az login --use-device-code`を使ってサインインします。デプロイのレッスンでは、さらに `azd auth login --use-device-code`.
 
-レッスンの手順に従ってサンプルを実行してください。DevUIのポート、 **8090-8096**, A2Aの
-サーバーポート、 **9000**, ChatKitのポートである **3000** および **8001** は自動的に転送されます。
+も実行してください。サンプルの実行は、各レッスンの手順に従ってください。DevUIのポート **8090-8096**, 、A2Aの
+サーバーポート **9000**, 、ChatKitのポート **3000** および **8001** は自動的に転送されます。
 コンテナーのセットアップ中にエージェントが起動されたり、Azureリソースがプロビジョニングされたりすることはありません。
 
-レッスン4には、バックエンド、ホステッドエージェント、フロントエンドに関する追加の依存関係があります。レッスンの
-[セットアップ手順](./lesson-4-agentdeployment/README.md)に従い、Pythonコンポーネントごとに別々の
-仮想環境を使用して、それぞれが個別の要件を使うようにしてください。
-フロントエンドのパッケージは、フロントエンドのディレクトリで `npm ci`
-を実行してインストールします。
+レッスン4では、バックエンド、ホステッドエージェント、フロントエンド用の追加依存関係が必要です。レッスンの
+[セットアップ手順](./lesson-4-agentdeployment/README.md)に従い、Pythonコンポーネントごとに個別の
+仮想環境を使用して、それぞれが独自の要件を使うようにしてください。
+フロントエンドのパッケージは、そのフロントエンドディレクトリから `npm ci`
+を使ってインストールします。
 
 開発コンテナーのPython 3.12で、コースのサンプルとChatKitを実行できます。
-ただし、ホステッドランタイム自体には、そのPython 3.13用Dockerfileまたはレッスンの `azd` ソース
-デプロイを使用してください。どちらも開発コンテナーとは独立してランタイムを選択します。
+ただし、ホステッドランタイム自体には、Python 3.13を使うDockerfileまたはレッスンの `azd` ソース
+デプロイを使用してください。どちらも開発コンテナーとは別にランタイムを選択します。
 
-ブラウザー上のGitHub Codespacesを使用する場合は、そのディレクトリからフロントエンドを起動し、
-転送されたホスト名を明示的に許可するには、次を実行します：
+ブラウザー上のGitHub Codespacesを使う場合は、そのディレクトリからフロントエンドを起動し、
+転送されたホスト名を明示的に許可するために、次を実行してください。
 `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS="${CODESPACE_NAME}-3000.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}" npm run dev`.
 
-このコンテナーはホストのDockerデーモンにアクセスして、レッスン4のイメージをビルドできます。信頼できるリポジトリのみを開いてください。Dockerへのアクセスにより、ホストのデーモンを制御できるためです。
-。
-Azureの認証情報はホストからマウントされません。コンテナーを再ビルドした
-後に、コンテナー内でもう一度サインインしてください。既存の `.env` ファイルがコンテナーのセットアップによって上書きされることはありません。
+このコンテナーはホストのDockerデーモンにアクセスして、レッスン4のイメージをビルドできます。
+Dockerへのアクセスによってホストのデーモンを制御できるため、信頼できるリポジトリだけを開いてください。
+Azureの資格情報はホストからマウントされません。コンテナーを再ビルドした
+後、もう一度サインインしてください。既存の `.env` ファイルがコンテナーのセットアップによって上書きされることはありません。
 
-> **💰 費用とクリーンアップ.** 実習レッスンでは、Microsoft Foundryの
-> プロジェクト、モデルのデプロイ、ベクトルストア、および (レッスン4～6の) ホステッドエージェントとツールボックスなど、実際のAzureリソースが作成されます。
-> これらのリソースが存在する間は費用が発生する可能性があります。レッスンまたはコースを終えたら、不要になった
-> リソースを削除してください。最も簡単なのは、すべてを専用のリソース
-> グループにまとめ、完了後にグループ全体を削除する方法です：
+> **💰 費用とクリーンアップ.** 実習レッスンでは、実際のAzureリソースが作成されます。Microsoft Foundryの
+> プロジェクト、モデルのデプロイ、ベクトルストア、さらに (レッスン4～6では) ホステッドエージェントとツールボックスも作成されます。
+> これらのリソースが存在する間は費用が発生する可能性があります。レッスンまたはコースを終えたら、
+> 不要になったリソースを削除してください。最も簡単な方法は、すべてを専用のリソース
+> グループに配置し、完了したらグループ全体を削除することです。
 >
 > ```bash
 > az group delete --name <your-resource-group> --yes --no-wait
@@ -114,60 +117,61 @@ Azureの認証情報はホストからマウントされません。コンテナ
 >
 > Foundryポータルから、個々のエージェント、ベクトルストア、ツールボックスを削除することもできます。
 
-> **モデルに関する注意.** このコースでは、すべてのモデルを **Microsoft Foundry**. 経由で提供しています。 **GitHub Models**
-> は使用 *せず、*, 2026年7月30日に廃止された **GitHub Models** の
-> 公式な移行先はMicrosoft Foundryです。GitHub Modelsを呼び出す古いコードがある場合は、代わりにFoundryの
+> **モデルに関する注意事項.** このコースでは、すべてのモデルを **Microsoft Foundry**. 経由で提供します。 <strong>使用</strong>
+> していません *GitHub Modelsは、*, 2026年7月30日に廃止された **ためです。** — Microsoft Foundryが
+> 正式な移行先です。GitHub Modelsを呼び出す古いコードがある場合は、代わりにFoundryの
 > モデルデプロイを指定してください。
 
 まずは [エージェントの種類を選ぶ](./lesson-1-agent-design/README.md#choosing-an-agent-type)
-から始めて、Foundryのプロンプトエージェントとホステッドエージェント、Microsoft Copilotハーネスの **(プレビュー)** を
-Foundryで使用する方法、およびMicrosoft 365 Copilotエージェントを比較しましょう。このコースでは、Developer Onboarding Agentの
-ロジックをコード内に保持し、Foundryで本番環境のホスティングを管理します。
+を参照して、Foundryのプロンプトエージェントとホステッドエージェント、Microsoft Copilotハーネスの **(プレビュー)** （
+Foundry内）、およびMicrosoft 365 Copilotエージェントを比較してください。このコースでは、Developer Onboarding Agentの
+ロジックをコード内に保持しつつ、Foundryで本番環境のホスティングを管理します。
 
-コードでの違いを確認するには、次を実行してください： [保存済みプロンプトエージェントとマネージドハーネスのラボ](./lesson-2-agent-development/saved-agents/README.md)。既定のプロンプトエージェントはオンボーディングのチェックリストを返します。ハーネスの例では、それを会話ワークスペースに保存し、次のターンで読み戻します。Foundryで独自のPythonプロセスを実行する必要がある場合は、代わりに [レッスン4](./lesson-4-agentdeployment/README.md) を使用してください。モデル、ツール、またはプレビューランタイムを選ぶ前に、 [Foundryの提供状況一覧](https://learn.microsoft.com/azure/foundry/agents/concepts/limits-quotas-regions) を確認してください。
+コード上の違いを確認するには、 [保存済みプロンプトエージェントとマネージドハーネスのラボ](./lesson-2-agent-development/saved-agents/README.md)を実行してください。既定のプロンプトエージェントはオンボーディングのチェックリストを返します。ハーネスの例では、そのチェックリストを会話ワークスペースに保存し、次のターンで読み込みます。次の場合は、 [レッスン4](./lesson-4-agentdeployment/README.md) を使用してください。Foundryで独自のPythonプロセスを実行する必要がある場合です。モデル、ツール、またはプレビューランタイムを選択する前に、 [Foundryの利用可能状況の表](https://learn.microsoft.com/azure/foundry/agents/concepts/limits-quotas-regions) を確認してください。
 
 ## 🗃️ レッスン
 
 | <strong>レッスン</strong>         | <strong>説明</strong>                                                                                  |
 |--------------------|--------------------------------------------------------------------------------------------------|
-| [エージェント設計](./lesson-1-agent-design/README.md)       | 「Developer Onboarding」エージェントのユースケースの紹介と、効果的なエージェントの設計方法  |
-| [エージェント開発](./lesson-2-agent-development/README.md)  | Microsoft Agent Frameworkを使用して (MAF)新しい開発者のオンボーディングを支援する、特化型エージェント群を構築します。       |
-| [エージェントの評価](./lesson-3-agent-evals/README.md)  | Microsoft Foundryを使用して、AIエージェントのパフォーマンスを評価し、改善方法を学びます。 |
-| [エージェントのデプロイ](./lesson-4-agentdeployment/README.md)   | Microsoft FoundryのホステッドエージェントとOpenAI ChatKitを使用して、AIエージェントを本番環境にデプロイする方法を学びます。       |
-| [本番環境向けホステッドエージェント](./lesson-5-hosted-agents-production/README.md)   | ホステッドエージェントとCapability Hostsの比較、独自ストレージの持ち込み、メモリ、ガバナンスを通じて、ホステッドエージェントをエンタープライズの本番環境へ導入します。       |
-| [Microsoft Toolbox](./lesson-6-toolbox/README.md)   | ツールを一度定義して一元的に管理します。ツールボックスを構築し、単一のMCPエンドポイント経由でエージェントから利用し、ツールを安全にバージョン管理します。       |
-| [マルチエージェントとA2A](./lesson-7-multi-agent-a2a/README.md)   | エージェントをネットワークサービスとして構成します。オープンなAgent-to-Agent (A2A) プロトコルを通じてエージェントを公開し、リモートエージェントを対等な相手として利用します。       |
-| [独自のAKSでホスト型エージェントを実行する (プレビュー)](./lesson-8-hosted-agents-on-aks/README.md)   | 運用するKubernetesクラスターでホスト型エージェントを実行します。独自のAKS、共有運用モデル、クラスターの事前確認、デプロイ手順を解説します。       |
-| [エージェントオプティマイザー (プレビュー)](./lesson-9-agent-optimizer/README.md)   | 評価主導のループでエージェントを改善します。ベースラインを評価し、Agent Optimizerに候補を提案させ、最良の候補を確認して適用します。       |
-| [ルーティン (プレビュー)](./lesson-10-routines/README.md)   | スケジュールまたはイベントに応じてエージェントを実行し、実行履歴を確認して、トークンを消費しないようルーティンを削除します。       |
-| [音声エージェント](./lesson-11-voice-agents/README.md)   | エージェントに音声を与えましょう。マネージド音声エージェントを作成し、マイクなしでPythonから対話して、イベントの流れ、レイテンシ、セキュリティを確認します。       |
-| [本番環境の監視](./lesson-12-production-monitoring/README.md)   | リリース後のエージェントを運用します。トレースをApplication Insightsに送信し、KQLでクエリを実行して、継続的評価でライブトラフィックを評価します。 (プレビュー).       |
-| [CI/エージェント向けCD](./lesson-13-agent-cicd/README.md)   | エージェントのデグレードを防ぎます。GitHub Actionsで評価とスモークテストを実行し、テスト済みのバージョンを本番環境に昇格します。       |
-| [メモリとスキル (プレビュー)](./lesson-14-memory-and-skills/README.md)   | 会話をまたいで使える長期メモリをエージェントに与え、エージェントに追加できる再利用可能なバージョン管理済みスキルをパッケージ化します。       |
+| [エージェントの設計](./lesson-1-agent-design/README.md)       | 「Developer Onboarding」エージェントのユースケースの紹介と、効果的なエージェントの設計方法  |
+| [エージェントの開発](./lesson-2-agent-development/README.md)  | Microsoft Agent Frameworkを使用して (MAF)新しい開発者のオンボーディングを支援する、専門エージェントのセットを構築します。       |
+| [エージェントの評価](./lesson-3-agent-evals/README.md)  | Microsoft Foundryを使用して、AIエージェントのパフォーマンスと改善方法を確認します。 |
+| [エージェントのデプロイ](./lesson-4-agentdeployment/README.md)   | Microsoft FoundryのホステッドエージェントとOpenAI ChatKitを使って、AIエージェントを本番環境にデプロイする方法を確認します。       |
+| [本番環境のホステッドエージェント](./lesson-5-hosted-agents-production/README.md)   | ホステッドエージェントをエンタープライズの本番環境に導入します。ホステッドエージェントとCapability Hosts、独自ストレージの持ち込み、メモリ、ガバナンスを扱います。       |
+| [Microsoft Toolbox](./lesson-6-toolbox/README.md)   | ツールを一度定義して一元管理します。ツールボックスを構築し、1つのMCPエンドポイントを介してエージェントから利用し、安全にバージョン管理できます。       |
+| [マルチエージェントとA2A](./lesson-7-multi-agent-a2a/README.md)   | エージェントをネットワークサービスとして構成します。オープンなAgent-to-Agent (A2A) プロトコルを介してエージェントを公開し、リモートエージェントをピアとして利用します。       |
+| [独自のAKSでホストされるエージェント (プレビュー)](./lesson-8-hosted-agents-on-aks/README.md)   | 自分で運用するKubernetesクラスターでホスト型エージェントを実行します。独自のAKS、共有運用モデル、クラスターの事前チェック、デプロイ手順を紹介します。       |
+| [Agent Optimizer (プレビュー)](./lesson-9-agent-optimizer/README.md)   | 評価に基づく反復でエージェントを改善します。ベースラインを採点し、Agent Optimizerに候補を提案させ、最良の候補を確認して適用します。       |
+| [ルーティン (プレビュー)](./lesson-10-routines/README.md)   | スケジュールまたはイベントに応じてエージェントを実行し、実行履歴を確認し、トークンを消費しないようルーティンを削除します。       |
+| [音声エージェント](./lesson-11-voice-agents/README.md)   | エージェントに声を与えます。マネージド音声エージェントを作成し、マイクを使わずPythonから会話し、イベントフロー、レイテンシ、セキュリティを確認します。       |
+| [本番環境の監視](./lesson-12-production-monitoring/README.md)   | リリース後のエージェントを運用します。トレースをApplication Insightsに送信し、KQLでクエリを実行し、継続的評価でライブトラフィックを採点します (プレビュー).       |
+| [エージェントのCI/CD/エージェントのCI/CD](./lesson-13-agent-cicd/README.md)   | エージェントのデグレードを防ぎます。GitHub Actionsで評価とスモークテストを実行し、テスト済みバージョンを本番環境に昇格します。       |
+| [メモリとスキル (プレビュー)](./lesson-14-memory-and-skills/README.md)   | 会話をまたいでエージェントに長期記憶を持たせ、エージェントに追加できる再利用可能なバージョン管理済みスキルをパッケージ化します。       |
 
 
 ## サンプルを検証する
 
-この [コース検証ワークフロー](../../.github/workflows/smoke-test-hosted-agent.yml) は、プルリクエスト、 `main`へのプッシュ、および毎週実行されます。週次実行では、依存関係、新しいazdまたはFoundry拡張機能のリリース、ドキュメントの移動など、このリポジトリ外の変更も検出します。これらのジョブではパッケージのインストールにネットワークアクセスが必要ですが、 **Azureアカウント、モデルのデプロイ、PAT、実際の `.env`**.
+この [コース検証ワークフロー](../../.github/workflows/smoke-test-hosted-agent.yml) は、プルリクエスト、 `main`へのプッシュ時、および毎週実行されます。毎週の実行では、依存関係、新しいazdまたはFoundry拡張機能のリリース、移動したドキュメントなど、このリポジトリ外の変更も検出します。これらのジョブではパッケージのインストールにネットワークアクセスが必要ですが、 **Azureアカウント、モデルのデプロイ、PAT、実際の `.env`**.
 
 | 確認項目 | ローカルで再現する |
 | --- | --- |
-| Pythonサンプルの動作とSDKの互換性 | を使用して <strong>個別の仮想環境</strong> リポジトリのルートに (Python 3.12), `lesson-4-agentdeployment/hosted-agent` (およびランタイムに一致する3.13)を用意し、各環境で `lesson-4-agentdeployment/chatkit-server` (3.12)を実行します。続いて `python -m pip install -r requirements.txt`, `python -m pip check`を実行します。 `python -m unittest discover -v -s tests`. |
-| リポジトリの契約 | ルートスイートの一部です (`tests/test_repository_contracts.py`)。azd定義が存在しないエントリポイント、Dockerfile、またはプロジェクトフォルダーを参照している場合、文書化されていない変数を読み取る場合、またはCIで実行されないテストスイートがある場合に失敗します。また、ソース内の廃止モデル、レガシークライアント、実際の識別子やシークレットもスキャンします。 |
-| ChatKitフロントエンド | から `lesson-4-agentdeployment/chatkit-server/frontend`を実行します。 `npm ci` および `npm run build` をNode.js 22で実行します。 |
-| デプロイ用パッケージ | CIでは、オプションのレジストリBicepをコンパイルし、Lesson 4のホスト型エージェントとLesson 8のAKSエージェントのDockerイメージを固定された依存関係からビルドし、 `/readiness` を各環境でプローブします。 `azd ai agent doctor --local-only` は、到達不能なテストエンドポイントを使って各 `azure.yaml` で実行します。コースの (ホスト型、マネージドハーネス、 [AKSホスト型](./lesson-8-hosted-agents-on-aks/README.md) の現状)。プルリクエストではazdと拡張機能のバージョンを固定して使用します。 (`.github/azd-extensions.txt`)。週次実行では最新バージョンもインストールします。 `azd ext install microsoft.foundry`エージェントはデプロイしません。 |
-| ワークフロー構文 | CIでは、コースのワークフローとLesson 13のデプロイおよび評価テンプレートに対してactionlintを実行します。ローカルでは `go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 .github/workflows/*.yml lesson-13-agent-cicd/workflows/*.yml`. |
-| 文書化されたazdコマンド | `python .github/scripts/check_azd_docs.py` Markdownの例とGitHub Actionsの `run:` ブロックをチェックし、 `azd` コマンド、サブコマンド、またはフラグがインストール済みCLIに存在しない場合に失敗します。 `.github/azd-extensions.txt`に記載された拡張機能をインストールしてから実行してください。サインインは不要です。 |
-| モデルのライフサイクル | 週次実行では、 `python .github/scripts/check_model_lifecycle.py` ソースに記載されているすべてのモデルを [Learnの廃止スケジュール](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)と照合します。廃止の180日前に警告し、60日前に失敗します。 |
+| Pythonサンプルの動作とSDKの互換性 | 次の <strong>個別の仮想環境</strong> をリポジトリのルートに作成して使用します（ (Python 3.12), `lesson-4-agentdeployment/hosted-agent` (3.13。実行環境に合わせてください）。それぞれで、)を実行し、 `lesson-4-agentdeployment/chatkit-server` (3.12)を実行してから、 `python -m pip install -r requirements.txt`, `python -m pip check`を実行します。 `python -m unittest discover -v -s tests`. |
+| 開発コンテナー | CIでは完全な `.devcontainer` 構成を、その機能と `postCreateCommand`を含めてビルドし、その後 `python -m pip check` とルートのテストスイートを、コースの仮想環境内で `vscode` として実行します。再現するには、VS CodeまたはCodespacesで開発コンテナーを再ビルドし、そのターミナルでこれらのチェックを実行します。リポジトリのコントラクトテストでは、PythonのバージョンがコースのCIマトリックスと一致していることも必要です。 |
+| リポジトリのコントラクト | ルートのテストスイートの一部です (`tests/test_repository_contracts.py`)。azd定義が存在しないエントリポイント、Dockerfile、またはプロジェクトフォルダーを参照している場合、ドキュメントに記載されていない変数を読み込む場合、またはCIで実行されないテストスイートがある場合に失敗します。また、ソース内の廃止済みモデル、レガシークライアント、実際の識別子やシークレットもスキャンします。 |
+| ChatKitフロントエンド | から、 `lesson-4-agentdeployment/chatkit-server/frontend`を実行し、 `npm ci` と `npm run build` をNode.js 22で実行します。 |
+| デプロイ用パッケージ | CIでは、オプションのレジストリ用Bicepをコンパイルし、固定されたrequirementsを使用してLesson 4のホスト型エージェントとLesson 8のAKSエージェントのDockerイメージをビルドし、各環境で `/readiness` をプローブします。さらに、 `azd ai agent doctor --local-only` ごとに、ルーティング不可能なテストエンドポイントを使用して `azure.yaml` を、コース内の (ホスト型、マネージドハーネスと [AKSホスト型](./lesson-8-hosted-agents-on-aks/README.md) の両方で実行します)。プルリクエストでは固定されたazdおよび拡張機能のバージョンを使用し、 (`.github/azd-extensions.txt`)毎週の実行では最新バージョンもインストールします。 `azd ext install microsoft.foundry`エージェントはデプロイしません。 |
+| ワークフロー構文 | CIでは、コースのワークフローとLesson 13のデプロイおよび評価テンプレートに対してactionlintを実行します。ローカルでは、 `go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 .github/workflows/*.yml lesson-13-agent-cicd/workflows/*.yml`. |
+| ドキュメントに記載されたazdコマンド | `python .github/scripts/check_azd_docs.py` がMarkdownの例とGitHub Actionsの `run:` ブロックを検査し、インストール済みCLIに `azd` コマンド、サブコマンド、またはフラグが存在しない場合に失敗します。 `.github/azd-extensions.txt`に記載された拡張機能をインストールした後に実行してください。サインインは不要です。 |
+| モデルのライフサイクル | 毎週の実行では、 `python .github/scripts/check_model_lifecycle.py` ソースに記載されているすべてのモデルを、 [Learnの廃止スケジュール](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)と照合します。廃止の180日前に警告し、60日前に失敗します。 |
 | ドキュメントと構文 | CIでは、追跡対象のPythonファイルをコンパイルし、ソースMarkdown内のローカルパス、アンカー、公開リンクを確認します。生成された翻訳は編集しません。 |
 
-**Azureが必要な確認:** ローカル確認では、モデルがお使いのリージョンで利用可能か、IDがデータを読み取れるか、エージェントが有用な回答を返すかは確認できません。 <strong>既存の</strong> デプロイをスモークテストするには、 **Foundryコース検証 → ワークフローを実行** から実行します。 `main`を選択します。 `hosted`, `prompt`または `harness` を選び、対応するエージェント名を指定します。プロンプト/ハーネスの確認では、保存済みのランタイムを検証し、エージェント固有のResponsesエンドポイントを通じてプロンプトを送信して、完了済みの空でないテキストを必須とし、会話をクリーンアップします。ホスト型の確認では、 [Lesson 4のスモークケース](../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)を使用します。どちらのジョブもエージェントをデプロイしません。
+**Azureが必要なもの:** ローカルチェックでは、モデルが利用者のリージョンで使用可能か、IDがデータを読み取れるか、エージェントが有用な回答を返すかを確認できません。 <strong>既存の</strong> デプロイをスモークテストするには、 **Foundryコース検証 → ワークフローを実行** を `main`で実行します。 `hosted`, `prompt`を選択するか、 `harness` 対応するエージェント名を指定します。プロンプト/ハーネスチェックでは、保存済みのランタイムを検証し、エージェントスコープのResponsesエンドポイント経由でプロンプトを送信して、空でないテキストが完了状態で返されることを確認し、会話をクリーンアップします。ホスト型チェックでは、 [Lesson 4のスモークケース](../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)を使用します。どちらのジョブもエージェントをデプロイしません。
 
-リポジトリ変数を構成し、 `FOUNDRY_PROJECT_ENDPOINT`シークレット `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` および `AZURE_SUBSCRIPTION_ID` テストプロジェクトへの [OIDCフェデレーション対応GitHub ID](https://learn.microsoft.com/azure/developer/github/connect-from-azure-openid-connect) に **Foundryユーザー** アクセス権を付与します。モデルやツールの呼び出しには料金が発生する場合があります。品質評価には [Lesson 3](./lesson-3-agent-evals/README.md) を使用してください。スモークテストに成功しても、品質スコアにはなりません。
+リポジトリ変数 `FOUNDRY_PROJECT_ENDPOINT`とシークレット `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` および `AZURE_SUBSCRIPTION_ID` を設定して、 [OIDCフェデレーションされたGitHub ID](https://learn.microsoft.com/azure/developer/github/connect-from-azure-openid-connect) に **Foundry User** テストプロジェクトへのアクセス権を付与します。モデルやツールの呼び出しには料金が発生する場合があります。品質評価には [Lesson 3](./lesson-3-agent-evals/README.md) を使用してください。スモークテストに成功しても、品質スコアにはなりません。
 
 ## 🎒 その他のコース
 
-私たちのチームは他のコースも制作しています! こちらをご覧ください:
+私たちのチームはほかにもコースを制作しています! こちらをご覧ください:
 
 <!-- CO-OP TRANSLATOR OTHER COURSES START -->
 ### LangChain
@@ -192,7 +196,7 @@ Foundryで使用する方法、およびMicrosoft 365 Copilotエージェント�
 
 ---
  
-### 基礎学習
+### コア学習
 [![初心者向け機械学習](https://img.shields.io/badge/ML%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=22C55E)](https://aka.ms/ml-beginners?WT.mc_id=academic-105485-koreyst)
 [![初心者向けデータサイエンス](https://img.shields.io/badge/Data%20Science%20for%20Beginners-84CC16?style=for-the-badge&labelColor=E5E7EB&color=84CC16)](https://aka.ms/datascience-beginners?WT.mc_id=academic-105485-koreyst)
 [![初心者向けAI](https://img.shields.io/badge/AI%20for%20Beginners-A3E635?style=for-the-badge&labelColor=E5E7EB&color=A3E635)](https://aka.ms/ai-beginners?WT.mc_id=academic-105485-koreyst)
@@ -211,35 +215,35 @@ Foundryで使用する方法、およびMicrosoft 365 Copilotエージェント�
 
 ## 貢献
 
-このプロジェクトでは、皆様からの貢献や提案を歓迎しています。ほとんどの貢献には、以下への同意が必要です。
-コントリビューターライセンス契約 (CLA) これは、お客様が権利を有し、実際に当社に付与することを宣言するものです。
-貢献を利用する権利の詳細については、 <https://cla.opensource.microsoft.com>.
+このプロジェクトでは、貢献や提案を歓迎しています。ほとんどの貢献には、
+コントリビューターライセンス契約 (CLA) に同意し、貢献を許諾する権利を有していること、また実際に
+貢献を使用する権利を当社に付与することを表明していただく必要があります。詳細については、 <https://cla.opensource.microsoft.com>.
 
 プルリクエストを送信すると、CLAボットが自動的に、
-CLAの提出が必要かどうかを判定し、PRに適切な表示を行います (（例: ステータスチェック、コメント）)。ボットの
-案内に従ってください。CLAへの対応が必要なのは、当社のCLAを使用するすべてのリポジトリを通じて一度だけです。
+CLAの提出が必要かどうかを判断し、PRに適切な表示を追加します (（例: ステータスチェック、コメント）。)ボットの指示に従ってください。CLAを採用しているすべてのリポジトリで必要となる手続きは、1回だけです。
+このプロジェクトでは、
 
-このプロジェクトでは、 [Microsoftオープンソース行動規範](https://opensource.microsoft.com/codeofconduct/).
-を採用しています。詳細については、 [行動規範に関するFAQ](https://opensource.microsoft.com/codeofconduct/faq/) をご覧いただくか、
-お問い合わせください [opencode@microsoft.com](mailto:opencode@microsoft.com) ご質問やご意見がございましたら、お気軽にご連絡ください。
+を採用しています。 [Microsoftオープンソース行動規範](https://opensource.microsoft.com/codeofconduct/).
+詳細については、 [行動規範に関するFAQ](https://opensource.microsoft.com/codeofconduct/faq/) をご覧いただくか、
+お問い合わせください: [opencode@microsoft.com](mailto:opencode@microsoft.com) ご質問やご意見があればお寄せください。
 
 ## 商標
 
-このプロジェクトには、プロジェクト、製品、サービスの商標またはロゴが含まれている場合があります。Microsoftの商標またはロゴを使用する場合は、
-以下に従う必要があります。
+このプロジェクトには、プロジェクト、製品、サービスの商標またはロゴが含まれている場合があります。Microsoftの商標やロゴを許可を得て使用する場合は、
+に従う必要があります。
 [Microsoftの商標およびブランドのガイドライン](https://www.microsoft.com/legal/intellectualproperty/trademarks/usage/general).
-このプロジェクトの変更版でMicrosoftの商標またはロゴを使用する際は、混乱を招いたり、Microsoftの後援があると誤解させたりしてはなりません。
-第三者の商標またはロゴを使用する場合は、該当する第三者のポリシーに従ってください。
+このプロジェクトの改変版でMicrosoftの商標やロゴを使用する場合、混乱を招いたり、Microsoftが後援していると誤解させたりしてはなりません。
+第三者の商標やロゴを使用する場合は、その第三者のポリシーに従う必要があります。
 
-## サポートを受ける
+## ヘルプを受ける
 
-行き詰まった場合や、AIアプリの構築についてご質問がある場合は、こちらにご参加ください:
+行き詰まった場合や、AIアプリの構築について質問がある場合は、こちらにご参加ください:
 
 [Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6)
 
-製品へのフィードバックや、構築中に発生したエラーについては、こちらをご覧ください:
+製品へのフィードバックや、構築中にエラーが発生した場合はこちらをご覧ください:
 
-[![Microsoft Foundry Developer Forum](https://img.shields.io/badge/GitHub-Microsoft_Foundry_Developer_Forum-blue?style=for-the-badge&logo=github&color=000000&logoColor=fff)](https://aka.ms/foundry/forum)
+[![Microsoft Foundry開発者フォーラム](https://img.shields.io/badge/GitHub-Microsoft_Foundry_Developer_Forum-blue?style=for-the-badge&logo=github&color=000000&logoColor=fff)](https://aka.ms/foundry/forum)
 
 ---
 
