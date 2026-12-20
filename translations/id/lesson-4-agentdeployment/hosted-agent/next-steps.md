@@ -1,16 +1,16 @@
 # Setelah penerapan
 
 Pastikan versi agen Anda **aktif** di portal Foundry sebelum memulai
-[backend ChatKit Pelajaran 4](../README.md#3-start-the-chatkit-backend). Membuat versi akan memulai
+[Backend ChatKit Pelajaran 4](../README.md#3-start-the-chatkit-backend). Membuat versi akan memulai
 proses penyediaan; tidak ada perintah `start` terpisah.
 
-Jalur yang direkomendasikan `azd` menerapkan kode ke sebuah **yang sudah ada** proyek. Opsionalnya, `infra/`
-file Bicep hanya menyediakan registry dan grup sumber daya; file-file tersebut **tidak** membuat Foundry
-proyek, menetapkan izin registry, atau menerapkan kode agen. File-file tersebut tidak digunakan oleh `azure.yaml`.
+Jalur yang direkomendasikan `azd` menerapkan kode ke proyek **yang sudah ada** . File `infra/`
+Bicep opsional hanya menyediakan registri dan grup sumber daya; file tersebut **tidak** membuat proyek Foundry
+proyek, menetapkan izin registri, atau menerapkan kode agen. File tersebut tidak digunakan oleh `azure.yaml`.
 
-Setelah selesai, hapus versi agen pelatihan dan gambar apa pun yang Anda buat. Hapus resource
-group hanya jika resource group tersebut khusus untuk latihan ini. Jangan hapus proyek Foundry bersama, model
-deployment atau penyimpanan vektor karyawan.
+Setelah selesai, hapus versi agen pelatihan dan image apa pun yang Anda buat. Hapus grup sumber daya
+hanya jika grup tersebut khusus untuk latihan ini. Jangan hapus proyek Foundry bersama, deployment model
+atau penyimpanan vektor karyawan.
 
 ---
 

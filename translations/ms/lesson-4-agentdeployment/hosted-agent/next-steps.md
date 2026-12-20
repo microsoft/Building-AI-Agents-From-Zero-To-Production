@@ -1,15 +1,15 @@
-# Selepas penggunaan
+# Selepas deployment
 
-Pastikan versi ejen anda ialah **aktif** dalam portal Foundry sebelum memulakan
-[bahagian belakang ChatKit Pelajaran 4](../README.md#3-start-the-chatkit-backend). Mencipta versi akan memulakan
-peruntukan; tiada yang berasingan `start` arahan.
+Pastikan versi ejen anda **aktif** dalam portal Foundry sebelum memulakan
+[Bahagian belakang ChatKit Pelajaran 4](../README.md#3-start-the-chatkit-backend). Mencipta versi memulakan
+peruntukan; tiada `start` arahan.
 
-Laluan yang disyorkan `azd` melaksanakan kod ke dalam **projek sedia ada** itu. Fail pilihan `infra/`
-Bicep hanya menyediakan registri dan kumpulan sumber; fail tersebut **tidak** mencipta projek Foundry,
-menetapkan kebenaran registri atau melaksanakan kod ejen. Fail tersebut tidak digunakan oleh `azure.yaml`.
+Laluan yang disyorkan `azd` menggunakan kod pada **sedia ada** projek. Pilihan `infra/`
+Fail Bicep hanya memperuntukkan registry dan kumpulan sumber; fail tersebut **tidak** mencipta Foundry
+projek, menetapkan kebenaran registry atau menggunakan kod ejen. Fail tersebut tidak digunakan oleh `azure.yaml`.
 
 Apabila selesai, alih keluar versi ejen latihan dan sebarang imej yang anda cipta. Padamkan sumber
-kumpulan hanya jika ia dikhaskan untuk latihan ini. Jangan padamkan projek Foundry yang dikongsi, model
+kumpulan hanya jika dikhususkan untuk latihan ini. Jangan padamkan projek Foundry, model
 deployment atau stor vektor pekerja.
 
 ---

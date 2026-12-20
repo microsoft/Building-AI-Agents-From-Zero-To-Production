@@ -1,20 +1,20 @@
-# Memutar kembali agen ter-host
+# Mengembalikan versi agen yang di-host
 
-Versi agen ter-host bersifat immutable dan nomor versi tidak pernah digunakan kembali. Karena itu, rollback adalah **perubahan perutean**: mengarahkan endpoint agen ke versi terakhir yang berfungsi baik. Tidak ada yang dibangun ulang atau di-deploy ulang, dan versi yang bermasalah tetap tersedia untuk diagnosis.
+Versi agen yang di-host bersifat immutable, dan nomor versi tidak pernah digunakan kembali. Karena itu, rollback merupakan sebuah **perubahan perutean**: yang mengarahkan endpoint agen ke versi terakhir yang berfungsi. Tidak ada yang dibangun ulang atau diterapkan ulang, dan versi yang bermasalah tetap tersedia untuk diagnosis.
 
-> **Status:** diperiksa pada 10 Desember 2026 dengan azd 1.40.2 dan `azure.ai.agents` extension 1.3.1. Beberapa bagian panduan Learn untuk CI/CD ditandai sebagai **(pratinjau)**, sehingga perintah dan output dapat berubah. Runbook ini merupakan bagian dari [Pelajaran 13](README.md).
+> **Status:** diperiksa pada 10 Desember 2026 dengan azd 1.40.2 dan `azure.ai.agents` ekstensi 1.3.1. Sebagian panduan Learn untuk CI/CD agen yang di-host ditandai sebagai **(pratinjau)**, sehingga perintah dan output dapat berubah. Runbook ini merupakan bagian dari [Pelajaran 13](README.md).
 
 ## Sebelum memulai
 
 Anda memerlukan tiga hal:
 
-- Nama **agen** (nama `name` layanan di `azure.yaml`) dan **nama layanan** (kunci di bawah `services:`). Dalam pelajaran, keduanya adalah `dev-onboarding` . Perlu diketahui, `azd ai agent` perintah menggunakan nama layanan. azd akan berhenti dengan `no azure.ai.agent service named '<agent-name>' found in azure.yaml` jika Anda memberikan nama agen yang berbeda dari nama layanan. URL permintaan di bawah menggunakan nama agen.
-- Nomor versi **terakhir yang berfungsi baik**. Ringkasan tugas dari proses yang gagal mencantumkannya sebagai `Previous version`. Anda juga dapat melihatnya di portal Foundry.
-- Lingkungan azd untuk tahap yang sedang Anda perbaiki, yang dibuat dengan `azd env new` atau dipilih dengan `azd env select <environment>`, serta kredensial proyek yang sudah digunakan untuk masuk.
+- Nama **agen** (nama `name` layanan di `azure.yaml`) dan **nama layanan** (kunci di bawah `services:`). Dalam pelajaran, keduanya adalah `dev-onboarding` untuk keduanya. Perintah `azd ai agent` menggunakan nama layanan. azd berhenti dengan `no azure.ai.agent service named '<agent-name>' found in azure.yaml` ketika Anda memberikan nama agen yang berbeda dari nama layanan. URL permintaan di bawah menggunakan nama agen.
+- Nomor **versi terakhir yang berfungsi**. Ringkasan pekerjaan dari proses yang gagal mencantumkannya sebagai `Previous version`. Anda juga dapat membacanya di portal Foundry.
+- Lingkungan azd untuk tahap yang sedang Anda perbaiki, dibuat dengan `azd env new` atau dipilih dengan `azd env select <environment>`, serta kredensial proyek yang sudah digunakan untuk masuk.
 
-## 1. Kunci endpoint ke versi yang berfungsi baik
+## 1. Patok endpoint ke versi yang berfungsi
 
-Endpoint akan melayani versi terbaru kecuali jika pemilih versi menentukan sebaliknya. Tambahkan pemilih ke layanan di `azure.yaml`. Gunakan nomor versi literal, satu aturan, dan 100 persen lalu lintas. azd tidak mengembangkan `${VAR}` referensi di dalam blok ini.
+Endpoint menyajikan versi terbaru kecuali ada pemilih versi yang menentukan sebaliknya. Tambahkan pemilih ke layanan di `azure.yaml`. Gunakan nomor versi literal, satu aturan, dan 100 persen lalu lintas. azd tidak mengembangkan referensi `${VAR}` di dalam blok ini.
 
 ```yaml
 services:
@@ -27,23 +27,23 @@ services:
             trafficPercentage: 100
 ```
 
-Terapkan perubahan. Ini tidak membuat versi baru:
+Terapkan. Ini tidak membuat versi baru:
 
 ```bash
 azd ai agent endpoint update dev-onboarding --force --no-prompt
 ```
 
-Langkah pipeline **Pulihkan versi sebelumnya** melakukan hal yang sama secara otomatis jika langkah setelah promosi gagal, dan menampilkan peringatan. Langkah itu hanya memulihkan versi sebelumnya. Langkah tersebut tidak pernah menghapus versi kandidat.
+Langkah **Pulihkan versi sebelumnya** di pipeline melakukan hal yang sama secara otomatis jika langkah setelah promosi gagal, dan melaporkan peringatan. Langkah itu hanya memulihkan versi sebelumnya. Langkah itu tidak pernah menghapus kandidat.
 
-## 2. Periksa versi yang dilayani endpoint
+## 2. Periksa versi yang disajikan endpoint
 
-Baca kembali pemilihnya. Output harus menampilkan satu aturan untuk versi yang berfungsi baik, dengan 100 persen lalu lintas:
+Baca kembali pemilihnya. Output harus menunjukkan satu aturan untuk versi yang berfungsi dengan 100 persen lalu lintas:
 
 ```bash
 azd ai agent endpoint show dev-onboarding -o json
 ```
 
-Lalu pastikan dengan permintaan nyata. Kirim satu permintaan **tanpa** sesi, karena sesi yang dikunci ke suatu versi akan tetap menggunakan versi tersebut selama komputasinya berjalan. Respons menyebutkan versi yang memberikan jawaban di `agent_reference.version`:
+Lalu pastikan dengan permintaan sungguhan. Kirim satu **tanpa** sesi, karena sesi yang dipatok ke suatu versi akan tetap menggunakan versi itu selama komputasinya berjalan. Respons menyebutkan versi yang menjawab di `agent_reference.version`:
 
 **bash**
 
@@ -66,46 +66,46 @@ $reply = Invoke-RestMethod -Method Post -Uri $uri -Headers @{ Authorization = "B
 $reply.agent_reference.version
 ```
 
-Terakhir, jalankan ulang kasus uji asap dengan cara yang sama seperti pipeline ([Langkah 2 pelajaran](README.md#step-2-replay-the-smoke-cases)). Kasus tersebut tidak mengirimkan versi, sehingga menguji rute yang digunakan klien Anda.
+Terakhir, jalankan ulang kasus uji asap dengan cara yang sama seperti pipeline ([Langkah 2 pelajaran](README.md#step-2-replay-the-smoke-cases)). Kasus-kasus itu tidak mengirim versi, sehingga menguji rute yang digunakan klien Anda.
 
 ## 3. Pahami siapa yang masih menggunakan versi bermasalah
 
-- **Permintaan baru** mengikuti endpoint, sehingga permintaan tersebut mencapai versi yang berfungsi baik segera setelah pembaruan berhasil.
-- **Sesi yang dikunci ke suatu versi** akan terus berjalan pada versi itu. Setelah batas waktu tidak aktif (15 menit secara default) sesi tersebut akan dilanjutkan menggunakan versi pada endpoint.
+- **Permintaan baru** mengikuti endpoint, sehingga mencapai versi yang berfungsi segera setelah pembaruan berhasil.
+- **Sesi yang dipatok ke suatu versi** tetap berjalan di versi tersebut. Setelah batas waktu tidak aktif (15 menit secara default) sesi seperti itu akan dilanjutkan menggunakan versi endpoint.
 
-## 4. Perbaiki secara tuntas
+## 4. Perbaiki secara permanen
 
-Mengunci ulang versi hanyalah solusi sementara. Setelah mengetahui penyebabnya, kirimkan perbaikan melalui pipeline:
+Mematok ulang hanyalah solusi sementara. Setelah mengetahui penyebabnya, kirimkan perbaikan melalui pipeline:
 
-1. Batalkan atau perbaiki perubahan pada `main`. Pipeline kemudian men-deploy **versi baru** , mengunci produksi ke versi yang sedang aktif, menjalankan uji asap pada kandidat, lalu mempromosikannya setelah mendapat persetujuan.
-2. Jangan jalankan ulang proses workflow dari commit lama. Langkah pertamanya sengaja berhenti jika `main` memiliki commit yang lebih baru, sehingga proses lama tidak akan pernah menimpa rilis yang lebih baru.
-3. Catat nomor versi dan alasannya di catatan rilis (permintaan pull atau sebuah issue). Penguncian ulang versi secara manual tidak disimpan di git, karena pipeline hanya mengubah `azure.yaml` salinan di runner.
+1. Kembalikan atau perbaiki perubahan di `main`. Pipeline kemudian menerapkan **versi baru** mematok produksi ke versi yang sedang aktif, menguji kandidat dengan uji asap, lalu mempromosikannya setelah disetujui.
+2. Jangan jalankan ulang proses workflow dari commit lama. Langkah pertamanya sengaja berhenti ketika `main` memiliki commit yang lebih baru, sehingga proses lama tidak akan pernah menimpa rilis yang lebih baru.
+3. Catat nomor versi dan alasannya dalam catatan rilis (pull request atau issue). Pemancangan ulang manual tidak disimpan di git, karena pipeline mengubah `azure.yaml` hanya di salinan runner.
 
 ## Hapus versi yang bermasalah hanya sebagai pembersihan
 
-Menghapus versi bukanlah rollback, karena tindakan itu tidak mengubah versi yang dilayani endpoint. Setelah endpoint dikunci dengan aman dan versi tersebut tidak lagi diperlukan, hapus versi itu saja:
+Menghapus versi bukanlah rollback, karena tindakan itu tidak mengubah versi yang disajikan endpoint. Setelah endpoint dipatok dengan aman dan versi tersebut tidak lagi diperlukan, hapus versi itu saja:
 
 ```bash
 azd ai agent delete dev-onboarding --version 4 --force --no-prompt
 ```
 
-Tanpa `--version`, perintah tersebut menghapus seluruh agen beserta semua versinya. `--force` mengakhiri sesi aktif dan diperlukan sebagai persetujuan saat Anda menjalankannya dengan `--no-prompt`.
+Tanpa `--version`, perintah ini menghapus seluruh agen beserta semua versinya. `--force` mengakhiri sesi aktif dan diperlukan sebagai persetujuan saat Anda menjalankannya dengan `--no-prompt`.
 
 ## Jika rute tidak berubah
 
 | Gejala | Kemungkinan penyebab | Tindakan |
 | --- | --- | --- |
-| `endpoint update` meminta Anda mengonfirmasi perubahan | azd meminta persetujuan untuk perubahan yang berpotensi merusak. `--force` melewati konfirmasi. | Baca pesannya, lalu berikan `--force` jika perubahan itu memang yang Anda inginkan. |
-| `endpoint show` masih mencantumkan versi yang bermasalah | Aturan tidak disimpan dalam `azure.yaml` yang dibaca azd. | Pastikan Anda berada di folder agen dan nama layanan cocok, lalu perbarui lagi. |
-| Permintaan masih dilayani oleh versi yang bermasalah | Pemanggil menggunakan sesi yang dikunci ke versi tersebut. | Mulai sesi baru atau tunggu hingga batas waktu tidak aktif. |
-| `azd ai agent show` gagal | Perintah itu membaca nilai yang `azd deploy` ditulis ke lingkungan azd, tetapi lingkungan ini belum memilikinya. | Gunakan `azd ai agent endpoint show`. Cara ini berfungsi pada lingkungan yang baru dibuat. |
-| Pipeline tidak memulihkan versinya | Kegagalan terjadi sebelum promosi, sehingga produksi tidak pernah dialihkan. | Tidak perlu melakukan apa pun. Periksa endpoint untuk memastikannya. |
+| `endpoint update` meminta Anda mengonfirmasi perubahan | azd meminta persetujuan untuk perubahan yang berpotensi merusak kompatibilitas. `--force` melewati konfirmasi. | Baca pesannya, lalu berikan `--force` jika perubahan itu memang yang Anda inginkan. |
+| `endpoint show` masih mencantumkan versi yang bermasalah | Aturan tersebut tidak disimpan dalam `azure.yaml` yang dibaca azd. | Pastikan Anda berada di folder agen dan nama layanannya cocok, lalu perbarui lagi. |
+| Permintaan masih berasal dari versi yang bermasalah | Pemanggil menggunakan sesi yang dipatok ke versi tersebut. | Mulai sesi baru atau tunggu hingga batas waktu tidak aktif. |
+| `azd ai agent show` gagal | Perintah itu membaca nilai yang `azd deploy` ditulis ke lingkungan azd, sedangkan lingkungan ini belum memiliki nilai apa pun. | Gunakan `azd ai agent endpoint show`. Cara ini berfungsi di lingkungan baru. |
+| Pipeline tidak memulihkan versi | Kegagalan terjadi sebelum promosi, jadi produksi tidak pernah dialihkan. | Tidak perlu melakukan apa pun. Periksa endpoint untuk memastikan. |
 
 ## Lihat juga
 
-- [Pelajaran 13: Rilis agen dengan CI/CD](README.md)
-- [Mengelola agen ter-host](https://learn.microsoft.com/azure/foundry/agents/how-to/manage-hosted-agent)
-- [Mempromosikan agen ter-host ke produksi dengan Azure Developer CLI](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent-production)
+- [Pelajaran 13: Kirim agen dengan CI/CD](README.md)
+- [Kelola agen yang di-host](https://learn.microsoft.com/azure/foundry/agents/how-to/manage-hosted-agent)
+- [Promosikan agen yang di-host ke produksi dengan Azure Developer CLI](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent-production)
 
 ---
 

@@ -1,10 +1,10 @@
 # Aralin 4: Pag-deploy ng Agent gamit ang Microsoft Foundry Hosted Agents + ChatKit
 
-Ipinapakita sa araling ito kung paano mag-deploy ng agent na gumagamit ng mga tool sa Microsoft Foundry bilang hosted agent, at gumawa ng frontend na nakabatay sa ChatKit upang makipag-ugnayan dito.
+Ipinapakita sa araling ito kung paano mag-deploy ng agent na gumagamit ng mga tool sa Microsoft Foundry bilang hosted agent at gumawa ng frontend na nakabatay sa ChatKit para makipag-ugnayan dito.
 
 ## Arkitektura
 
-Ang hosted agent ay isang **iisang `DevOnboardingAgent`** (tumatakbo sa `gpt-5.1`) na sumasagot sa mga tanong tungkol sa onboarding ng developer gamit ang dalawang naka-host na tool: ang **File Search** na **Microsoft Learn MCP** tool. Nakikipag-ugnayan ang frontend na ChatKit React sa backend na FastAPI, na tumatawag sa agent sa pamamagitan ng Foundry **Responses API**.
+Ang hosted agent ay isang **nag-iisang `DevOnboardingAgent`** (tumatakbo sa `gpt-5.1`) na sumasagot sa mga tanong tungkol sa onboarding ng developer gamit ang dalawang naka-host na tool: **File Search** tool para sa vector store ng direktoryo ng empleyado, at ang **Microsoft Learn MCP** tool. Nakikipag-ugnayan ang ChatKit React frontend sa isang FastAPI backend, na tumatawag sa agent sa pamamagitan ng Foundry **Responses API**.
 
 ```mermaid
 flowchart TD
@@ -20,26 +20,26 @@ flowchart TD
 
 ## Mga Kinakailangan
 
-1. **proyekto sa Microsoft Foundry** sa isang rehiyong sumusuporta sa hosted agents at sa mga tool na gagamitin mo
-   (Halimbawa ng kurso ang North Central US; tingnan ang [kasalukuyang availability](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents))
-2. **Azure CLI** na-authenticate (`az login`)
-3. **Azure Developer CLI** (`azd`) kasama ang extension ng Microsoft Foundry para sa inirerekomendang pag-deploy
+1. **project sa Microsoft Foundry** sa rehiyong sumusuporta sa mga hosted agent at sa mga tool na gagamitin mo
+   (North Central US ang halimbawang rehiyon sa kurso; tingnan ang [kasalukuyang availability](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents))
+2. **Azure CLI** na naka-authenticate (`az login`)
+3. **Azure Developer CLI** (`azd`) na may extension ng Microsoft Foundry para sa inirerekomendang deployment
 4. **Python 3.13** para sa hosted runtime (Sinusuportahan din ng ChatKit ang Python 3.12), at **Node.js 22.12+** para sa Vite
-5. Isang `gpt-5.1` deployment at isang vector store ng direktoryo ng empleyado **sa parehong proyekto**. Gamitin ang [script ng pag-setup ng vector store ng kurso](../../../setup_vector_store.py) kung kinakailangan.
-6. Ang **tungkulin ng Foundry Project Manager** para mag-deploy, at naaangkop na access sa modelo at mga tool para sa pagkakakilanlan ng agent. Tingnan ang [mga pahintulot ng hosted agent](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions).
+5. Isang `gpt-5.1` deployment at vector store ng direktoryo ng empleyado **sa iisang proyekto**. Gamitin ang [script ng pag-set up ng vector store ng kurso](../../../setup_vector_store.py) kung kinakailangan.
+6. Ang **Foundry Project Manager** na role para mag-deploy, at ang naaangkop na access sa modelo at mga tool para sa identity ng agent. Tingnan ang [mga pahintulot ng hosted agent](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions).
 
-## Mabilis na Pagsisimula
+## Mabilisang Pagsisimula
 
-> **Bakit hosted agent?** Hinahayaan ng prompt agent ang Foundry na magpatakbo ng configuration ng modelo, mga tagubilin
-> at mga sinusuportahang tool; pinapatakbo naman ng hosted agent ang sarili mong code at framework.
-> Sa kursong ito, nananatili sa iyo ang pamamahala sa orchestration ng Microsoft Agent Framework, mga dependency at mga susunod na
-> handoff, habang Foundry ang namamahala sa hosting.
-> Nagsisimula sa ibaba ang deployment sa iisang onboarding agent na gumagamit ng tool, hindi sa buong multi-agent
+> **Bakit hosted agent?** Pinapatakbo ng Foundry ang configuration ng modelo, mga tagubilin
+> at mga sinusuportahang tool gamit ang prompt agent; pinapatakbo naman ng hosted agent ang sarili mong code at framework.
+> Nananatili sa kursong ito ang pagmamay-ari sa orchestration ng Microsoft Agent Framework, mga dependency, at mga susunod na
+> handoff habang pinamamahalaan ng Foundry ang hosting.
+> Nagsisimula ang deployment sa ibaba sa iisang onboarding agent na gumagamit ng tool, hindi sa buong multi-agent
 > workflow mula sa Mga Aralin 2–3.
 > Balikan ang [Pagpili ng uri ng agent sa Aralin 1](../lesson-1-agent-design/README.md#choosing-an-agent-type)
 > bago pumili ng runtime para sa sarili mong sitwasyon.
 
-### 1. I-set Up ang mga Variable ng Environment
+### 1. Mag-set Up ng mga Environment Variable
 
 ```bash
 cd lesson-4-agentdeployment
@@ -51,12 +51,12 @@ cp .env.example .env
 
 **Opsyon A: I-deploy ang source gamit ang `azd` (inirerekomenda; hindi kailangan ng Docker o registry).** Magsimula sa
 `lesson-4-agentdeployment`. Ginagamit ng manifest ang kasalukuyang proyekto at modelo; huwag maglaan ng
-bagong proyekto para lang patakbuhin ang sample na ito. Gamit ang `azd` 1.40.2 at ang `azure.ai.agents` 1.3.1
-extension, default sa code deployment ang isang non-interactive na Python scaffold. Naka-select na ito sa template:
-tumutukoy sa Python 3.13 at `codeConfiguration` nag-a-upload `main.py`. `azd deploy` ng source para sa remote build; hindi nito
-ginagawa ang **hindi** katabing Dockerfile. Hindi isinasama ng
-[`.agentignore`](../../../lesson-4-agentdeployment/hosted-agent/.agentignore) ang virtual environment, `.env` mga file at
-iba pang lokal na artifact sa pag-upload. Maaaring magkaroon ng singil ang mga deployment at invocation.
+bagong proyekto para lang patakbuhin ang halimbawang ito. Gamit ang `azd` 1.40.2 at ang `azure.ai.agents` 1.3.1
+extension, default sa code deployment ang isang non-interactive na Python scaffold. Dito,
+pinipili na ito ng template: `codeConfiguration` tumutukoy ito ng Python 3.13 at `main.py`. `azd deploy` ina-upload ang
+source para sa remote build; hindi nito **ginagawa ang** Dockerfile na katabi. Hindi isinasama ng
+[`.agentignore`](../../../lesson-4-agentdeployment/hosted-agent/.agentignore) sa upload ang virtual environment, `.env` mga file at
+iba pang lokal na artifact. Maaaring magkaroon ng mga singil ang mga deployment at invocation.
 
 ```bash
 azd ext install microsoft.foundry
@@ -72,21 +72,21 @@ azd ai agent show --output json
 azd ai agent doctor
 ```
 
-Gumamit ng bagong target na direktoryo para sa `init`; patakbuhin ang mga susunod na `azd` command at gumawa ng mga pagbabago sa agent sa kopyang iyon na
+Gumamit ng bagong target na direktoryo para sa `init`; patakbuhin ang mga susunod na `azd` command at baguhin ang agent sa kopyang iyon na
 na-initialize. Gamitin ang resource ID ng proyekto **resource ID** para sa `--project-id`, hindi ang HTTPS API endpoint nito.
-Binabasa ng deployment ang `azd` environment, **hindi** ang aralin mo `.env`. Ini-inject ng Foundry ang mga value ng modelo at vector store na nasa manifest. Hintaying maiulat ng bersyon mo na `FOUNDRY_PROJECT_ENDPOINT`;
-aktibo
-**pagkatapos ay itakda ang**, sa aralin `HOSTED_AGENT_NAME` bilang `.env` pangalan ng naka-deploy na agent **mula sa**
-. Kapag ginamit mo ulit ang pangalan ng agent ng ibang tao, gagawa ka ng bersyon ng kanilang agent. `show`Para siyasatin ang endpoint, mga session file at log, tingnan ang
-Pagpapatakbo ng naka-deploy na hosted [agent
-Tingnan ang](../lesson-5-hosted-agents-production/README.md#operate-a-deployed-hosted-agent).
-hosting gamit ang Agent Framework [Opsyon B: Irehistro ang sarili mong Linux container](https://learn.microsoft.com/azure/foundry/how-to/develop/framework-hosted-agents).
+Binabasa ng deployment ang `azd` environment, **hindi ang** iyong aralin `.env`. Ini-inject ng Foundry ang `FOUNDRY_PROJECT_ENDPOINT`;
+ibinibigay ng manifest ang mga value ng modelo at vector store. Hintaying maiulat ng iyong bersyon na
+**aktibo**, at pagkatapos ay itakda ang `HOSTED_AGENT_NAME` sa aralin `.env` sa **pangalan ng na-deploy na agent**
+mula sa `show`. Kung gagamitin muli ang pangalan ng agent ng iba, gagawa ito ng bersyon ng agent nila.
+Para siyasatin ang endpoint, mga session file, at log, tingnan ang [Pagpapatakbo sa isang na-deploy na hosted
+agent](../lesson-5-hosted-agents-production/README.md#operate-a-deployed-hosted-agent).
+Tingnan ang [hosting gamit ang Agent Framework](https://learn.microsoft.com/azure/foundry/how-to/develop/framework-hosted-agents).
 
-**Gumamit ng kasalukuyang registry. Kailangan mo ng pahintulot sa pag-push.** at kailangang may
-AcrPull **o** (Container Registry Repository **Reader
-sa registry na naka-enable ang ABAC** . Tingnan ang)mga kinakailangan at pahintulot ng container [Itakda ang](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent).
-sa aralin `IMAGE_URI` sa login server ng registry, repository at isang natatanging tag. `.env` Mula sa
-awtomatikong naglalaan ang Foundry ng bawat rehistradong bersyon. Gumagawa lang ng ACR at resource group ang opsyonal na `lesson-4-agentdeployment`:
+**Opsyon B: Irehistro ang sarili mong Linux container.** Gumamit ng kasalukuyang registry. Kailangan mo ng pahintulot na mag-push
+at kailangan ng managed identity ng proyekto sa Foundry ng **AcrPull** (o **Container Registry Repository
+Reader** sa registry na pinagana ang ABAC). Tingnan ang [mga kinakailangan at pahintulot para sa container](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent).
+Itakda ang `IMAGE_URI` sa aralin `.env` sa login server ng registry, repository, at natatanging tag.
+Mula sa `lesson-4-agentdeployment`:
 
 ```bash
 cd hosted-agent
@@ -98,12 +98,12 @@ python deploy.py --build  # build linux/amd64, push and register; use --deploy i
 python deploy.py --status <returned-version>
 ```
 
-Bicep ng registry [; hindi nito kino-configure ang Foundry o itinatalaga ang mga tungkulin sa registry.](../../../lesson-4-agentdeployment/hosted-agent/infra/main.bicep)
-3. Simulan ang ChatKit Backend
+Awtomatikong inilalaan ng Foundry ang bawat rehistradong bersyon. Ang opsyonal na [registry Bicep](../../../lesson-4-agentdeployment/hosted-agent/infra/main.bicep)
+ay gumagawa lamang ng ACR at resource group; hindi nito kino-configure ang Foundry o itinatalaga ang mga role sa registry.
 
-### Sa isang
+### 3. Simulan ang ChatKit Backend
 
-bagong terminal sa root ng repository **Nilo-load ng server ang**:
+Sa isang **bagong terminal sa root ng repository**:
 
 ```bash
 cd lesson-4-agentdeployment/chatkit-server
@@ -113,14 +113,14 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-. Bisitahin ang `../.env`para tingnan ang kahandaan sa lokal na environment `http://127.0.0.1:8001/health` nang hindi tumatawag sa Foundry. Ginagamit nito ang pagkakakilanlan mo bilang developer at ang default na release ng pinangalanang agent
-kapag nagpadala ka ng mensahe. Pinananatili ng ChatKit ang sarili nitong lokal na SQLite transcript at ipinapadala ang mga kamakailang mensahe
-sa bawat pag-uusap.
-4. Simulan ang ChatKit Frontend
+Nilo-load ng server ang `../.env`. Bisitahin ang `http://127.0.0.1:8001/health` para tingnan kung handa na ito nang lokal
+nang hindi tumatawag sa Foundry. Ginagamit nito ang identity ng developer mo at ang default na release ng pinangalanang agent
+kapag nagpapadala ka ng mensahe. Iniimbak ng ChatKit ang sariling lokal na SQLite transcript nito at ipinapadala ang mga kamakailang mensahe
+sa bawat turn.
 
-### Sa isa pang
+### 4. Simulan ang ChatKit Frontend
 
-bagong terminal sa root ng repository **Buksan ang**:
+Sa isa pang **bagong terminal sa root ng repository**:
 
 ```bash
 cd lesson-4-agentdeployment/chatkit-server/frontend
@@ -128,32 +128,36 @@ npm ci
 npm run dev
 ```
 
-. Ipinapasa ng Vite ang mga kahilingan sa `http://localhost:3000`sa pamamagitan ng proxy `/chatkit` ; kung babaguhin mo ang `127.0.0.1:8001`port ng backend, itakda ang
-kapag sinisimulan ang Vite. Ang dalawang server ay `BACKEND_URL` lokal na demo para sa iisang user **Huwag ilantad ang proxy o backend sa ibang user. Para sa production, kailangan ng authentication, konteksto ng store na partikular sa user,**.
-route na same-origin
-, at rehistradong pampublikong `/chatkit` sa oras ng pagbuo ng frontend. Kailangan din ng browser ng access sa OpenAI ChatKit CDN. `VITE_CHATKIT_API_DOMAIN_KEY`
-5. Subukan ang Application
+Buksan ang `http://localhost:3000`. Ipinapasa ng Vite ang mga request mula sa `/chatkit` papunta sa `127.0.0.1:8001`; kung babaguhin mo ang
+port ng backend, itakda ang `BACKEND_URL` kapag sinisimulan ang Vite. Ang dalawang server ay **mga lokal na demo para sa iisang user**.
+Tumatanggap lang ang backend ng `/chatkit` mga request mula sa eksaktong pinagmulan ng browser
+`http://localhost:3000` na may `application/json` content type. Tinatanggihan ang mga request na walang Origin,
+`null`, o may ibang Origin, pati na ang mga API call mula sa command line na walang origin.
+Hindi pagpapatotoo ang mga pagsusuring ito sa request ng browser.
+Huwag ilantad ang proxy o backend sa ibang user. Kailangan ng production ng authentication, konteksto ng store na nakatalaga sa user,
+ruta na same-origin `/chatkit` at rehistradong pampublikong `VITE_CHATKIT_API_DOMAIN_KEY`
+sa oras ng pagbuo ng frontend. Kailangan din ng browser ng access sa OpenAI ChatKit CDN.
 
-### Buksan ang
+### 5. Subukan ang Application
 
-sa browser mo at subukan ang mga query na ito: `http://localhost:3000` Paghahanap ng Empleyado
+Buksan ang `http://localhost:3000` sa browser mo at subukan ang mga query na ito:
 
-**“Baguhan ako rito:**
-- Mayroon bang nakapagtrabaho na sa Microsoft?”! “Sino ang may karanasan sa Azure Functions?”
-- Mga Mapagkukunan sa Pag-aaral
+**Paghahanap ng Empleyado:**
+- "Bago lang ako rito! May nagtrabaho na ba sa Microsoft?"
+- "Sino ang may karanasan sa Azure Functions?"
 
-**“Gumawa ng learning path para sa Kubernetes”:**
-- “Anong mga certification ang dapat kong kunin para sa cloud architecture?”
-- Tulong sa Coding
+**Mga Mapagkukunan sa Pag-aaral:**
+- "Gumawa ng learning path para sa Kubernetes"
+- "Anong mga sertipikasyon ang dapat kong kunin para sa cloud architecture?"
 
-**“Tulungan akong magsulat ng Python code para kumonekta sa CosmosDB”:**
-- “Ipakita sa akin kung paano gumawa ng Azure Function”
-- Mga Tanong na Sumasaklaw sa Dalawang Tool
+**Tulong sa Coding:**
+- "Tulungan akong magsulat ng Python code para kumonekta sa CosmosDB"
+- "Ipakita sa akin kung paano gumawa ng Azure Function"
 
-**“Magsisimula ako bilang cloud engineer. Sino ang dapat kong kontakin at ano ang dapat kong matutuhan?”:**
-- Istruktura ng Proyekto
+**Mga tanong na gumagamit ng dalawang tool:**
+- "Magsisimula ako bilang cloud engineer. Sino ang dapat kong kontakin at ano ang dapat kong pag-aralan?"
 
-## Ang Agent at mga Tool Nito
+## Estruktura ng Proyekto
 
 ```
 lesson-4-agentdeployment/
@@ -181,74 +185,74 @@ lesson-4-agentdeployment/
             └── index.css
 ```
 
-## Ang hosted agent ay isang
+## Ang Agent at ang mga Tool Nito
 
-iisang agent **, na tinukoy sa** (`DevOnboardingAgent`na humahawak sa tatlong domain ng onboarding. Sa halip na mag-orchestrate ng magkakahiwalay na sub-agent, inilalantad nito ang bawat kakayahan bilang tool `hosted-agent/main.py`) o direktang umaasa sa modelo (Kakayahan):
+Ang hosted agent ay isang **nag-iisang agent** (`DevOnboardingAgent`, na tinukoy sa `hosted-agent/main.py`) na sumasaklaw sa tatlong domain ng onboarding. Sa halip na mag-orchestrate ng magkakahiwalay na sub-agent, inilalantad nito ang bawat kakayahan bilang tool (o direktang umaasa sa modelo):
 
-| Paano ito hinahawakan | Tool | Paghahanap at pakikipag-ugnayan sa mga empleyado |
+| Kakayahan | Paano ito pinangangasiwaan | Tool |
 |-----------|------------------|------|
-| **File Search ng Foundry hosted sa vector store ng direktoryo ng empleyado** | Pag-aaral at pagsasanay | `client.get_file_search_tool(vector_store_ids=[...])` |
-| **Microsoft Learn MCP server** | naka-host na MCP tool (Tulong sa coding) | `client.get_mcp_tool(url="https://learn.microsoft.com/api/mcp")` |
-| **Direktang pinangangasiwaan ng** | modelo — walang panlabas na tool `gpt-5.1` Ginagawa ang agent gamit ang | — |
+| **Paghahanap at pagkonekta sa mga empleyado** | Hosted File Search ng Foundry sa vector store ng direktoryo ng empleyado | `client.get_file_search_tool(vector_store_ids=[...])` |
+| **Pag-aaral at pagsasanay** | Microsoft Learn MCP server (naka-host na MCP tool) | `client.get_mcp_tool(url="https://learn.microsoft.com/api/mcp")` |
+| **Tulong sa coding** | Direktang pinangangasiwaan ng `gpt-5.1` modelo — walang panlabas na tool | — |
 
-at pinapatakbo sa port 8088 gamit ang `Agent(client=client, ...)` . Hinahawakan ng host adapter ang history ng Responses; hindi rin nag-iimbak ng duplicate na transcript ang panloob na model
-`ResponsesHostServer(agent).run()`client.
-Tala sa disenyo
+Ginagawa ang agent gamit ang `Agent(client=client, ...)` at pinatatakbo sa port 8088 gamit ang
+`ResponsesHostServer(agent).run()`. Pinangangasiwaan ng host adapter ang history ng Responses; hindi rin nag-iimbak ng duplicate na transcript ang panloob na model
+client.
 
-> **Gumamit ang mga naunang draft ng araling ito ng.** multi-agent workflow `HandoffBuilder` Triage → mga espesyalista (. Iisang agent na gumagamit ng tool ang inilabas na bersyon; mas simple itong i-deploy at unawain para sa Q&A na tulad ng onboarding. Para sa halimbawa ng multi-agent orchestration at mga handoff, tingnan ang Aralin 2 at Aralin 3.)Pagsubok sa Hosted Agent
+> **Tala sa disenyo.** Gumamit ang mga naunang draft ng araling ito ng `HandoffBuilder` multi-agent workflow (Triage → mga espesyalista). Iisang agent na gumagamit ng tool ang inilabas, na mas madaling i-deploy at unawain para sa Q&A na gaya ng onboarding. Para sa halimbawa ng multi-agent orchestration at mga handoff, tingnan ang Aralin 2 at Aralin 3.
 
-## CI Gate (Ang matagumpay na pag-deploy ng hosted agent ay nagpapatunay lang na tinanggap ng control plane ang)
+## Smoke Test sa Hosted Agent (CI Gate)
 
-depinisyon — hindi nito
-pinatutunayan **na talagang sumasagot ang agent. Maaaring magresulta sa agent na mukhang gumagana pero hindi sumasagot ang nawawalang dependency,** maling routing ng modelo o nag-expire na koneksyon.
-May kasamang magaan na
+Ang matagumpay na pag-deploy ng hosted agent ay nagpapatunay lamang na tinanggap ng control plane ang
+kahulugan nito — hindi **nito** napatutunayang aktuwal na sumasagot ang agent. Maaaring mag-iwan ng agent na nagpapakitang maayos pero walang tugon ang nawawalang dependency,
+maling pag-route ng modelo, o nag-expire na koneksyon.
 
-smoke test **ang araling ito na nagsisilbing mabilis at murang pagsusuri pagkatapos ng deployment.** Ginagamit nito ang
-AI Smoke Test [GitHub Action para mag-POST ng mga prompt sa Foundry](https://github.com/marketplace/actions/ai-smoke-test)
-Responses **endpoint** at magpatunay sa ibinalik na teksto. Nahuhuli nito sa loob ng ilang segundo ang mga sirang deployment,
+May kasama ang araling ito na magaan na **smoke test** na nagsisilbing mabilis at murang gate pagkatapos ng deployment
+. Ginagamit nito ang [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test)
+GitHub Action para mag-POST ng mga prompt sa Foundry **Responses** endpoint
 (`POST {project_endpoint}/agents/{agent_name}/endpoint/protocols/openai/responses`)
-pag-urong sa auth, pagbabago sa system prompt at pagkasira ng threading.
-Ang mga smoke test ay
+at magsagawa ng mga assertion sa ibinalik na text. Nahuhuli nito sa loob ng ilang segundo ang mga sirang deployment, problema sa authentication,
+paglihis sa system prompt, at pagkasira ng threading.
 
-> hindi **kapalit ng mga buong evaluation sa** Aralin 3
-> [— pandagdag ang mga ito. Sinasagot ng smoke test ang tanong na](../lesson-3-agent-evals/README.md) maa-access ba ang agent, sumasagot ba ito at sumusunod ba ito sa mga pangunahing inaasahan sa prompt
-> samantalang sinasagot ng mga *"evaluation ang tanong na gaano kahusay ang tugon?"*;
-> . Patakbuhin ang murang pagsusuring ito sa bawat deployment. *"Ano ang sinusubukan?"*. Nasa
+> Ang mga smoke test ay **hindi** kapalit ng mga buong evaluation sa
+> [Aralin 3](../lesson-3-agent-evals/README.md) — pandagdag ang mga ito. Sinasagot ng smoke test ang tanong na
+> sagot *"maa-access ba ang agent, tumutugon ba ito, at sumusunod ba ito sa mga pangunahing inaasahan sa prompt?"*;
+> samantalang sinasagot ng mga evaluation ang tanong na *"gaano kahusay ang tugon?"*. Patakbuhin ang murang gate sa bawat deployment.
 
-### ang catalog at sinusubukan nito ang tatlong domain ng agent, pati ang pagsunod sa prompt at multi-turn threading:
+### Ano ang sinusubukan
 
-Pagsubok [`hosted-agent/tests/smoke-tests.json`](../../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)
-Ano ang pinatutunayan nito
+Nasa [`hosted-agent/tests/smoke-tests.json`](../../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)
+ang catalog at sinusubok nito ang tatlong domain ng agent pati ang pagsunod sa prompt at multi-turn threading:
 
-| Sumasagot ang agent gamit ang tekstong hindi blangko at may kaugnayan sa paksa | Nagbabalik ng maayos na tugon ang domain ng paghahanap ng file |
+| Pagsubok | Ano ang bineberipika nito |
 |------|------------------|
-| `reachability` | nakadepende sa data ang tugon |
-| `employee-search` | Ibinabalik ng domain ng pag-aaral ang paksa at gumagawa ng sagot na parang learning path `200` (Nagbabalik ang domain ng coding ng sagot na Python na mukhang code) |
-| `learning-path` | Iniiwasan ng tugon ang mga partikular na terminong tungkol sa recipe ng cake; proxy lang ito, hindi pagsusuri sa kalidad |
-| `coding-assistance` | Nananatili ang estado ng pag-uusap sa iba’t ibang turn sa pamamagitan ng |
-| `prompt-adherence-offtopic` | Patakbuhin ito sa CI |
-| `threading-turn-1/2` | Sinusuri ng `previous_response_id` |
+| `reachability` | Sumasagot ang agent ng tekstong hindi blangko at may kaugnayan sa paksa |
+| `employee-search` | Nagbabalik ng maayos na tugon ang domain ng File Search `200` (nakabatay sa datos ang tugon) |
+| `learning-path` | Binabanggit sa tugon ng domain ng pag-aaral ang paksa at nagbibigay ito ng sagot na parang learning path |
+| `coding-assistance` | Nagbabalik ang domain ng coding ng sagot sa Python na kahugis ng code |
+| `prompt-adherence-offtopic` | Iniiwasan ng tugon ang mga partikular na terminong may kaugnayan sa recipe ng cake; proxy lamang ito, hindi pagsusuri ng kalidad |
+| `threading-turn-1/2` | Napapanatili ang estado ng pag-uusap sa mga turn gamit ang `previous_response_id` |
 
-### workflow sa validation ng Foundry course
+### Patakbuhin ito sa CI
 
-ang gawi ng Python, mga build ng frontend, packaging ng deployment at dokumentasyon nang walang Azure [account. Tingnan ang](../../../.github/workflows/smoke-test-hosted-agent.yml)
-Pag-validate sa mga sample
-para sa mga lokal na command. [Hiwalay ang smoke test na nakakonekta sa Azure: sa Actions, piliin ang](../README.md#validate-the-samples) Foundry course validation → Run
-workflow **sa
-, piliin ang** at ituro ito sa kasalukuyang agent. Nagpapadala ito ng mga prompt na may bayad; `main`hindi ito nagde-deploy ng mga resource. `hosted` I-configure ang mga
-variable
+Sinusuri ng [workflow ng pagpapatunay ng kurso sa Foundry](../../../.github/workflows/smoke-test-hosted-agent.yml)
+ang gawi ng Python, build ng frontend, packaging ng deployment, at dokumentasyon nang walang Azure
+account. Tingnan ang [Pagpapatunay sa mga sample](../README.md#validate-the-samples) para sa mga lokal na command.
+Hiwalay ang smoke test na nakakonekta sa Azure: sa Actions, piliin ang **Foundry course validation → Run
+workflow** sa `main`, piliin ang `hosted` at ituro ito sa kasalukuyang agent. Nagpapadala ito ng mga prompt na may bayad;
+hindi ito nagde-deploy ng mga resource.
 
-at **secret** ng repository para sa smoke job: **Uri** Pangalan
+I-configure ang mga **variable** at **secret** na ito ng repository para sa smoke job:
 
-| Halaga | Variable | Variable |
+| Uri | Pangalan | Halaga |
 |------|------|-------|
-| Pangalan ng naka-deploy na agent | `FOUNDRY_PROJECT_ENDPOINT` | `https://<account>.services.ai.azure.com/api/projects/<project>` |
-| hal. | `HOSTED_AGENT_NAME` | — dapat tumugma sa deployment mo (Secret `dev-onboarding` Pederadong pagkakakilanlan ng OIDC para sa) |
-| Kailangan ng pagkakakilanlan ng runner ang tungkuling | `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | Foundry User `azure/login` |
+| Variable | `FOUNDRY_PROJECT_ENDPOINT` | `https://<account>.services.ai.azure.com/api/projects/<project>` |
+| Variable | `HOSTED_AGENT_NAME` | Pangalan ng na-deploy na agent (hal., `dev-onboarding` — dapat tumugma ito sa deployment mo) |
+| Secret | `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | OIDC federated identity para sa `azure/login` |
 
-sa **saklaw ng proyekto sa Foundry** para sa mga operasyon ng Responses at conversation ng sample na ito. Dating Azure AI User ang pangalan ng tungkuling ito; **hindi nagbago ang role ID nito. Gamitin ang role ID habang isinasagawa ang pagpapalit ng pangalan:** Patakbuhin ito nang lokal
-Maaari mong patakbuhin ang parehong catalog bago mag-push. Kumuha ng data-plane token na ang saklaw ay **at ituro ang runner sa deployment mo:**;
-Mga exit code:
+Kailangan ng runner identity ang **Foundry User** role sa **saklaw ng proyekto sa Foundry** para sa mga operasyon ng Responses at pag-uusap ng
+sample na ito. Dating tinatawag na **Azure AI User**;
+ang role na ito; hindi nagbabago ang role ID nito. Gamitin ang role ID habang ipinapatupad ang pagpapalit ng pangalan:
 
 ```bash
 az role assignment create \
@@ -257,10 +261,10 @@ az role assignment create \
   --scope "/subscriptions/<sub>/resourceGroups/<rg>/providers/Microsoft.CognitiveServices/accounts/<account>/projects/<project>"
 ```
 
-### naipasa ang lahat,
+### Patakbuhin ito nang lokal
 
-may nabigong assertion,
-`https://ai.azure.com/` error ng runner
+Maaari mong patakbuhin ang parehong catalog bago mag-push. Kumuha ng data-plane token na nakatakda ang scope sa
+`https://ai.azure.com/` at ituro ang runner sa deployment mo:
 
 ```bash
 # From the course repo root; the runner can obtain a token from your active az login.
@@ -271,47 +275,47 @@ python ai-smoketest/scripts/smoke-tests.py \
   --tests-file lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json
 ```
 
-sirang catalog `0` token `1` Ano ang napatunayan `2` Sinuri noong Disyembre 10, 2026 gamit ang pansamantalang proyekto sa Microsoft Foundry na may (deployment. / Hakbang).
+Mga exit code: `0` tagumpay ang lahat, `1` may nabigong assertion, `2` error sa runner (maling catalog / token).
 
-## Resulta
+## Ano ang napatunayan
 
-naghihintay sa pag-index, saka sumasagot ang agent sa mga tanong tungkol sa direktoryo ng empleyado `gpt-5.1` Patakbuhin nang live
+Sinuri noong 10 Disyembre 2026 gamit ang pansamantalang proyekto sa Microsoft Foundry na may `gpt-5.1` deployment.
 
-| Pinatakbo nang lokal ang hosted agent: may sagot mula sa direktoryo at sagot tungkol sa coding | Patakbuhin nang live |
+| Hakbang | Resulta |
 |------|--------|
-| `setup_vector_store.py` Pag-deploy ng source sa Opsyon A, | , dalawang invocation sa iisang session na bumabalik sa unang turn |
-| Patakbuhin nang live gamit ang mas naunang build ng | extension |
-| beta.22 `show`, `doctor`at muli gamit ang | 1.40.2 at `azure.ai.agents` Mga smoke case sa (laban sa naka-deploy na agent) Nakapasa ang unang run sa 6 sa 7 dahil sumagot ang agent sa kahilingang wala sa paksa. Hinigpitan ang mga tagubilin sa saklaw sa `azd` at nakapasa ang muling pagsubok sa 7 sa 7 gamit ang dalawang toolchain `azure.ai.agents` 1.3.1 |
-| ChatKit backend laban sa naka-deploy na agent: na-stream na tugon, replay ng pag-uusap pagkatapos ng restart `hosted-agent/tests/smoke-tests.json` Patakbuhin nang live gamit lang ang mas naunang build ng extension. Na-build ang frontend pero hindi ito sinubukan sa browser | Patakbuhin nang live; inalis ang agent at mga bersyon nito. `main.py` Pinatakbo nang live; inalis ang agent at mga bersyon nito. |
-| Patakbuhin nang live gamit lang ang mas naunang build ng extension. Na-build ang frontend pero hindi ito sinubukan sa browser | Patakbuhin nang live; inalis ang agent at mga bersyon nito. |
-| `azd ai agent delete --force` | Patakbuhin nang live; inalis ang agent at mga bersyon nito. |
-| Mga offline na pagsubok (`hosted-agent` 2, `chatkit-server` 4), pagbuo ng container at `/readiness` probe | Matagumpay na tumatakbo nang lokal ang mga pagsubok at pagbuo ng container; `/readiness` nagbabalik ito ng HTTP 200 at pumapasa sa pagsusuri ng kalusugan ng Docker. Naka-configure ang mga ito bilang mga pagsusuri sa CI para sa pull request; hindi pa tumatakbo sa GitHub ang muling isinulat na workflow |
+| `setup_vector_store.py` naghihintay matapos ang pag-index, saka sumasagot ang agent sa mga tanong tungkol sa direktoryo ng empleyado | Aktuwal na tumatakbo |
+| Lokal na pagpapatakbo ng hosted agent: sagot tungkol sa direktoryong may batayan at sagot sa coding | Aktuwal na tumatakbo |
+| Source deployment na Opsyon A, `show`, `doctor`, dalawang invocation sa iisang session na umaalala sa unang turn | Aktuwal na tumatakbo gamit ang mas naunang build ng `azure.ai.agents` extension (beta.22) at muli gamit ang `azd` 1.40.2 at `azure.ai.agents` 1.3.1 |
+| Mga smoke case sa `hosted-agent/tests/smoke-tests.json` laban sa na-deploy na agent | Nakapasa ang unang run sa 6 sa 7 dahil sinagot ng agent ang kahilingang wala sa paksa. Pinahigpit ang mga tagubilin sa saklaw sa `main.py` at pumasa ang muling pagpapatakbo sa 7 sa 7, sa parehong toolchain |
+| ChatKit backend laban sa naka-deploy na agent: naka-stream na tugon, muling pag-play ng pag-uusap pagkatapos mag-restart | Patakbuhin nang live gamit lamang ang naunang build ng extension. Binuo ang frontend, ngunit hindi ito sinubukan sa browser |
+| `azd ai agent delete --force` | Patakbuhin nang live; inalis ang agent at mga bersyon nito |
+| Mga offline na pagsubok (`hosted-agent` 2, `chatkit-server` 4), build ng container at `/readiness` pagsusuri | Matagumpay na pumapasa nang lokal ang mga pagsubok at build ng container; `/readiness` nagbabalik ng HTTP 200 at pumapasa sa pagsusuri ng kalusugan ng Docker. Naka-configure ang mga ito bilang mga pagsusuri ng CI para sa pull request; hindi pa tumatakbo sa GitHub ang muling isinulat na workflow |
 
-**Hindi pa pinatakbo:** Opsyon B (`deploy.py` pag-push sa sarili mong registry at pagpaparehistro ng image), ang
-manwal na smoke job ng GitHub Actions at ang pagbuo ng container sa CI na naka-host sa GitHub.
+**Hindi pinatakbo:** Opsyon B (`deploy.py` itulak sa sarili mong registry at irehistro ang image), ang
+manu-manong smoke job ng GitHub Actions, at ang build ng container ng CI na naka-host sa GitHub.
 
 ## Pag-troubleshoot
 
 ### Hindi tumutugon ang agent
-- Tiyaking naka-deploy at tumatakbo ang naka-host na agent sa Microsoft Foundry
-- Tingnan kung `HOSTED_AGENT_NAME` ay tumutugma sa iyong deployment at kung ang bersyon ng release ay **aktibo**
+- Tiyaking naka-deploy at tumatakbo sa Microsoft Foundry ang naka-host na agent
+- Tiyaking `HOSTED_AGENT_NAME` tumutugma sa deployment mo at na **aktibo**
 
 ### Mga error sa vector store
-- Tiyaking `VECTOR_STORE_ID` ay naitakda nang tama
-- Tiyaking naglalaman ang vector store ng data ng empleyado
+- Tiyaking `VECTOR_STORE_ID` naitakda nang tama
+- Tiyaking naglalaman ang vector store ng datos ng mga empleyado
 
 ### Mga error sa pagpapatotoo
-- Patakbuhin ang `az login` upang i-refresh ang mga kredensyal
+- Patakbuhin ang `az login` para i-refresh ang mga kredensyal
 - Tiyaking may access ka sa proyekto sa Microsoft Foundry
 
 ## Mga mapagkukunan
 
-- [Mga naka-host na agent ng Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents)
+- [Mga naka-host na agent sa Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents)
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
-- [Mga halimbawang self-hosted ng OpenAI ChatKit](https://github.com/openai/openai-chatkit-advanced-samples)
+- [Mga self-hosted na halimbawa ng OpenAI ChatKit](https://github.com/openai/openai-chatkit-advanced-samples)
 - [Azure Developer CLI](https://learn.microsoft.com/en-us/azure/developer/azure-developer-cli/overview)
 - [AI Smoke Test GitHub Action](https://github.com/marketplace/actions/ai-smoke-test)
-- [Subukan ang Microsoft Foundry Agents gamit ang GitHub Actions sa pamamagitan ng smoke test (blog)](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
+- [Subukan ang mga Microsoft Foundry Agent gamit ang GitHub Actions (artikulo sa blog)](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
 - [Pangkalahatang-ideya ng Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
 - [Mga prompt agent sa Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
 - [Gamitin ang Microsoft Copilot harness kasama ng mga prompt agent (preview)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
@@ -319,29 +323,29 @@ manwal na smoke job ng GitHub Actions at ang pagbuo ng container sa CI na naka-h
 - [Mga agent na pinapagana ng Microsoft Copilot harness sa Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
 - [Paghambingin ang mga declarative at custom engine agent para sa Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
 - [Pagsasama ng Microsoft Agent Framework sa Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
-- [Kontrol sa pag-access batay sa tungkulin sa Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
+- [Kontrol sa pag-access batay sa papel sa Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
 
 ---
 
 ## Mga susunod na hakbang
 
-Para sa isang **nakalaang test agent**, patakbuhin `azd ai agent show --output json` sa inisyalisa nang kopya
+Para sa isang **nakalaang pansubok na agent**, patakbuhin `azd ai agent show --output json` sa inisyalisa nang kopya
 at kumpirmahin ang pangalan bago patakbuhin `azd ai agent delete --force`. Buburahin nito ang **lahat ng bersyon**
-at wawakasan ang mga session ng agent. Alisin ang anumang test na pag-uusap, ang
-vector store **at ang hiwalay na na-upload na source file nito** kung ginawa mo lang ang mga ito para sa pagsasanay na ito.
-Alisin ang anumang larawang ginawa mo. Tanggalin lamang ang nakalaang lab
-resource group pagkatapos matiyak na wala itong mga nakabahaging proyekto, modelo, o data. Ihinto ang
-mga lokal na server at tanggalin ang `chatkit-server/chatkit_onboarding.db` kung hindi mo na kailangan ang transcript nito.
+at wawakasan ang mga session ng agent. Alisin ang anumang pansubok na pag-uusap, ang employee-directory
+vector store **at ang hiwalay na na-upload nitong source file** kung ginawa mo lamang ang mga ito para sa pagsasanay na ito.
+Alisin ang anumang image na ginawa mo. Burahin lamang ang nakalaang
+resource group para sa laboratoryo kapag nakumpirma mong wala itong mga nakabahaging proyekto, modelo, o datos. Ihinto ang
+mga lokal na server at burahin ang `chatkit-server/chatkit_onboarding.db` kung hindi mo na kailangan ang transcript nito.
 
-Tumatakbo ang iyong agent sa imprastrakturang pinamamahalaan ng Microsoft. Para dalhin ito sa production para sa enterprise —
-pagkontrol kung saan nakaimbak ang data nito (sovereignty ng data, pribadong networking, paggamit ng sarili mong Azure
+Tumatakbo ang agent mo sa imprastrakturang pinamamahalaan ng Microsoft. Para gamitin ito sa enterprise production —
+kontrolin kung saan nakaimbak ang datos nito (soberanya ng datos, pribadong networking, sarili mong Azure
 Cosmos DB / Storage / AI Search) at pamamahala sa mga tool nito — magpatuloy sa
 **[Aralin 5: Mga Naka-host na Agent para sa Production](../lesson-5-hosted-agents-production/README.md)**, na
-nagpapaliwanag sa mahalagang pagkakaiba sa pagitan ng **Hosted Agents** at ng **Capability Hosts**.
+nagpapaliwanag sa mahalagang pagkakaiba ng **Mga Naka-host na Agent** at **Mga Capability Host**.
 
-Kapag na-deploy na ang agent, maaari mo rin itong [patakbuhin ayon sa iskedyul gamit ang routines](../lesson-10-routines/README.md)
-(preview) at [subaybayan ito sa production](../lesson-12-production-monitoring/README.md).
-Para kontrolin ang mga pagbabago gamit ang mga smoke test at pagsusuri, saka mag-promote ng nasubok na bersyon, tingnan ang
+Kapag na-deploy na ang agent, maaari mo rin itong [patakbuhin ayon sa iskedyul gamit ang mga routine](../lesson-10-routines/README.md)
+(preview) at [subaybayan sa production](../lesson-12-production-monitoring/README.md).
+Para kontrolin ang mga pagbabago gamit ang mga smoke test at pagsusuri, at pagkatapos ay i-promote ang nasubukang bersyon, tingnan ang
 [Aralin 13: CI/CD para sa mga Agent](../lesson-13-agent-cicd/README.md).
 
 ---

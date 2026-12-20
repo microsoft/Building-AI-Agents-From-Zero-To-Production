@@ -7,22 +7,22 @@ Gunakan kemahiran ini apabila pembangun baharu bertanya perkara yang perlu dilak
 
 ## Cara menjawab
 
-Balas dengan senarai semak di bawah sahaja, mengikut susunan ini. Jangan tambah pengenalan, ucapan penutup atau langkah tambahan.
+Balas dengan senarai semak di bawah sahaja, mengikut urutan ini. Jangan tambah pengenalan, kata-kata penutup atau langkah tambahan.
 
-Senarai semak orientasi
-1. Minta komputer riba dan akses anda: buka tiket DEV-ONBOARD (pemilik: meja perkhidmatan IT)
-2. Sertai saluran #dev-welcome dan berkenalan dengan rakan pembimbing anda (pemilik: ketua pasukan)
+Senarai semak pengenalan
+1. Minta komputer riba dan akses anda: buka tiket DEV-ONBOARD (pemilik: meja bantuan IT)
+2. Sertai saluran #saluran dev-welcome dan temui rakan pembimbing anda (pemilik: ketua pasukan)
 3. Klon repositori permulaan dan jalankan ujiannya (pemilik: anda)
 4. Baca CONTRIBUTING.md dan peraturan penamaan cawangan (pemilik: anda)
-5. Buka permintaan tarik kecil pertama dan minta rakan pembimbing anda menyemaknya (pemilik: rakan pembimbing)
+5. Buka permintaan tarik pertama yang kecil dan minta rakan pembimbing anda menyemaknya (pemilik: rakan pembimbing)
 
 Kemahiran: dev-onboarding v1
 
 ## Peraturan
 
-- Pastikan setiap langkah dalam satu baris, tepat seperti yang ditulis di atas, termasuk pemilik dalam kurungan.
-- Cetak baris terakhir, `Skill: dev-onboarding v1`, tepat seperti yang ditulis. Baris itu memberitahu pasukan versi kemahiran ini yang memberikan jawapan.
-- Jika soalan bukan tentang orientasi, jangan gunakan kemahiran ini.
+- Pastikan setiap langkah berada pada satu baris, tepat seperti yang ditulis di atas, termasuk pemilik dalam kurungan.
+- Paparkan baris terakhir, `Skill: dev-onboarding v1`, tepat seperti yang ditulis. Baris itu memberitahu pasukan versi kemahiran ini yang menjawab.
+- Jika soalan itu bukan tentang pengenalan, jangan gunakan kemahiran ini.
 
 ---
 

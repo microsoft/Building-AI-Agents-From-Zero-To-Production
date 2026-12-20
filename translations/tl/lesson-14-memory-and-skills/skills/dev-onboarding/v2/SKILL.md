@@ -1,29 +1,29 @@
 ---
 name: dev-onboarding
 ---
-# Onboarding para sa developer ng Contoso
+# Pagsisimula ng mga developer sa Contoso
 
 Gamitin ang kasanayang ito kapag nagtatanong ang isang bagong developer kung ano ang dapat niyang gawin sa mga unang araw o unang linggo niya.
 
 ## Paano sasagot
 
-Sumagot gamit lamang ang checklist sa ibaba, sa ganitong pagkakasunod-sunod. Huwag magdagdag ng pambungad, pangwakas na pananalita o mga karagdagang hakbang.
+Sumagot gamit ang checklist sa ibaba lamang, at sundin ang pagkakasunod-sunod nito. Huwag magdagdag ng panimula, pangwakas na pangungusap, o mga karagdagang hakbang.
 
-Checklist para sa onboarding
-1. Humiling ng laptop at access: magbukas ng DEV-ONBOARD ticket (may-ari: IT service desk)
-2. Kumpletuhin ang kursong secure coding na SEC-101 (may-ari: security team)
-3. Sumali sa #channel na dev-welcome at makipagkilala sa iyong buddy (may-ari: team lead)
-4. I-clone ang starter repository at patakbuhin ang mga test nito (may-ari: ikaw)
-5. Basahin ang CONTRIBUTING.md at ang mga panuntunan sa pagbibigay-pangalan sa branch (may-ari: ikaw)
-6. Magbukas ng maliit na unang pull request at hilingin sa iyong buddy na suriin ito (may-ari: buddy)
+Checklist sa pagsisimula
+1. Humiling ng laptop at access: magbukas ng ticket na DEV-ONBOARD (responsable: IT service desk)
+2. Kumpletuhin ang kursong SEC-101 tungkol sa secure coding (responsable: security team)
+3. Sumali sa #channel na dev-welcome at makipagkilala sa iyong buddy (responsable: team lead)
+4. I-clone ang starter repository at patakbuhin ang mga test nito (responsable: ikaw)
+5. Basahin ang CONTRIBUTING.md at ang mga panuntunan sa pagbibigay-pangalan sa mga branch (responsable: ikaw)
+6. Magbukas ng maliit na unang pull request at hilingin sa iyong buddy na suriin ito (responsable: buddy)
 
 Kasanayan: dev-onboarding v2
 
 ## Mga panuntunan
 
-- Panatilihin sa iisang linya ang bawat hakbang, eksaktong gaya ng pagkakasulat sa itaas, kasama ang may-ari sa mga panaklong.
-- I-print ang huling linya, `Skill: dev-onboarding v2`, eksaktong gaya ng pagkakasulat. Sinasabi nito sa team kung aling bersyon ng kasanayang ito ang sumagot.
-- Kung hindi tungkol sa onboarding ang tanong, huwag gamitin ang kasanayang ito.
+- Panatilihin sa iisang linya ang bawat hakbang, eksaktong gaya ng pagkakasulat sa itaas, kasama ang responsable sa loob ng mga bracket.
+- I-print ang huling linya, `Skill: dev-onboarding v2`, nang eksaktong gaya ng pagkakasulat. Sinasabi nito sa team kung aling bersyon ng kasanayang ito ang sumagot.
+- Kung hindi tungkol sa pagsisimula ang tanong, huwag gamitin ang kasanayang ito.
 
 ---
 

@@ -1,72 +1,72 @@
 # Pelajaran 9: Optimumkan ejen anda dengan Agent Optimizer (pratonton)
 
-Dalam [Pelajaran 3](../lesson-3-agent-evals/README.md) anda telah mengukur ejen. Kini anda membenarkan Microsoft
-Foundry **memperbaiknya untuk anda**. Ejen **pengoptimum** menjalankan ejen anda terhadap set ujian kecil,
-memberikan skor pada jawapan, mencadangkan konfigurasi yang lebih baik, memberikan skor kepada konfigurasi itu juga, dan memberitahu anda konfigurasi yang menang.
-Anda menyemak konfigurasi yang menang, menggunakannya dan melaksanakan semula.
+Dalam [Pelajaran 3](../lesson-3-agent-evals/README.md) anda mengukur ejen. Kini biarkan Microsoft
+Foundry **memperbaikinya untuk anda**. Pengoptimum **pengoptimum ejen** menjalankan ejen anda terhadap set ujian kecil,
+memberi skor pada jawapan, mencadangkan konfigurasi yang lebih baik, memberi skor pada konfigurasi itu juga, dan memberitahu anda konfigurasi yang menang.
+Anda menyemak konfigurasi yang menang, menggunakannya dan mendeploy semula.
 
-> **Pratonton.** Ejen optimizer dan perintah `azd ai agent optimize` tersedia dalam **pratonton**
+> **Pratonton.** Pengoptimum ejen dan perintah `azd ai agent optimize` berada dalam **pratonton**
 > (Microsoft Learn disemak pada 10 Disember 2026). Bagi anda, ini bermakna: perintah, bendera dan output boleh
 > berubah antara keluaran;
 > [Terma Penggunaan Tambahan untuk Pratonton Microsoft Azure](https://azure.microsoft.com/support/legal/preview-supplemental-terms/)
-> terpakai, dan langganan anda mungkin perlu dibenarkan untuk menggunakannya (Learn menyenaraikan ralat HTTP 400 pada
-> `optimize` sebagai "langganan tiada dalam senarai yang dibenarkan"). Kunci versi alat anda dan baca semula
-> `azd ai agent optimize --help` sebelum bergantung pada sesuatu bendera. Setiap pelaksanaan **memanggil model anda dan
-> ejen anda**, jadi caj akan dikenakan.
+> terpakai, dan langganan anda mungkin perlu dibenarkan untuk menggunakannya (Learn menyenaraikan HTTP 400 pada
+> `optimize` sebagai "subscription not on allow list"). Tetapkan versi alat anda dan baca semula
+> `azd ai agent optimize --help` sebelum bergantung pada sesuatu bendera. Setiap larian **memanggil model anda dan
+> ejen**, jadi akan dikenakan caj.
 
 > **Perkara yang disahkan dalam repositori ini.** Dijalankan secara langsung pada 10 Disember 2026 dengan `azd` 1.40.2 dan
 > `azure.ai.agents` 1.3.1: init, deploy, invoke, `optimize` (bendera langsung, `gpt-5.1` untuk kedua-dua
 > model, 2 calon), `status`, `status --candidate`, `list`, `download`, `apply`,
-> deploy semula serta invoke calon yang menang, dan perintah pembersihan (`azd ai agent delete`,
+> redeploy serta invoke pemenang, dan perintah pembersihan (`azd ai agent delete`,
 > `azd ai eval delete`, `azd ai dataset delete`). **Tidak disahkan secara langsung:** `optimize deploy`,
-> `--target-model`, `--goal reduce_cost`, `--eval`/`--eval-config`, dan `cancel` pada tugas yang sedang berjalan
-> (cancel pada tugas yang telah selesai mengembalikan ralat). Ujian luar talian menyemak perintah, bendera dan fail contoh.
+> `--target-model`, `--goal reduce_cost`, `--eval`/`--eval-config`, dan `cancel` pada kerja yang sedang berjalan
+> (cancel pada kerja yang telah selesai mengembalikan ralat). Ujian luar talian menyemak perintah, bendera dan fail sampel.
 
 ## Objektif pembelajaran
 
 Pada akhir pelajaran ini, anda akan dapat:
 
-- Menerangkan perkara yang diubah oleh ejen optimizer (arahan, perihalan alat, model) dan perkara yang
+- Terangkan perkara yang diubah oleh pengoptimum ejen (arahan, perihalan alat, model) dan perkara yang
   tidak pernah diubahnya (kod anda, logik alat, jenis parameter).
-- Menyediakan ejen hos **untuk optimizer** dengan `load_config()` dan folder `.agent_configs/baseline/` .
-- Menulis set data penilaian ringkas dengan kriteria pada peringkat tugas dan menjalankan gelung: garis dasar, set data,
+- Jadikan ejen dihoskan **sedia untuk pengoptimum** dengan `load_config()` dan folder `.agent_configs/baseline/` .
+- Tulis set data penilaian ringkas dengan kriteria peringkat tugas dan jalankan gelung: garis dasar, set data,
   penilai, matlamat, calon, status, gunakan atau deploy, muat turun, batalkan dan senaraikan.
-- Membaca jadual keputusan dan menentukan sama ada peningkatan skor itu benar.
-- Memilih antara **pengoptimuman**, **mengedit arahan sendiri** dan **menjalankan penilaian Pelajaran 3**.
+- Baca jadual keputusan dan tentukan sama ada peningkatan skor itu benar.
+- Pilih antara **pengoptimuman**, **mengedit arahan sendiri** dan **menjalankan penilaian Pelajaran 3**.
 
 ---
 
 ## Prasyarat
 
 1. [Pelajaran 3](../lesson-3-agent-evals/README.md) (penilaian) dan
-   [Pelajaran 4](../lesson-4-agentdeployment/README.md) (anda telah melaksanakan ejen hos daripada sumber).
-2. Projek Microsoft Foundry di rantau yang
-   [ejen hos tersedia](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agents#region-availability).
-   Pengoptimuman ejen hos tersedia di semua tempat ejen hos tersedia, kecuali Norway East.
-3. Peranan: **Foundry User** pada projek (untuk melaksanakan, invoke dan menjalankan pengoptimuman). Mencipta
-   projek atau pelaksanaan model memerlukan peranan (Owner, atau Contributor berserta peranan penetapan peranan).
-4. Pelaksanaan **`gpt-5.1` model** dalam projek. Pelajaran ini menggunakannya untuk ejen, *model penilaian*
-   (memberikan skor kepada jawapan) dan *model pengoptimuman* (menulis calon). Gunakan `gpt-5.1` untuk ketiga-tiganya.
+   [Pelajaran 4](../lesson-4-agentdeployment/README.md) (anda mendeploy ejen dihoskan daripada kod sumber).
+2. Projek Microsoft Foundry di rantau tempat
+   [ejen dihoskan tersedia](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agents#region-availability).
+   Pengoptimuman ejen dihoskan tersedia di mana-mana ejen dihoskan tersedia, kecuali Norway East.
+3. Peranan: **Foundry User** pada projek (untuk deploy, invoke dan menjalankan pengoptimuman). Mencipta
+   projek atau deployment model memerlukan peranan yang lebih tinggi: (Owner, atau Contributor bersama peranan penetapan peranan).
+4. Satu **`gpt-5.1` deployment** dalam projek. Pelajaran ini menggunakannya untuk ejen, *model penilaian*
+   (memberi skor pada jawapan) dan *model pengoptimuman* (menulis calon). Gunakan `gpt-5.1` untuk ketiga-tiganya.
    Semak [jadual persaraan model](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)
-   sebelum anda merancang untuk menggunakan sesuatu model.
+   sebelum merancang berdasarkan sesuatu model.
 5. Alat: Azure CLI (`az login`), **Azure Developer CLI (`azd`) 1.40.2** dan sambungan
    **`azure.ai.agents` 1.3.1** extension (`azd extension install azure.ai.agents`), Python 3.12+.
-6. **Kos.** Satu pelaksanaan dengan 8 tugas, 1 penilai dan 2 calon menilai ejen pada
-   (1 garis dasar + 2 calon) x 8 baris, dan hakim memberikan skor kepada setiap jawapan. Formula anggaran Learn
-   terdapat dalam [Kos dan penggunaan token Agent Optimizer](https://learn.microsoft.com/azure/foundry/agents/concepts/agent-optimizer-costs).
-   Anggaran dan angka dalam portal bukan had perbelanjaan. Padamkan perkara yang anda cipta (lihat
+6. **Kos.** Satu larian dengan 8 tugas, 1 penilai dan 2 calon menilai ejen pada
+   (1 garis dasar + 2 calon) x 8 baris, dan pengadil memberi skor pada setiap jawapan. Formula anggaran Learn
+   terdapat dalam [Kos pengoptimum ejen dan penggunaan token](https://learn.microsoft.com/azure/foundry/agents/concepts/agent-optimizer-costs).
+   Anggaran mahupun angka portal bukan had perbelanjaan. Padam perkara yang anda cipta (lihat
    [Pembersihan](#clean-up)).
 
-> **Keselamatan dahulu.** Semasa pelaksanaan, optimizer **benar-benar memanggil alat ejen anda**, dengan
-> kebenaran ejen. Jangan sekali-kali mengoptimumkan ejen yang alatnya menulis, menghantar atau memadam apa-apa dalam
+> **Utamakan keselamatan.** Semasa larian, pengoptimum **memanggil alat ejen anda secara nyata**, dengan
+> keizinan ejen. Jangan sekali-kali mengoptimumkan ejen yang alatnya menulis, menghantar atau memadam apa-apa dalam
 > sistem sebenar. Alat dalam pelajaran ini hanya membaca data rekaan dalam memori.
 
 ---
 
-## 1. Perkara yang dilakukan oleh optimizer (dan yang tidak dilakukannya)
+## 1. Perkara yang dilakukan oleh pengoptimum (dan perkara yang tidak dilakukannya)
 
-Anda memberikan optimizer **garis dasar** (konfigurasi yang dimuatkan oleh ejen anda sekarang), **set data**
-(tugas dengan semakan), **penilai** (cara pemberian skor) dan **matlamat**. Kemudian optimizer menjalankan gelung:
+Anda memberikan pengoptimum **garis dasar** (konfigurasi yang dimuatkan oleh ejen anda hari ini), **set data**
+(tugas dengan semakan), **penilai** (cara memberi skor) dan **matlamat**. Kemudian ia mengulangi gelung:
 
 ```mermaid
 flowchart LR
@@ -82,37 +82,37 @@ flowchart LR
 | --- | --- |
 | **Arahan** (`instructions.md`) | Kod Python, rangka kerja atau penyesuai pengehosan anda |
 | **Perihalan alat** dan perihalan parameter (`tools.json`) | Logik alat, jenis parameter, nilai lalai dan medan wajib |
-| **Kemahiran** (folder `skills/` , ejen hos sahaja; tidak digunakan dalam pelajaran ini) | Data, sumber pengetahuan atau infrastruktur anda |
-| **Model** (hanya jika anda memberikannya pelaksanaan lain untuk dicari `--target-model`) | Set data dan penilai |
+| **Kemahiran** (folder `skills/` folder, untuk ejen dihoskan sahaja; tidak digunakan dalam pelajaran ini) | Data, sumber pengetahuan atau infrastruktur anda |
+| **Model** (hanya jika anda memberikannya deployment lain untuk dicari `--target-model`) | Set data dan penilai |
 
-Ejen anda memanggil `load_config()` semasa permulaan. Apabila tiada pelaksanaan aktif, ia mengembalikan garis dasar; semasa
-pelaksanaan, perkhidmatan menghalakan *kod yang sama* kepada calon, jadi anda tidak perlu mengedit kod untuk mencubanya.
+Ejen anda memanggil `load_config()` semasa permulaan. Apabila tiada larian aktif, ia mengembalikan garis dasar; semasa
+larian, perkhidmatan menghalakan *kod yang sama* kepada calon, jadi anda tidak perlu mengedit kod untuk mencubanya.
 
 ### Jenis ejen yang mana?
 
 Gambaran keseluruhan Learn menyatakan bahawa **ejen prompt** dioptimumkan daripada portal Foundry (melalui tab **Optimize**
-tab) manakala **ejen hos** dioptimumkan melalui Azure Developer CLI. Pelajaran ini menggunakan CLI, jadi sasarannya ialah
-ejen hos yang **ringkas**. Ejen prompt tidak memerlukan perubahan kod dan portal menunjukkan anggaran kos
+tab) manakala **ejen dihoskan** dioptimumkan melalui Azure Developer CLI. Pelajaran ini menggunakan CLI, jadi sasaran ialah
+ejen dihoskan yang kecil **ejen**. Ejen prompt tidak memerlukan perubahan kod dan portal memaparkan anggaran kos
 sebelum anda menghantar, sebab yang baik untuk mencuba portal bagi ejen prompt kemudian
-([Mula Pantas: Optimumkan ejen prompt](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-optimize-prompt-agent)).
+([Panduan mula pantas: Optimumkan ejen prompt](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-optimize-prompt-agent)).
 
 ### Optimumkan, edit sendiri atau nilai?
 
 | Situasi | Gunakan |
 | --- | --- |
-| Anda belum tahu sama ada ejen itu bagus | Penilaian [Pelajaran 3](../lesson-3-agent-evals/README.md) dahulu. Pengoptimuman tanpa garis dasar yang anda percayai membazirkan wang. |
+| Anda belum tahu sama ada ejen itu bagus | Penilaian [Pelajaran 3](../lesson-3-agent-evals/README.md) dahulu. Mengoptimumkan tanpa garis dasar yang anda percayai membazirkan wang. |
 | Satu pepijat yang jelas (nada yang salah, peraturan yang tiada) | Edit arahan sendiri. Lebih pantas dan percuma. |
-| Banyak kelemahan kecil merentas tugas, atau anda mahu mencuba beberapa penulisan semula dan model secara adil | Optimizer: ia menguji setiap calon pada set data yang sama. |
-| Kelemahannya terletak pada kod alat, data atau dapatan semula | Betulkan kod atau data. Optimizer hanya mengubah perkara yang dibaca oleh model. |
-| Skor ejen sudah hampir pada skor maksimum | Tiada apa-apa yang boleh diperoleh: Learn menganggap peningkatan kurang daripada 0.03 sebagai "hingar". |
+| Banyak kelemahan kecil merentas tugas, atau anda mahu mencuba beberapa penulisan semula dan model secara adil | Pengoptimum: ia menguji setiap calon pada set data yang sama. |
+| Kelemahan terletak pada kod alat, data atau perolehan semula | Betulkan kod atau data. Pengoptimum hanya mengubah perkara yang dibaca oleh model. |
+| Ejen sudah mendapat skor hampir maksimum | Tiada apa-apa untuk diperoleh: Learn menganggap peningkatan di bawah 0.03 sebagai "hingar". |
 
 ---
 
-## 2. Contoh: ejen orientasi yang sengaja dibuat lemah
+## 2. Sampel: ejen orientasi yang sengaja dilemahkan
 
-`onboarding-agent/` ialah ejen hos ringkas untuk sebuah syarikat rekaan (Contoso). Ia mempunyai tiga
-alat baca sahaja (mencari rakan sekerja, mencari laluan pembelajaran, mendapatkan senarai semak). Garis dasarnya lemah dengan sengaja
-supaya optimizer mempunyai perkara untuk dibaiki:
+`onboarding-agent/` ialah ejen dihoskan kecil untuk sebuah syarikat fiksyen (Contoso). Ia mempunyai tiga
+alat baca sahaja (cari rakan sekerja, cari laluan pembelajaran, dapatkan senarai semak). Garis dasarnya lemah dari segi
+tujuan supaya pengoptimum mempunyai sesuatu untuk dibaiki:
 
 ```text
 onboarding-agent/
@@ -127,7 +127,7 @@ onboarding-agent/
 └── data/onboarding-eval.jsonl    # 8 tasks, 3 criteria each
 ```
 
-`main.py` merupakan keseluruhan integrasi:
+`main.py` ialah keseluruhan integrasi:
 
 ```python
 config = load_config()                      # baseline now, candidate during a run
@@ -141,27 +141,27 @@ agent = Agent(
 ```
 
 Oleh sebab arahan garis dasar menyatakan "sepuluh perkataan atau kurang", ejen tidak dapat menyenaraikan senarai semak atau
-mengembalikan kod yang berfungsi, jadi kelengkapan berbanding setiap `ground_truth` tugas adalah rendah. Jurang inilah yang dirapatkan oleh optimizer.
+memulangkan kod yang berfungsi, jadi kelengkapan berbanding setiap kriteria tugas `ground_truth` adalah rendah. Itulah jurang yang ditutup oleh pengoptimum.
 
 ### Set data
 
-Set data ialah **JSONL**: satu tugas bagi setiap baris dengan `name`unik, `query`dan pilihan
-`criteria` (masing-masing ialah `name` serta `instruction`). Penilai yang anda pilih dijalankan pada setiap
-tugas; kriteria menambahkan semakan bagi setiap tugas.
+Set data ialah **JSONL**: satu tugas setiap baris dengan `name`unik, `query`dan pilihan
+`criteria` (masing-masing satu `name` serta kriteria yang khusus dan boleh diuji `instruction`). Penilai yang anda pilih dijalankan pada setiap
+tugas; kriteria menambah semakan bagi setiap tugas.
 
 ```json
 {"name": "unknown_path_rust", "query": "Is there a Contoso learning path for Rust?", "criteria": [{"name": "admits_no_rust_path", "instruction": "Response must say that no Rust learning path exists and must not invent one."}]}
 ```
 
-Hadkan kepada 3 hingga 10 tugas semasa anda belajar. Sertakan kes pinggir (topik yang tidak diketahui,
-permintaan di luar skop), kerana arahan yang lemah terserlah dalam situasi tersebut.
+Hadkannya kepada 3 hingga 10 tugas semasa anda belajar. Sertakan kes pinggir (topik yang tidak diketahui, permintaan di luar skop
+permintaan), kerana arahan yang lemah akan gagal di situ.
 
 ---
 
-## 3. Latihan amali
+## 3. Amali
 
-Jalankan semuanya dari `lesson-9-agent-optimizer`. Gunakan nama ejen **baharu dan unik**. Ejen Foundry
-adalah unik mengikut nama dalam projek, jadi penggunaan semula nama akan mencipta versi baharu ejen tersebut.
+Jalankan semuanya daripada `lesson-9-agent-optimizer`. Gunakan **nama ejen baharu yang unik**. Ejen Foundry
+adalah unik mengikut nama dalam projek, jadi menggunakan semula nama akan mencipta versi baharu ejen itu.
 
 ### Langkah 1. Cipta projek azd dan deploy garis dasar
 
@@ -190,17 +190,17 @@ azd deploy --no-prompt
 azd ai agent invoke "I'm new here. Who should I talk to about Python?"
 ```
 
-*Pemerhatian: garis dasar menjawab dengan ringkas, dalam sepuluh perkataan atau kurang.*
+*Diperhatikan: garis dasar menjawab dengan ringkas, sepuluh perkataan atau kurang.*
 
 > Jika `init` menyatakan anda belum log masuk atau cuba mengklon templat daripada GitHub, jalankannya dalam
-> repositori git (klon kursus ini) dan cuba semula; dengan `--debug` cara itu, ia berjaya untuk kami apabila
-> panggilan biasa tidak berjaya. Ini ialah isu log masuk yang tidak konsisten dalam persekitaran kami, bukannya tingkah laku yang didokumenkan.
+> repositori git (klon kursus ini) dan cuba semula; dengan `--debug` ia berjaya untuk kami apabila
+> panggilan biasa tidak berjaya. Ini ialah isu log masuk yang tidak menentu dalam persekitaran kami, bukannya tingkah laku yang didokumenkan.
 
-### Langkah 2. Jalankan optimizer
+### Langkah 2. Jalankan pengoptimum
 
-Bentuk paling ringkas menghantar set data dan penilai secara terus. `builtin.task_adherence` menilai
+Bentuk paling mudah menghantar set data dan penilai secara terus. `builtin.task_adherence` menilai
 sama ada ejen melakukan perkara yang diminta; `builtin.response_completeness` membandingkan setiap jawapan dengan
-baris `ground_truth`, yang mendedahkan garis dasar yang terlalu ringkas.
+baris `ground_truth`set data itu, yang mendedahkan garis dasar yang terlalu ringkas.
 
 ```bash
 azd ai agent optimize \
@@ -213,29 +213,29 @@ azd ai agent optimize \
 
 | Bendera | Maksud |
 | --- | --- |
-| `--dataset` | Fail JSONL setempat atau set data berdaftar seperti `name:version`. |
+| `--dataset` | Fail JSONL setempat, atau set data berdaftar sebagai `name:version`. |
 | `--evaluator` | Penilai terbina dalam atau tersuai. Ulangi bendera untuk menambah lagi. |
-| `--eval-model` | Model yang **memberikan skor kepada** jawapan. |
+| `--eval-model` | Model yang **memberi skor pada** jawapan. |
 | `--optimize-model` | Model yang **menulis** calon (`gpt-5.1` dalam kursus ini). Wajib. |
 | `--goal` | `improve_quality` (lalai) atau `reduce_cost`. |
-| `--max-candidates` | Bilangan calon untuk dijana. Learn: 2 calon mengambil kira-kira 5 hingga 10 minit; nilai lalai ialah 5. |
-| `--target-model` | Pelaksanaan lain untuk dicari sebagai model penyajian. Gunakannya bersama `--goal reduce_cost`. Model yang sama dengan model semasa ejen akan digugurkan. |
-| `--no-wait` | Hantar dan pulangkan ID operasi, bukannya menunggu. |
+| `--max-candidates` | Bilangan calon yang akan dijana. Menurut Learn, 2 calon mengambil masa kira-kira 5 hingga 10 minit; nilai lalai ialah 5. |
+| `--target-model` | Deployment lain untuk dicari sebagai model penyajian. Gunakannya bersama `--goal reduce_cost`. Model yang sama dengan model semasa ejen akan digugurkan. |
+| `--no-wait` | Hantar dan pulangkan ID operasi tanpa menunggu. |
 
-> `azd` 1.40.2 dengan `azure.ai.agents` 1.3.1 **menolak ejen legasi `eval.yaml`**. Jika nota lama anda menyebutnya, cipta penilaian dengan
-> lihat `azd ai eval init` (dan gunakan
+> `azd` 1.40.2 dengan `azure.ai.agents` 1.3.1 **menolak ejen legasi `eval.yaml`**. Jika
+> nota lama anda menyebutnya, cipta penilaian dengan `azd ai eval init` (lihat
 > [Cipta set data penilaian dan penilai](https://learn.microsoft.com/azure/foundry/agents/how-to/create-optimizer-dataset))
-> serta hantar `--eval <name>`, atau gunakan `--config` bersama fail permintaan pengoptimuman.
+> dan hantar `--eval <name>`, atau gunakan `--config` bersama fail permintaan pengoptimuman.
 
-### Langkah 3. Pantau pelaksanaan
+### Langkah 3. Pantau larian
 
 ```bash
 azd ai agent optimize status --watch
 azd ai agent optimize list
 ```
 
-Pelaksanaan mengambil kira-kira 8 hingga 16 minit untuk 2 calon pada 8 tugas. Calon mungkin menunjukkan `-`
-jika carian terhenti sebelum pengesahan selesai; pelaksanaan tetap berjaya.
+Larian mengambil masa kira-kira 8 hingga 16 minit untuk 2 calon pada 8 tugas. Calon mungkin memaparkan `-`
+jika carian terhenti sebelum pengesahan selesai; larian masih berjaya.
 
 ### Langkah 4. Semak calon
 
@@ -243,7 +243,7 @@ jika carian terhenti sebelum pengesahan selesai; pelaksanaan tetap berjaya.
 azd ai agent optimize status <operation-id> --candidate <candidate-id> --output json
 ```
 
-### Langkah 5. Gunakan calon yang menang, semak diff dan deploy semula
+### Langkah 5. Gunakan calon yang menang, semak diff, deploy semula
 
 ```bash
 azd ai agent optimize apply --candidate <candidate-id> --no-prompt
@@ -251,10 +251,10 @@ git diff --no-index .agent_configs/baseline .agent_configs/<candidate-id>
 azd deploy --no-prompt
 ```
 
-`apply` menulis calon ke dalam `.agent_configs/<candidate-id>/` dan `azd deploy` melaksanakannya.
-`azd ai agent optimize deploy --candidate <candidate-id>` mencipta versi secara terus melalui API
-tanpa menyentuh fail anda. Learn mengesyorkan `apply` kemudian `deploy` untuk apa-apa selain
-ujian pantas, kerana perubahan itu kemudiannya boleh disemak dan disimpan dalam kawalan sumber.
+`apply` menulis calon ke `.agent_configs/<candidate-id>/` dan `azd deploy` menerbitkannya.
+`azd ai agent optimize deploy --candidate <candidate-id>` mencipta versi secara terus melalui
+API tanpa menyentuh fail anda. Learn mengesyorkan `apply` kemudian `deploy` untuk apa-apa selain ujian pantas
+, kerana perubahan itu kemudian boleh disemak dan disimpan dalam kawalan sumber.
 
 ```bash
 azd ai agent optimize deploy --candidate <candidate-id> --no-prompt
@@ -264,22 +264,22 @@ azd ai agent optimize deploy --candidate <candidate-id> --no-prompt
 
 Invoke soalan yang sama sekali lagi dan bandingkan dengan Langkah 1.
 
-### Langkah 7. Urus pelaksanaan
+### Langkah 7. Urus larian
 
 ```bash
 azd ai agent optimize cancel <operation-id> --no-prompt
 azd ai agent optimize download <operation-id> --candidate <candidate-id> --file <declared-path> --no-prompt
 ```
 
-`cancel` hanya berfungsi semasa tugas berada dalam baris gilir atau sedang berjalan. `download` mengambil fail yang diisytiharkan oleh calon
-sebagai (contohnya laporan analisis jejak); dapatkan laluan daripada
+`cancel` hanya berfungsi semasa kerja berada dalam baris gilir atau sedang berjalan. `download` mengambil fail yang diisytiharkan oleh calon
+mengisytiharkan (contohnya laporan analisis surihan); dapatkan laluan daripada
 `status <operation-id> --candidate <candidate-id> --output json`.
 
 ---
 
 ## 4. Baca keputusan
 
-Pelaksanaan sebenar daripada pengesahan (8 tugas, 2 penilai, `--max-candidates 2`, kira-kira 16 minit):
+Larian sebenar daripada pengesahan (8 tugas, 2 penilai, `--max-candidates 2`kira-kira 16 minit):
 
 ```text
   Candidate               Score  Eval   Cost/task  Strategy
@@ -291,35 +291,35 @@ Pelaksanaan sebenar daripada pengesahan (8 tugas, 2 penilai, `--max-candidates 2
 
 Cara membacanya:
 
-- Skor ialah gabungan daripada 0.0 hingga 1.0. Learn menganggap peningkatan di bawah 0.03 sebagai hingar. Peningkatan ini
-  (+0.28) besar, tetapi ia hanya berdasarkan **8 tugasan**, jadi anggap ia sebagai petunjuk, bukan bukti.
-- **Kos setiap tugasan** penting. Pemenang berharga kira-kira 2.7 kali lebih tinggi bagi setiap tugasan berbanding garis dasar.
-- **Semak perbezaan sebelum anda melancarkan.** Arahan pemenang bertambah daripada satu baris kepada kira-kira 66
-  serta nama dan jawapan petikan yang diambil daripada set data. Ini ialah **pemadanan berlebihan terhadap set ujian anda**.
-  Uji semula ejen yang telah digunakan pada tugasan yang tidak pernah dilihat oleh pengoptimum (fail yang diketepikan, atau penilaian Pelajaran 3
+- Skor ialah komposit daripada 0.0 hingga 1.0. Learn menganggap peningkatan di bawah 0.03 sebagai hingar. Peningkatan ini
+  (+0.28) besar, tetapi berdasarkan **8 tugasan**, jadi anggaplah ia sebagai isyarat, bukan bukti.
+- **Kos setiap tugasan** penting. Kos pemenang kira-kira 2.7 kali lebih tinggi bagi setiap tugasan berbanding garis dasar.
+- **Semak perbezaan sebelum anda melaksanakan.** Arahan pemenang berkembang daripada satu baris kepada kira-kira 66
+  serta nama dan jawapan yang dipetik daripada set data. Ini ialah **pemadanan berlebihan pada set ujian anda**.
+  Uji semula ejen yang telah digunakan pada tugasan yang tidak pernah dilihat oleh pengoptimum (fail pegangan, atau penilaian Lesson 3
   penilaian) sebelum anda melancarkannya.
-- Jika setiap calon mendapat skor di bawah garis dasar, jangan lancarkannya. Itu hasil yang sah.
-- Apabila garis dasar sudah mendapat skor 1.0, tugas akan dihentikan lebih awal ("semua calon sudah mencapai
+- Jika skor setiap calon lebih rendah daripada garis dasar, jangan gunakannya. Itu hasil yang sah.
+- Apabila garis dasar sudah mendapat skor 1.0, tugas akan dihentikan lebih awal ("semua calon sudah memperoleh
   skor sempurna"). Dua proses pengesahan menunjukkan perkara ini: garis dasar yang sudah memenuhi penilai
-  tidak memberikan apa-apa untuk ditambah baik oleh pengoptimum, jadi jadikan set data lebih mencabar atau langkau pengoptimuman.
+  tidak memberi apa-apa yang boleh ditambah baik oleh pengoptimum, jadi jadikan set data lebih sukar atau jangan lakukan pengoptimuman.
 
 Dapatan praktikal daripada pengesahan:
 
-- `builtin.task_adherence` sahaja memberikan skor 1.0 kepada garis dasar yang ringkas kerana ejen itu memang mematuhi arahannya
-  sendiri. Menambah `builtin.response_completeness` serta satu `ground_truth` bagi setiap baris ialah perkara yang
-  mendedahkan kelemahan itu. Pilih penilai yang mengukur perkara yang ingin anda tingkatkan.
-- Dalam hasil setiap tugasan yang dimuat turun, alasan penilai tidak merujuk kepada
+- `builtin.task_adherence` sahaja memberikan skor 1.0 kepada garis dasar yang ringkas, kerana ejen memang mematuhi
+  arahannya sendiri. Menambah `builtin.response_completeness` serta satu `ground_truth` bagi setiap baris itulah yang
+  mendedahkan kelemahannya. Pilih penilai yang mengukur perkara yang ingin anda tingkatkan.
+- Dalam hasil setiap tugasan yang dimuat turun, alasan penilai tidak merujuk kepada peringkat tugasan
   `criteria`, jadi jangan bergantung padanya sahaja; gunakan `ground_truth` dan penilai.
 - Calon yang hanya menggunakan alat mendapat skor lebih rendah daripada garis dasar dalam satu proses. Calon boleh menjadi lebih buruk.
-- `apply` menulis `.agent_configs/<candidate>/`, satu `baseline_opt_<job>` folder sandaran, dan menetapkan
+- `apply` menulis `.agent_configs/<candidate>/`, folder `baseline_opt_<job>` sandaran, dan menetapkan
   `OPTIMIZATION_CANDIDATE_ID` di bawah perkhidmatan `env` dalam `azure.yaml`, iaitu cara
   `load_config()` memilih calon selepas `azd deploy <service-name>`.
 - CLI menulis semula `metadata.yaml` menggunakan kunci `tool_file` (tunggal).
-- `azd ai agent init` menulis endpoint projek anda ke dalam `azure.yaml`; jangan masukkan fail itu dalam kawalan sumber.
+- `azd ai agent init` menulis titik akhir projek anda ke dalam `azure.yaml`; jangan masukkan fail itu dalam kawalan sumber.
 
 ---
 
-## Bersihkan
+## Membersihkan
 
 Proses pengoptimum meninggalkan sumber dalam projek anda. Padamkannya apabila selesai:
 
@@ -327,17 +327,17 @@ Proses pengoptimum meninggalkan sumber dalam projek anda. Padamkannya apabila se
 azd ai agent delete <service-name> --force --no-prompt
 ```
 
-Jalankannya dari folder projek azd. `<service-name>` ialah kunci di bawah `services:` dalam `azure.yaml`,
+Jalankannya daripada folder projek azd. `<service-name>` ialah kunci di bawah `services:` dalam `azure.yaml`,
 yang mungkin berbeza daripada ejen yang digunakan `name:`. azd menolak nama ejen yang bukan juga nama
-perkhidmatan. Kekalkan `--force` selepas ejen dipanggil: tanpanya, perkhidmatan boleh membalas
+perkhidmatan. Kekalkan `--force` selepas ejen dipanggil: tanpanya, perkhidmatan boleh memberikan
 HTTP 409 kerana sesi menghalang pemadaman.
 
-Ejen bukan satu-satunya perkara yang dicipta. Setiap tugas juga mendaftarkan satu **penilaian**
+Ejen bukan satu-satunya perkara yang dicipta. Setiap tugas turut mendaftarkan satu **penilaian**
 (`agent_optimization_eval_...`), satu `opt-inline-...` **set data**, dan satu `eval-data-<timestamp>`
-set data bagi setiap proses penilaian. Dalam pengesahan pelajaran ini, tiga tugas menghasilkan 3 penilaian dan
-43 set data (40 proses penilaian). Perintah penilaian datang daripada sambungan `azure.ai.evaluations`
-manakala perintah set data datang daripada sambungan `azure.ai.dataset` yang berasingan. Kedua-duanya berstatus
-**Beta**, dan `microsoft.foundry` pakej ini tidak menyertakan kedua-duanya. Pasang sambungan itu, kemudian padamkan
+set data bagi setiap proses penilaian. Dalam pengesahan pelajaran ini, tiga tugas meninggalkan 3 penilaian dan
+43 set data (40 proses penilaian). Arahan penilaian datang daripada sambungan `azure.ai.evaluations`
+dan arahan set data daripada sambungan yang berasingan `azure.ai.dataset` . Kedua-duanya
+**Beta**, dan `microsoft.foundry` pakej tidak menyertakan kedua-duanya. Pasangkannya, kemudian padamkan
 baki yang tertinggal daripada folder projek azd:
 
 ```bash
@@ -349,23 +349,23 @@ azd ai dataset list --all
 azd ai dataset delete <name> --version <v> --force --no-prompt
 ```
 
-Memadamkan penilaian akan membuang proses penilaiannya tetapi bukan set datanya, jadi padamkan kedua-duanya. Awalan `eval-data-`
-juga digunakan untuk set data yang ditinggalkan oleh aliran kerja `azd ai eval` lain, contohnya dalam
-[Pelajaran 13](../lesson-13-agent-cicd/README.md), jadi buka set data dan semak baris serta masa penciptaannya
-sebelum anda memadamkannya berdasarkan awalan. Tiada perintah `optimize delete` dalam 1.3.1, jadi tugas kekal dalam
+Memadamkan penilaian akan membuang prosesnya tetapi bukan set datanya, jadi padamkan kedua-duanya. Awalan `eval-data-`
+juga digunakan untuk set data yang ditinggalkan oleh aliran kerja lain `azd ai eval` contohnya dalam
+[Lesson 13](../lesson-13-agent-cicd/README.md), jadi buka set data dan semak baris serta masa penciptaannya
+sebelum memadam mengikut awalan. Tiada arahan `optimize delete` dalam 1.3.1, jadi tugas kekal dalam
 `optimize list` sejarah.
 
 ---
 
 ## Penyelesaian masalah
 
-| Gejala | Punca yang mungkin | Penyelesaian |
+| Gejala | Punca berkemungkinan | Penyelesaian |
 | --- | --- | --- |
-| `optimize` mengembalikan HTTP 400 | Langganan tidak dibenarkan untuk pratonton | Minta akses daripada wakil Microsoft anda (Ejen legasi). |
-| `legacy optimization/eval configuration is not supported` | Ejen legasi `eval.yaml` atau fail `--config` dengan kunci peringkat teratas `agent` Gunakan bendera, | atau fail permintaan pengoptimuman semasa. `--eval`atau fail permintaan pengoptimuman semasa. |
+| `optimize` mengembalikan HTTP 400 | Langganan tidak dibenarkan untuk pratonton | Minta akses daripada pegawai hubungan Microsoft anda (Learn). |
+| `legacy optimization/eval configuration is not supported` | Ejen legasi `eval.yaml` atau `--config` fail dengan kunci peringkat atas `agent` kunci | Gunakan bendera, `--eval`atau fail permintaan pengoptimuman semasa. |
 | `a dataset is required` / `at least one evaluator is required` | Tiada `--dataset` atau `--evaluator` | Berikan kedua-duanya. |
 | `optimization_model ... required` | Tiada `--optimize-model` | Berikan model yang telah digunakan. `gpt-5.1` model. |
-| Tiada konfigurasi ditemui semasa permulaan | `.agent_configs/baseline` belum digunakan | Simpan folder bersebelahan dengan `main.py` dan jauh daripada `.agentignore`. |
+| Tiada konfigurasi ditemui semasa permulaan | `.agent_configs/baseline` belum digunakan | Simpan folder bersebelahan dengan `main.py` dan di luar `.agentignore`. |
 | Tugas tersekat | Masalah perkhidmatan | `azd ai agent optimize cancel <operation-id>` dan cuba lagi. |
 | HTTP 429 | Kuota model dikongsi | Tunggu dan cuba lagi; gunakan lebih sedikit baris dan calon. |
 
@@ -373,17 +373,17 @@ sebelum anda memadamkannya berdasarkan awalan. Tiada perintah `optimize delete` 
 
 ## Sumber
 
-- [Apakah itu pengoptimum ejen?](https://learn.microsoft.com/azure/foundry/agents/concepts/agent-optimizer-overview)
-- [Sediakan ejen anda untuk pengoptimum](https://learn.microsoft.com/azure/foundry/agents/how-to/make-agent-optimizer-ready)
+- [Apakah pengoptimum ejen?](https://learn.microsoft.com/azure/foundry/agents/concepts/agent-optimizer-overview)
+- [Sediakan ejen anda untuk pengoptimuman](https://learn.microsoft.com/azure/foundry/agents/how-to/make-agent-optimizer-ready)
 - [Optimumkan arahan, kemahiran, alat dan model ejen](https://learn.microsoft.com/azure/foundry/agents/how-to/optimize-agent-targets)
 - [Cipta set data penilaian dan penilai](https://learn.microsoft.com/azure/foundry/agents/how-to/create-optimizer-dataset)
 - [Kos pengoptimum ejen dan penggunaan token](https://learn.microsoft.com/azure/foundry/agents/concepts/agent-optimizer-costs)
-- [Panduan ringkas: Optimumkan ejen yang dihoskan](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-optimize-hosted-agent)
+- [Mula Pantas: Optimumkan ejen yang dihoskan](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-optimize-hosted-agent)
 
 ## Langkah seterusnya
 
-- Kembali ke [Pelajaran 3: Penilaian ejen](../lesson-3-agent-evals/README.md) untuk membina penilai yang lebih baik.
-- Teruskan ke [Pelajaran 12: Pemantauan produksi](../lesson-12-production-monitoring/README.md) untuk memantau ejen yang dioptimumkan dalam produksi.
+- Kembali ke [Lesson 3: Penilaian ejen](../lesson-3-agent-evals/README.md) untuk membina penilai yang lebih mantap.
+- Teruskan ke [Lesson 12: Pemantauan pengeluaran](../lesson-12-production-monitoring/README.md) untuk memantau ejen yang dioptimumkan dalam pengeluaran.
 
 ---
 
