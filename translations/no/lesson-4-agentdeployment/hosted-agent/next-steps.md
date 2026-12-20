@@ -1,15 +1,15 @@
-# Etter utrulling
+# Etter distribusjonen
 
 Kontroller at agentversjonen din er **aktiv** i Foundry-portalen før du starter
-[Leksjon 4 ChatKit-backend](../README.md#3-start-the-chatkit-backend). Når du oppretter en versjon, starter
+[Leksjon 4 ChatKit-bakenden](../README.md#3-start-the-chatkit-backend). Oppretting av en versjon starter
 klargjøringen; det finnes ingen egen `start` kommando.
 
-Den anbefalte `azd` banen distribuerer kode til et **eksisterende** prosjekt. De valgfrie `infra/`
-Bicep-filene klargjør bare et register og en ressursgruppe; de **ikke** oppretter et Foundry
-prosjekt, tilordner registertillatelser eller distribuerer agentkode. De brukes ikke av `azure.yaml`.
+Den anbefalte `azd` fremgangsmåten distribuerer kode til et **eksisterende** prosjekt. De valgfrie `infra/`
+Bicep-filene klargjør bare et register og en ressursgruppe; de **oppretter ikke** et Foundry
+prosjekt, tildeler registertillatelser eller distribuerer agentkode. De brukes ikke av `azure.yaml`.
 
-Når du er ferdig, fjern versjonene av treningsagenten og eventuelle bilder du har opprettet. Slett en ressurs
-gruppe bare hvis den var dedikert til denne øvelsen. Ikke slett et delt Foundry-prosjekt, en modellutrulling
+Når du er ferdig, fjerner du opplæringsagentversjonene og eventuelle avbildninger du opprettet. Slett en ressurs
+gruppe bare hvis den var dedikert til denne øvelsen. Ikke slett et delt Foundry-prosjekt, en modelldistribusjon
 eller et vektorlager for ansatte.
 
 ---

@@ -1,17 +1,17 @@
 # Support
 
-## Hvordan man indberetter problemer og får hjælp  
+## Sådan indsender du problemer og får hjælp
 
-Dette projekt bruger GitHub Issues til at spore fejl og funktionsønsker. Søg venligst i de eksisterende
-issues, før du opretter nye issues, for at undgå dubletter. For nye issues skal du indsende din fejlrapport eller
-dit funktionsønske som et nyt Issue.
+Dette projekt bruger GitHub Issues til at spore fejl og funktionsønsker. Søg venligst blandt de eksisterende
+issues, før du opretter nye, for at undgå dubletter. For nye problemer skal du indsende din fejlrapport eller
+dit funktionsønske som et nyt issue.
 
 Hvis du har spørgsmål om læring, kan du se [Få hjælp](./README.md#getting-help).
-Når du rapporterer en fejl i en prøve, skal du angive lektionen, kommandoen, pakkeversionerne og den anonymiserede
-fejlmeddelelse. Offentliggør ikke `.env` filer, tokens eller adgangsoplysninger. Rapportér sikkerhedsproblemer via
-den [sikkerhedspolitik](./SECURITY.md), ikke som en offentlig sag.
+Når du rapporterer en fejl i et eksempel, skal du inkludere lektionen, kommandoen, pakkeversionerne og den redigerede
+fejlmeddelelse. Del ikke `.env` filer, tokens eller legitimationsoplysninger. Rapportér sikkerhedsproblemer via
+den [sikkerhedspolitik](./SECURITY.md), ikke i et offentligt issue.
 
-## Microsoft Supportpolitik  
+## Microsofts supportpolitik
 
 Supporten til dette kursus er begrænset til de ressourcer, der er anført ovenfor.
 

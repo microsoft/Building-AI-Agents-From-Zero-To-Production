@@ -3,12 +3,12 @@
 ## Sikkerhed
 
 Microsoft tager sikkerheden for vores softwareprodukter og -tjenester alvorligt, hvilket
-inkluderer alle kildekoderepositorier i vores GitHub-organisationer.
+omfatter alle kildekodelagre i vores GitHub-organisationer.
 
-**Rapporter venligst ikke sikkerhedssårbarheder gennem offentlige GitHub-issues.**
+**Indrapportér venligst ikke sikkerhedssårbarheder via offentlige GitHub-issues.**
 
-For oplysninger om sikkerhedsrapportering, placeringer, kontaktinformation og politikker,
-venligst gennemgå den seneste vejledning for Microsoft-repositorier på
+For oplysninger om sikkerhedsrapportering, steder, kontaktoplysninger og politikker,
+se den seneste vejledning for Microsoft-lagre på
 [https://aka.ms/SECURITY.md](https://aka.ms/SECURITY.md).
 
 <!-- END MICROSOFT SECURITY.MD BLOCK -->
@@ -17,5 +17,5 @@ venligst gennemgå den seneste vejledning for Microsoft-repositorier på
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
 **Ansvarsfraskrivelse**:
-Dette dokument er blevet oversat ved hjælp af AI-oversættelsestjenesten [Co-op Translator](https://github.com/Azure/co-op-translator). Selvom vi bestræber os på nøjagtighed, bedes du være opmærksom på, at automatiserede oversættelser kan indeholde fejl eller unøjagtigheder. Det oprindelige dokument på dets modersmål bør betragtes som den autoritative kilde. For kritisk information anbefales professionel menneskelig oversættelse. Vi påtager os intet ansvar for misforståelser eller fejltolkninger, der opstår som følge af brugen af denne oversættelse.
+Dette dokument er blevet oversat ved hjælp af AI-oversættelsestjenesten [Co-op Translator](https://github.com/Azure/co-op-translator). Selvom vi bestræber os på nøjagtighed, skal du være opmærksom på, at automatiserede oversættelser kan indeholde fejl eller unøjagtigheder. Det originale dokument på dets oprindelige sprog bør betragtes som den autoritative kilde. For kritisk information anbefales professionel menneskelig oversættelse. Vi påtager os intet ansvar for misforståelser eller fejltolkninger, der opstår som følge af brugen af denne oversættelse.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

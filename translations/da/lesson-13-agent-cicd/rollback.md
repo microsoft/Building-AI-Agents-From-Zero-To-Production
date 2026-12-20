@@ -1,20 +1,20 @@
 # Rul en hostet agent tilbage
 
-En hostet agentversion er uforanderlig, og versionsnumre genbruges aldrig. En tilbagerulning er derfor en **routingændring**: peg agentens endpoint på den seneste velfungerende version. Intet genopbygges eller genudrulles, og den fejlbehæftede version forbliver tilgængelig til diagnosticering.
+En version af en hostet agent er uforanderlig, og versionsnumre genbruges aldrig. En tilbagerulning er derfor en **routingændring**: der peger agentens endpoint på den seneste version, der virkede. Intet genopbygges eller genudrulles, og den fejlbehæftede version er stadig tilgængelig til diagnosticering.
 
-> **Status:** kontrolleret 10. december 2026 med azd 1.40.2 og `azure.ai.agents` udvidelsen 1.3.1. Dele af Learn-vejledningen om CI/CD for hostede agenter er markeret som **(forhåndsvisning)**, så kommandoer og output kan ændre sig. Denne vejledning er en del af [Lektion 13](README.md).
+> **Status:** kontrolleret den 10. december 2026 med azd 1.40.2 og `azure.ai.agents` udvidelse 1.3.1. Dele af Learn-vejledningen til CI//CD er markeret som **(forhåndsvisning)**, så kommandoer og output kan ændre sig. Denne runbook er en del af [Lektion 13](README.md).
 
 ## Før du går i gang
 
 Du skal bruge tre ting:
 
-- Agentens **agentnavn** (navnet på `name` tjenesten i `azure.yaml`) og **tjenestenavnet** (nøglen under `services:`). I lektionen er de `dev-onboarding` for begge. Kommandoerne `azd ai agent` bruger tjenestenavnet. azd stopper med `no azure.ai.agent service named '<agent-name>' found in azure.yaml` hvis du angiver et agentnavn, der er forskelligt fra tjenestenavnet. Anmodnings-URL'erne nedenfor bruger agentnavnet.
-- Det **seneste velfungerende versionsnummer**. er angivet i joboversigten for den fejlbehæftede kørsel som `Previous version`. Du kan også finde det i Foundry-portalen.
-- azd-miljøet for det trin, du retter, oprettet med `azd env new` eller valgt med `azd env select <environment>`, samt indloggede legitimationsoplysninger til projektet.
+- Agentens **agentnavn** (tjenestens `name` i `azure.yaml`) og **tjenestenavn** (nøglen under `services:`). I lektionen er de `dev-onboarding` for begge. Kommandoerne bruger tjenestenavnet. azd stopper med `azd ai agent` når du angiver et agentnavn, der er forskelligt fra tjenestenavnet. Anmodnings-URL'erne nedenfor bruger agentnavnet. `no azure.ai.agent service named '<agent-name>' found in azure.yaml` The request URLs below use the agent name.
+- Det **seneste versionsnummer, der virkede**. Jobsammendraget for det mislykkede kørselsforsøg angiver det som `Previous version`. Du kan også finde det i Foundry-portalen.
+- azd-miljøet for det trin, du retter, oprettet med `azd env new` eller valgt med `azd env select <environment>`, samt legitimationsoplysninger til projektet, som du er logget ind med.
 
-## 1. Fastgør endpointet til den velfungerende version
+## 1. Peg endpointet på den gode version
 
-Endpointet betjener den nyeste version, medmindre en versionsvælger angiver andet. Føj en vælger til tjenesten i `azure.yaml`. Brug et bogstaveligt versionsnummer, en enkelt regel og 100 procent af trafikken. azd udvider ikke `${VAR}` referencer i denne blok.
+Endpointet viser den nyeste version, medmindre en versionsvælger angiver noget andet. Tilføj en vælger til tjenesten i `azure.yaml`. Brug et versionsnummer skrevet direkte, én enkelt regel og 100 procent af trafikken. azd udvider ikke `${VAR}` referencer inde i denne blok.
 
 ```yaml
 services:
@@ -33,17 +33,17 @@ Anvend ændringen. Dette opretter ikke en ny version:
 azd ai agent endpoint update dev-onboarding --force --no-prompt
 ```
 
-Pipelinens **Gendan den forrige version** trin gør automatisk det samme, hvis et trin efter promoveringen mislykkes, og viser en advarsel. Dette trin gendanner kun den forrige version. Det sletter aldrig kandidaten.
+pipelineens **Gendan den forrige version** trin gør det samme automatisk, når et trin efter promoveringen mislykkes, og viser en advarsel. Dette trin gendanner kun den forrige version. Det sletter aldrig kandidatversionen.
 
-## 2. Kontrollér, hvilken version endpointet betjener
+## 2. Kontrollér, hvilken version endpointet viser
 
-Læs vælgeren tilbage. Outputtet skal vise én regel for den velfungerende version med 100 procent:
+Læs vælgeren tilbage. Outputtet skal vise én regel for den gode version med 100 procent:
 
 ```bash
 azd ai agent endpoint show dev-onboarding -o json
 ```
 
-Bekræft det derefter med en faktisk anmodning. Send én **uden** en session, fordi en session, der er fastgjort til en version, forbliver på den version, mens dens beregningsressourcer kører. Svaret angiver den version, der besvarede anmodningen, i `agent_reference.version`:
+Bekræft derefter med en rigtig anmodning. Send én **uden** en session, da en session, der er fastgjort til en version, bliver på den version, mens dens beregningsressourcer kører. Svaret angiver versionen, der svarede, i `agent_reference.version`:
 
 **bash**
 
@@ -66,24 +66,24 @@ $reply = Invoke-RestMethod -Method Post -Uri $uri -Headers @{ Authorization = "B
 $reply.agent_reference.version
 ```
 
-Afspil til sidst smoke-testene på samme måde, som pipelinen gør ([Lektionens trin 2](README.md#step-2-replay-the-smoke-cases)). De angiver ingen version, så de tester den rute, dine klienter bruger.
+Afspil til sidst smoke-testene på samme måde som pipelinen gør i ([lektionens trin 2](README.md#step-2-replay-the-smoke-cases)). De sender ingen version, så de tester den rute, dine klienter bruger.
 
-## 3. Forstå, hvem der stadig bruger den fejlbehæftede version
+## 3. Forstå, hvem der stadig bruger den dårlige version
 
-- **Nye anmodninger** følger endpointet, så de når frem til den velfungerende version, så snart opdateringen lykkes.
-- **Sessioner, der er fastgjort til en version** fortsætter med at køre på den. Når timeouten for inaktivitet (15 minutter som standard) er gået, genoptages sessionen med den version, endpointet peger på.
+- **Nye anmodninger** følger endpointet, så de når frem til den gode version, så snart opdateringen er gennemført.
+- **Sessioner, der er fastgjort til en version,** fortsætter med at bruge den. Når timeouten for inaktivitet (15 minutter som standard) er gået, fortsætter en sådan session på endpointets version.
 
 ## 4. Ret det permanent
 
 En ny fastgørelse er en midlertidig løsning. Når du kender årsagen, skal du levere rettelsen gennem pipelinen:
 
-1. Rul ændringen tilbage, eller ret den på `main`. Pipelinen udruller derefter en **ny** version, fastgør produktionen til den version, der aktuelt er live, udfører smoke-tests af kandidaten og promoverer den efter godkendelse.
-2. Kør ikke workflowkørslen for en ældre commit igen. Dens første trin stopper med vilje, når `main` der findes en nyere commit, så en forældet kørsel aldrig kan overskrive en nyere udgivelse.
-3. Skriv versionsnummeret og årsagen i udgivelsesregistreringen (pull requesten eller et issue). En manuel fastgørelse gemmes ikke i git, fordi pipelinen kun redigerer `azure.yaml` i runnerens kopi.
+1. Fortryd eller ret ændringen på `main`. Pipelinen udruller derefter en **ny** version, fastgør produktionen til den version, der er aktiv på det tidspunkt, smoke-tester kandidaten og promoverer den efter godkendelse.
+2. Kør ikke workflowkørslen for en ældre commit igen. Dens første trin stopper med vilje, når `main` har en nyere commit, så en forældet kørsel aldrig kan overskrive en nyere udgivelse.
+3. Skriv versionsnummeret og årsagen i udgivelsesposten (pull requesten eller en sag). En manuel genfastgørelse gemmes ikke i git, fordi pipelinen kun redigerer `azure.yaml` i runnerens kopi.
 
-## Slet kun en fejlbehæftet version som oprydning
+## Slet kun en dårlig version som oprydning
 
-Sletning af en version er ikke en tilbagerulning, fordi det ikke ændrer, hvilken version endpointet betjener. Når endpointet er fastgjort sikkert, og versionen ikke længere er nødvendig, skal du kun slette den pågældende version:
+Sletning af en version er ikke en tilbagerulning, da det ikke ændrer, hvilken version endpointet viser. Når endpointet er sikkert fastgjort, og versionen ikke længere er nødvendig, skal du kun slette den version:
 
 ```bash
 azd ai agent delete dev-onboarding --version 4 --force --no-prompt
@@ -91,19 +91,19 @@ azd ai agent delete dev-onboarding --version 4 --force --no-prompt
 
 Uden `--version`sletter kommandoen hele agenten og alle dens versioner. `--force` afslutter aktive sessioner og er påkrævet som samtykke, når du kører med `--no-prompt`.
 
-## Når ruten ikke ændres
+## Når ruten ikke ændrer sig
 
 | Symptom | Sandsynlig årsag | Hvad du skal gøre |
 | --- | --- | --- |
-| `endpoint update` beder dig om at bekræfte en ændring | azd beder om samtykke til en ikke-bagudkompatibel ændring. `--force` springer bekræftelsen over. | Læs meddelelsen, og angiv derefter `--force` hvis ændringen er den, du ønsker. |
-| `endpoint show` viser stadig den fejlbehæftede version | Reglen blev ikke gemt i den `azure.yaml` som azd læste. | Kontrollér, at du er i agentmappen, og at tjenestenavnet stemmer. Opdatér derefter igen. |
-| Anmodninger kommer stadig fra den fejlbehæftede version | Kaldet bruger en session, der er fastgjort til den version. | Start en ny session, eller vent, til timeouten for inaktivitet udløber. |
-| `azd ai agent show` mislykkes | Den læser værdier, som `azd deploy` skriver til azd-miljøet, og dette miljø indeholder endnu ingen værdier. | Brug `azd ai agent endpoint show`. Det fungerer i et nyt miljø. |
+| `endpoint update` beder dig bekræfte en ændring | azd beder om samtykke til en ændring, der kan medføre brud. `--force` springer bekræftelsen over. | Læs meddelelsen, og angiv derefter `--force` hvis ændringen er den, du har til hensigt at foretage. |
+| `endpoint show` viser stadig den dårlige version | Reglen blev ikke gemt i den `azure.yaml` som azd læste. | Kontrollér, at du står i agentmappen, og at tjenestenavnet stemmer. Opdatér derefter igen. |
+| Anmodninger kommer stadig fra den dårlige version | Kaldende part bruger en session, der er fastgjort til den version. | Start en ny session, eller vent, indtil timeouten for inaktivitet udløber. |
+| `azd ai agent show` mislykkes | Den læser værdier, som `azd deploy` skriver til azd-miljøet, og dette miljø har endnu ingen værdier. | Brug `azd ai agent endpoint show`. Det fungerer i et nyt miljø. |
 | Pipelinen gendannede ikke versionen | Fejlen opstod før promoveringen, så produktionen blev aldrig flyttet. | Du behøver ikke gøre noget. Kontrollér endpointet for en sikkerheds skyld. |
 
 ## Se også
 
-- [Lektion 13: Udrul agenter med CI/CD](README.md)
+- [Lektion 13: Udrul agenter med CI//CD](README.md)
 - [Administrer hostede agenter](https://learn.microsoft.com/azure/foundry/agents/how-to/manage-hosted-agent)
 - [Promovér hostede agenter til produktion med Azure Developer CLI](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent-production)
 

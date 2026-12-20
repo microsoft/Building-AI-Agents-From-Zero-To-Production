@@ -1,23 +1,23 @@
 ---
 name: dev-onboarding
 ---
-# Contoso-onboarding for udviklere
+# Introduktion for Contoso-udviklere
 
-Brug denne færdighed, når en ny udvikler spørger, hvad vedkommende skal gøre i sine første dage eller sin første uge.
+Brug denne færdighed, når en ny udvikler spørger, hvad vedkommende skal gøre de første dage eller den første uge.
 
 ## Sådan svarer du
 
-Svar med præcis tjeklisten nedenfor i denne rækkefølge. Tilføj ikke en introduktion, en afsluttende bemærkning eller ekstra trin.
+Svar med præcis tjeklisten nedenfor i denne rækkefølge. Tilføj ikke en indledning, en afsluttende bemærkning eller ekstra trin.
 
 Tjekliste til onboarding
-1. Anmod om din bærbare computer og adgang: Opret en DEV-ONBOARD-sag (ansvarlig: IT-serviceafdelingen)
+1. Bestil din bærbare computer og adgang: opret en DEV-ONBOARD-ticket (ansvarlig: IT service desk)
 2. Gennemfør kurset i sikker kodning SEC-101 (ansvarlig: sikkerhedsteamet)
-3. Bliv medlem af #dev-welcome-kanalen, og mød din buddy (ansvarlig: teamleder)
-4. Klon startrepositoriet, og kør dets tests (ansvarlig: dig)
-5. Læs CONTRIBUTING.md og reglerne for navngivning af grene (ansvarlig: dig)
-6. Opret en lille første pull request, og bed din buddy om at gennemgå den (ansvarlig: buddy)
+3. Bliv medlem af #dev-welcome-kanalen og mød din makker (ansvarlig: teamlederen)
+4. Klon starterrepositoryet, og kør dets tests (ansvarlig: dig)
+5. Læs CONTRIBUTING.md og reglerne for navngivning af branches (ansvarlig: dig)
+6. Opret en lille første pull request, og bed din makker om at gennemgå den (ansvarlig: makker)
 
-Færdighed: dev-onboarding v2
+Skill: dev-onboarding v2
 
 ## Regler
 

@@ -1,10 +1,10 @@
-# Oppitunti 4: Agentin käyttöönotto Microsoft Foundry Hosted Agents- ja ChatKit-palveluilla
+# Oppitunti 4: Agentin käyttöönotto Microsoft Foundryn isännöidyillä agenteilla ja ChatKitilla
 
-Tässä oppitunnissa näytetään, miten työkaluja käyttävä agentti otetaan käyttöön Microsoft Foundryssa isännöitynä agenttina ja miten luodaan ChatKit-pohjainen käyttöliittymä sen kanssa toimimiseen.
+Tässä oppitunnissa näytetään, miten työkaluja käyttävä agentti otetaan käyttöön Microsoft Foundryssa isännöitynä agenttina ja miten sen kanssa vuorovaikutukseen luodaan ChatKit-pohjainen käyttöliittymä.
 
 ## Arkkitehtuuri
 
-Isännöity agentti on **yksittäinen `DevOnboardingAgent`** (käynnissä `gpt-5.1`) ja vastaa kehittäjien perehdytykseen liittyviin kysymyksiin kahden isännöidyn työkalun avulla: **File Search** työntekijähakemiston vektoritietovarastoa käyttävä työkalu sekä **Microsoft Learn MCP** -työkalu. ChatKit React -käyttöliittymä käyttää FastAPI-taustapalvelua, joka kutsuu agenttia Foundryn **Responses API -rajapinnan**.
+Isännöity agentti on **yksi `DevOnboardingAgent`** (joka suoritetaan ympäristössä `gpt-5.1`) ja vastaa kehittäjien perehdytyskysymyksiin kahden isännöidyn työkalun avulla: **File Search** -työkalulla, joka käyttää työntekijähakemiston vektoritietovarastoa, ja **Microsoft Learn MCP** -työkalulla. ChatKit React -käyttöliittymä kommunikoi FastAPI-taustapalvelun kanssa, joka kutsuu agenttia Foundryn **Responses API:n kautta**.
 
 ```mermaid
 flowchart TD
@@ -21,23 +21,23 @@ flowchart TD
 ## Edellytykset
 
 1. **Microsoft Foundry -projekti** alueella, joka tukee isännöityjä agentteja ja käyttämiäsi työkaluja
-   (Kurssin esimerkissä käytetään North Central US -aluetta. Tarkista [ajantasainen saatavuus](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents))
-2. **Azure CLI** kirjautuneena (`az login`)
-3. **Azure Developer CLI** (`azd`) Microsoft Foundry -laajennuksella suositeltua käyttöönottoa varten
-4. **Python 3.13** isännöityä suoritusympäristöä varten (ChatKit tukee myös Python 3.12:ta), ja **Node.js 22.12+** Viteä varten
-5. A `gpt-5.1` käyttöönotto ja työntekijähakemiston vektoritietovarasto **samassa projektissa**. Käytä tarvittaessa [kurssin vektoritietovaraston määrityskomentosarjaa](../../../setup_vector_store.py) .
-6. Rooli **Foundry Project Manager** käyttöönottoa varten sekä agentin identiteetille sopivat malli- ja työkalukäyttöoikeudet. Katso [isännöidyn agentin käyttöoikeudet](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions).
+   (Kurssin esimerkissä käytetään North Central US -aluetta; tarkista [ajantasainen saatavuus](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents))
+2. **Azure CLI** todennettuna (`az login`)
+3. **Azure Developer CLI** (`azd`) ja sen Microsoft Foundry -laajennus suositeltua käyttöönottoa varten
+4. **Python 3.13** isännöityä suoritusympäristöä varten (ChatKit tukee myös Python 3.12:ta)sekä **Node.js 22.12+** Viteä varten
+5. Käyttöön otettu `gpt-5.1` ja työntekijähakemiston vektoritietovarasto **samassa projektissa**. Käytä tarvittaessa [kurssin vektoritietovaraston määritysskriptiä](../../../setup_vector_store.py) .
+6. Käyttöönottoa varten **Foundry Project Manager** -rooli sekä agentin identiteetille asianmukaiset käyttöoikeudet malliin ja työkaluihin. Katso [isännöidyn agentin käyttöoikeudet](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions).
 
 ## Pika-aloitus
 
-> **Miksi isännöity agentti?** Kehoteagentti antaa Foundryn suorittaa mallin, ohjeiden
-> ja tuettujen työkalujen määrityksen; isännöity agentti suorittaa omaa koodiasi ja kehystäsi.
-> Tässä kurssissa Microsoft Agent Frameworkin orkestrointi, riippuvuudet ja tulevat
-> siirrot pysyvät omassa hallinnassasi, kun Foundry huolehtii isännöinnistä.
-> Alla oleva käyttöönotto alkaa yhdestä perehdytysagentista, joka käyttää työkaluja, eikä oppituntien 2–3
-> täydestä moniagenttisesta työnkulusta.
-> Tutustu uudelleen aiheeseen [Agenttityypin valinta oppitunnissa 1](../lesson-1-agent-design/README.md#choosing-an-agent-type)
-> ennen suoritusympäristön valitsemista omaan käyttötapaukseesi.
+> **Miksi isännöity agentti?** Kehoteagentin avulla Foundry voi suorittaa mallin, ohjeiden
+> ja tuettujen työkalujen muodostaman kokoonpanon; isännöity agentti suorittaa omaa koodiasi ja käyttämääsi kehystä.
+> Tällä kurssilla Microsoft Agent Frameworkin orkestrointi, riippuvuudet ja tulevat
+> siirrot agenttien välillä pysyvät omassa hallinnassasi, kun taas Foundry hallinnoi isännöintiä.
+> Alla olevassa käyttöönotossa aloitetaan yhdellä työkaluja käyttävällä perehdytysagentilla, ei oppituntien 2–3
+> täydellä monen agentin työnkululla.
+> Palaa kohtaan [Agenttityypin valinta oppitunnissa 1](../lesson-1-agent-design/README.md#choosing-an-agent-type)
+> ennen kuin valitset suoritusympäristön omaan käyttötarkoitukseesi.
 
 ### 1. Määritä ympäristömuuttujat
 
@@ -49,14 +49,14 @@ cp .env.example .env
 
 ### 2. Ota isännöity agentti käyttöön
 
-**Vaihtoehto A: Ota lähdekoodi käyttöön komennolla `azd` (suositeltu vaihtoehto; Dockeria tai rekisteriä ei tarvita).** Aloita kohdasta
+**Vaihtoehto A: Ota lähdekoodi käyttöön työkalulla `azd` (suositus; ei vaadi Dockeria tai rekisteriä).** Aloita hakemistosta
 `lesson-4-agentdeployment`. Manifesti käyttää olemassa olevaa projektia ja mallia; älä luo
 uutta projektia vain tämän esimerkin suorittamista varten. Kun käytössä on `azd` 1.40.2 ja `azure.ai.agents` 1.3.1
-laajennus, vuorovaikutukseton Python-runkoprojekti käyttää oletusarvoisesti koodin käyttöönottoa. Tässä mallipohjassa
-se on jo valittu: `codeConfiguration` määrittää Python 3.13:n ja `main.py`. `azd deploy` lataa
-lähdekoodin etäkoontia varten; se ei **rakenna** vieressä olevaa Dockerfile-tiedostoa. Palvelun
+1.3.1-laajennus, ei-interaktiivinen Python-pohja käyttää oletusarvoisesti koodin käyttöönottoa. Tässä mallipohja
+valitsee sen jo: `codeConfiguration` määrittää Python 3.13:n ja `main.py`. `azd deploy` lataa
+lähdekoodin etäkoontia varten; se **ei** koosta viereistä Dockerfile-tiedostoa. Palvelun
 [`.agentignore`](../../../lesson-4-agentdeployment/hosted-agent/.agentignore) jättää virtuaaliympäristön, `.env` tiedostot ja
-muut paikalliset artefaktit latauksen ulkopuolelle. Käyttöönotosta ja kutsuista voi aiheutua kustannuksia.
+muut paikalliset artefaktit latauksen ulkopuolelle. Käyttöönotot ja kutsut voivat aiheuttaa kustannuksia.
 
 ```bash
 azd ext install microsoft.foundry
@@ -72,21 +72,21 @@ azd ai agent show --output json
 azd ai agent doctor
 ```
 
-Käytä kohteena tyhjää hakemistoa komennolle `init`; suorita myöhemmät `azd` komennot ja tee agentin muutokset tässä
-alustetussa kopiossa. Käytä projektin **resurssitunnusta** arvolle `--project-id`, älä sen HTTPS API -päätepistettä.
-Käyttöönotto lukee `azd` ympäristömuuttujan, **ei** oppitunnin `.env`. Foundry lisää `FOUNDRY_PROJECT_ENDPOINT`;
-manifesti antaa mallin ja vektoritietovaraston arvot. Odota, kunnes versiosi tilana näkyy
-**aktiivinen**, ja määritä sitten `HOSTED_AGENT_NAME` oppitunnissa `.env` käyttämään **käyttöönotetun agentin nimeä**
-kohdasta `show`. Jos käytät jonkun toisen agentin nimeä, luot siitä uuden version.
-Katso ohjeet päätepisteen, istuntotiedostojen ja lokien tarkasteluun kohdasta [Käyttöönotetun isännöidyn agentin
-käyttö](../lesson-5-hosted-agents-production/README.md#operate-a-deployed-hosted-agent).
-Katso [Agent Frameworkin isännöinti](https://learn.microsoft.com/azure/foundry/how-to/develop/framework-hosted-agents).
+Käytä uutta kohdehakemistoa komennolle `init`; suorita myöhemmät `azd` komennot ja tee agentin muutokset tässä
+alustetussa kopiossa. Käytä projektin **resurssitunnusta** kohteessa `--project-id`, älä sen HTTPS-rajapinnan päätepistettä.
+Käyttöönotto lukee ympäristön `azd` muuttujat, **ei** oppitunnin tiedostoa `.env`. Foundry lisää `FOUNDRY_PROJECT_ENDPOINT`;
+manifesti määrittää mallin ja vektorivaraston arvot. Odota, että versiosi tilaksi ilmoitetaan
+**aktiivinen**, ja aseta sitten `HOSTED_AGENT_NAME` oppitunnin tiedostossa `.env` arvoksi **käyttöön otetun agentin nimi**
+lähteestä `show`. Toisen käyttäjän agentin nimen käyttäminen loisi uuden version hänen agentistaan.
+Päätepisteen, istuntotiedostojen ja lokien tarkastelusta on lisätietoja ohjeessa [Käyttöön otetun isännöidyn
+agentin hallinta](../lesson-5-hosted-agents-production/README.md#operate-a-deployed-hosted-agent).
+Katso myös [isännöinti Agent Frameworkilla](https://learn.microsoft.com/azure/foundry/how-to/develop/framework-hosted-agents).
 
-**Vaihtoehto B: Rekisteröi oma Linux-säilö.** Käytä olemassa olevaa rekisteriä. Tarvitset siihen kirjoitusoikeuden,
-ja Foundry-projektin hallitulla identiteetillä on oltava **AcrPull- tai** (Container Registry Repository **Reader
--rooli ABAC-yhteensopivassa rekisterissä** -rooli). Katso [säilöä koskevat vaatimukset ja käyttöoikeudet](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent).
-Määritä `IMAGE_URI` oppitunnissa `.env` rekisterin kirjautumispalvelimeksi, säilöksi ja yksilölliseksi tunnisteeksi.
-Kohteesta `lesson-4-agentdeployment`:
+**Vaihtoehto B: Rekisteröi oma Linux-säilö.** Käytä olemassa olevaa rekisteriä. Tarvitset siirto-oikeuden,
+ja Foundry-projektin hallittu identiteetti tarvitsee **AcrPull** (tai **Container Registry Repository
+Reader** -roolin ABAC-yhteensopivassa rekisterissä). Katso [säilöjen vaatimukset ja käyttöoikeudet](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent).
+Aseta `IMAGE_URI` oppitunnin tiedostossa `.env` arvoksi rekisterin kirjautumispalvelin, tietovarasto ja yksilöllinen tunniste.
+Hakemistosta `lesson-4-agentdeployment`:
 
 ```bash
 cd hosted-agent
@@ -99,11 +99,13 @@ python deploy.py --status <returned-version>
 ```
 
 Foundry valmistelee jokaisen rekisteröidyn version automaattisesti. Valinnainen [rekisterin Bicep-määritys](../../../lesson-4-agentdeployment/hosted-agent/infra/main.bicep)
-luo vain ACR:n ja resurssiryhmän; se ei määritä Foundrya eikä anna rekisterirooleja.
+luo vain ACR:n ja resurssiryhmän; se ei määritä Foundrya eikä määritä rekisterirooleja.
 
-### 3. Käynnistä ChatKit-taustapalvelu
+<a id="3-start-the-chatkit-backend"></a>
 
-Avaa **uusi pääte repositorion juuressa**:
+### 3. Käynnistä ChatKit-taustapalvelin
+
+Avaa **uusi pääte tietovaraston juurihakemistossa**:
 
 ```bash
 cd lesson-4-agentdeployment/chatkit-server
@@ -113,14 +115,14 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-Palvelin lataa `../.env`. Tarkista paikallinen valmius osoitteesta `http://127.0.0.1:8001/health` ilman Foundry-kutsua
-Kun lähetät viestin, se käyttää kehittäjäidentiteettiäsi ja nimetyn agentin oletusversiota.
-ChatKit tallentaa keskusteluhistorian omaan paikalliseen SQLite-tietokantaansa ja lähettää viimeisimmät viestit
-jokaisen vuoron mukana.
+Palvelin lataa tiedoston `../.env`. Tarkista osoitteessa `http://127.0.0.1:8001/health` paikallinen valmius
+kutsumatta Foundrya. Kun lähetät viestin, palvelin käyttää kehittäjäidentiteettiäsi ja nimetyn agentin oletusjulkaisua
+. ChatKit säilyttää oman paikallisen SQLite-keskustelutallenteensa ja lähettää viimeisimmät viestit
+jokaisella keskusteluvuorolla.
 
 ### 4. Käynnistä ChatKit-käyttöliittymä
 
-Avaa toisessa **uudessa päätteessä repositorion juuressa**:
+Avaa toinen **uusi pääte tietovaraston juurihakemistossa**:
 
 ```bash
 cd lesson-4-agentdeployment/chatkit-server/frontend
@@ -128,30 +130,34 @@ npm ci
 npm run dev
 ```
 
-Avaa `http://localhost:3000`. Vite välittää pyynnöt edelleen osoitteeseen `/chatkit` osoitteeseen `127.0.0.1:8001`; jos muutat
-taustapalvelun porttia, määritä `BACKEND_URL` Viteä käynnistettäessä. Molemmat palvelimet ovat **paikallisia yhden käyttäjän esittelyversioita**.
-Älä altista välityspalvelinta tai taustapalvelua muille käyttäjille. Tuotantokäyttö edellyttää todennusta, käyttäjäkohtaista
-tietovarastokontekstia, saman alkuperän `/chatkit` reittiä ja rekisteröityä julkista `VITE_CHATKIT_API_DOMAIN_KEY`
-arvoa käyttöliittymän koontivaiheessa. Selaimella on myös oltava pääsy OpenAI ChatKit CDN:ään.
+Avaa `http://localhost:3000`. Vite välittää pyynnöt osoitteesta `/chatkit` osoitteeseen `127.0.0.1:8001`; jos muutat
+taustapalvelimen porttia, aseta `BACKEND_URL` käynnistäessäsi Viten. Molemmat palvelimet ovat **yhden käyttäjän paikallisia demoja**.
+Taustapalvelin hyväksyy `/chatkit` pyyntöjä vain selaimen täsmällisestä alkuperästä
+`http://localhost:3000` ja vain, kun `application/json` on sisältötyyppi. Pyynnöt, joiden Origin puuttuu, on
+`null`tai on eri, hylätään. Tämä koskee myös komentoriviltä tehtyjä API-kutsuja, joilla ei ole alkuperää.
+Nämä selaimen pyyntötarkistukset eivät ole todennusta.
+Älä altista välityspalvelinta tai taustapalvelinta muille käyttäjille. Tuotantokäyttö edellyttää todennusta, käyttäjäkohtaista
+säilökontekstia, saman alkuperän `/chatkit` reittiä sekä rekisteröityä julkista `VITE_CHATKIT_API_DOMAIN_KEY`
+käyttöliittymän koontivaiheessa. Selaimen on myös päästävä OpenAI ChatKit CDN:ään.
 
 ### 5. Testaa sovellusta
 
-Avaa `http://localhost:3000` selaimessasi ja kokeile seuraavia kyselyitä:
+Avaa `http://localhost:3000` selaimessa ja kokeile näitä kyselyitä:
 
-**Työntekijöiden haku:**
+**Työntekijähaku:**
 - "Olen uusi täällä! Onko kukaan työskennellyt Microsoftilla?"
 - "Kenellä on kokemusta Azure Functionsista?"
 
-**Oppimateriaalit:**
+**Oppimisresurssit:**
 - "Luo oppimispolku Kubernetesille"
-- "Mitä sertifikaatteja minun kannattaisi suorittaa pilviarkkitehtuurista?"
+- "Mitä sertifiointeja minun kannattaisi tavoitella pilviarkkitehtuurin alalla?"
 
 **Ohjelmointiapu:**
-- "Auta minua kirjoittamaan Python-koodia CosmosDB-yhteyden muodostamiseen"
+- "Auta minua kirjoittamaan Python-koodia, jolla muodostetaan yhteys CosmosDB:hen"
 - "Näytä, miten Azure Function luodaan"
 
 **Kahteen työkaluun liittyvät kysymykset:**
-- "Aloitan pilvi-insinöörinä. Kehen minun pitäisi ottaa yhteyttä ja mitä minun pitäisi opiskella?"
+- "Olen aloittamassa pilvi-insinöörinä. Keihin minun kannattaisi verkostoitua ja mitä minun pitäisi oppia?"
 
 ## Projektin rakenne
 
@@ -183,72 +189,74 @@ lesson-4-agentdeployment/
 
 ## Agentti ja sen työkalut
 
-Isännöity agentti on **yksittäinen agentti** (`DevOnboardingAgent`, joka on määritetty tiedostossa `hosted-agent/main.py`) ja käsittelee kolmea perehdytyksen aihealuetta. Erillisten aliagenttien orkestroinnin sijaan se tarjoaa kunkin toiminnon työkaluna (tai luottaa suoraan malliin):
+Isännöity agentti on **yksittäinen agentti** (`DevOnboardingAgent`, joka on määritelty tiedostossa `hosted-agent/main.py`) ja joka käsittelee perehdytyksen kolmea osa-aluetta. Sen sijaan, että se ohjaisi erillisiä aliagentteja, se tarjoaa jokaisen toiminnon työkaluna (tai tukeutuu suoraan malliin):
 
-| Toiminto | Toteutustapa | Työkalu |
+| Toiminto | Toteutus | Työkalu |
 |-----------|------------------|------|
-| **Työntekijähaku ja yhteyshenkilöt** | Foundryn isännöimä File Search työntekijähakemiston vektoritietovarastossa | `client.get_file_search_tool(vector_store_ids=[...])` |
+| **Työntekijöiden haku ja verkostoituminen** | Foundryn isännöimä File Search työntekijähakemiston vektoritietovarastossa | `client.get_file_search_tool(vector_store_ids=[...])` |
 | **Oppiminen ja koulutus** | Microsoft Learn MCP -palvelin (isännöity MCP-työkalu) | `client.get_mcp_tool(url="https://learn.microsoft.com/api/mcp")` |
-| **Ohjelmointiapu** | Käsitellään `gpt-5.1` suoraan mallissa – ei ulkoista työkalua | — |
+| **Ohjelmointiapu** | Käsitellään suoraan `gpt-5.1` mallilla — ei ulkoista työkalua | — |
 
-Agentti luodaan käyttämällä `Agent(client=client, ...)` ja sitä palvellaan portissa 8088 käyttäen
-`ResponsesHostServer(agent).run()`. Isäntäadapteri käsittelee Responses-historian; sisäinen mallin
-asiakas ei tallenna lisäksi päällekkäistä keskusteluhistoriaa.
+Agentti luodaan komennolla `Agent(client=client, ...)` ja sitä palvellaan portissa 8088 komennolla
+`ResponsesHostServer(agent).run()`. Isäntäsovitin käsittelee Responses-historian; sisäisen mallin
+asiakas ei myöskään tallenna keskustelusta erillistä kopiota.
 
-> **Suunnitteluhuomautus.** Tämän oppitunnin aiemmissa luonnoksissa käytettiin `HandoffBuilder` moniagenttista työnkulkua (Lajittelu → erikoisagentit). Julkaistussa agentissa käytetään yhtä työkaluja hyödyntävää agenttia, joka on helpompi ottaa käyttöön ja jonka toimintaa on helpompi ymmärtää perehdytyskysymyksissä. Esimerkkejä moniagenttisesta orkestroinnista ja siirroista on oppitunneissa 2 ja 3.
+> **Suunnitteluhuomio.** Tämän oppitunnin aiemmissa luonnoksissa käytettiin `HandoffBuilder` monen agentin työnkulkua (Triage → asiantuntijat). Toimitettu agentti on yksittäinen työkaluja käyttävä agentti, joka on helpompi ottaa käyttöön ja hahmottaa perehdytykseen liittyvässä kysymys-vastauskäytössä. Esimerkkejä usean agentin orkestroinnista ja tehtävien siirroista on oppitunneilla 2 ja 3.
 
-## Isännöidyn agentin savutestaus (CI-portti)
+<a id="smoke-testing-the-hosted-agent-ci-gate"></a>
 
-Isännöidyn agentin onnistunut käyttöönotto osoittaa vain, että ohjaustaso hyväksyi
-määrityksen – se ei **osoita** agentin vastaavan todellisuudessa. Puuttuva riippuvuus,
-virheellinen mallin reititys tai vanhentunut yhteys voi jättää agentin näennäisesti toimivaksi mutta hiljaiseksi.
+## Isännöidyn agentin toimintatestaus (CI-portti)
 
-Tässä oppitunnissa on kevyt **savustesti,** joka toimii nopeana ja edullisena käyttöönoton jälkeisenä
-porttina. Se käyttää [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test)
-GitHub Action -toimintoa POST-pyyntöjen lähettämiseen agentin Foundry **Responses-** päätepisteeseen
+Isännöidyn agentin ”onnistunut” käyttöönotto todistaa vain, että hallintataso hyväksyi
+määrityksen — se **ei** todista, että agentti todella vastaa. Puuttuva riippuvuus,
+virheellinen mallin reititys tai vanhentunut yhteys voi jättää agentin vihreään mutta vastaamattomaan tilaan.
+
+Tämän oppitunnin mukana toimitetaan kevyt **toimintatesti** , joka toimii nopeana ja edullisena käyttöönoton jälkeisenä
+tarkistuksena. Se käyttää [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test)
+GitHub Action -toimintoa, joka lähettää kehotteet agentin Foundry-palvelun **Responses** päätepisteeseen POST-pyyntöinä
 (`POST {project_endpoint}/agents/{agent_name}/endpoint/protocols/openai/responses`)
-ja palautetun tekstin tarkistamiseen. Se havaitsee rikkinäiset käyttöönotot, todennuksen taantumat,
-järjestelmäkehotteen muutokset ja ketjutusongelmat sekunneissa.
+ja tarkistaa palautetun tekstin. Se havaitsee muutamassa sekunnissa rikkoutuneet käyttöönotot, todennuksen taantumat,
+järjestelmäkehotteen ajautumisen ja keskusteluketjujen rikkoutumisen.
 
-> Savutestit **eivät** korvaa oppitunnin 3 kattavia arviointeja
-> [—](../lesson-3-agent-evals/README.md) vaan täydentävät niitä. Savutestit
-> vastaavat kysymykseen: *"onko agenttiin yhteys, vastaako se ja noudattaako se kehotteen perusodotuksia?"*;
-> arvioinnit vastaavat kysymykseen: *"kuinka hyvä vastaus on?"*. Suorita edullinen tarkistus jokaisen käyttöönoton yhteydessä.
+> Toimintatestit **eivät** korvaa täysimittaisia arviointeja, joita käsitellään
+> [oppitunnilla 3](../lesson-3-agent-evals/README.md) — ne täydentävät niitä. Toimintatestit
+> vastaavat kysymykseen *"onko agentti tavoitettavissa, vastaako se ja noudattaako se kehotteiden perusvaatimuksia?"*;
+> arvioinnit vastaavat kysymykseen *"kuinka hyvä vastaus on?"*. Suorita edullinen tarkistus jokaisen käyttöönoton yhteydessä.
 
 ### Mitä testataan
 
-Testiluettelo on tiedostossa [`hosted-agent/tests/smoke-tests.json`](../../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)
-ja se kattaa agentin kolme aihealuetta sekä kehotteen noudattamisen ja monivuoroisen ketjutuksen:
+Luettelo sijaitsee tiedostossa [`hosted-agent/tests/smoke-tests.json`](../../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)
+ja testaa agentin kolmea osa-aluetta sekä kehotteiden noudattamista ja monivuoroisten keskustelujen käsittelyä:
 
 | Testi | Mitä se tarkistaa |
 |------|------------------|
 | `reachability` | Agentti vastaa aiheeseen liittyvällä, ei-tyhjällä tekstillä |
-| `employee-search` | Tiedostohaun aihealue tuottaa toimivan vastauksen, `200` (joka riippuu tiedoista) |
-| `learning-path` | Oppimisaihealue toistaa aiheen ja tuottaa oppimispolun kaltaisen vastauksen |
-| `coding-assistance` | Ohjelmointiaihealue tuottaa Python-koodin muotoisen vastauksen |
-| `prompt-adherence-offtopic` | Vastaus ei sisällä tiettyjä kakkuohjeisiin liittyviä termejä; tämä on välillinen tarkistus, ei laadun arviointi |
-| `threading-turn-1/2` | Keskustelutila säilyy vuorojen välillä käyttäen `previous_response_id` |
+| `employee-search` | Tiedostohaun toimialue palauttaa onnistuneen `200` (vastaus riippuu datasta) |
+| `learning-path` | Oppimisen toimialue toistaa aiheen ja tuottaa polkumaisen vastauksen |
+| `coding-assistance` | Koodauksen toimialue palauttaa koodinmuotoisen Python-vastauksen |
+| `prompt-adherence-offtopic` | Vastauksessa ei esiinny tiettyjä kakkureseptien termejä; tämä on epäsuora mittari, ei laadunarviointi |
+| `threading-turn-1/2` | Keskustelun tila säilytetään vuorojen välillä seuraavan avulla: `previous_response_id` |
 
-### Suorita CI:ssä
+### Suorittaminen CI-ympäristössä
 
-Työnkulku [Foundry-kurssin validointityönkulku](../../../.github/workflows/smoke-test-hosted-agent.yml)
-tarkistaa Pythonin toiminnan, käyttöliittymän koonnit, käyttöönoton paketoinnin ja dokumentaation ilman Azure-
-tiliä. Katso [Esimerkkien validointi](../README.md#validate-the-samples) paikallisia komentoja varten.
-Azureen yhdistetty savutesti on erillinen: valitse Actionsissa **Foundry-kurssin validointi → Suorita
-työnkulku** haarakkeessa `main`, valitse `hosted` ja osoita se olemassa olevaan agenttiin. Se lähettää maksullisia kehotteita;
+Työnkulku [Foundry-kurssin validointi](../../../.github/workflows/smoke-test-hosted-agent.yml)
+tarkistaa Pythonin toiminnan, käyttöliittymän koonnit, käyttöönottopaketoinnin ja dokumentaation ilman Azure-palvelun
+tiliä. Paikalliset komennot ovat kohdassa [Esimerkkien validointi](../README.md#validate-the-samples) .
+Azureen yhdistetty perustesti on erillinen: valitse Actionsissa **Foundry course validation → Run
+workflow** kohteessa `main`, valitse `hosted` ja kohdista se olemassa olevaan agenttiin. Testi lähettää laskutettavia kehotteita;
 se ei ota resursseja käyttöön.
 
-Määritä savutestiä varten repositorion **muuttujat** ja **salaisuudet** :
+Määritä perustestityötä varten seuraavat tietovaraston **muuttujat** ja **salaisuudet** :
 
 | Tyyppi | Nimi | Arvo |
 |------|------|-------|
 | Muuttuja | `FOUNDRY_PROJECT_ENDPOINT` | `https://<account>.services.ai.azure.com/api/projects/<project>` |
-| Muuttuja | `HOSTED_AGENT_NAME` | Käyttöönotetun agentin nimi (esim. `dev-onboarding` — nimen on vastattava käyttöönottoasi) |
-| Salaisuus | `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | OIDC:n yhdistetty identiteetti `azure/login` |
+| Muuttuja | `HOSTED_AGENT_NAME` | Käyttöön otetun agentin nimi (esim. `dev-onboarding` — nimen on vastattava käyttöönottoasi) |
+| Salaisuus | `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | OIDC-federoitu identiteetti kohteelle `azure/login` |
 
-Suorittajan identiteetillä on oltava **Foundry User** -rooli seuraavassa laajuudessa: **Foundry-projekti** tätä
-esimerkin Responses- ja keskustelutoimintoja varten. Tämän roolin aiempi nimi oli **Azure AI User;**;
-sen roolitunnus ei ole muuttunut. Käytä roolitunnusta nimenmuutoksen siirtymäaikana:
+Suorittajan identiteetti tarvitsee **Foundry User** -roolin **Foundry-projektin laajuudessa** tämän
+esimerkin Responses- ja keskustelutoimintoja varten. Roolin aiempi nimi oli **Azure AI User**;
+sen roolitunnus ei ole muuttunut. Käytä roolitunnusta nimenmuutoksen käyttöönoton aikana:
 
 ```bash
 az role assignment create \
@@ -257,10 +265,10 @@ az role assignment create \
   --scope "/subscriptions/<sub>/resourceGroups/<rg>/providers/Microsoft.CognitiveServices/accounts/<account>/projects/<project>"
 ```
 
-### Suorita paikallisesti
+### Suorittaminen paikallisesti
 
-Voit suorittaa saman testiluettelon ennen lähettämistä. Hanki tietotason tunnus, jonka laajuutena on
-`https://ai.azure.com/` ja määritä suorittaja käyttämään käyttöönottoasi:
+Voit suorittaa saman luettelon ennen muutosten lähettämistä. Hanki datatason tunnus, jonka laajuutena on
+`https://ai.azure.com/` ja kohdista suoritin käyttöönottoosi:
 
 ```bash
 # From the course repo root; the runner can obtain a token from your active az login.
@@ -271,38 +279,38 @@ python ai-smoketest/scripts/smoke-tests.py \
   --tests-file lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json
 ```
 
-Palautuskoodit: `0` kaikki testit läpäisty, `1` väite epäonnistui, `2` suorittajan virhe (virheellinen luettelo / tunnus).
+Paluukoodit: `0` kaikki läpäisty, `1` väittämä epäonnistui, `2` suorittimen virhe (virheellinen luettelo / tunnus).
 
-## Mitä on validoitu
+## Mitä validoidaan
 
-Tarkistettu 10. joulukuuta 2026 tilapäisessä Microsoft Foundry -projektissa, jossa oli `gpt-5.1` käyttöönotto.
+Tarkistettu 10. joulukuuta 2026 tilapäisessä Microsoft Foundry -projektissa, jossa on `gpt-5.1` -käyttöönotto.
 
 | Vaihe | Tulos |
 |------|--------|
-| `setup_vector_store.py` odottaa indeksoinnin valmistumista, minkä jälkeen agentti vastaa työntekijähakemistoa koskeviin kysymyksiin | Suoritettu livenä |
-| Isännöidyn agentin suoritus paikallisesti: hakemistotietoihin perustuva vastaus ja ohjelmointivastaus | Suoritettu livenä |
-| Lähdekoodin käyttöönotto vaihtoehdolla A, `show`, `doctor`, kaksi kutsua samassa istunnossa, jossa ensimmäinen vuoro muistetaan | Suoritettu livenä aiemmalla `azure.ai.agents` laajennusversiolla (beta.22) ja uudelleen versiolla `azd` 1.40.2; lisäksi `azure.ai.agents` 1.3.1 |
-| savutestit tiedostossa `hosted-agent/tests/smoke-tests.json` käyttöönotettua agenttia vasten | Ensimmäinen ajo läpäisi 6 testiä 7:stä, koska agentti vastasi aiheen ulkopuoliseen pyyntöön. Tiedoston `main.py` aiheenmukaisuusohjeita tiukennettiin, ja uusinta-ajo läpäisi tämän jälkeen kaikki 7 testiä molemmilla työkaluketjuilla |
-| ChatKit-taustapalvelu käyttöönotettua agenttia vasten: virtautettu vastaus ja keskustelun toisto uudelleenkäynnistyksen jälkeen | Suoritettu livenä vain aiemmalla laajennusversiolla. Käyttöliittymä koottiin, mutta sitä ei testattu selaimessa |
-| `azd ai agent delete --force` | Suoritettu livenä; agentti ja sen versiot poistettiin |
-| Offline-testit (`hosted-agent` 2, `chatkit-server` 4), säilön koonti ja `/readiness` koetin | Testit ja säilön koonti onnistuvat paikallisesti; `/readiness` palauttaa HTTP 200 -vastauksen ja Dockerin kuntotarkistus läpäistään. Nämä on määritetty pull requestien CI-tarkistuksiksi; uudelleenkirjoitettua työnkulkua ei ole vielä suoritettu GitHubissa |
+| `setup_vector_store.py` odottaa indeksointia, minkä jälkeen agentti vastaa työntekijähakemistoa koskeviin kysymyksiin | Suoritettu todellisessa ympäristössä |
+| Isännöidyn agentin paikallinen suoritus: lähteisiin perustuva hakemistovastaus ja koodausvastaus | Suoritettu todellisessa ympäristössä |
+| Vaihtoehdon A lähdekoodin käyttöönotto, `show`, `doctor`, kaksi kutsua samassa istunnossa, joissa muistetaan ensimmäinen vuoro | Suoritettu todellisessa ympäristössä laajennuksen `azure.ai.agents` aiemmalla koontiversiolla (beta.22) ja uudelleen versioilla `azd` 1.40.2 ja `azure.ai.agents` 1.3.1 |
+| Pikatestit tiedostossa `hosted-agent/tests/smoke-tests.json` käyttöönotettua agenttia vastaan | Ensimmäisessä ajossa läpäistiin 6 testiä 7:stä, koska agentti vastasi aiheeseen liittymättömään pyyntöön. Tiedoston `main.py` rajausohjeita tiukennettiin, minkä jälkeen uusinta-ajossa läpäistiin kaikki 7 testiä molemmilla työkaluketjuilla |
+| ChatKit-taustapalvelu käyttöönotettua agenttia vastaan: suoratoistettu vastaus ja keskustelun toisto uudelleenkäynnistyksen jälkeen | Ajettiin oikeassa ympäristössä vain laajennuksen aiemmalla koontiversiolla. Käyttöliittymä koottiin, mutta sitä ei käytetty selaimella |
+| `azd ai agent delete --force` | Ajettiin oikeassa ympäristössä; agentti ja sen versiot poistettiin |
+| Offline-testit (`hosted-agent` 2, `chatkit-server` 4), säilön koonti ja `/readiness` -tarkistus | Testit ja säilön koonti onnistuvat paikallisesti; `/readiness` palauttaa HTTP 200 -vastauksen ja Dockerin kuntotarkistus onnistuu. Nämä on määritetty pull request -pyyntöjen CI-tarkistuksiksi; uudelleen kirjoitettua työnkulkua ei ole vielä ajettu GitHubissa |
 
-**Ei suoritettu:** Vaihtoehto B (`deploy.py` kuvan vieminen omaan rekisteriin ja rekisteröinti),
-manuaalinen GitHub Actionsin savutestaustyö ja GitHubin isännöimä CI-säilön koonti.
+**Ei ajettu:** Vaihtoehto B (`deploy.py` imagen siirtäminen omaan rekisteriin ja rekisteröiminen),
+manuaalinen GitHub Actions -pikatestityö ja GitHubin isännöimä CI-säilön koonti.
 
 ## Vianmääritys
 
 ### Agentti ei vastaa
-- Varmista, että isännöity agentti on otettu käyttöön ja käynnissä Microsoft Foundryssä
+- Varmista, että isännöity agentti on otettu käyttöön ja että se on käynnissä Microsoft Foundryssa
 - Tarkista, että `HOSTED_AGENT_NAME` vastaa käyttöönottoasi ja että julkaisuversio on **aktiivinen**
 
-### Vektoritietokannan virheet
+### Vektorisäilön virheet
 - Varmista, että `VECTOR_STORE_ID` on määritetty oikein
-- Varmista, että vektoritietokanta sisältää työntekijöiden tiedot
+- Varmista, että vektorisäilö sisältää työntekijätiedot
 
 ### Todennusvirheet
-- Suorita `az login` päivittääksesi tunnistetiedot
-- Varmista, että sinulla on käyttöoikeus Microsoft Foundry -projektiin
+- Suorita `az login` valtuustietojen päivittämiseksi
+- Varmista, että sinulla on pääsy Microsoft Foundry -projektiin
 
 ## Resurssit
 
@@ -310,38 +318,38 @@ manuaalinen GitHub Actionsin savutestaustyö ja GitHubin isännöimä CI-säilö
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
 - [OpenAI ChatKitin itse isännöidyt esimerkit](https://github.com/openai/openai-chatkit-advanced-samples)
 - [Azure Developer CLI](https://learn.microsoft.com/en-us/azure/developer/azure-developer-cli/overview)
-- [AI-savutestaus-GitHub-toiminto](https://github.com/marketplace/actions/ai-smoke-test)
-- [Microsoft Foundry -agenttien savutestaus GitHub Actionsilla (blogi)](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
+- [AI Smoke Test GitHub Action](https://github.com/marketplace/actions/ai-smoke-test)
+- [Microsoft Foundry -agenttien pikatestaus GitHub Actionsilla (blogi)](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
 - [Foundry Agent Servicen yleiskatsaus](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
-- [Kehoteagentit Foundry Agent Servicessä](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
-- [Microsoft Copilot -kehyksen käyttäminen kehoteagenttien kanssa (esiversio)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
-- [Microsoft Copilot -kehyksen julkistus ja isännöityjen agenttien vikasietoisuus](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
-- [Microsoft Copilot -kehyksen käyttämiä agentteja Copilot Studiossa](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
-- [Microsoft 365 Copilotin deklaratiivisten ja mukautetun moottorin agenttien vertailu](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Foundry Agent Servicen kehoteagentit](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Microsoft Copilot -ajoympäristön käyttö kehoteagenttien kanssa (esiversio)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Microsoft Copilot -ajoympäristön julkistus ja isännöityjen agenttien häiriönsietokyky](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Microsoft Copilot -ajoympäristöön perustuvat agentit Copilot Studiossa](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Microsoft 365 Copilotin deklaratiivisten ja mukautettua moottoria käyttävien agenttien vertailu](https://learn.microsoft.com/en-us/plugins/agents-overview)
 - [Microsoft Agent Frameworkin integrointi Foundry Agent Serviceen](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
-- [Roolipohjainen käyttöoikeuksien hallinta Microsoft Foundryssä](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
+- [Roolipohjainen käyttöoikeuksien hallinta Microsoft Foundryssa](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
 
 ---
 
 ## Seuraavat vaiheet
 
-Jos haluat **erillisen testiagentin**, suorittaa `azd ai agent show --output json` alustetussa kopiossa
-ja vahvistaa nimen ennen suorittamista `azd ai agent delete --force`. Tämä poistaa **kaikki versiot**
-ja päättää agentin istunnot. Poista kaikki testikeskustelut, työntekijähakemiston
-vektoritietokanta **ja sen erikseen ladattu lähdetiedosto** vain, jos loit ne tätä harjoitusta varten.
-Poista luomasi kuvat. Poista erillinen harjoitus
-resurssiryhmä vasta varmistettuasi, ettei se sisällä jaettuja projekteja, malleja tai tietoja. Pysäytä
-paikalliset palvelimet ja poista `chatkit-server/chatkit_onboarding.db` jos et enää tarvitse sen keskustelutekstiä.
+Jos käytössä on **erillinen testiagentti**, suorita `azd ai agent show --output json` alustetussa kopiossa
+ja tarkista nimi ennen komennon suorittamista `azd ai agent delete --force`. Tämä poistaa **kaikki versiot**
+ja päättää agentin istunnot. Poista mahdolliset testikeskustelut, employee-directory-niminen
+vektorisäilö **ja sen erikseen ladattu lähdetiedosto** vain, jos loit ne tätä harjoitusta varten.
+Poista kaikki luomasi imaget. Poista erillinen laboratorio
+resurssiryhmä vasta varmistettuasi, ettei se sisällä yhteisiä projekteja, malleja tai tietoja. Pysäytä
+paikalliset palvelimet ja poista `chatkit-server/chatkit_onboarding.db` jos et enää tarvitse sen transkriptiota.
 
-Agenttisi toimii Microsoftin hallinnoimassa infrastruktuurissa. Jos haluat siirtyä yritystason tuotantokäyttöön —
-hallita tietojensa sijaintia (tietojen sijainnin hallinnan, yksityisen verkkoyhteyden, oman Azure
-Cosmos DB:n / Storagen / AI Searchin) ja työkalujen hallinnan osalta — jatka oppaaseen
-**[Oppitunti 5: Tuotantokäyttöön tarkoitetut isännöidyt agentit](../lesson-5-hosted-agents-production/README.md)**, jossa
-selitetään olennainen ero seuraavien välillä: **Hosted Agents** ja **Capability Hosts**.
+Agenttisi toimii Microsoftin hallinnoimassa infrastruktuurissa. Jos haluat ottaa sen käyttöön yrityksen tuotantoympäristössä –
+hallita sen tietojen sijaintia (tietosuvereniteetti, yksityiset verkkoyhteydet, oma Azure
+Cosmos DB / Storage / AI Search) ja hallinnoida sen työkaluja – siirry kohtaan
+**[Oppitunti 5: Tuotannossa isännöidyt agentit](../lesson-5-hosted-agents-production/README.md)**, jossa
+selitetään keskeinen ero **Hosted Agents** ja **Capability Hosts -ratkaisujen välillä**.
 
-Kun agentti on otettu käyttöön, voit myös [suorittaa sen aikataulun mukaan rutiineilla](../lesson-10-routines/README.md)
-(esiversiossa) ja [valvoa sitä tuotannossa](../lesson-12-production-monitoring/README.md).
-Jos haluat suojata muutokset savutesteillä ja arvioinneilla ja ottaa sitten testatun version käyttöön, katso
+Kun agentti on otettu käyttöön, voit myös [suorittaa sen aikataulun mukaan rutiinien avulla](../lesson-10-routines/README.md)
+(esikatselu) ja [valvoa sitä tuotannossa](../lesson-12-production-monitoring/README.md).
+Jos haluat hyväksyä muutokset vasta savutestien ja arviointien jälkeen ja siirtää sitten testatun version eteenpäin, katso
 [Oppitunti 13: CI/CD agenteille](../lesson-13-agent-cicd/README.md).
 
 ---

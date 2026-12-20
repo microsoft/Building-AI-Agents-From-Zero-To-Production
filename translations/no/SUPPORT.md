@@ -1,19 +1,19 @@
-# Support
+# Støtte
 
-## Hvordan rapportere problemer og få hjelp  
+## Slik oppretter du saker og får hjelp
 
-Dette prosjektet bruker GitHub Issues til å spore feil og funksjonsforespørsler. Søk gjennom eksisterende
-saker før du oppretter nye saker for å unngå duplikater. For nye saker kan du sende inn feilen eller
+Dette prosjektet bruker GitHub Issues til å spore feil og funksjonsforespørsler. Søk i eksisterende
+saker før du oppretter nye, slik at du unngår duplikater. Hvis du vil opprette en ny sak, sender du inn feilrapporten eller
 funksjonsforespørselen som en ny sak.
 
-Hvis du har spørsmål om læring, se [Få hjelp](./README.md#getting-help).
-Når du rapporterer en feil i et eksempel, inkluder leksjonen, kommandoen, pakkeversjonene og en sladdet
-feilmelding. Ikke legg ut `.env` filer, tokens eller påloggingsinformasjon. Rapporter sikkerhetsproblemer ved hjelp av
-den [sikkerhetspolicyen](./SECURITY.md), ikke i en offentlig sak.
+Hvis du har spørsmål om hvordan du lærer, kan du se [Få hjelp](./README.md#getting-help).
+Når du rapporterer en feil i et eksempel, må du ta med leksjonen, kommandoen, pakkeversjonene og en sladdet
+feilmelding. Ikke legg ut `.env` filer, tokener eller påloggingsinformasjon. Rapporter sikkerhetsproblemer ved å bruke
+den [sikkerhetspolicyen](./SECURITY.md), ikke som en offentlig sak.
 
-## Microsoft Support Policy  
+## Microsofts støttepolicy
 
-Støtten til dette kurset er begrenset til ressursene som er oppført ovenfor.
+Støtten for dette kurset er begrenset til ressursene som er oppført ovenfor.
 
 ---
 

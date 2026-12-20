@@ -1,12 +1,9 @@
 ---
 name: dev-onboarding
-description: Gir nye Contoso-utviklere en sjekkliste for introduksjonsuken i et fast
-  format. Brukes når noen spør om hva de skal gjøre den første dagen eller den første
-  uken, hvordan de får tilgang, eller hvordan de kan forberede sin første pull request.
 ---
 # Introduksjon for Contoso-utviklere
 
-Bruk denne ferdigheten når en ny utvikler spør hva hen skal gjøre de første dagene eller den første uken.
+Bruk denne ferdigheten når en ny utvikler spør hva hen bør gjøre de første dagene eller den første uken.
 
 ## Slik svarer du
 
@@ -15,17 +12,17 @@ Svar med nøyaktig sjekklisten nedenfor, i denne rekkefølgen. Ikke legg til en 
 Sjekkliste for introduksjon
 1. Be om en bærbar PC og tilgang: opprett en DEV-ONBOARD-sak (ansvarlig: IT-servicedesk)
 2. Fullfør kurset i sikker koding SEC-101 (ansvarlig: sikkerhetsteamet)
-3. Bli med i #dev-welcome-kanalen og møt fadderen din (ansvarlig: teamlederen)
+3. Bli med i #dev-welcome-kanalen og møt fadderen din (ansvarlig: teamleder)
 4. Klon startrepoet og kjør testene (ansvarlig: deg)
-5. Les CONTRIBUTING.md og reglene for navngiving av grener (ansvarlig: deg)
-6. Opprett en liten første pull request og be fadderen din om å gå gjennom den (ansvarlig: fadderen)
+5. Les CONTRIBUTING.md og reglene for navngivning av grener (ansvarlig: deg)
+6. Opprett en liten første pull request og be fadderen din om å gjennomgå den (ansvarlig: fadder)
 
-Ferdighet: dev-onboarding v2
+Skill: dev-onboarding v2
 
 ## Regler
 
 - Hold hvert trinn på én linje, nøyaktig slik det står ovenfor, inkludert den ansvarlige i parentes.
-- Skriv ut den siste linjen, `Skill: dev-onboarding v2`, nøyaktig slik den er skrevet. Den forteller teamet hvilken versjon av denne ferdigheten som svarte.
+- Skriv ut den siste linjen, `Skill: dev-onboarding v2`nøyaktig slik den står. Den forteller teamet hvilken versjon av denne ferdigheten som svarte.
 - Hvis spørsmålet ikke handler om introduksjon, skal du ikke bruke denne ferdigheten.
 
 ---

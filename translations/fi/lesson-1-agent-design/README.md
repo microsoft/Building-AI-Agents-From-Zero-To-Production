@@ -1,191 +1,193 @@
 # Oppitunti 1: Tekoälyagentin suunnittelu
 
-Tällä oppitunnilla suunnittelet avustajan kehittäjän ensimmäiselle työviikolle. Valitset agenttityypin, päätät, kuka vastaa asiantuntijoiden välisestä reitityksestä, ja yhdistät perehdytystehtävät niiden tarvitsemiin työkaluihin ja tietoihin.
+Tällä oppitunnilla suunnittelet avustajan kehittäjän ensimmäiselle työviikolle. Valitset agenttityypin, päätät, kuka vastaa tehtävien ohjaamisesta asiantuntijoiden välillä, ja määrität kullekin perehdytystehtävälle tarvittavat työkalut ja tiedot.
 
-> **Ennen kurssin aloittamista.** Tämä ensimmäinen oppitunti on käsitteellinen – siinä ei suoriteta koodia.
-> Oppitunnista [Oppitunti 2](../lesson-2-agent-development/README.md) alkaen tarvitset: **Azure
-> tilaus** ja pääsyn palveluun **Microsoft Foundry**, käyttöönotetun **`gpt-5.1` mallin**
+> **Ennen kurssin aloittamista.** Tämä ensimmäinen oppitunti käsittelee periaatteita, eikä sillä ajeta koodia.
+> Tarvitset [oppitunnista 2](../lesson-2-agent-development/README.md) lähtien seuraavat: **Azure
+> tilaus** jolla on käyttöoikeus palveluun **Microsoft Foundry**, käyttöön otettu **`gpt-5.1` malli**
 > (`gpt-5-codex` koodaustehtäviä varten), **Python 3.12+**, sekä **Azure CLI**
-> (`az login`). Katso [Tarvittavat asiat](../README.md#what-you-need) kurssin README-tiedostosta, josta löydät täydellisen
+> (`az login`). Katso [Mitä tarvitset](../README.md#what-you-need) kurssin README-tiedostosta, josta löydät täydellisen
 > luettelon ja linkit.
 
 ## Mitä tekoälyagentit ovat?
 
 ![Mitä tekoälyagentit ovat?](../../../translated_images/fi/what-are-ai-agents.47a544a1d03481ab.webp)
 
-Agentti käyttää mallia ja ohjeita päättääkseen, miten tehtävä suoritetaan. Esimerkiksi kun uusi työntekijä kysyy ”Kuka johtaa tiimiäni?”, työntekijäagentin pitäisi etsiä vastaus eikä arvata.
+Agentti käyttää mallia ja ohjeita päättääkseen, miten tehtävä suoritetaan. Kun uusi työntekijä esimerkiksi kysyy ”Kuka johtaa tiimiäni?”, työntekijäagentin tulee etsiä vastaus eikä arvata.
 
-- **Malli ja ohjeet:** Malli tulkitsee pyynnön; ohjeissa kerrotaan sen tehtävä ja milloin sen tulee tarkistaa hakemisto.
-- **Työkalut:** Työkalun avulla agentti voi tehdä mallin ulkopuolisia asioita, kuten etsiä tiedostosta tai pyytää API:lta avoimet tehtävät.
-- **Keskustelun tila:** Tila säilyttää kontekstin vuorojen välillä. Tietojen muistaminen erillisten keskustelujen välillä vaatii nimenomaisen tallennus- ja hakuratkaisun; se ei tapahdu automaattisesti.
+- **Malli ja ohjeet:** Malli tulkitsee pyynnön; sen ohjeissa kerrotaan, mikä sen tehtävä on ja milloin sen tulee käyttää hakemistoa.
+- **Työkalut:** Työkalun avulla agentti voi tehdä mallin ulkopuolisia toimia, kuten hakea tietoa tiedostosta tai pyytää ohjelmointirajapinnalta avoimia tehtäviä.
+- **Keskustelun tila:** Tila välittää kontekstia keskusteluvuorojen välillä. Tiedon muistaminen erillisten keskustelujen välillä edellyttää tallennuksen ja haun erillistä suunnittelua; se ei tapahdu automaattisesti.
+
+<a id="choosing-an-agent-type"></a>
 
 ## Agenttityypin valitseminen
 
-Ennen työkalujen valitsemista päätä, kuinka suuren osan agentista haluat omistaa itse. Microsoft kuvaa agenttien
-tyyppejä kullakin alustalla, joten Foundry-kehoteagentti ja Microsoft 365:n deklaratiivinen agentti
-eivät ole keskenään vaihdettavia nimityksiä. Aloita tästä tuotantoon liittyvästä kysymyksestä: **kuka omistaa orkestroinnin
-ja suoritusympäristön – Microsoft vai sinä?** Orkestrointi on logiikkaa, joka valitsee seuraavan mallikutsun,
-työkalun, asiantuntijan tai hyväksyntävaiheen. Hallittu isännöinti ei välttämättä tarkoita, että Microsoft omistaa tämän
-logiikan: isännöity agentti suorittaa koodisi Foundryn hallinnoimassa infrastruktuurissa.
+Ennen työkalujen valitsemista päätä, kuinka suuresta osasta agenttia haluat itse vastata. Microsoft kuvaa agenttien
+tyypit kunkin alustan yhteydessä, joten Foundryn kehoteagentti ja Microsoft 365:n deklaratiivinen agentti
+eivät ole samaa tarkoittavia nimityksiä. Aloita tästä tuotantoa koskevasta kysymyksestä: **kuka vastaa orkestroinnista
+ja suoritusympäristöstä – Microsoft vai sinä?** Orkestrointi on logiikkaa, joka valitsee seuraavan mallikutsun,
+työkalun, asiantuntijan tai hyväksyntävaiheen. Hallittu isännöinti ei välttämättä tarkoita, että Microsoft vastaa tästä
+logiikasta: isännöity agentti suorittaa koodiasi Foundryn hallitsemassa infrastruktuurissa.
 
-### Aloita alustasta ja omistusrajasta
+### Aloita alustasta ja vastuunjaosta
 
-Käytä tätä yleiskatsausta hallinnan tason sovittamiseen perehdytysskenaarioosi sen sijaan, että
+Tämän yleiskatsauksen avulla voit sovittaa hallinnan määrän perehdytysskenaarioosi sen sijaan, että
 valitsisit oletusarvoisesti joustavimman vaihtoehdon.
 
-| Alusta ja vaihtoehto | Mitä sinä tarjoat | Kuka omistaa orkestroinnin ja suorituksen? | Valitse, kun |
+| Alusta ja vaihtoehto | Mitä toimitat | Kuka vastaa orkestroinnista ja suorituksesta? | Valitse tämä, kun |
 |---|---|---|---|
-| **Foundry Agent Service: kehoteagentti** | Malli, ohjeet ja tuetut työkalut tallennettuina versioituun määritykseen | Foundry suorittaa agentin ja koordinoi sen mallia ja työkaluja; sinä kutsut sitä Responses API:n kautta | Ohjeet ja tuetut työkalut riittävät tehtävään, eikä mukautettua suoritusympäristön koodia tarvita |
-| **Foundry Agent Service: äänipohjainen kehoteagentti** | Ääniagentin määritys | Foundry hallitsee orkestroinnin; asiakkaat muodostavat yhteyden Voice Liven kautta | Tarvitset reaaliaikaista puhevuorovaikutusta isännöimättä ääniorkestrointia |
-| **Foundry Agent Service: isännöity agentti** | Koodisi ja kehys paketoituna säilöksi | Omistat sovelluslogiikan; Foundry tarjoaa päätepisteen, identiteetin, skaalauksen, istunnot ja havaittavuuden | Tarvitset mukautettua orkestrointia, väliohjelmistoa, tilanhallintaa, haarautumista, ihmisten hyväksyntöjä tai moniagenttisia työnkulkuja |
-| **Microsoft 365 Copilot: deklaratiivinen agentti** | Ohjeet, tietämys ja toiminnot | Copilot tarjoaa orkestroijansa ja mallinsa ilman erillisen moottorin isännöintiä | Haluat laajentaa Copilotia sen nykyisen orkestroinnin ja Microsoft 365:n hallintatoimintojen puitteissa |
-| **Microsoft 365 Copilot: mukautettu moottoriagentti** | Omat mallisi ja orkestrointisi | Omistat moottorin ja järjestät isännöinnin Microsoft 365:n ulkopuolella | Tarvitset monimutkaisia tai itsenäisiä työnkulkuja tai agenttien välistä yhteistyötä |
+| **Foundry Agent Service: kehoteagentti** | Malli, ohjeet ja tuetut työkalut versionoituna määrityksenä | Foundry suorittaa agentin ja koordinoi sen mallia ja työkaluja; kutsut sitä Responses API -rajapinnan kautta | Ohjeet ja tuetut työkalut riittävät tehtävään ilman mukautettua suoritusympäristön koodia |
+| **Foundry Agent Service: puhepohjainen kehoteagentti** | Puheagentin määritykset | Foundry hallitsee orkestrointia; asiakkaat muodostavat yhteyden Voice Liven kautta | Tarvitset reaaliaikaista puhevuorovaikutusta ilman puheen orkestroinnin omaa isännöintiä |
+| **Foundry Agent Service: isännöity agentti** | Oma koodisi ja sovelluskehyksesi konttiin pakattuna | Vastaat sovelluslogiikasta; Foundry tarjoaa päätepisteen, identiteetin, skaalauksen, istunnot ja havainnoitavuuden | Tarvitset mukautettua orkestrointia, väliohjelmistoja, tilanhallintaa, haarautumista, ihmisen hyväksyntöjä tai usean agentin työnkulkuja |
+| **Microsoft 365 Copilot: deklaratiivinen agentti** | Ohjeet, tietosisällöt ja toiminnot | Copilot tarjoaa orkestrointikomponentin ja mallit ilman erillistä moottorin isännöintiä | Haluat laajentaa Copilotia sen nykyisen orkestroinnin ja Microsoft 365:n hallintatoimintojen puitteissa |
+| **Microsoft 365 Copilot: mukautetun moottorin agentti** | Omat mallisi ja orkestrointisi | Vastaat moottorista ja järjestät isännöinnin Microsoft 365:n ulkopuolella | Tarvitset monimutkaisia tai itsenäisiä työnkulkuja tai agenttien välistä yhteistyötä |
 
-Tämä kurssi käyttää **Microsoft Foundrya**. Isännöity agentti voi käyttää Microsoft Agent Frameworkia,
-LangGraphia, OpenAI Agents SDK:ta tai muuta kehystä; säilö on käyttöönoton raja,
-ei vaatimus käyttää jotakin tiettyä orkestrointikirjastoa. Isännöityjen agenttien pitkäkestoisen toiminnan häiriönsieto tuli yleisesti saataville
-päivänä **28. lokakuuta 2026**. Tämä saatavuus ei tee jokaisesta
-sovelluksesta automaattisesti häiriönsietokykyistä: suunnittele palautuminen ja päällekkäisten toimintojen käsittely.
+Tällä kurssilla käytetään palvelua **Microsoft Foundry**. Isännöity agentti voi käyttää esimerkiksi Microsoft Agent Frameworkia,
+LangGraphia tai OpenAI Agents SDK:ta; kontti määrittää käyttöönoton rajan
+eikä edellytä tietyn orkestrointikirjaston käyttöä. Isännöityjen
+agenttien pitkäkestoisen toiminnan palautumiskyky tuli yleisesti saataville **28. lokakuuta 2026**. Tämä ei kuitenkaan tee jokaisesta
+sovelluksesta automaattisesti vikasietoista: huomioi palautuminen ja päällekkäisten toimintojen käsittely suunnittelussa.
 
-Responses API:n suora **kutsuminen** on toinen vaihtoehto, kun sovelluksesi omistaa agentin
-määrittelyn eikä tarvitse tallennettua agenttiresurssia. Älä sekoita tätä mallia versioidun
-kehoteagentin tai isännöidyn sovelluksen käyttöönottoon. Foundryn deklaratiivisten työnkulkujen (esikatselu) poistui käytöstä
-alkaen **1. joulukuuta 2026**; uusien mukautettujen työnkulkujen osalta; käytä koodipohjaista orkestrointia ja Microsoft
-Agent Frameworkia isännöidyssä agentissa.
+Myös **Responses API -rajapinnan suora kutsuminen** on vaihtoehto, kun sovelluksesi vastaa
+määrittelystä eikä tarvitse tallennettua agenttiresurssia. Älä sekoita tätä toimintamallia
+versionoidun kehoteagentin tai isännöidyn sovelluksen käyttöönottoon. Foundryn deklaratiiviset työnkulut (esikatselu) poistuivat käytöstä
+päivänä **1. joulukuuta 2026**; käytä uusissa mukautetuissa työnkuluissa koodipohjaista orkestrointia Microsoft
+Agent Frameworkin avulla isännöidyssä agentissa.
 
-### Käsittele Microsoft Copilot -harnessia suoritusympäristön valintana
+### Käsittele Microsoft Copilot harnessia suoritusympäristön valintana
 
-Microsoftin hallinnoima **Microsoft Copilot -harness** tarjoaa agenttisilmukan. Se valitsee vaiheet työn edetessä,
-kutsuu työkaluja, käyttää uudelleenkäytettäviä taitoja, käsittelee tiedostoja hiekkalaatikossa ja
-delegoi rajattuja tehtäviä sisäänrakennetuille aliagenteille. Se ei ole Foundryn neljäs agenttityyppi.
+Microsoftin hallitseman agenttisilmukan tarjoaa **Microsoft Copilot harness** . Se valitsee vaiheita
+työn edetessä, kutsuu työkaluja, soveltaa uudelleenkäytettäviä taitoja, käsittelee tiedostoja hiekkalaatikossa ja
+delegoi rajattuja tehtäviä sisäänrakennetuille aliagenteille. Se ei ole neljäs Foundry-agenttityyppi.
 
-Foundryssa harness siirtyi **julkiseen esikatseluun 28. lokakuuta 2026**. Valitse se
-**kehoteagentille** joka tarvitsee monivaiheista työkalu-, taito-, tiedosto- tai komentotyöskentelyä ilman, että tiimisi
-joutuu ylläpitämään silmukkaa. Resurssi pysyy kehoteagenttina, jota kutsutaan sen agenttikohtaisen
-Responses API -päätepisteen kautta. Sen ominaisuuksiin kuuluvat tiedostojärjestelmä-, komentotulkki-, verkkohaku- ja aliagenttityökalut,
-kansioihin pakatut taidot `SKILL.md` sekä yhteensopivat MCP-työkalut. Jokaisella keskustelulla on oma
-erillinen hiekkalaatikkotyötila.
+Foundryssa harness tuli **julkiseen esikatseluun 28. lokakuuta 2026**. Valitse se
+**kehoteagentille** joka tarvitsee monivaiheista työskentelyä työkalujen, taitojen, tiedostojen tai komentojen parissa ilman, että
+tiimisi ylläpitää silmukkaa. Resurssi pysyy kehoteagenttina, jota kutsutaan sen agenttikohtaisen
+Responses API -päätepisteen kautta. Sen ominaisuuksiin kuuluvat tiedostojärjestelmä-, komentotulkki-, verkkohaku- ja aliagentti-
+työkalut, kansioihin nimeltä `SKILL.md` paketoidut taidot sekä yhteensopivat MCP-työkalut. Jokaisella keskustelulla on
+erillinen hiekkalaatikkoon rajattu työtila.
 
-> **Tärkeä huomio:** Valitse Foundryssa Microsoft Copilot -harness **(esikatselu)** vain
-> agenttia luotaessa; olemassa olevan agentin vaihtaminen ei ole tuettua. Oman mallin tuominen ei ole
-> tuettua tässä suoritusympäristössä. Microsoft ei suosittele esikatselua tuotantokuormille.
+> **Keskeinen huomio:** Valitse Foundryssa Microsoft Copilot harness **(esikatselu)** vain
+> agenttia luodessasi; olemassa olevan agentin vaihtamista ei tueta. Oman mallin tuomista ei
+> tueta tässä suoritusympäristössä. Microsoft ei suosittele esikatseluversiota tuotantokäyttöön.
 
-Vertaa kahta suoritusympäristöä [tallennetun agentin laboratoriossa](../lesson-2-agent-development/saved-agents/README.md):
-pyydä ensin oletusarvoiselta kehoteagentilta tarkistuslista, pyydä sitten harnessia tallentamaan sellainen ja lukemaan se seuraavalla vuorolla.
+Vertaa kahta suoritusympäristöä [tallennetun agentin harjoituksessa](../lesson-2-agent-development/saved-agents/README.md):
+pyydä ensin oletuskehoteagentilta tarkistuslista ja pyydä sitten harnessia tallentamaan lista ja lukemaan se seuraavalla vuorolla.
 
-Copilot Studio tarjoaa myös Microsoft Copilot -harnessin vakiomallisen harnessin rinnalla.
-Luonnollisen kielen avulla luominen **(esikatselu)** korvaa aiheiden eksplisiittisen luomisen; taidot korvaavat
-kehote-työkalut, ja hookit korvaavat aiheet elinkaaren toiminnallisuudessa. Mukana ovat natiivi Code
-Interpreter ja muisti **(esikatselu)**, käytön mukaan laskutettavalla hinnoittelulla **Copilot Creditsissä**.
-Studion päivitys **(esikatselu)** voi luoda uuden harness-agentin vakiomuotoisesta agentista; älä
-oleta, että Foundryn valintarajoitukset pätevät samalla tavalla kaikilla alustoilla.
+Copilot Studio tarjoaa myös Microsoft Copilot harnessin tavallisen harnessinsa rinnalla.
+Luonnollisen kielen avulla luominen **(esikatselu)** korvaa aiheiden erillisen määrittelyn; taidot korvaavat
+kehotetyökalut ja koukut korvaavat aiheet elinkaaren aikaisen toiminnan määrittelyssä. Se sisältää sisäänrakennetun Code
+Interpreterin ja muistin **(esikatselu)**, joiden käytön mukaan veloitetaan **Copilot Credits -yksiköitä**.
+Studion päivitystoiminto **(esikatselu)** voi luoda uudella harnessilla toimivan agentin tavallisesta agentista; älä
+oleta, että Foundryn valintarajoitukset pätevät samalla tavalla eri alustoilla.
 
 ### Pidä tuotantopäätökset erillään
 
-Valitse Microsoftin hallinnoima silmukka, kun tuettu toiminta riittää. Valitse isännöity agentti,
-kun sinun on omistettava kehys, orkestrointi, väliohjelmisto, riippuvuudet tai prosessimalli.
-Kummassakin tapauksessa tarkista identiteetit, työkalujen käyttöoikeudet, hyväksyntärajat, jäljitys ja kustannukset ennen
-käyttöönottoa. Hallittu suoritusympäristö ei poista vastuutasi työkalujesi toiminnasta.
+Valitse Microsoftin hallitsema silmukka, kun tuetut toiminnot riittävät. Valitse isännöity agentti,
+kun haluat vastata itse sovelluskehyksestä, orkestroinnista, väliohjelmistoista, riippuvuuksista tai prosessimallista.
+Tarkista kummassakin tapauksessa identiteetit, työkalujen käyttöoikeudet, hyväksyntärajat, jäljitys ja kustannukset ennen
+käyttöönottoa. Hallittu suoritusympäristö ei poista vastuuta siitä, mitä työkalusi tekevät.
 
-Microsoft 365 -käyttäjille deklaratiiviset agentit perivät Microsoft 365:n tietoturva-, vaatimustenmukaisuus- ja
-vastuullisen tekoälyn hallintatoiminnot. Mukautetut moottoriagentit antavat sinulle hallinnan, mutta moottorisi tietoturvaan
-ja vaatimustenmukaisuuteen liittyvät vastuut jäävät sinulle. Foundry-agentit voidaan myös julkaista
-Teamsiin ja Microsoft 365 Copilotiin: se, missä käyttäjät kohtaavat agentin, ei määritä, kuka omistaa sen moottorin.
+Microsoft 365 -käyttäjille tarkoitetut deklaratiiviset agentit perivät Microsoft 365:n tietoturvaan, vaatimustenmukaisuuteen ja
+vastuulliseen tekoälyyn liittyvät hallintatoiminnot. Mukautetun moottorin agentit antavat sinulle hallinnan, mutta vastaat itse moottorisi tietoturvasta
+ja vaatimustenmukaisuudesta. Foundry-agentteja voi julkaista myös Microsoft
+Teamsiin ja Microsoft 365 Copilotiin: agentin käyttöpaikka ei määritä, kuka vastaa sen moottorista.
 
-> **Tärkeä huomio:** Haluatko Microsoftin suorittavan päätössilmukan? Valitse deklaratiivinen agentti tai Foundryn
-> kehoteagentti; harkitse Copilot-harnessin **(esikatselua)** Foundryssa vasta, kun hyväksyt sen
-> esikatseluehdot. Haluatko omistaa tämän silmukan? Valitse mukautettu moottoriagentti tai Foundryn isännöity agentti.
+> **Keskeinen huomio:** Haluatko Microsoftin suorittavan päätöksentekosilmukan? Valitse deklaratiivinen agentti tai Foundryn
+> kehoteagentti; harkitse Copilot harnessia **(esikatselu)** Foundryssa vasta hyväksyttyäsi sen
+> esikatseluehdot. Haluatko vastata silmukasta itse? Valitse mukautetun moottorin agentti tai Foundryn isännöity agentti.
 
 ### Miksi tällä kurssilla käytetään isännöityä agenttia
 
-Kehittäjien perehdytysagenttisi kattaa **työntekijöiden haun,**, **tehtäväsuositukset** ja
-**koodiavustajan** vastuut. Microsoft Agent Frameworkin avulla voit omistaa niiden reitityksen,
-siirrot ja moniagenttisen orkestroinnin sen sijaan, että olisit riippuvainen kiinteästä hallitusta silmukasta. **Siksi
-Oppitunnissa 4 otetaan käyttöön isännöity agentti.** Käyttöönotto alkaa tarkoituksella yhdestä työkaluja käyttävästä
-agentista, joka kattaa työntekijöiden haun, oppimisen ja koodauksen, ei koko asiantuntijatyönkulkua; oppitunneilla 2–3
-opetetaan siirtoja ja oppitunnilla 7 lisätään verkotetut vertaisagentit. Isännöity agentti säilyttää tämän mukautettuun
-orkestrointiin johtavan polun ilman, että sinun tarvitsee itse hallita isännöinnin infrastruktuuria.
+Kehittäjien perehdytysagenttisi kattaa seuraavat vastuualueet: **työntekijähaku**, **tehtävien suosittelu** ja
+**koodausavustaja** . Microsoft Agent Frameworkin avulla voit itse vastata niiden välisestä reitityksestä,
+tehtävien siirroista ja usean agentin orkestroinnista sen sijaan, että olisit riippuvainen kiinteästä hallitusta silmukasta. **Tästä syystä
+oppitunnilla 4 otetaan käyttöön isännöity agentti.** Käyttöönotto aloitetaan tarkoituksella yhdellä työkaluja käyttävällä
+agentilla, joka kattaa työntekijähaun, oppimisen ja koodaamisen, eikä täydellä asiantuntijatyönkululla; oppitunneilla 2–3
+opitaan tehtävien siirrot, ja oppitunnilla 7 lisätään verkotetut vertaisagentit. Isännöity agentti mahdollistaa siirtymisen mukautettuun
+orkestrointiin ilman, että sinun tarvitsee hallita isännöintiinfrastruktuuria itse.
 
-## Tekoälyagenttimme käyttötapaus
+## Tekoälyagentin käyttötapaus
 
 ![Mitä rakennamme?](../../../translated_images/fi/what-are-we-building.1ff3b9a752eb8570.webp)
 
-Tällä kurssilla rakennamme tekoälyagenttisovelluksen, joka auttaa uusia kehittäjiä perehtymään tekoälyagenttien kehitystiimiimme!
+Tällä kurssilla rakennamme tekoälyagenttisovelluksen, joka auttaa uusia kehittäjiä perehtymään työhön tekoälyagenttien kehitystiimissämme!
 
-Ennen kehitystyön aloittamista ensimmäinen askel onnistuneen tekoälyagenttisovelluksen luomisessa on määritellä selkeät skenaariot sille, miten odotamme käyttäjien työskentelevän tekoälyagenttiemme kanssa.
+Ennen kehitystyön aloittamista ensimmäinen askel onnistuneen tekoälyagenttisovelluksen luomisessa on määrittää selkeät skenaariot siitä, miten käyttäjien odotetaan työskentelevän tekoälyagenttiemme kanssa.
 
 Tässä sovelluksessa käsittelemme seuraavia skenaarioita:
 
-**Skenaario 1**:  Uusi työntekijä liittyy organisaatioomme ja haluaa tietää lisää tiimistä, johon hän liittyi, sekä siitä, miten tiimiin saa yhteyden.
+**Skenaario 1**:  Uusi työntekijä liittyy organisaatioomme ja haluaa tietää lisää uudesta tiimistään ja siitä, miten hän voi olla yhteydessä sen jäseniin.
 
-**Skenaario 2:** Uusi työntekijä haluaa tietää, mikä olisi paras ensimmäinen tehtävä, jonka parissa hän voisi aloittaa työskentelyn.
+**Skenaario 2:** Uusi työntekijä haluaa tietää, mikä olisi hänelle paras ensimmäinen tehtävä.
 
-**Skenaario 3:** Uusi työntekijä haluaa kerätä oppimateriaaleja ja koodiesimerkkejä, jotka auttavat häntä pääsemään alkuun tämän tehtävän suorittamisessa.
+**Skenaario 3:** Uusi työntekijä haluaa kerätä oppimisresursseja ja koodiesimerkkejä, jotka auttavat häntä aloittamaan tehtävän suorittamisen.
 
-## Työkalujen ja palveluiden tunnistaminen
+## Työkalujen ja palvelujen tunnistaminen
 
-Nyt kun olemme luoneet nämä skenaariot, seuraavaksi yhdistämme ne työkaluihin ja palveluihin, joita tekoälyagenttimme tarvitsevat tehtävien suorittamiseen.
+Nyt kun olemme määrittäneet skenaariot, seuraava vaihe on yhdistää ne työkaluihin ja palveluihin, joita tekoälyagenttimme tarvitsevat tehtävien suorittamiseen.
 
-Tämä kuuluu kontekstin suunnitteluun, sillä keskitymme varmistamaan, että tekoälyagenteillamme on oikea konteksti oikeaan aikaan tehtävien suorittamiseksi.
+Tämä prosessi kuuluu kontekstisuunnitteluun, sillä keskitymme varmistamaan, että tekoälyagenteillamme on oikea konteksti oikeaan aikaan tehtävien suorittamista varten.
 
-Käydään skenaariot läpi yksi kerrallaan ja tehdään hyvää agenttisuunnittelua luettelemalla kunkin agentin tehtävä, työkalut ja halutut tulokset.
+Käydään skenaariot läpi yksi kerrallaan ja suunnitellaan agentit huolellisesti luettelemalla kunkin agentin tehtävä, työkalut ja tavoitellut tulokset.
 
 ![Agenttien suunnittelu](../../../translated_images/fi/agent-design.07edb7ae37f47803.webp)
 
-### Skenaario 1 – työntekijöiden hakuagentti
+### Skenaario 1 – työntekijähakuagentti
 
-**Tehtävä** - Vastaa organisaation työntekijöitä koskeviin kysymyksiin, kuten aloituspäivä, nykyinen tiimi, sijainti ja viimeisin tehtävänimike.
+**Tehtävä** – Vastata organisaation työntekijöitä koskeviin kysymyksiin, jotka liittyvät esimerkiksi aloituspäivään, nykyiseen tiimiin, sijaintiin ja edelliseen tehtävään.
 
-**Työkalut** - Nykyisten työntekijöiden luettelo ja organisaatiokaavio tietovarastossa
+**Työkalut** – Nykyisten työntekijöiden luettelon ja organisaatiokaavion sisältävä tietovarasto
 
-**Tulokset** - Pystyy hakemaan tietoja tietovarastosta vastatakseen yleisiin organisaatiota koskeviin kysymyksiin ja työntekijöitä koskeviin erityiskysymyksiin.
+**Tulokset** – Pystyy hakemaan tietovarastosta tietoja vastatakseen yleisiin organisaatiota koskeviin kysymyksiin ja tiettyjä työntekijöitä koskeviin kysymyksiin.
 
-### Skenaario 2 – tehtäväsuositusagentti
+### Skenaario 2 – tehtävien suositteluagentti
 
-**Tehtävä** - Uuden työntekijän kehittäjäkokemuksen perusteella ehdota 1–3 tehtävää, joiden parissa uusi työntekijä voi työskennellä.
+**Tehtävä** – Ehdottaa uuden työntekijän kehityskokemuksen perusteella 1–3 tehtävää, joiden parissa hän voi työskennellä.
 
-**Työkalut** - GitHub MCP Server avointen tehtävien hakemiseen ja kehittäjäprofiilin muodostamiseen
+**Työkalut** – GitHub MCP Server avoimien tehtävien hakemiseen ja kehittäjäprofiilin rakentamiseen
 
-**Tulokset** - Yhdistää kehittäjän viimeaikaiset näkyvät commitit avoimiin tehtäviin hänen määrittämässään repositoriossa. Jos käytettävissä oleva historia on liian lyhyt suosituksen tekemiseen, selittää, mitä puuttuu.
+**Tulokset** – Yhdistää kehittäjän viimeaikaiset näkyvät commitit hänen määrittämänsä repositorion avoimiin tehtäviin. Jos saatavilla oleva historia on liian lyhyt suosituksen tekemiseen, selittää, mitä puuttuu.
 
-### Skenaario 3 – koodiavustaja-agentti
+### Skenaario 3 – koodausavustaja-agentti
 
-**Tehtävä** - Tutkii tehtäväsuositusagentin suosittelemia avoimia tehtäviä, tarjoaa resursseja ja luo koodinpätkiä työntekijän avuksi.
+**Tehtävä** – Etsiä tehtävien suositteluagentin ehdottamien avoimien tehtävien pohjalta resursseja ja luoda koodikatkelmia työntekijän avuksi.
 
-**Työkalut** - Microsoft Learn MCP resurssien löytämiseen; koodausmalli mukautettujen koodinpätkien luomiseen.
+**Työkalut** – Microsoft Learn MCP resurssien etsimiseen; koodausmalli räätälöityjen koodikatkelmien luomiseen.
 
-**Tulokset** - Jos pyydät lisää koodausapua, työnkulku käyttää Microsoft Learn MCP:tä
-resurssien etsimiseen ja siirtää sitten tehtävän koodausagentille, joka luo koodinpätkiä selityksineen.
-Toimitukseen sisältyvä koodausesimerkki luo koodia mallin avulla; se ei suorita kyseistä koodia Code
+**Tulokset** – Jos pyydät lisää koodausapua, työnkulku käyttää Microsoft Learn MCP:tä
+resurssien etsimiseen ja siirtää sitten tehtävän koodausagentille, joka luo koodikatkelmia selityksineen.
+Mukana toimitettu koodiesimerkki luo koodia mallin avulla; se ei suorita koodia Code
 Interpreterissä.
 
-## Agenttisovelluksemme arkkitehtuurin suunnittelu
+## Agenttisovelluksen arkkitehtuurin suunnittelu
 
-Nyt kun olemme määritelleet kunkin agentin, luodaan arkkitehtuurikaavio, joka auttaa ymmärtämään, miten agentit toimivat yhdessä ja erikseen tehtävän mukaan:
+Nyt kun olemme määrittäneet kaikki agenttimme, luodaan arkkitehtuurikaavio, joka auttaa ymmärtämään, miten agentit toimivat yhdessä ja erikseen tehtävästä riippuen:
 
 ![Agenttiarkkitehtuuri](../../../translated_images/fi/agent-architecture.4fd5efa371e77a3c.webp)
 
-Oppitunnilla 2 GitHub-tehtäväsuositin toimii erillään. Kopioi suositeltu tehtävä perehdytysprosessiin, jos haluat apua sen tutkimiseen tai koodaamiseen. Työnkulku itse reitittää työntekijä-, oppimis- ja koodausasiantuntijoiden välillä.
+Oppitunnilla 2 GitHub-tehtäväsuosittelija toimii erillään. Kopioi suositeltu tehtävä perehdytystyönkulkuun, jos haluat apua sen tutkimiseen tai koodaamiseen. Työnkulku itse ohjaa tehtäviä työntekijä-, oppimis- ja koodausasiantuntijoiden välillä.
 
 ## Seuraavat vaiheet
 
-Nyt kun olemme suunnitelleet kunkin agentin ja agenttijärjestelmämme, siirrytään seuraavaan oppituntiin kehittämään näitä agentteja!
+Nyt kun olemme suunnitelleet kaikki agentit ja agenttijärjestelmämme, siirrytään seuraavaan oppituntiin, jolla kehitämme nämä agentit!
 
 ## Resurssit
 
 - [Foundry Agent Servicen yleiskatsaus](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
-- [Kehoteagentit Foundry Agent Servicessä](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
-- [Microsoft Copilot -harnessin käyttö kehoteagenttien kanssa (esikatselu)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
-- [Microsoft Copilot -harnessin esittely ja isännöityjen agenttien häiriönsietokyky](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
-- [Microsoft Copilot -harnessin käyttämät agentit Copilot Studiossa](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
-- [Deklaratiivisten ja mukautettujen moottoriagenttien vertailu Microsoft 365 Copilotissa](https://learn.microsoft.com/en-us/plugins/agents-overview)
-- [Microsoft Agent Frameworkin integrointi Foundry Agent Serviceen](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
-- [Foundryn deklaratiivisten työnkulkujen käytöstä poisto ja siirto](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/workflow#migration-guide)
-- [Pitkäkestoisten isännöityjen agenttien häiriönsietokyky](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/long-running-agent-resilience)
+- [Foundry Agent Servicen kehoteagentit](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Microsoft Copilot harnessin käyttö kehoteagenttien kanssa (esikatselu)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Microsoft Copilot harnessin julkistus ja isännöityjen agenttien palautumiskyky](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Microsoft Copilot harnessia käyttävät agentit Copilot Studiossa](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Microsoft 365 Copilotin deklaratiivisten ja mukautetun moottorin agenttien vertailu](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Microsoft Agent Frameworkin ja Foundry Agent Servicen integraatio](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Foundryn deklaratiivisten työnkulkujen käytöstä poistaminen ja siirtyminen](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/workflow#migration-guide)
+- [Pitkäkestoisten isännöityjen agenttien palautumiskyky](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/long-running-agent-resilience)
 
 ---
 
-**Seuraava:** [Oppitunti 2 — Agenttien kehittäminen](../lesson-2-agent-development/README.md)
+**Seuraavaksi:** [Oppitunti 2 – Agenttien kehittäminen](../lesson-2-agent-development/README.md)
 
 ---
 
