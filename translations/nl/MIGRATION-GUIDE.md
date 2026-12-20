@@ -1,28 +1,28 @@
 # Migratiehandleiding — Microsoft Foundry Agent Framework (juli 2026)
 
-Deze handleiding brengt het SDK-oppervlak waarop de cursusvoorbeelden oorspronkelijk waren gebaseerd in kaart
-voor de Microsoft Agent Framework-pakketten die worden gebruikt voor de **migratie van juli 2026**. Elke mapping en
-signature hieronder is destijds geverifieerd door de geïnstalleerde pakketten te inspecteren
+Deze handleiding koppelt het SDK-oppervlak waartegen de cursusvoorbeelden oorspronkelijk zijn geschreven
+aan de pakketten van Microsoft Agent Framework die worden gebruikt voor de **migratie van juli 2026**. Elke mapping en
+onderstaande signatuur is destijds geverifieerd door de geïnstalleerde pakketten te introspecteren
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **SDK-snapshot, geen actuele API-referentie.** De root `requirements.txt` selecteert nu nieuwere
-> pakketversies dan bij deze vastgelegde migratie. Gebruik deze voor de cursusomgeving en raadpleeg
-> de [actuele Foundry-integratiereferentie](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
-> en [modelproviderreferentie](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
-> voordat u SDK-aanroepen bijwerkt. De onderstaande voor/na-fragmenten zijn historische migratievoorbeelden.
+> **SDK-snapshot, geen actuele API-referentie.** Het hoofdbestand `requirements.txt` selecteert nu nieuwere
+> pakketversies dan deze vastgelegde migratie. Gebruik dit voor de cursusomgeving en raadpleeg
+> de [actuele referentie voor Foundry-integratie](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> en de [referentie voor modelproviders](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
+> voordat u SDK-aanroepen bijwerkt. De onderstaande voor-/na-fragmenten zijn historische migratievoorbeelden.
 
 Installeer voor de huidige cursus de componentpakketten in [requirements.txt](../../requirements.txt).
-Port vooral de oude `client.get_toolbox()` aanroep uit de onderstaande tabel niet over:
-gebruik de [uitvoerbare Toolbox-consumer](../../lesson-6-toolbox/toolbox_agent.py).
-Vergelijk voor versiebeheerste agentresources in plaats van lokale frameworkagents de
+Migreer met name de oude `client.get_toolbox()` aanroep uit de onderstaande tabel niet:
+gebruik de [uitvoerbare Toolbox-consument](../../lesson-6-toolbox/toolbox_agent.py).
+Vergelijk voor versiegebonden agentbronnen in plaats van lokale frameworkagents de
 [voorbeelden met opgeslagen prompts en beheerde harnesses](./lesson-2-agent-development/saved-agents/README.md)
 met de [gehoste runtime](./lesson-4-agentdeployment/README.md).
 
-> **Waarom dit belangrijk is:** met de rebranding naar **Microsoft Foundry**, is het clientoppervlak verschoven
+> **Waarom dit belangrijk is:** met de naamswijziging naar **Microsoft Foundry**, is het clientoppervlak verplaatst
 > van `agent_framework.azure` (de oude `AzureAI*` klassen) naar **`agent_framework.foundry`**
 > (`FoundryChatClient`, `FoundryAgent`). De oude top-levelklassen voor gehoste tools
 > (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) zijn verwijderd; gehoste
-> tools worden nu aangemaakt **via de client** met `get_*_tool(...)` factorymethoden.
+> tools worden nu aangemaakt **vanuit de client** via `get_*_tool(...)` factorymethoden.
 
 ---
 
@@ -44,7 +44,7 @@ met de [gehoste runtime](./lesson-4-agentdeployment/README.md).
 
 ---
 
-## 2. Geverifieerde signatures
+## 2. Geverifieerde signaturen
 
 ```python
 FoundryChatClient(
@@ -111,7 +111,7 @@ agent = client.as_agent(
 
 ---
 
-## 4. Voor / na — gehoste bestandszoekfunctie (vector store)
+## 4. Voor / na — gehoste bestandzoekfunctie (vectorstore)
 
 **Voor** (`employee-search-agent.py`):
 
@@ -143,7 +143,7 @@ agent = client.as_agent(
 
 ---
 
-## 5. Verouderd async-patroon
+## 5. Verouderd asynchroon patroon
 
 **Voor** (`learning-recommendation-agent.py`):
 
@@ -151,8 +151,8 @@ agent = client.as_agent(
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` is verouderd. Gebruik bij voorkeur de gehoste `client.get_mcp_tool(...)`
-(geen handmatige verbinding), of gebruik, als u de client-side `MCPStreamableHTTPTool`, als wrapper
+`asyncio.get_event_loop()` is verouderd. Geef de voorkeur aan de gehoste `client.get_mcp_tool(...)`
+(geen handmatige verbinding), of, als u toch de client-side `MCPStreamableHTTPTool`moet gebruiken, wikkel die dan in
 in `asyncio.run(...)` of een `async with` context.
 
 ---
@@ -166,11 +166,11 @@ in `asyncio.run(...)` of een `async with` context.
 | **Observability / eval** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
 | **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
-| **Gehoste agentruntime** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
+| **Runtime voor gehoste agents** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **Opmerking.** Deze fragmenten zijn gecontroleerd op imports en signatures aan de hand van de bovenstaande pakketten van juli 2026.
-> Voor uitvoering van begin tot eind zijn daarnaast een Microsoft Foundry-project en een geïmplementeerd chatmodel
-> vereist, evenals (voor bestandszoekopdrachten) een gevulde vector store.
+> **Opmerking.** Deze fragmenten zijn op imports en signaturen geverifieerd aan de hand van de bovenstaande pakketten van juli 2026.
+> Voor end-to-end-uitvoering zijn daarnaast een Microsoft Foundry-project, een geïmplementeerd chat-
+> model en (voor bestandzoeken) een gevulde vectorstore vereist.
 
 ---
 

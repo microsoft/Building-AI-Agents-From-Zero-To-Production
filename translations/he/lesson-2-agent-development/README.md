@@ -1,24 +1,24 @@
-# שיעור 2 פיתוח סוכן
+# שיעור 2: פיתוח סוכנים
 
-בשיעור 1 מיפית שאלות קליטה לכלים. כאן תגדיר את הסוכן המקומי הראשון שלך, תאמת תשובה מול ספריית העובדים ותראה כיצד מתאם מעביר בקשה למומחה.
+בשיעור 1 מיפיתם שאלות קליטה לכלים. כאן תגדירו את הסוכן המקומי הראשון שלכם, תאמתו תשובה מול ספריית העובדים ותראו כיצד מתאם מעביר בקשה למומחה.
 
 ## כלים והוראות התקנה
 
 ### Microsoft Foundry
 
-הדוגמאות פועלות בתהליך Python שלך ומשתמשות ב [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) לצורך הסקת מודל ושימוש בכלים מתארחים. פתיחת ה-DevUI שלהן אינה מבצעת פריסה של סוכן. שליחת הודעות ואחסון קבצים עלולים לגרור חיובים.
+הדוגמאות פועלות בתהליך Python שלכם ומשתמשות ב [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) להסקת מודלים ולהפעלת כלים מתארחים. פתיחת DevUI שלהם אינה פורסה סוכן. שליחת הודעות ואחסון קבצים עשויים להיות כרוכים בתשלום.
 
-### מודלי OpenAI
+### מודלים של OpenAI
 
-דוגמאות הקוד של הסוכנים בקורס הזה מוגדרות לשימוש במודלים של OpenAI דרך [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry).
+דוגמאות הקוד של הסוכנים בקורס זה מוגדרות להשתמש במודלים של OpenAI דרך [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry).
 
-פעל לפי [הגדרת משאבי Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/tutorials/quickstart-create-foundry-resources) כדי לפרוס `gpt-5.1` לצ'אט. עבור בקשות קידוד, פרוס גם את `gpt-5-codex` באותו פרויקט. רשום את **שמות הפריסות**, שלא חייבים להיות שמות המודלים.
+פעלו לפי ההוראות [להגדרת משאבי Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/tutorials/quickstart-create-foundry-resources) כדי לפרוס את `gpt-5.1` לצ'אט. עבור בקשות קידוד, פרסו גם את `gpt-5-codex` באותו פרויקט. רשמו את **שמות הפריסה**, שאינם חייבים להיות זהים לשמות המודלים.
 
 ### Microsoft Agent Framework
 
-כפי שהוזכר קודם, נשתמש ב-[Microsoft Agent Framework](https://github.com/microsoft/agent-framework) כדי ליצור וגם לארגן את סוכני הבינה המלאכותית שלנו.
+כפי שצוין קודם, נשתמש ב [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) כדי ליצור ולתזמר את סוכני ה-AI שלנו.
 
-מתיקיית השורש של המאגר, צרו סביבה וירטואלית באמצעות **Python 3.12 ואילך** והפעילו אותה. לאחר מכן התקינו את חבילות הקורס עם הגרסאות המקובעות:
+מתיקיית השורש של המאגר, צרו סביבה וירטואלית עם **Python 3.12 ואילך** והפעילו אותה. לאחר מכן התקינו את חבילות הקורס בגרסאות הנעולות:
 
 ```bash
 python -m venv .venv
@@ -27,27 +27,27 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-### אימות עם Azure
+### אימות באמצעות Azure
 
-הסוכנים מאמתים את עצמם מול Microsoft Foundry באמצעות אישורי Azure CLI שלכם
-(`AzureCliCredential`), לכן יש להיכנס לפני הרצת כל דוגמה:
+הסוכנים מבצעים אימות מול Microsoft Foundry באמצעות פרטי הכניסה שלכם ל-Azure CLI
+(`AzureCliCredential`)לכן עליכם להיכנס לפני הרצת דוגמה כלשהי:
 
 ```bash
 az login
-# אם יש לך יותר מהמנוי אחד, בחר את זה עם פרויקט Foundry שלך:
+# If you have more than one subscription, select the one with your Foundry project:
 az account set --subscription "<your-subscription-id>"
 ```
 
-ודא שלחשבון שלך יש את התפקיד **Foundry User** בפרויקט Foundry כדי שיוכל לבנות
-ולבדוק סוכנים. תפקיד זה נקרא בעבר **Azure AI User**; מזהה התפקיד והרשאות הליבה שלו
-לא השתנו. למידע נוסף, עיין ב [בקרת גישה מבוססת תפקידים ב-Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
+ודאו שלחשבון שלכם יש את התפקיד **Foundry User** בפרויקט Foundry, כדי שיוכל לבנות
+ולבדוק סוכנים. בעבר נקרא תפקיד זה **Azure AI User**; מזהה התפקיד שלו והרשאות הליבה
+לא השתנו. ראו [בקרת גישה מבוססת תפקידים ב-Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
 אם הפורטל עדיין מציג את השם הישן במהלך פריסת שינוי השם.
 
-### הגדרת משתני .env
+### הגדרת משתני ‎.env
 
-כדי להריץ את דוגמאות הקוד בקורס זה, תצטרכו ליצור קובץ `.env` בתיקיית השורש של הפרויקט.
+כדי להריץ את דוגמאות הקוד בקורס זה, תצטרכו ליצור `.env` קובץ בתיקיית השורש של הפרויקט הזה. 
 
-כדי להקל, תוכלו להעתיק את קובץ הדוגמה `.env.example` שסופק:
+כדי להקל על התהליך, תוכלו להעתיק את `.env.example` הקובץ שסופק:
 
 ```bash
 cp .env.example .env
@@ -55,69 +55,69 @@ cp .env.example .env
 
 מלאו את הגדרות הפריסה הבאות:
 
-| משתנה | מה זה | איפה למצוא אותו |
+| משתנה | מהו | היכן למצוא אותו |
 |----------|------------|------------------|
-| `FOUNDRY_PROJECT_ENDPOINT` | שלך ב־Foundry **פרויקט** נקודת קצה, המסתיימת ב־ `/api/projects/<project>` | פורטל Foundry → הפרויקט שלך → **סקירה כללית** → *נקודות קצה* |
-| `FOUNDRY_MODEL` | שם פריסת המודל שעליה פועלים הסוכנים שלך (לדוגמה `gpt-5.1`) | פורטל Foundry → **מודלים + נקודות קצה** |
-| `FOUNDRY_CODING_MODEL` | פריסה המשמשת לקידוד (ברירת המחדל היא `gpt-5-codex`) | אותו פרויקט → **מודלים + נקודות קצה** |
+| `FOUNDRY_PROJECT_ENDPOINT` | נקודת הקצה של פרויקט **Foundry** שלכם, שמסתיימת ב- `/api/projects/<project>` | פורטל Foundry ← הפרויקט שלכם ← **סקירה כללית** → *נקודות קצה* |
+| `FOUNDRY_MODEL` | שם פריסת המודל שעליה הסוכנים שלכם פועלים (לדוגמה `gpt-5.1`) | פורטל Foundry ← **מודלים ונקודות קצה** |
+| `FOUNDRY_CODING_MODEL` | הפריסה המשמשת לקידוד (ברירת המחדל היא `gpt-5-codex`) | אותו פרויקט ← **מודלים ונקודות קצה** |
 
-### יצירת מאגר וקטורי של עובדים
+### יצירת מאגר וקטורי של העובדים
 
-סוכן העובדים, תהליך מסירת השליטה ושיעור 3 מחפשים בספריית עובדים המאוחסנת ב
-Microsoft Foundry **מאגר וקטורי**. צור אותו פעם אחת והעתק את המזהה שהוא מציג אל תוך ה `.env`
-בתור `VECTOR_STORE_ID` (להריץ מתוך תיקיית השורש של המאגר כדי שיזהה את `.env`):
+סוכן העובדים, תהליך העברת השליטה והחיפוש בשיעור 3 משתמשים בספריית עובדים המאוחסנת ב-
+Microsoft Foundry **מאגר וקטורי**. צרו אותו פעם אחת והעתיקו את המזהה שהוא מציג אל `.env`
+בתור `VECTOR_STORE_ID` (הריצו מתיקיית השורש של המאגר כדי שיזהה את `.env`):
 
 ```bash
 python setup_vector_store.py
 ```
 
-שתי נקודות הכניסה להגדרה מעלות את אותו [`data/employees.md`](../data/employees.md) לחנות חדשה; יש להריץ רק אחת מהן. אם משתמשים בחשבון אחסון משלכם, בדקו את [הרשאות חיפוש קבצים](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/file-search#prerequisites), כולל **Storage Blob Data Contributor** לצורך העלאות.
+שתי נקודות הכניסה להגדרה מעלות את אותו [`data/employees.md`](../data/employees.md) למאגר חדש; הריצו אחת מהן בלבד. אם אתם משתמשים בחשבון אחסון משלכם, בדקו את [הרשאות חיפוש הקבצים](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/file-search#prerequisites)כולל **Storage Blob Data Contributor** להעלאות.
 
 ### הרצת דוגמה
 
-כל סוכן מריץ ממשק DevUI מקומי משלו. לדוגמה:
+כל סוכן מפעיל DevUI מקומי משלו. לדוגמה:
 
 ```bash
 python lesson-2-agent-development/employee-search-agent.py
 ```
 
-פתח `http://localhost:8090`. אם DevUI מבקש אסימון Bearer, הדבק את **אסימון DevUI המקומי** מהטרמינל, ולא את פרטי הכניסה שלך ל-Azure או ל-GitHub. נסה לשאול „מי מנהל את צוות הנדסת הבינה המלאכותית?” והשווה את התשובה ל [`data/employees.md`](../data/employees.md). עצור את השרת באמצעות Ctrl+C. השתמש שוב במאגר הווקטורי עבור שיעור 3; הסר אותו ואת הקובץ שהעלית מהפרויקט כשתסיים את הקורס.
+פתחו את `http://localhost:8090`. אם DevUI מבקש אסימון bearer, הדביקו את **אסימון DevUI המקומי** מהמסוף, ולא את פרטי הכניסה שלכם ל-Azure או ל-GitHub. נסו לשאול „מי מנהל את צוות הנדסת ה-AI?” ובדקו את התשובה מול [`data/employees.md`](../data/employees.md). עצרו את השרת באמצעות Ctrl+C. השתמשו שוב במאגר הווקטורי בשיעור 3; בסיום הקורס הסירו אותו ואת הקובץ שהועלה מהפרויקט.
 
-## הסוכנים בשיעור זה
+## הסוכנים בשיעור הזה
 
-כל דוגמה היא סוכן עצמאי שנבנה עם Microsoft Agent Framework. ביחד הם
-מממשים את התרחישים שתכננתם ב-[שיעור 1](../lesson-1-agent-design/README.md):
+כל דוגמה היא סוכן עצמאי שנבנה באמצעות Microsoft Agent Framework. יחד הם
+מממשים את התרחישים שתכננתם ב [שיעור 1](../lesson-1-agent-design/README.md):
 
-| דוגמה | תרחיש לשיעור 1 | הכלי שבו נעשה שימוש | פורט |
+| דוגמה | תרחיש משיעור 1 | הכלי שבו נעשה שימוש | יציאה |
 |--------|-------------------|-----------|------|
-| `employee-search-agent.py` | תרחיש 1 — חיפוש עובדים | מתארח ב-Foundry **חיפוש קבצים** מעל מאגר וקטורי | 8090 |
-| `task-recommendation-agent.py` | תרחיש 2 — המלצה על משימות | **GitHub MCP** שרת (כלי MCP מתארח) | 8095 |
-| `azure-learning-agent.py` | תרחיש 3 — עוזר קוד (מחקר) | **Microsoft Learn MCP** שרת (כלי MCP מתארח) | 8092 |
+| `employee-search-agent.py` | תרחיש 1 — חיפוש עובדים | מתארח ב-Foundry **חיפוש קבצים** במאגר וקטורי | 8090 |
+| `task-recommendation-agent.py` | תרחיש 2 — המלצת משימות | **שרת GitHub MCP** שרת (כלי MCP מתארח) | 8095 |
+| `azure-learning-agent.py` | תרחיש 3 — עוזר קוד (מחקר) | **שרת Microsoft Learn MCP** שרת (כלי MCP מתארח) | 8092 |
 | `coding-agent.py` | תרחיש 3 — עוזר קוד (קוד) | מודל קידוד ישירות; ללא כלי Code Interpreter | 8093 |
-| `learning-recommendation-agent.py` | סוכן מסייע | Learn MCP + הסקה | 8091 |
-| `agent-orchestration.py` | מנתב שאלות על אנשים, למידה וקידוד (אינו קורא ל-GitHub) | רב־סוכני **העברה** תזמור | 8094 |
+| `learning-recommendation-agent.py` | סוכן תומך | Learn MCP + הסקה | 8091 |
+| `agent-orchestration.py` | מנתב שאלות על אנשים, למידה וקידוד (אינו קורא ל-GitHub) | רב-סוכני **העברת שליטה** תזמור | 8094 |
 
-כדי לנסות מסירת משימה, הפעל `python lesson-2-agent-development/agent-orchestration.py` ופתח את פורט 8094. בקש „הראה לי דוגמה לפונקציית Azure שמופעלת באמצעות HTTP ב-Python”. בדוק אם סוכן הטריאז׳ מעביר את המשימה לסוכן הלמידה לצורך תיעוד, ולאחר מכן לסוכן הקידוד לצורך קטע קוד. עיין בקוד שנוצר לפני שתפעיל אותו בעצמך.
+כדי לנסות העברת שליטה, הפעילו את `python lesson-2-agent-development/agent-orchestration.py` ופתחו את יציאה 8094. שאלו „הראו לי דוגמת Python לפונקציית Azure שמופעלת באמצעות HTTP”. בדקו שהמיון הראשוני מעביר את הבקשה לסוכן הלמידה לקבלת תיעוד, ואז לסוכן הקידוד לקבלת קטע קוד. בדקו את הקוד שנוצר לפני שתפעילו אותו בעצמכם.
 
-> **הערה לגבי סוכן המלצות המשימות.** `task-recommendation-agent.py` זקוק ל־
-> `GITHUB_PERSONAL_ACCESS_TOKEN` ב־ `.env` (יוצרים אחד ב־
-> <https://github.com/settings/personal-access-tokens/new>). הוא קורא את
-> הקומיטים האחרונים ב-GitHub ואת הבעיות הפתוחות במאגר שציינתם. השתמשו באסימון בעל הרשאות מפורטות וקצר־מועד
-> עם גישת קריאה בלבד ל־ **Contents** ול־ **Issues** במאגרים הרצויים בלבד.
+> **הערה לגבי סוכן המלצת המשימות.** `task-recommendation-agent.py` נדרש
+> `GITHUB_PERSONAL_ACCESS_TOKEN` בחשבון ה- `.env` (צרו אחד בכתובת
+> <https://github.com/settings/personal-access-tokens/new>). הוא קורא את ה-
+> של המפתח ואת הבעיות הפתוחות במאגר שתציינו. השתמשו באסימון
+> בעל הרשאות קריאה בלבד, מוגבל ומוגבל בזמן **Contents** ו- **Issues** רק במאגרים הרצויים.
 > הסוכן מעביר את האסימון דרך Foundry אל GitHub. אל תדביקו אותו ב-DevUI.
 
-כדי להשוות בין הסוכנים האלה הפועלים באותו תהליך לבין משאב מנוהל גרסאות ב-Foundry, המשיכו אל [דוגמאות לסוכן prompt שמור ול-harness של Microsoft Copilot](./saved-agents/README.md). כדי לאפשר למשתמש לדבר עם סוכן במקום להקליד, ראו [שיעור 11: סוכני קול](../lesson-11-voice-agents/README.md).
+כדי להשוות את הסוכנים האלה, שפועלים בתוך התהליך, למשאב מנוהל גרסאות ב-Foundry, המשיכו לדוגמאות של [סוכן הנחיה שמור ודוגמאות לרתמת Microsoft Copilot](./saved-agents/README.md). כדי לאפשר למשתמש לדבר עם סוכן במקום להקליד, ראו את [שיעור 11: סוכני קול](../lesson-11-voice-agents/README.md).
 
 ## משאבים
 
-- [סקירה כללית על Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
-- [סוכני הנחיות ב־Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
-- [שימוש ב־Microsoft Copilot harness עם סוכני הנחיות (תצוגה מקדימה)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
-- [ההכרזה על Microsoft Copilot harness ועל עמידותם של סוכנים מתארחים](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
-- [סוכנים המבוססים על Microsoft Copilot harness ב־Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [סקירה כללית של Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [סוכני הנחיה ב-Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [שימוש ברתמת Microsoft Copilot עם סוכני הנחיה (בתצוגה מקדימה)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [הכרזה על רתמת Microsoft Copilot ועל עמידות של סוכנים מתארחים](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [סוכנים המופעלים באמצעות רתמת Microsoft Copilot ב-Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
 - [השוואה בין סוכנים הצהרתיים לסוכנים עם מנוע מותאם אישית עבור Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
 - [שילוב Microsoft Agent Framework עם Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
-- [בקרת גישה מבוססת תפקידים ב־Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
+- [בקרת גישה מבוססת תפקידים ב-Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
 
 ---
 

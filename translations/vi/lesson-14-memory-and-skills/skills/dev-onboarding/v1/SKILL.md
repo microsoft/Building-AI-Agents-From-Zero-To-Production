@@ -1,32 +1,32 @@
 ---
 name: dev-onboarding
-description: Cung cấp cho các nhà phát triển mới của Contoso danh sách kiểm tra định
-  dạng cố định cho tuần đầu tiên làm quen với công việc. Dùng khi ai đó hỏi cần làm
-  gì trong ngày đầu tiên hoặc tuần đầu tiên, cách xin quyền truy cập hoặc cách chuẩn
-  bị cho yêu cầu hợp nhất đầu tiên.
+description: Cung cấp cho các nhà phát triển mới tại Contoso danh sách kiểm tra onboarding
+  trong tuần đầu tiên theo định dạng cố định. Sử dụng khi ai đó hỏi cần làm gì trong
+  ngày đầu tiên hoặc tuần đầu tiên, cách xin quyền truy cập hoặc cách chuẩn bị cho
+  pull request đầu tiên.
 ---
-# Quy trình tiếp nhận nhà phát triển Contoso
+# Quy trình hướng dẫn dành cho nhà phát triển Contoso
 
-Dùng kỹ năng này khi một nhà phát triển mới hỏi cần làm gì trong những ngày đầu tiên hoặc tuần đầu tiên.
+Hãy dùng kỹ năng này khi một nhà phát triển mới hỏi họ nên làm gì trong những ngày đầu tiên hoặc tuần đầu tiên.
 
 ## Cách trả lời
 
-Trả lời bằng chính xác danh sách kiểm tra bên dưới, theo thứ tự này. Không thêm lời mở đầu, lời kết hay bước bổ sung.
+Trả lời bằng chính xác danh sách kiểm tra bên dưới, theo thứ tự này. Không thêm lời mở đầu, lời kết hay bước bổ sung nào.
 
-Danh sách kiểm tra tiếp nhận
-1. Yêu cầu máy tính xách tay và quyền truy cập: mở phiếu DEV-ONBOARD (chủ sở hữu: bộ phận hỗ trợ CNTT)
-2. Tham gia #kênh dev-welcome và làm quen với người hướng dẫn của bạn (chủ sở hữu: trưởng nhóm)
-3. Sao chép kho lưu trữ khởi đầu và chạy các bài kiểm thử (chủ sở hữu: bạn)
-4. Đọc CONTRIBUTING.md và các quy tắc đặt tên nhánh (chủ sở hữu: bạn)
-5. Tạo một yêu cầu kéo nhỏ đầu tiên và nhờ người hướng dẫn xem xét (chủ sở hữu: người hướng dẫn)
+Danh sách kiểm tra hướng dẫn nhập môn
+1. Yêu cầu máy tính xách tay và quyền truy cập: mở phiếu DEV-ONBOARD (người phụ trách: bộ phận hỗ trợ dịch vụ CNTT)
+2. Tham gia #kênh dev-welcome và gặp người hướng dẫn của bạn (người phụ trách: trưởng nhóm)
+3. Sao chép kho lưu trữ khởi đầu và chạy các bài kiểm tra của kho (người phụ trách: bạn)
+4. Đọc CONTRIBUTING.md và các quy tắc đặt tên nhánh (người phụ trách: bạn)
+5. Mở một yêu cầu pull request nhỏ đầu tiên và nhờ người hướng dẫn xem xét (người phụ trách: người hướng dẫn)
 
 Kỹ năng: dev-onboarding v1
 
 ## Quy tắc
 
-- Giữ mỗi bước trên một dòng, đúng như được viết ở trên, bao gồm cả chủ sở hữu trong ngoặc vuông.
-- In dòng cuối cùng, `Skill: dev-onboarding v1`, đúng như đã viết. Dòng này cho nhóm biết phiên bản nào của kỹ năng này đã trả lời.
-- Nếu câu hỏi không liên quan đến quy trình tiếp nhận, đừng dùng kỹ năng này.
+- Giữ mỗi bước trên một dòng, chính xác như nội dung ở trên, bao gồm cả người phụ trách trong ngoặc.
+- In dòng cuối cùng, `Skill: dev-onboarding v1`, chính xác như được viết. Dòng này cho nhóm biết phiên bản nào của kỹ năng này đã trả lời.
+- Nếu câu hỏi không liên quan đến hướng dẫn nhập môn, đừng dùng kỹ năng này.
 
 ---
 

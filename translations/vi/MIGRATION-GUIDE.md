@@ -1,34 +1,34 @@
-# Hướng dẫn di chuyển — Microsoft Foundry Agent Framework (Tháng 7 năm 2026)
+# Hướng dẫn di chuyển — Microsoft Foundry Agent Framework (tháng 7 năm 2026)
 
-Hướng dẫn này ánh xạ bề mặt SDK mà các mẫu trong khóa học ban đầu được viết cho
-sang các gói Microsoft Agent Framework được dùng trong đợt **di chuyển tháng 7 năm 2026**. Mọi ánh xạ và
-chữ ký bên dưới đều đã được xác minh vào thời điểm đó bằng cách kiểm tra các gói đã cài đặt
+Hướng dẫn này ánh xạ bề mặt SDK mà các mẫu trong khóa học ban đầu được viết dựa trên
+sang các gói Microsoft Agent Framework được sử dụng cho đợt **di chuyển tháng 7 năm 2026**. Mọi ánh xạ và
+chữ ký bên dưới đã được xác minh vào thời điểm đó bằng cách kiểm tra các gói đã cài đặt
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **Ảnh chụp SDK, không phải tài liệu tham khảo API hiện hành.** Thư mục gốc `requirements.txt` hiện chọn các phiên bản gói mới hơn
-> so với đợt di chuyển được ghi lại này. Hãy dùng tài liệu này cho môi trường khóa học và tham khảo
-> tài liệu [tham khảo tích hợp Foundry hiện hành](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
-> và [tài liệu tham khảo nhà cung cấp mô hình](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
-> trước khi cập nhật các lời gọi SDK. Các đoạn mã trước/và sau bên dưới là ví dụ di chuyển mang tính lịch sử.
+> **ảnh chụp SDK, không phải tài liệu tham khảo API hiện hành.** Thư mục gốc `requirements.txt` hiện chọn các phiên bản gói mới hơn
+> so với bản di chuyển được ghi lại này. Hãy dùng bản này cho môi trường khóa học và tham khảo
+> tài liệu tham khảo [tích hợp Foundry hiện hành](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> và [tài liệu tham khảo về nhà cung cấp mô hình](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
+> các đoạn mã trước/sau đây là ví dụ di chuyển mang tính lịch sử.
 
 Đối với khóa học hiện tại, hãy cài đặt các gói thành phần trong [requirements.txt](../../requirements.txt).
-Đặc biệt, đừng chuyển đổi lời gọi cũ `client.get_toolbox()` trong bảng bên dưới:
-hãy dùng [trình tiêu thụ Toolbox có thể chạy được](../../lesson-6-toolbox/toolbox_agent.py).
-Để dùng tài nguyên agent có phiên bản thay vì agent framework cục bộ, hãy so sánh
+Cụ thể, đừng chuyển đổi lệnh gọi cũ `client.get_toolbox()` trong bảng bên dưới:
+hãy dùng [trình tiêu thụ Toolbox có thể chạy](../../lesson-6-toolbox/toolbox_agent.py).
+Để biết về tài nguyên agent có phiên bản thay vì agent framework cục bộ, hãy so sánh
 [các ví dụ về prompt đã lưu và harness được quản lý](./lesson-2-agent-development/saved-agents/README.md)
 với [runtime được lưu trữ](./lesson-4-agentdeployment/README.md).
 
-> **Vì sao điều này quan trọng:** khi đổi thương hiệu thành **Microsoft Foundry**, bề mặt client đã thay đổi
-> từ `agent_framework.azure` (các lớp cũ `AzureAI*` sang) các lớp **`agent_framework.foundry`**
+> **Vì sao điều này quan trọng:** với việc đổi thương hiệu thành **Microsoft Foundry**, bề mặt client đã thay đổi
+> từ `agent_framework.azure` (các `AzureAI*` lớp cũ) sang **`agent_framework.foundry`**
 > (`FoundryChatClient`, `FoundryAgent`). Các lớp công cụ được lưu trữ cấp cao nhất cũ
-> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) đã bị xóa; các công cụ được lưu trữ
+> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) đã bị loại bỏ; các công cụ được lưu trữ
 > hiện được tạo **từ client** thông qua `get_*_tool(...)` các phương thức factory.
 
 ---
 
 ## 1. Ánh xạ import và client
 
-| Cũ (mẫu trong khóa học) | Mới (Microsoft Foundry) |
+| Cũ (các mẫu trong khóa học) | Mới (Microsoft Foundry) |
 |----------------------|-------------------------|
 | `from agent_framework.azure import AzureAIClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureAIAgentClient` | `from agent_framework.foundry import FoundryChatClient` |
@@ -37,7 +37,7 @@ với [runtime được lưu trữ](./lesson-4-agentdeployment/README.md).
 | `from agent_framework import HostedMCPTool` | `client.get_mcp_tool(...)` |
 | `from agent_framework import HostedFileSearchTool, HostedVectorStoreContent` | `client.get_file_search_tool(vector_store_ids=[...])` |
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
-| `MCPStreamableHTTPTool` (MCP phía máy khách) | không thay đổi — vẫn `from agent_framework import MCPStreamableHTTPTool` |
+| `MCPStreamableHTTPTool` (MCP phía client) | không thay đổi — vẫn `from agent_framework import MCPStreamableHTTPTool` |
 
 **Đổi tên tham số thông tin xác thực:** các client cũ nhận `async_credential=...`;
 `FoundryChatClient` nhận `credential=...`.
@@ -143,7 +143,7 @@ agent = client.as_agent(
 
 ---
 
-## 5. Mẫu async đã lỗi thời
+## 5. Mẫu async không còn được khuyến nghị
 
 **Trước** (`learning-recommendation-agent.py`):
 
@@ -151,8 +151,8 @@ agent = client.as_agent(
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` đã lỗi thời. Nên dùng công cụ được lưu trữ `client.get_mcp_tool(...)`
-(không cần kết nối thủ công), hoặc nếu bắt buộc phải dùng công cụ phía máy khách `MCPStreamableHTTPTool`, hãy bọc nó
+`asyncio.get_event_loop()` không còn được khuyến nghị. Hãy ưu tiên công cụ được lưu trữ `client.get_mcp_tool(...)`
+(không cần kết nối thủ công), hoặc nếu buộc phải dùng công cụ phía client `MCPStreamableHTTPTool`, hãy bọc nó
 trong `asyncio.run(...)` hoặc một `async with` ngữ cảnh.
 
 ---
@@ -166,11 +166,11 @@ trong `asyncio.run(...)` hoặc một `async with` ngữ cảnh.
 | **Khả năng quan sát / đánh giá** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
 | **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
-| **runtime agent được lưu trữ** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
+| **Runtime agent được lưu trữ** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
 > **Lưu ý.** Các đoạn mã này đã được xác minh import và chữ ký bằng các gói tháng 7 năm 2026 nêu trên.
-> Để thực thi đầu cuối, ngoài ra cần có một dự án Microsoft Foundry, một mô hình chat
-> đã triển khai và (để tìm kiếm tệp) một kho vector đã được điền dữ liệu.
+> Việc thực thi đầu cuối còn cần có một dự án Microsoft Foundry, một mô hình chat
+> đã triển khai và (đối với tính năng tìm kiếm tệp) một kho vector đã được điền dữ liệu.
 
 ---
 

@@ -1,30 +1,30 @@
-# Les 14: Langetermijngeheugen en herbruikbare skills voor Foundry-agents (preview)
+# Les 14: Langetermijngeheugen en herbruikbare vaardigheden voor Foundry-agents (preview)
 
-> **Status: preview. Laatst gecontroleerd op 10 december 2026.** Geheugenopslag, het hulpprogramma voor geheugenz zoekopdrachten, Foundry
-> skills en de Microsoft Copilot-harnas zijn allemaal previewfuncties. Namen, limieten en regio's kunnen
-> veranderen. Zie de [Aanvullende gebruiksvoorwaarden voor Microsoft Azure-previews](https://azure.microsoft.com/support/legal/preview-supplemental-terms/).
+> **Status: preview. Geleerd op 10 december 2026.** Geheugenopslag, de zoekfunctie voor geheugen, Foundry
+> vaardigheden en het Microsoft Copilot-harnas zijn allemaal previewfuncties. Namen, limieten en regio's kunnen
+> veranderen. Zie de [Aanvullende gebruiksvoorwaarden voor Microsoft Azure Previews](https://azure.microsoft.com/support/legal/preview-supplemental-terms/).
 
 ## Wat je leert
 
 - Hoe een **geheugenopslag** feiten over een gebruiker bewaart tussen gesprekken, en hoe dat verschilt van de
   gespreksopslag in [Les 5](../lesson-5-hosted-agents-production/README.md).
-- Hoe je geheugen per gebruiker afbakent, aan een agent koppelt met het hulpprogramma voor geheugenz zoekopdrachten en de
+- Hoe je geheugen per gebruiker afbakent, aan een agent koppelt met de zoekfunctie voor geheugen en de
   herinneringen van een gebruiker verwijdert.
-- Hoe je een **skill** (een versiebeheerd `SKILL.md` pakket)maakt, versie 2 publiceert en een vastgezette
+- Hoe je een **vaardigheid** (een versiebeheerbaar `SKILL.md` pakket)maakt, versie 2 publiceert en een vastgezette
   versie aan een agent koppelt.
-- Hoe skills verschillen van de tools en MCP-servers die je hebt beheerd in [Les 6](../lesson-6-toolbox/README.md).
+- Hoe vaardigheden verschillen van de tools en MCP-servers die je hebt beheerd in [Les 6](../lesson-6-toolbox/README.md).
 
 ## Vereisten
 
 | Benodigdheid | Details |
 |------|--------|
-| Foundry-project | Microsoft Foundry-project in een regio die geheugen ondersteunt (en het Copilot-harnas voor de stap waarin je een skill koppelt). Bekijk de Learn-pagina's in [Bronnen](#sources). |
-| Rol | Foundry User voor het project |
+| Foundry-project | Microsoft Foundry-project in een regio die geheugen ondersteunt (en het Copilot-harnas voor de stap waarin je de vaardigheid koppelt). Bekijk de Learn-pagina's in [Bronnen](#sources). |
+| Rol | Foundry User op het project |
 | Chatmodel | Een `gpt-5.1` implementatie (`FOUNDRY_MODEL`) |
-| Inbeddingsmodel | Een inbeddingsimplementatie in hetzelfde project (`MEMORY_EMBEDDING_MODEL`). Het voorbeeld van Learn gebruikt `text-embedding-3-small`. Controleer het modeluitfaseringsschema voordat je een keuze maakt. |
+| Inbeddingsmodel | Een embedding-implementatie in hetzelfde project (`MEMORY_EMBEDDING_MODEL`). Het voorbeeld van Learn gebruikt `text-embedding-3-small`. Controleer het modeluitfaseringsschema voordat je een keuze maakt. |
 | Tools | Python 3.12+, aangemeld bij Azure CLI (`az login`), `azd` 1.40.2 of hoger met de `azure.ai.skills` 1.0.1-extensie |
 | Pakketten | `pip install -r requirements.txt` (gebruikt `azure-ai-projects` 2.11.0) |
-| Kosten | De inbeddingsimplementatie, modelaanroepen en geheugenuittreksels worden in rekening gebracht. Houd de capaciteit klein en ruim alles aan het einde op. |
+| Kosten | Voor de embedding-implementatie, modelaanroepen en geheugeneextractie worden kosten in rekening gebracht. Houd de capaciteit klein en ruim alles aan het einde op. |
 
 ## 1. Concepten
 
@@ -32,32 +32,32 @@
 
 | | Gespreksopslag (Les 5) | Geheugenopslag (deze les, preview) | Geschiedenis die je zelf opslaat |
 |---|---|---|---|
-| Bevat | Elke beurt van één gesprek | Gedistilleerde gebruikersfeiten, samenvattingen en aangeleerde instructies | Wat je ook ontwerpt |
+| Bevat | Elke beurt van één gesprek | Samengevatte gebruikersfeiten, samenvattingen en aangeleerde instructies | Wat je ook ontwerpt |
 | Levensduur | Eén gesprek | Tussen gesprekken, gekoppeld aan een `scope` | Totdat je het verwijdert |
-| Extractie | Geen (opnieuw afspelen) | Automatisch uitgevoerd door een chatmodel en vervolgens ingebed om te kunnen zoeken | Je schrijft het zelf |
-| Vereist | Een gespreks-ID | Chatmodel, inbeddingsmodel, een bereik per gebruiker | Een database en ophaalcode |
+| Extractie | Geen (opnieuw afspelen) | Automatisch uitgevoerd door een chatmodel en daarna ingesloten om te doorzoeken | Je schrijft het |
+| Vereist | Een gespreks-ID | Chatmodel, embedding-model en een scope per gebruiker | Een database en ophaalcode |
 | Verwijderen | Het gesprek verwijderen | `delete_scope` voor één gebruiker, of de opslag verwijderen | Je code |
 
 Gebruik geheugen voor feiten die de agent *heeft geleerd* over een persoon. Gebruik Foundry IQ of AI Search voor samengestelde
-bedrijfskennis en zoekfunctionaliteit voor bestanden voor de eigen documenten van de gebruiker.
+bedrijfskennis en bestandzoeken voor de eigen documenten van de gebruiker.
 
-### Skills versus tools versus MCP
+### Vaardigheden versus tools versus MCP
 
-| | Tool of MCP-server ([Les 6](../lesson-6-toolbox/README.md)) | Skill (deze les, preview) |
+| | Tool of MCP-server ([Les 6](../lesson-6-toolbox/README.md)) | Vaardigheid (deze les, preview) |
 |---|---|---|
-| Wat het is | Een aanroepbaar eindpunt dat *iets* doet | Een map met een `SKILL.md` die het model vertelt *hoe* het iets moet doen |
-| Versiebeheer | Toolboxversies | Onveranderlijke skillversies plus een verplaatsbare standaardversie |
+| Wat het is | Een aanroepbaar eindpunt dat *iets* doet | Een map met een `SKILL.md` die het model vertelt *hoe* iets gedaan moet worden |
+| Versiebeheer | Toolboxversies | Onveranderlijke vaardigheidsversies plus een verplaatsbare standaardversie |
 | Voert code uit | Ja, op de server | Nee, het bestaat uit instructies (plus optionele referentiebestanden) |
 
-Een skill kan worden vastgezet op een promptagent die het Microsoft Copilot-harnas gebruikt (preview), gekoppeld aan
+Een vaardigheid kan worden vastgezet op een promptagent die het Microsoft Copilot-harnas gebruikt (preview), gekoppeld aan
 een toolbox of gedownload naar een agentproject.
 
 ## 2. Geheugen
 
-### De inbeddingsimplementatie maken
+### De embedding-implementatie maken
 
-Een geheugenopslag vereist een inbeddingsimplementatie. Maak er een aan in je Foundry-account (implementaties bevinden zich op
-het account, niet het abonnement). Capaciteit 1 is voldoende voor deze les. Als `Standard` niet wordt aangeboden
+Een geheugenopslag heeft een embedding-implementatie nodig. Maak er een in je Foundry-account (implementaties bevinden zich in het
+account, niet in het abonnement). Capaciteit 1 is voldoende voor deze les. Als `Standard` niet wordt aangeboden
 in je regio, gebruik dan `GlobalStandard`.
 
 **PowerShell**
@@ -80,7 +80,7 @@ az cognitiveservices account deployment create \
 
 ### De omgeving instellen
 
-Kopieer `.env.example`, vul de waarden in en exporteer ze. Voorbeeld voor één sessie:
+Kopieer `.env.example`, vul het in en exporteer het. Voorbeeld voor één sessie:
 
 **PowerShell**
 
@@ -102,23 +102,23 @@ export MEMORY_STORE_NAME="lesson14-memory"
 export MEMORY_AGENT_NAME="lesson14-memory-agent"
 ```
 
-### De opslag en agent maken en de demo uitvoeren
+### De opslag en agent maken en vervolgens de demo uitvoeren
 
 ```text
 python memory_agent.py setup
 python memory_agent.py demo
 ```
 
-`setup` maakt de geheugenopslag aan (`MemoryStoreDefaultDefinition` met je chat- en inbeddingsmodellen,
-met gebruikersprofiel en chatsamenvatting ingeschakeld) en een promptagent met `MemorySearchPreviewTool`. Het bereik van het hulpprogramma is
-ingesteld op `{{$userId}}`, dat Foundry invult op basis van de `x-memory-user-id` header die je bij elke aanroep meestuurt.
+`setup` maakt de geheugenopslag (`MemoryStoreDefaultDefinition` met je chat- en embeddingmodellen,
+waarbij gebruikersprofiel en chatsamenvatting zijn ingeschakeld) en een promptagent met `MemorySearchPreviewTool`. De scope van de tool
+is `{{$userId}}`, die Foundry invult met de `x-memory-user-id` header die je bij elke aanroep meestuurt.
 
 `demo` voert drie gesprekken uit:
 
 1. Alice zegt dat ze vegetariër is, van donker gebrande koffie houdt en in Python werkt.
-2. Het script wacht **één keer** (standaard 70 s) omdat de extractie asynchroon verloopt en door
+2. Het script wacht **één keer** (standaard 70 s) omdat extractie asynchroon is en door
    `update_delay`.
-3. Een gloednieuw gesprek voor Alice vraagt wat ze moet bestellen. De agent haalt haar feiten op.
+3. Een gloednieuw gesprek voor Alice vraagt wat ze moet bestellen. De agent herinnert zich haar feiten.
 4. Een nieuw gesprek voor Bob stelt dezelfde vraag. De agent weet niets over hem.
 
 Waargenomen uitvoer (ingekort):
@@ -130,7 +130,7 @@ Session 3 (bob, new conversation):
 I don't actually know anything about your diet yet ...
 ```
 
-### De herinneringen van een gebruiker inspecteren en verwijderen
+### De herinneringen van een gebruiker bekijken en verwijderen
 
 ```text
 python memory_agent.py show alice
@@ -144,28 +144,28 @@ Deleted all memories for alice
 0 memories for alice
 ```
 
-De vijf items omvatten profielgegevens, een chatsamenvatting en twee *procedurele* items (aangeleerde
+De vijf items bevatten profielgegevens, een samenvatting van een gesprek en twee *procedurele* items (aangeleerde
 instructies). Procedureel geheugen is standaard ingeschakeld, dus verwacht meer dan alleen de feiten die je hebt ingevoerd.
 
 ### Privacy en veiligheid
 
-- Geheugenopslag bevat persoonlijke gegevens. Vertel gebruikers wat wordt bewaard en geef ze een manier om die gegevens te verwijderen
+- In geheugenopslag wordt persoonlijke informatie bewaard. Vertel gebruikers wat er wordt opgeslagen en geef hun een manier om dit te verwijderen
   (`delete_scope` per gebruiker; het verwijderen van de opslag kan niet ongedaan worden gemaakt).
-- Gebruik `user_profile_details` om gevoelige gegevens uit te sluiten, en `default_ttl_seconds` (ingesteld bij het aanmaken)
+- Gebruik `user_profile_details` om gevoelige gegevens uit te sluiten, en `default_ttl_seconds` (ingesteld bij het maken)
   voor automatische vervaldatum.
-- Geheugen kan worden vergiftigd via promptinjectie. Gebruik Content Safety en test op vijandige invoer.
-- Limieten: 100 bereiken per opslag en 10.000 herinneringen per bereik. Niet ondersteund met een VNet.
+- Geheugen kan worden vergiftigd door promptinjectie. Gebruik Content Safety en test met tegenstrijdige invoer.
+- Limieten: 100 scopes per opslag en 10.000 herinneringen per scope. Niet ondersteund met een VNet.
 
-## 3. Skills
+## 3. Vaardigheden
 
-De twee skillversies in deze map zijn `skills/dev-onboarding/v1` en `v2`. Versie 2 voegt een
-verplichte beveiligingstrainingsstap toe. Elke map bevat een `SKILL.md` met `name` en `description` front
-matter (beide zonder aanhalingstekens; de naam bestaat uit kleine letters, cijfers en koppeltekens, maximaal 64 tekens).
+De twee vaardigheidsversies in deze map zijn `skills/dev-onboarding/v1` en `v2`. Versie 2 voegt een
+verplichte stap voor beveiligingstraining toe. Elke map heeft frontmatter `SKILL.md` met `name` en `description` voor
+matter (beide zonder aanhalingstekens; de naam bestaat uit kleine letters, cijfers en koppeltekens en is maximaal 64 tekens lang).
 
 ### Met azd
 
-De opdrachtgroep is `azd ai skill` (enkelvoud). De front matter `name` moet overeenkomen met de skillnaam,
-dus gebruik een kopie van de map waarvan de `name` overeenkomt met de skill die je maakt.
+De opdrachtgroep is `azd ai skill` (enkelvoud). De frontmatter `name` moet overeenkomen met de naam van de vaardigheid,
+gebruik dus een kopie van de map waarvan de `name` overeenkomt met de vaardigheid die je maakt.
 
 **PowerShell**
 
@@ -191,13 +191,13 @@ azd ai skill download dev-onboarding --version 2 --output-dir ./downloaded --no-
 azd ai skill delete dev-onboarding --force --no-prompt
 ```
 
-`update` wijzigt nooit een bestaande versie; hiermee wordt de volgende versie gemaakt. `--set-default-version` verplaatst de
-standaardversie om terug te draaien.
+`update` wijzigt nooit een bestaande versie; deze maakt de volgende versie. `--set-default-version` verplaatst de
+standaardversie voor terugdraaien.
 
 ### Met de SDK
 
-`manage_skill.py` gebruikt `project.beta.skills`. Deze maakt een zipbestand van de map (met `SKILL.md` in de hoofdmap van het archief
-root), controleert de naam en uploadt het bestand.
+`manage_skill.py` gebruikt `project.beta.skills`. De map wordt ingepakt (met `SKILL.md` in de hoofdmap van het archief
+root), waarna de naam wordt gecontroleerd en de map wordt geüpload.
 
 ```text
 python manage_skill.py create dev-onboarding skills/dev-onboarding/v1
@@ -214,11 +214,11 @@ default version is now 1
 dev-onboarding  default=1  latest=2
 ```
 
-Door een versie te uploaden werd die ook de standaardversie. Voer daarom `default` uit wanneer je wilt terugdraaien.
+Het uploaden van een versie maakte die ook tot standaardversie, dus voer `default` uit wanneer je wilt terugdraaien.
 
 ### Koppelen aan een agent en een vraag stellen
 
-Voor koppeling is een regio en project vereist die het Microsoft Copilot-harnas ondersteunen (preview). Zet een
+Voor koppeling is een regio en project nodig die het Microsoft Copilot-harnas ondersteunen (preview). Zet een
 versie vast, zodat de agent niet verandert wanneer de standaardversie verandert:
 
 ```text
@@ -226,9 +226,9 @@ python manage_skill.py attach dev-onboarding 2 --agent-name lesson14-skill-agent
 python manage_skill.py ask lesson14-skill-agent "I start on the team Monday. What should I do on day one?"
 ```
 
-Het antwoord volgde de checklist van de skill, inclusief de beveiligingsstap van versie 2. Harness-agents zijn
-alleen bereikbaar via hun eigen agent-eindpunt en vereisen bij elke aanroep een gesprek; dit
-`ask` regelt dat.
+Het antwoord volgde de checklist van de vaardigheid, inclusief de beveiligingsstap van versie 2. Harness-agents zijn
+alleen bereikbaar via hun eigen agent-eindpunt en hebben bij elke aanroep een gesprek nodig; dit wordt afgehandeld door
+`ask` .
 
 ## 4. Opruimen
 
@@ -238,7 +238,7 @@ python memory_agent.py cleanup
 python manage_skill.py delete dev-onboarding
 ```
 
-Verwijder de skill-agent met de agents-API (`force`), en verwijder daarna de inbeddingsimplementatie:
+Verwijder de vaardigheidsagent met de agents-API (`force`), en verwijder daarna de embedding-implementatie:
 
 **PowerShell**
 
@@ -256,45 +256,45 @@ az cognitiveservices account deployment delete \
   --deployment-name lesson14-embedding
 ```
 
-## Probleemoplossing
+## Problemen oplossen
 
 | Symptoom | Oplossing |
 |---------|-----|
 | `SKU 'Standard' ... not supported in this region` | Gebruik `--sku-name GlobalStandard`. |
-| De tweede sessie van Alice haalt haar gegevens niet op | Extractie verloopt asynchroon. Wacht langer dan `MEMORY_UPDATE_DELAY`, of verhoog `MEMORY_WAIT_SECONDS`. |
-| `azd ai skill` mislukt met een verificatiefout | azd gebruikt een eigen aanmeldingssessie: voer `azd auth login`uit. Het SDK-script gebruikt `az login`. |
+| De tweede sessie van Alice herinnert zich niets | Extractie is asynchroon. Wacht langer dan `MEMORY_UPDATE_DELAY`, of verhoog `MEMORY_WAIT_SECONDS`. |
+| `azd ai skill` mislukt met een verificatiefout | azd gebruikt een eigen aanmelding: voer `azd auth login`uit. Het SDK-script gebruikt `az login`. |
 | `Managed harness agents can only be called through the agent endpoint route` | Gebruik `get_openai_client(agent_name=...)` als `manage_skill.py ask` dat ook doet. |
 | `conversation parameter is required` | Maak eerst een gesprek en geef de ID ervan door. |
-| Uploaden van skill geweigerd | Zonder aanhalingstekens `name` en `description`, naam komt overeen met de skillnaam, maximaal 512 bestanden. |
+| Upload van vaardigheid geweigerd | Zonder aanhalingstekens `name` en `description`, naam is gelijk aan de vaardigheidsnaam, maximaal 512 bestanden. |
 
-## Wat is gecontroleerd
+## Wat is geverifieerd
 
-**Live (10 december 2026, tijdelijk project, North Central US):** het maken van de inbeddingsimplementatie,
-geheugenopslag en agent; herinnering tussen gesprekken voor één gebruiker en isolatie voor een andere;
-`search_memories`, `delete_scope`, verwijderen van opslag en agent; SDK-skill maken, tweede versie, lijst met
-versies, standaardversie wijzigen, koppelen aan een Copilot-harnas-agent, één `ask`, en verwijderen van de inbeddings
+**Live (10 december 2026, tijdelijk project, North Central US):** het maken van de embedding-implementatie,
+geheugenopslag en agent; herinnering aan eerdere gesprekken voor één gebruiker en isolatie voor een andere;
+`search_memories`, `delete_scope`, verwijdering van opslag en agent; maken van een SDK-vaardigheid, tweede versie, lijst met
+versies, omschakelen van standaardversie, koppelen aan een Copilot-harnasagent, één `ask`, en verwijderen van de embedding-
 implementatie.
 
-**Niet live geverifieerd:** de `azd ai skill` opdrachten (azd-verificatie mislukte in de test
-omgeving, dus zijn ze offline gecontroleerd aan de hand van alleen de CLI-help), `azd ai skill download`, en
-het koppelen van een skill aan een toolbox.
+**Niet live geverifieerd:** de `azd ai skill` opdrachten (azd-verificatie is mislukt in de test
+omgeving, dus ze zijn alleen offline gecontroleerd aan de hand van de CLI-help), `azd ai skill download`, en
+het koppelen van een vaardigheid aan een toolbox.
 
-**Offline:** `tests/test_memory_and_skills.py` controleert de skill-frontmatter en versies, de README
-opdrachten en de voorbeeldhelpers, zonder netwerkverbinding.
+**Offline:** `tests/test_memory_and_skills.py` controleert de frontmatter en versies van de vaardigheid, de README-
+opdrachten en de voorbeeldhelpers, zonder netwerk.
 
 ## Bronnen
 
 - [Geheugen in Foundry Agent Service](https://learn.microsoft.com/azure/foundry/agents/concepts/what-is-memory)
 - [Geheugen maken en gebruiken](https://learn.microsoft.com/azure/foundry/agents/how-to/memory-usage)
-- [Skills](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/skills)
-- [Tools en skills gebruiken met het Copilot-harnas](https://learn.microsoft.com/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Vaardigheden](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/skills)
+- [Tools en vaardigheden gebruiken met het Copilot-harnas](https://learn.microsoft.com/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
 - [Modeluitfaseringsschema](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)
-- [Agent Skills-indeling](https://agentskills.io)
+- [Indeling van Agent Skills](https://agentskills.io)
 
 ## Volgende stappen
 
 Ga terug naar [Les 5](../lesson-5-hosted-agents-production/README.md) voor gespreksopslag, of
-naar [Les 6](../lesson-6-toolbox/README.md) om tools te beheren en skills aan een toolbox te koppelen.
+ga naar [Les 6](../lesson-6-toolbox/README.md) om tools te beheren en vaardigheden aan een toolbox te koppelen.
 
 ---
 

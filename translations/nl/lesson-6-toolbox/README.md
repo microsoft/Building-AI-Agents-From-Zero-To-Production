@@ -1,55 +1,55 @@
 # Les 6: Microsoft Toolbox — beheerde tools voor agents
 
-Na [Les 5](../lesson-5-hosted-agents-production/README.md) draait je gehoste agent in
-productie met de opslag- en governance-inrichting die je organisatie nodig heeft. Maar kijk terug naar de
-Les 4-agent: elke tool was **hardcoded** in `main.py` — de Microsoft Learn MCP-URL, de
-vector store voor bestanden zoeken, enzovoort. Dat werkt voor één agent. Het **schaalt** niet naar een
+Door [Les 5](../lesson-5-hosted-agents-production/README.md) draait je gehoste agent in
+productie met de opslag- en governance-instellingen die je organisatie nodig heeft. Maar kijk eens terug naar de
+agent uit les 4: elke tool was **hardcoded** in `main.py` — de Microsoft Learn MCP-URL, de
+vectoropslag voor bestandzoeken, enzovoort. Dat werkt voor één agent. Het **schaalt** niet naar een
 organisatie met tientallen agents en teams.
 
-In deze les maak je kennis met **Microsoft Toolbox**: de manier waarop Foundry je een samengestelde set laat definiëren van
-tools **eenmalig**, ze **centraal**, en ze beschikbaar stelt aan elke agent via één **enkel
-beheerd eindpunt**. De [Toolbox-service is algemeen beschikbaar](https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-july-august-2026/);
+In deze les maak je kennis met **Microsoft Toolbox**: de manier waarop Foundry je laat een samengestelde set
+tools **eenmalig**, beheren **op één centrale plek**, en beschikbaar stellen aan elke agent via één **en beheerd
+eindpunt**. De [Toolbox-service is algemeen beschikbaar](https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-july-august-2026/);
 afzonderlijke tools en clientintegraties kunnen een andere releasestatus hebben.
 
 ## Leerdoelen
 
 Na afloop van deze les kun je:
 
-- uitleggen welk probleem met wildgroei aan tools Toolbox oplost.
-- beschrijven hoe je toolbox-tools bouwt, ontdekt, gebruikt en beheert.
-- **Bouwen** een toolboxversie met de Foundry SDK.
-- **Gebruiken** een toolbox vanuit een lokale Microsoft Agent Framework-agent via één MCP-eindpunt.
-- Gebruik **versiebeheer** om wijzigingen in tools uit te brengen zonder wijzigingen in agentcode of nieuwe implementaties.
-- Pas **governance**: RBAC, het injecteren van referenties en guardrail- (RAI-) beleid toe.
+- Uitleggen welk probleem van wildgroei aan tools Toolbox oplost.
+- Beschrijven hoe je toolbox-tools bouwt, ontdekt, gebruikt en beheert.
+- **Een** toolboxversie bouwen met de Foundry SDK.
+- **Een** toolbox gebruiken vanuit een lokale Microsoft Agent Framework-agent via één MCP-eindpunt.
+- Gebruikmaken van **versiebeheer** om toolwijzigingen uit te brengen zonder codewijzigingen aan agents of nieuwe implementaties.
+- Governance **toepassen**: RBAC, referentiegegevensinjectie en guardrail- (RAI-) beleid.
 
 ---
 
 ## Vereisten
 
-1. Voltooid [Les 4](../lesson-4-agentdeployment/README.md) en bij voorkeur ook
-   [Les 5](../lesson-5-hosted-agents-production/README.md).
-2. Een **Microsoft Foundry** project waarvoor je toestemming hebt om toolbox-resources te maken en beheren.
-3. **Azure CLI** geverifieerd: `az login`. Het voorbeeld vraagt tokens aan voor
-   `https://ai.azure.com/.default` met je ontwikkelaarsidentiteit.
-4. **Python 3.12+** waarop de cursusafhankelijkheden zijn geïnstalleerd (`python -m pip install -r requirements.txt`
+1. Voltooi [les 4](../lesson-4-agentdeployment/README.md) en bij voorkeur ook
+   [les 5](../lesson-5-hosted-agents-production/README.md).
+2. Een **Microsoft Foundry** project met toestemming om toolbox-resources te maken en te beheren.
+3. **Azure CLI** aangemeld: `az login`. In het voorbeeld worden tokens aangevraagd met
+   `https://ai.azure.com/.default` je ontwikkelaarsidentiteit.
+4. **Python 3.12+** met de cursusafhankelijkheden geïnstalleerd (`python -m pip install -r requirements.txt`
    vanuit de hoofdmap van de repository).
 5. Een modelimplementatie (bijvoorbeeld `gpt-5.1`). Stel in de hoofdmap `.env`in op `FOUNDRY_PROJECT_ENDPOINT`
-   je projecteindpunt en `FOUNDRY_MODEL` op de **implementatienaam**.
+   het eindpunt van je project en `FOUNDRY_MODEL` op de **naam van de implementatie**.
 
 ---
 
 ## 1. Het probleem: wildgroei aan tools
 
 Eén agent kan afhankelijk zijn van veel tools — REST API's, MCP-servers, connectors en flows — elk
-met een eigen authenticatiemodel en beheerteam. Naarmate je opschaalt binnen een organisatie:
+met een eigen verificatiemodel en verantwoordelijk team. Naarmate je organisatie groeit:
 
-- Teams **bouwen dezelfde tools opnieuw** en onafhankelijk van elkaar.
-- **Referenties worden gedupliceerd** tussen agents en repositories.
+- Teams **bouwen dezelfde tools opnieuw** onafhankelijk van elkaar.
+- **Referentiegegevens worden gedupliceerd** tussen agents en repositories.
 - **Governance wordt inconsistent** — elke agent handhaaft het beleid zelf (of vergeet het) .
-- Er is **weinig inzicht** in welke tools er zijn of wie ze gebruikt.
+- Er is **weinig inzicht** in de beschikbare tools of wie ze gebruikt.
 
-Ontwikkelaars lopen vast — niet omdat de modellen niet capabel zijn, maar omdat **toolintegratie het
-knelpunt wordt**.
+Ontwikkelaars lopen vast — niet omdat de modellen niet capabel zijn, maar omdat **integratie van tools
+de bottleneck wordt**.
 
 ```mermaid
 flowchart LR
@@ -72,60 +72,60 @@ flowchart LR
     end
 ```
 
-Ondernemingen beschikken al over de infrastructuur — gateways, referentiekluizen, beleidsregels en observability.
-Wat ontbrak, was een ontwikkelaarservaring die dit bundelt in iets dat **herbruikbaar,
-vindbaar en standaard beheerd is**. Dat is Toolbox.
+Ondernemingen beschikken al over de infrastructuur — gateways, kluizen voor referentiegegevens, beleid en waarneembaarheid.
+Wat ontbrak, was een ontwikkelaarservaring die dit verpakt in iets **herbruikbaars,
+vindbaars en standaard beheerd**. Dat is Toolbox.
 
 ---
 
 ## 2. Wat is een Toolbox?
 
 Een **Toolbox** is een **beheerde Foundry-resource**. Je definieert een samengestelde set tools eenmalig, beheert
-die centraal in Foundry en stelt ze beschikbaar via **één MCP-compatibel eindpunt** dat elke
-agent kan gebruiken. Tijdens runtime verzorgt het platform **het injecteren van referenties, het vernieuwen van tokens en de
-handhaving van bedrijfsbeleid**.
+deze centraal in Foundry en stelt ze beschikbaar via **één MCP-compatibel eindpunt** dat elke
+agent kan gebruiken. Tijdens runtime verzorgt het platform **referentiegegevensinjectie, tokenvernieuwing en
+handhaving van ondernemingsbeleid**.
 
 Omdat een toolbox een beheerde resource is, kun je tools toevoegen, verwijderen of opnieuw configureren **zonder
-de code in je agent te wijzigen** — de agent maakt altijd verbinding met hetzelfde eindpunt.
+de code van je agent te wijzigen** — de agent maakt altijd verbinding met hetzelfde eindpunt.
 
 Het [overzicht van Toolbox](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/toolbox-overview)
 beschrijft vier manieren om met tools te werken:
 
-| Pijler | Wat het mogelijk maakt |
+| Pijler | Wat je ermee kunt |
 |--------|-----------------|
-| **Bouwen** | Selecteer tools, configureer hun verbindingen en publiceer een versie. |
-| **Ontdekken** | Gebruik tool search om relevante tools te vinden zonder elke definitie in elk modelverzoek op te sommen. |
-| **Gebruiken** | Verbind een agent met één MCP-compatibel eindpunt om tools te ontdekken en aan te roepen. |
-| **Beheren** | Beheer toegang, beleidsregels en versiepromotie centraal. |
+| **Bouwen** | Tools selecteren, hun verbindingen configureren en een versie publiceren. |
+| **Ontdekken** | Met zoeken naar tools relevante tools vinden zonder elke definitie in elk modelverzoek op te nemen. |
+| **Gebruiken** | Een agent verbinden met één MCP-compatibel eindpunt om tools te ontdekken en aan te roepen. |
+| **Beheren** | Toegang, beleid en versiepromotie centraal beheren. |
 
 De gebruiksinterface is **open**: elke MCP-compatibele runtime of client kan een toolbox gebruiken —
 Microsoft Agent Framework, LangGraph, GitHub Copilot, Claude Code, Microsoft Copilot Studio of
 aangepaste code.
 
-Toolboxes worden gedeeld tussen agenttypen en zijn niet alleen bedoeld voor gehoste agents.
-Een prompt-agent die de Microsoft Copilot-harnas gebruikt **(preview)** kan een toolbox aanroepen, maar de eigen
-instantie-identiteit heeft de rol **Foundry User** nodig voor het project, naast je gebruikersrol.
+Toolboxes worden gedeeld tussen agenttypen en zijn niet alleen bestemd voor gehoste agents.
+Een promptagent die de Microsoft Copilot-harness gebruikt **(preview)** kan een toolbox aanroepen, maar de eigen
+identiteit van de instantie heeft de rol **Foundry User** nodig voor het project, los van je gebruikersrol.
 Wijs die rol pas toe nadat de agent bestaat; zie de
-[vereisten voor de harnasidentiteit](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness#prerequisites).
+[vereisten voor de harness-identiteit](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness#prerequisites).
 
 ### Tooltypen die een toolbox kan bevatten
 
 Web Search · MCP · Azure AI Search · Code Interpreter · File Search · OpenAPI · **Agent-naar-agent
-(A2A)** · Fabric IQ · Tool Search · Work IQ · Browser Automation · Skill-referenties (preview), plus een
-**Guardrail (RAI) -beleid** dat op de toolboxlaag wordt toegepast.
+(A2A)** · Fabric IQ · Tool Search · Work IQ · Browser Automation · Skill-verwijzingen (preview), plus een
+**guardrail (RAI-) beleid** dat op de toolboxlaag wordt toegepast.
 
-> **Tip:** Gebruik onderscheidende namen en duidelijke beschrijvingen, zodat het model vergelijkbare tools uit elkaar kan houden.
+> **Tip:** Gebruik duidelijke, onderscheidende namen en beschrijvingen, zodat het model vergelijkbare tools van elkaar kan onderscheiden.
 > Raadpleeg de [toolboxhandleiding](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/toolbox)
-> voor informatie over ondersteuning per tool, regio, model en client.
+> voor ondersteuning per tool, regio, model en client.
 
 ---
 
 ## 3. Een toolbox bouwen
 
 Gebruik met het cursus- `azure-ai-projects` pakket `project.toolboxes.create_version` en een
-toolspecifieke klasse voor toolboxes. In het volgende voorbeeld wordt een versie gepubliceerd met daarin de alleen-lezenzoekfunctie voor
-Microsoft Learn-documentatie. **Als je dit uitvoert, worden gegevens naar je Foundry-project geschreven**. Als je al
-een toolbox hebt, sla deze stap dan over en gebruik het eindpunt voor gebruikers.
+toolklasse die specifiek is voor toolboxes. In het volgende voorbeeld wordt een versie gepubliceerd met de alleen-lezen zoekfunctie voor
+Microsoft Learn-documentatie. **Als je dit uitvoert, wordt er naar je Foundry-project geschreven**. Als je al
+een toolbox hebt, sla deze stap dan over en gebruik het gebruikerseindpunt ervan.
 
 ```python
 import os
@@ -153,30 +153,30 @@ with AzureCliCredential() as credential, AIProjectClient(
     print(version.name, version.version)
 ```
 
-Voor de openbare Learn MCP-server is geen downstream-referentie nodig. Configureer voor een beveiligde server
-een Foundry- **verbinding** en verwijs naar de `project_connection_id`; plaats geen API-
+De openbare Learn MCP-server heeft geen downstream-referentiegegevens nodig. Configureer voor een beveiligde server een
+Foundry- **verbinding** en verwijs ernaar met `project_connection_id`; plaats geen API-
 sleutel in je agent. Je kunt toolboxes ook beheren met de REST API, `azd`of de Foundry Toolkit.
 
 ---
 
-## 4. Een toolbox vanuit je agent gebruiken
+## 4. Een toolbox gebruiken vanuit je agent
 
 Een toolbox stelt een **MCP-eindpunt**. beschikbaar. Er zijn twee patronen:
 
 | Rol | Eindpunt | Wanneer gebruiken |
 |------|----------|-------------|
-| **Toolbox-gebruiker** | `{project_endpoint}/toolboxes/{name}/mcp?api-version=v1` | Verbindt agents. Biedt altijd de **standaardversie**. |
-| **Toolbox-ontwikkelaar** | `{project_endpoint}/toolboxes/{name}/versions/{version}/mcp?api-version=v1` | Test een specifieke versie voordat je deze promoot. |
+| **Toolbox-gebruiker** | `{project_endpoint}/toolboxes/{name}/mcp?api-version=v1` | Agents verbinden. Levert altijd de **standaardversie**. |
+| **Toolbox-ontwikkelaar** | `{project_endpoint}/toolboxes/{name}/versions/{version}/mcp?api-version=v1` | Een specifieke versie testen voordat je deze promoveert. |
 
-> **Verbind agents met het *gebruikers-* eindpunt.** Omdat dit altijd de standaardversie aanbiedt, kun je
-> nieuwe versies promoten **zonder agentcode te wijzigen of opnieuw te implementeren**.
+> **Verbind agents met het *gebruikers-* eindpunt.** Omdat dit altijd de standaardversie levert, kun je
+> nieuwe versies promoveren **zonder agentcode te wijzigen of opnieuw te implementeren**.
 
-### Verbind de lokale agent
+### De lokale agent verbinden
 
 [`toolbox_agent.py`](../../../lesson-6-toolbox/toolbox_agent.py) gebruikt `FoundryToolbox`, geleverd door het
-pre-release `agent-framework-foundry-hosting` pakket. In tegenstelling tot een gehoste MCP-tool die door de modelservice wordt aangeroepen,
-wordt deze adapter uitgevoerd in het proces van je agent. De adapter verifieert **zowel** het ontdekken van tools als het aanroepen ervan
-en vertaalt de goedkeuringsinstellingen per tool van de toolbox naar goedkeuringsverzoeken van Agent Framework.
+pre-release- `agent-framework-foundry-hosting` pakket. Anders dan een gehoste MCP-tool die door de modelservice wordt aangeroepen,
+draait deze adapter in het proces van je agent. De adapter verifieert **zowel** het ontdekken van tools als het aanroepen ervan
+en zet de goedkeuringsinstellingen per tool van de toolbox om in goedkeuringsverzoeken van Agent Framework.
 
 ```python
 from agent_framework.foundry import FoundryChatClient, FoundryToolbox
@@ -195,11 +195,11 @@ TOOLBOX_ENDPOINT=https://<account>.services.ai.azure.com/api/projects/<project>/
 FOUNDRY_MODEL=gpt-5.1
 ```
 
-> **Controleer eerst.** Gebruik een geverifieerde MCP-client met het **versiespecifieke** eindpunt en
-> `tools/list` om de toolnamen te controleren. Een lijst weergeven bevestigt dat tools worden ontdekt, niet dat downstream-toegang werkt: test een
-> alleen-lezenaanroep van een tool voordat je de versie promoot.
+> **Eerst verifiëren.** Gebruik een geverifieerde MCP-client met het **versiespecifieke** eindpunt en
+> `tools/list` om de toolnamen te controleren. Een lijst toont aan dat tools ontdekt zijn, niet dat downstream-toegang werkt: test een
+> alleen-lezen toolaanroep voordat je de versie promoveert.
 
-### Voer het voorbeeld voor gebruik uit
+### Het voorbeeld voor gebruik uitvoeren
 
 Voer dit uit vanuit de hoofdmap van de repository:
 
@@ -207,30 +207,30 @@ Voer dit uit vanuit de hoofdmap van de repository:
 python lesson-6-toolbox/toolbox_agent.py
 ```
 
-Open de lokale DevUI-URL die wordt weergegeven voor poort **8096**. Gebruik indien gevraagd het DevUI-token dat in
-je terminal wordt weergegeven; dit token geldt alleen voor deze lokale sessie. Vraag voor het bovenstaande voorbeeld: “Zoek in Microsoft
-Learn naar de vereisten voor een Foundry-toolbox.” Controleer de toolnaam en argumenten voordat
-je de zoekopdracht goedkeurt. Als het ontdekken of aanroepen resulteert in `401` of `403`, controleer dan welke identiteit
+Open de lokale DevUI-URL die voor poort **8096**. wordt weergegeven. Gebruik indien gevraagd het DevUI-token dat wordt weergegeven in
+je terminal; het is alleen bestemd voor deze lokale sessie. Vraag voor het bovenstaande voorbeeld: “Zoek in Microsoft
+Learn naar de vereisten voor een Foundry-toolbox.” Controleer de toolnaam en argumenten voordat je
+de zoekopdracht goedkeurt. Als het ontdekken of aanroepen de fout `401` of `403`oplevert, controleer dan welke identiteit
 toegang heeft tot de toolbox en, afzonderlijk, welke verbinding toegang heeft tot de downstream-service.
 
-Controleer de configuratie van het voorbeeld **zonder Azure**, met `python -m unittest discover -s tests -p test_toolbox_a2a.py`.
-Dit gebruikt een MCP-server op loopback en een synthetisch token, geen Foundry-project.
+Controleren of de configuratie van het voorbeeld werkt **zonder Azure**, voer je uit `python -m unittest discover -s tests -p test_toolbox_a2a.py`.
+Dit gebruikt een MCP-server op de lokale loopback en een synthetisch token, niet een Foundry-project.
 
 ---
 
-## 5. Versiebeheer: wijzigingen in tools veilig uitbrengen
+## 5. Versiebeheer: toolwijzigingen veilig uitbrengen
 
-Met versiebeheer van Toolbox bepaal je precies wanneer wijzigingen van kracht worden:
+Met versiebeheer voor Toolbox bepaal je expliciet wanneer wijzigingen van kracht worden:
 
 1. **Maak** een nieuwe toolboxversie met de bijgewerkte toolset.
-2. **Test** deze met het versiespecifieke (ontwikkelaars-) eindpunt.
-3. **Promoot** de versie naar `default_version` wanneer je er klaar voor bent.
+2. **Test** de versie via het versiespecifieke (ontwikkelaars-) eindpunt.
+3. **Promoveer** de versie naar `default_version` wanneer je zover bent.
 
-Elke agent die is verbonden met het **gebruikers-** eindpunt krijgt automatisch de gepromote versie — **geen
-codewijzigingen en geen nieuwe implementatie**. (De eerste versie die je maakt, wordt automatisch gepromoveerd tot de standaardversie.)
+Elke agent die naar het **gebruikers-** eindpunt verwijst, neemt de gepromoveerde versie automatisch in gebruik — **zonder
+codewijzigingen en zonder opnieuw te implementeren**. (De eerste versie die je maakt, wordt automatisch gepromoveerd tot de standaardversie.)
 
-Dit is voor toolgovernance het equivalent van een blue/green-implementatie: je valideert een wijziging in isolatie,
-en schakelt vervolgens in één keer voor alle gebruikers over op de nieuwe standaard.
+Dit is voor toolgovernance het equivalent van een blue-/green-implementatie: je valideert een wijziging afzonderlijk,
+en stelt daarna in één keer de standaardversie in voor alle gebruikers.
 
 ---
 
@@ -238,45 +238,45 @@ en schakelt vervolgens in één keer voor alle gebruikers over op de nieuwe stan
 
 Toolbox is **standaard beheerd**. De governance-instrumenten die je moet kennen:
 
-- **RBAC.** Wijs de rol **Foundry User** toe op het project van de toolbox aan de **ontwikkelaar** die
-  versies beheert en, voor OAuth-flows, aan elke **eindgebruiker** wiens identiteit wordt doorgegeven.
-  Prompt-agents hebben deze rol ook nodig op hun eigen instantie-identiteit. Controleer voor gehoste agents
-  de vereisten voor verificatie van de aanroepende identiteit en de authenticatie van de verbinding, in plaats van ervan uit te gaan dat
-  je ontwikkelaarsmachtigingen ook gelden voor de runtime.
-- **Gecentraliseerde referenties.** Toolreferenties worden opgeslagen in Foundry- **verbindingen**, en niet in agentcode
+- **RBAC.** Wijs de rol **Foundry User** op het project van de toolbox toe aan de **ontwikkelaar** die
+  versies beheert en, voor OAuth-stromen, aan elke **eindgebruiker** wiens identiteit als proxy wordt gebruikt.
+  Promptagents hebben de toewijzing ook nodig op hun eigen instantiële identiteit. Controleer voor gehoste agents
+  de verificatievereisten van de aanroepende identiteit en verbinding; ga er niet van uit dat
+  je ontwikkelaarsmachtigingen ook gelden tijdens runtime.
+- **Gecentraliseerde referentiegegevens.** Referentiegegevens voor tools staan in Foundry- **verbindingen**, en niet in agentcode
   of `.env` bestanden. Het platform injecteert ze en vernieuwt tokens tijdens runtime.
 - **Guardrails (RAI-beleid).** Koppel via
-  `policies.rai_config.rai_policy_name`een benoemd verantwoord-AI-beleid aan een toolboxversie. Dit beleid wordt uitgevoerd op de **toolboxlaag**, onafhankelijk van elk
-  inhoudsfilter op modelniveau, en controleert toolinvoer en -uitvoer.
+  `policies.rai_config.rai_policy_name`een benoemd beleid voor verantwoorde AI aan een toolboxversie. Dit beleid wordt uitgevoerd op de **toolboxlaag**, onafhankelijk van elk
+  inhoudsfilter op modelniveau, en controleert de invoer en uitvoer van tools.
 - **MCP-goedkeuring.** `tools/list` rapporteert het beleid per tool. Het toolbox-eindpunt **blokkeert**
-  oproepen niet `tools/call` voor `require_approval="always"`: de **agentruntime** moet pauzeren en wachten
-  op de beslissing van de gebruiker voordat een oproep wordt uitgevoerd. Overschrijf het metagegevensbeleid van de adapter niet met een
-  algemene instelling als “nooit vereisen”. Zie [Goedkeuring van tools afdwingen](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/use-toolbox-hosted-agent#enforce-tool-approval).
+  aanroepen `tools/call` niet `require_approval="always"`: de **agentruntime** moet pauzeren en wachten
+  op de beslissing van de gebruiker voordat elke aanroep plaatsvindt. Overschrijf het metagegevensbeleid van de adapter niet met een
+  algemene instelling als ‘nooit goedkeuring vereisen’. Zie [Goedkeuring van tools afdwingen](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/use-toolbox-hosted-agent#enforce-tool-approval).
 - **Privénetwerken.** Toolbox ondersteunt configuraties voor virtuele netwerken voor ondernemingen die
   verkeer binnen hun netwerk willen houden.
-- **Zichtbaarheid.** Omdat tools centraal worden gecatalogiseerd, krijg je eindelijk een inventaris van wat er
-  bestaat en wie het gebruikt.
+- **Inzicht.** Omdat tools centraal worden gecatalogiseerd, krijg je eindelijk een inventaris van wat er
+  beschikbaar is en wie het gebruikt.
 
 ---
 
 ## Praktische oefeningen
 
-1. **Herstructureer Les 4.** De agent uit Les 4 bevat de Microsoft Learn MCP-tool hardcoded. Schets hoe je
-   die tool zou verplaatsen naar een `agent-tools` toolbox en `main.py` zou omleiden naar het gebruikers-
-   eindpunt van de toolbox. Wat verandert er in `main.py`? Wat staat er niet langer in?
-2. **Ontwerp een versie-upgrade.** Je moet een Web Search-tool toevoegen aan een actieve toolbox die door vijf
-   agents wordt gebruikt. Beschrijf de reeks maken → testen → promoten en leg uit waarom geen van de vijf agents
+1. **Les 4 herstructureren.** De agent uit les 4 hardcodeert de Microsoft Learn MCP-tool. Schets hoe je die tool
+   naar een `agent-tools` toolbox zou verplaatsen en `main.py` naar het gebruikerseindpunt van de toolbox zou laten verwijzen. Wat verandert er in
+   ? Wat staat er daarna niet meer in? `main.py`?
+2. **Een versie verhogen.** Je moet een Web Search-tool toevoegen aan een actieve toolbox die door vijf
+   agents wordt gebruikt. Beschrijf de reeks maken → testen → promoveren en leg uit waarom geen van de vijf agents
    opnieuw hoeft te worden geïmplementeerd.
-3. **Kies de authenticatie-identiteiten.** Geef voor een gehoste agent die via een
-   toolbox een OAuth-gebaseerde MCP-tool aanroept, aan welke identiteiten de rol **Foundry User** nodig hebben en waarom.
+3. **Bepaal de verificatie-identiteiten.** Geef voor een gehoste agent die via een
+   toolbox een op OAuth gebaseerde MCP-tool aanroept aan welke identiteiten de rol **Foundry User** nodig hebben en waarom.
 4. **Plaatsing van guardrails.** Leg het verschil uit tussen een inhoudsfilter op modelniveau en een
-   toolbox-guardrail, en geef een voorbeeld van een situatie waarin je specifiek de toolbox-guardrail nodig hebt.
+   toolboxguardrail, en geef een voorbeeldsituatie waarin je specifiek de toolboxguardrail nodig hebt.
 
 ---
 
-## Gerelateerd: skills
+## Verwant onderwerp: skills
 
-Een toolbox deelt **tools** (dingen die een agent kan aanroepen). Een **skill** deelt **instructies** (een versiegebundeld pakket met kennis die een agent volgt). [Les 14](../lesson-14-memory-and-skills/README.md) (preview) vergelijkt de twee en laat zien hoe je een skill maakt en van versies voorziet.
+Een toolbox deelt **tools** (dingen die een agent kan aanroepen). Een **skill** deelt **instructies** (een versiebeheerd pakket met kennis dat een agent volgt). [Les 14](../lesson-14-memory-and-skills/README.md) (preview) vergelijkt de twee en laat zien hoe je een skill maakt en van versiebeheer voorziet.
 
 ---
 
@@ -289,10 +289,10 @@ Een toolbox deelt **tools** (dingen die een agent kan aanroepen). Een **skill** 
 - [Aan de slag met Foundry in VS Code (Foundry Toolkit)](https://learn.microsoft.com/azure/ai-foundry/how-to/develop/get-started-projects-vs-code)
 - [Model Context Protocol](https://modelcontextprotocol.io/)
 - [Overzicht van Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
-- [Prompt-agents in Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
-- [De Microsoft Copilot-harnas gebruiken met prompt-agents (preview)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
-- [Aankondiging van de Microsoft Copilot-harnas en veerkracht van gehoste agents](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
-- [Agents die gebruikmaken van de Microsoft Copilot-harnas in Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Promptagents in Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [De Microsoft Copilot-harness gebruiken met promptagents (preview)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Aankondiging van de Microsoft Copilot-harness en veerkracht van gehoste agents](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agents op basis van de Microsoft Copilot-harness in Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
 - [Vergelijk declaratieve en aangepaste engine-agents voor Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
 - [Integratie van Microsoft Agent Framework met Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 

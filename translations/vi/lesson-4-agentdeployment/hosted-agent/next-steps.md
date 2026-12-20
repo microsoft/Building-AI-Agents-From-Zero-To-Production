@@ -1,16 +1,16 @@
 # Sau khi triển khai
 
-Hãy kiểm tra xem phiên bản tác tử của bạn đã **hoạt động** trong cổng Foundry trước khi bắt đầu
-[Phần phụ trợ ChatKit của Bài học 4](../README.md#3-start-the-chatkit-backend). Việc tạo phiên bản sẽ bắt đầu
-quá trình cấp phát; không có lệnh `start` riêng.
+Hãy kiểm tra phiên bản tác tử của bạn đang **hoạt động** trong cổng Foundry trước khi bắt đầu
+[backend ChatKit của Bài học 4](../README.md#3-start-the-chatkit-backend). Việc tạo một phiên bản sẽ bắt đầu
+quá trình cấp phát; không có `start` lệnh riêng.
 
-Được khuyến nghị `azd` đường dẫn triển khai mã đến một **hiện có** dự án. Tùy chọn `infra/`
-các tệp Bicep chỉ cấp phát một registry và nhóm tài nguyên; chúng **không** tạo một Foundry
-dự án, gán quyền cho registry hoặc triển khai mã tác tử. Chúng không được sử dụng bởi `azure.yaml`.
+Lộ trình được khuyến nghị `azd` triển khai mã lên một **hiện có** dự án. Tùy chọn `infra/`
+Các tệp Bicep chỉ cấp phát một registry và nhóm tài nguyên; chúng **không** tạo dự án Foundry
+hoặc gán quyền cho registry hay triển khai mã tác tử. Chúng không được dùng bởi `azure.yaml`.
 
-Khi hoàn tất, hãy xóa các phiên bản tác tử đào tạo và mọi hình ảnh bạn đã tạo. Xóa một nhóm tài nguyên
-chỉ khi nhóm đó được dành riêng cho bài tập này. Không xóa dự án Foundry dùng chung, mô hình
-triển khai hoặc kho lưu trữ vector nhân viên.
+Khi hoàn tất, hãy xóa các phiên bản tác tử dùng trong bài tập và mọi ảnh bạn đã tạo. Chỉ xóa một nhóm tài
+nguyên nếu nhóm đó chỉ dành riêng cho bài tập này. Không xóa dự án Foundry dùng chung, bản triển khai mô hình
+hoặc kho vectơ của nhân viên.
 
 ---
 

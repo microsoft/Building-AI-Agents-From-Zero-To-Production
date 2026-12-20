@@ -31,23 +31,23 @@ Tài liệu gốc: `README.md` (bắt đầu từ đây), `MIGRATION-GUIDE.md` (
 
 ## Quy tắc vàng
 
-1. **Không bao giờ commit thông tin bí mật.** Chỉ `*.env.example` các tệp được theo dõi; các `.env` tệp được
-   bỏ qua bởi git. Đừng hardcode endpoint, khóa, token hoặc chuỗi kết nối trong mẫu hay tài liệu.
-2. **Đừng chỉnh sửa `translations/` hoặc `translated_images/`.** Những mục này được tạo tự động bởi một
-   GitHub Action dịch thuật. Không bao giờ chỉnh sửa thủ công; chỉ thay đổi mã nguồn trong các tệp bài học cấp cao nhất
+1. **Không bao giờ commit thông tin bí mật.** Chỉ `*.env.example` tệp được theo dõi; các tệp thật `.env` được
+   git bỏ qua. Đừng ghi cứng endpoint, khóa, token hoặc chuỗi kết nối trong các mẫu hay tài liệu.
+2. **Đừng chỉnh sửa `translations/` hay `translated_images/`.** Các tệp này được tự động tạo bởi một
+   GitHub Action dịch thuật. Đừng chỉnh sửa chúng thủ công; chỉ thay đổi mã nguồn trong các tệp bài học ở thư mục gốc
    mà thôi.
-3. **Không dùng mô hình lỗi thời.** Dùng **`gpt-5.1`** để đánh giá trò chuyện/và **`gpt-5-codex`** để lập trình.
-   Đừng **đưa** vào sử dụng `gpt-4o`, `gpt-4.1`, hoặc bất kỳ mô hình đã ngừng hỗ trợ nào, và đừng sử dụng *GitHub Models*
-   (đã ngừng hoạt động ngày 30 tháng 7 năm 2026) — tất cả mô hình đều được cung cấp thông qua Microsoft Foundry. Mô hình ngừng hỗ trợ theo
-   [lịch do Learn công bố](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule):
-   tính đến ngày 10 tháng 12 năm 2026, `gpt-5-codex` ngừng hỗ trợ ngày 17 tháng 3 năm 2027 và `gpt-5.1` ngày 13 tháng 7 năm 2027. Lần chạy hàng tuần
-   `check_model_lifecycle.py` cảnh báo trước 180 ngày và thất bại trước 60 ngày. Khi điều đó xảy ra, hãy triển khai bản
-   thay thế, cập nhật các giá trị mặc định, `.env.example` tệp, `azure.yaml` và tài liệu cùng lúc, rồi lặp lại các
-   bước kiểm tra trực tiếp của bài học trước khi hợp nhất.
-4. **Dùng bề mặt SDK hiện hành.** Các mẫu hướng đến các gói thành phần Agent Framework được ghim phiên bản trong `requirements.txt`
+3. **Không dùng mô hình đã ngừng hỗ trợ.** Dùng **`gpt-5.1`** cho hội thoại/đánh giá và **`gpt-5-codex`** cho lập trình.
+   Không **được** đưa vào `gpt-4o`, `gpt-4.1`, hoặc bất kỳ mô hình nào đã ngừng hỗ trợ, và không sử dụng *GitHub Models*
+   (đã ngừng hoạt động vào ngày 30 tháng 7 năm 2026) — mọi mô hình đều được cung cấp thông qua Microsoft Foundry. Mô hình sẽ ngừng hoạt động theo
+   [lịch trình được Learn công bố](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule):
+   tính đến ngày 10 tháng 12 năm 2026, `gpt-5-codex` sẽ ngừng hoạt động vào ngày 17 tháng 3 năm 2027 và `gpt-5.1` vào ngày 13 tháng 7 năm 2027. Bản chạy hàng tuần
+   `check_model_lifecycle.py` cảnh báo trước 180 ngày và báo lỗi trước 60 ngày. Khi điều đó xảy ra, hãy triển khai bản
+   thay thế, cập nhật các giá trị mặc định, `.env.example` tệp `azure.yaml` và tài liệu cùng lúc, đồng thời lặp lại các bước
+   kiểm tra trực tiếp trong bài học trước khi hợp nhất.
+4. **Dùng giao diện SDK hiện hành.** Các mẫu hướng đến những gói thành phần Agent Framework được ghim phiên bản trong `requirements.txt`
    với `FoundryChatClient` và **Responses API**. Đừng đưa trở lại các
    `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` mẫu cũ.
-5. **Dùng thuật ngữ hiện hành**: *Microsoft Foundry* (không phải "Azure AI Foundry"), *Microsoft Agent
+5. **Dùng thuật ngữ hiện hành**: *Microsoft Foundry* (không phải “Azure AI Foundry”), *Microsoft Agent
    Framework*, *Hosted Agents*, *Capability Hosts*, *Microsoft Toolbox*, *MCP / Hosted MCP*, *A2A*,
    *tác tử được lưu trữ trên cụm AKS của riêng bạn (BYO AKS, bản xem trước)*.
 
@@ -76,9 +76,9 @@ Vì các ví dụ gọi đến điểm cuối Foundry thật, cần có `.env` h
 ## Xác thực thay đổi
 
 Sử dụng [các lệnh xác thực trong README](./README.md#validate-the-samples).
-Chạy từng bộ kiểm thử hợp đồng Python trong môi trường dành riêng cho nó `requirements.txt`.
+Chạy từng bộ kiểm thử hợp đồng Python trong môi trường riêng dành cho `requirements.txt`.
 
-- **Cổng kiểm tra tĩnh (phải đạt trước khi commit):** biên dịch bytecode cho mọi ví dụ.
+- **Cổng kiểm tra tĩnh (phải vượt qua trước khi commit):** biên dịch bytecode cho mọi mẫu.
   ```bash
   python -m py_compile $(git ls-files '*.py')
   ```
@@ -86,33 +86,33 @@ Chạy từng bộ kiểm thử hợp đồng Python trong môi trường dành 
   ```powershell
   git ls-files '*.py' | ForEach-Object { python -m py_compile $_ }
   ```
-- **Liên kết Markdown:** CI kiểm tra toàn bộ Markdown nguồn bằng lychee. Kiểm tra ngoại tuyến các liên kết neo cục bộ
+- **Liên kết Markdown:** CI kiểm tra toàn bộ Markdown nguồn bằng lychee. Kiểm tra các liên kết neo cục bộ ngoại tuyến
   và các liên kết công khai bằng `.github/lychee.toml`.
-- **Kiểm thử hợp đồng ngoại tuyến:** `tests/test_repository_contracts.py` làm bản dựng thất bại khi một azd
-  `azure.yaml` trỏ đến dự án, điểm vào hoặc Dockerfile không tồn tại, đọc một biến mà README hoặc
-  `.env.example` tài liệu không mô tả, hoặc khi một bộ kiểm thử bị thiếu trong ma trận CI. Công cụ cũng quét mã nguồn để tìm
-  các mô hình đã ngừng sử dụng, ứng dụng khách cũ, điểm cuối GitHub Models và mã định danh đang hoạt động hoặc bí mật. Các
-  thông báo nêu tên tệp và quy tắc, không bao giờ nêu giá trị khớp được tìm thấy.
-- **Định nghĩa azd và các lệnh được tài liệu hóa:** một `manifests` tác vụ CI cài đặt các phần mở rộng azd được liệt kê
-  trong `.github/azd-extensions.txt`, chạy `azd ai agent doctor --local-only` trên mọi `azure.yaml` mà nó
-  tìm thấy, và chạy `python .github/scripts/check_azd_docs.py`, công cụ này kiểm tra các ví dụ Markdown và
-  GitHub Actions `run:` các khối `azd` lệnh, lệnh con và cờ không có trong
-  CLI đã cài đặt. Các pull request sử dụng azd và
-  phiên bản phần mở rộng được ghim; lịch chạy hàng tuần cũng chạy bản phát hành mới nhất (`azd ext install
-  microsoft.foundry`), nhờ vậy thay đổi từ upstream sẽ xuất hiện ở đó trước khi đến với người học. Hãy đặt
-  `docs-check: skip` trên dòng ngay trước khối mã để loại trừ một ví dụ có chủ ý về lệnh đã ngừng sử dụng.
-  Ở máy cục bộ, hãy cài đặt các phần mở rộng tương tự, rồi chạy tập lệnh từ thư mục gốc của kho lưu trữ.
-- **Vòng đời mô hình:** theo lịch hàng tuần và trong các lần chạy thủ công (không chạy trên pull request, vì quy trình này đọc
-  Microsoft Learn), `python .github/scripts/check_model_lifecycle.py` tìm mọi tên mô hình được sử dụng trong
-  mã nguồn và đối chiếu với lịch ngừng hỗ trợ của Learn. Công cụ cảnh báo trước 180 ngày và làm bản dựng thất bại trước
-  60 ngày, hoặc khi một mô hình đã ngừng hoạt động. Các mô hình bị khóa học cấm sẽ được bỏ qua.
-- **Kiểm thử nhanh:** `.github/workflows/smoke-test-hosted-agent.yml` có thể gọi một dịch vụ hiện có được lưu trữ,
-  lời nhắc mặc định hoặc một bản triển khai harness được quản lý (`workflow_dispatch` trên `main`, OIDC).
-  Các kiểm tra pull request không yêu cầu thông tin xác thực Azure hay triển khai. Bài học về lưu trữ AKS
+- **Kiểm thử hợp đồng ngoại tuyến:** `tests/test_repository_contracts.py` khiến bản dựng thất bại nếu một tệp azd
+  `azure.yaml` trỏ đến dự án, điểm vào hoặc Dockerfile không tồn tại, đọc một biến không được README hoặc
+  `.env.example` tài liệu nào ghi lại, hoặc khi thiếu một bộ kiểm thử trong ma trận CI. Công cụ cũng quét mã nguồn để tìm
+  các mô hình đã ngừng hỗ trợ, client cũ, endpoint GitHub Models và mã định danh đang hoạt động hoặc bí mật. Các
+  thông báo nêu tên tệp và quy tắc, không bao giờ nêu giá trị khớp.
+- **Định nghĩa azd và các lệnh được tài liệu hóa:** công việc CI `manifests` cài đặt các tiện ích mở rộng azd được liệt kê
+  trong `.github/azd-extensions.txt`, chạy `azd ai agent doctor --local-only` trên mỗi `azure.yaml` mà
+  và chạy `python .github/scripts/check_azd_docs.py`, công cụ này kiểm tra các ví dụ Markdown và
+  GitHub Actions `run:` chặn `azd` các lệnh, lệnh con và cờ không có trong
+  CLI. Yêu cầu kéo sử dụng các phiên bản azd và
+  tiện ích mở rộng đã ghim; lịch chạy hàng tuần cũng chạy bản phát hành mới nhất (`azd ext install
+  microsoft.foundry`), để thay đổi từ upstream xuất hiện ở đó trước khi đến với người học. Thêm
+  `docs-check: skip` vào dòng ngay trước khối mã để miễn kiểm tra cho ví dụ có chủ ý về một lệnh đã ngừng hỗ trợ.
+  Ở máy cục bộ, hãy cài đặt cùng các tiện ích mở rộng, rồi chạy tập lệnh từ thư mục gốc của kho lưu trữ.
+- **Vòng đời mô hình:** theo lịch hàng tuần và khi chạy thủ công (không chạy cho các yêu cầu kéo, vì nó đọc
+  Microsoft Learn), `python .github/scripts/check_model_lifecycle.py` tìm mọi tên mô hình được dùng trong
+  mã nguồn và so sánh với lịch ngừng hỗ trợ của Learn. Công cụ cảnh báo trước 180 ngày khi ngừng hỗ trợ và làm quy trình thất bại
+  trước 60 ngày, hoặc khi mô hình đã ngừng hỗ trợ. Các mô hình bị khóa học cấm sẽ bị bỏ qua.
+- **Kiểm thử khói:** `.github/workflows/smoke-test-hosted-agent.yml` có thể gọi một triển khai được lưu trữ hiện có,
+  prompt mặc định hoặc triển khai harness được quản lý (`workflow_dispatch` trên `main`, OIDC).
+  Không cần thông tin xác thực Azure hoặc triển khai nào cho các kiểm tra PR. Bài học về lưu trữ AKS
   (Bài học 8) chỉ được kiểm tra ngoại tuyến: kiểm thử đơn vị và `azd ai agent doctor --local-only`.
 
 CI tự động phát hiện `.py` các tệp và `azure.yaml` định nghĩa, vì vậy các mẫu mới được bao phủ mà không cần chỉnh sửa
-quy trình làm việc. Một bộ kiểm thử mới (một `tests/` thư mục nằm cạnh một `requirements.txt`) cần có một mục trong
+quy trình làm việc. Một bộ kiểm thử mới (một `tests/` thư mục nằm cạnh một `requirements.txt`) cần một mục trong
 `python-samples` ma trận; bài kiểm thử hợp đồng sẽ thất bại cho đến khi mục đó được thêm vào. Đừng commit mã không vượt qua
 `py_compile`.
 
@@ -129,12 +129,12 @@ quy trình làm việc. Một bộ kiểm thử mới (một `tests/` thư mục
 
 | Thay đổi | Vị trí |
 |--------|----------|
-| Tường thuật khóa học / văn bản bài học | `lesson-*/README.md` (chỉ nguồn — không bao giờ `translations/`) |
+| Nội dung khóa học / văn bản bài học | `lesson-*/README.md` (chỉ trong mã nguồn — không bao giờ `translations/`) |
 | Mã có thể chạy | `lesson-*/**.py`, `setup_vector_store.py` |
-| Phụ thuộc | `requirements.txt` tệp (giữ nguyên các phiên bản đã ghim). Dependabot mở các bản cập nhật được nhóm hằng tuần; chỉ hợp nhất chúng khi quy trình xác thực khóa học thành công |
+| Các phần phụ thuộc | `requirements.txt` tệp (ghim phiên bản). Dependabot mở các bản cập nhật được nhóm hằng tuần; chỉ hợp nhất chúng khi quy trình xác thực khóa học thành công |
 | Tài liệu về biến môi trường | `.env.example`, cấp bài học `.env.example` |
 | CI / cổng kiểm tra tĩnh | `.github/workflows/` |
-| Kỹ năng của khóa học dành cho trợ lý AI | `.github/skills/` |
+| Các kỹ năng khóa học dành cho trợ lý AI | `.github/skills/` |
 
 ---
 

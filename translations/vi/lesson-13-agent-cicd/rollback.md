@@ -1,20 +1,20 @@
-# Khôi phục agent được lưu trữ
+# Khôi phục phiên bản trước cho tác tử được lưu trữ
 
-Phiên bản của agent được lưu trữ là bất biến và số phiên bản không bao giờ được sử dụng lại. Vì vậy, việc khôi phục là một **thay đổi định tuyến**: để trỏ endpoint của agent đến phiên bản gần nhất hoạt động tốt. Không có gì được dựng lại hay triển khai lại, và phiên bản lỗi vẫn khả dụng để chẩn đoán.
+Phiên bản của tác tử được lưu trữ là bất biến và số phiên bản không bao giờ được dùng lại. Vì vậy, khôi phục phiên bản trước là một thay đổi **định tuyến**: để trỏ endpoint của tác tử đến phiên bản gần nhất hoạt động tốt. Không có gì được dựng lại hoặc triển khai lại, và phiên bản lỗi vẫn khả dụng để chẩn đoán.
 
-> **Trạng thái:** đã kiểm tra ngày 10 tháng 12 năm 2026 với azd 1.40.2 và `azure.ai.agents` extension 1.3.1. Một phần hướng dẫn Learn về CI/CD cho agent được lưu trữ được đánh dấu là **(bản xem trước)**, nên các lệnh và kết quả có thể thay đổi. Runbook này thuộc [Bài học 13](README.md).
+> **Trạng thái:** đã kiểm tra ngày 10 tháng 12 năm 2026 với azd 1.40.2 và `azure.ai.agents` extension 1.3.1. Một số phần trong hướng dẫn Learn về CI/CD cho tác tử được lưu trữ được đánh dấu là **(bản xem trước)**, nên các lệnh và kết quả có thể thay đổi. Runbook này thuộc [Bài học 13](README.md).
 
 ## Trước khi bắt đầu
 
 Bạn cần ba thứ:
 
-- Tên **agent** (trong `name` của dịch vụ trong `azure.yaml`) và **tên dịch vụ** (khóa bên dưới `services:`). Trong bài học, chúng có giá trị `dev-onboarding` cho cả hai. Các `azd ai agent` lệnh sử dụng tên dịch vụ. azd dừng với `no azure.ai.agent service named '<agent-name>' found in azure.yaml` khi bạn cung cấp tên agent khác với tên dịch vụ. Các URL yêu cầu bên dưới sử dụng tên agent.
-- Số phiên bản **gần nhất hoạt động tốt**. Bản tóm tắt công việc của lần chạy thất bại liệt kê phiên bản đó là `Previous version`. Bạn cũng có thể xem phiên bản này trong cổng thông tin Foundry.
-- Môi trường azd cho giai đoạn bạn đang khắc phục, được tạo bằng `azd env new` hoặc được chọn bằng `azd env select <environment>`, cùng thông tin xác thực đã đăng nhập cho dự án.
+- Tên **tác tử** (tên `name` của dịch vụ trong `azure.yaml`) và **tên dịch vụ** (khóa bên dưới `services:`). Trong bài học, chúng là `dev-onboarding` cho cả hai. Các `azd ai agent` lệnh sử dụng tên dịch vụ. azd dừng với thông báo `no azure.ai.agent service named '<agent-name>' found in azure.yaml` khi bạn cung cấp tên tác tử khác với tên dịch vụ. Các URL yêu cầu bên dưới sử dụng tên tác tử.
+- Số **phiên bản gần nhất hoạt động tốt**. Tóm tắt công việc của lần chạy thất bại liệt kê phiên bản đó dưới dạng `Previous version`. Bạn cũng có thể xem phiên bản này trong cổng Foundry.
+- Môi trường azd dành cho giai đoạn bạn đang khắc phục, được tạo bằng `azd env new` hoặc được chọn bằng `azd env select <environment>`, cùng thông tin xác thực đã đăng nhập cho dự án.
 
 ## 1. Ghim endpoint vào phiên bản tốt
 
-Endpoint phục vụ phiên bản mới nhất trừ khi bộ chọn phiên bản chỉ định khác. Thêm bộ chọn vào dịch vụ trong `azure.yaml`. Dùng số phiên bản cố định, một quy tắc duy nhất và 100 phần trăm lưu lượng. azd không thay thế các tham chiếu `${VAR}` bên trong khối này.
+Endpoint phục vụ phiên bản mới nhất, trừ khi có bộ chọn phiên bản quy định khác. Thêm bộ chọn vào dịch vụ trong `azure.yaml`. Dùng số phiên bản cụ thể, một quy tắc duy nhất và 100 phần trăm lưu lượng. azd không thay thế các tham chiếu `${VAR}` bên trong khối này.
 
 ```yaml
 services:
@@ -33,7 +33,7 @@ services:
 azd ai agent endpoint update dev-onboarding --force --no-prompt
 ```
 
-Bước **Khôi phục phiên bản trước** của pipeline tự động thực hiện việc tương tự khi một bước sau khi nâng cấp thất bại, đồng thời đưa ra cảnh báo. Bước đó chỉ khôi phục phiên bản trước. Bước này không bao giờ xóa phiên bản ứng viên.
+Bước **Khôi phục phiên bản trước** của pipeline tự động thực hiện việc tương tự nếu một bước sau khi đưa phiên bản lên thất bại, đồng thời đưa ra cảnh báo. Bước đó chỉ khôi phục phiên bản trước. Bước này không bao giờ xóa phiên bản ứng viên.
 
 ## 2. Kiểm tra endpoint đang phục vụ phiên bản nào
 
@@ -43,7 +43,7 @@ Bước **Khôi phục phiên bản trước** của pipeline tự động thự
 azd ai agent endpoint show dev-onboarding -o json
 ```
 
-Sau đó xác nhận bằng một yêu cầu thực tế. Gửi một yêu cầu **không có** phiên, vì phiên được ghim vào một phiên bản sẽ tiếp tục dùng phiên bản đó trong khi tài nguyên tính toán của nó còn hoạt động. Phản hồi cho biết phiên bản đã trả lời trong `agent_reference.version`:
+Sau đó xác nhận bằng một yêu cầu thực tế. Gửi một yêu cầu **không có** phiên, vì phiên đã được ghim vào một phiên bản sẽ tiếp tục dùng phiên bản đó trong khi tài nguyên tính toán của phiên còn chạy. Phản hồi cho biết phiên bản đã trả lời trong `agent_reference.version`:
 
 **bash**
 
@@ -66,46 +66,46 @@ $reply = Invoke-RestMethod -Method Post -Uri $uri -Headers @{ Authorization = "B
 $reply.agent_reference.version
 ```
 
-Cuối cùng, chạy lại các trường hợp kiểm tra nhanh giống như cách pipeline thực hiện ([Bước 2 của bài học](README.md#step-2-replay-the-smoke-cases)). Chúng không gửi phiên bản nào, vì vậy kiểm tra tuyến mà ứng dụng khách của bạn sử dụng.
+Cuối cùng, chạy lại các trường hợp kiểm thử smoke giống như pipeline thực hiện ([Bước 2 của bài học](README.md#step-2-replay-the-smoke-cases)). Chúng không gửi phiên bản nào, nên kiểm thử tuyến mà ứng dụng khách của bạn sử dụng.
 
-## 3. Tìm hiểu ai vẫn đang dùng phiên bản lỗi
+## 3. Tìm hiểu những ai vẫn đang dùng phiên bản lỗi
 
-- **Các yêu cầu mới** đi theo endpoint, nên sẽ đến phiên bản tốt ngay khi cập nhật thành công.
-- **Các phiên được ghim vào một phiên bản** tiếp tục chạy trên phiên bản đó. Sau thời gian chờ nhàn rỗi (mặc định là 15 phút) phiên như vậy sẽ tiếp tục trên phiên bản của endpoint.
+- **Các yêu cầu mới** đi theo endpoint, nên chúng sẽ đến phiên bản tốt ngay khi cập nhật thành công.
+- **Các phiên được ghim vào một phiên bản** tiếp tục chạy trên phiên bản đó. Sau thời gian chờ không hoạt động (mặc định là 15 phút) phiên như vậy sẽ tiếp tục trên phiên bản của endpoint.
 
 ## 4. Khắc phục triệt để
 
-Ghim lại chỉ là biện pháp tạm thời. Khi đã biết nguyên nhân, hãy phát hành bản sửa thông qua pipeline:
+Ghim lại chỉ là giải pháp tạm thời. Khi đã biết nguyên nhân, hãy triển khai bản sửa lỗi qua pipeline:
 
-1. Hoàn tác hoặc sửa thay đổi trên `main`. Sau đó pipeline triển khai một phiên bản **mới** , ghim production vào phiên bản hiện đang hoạt động, kiểm tra nhanh phiên bản ứng viên và nâng cấp phiên bản đó sau khi được phê duyệt.
-2. Đừng chạy lại quy trình làm việc của một lần chạy thuộc commit cũ. Bước đầu tiên của quy trình cố ý dừng khi `main` có commit mới hơn, để một lần chạy cũ không bao giờ có thể ghi đè bản phát hành mới hơn.
-3. Ghi số phiên bản và lý do vào bản ghi phát hành (yêu cầu kéo hoặc sự cố). Việc ghim lại thủ công không được lưu trong git, vì pipeline chỉ chỉnh sửa `azure.yaml` trong bản sao của runner.
+1. Hoàn tác hoặc sửa thay đổi trên `main`. Sau đó pipeline triển khai một phiên bản **mới** , ghim môi trường production vào phiên bản hiện đang hoạt động, kiểm thử smoke phiên bản ứng viên và đưa phiên bản đó lên sau khi được phê duyệt.
+2. Không chạy lại quy trình làm việc của một lần chạy gắn với commit cũ. Bước đầu tiên của quy trình sẽ dừng có chủ đích khi `main` có commit mới hơn, vì vậy một lần chạy cũ không bao giờ có thể ghi đè bản phát hành mới hơn.
+3. Ghi số phiên bản và lý do vào bản ghi phát hành (yêu cầu kéo hoặc vấn đề). Việc ghim lại thủ công không được lưu trong git, vì pipeline chỉ chỉnh sửa `azure.yaml` trong bản sao trên runner.
 
-## Chỉ xóa phiên bản lỗi như một thao tác dọn dẹp
+## Chỉ xóa phiên bản lỗi để dọn dẹp
 
-Xóa một phiên bản không phải là khôi phục, vì thao tác này không thay đổi phiên bản mà endpoint phục vụ. Khi endpoint đã được ghim an toàn và không còn cần phiên bản đó, chỉ xóa phiên bản ấy:
+Xóa phiên bản không phải là khôi phục phiên bản trước, vì thao tác này không thay đổi phiên bản mà endpoint phục vụ. Sau khi endpoint đã được ghim an toàn và không còn cần phiên bản đó, chỉ xóa phiên bản ấy:
 
 ```bash
 azd ai agent delete dev-onboarding --version 4 --force --no-prompt
 ```
 
-Nếu không có `--version`, lệnh này sẽ xóa toàn bộ agent và mọi phiên bản của nó. `--force` kết thúc các phiên đang hoạt động và là sự đồng ý bắt buộc khi bạn chạy cùng với `--no-prompt`.
+Nếu không có `--version`, lệnh này sẽ xóa toàn bộ tác tử và tất cả phiên bản của nó. `--force` kết thúc các phiên đang hoạt động và là yêu cầu xác nhận khi bạn chạy với `--no-prompt`.
 
 ## Khi tuyến không thay đổi
 
 | Triệu chứng | Nguyên nhân có thể | Cách xử lý |
 | --- | --- | --- |
-| `endpoint update` yêu cầu bạn xác nhận một thay đổi | azd yêu cầu bạn đồng ý với một thay đổi có thể gây lỗi. `--force` bỏ qua bước xác nhận. | Đọc thông báo, sau đó truyền `--force` nếu đó là thay đổi bạn muốn thực hiện. |
-| `endpoint show` vẫn liệt kê phiên bản lỗi | Quy tắc chưa được lưu trong `azure.yaml` mà azd đã đọc. | Kiểm tra xem bạn đang ở trong thư mục agent và tên dịch vụ có khớp không, sau đó cập nhật lại. |
-| Yêu cầu vẫn được xử lý bởi phiên bản lỗi | Ứng dụng khách đang sử dụng một phiên được ghim vào phiên bản đó. | Bắt đầu phiên mới hoặc chờ hết thời gian chờ nhàn rỗi. |
-| `azd ai agent show` thất bại | Nó đọc các giá trị mà `azd deploy` ghi vào môi trường azd, nhưng môi trường này chưa có giá trị nào. | Dùng `azd ai agent endpoint show`. Lệnh này hoạt động trên môi trường mới. |
-| Pipeline không khôi phục phiên bản | Lỗi xảy ra trước bước nâng cấp, nên production chưa từng được chuyển sang phiên bản khác. | Không cần làm gì. Hãy kiểm tra endpoint để chắc chắn. |
+| `endpoint update` yêu cầu bạn xác nhận một thay đổi | azd yêu cầu xác nhận cho một thay đổi có thể gây lỗi tương thích. `--force` bỏ qua bước xác nhận. | Đọc thông báo, rồi truyền `--force` nếu đó là thay đổi bạn định thực hiện. |
+| `endpoint show` vẫn liệt kê phiên bản lỗi | Quy tắc chưa được lưu trong `azure.yaml` mà azd đã đọc. | Kiểm tra xem bạn đang ở trong thư mục của tác tử và tên dịch vụ có khớp không, rồi cập nhật lại. |
+| Các yêu cầu vẫn đến từ phiên bản lỗi | Bên gọi đang sử dụng một phiên đã được ghim vào phiên bản đó. | Bắt đầu phiên mới hoặc chờ hết thời gian chờ không hoạt động. |
+| `azd ai agent show` thất bại | Lệnh đọc các giá trị mà `azd deploy` ghi vào môi trường azd, nhưng môi trường này chưa có giá trị nào. | Dùng `azd ai agent endpoint show`. Cách này hoạt động trên môi trường mới. |
+| Pipeline không khôi phục phiên bản | Lỗi xảy ra trước khi đưa phiên bản lên, nên production chưa bao giờ được chuyển đổi. | Không cần làm gì. Kiểm tra endpoint để chắc chắn. |
 
 ## Xem thêm
 
-- [Bài học 13: Phát hành agent bằng CI/CD](README.md)
-- [Quản lý agent được lưu trữ](https://learn.microsoft.com/azure/foundry/agents/how-to/manage-hosted-agent)
-- [Nâng cấp agent được lưu trữ lên production bằng Azure Developer CLI](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent-production)
+- [Bài học 13: Triển khai tác tử bằng CI/CD](README.md)
+- [Quản lý tác tử được lưu trữ](https://learn.microsoft.com/azure/foundry/agents/how-to/manage-hosted-agent)
+- [Đưa tác tử được lưu trữ lên production bằng Azure Developer CLI](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent-production)
 
 ---
 
