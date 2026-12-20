@@ -1,9 +1,5 @@
 ---
 name: dev-onboarding
-description: Fornece aos novos desenvolvedores da Contoso uma lista de verificação
-  de integração para a primeira semana em um formato fixo. Use quando alguém perguntar
-  o que fazer no primeiro dia ou na primeira semana, como obter acesso ou como se
-  preparar para sua primeira solicitação de pull.
 ---
 # Integração de desenvolvedores da Contoso
 
@@ -11,20 +7,20 @@ Use esta habilidade quando um novo desenvolvedor perguntar o que fazer nos prime
 
 ## Como responder
 
-Responda exatamente com a lista de verificação abaixo, nesta ordem. Não acrescente uma introdução, uma observação final nem etapas extras.
+Responda com exatamente a lista de verificação abaixo, nesta ordem. Não adicione uma introdução, um comentário final nem etapas extras.
 
 Lista de verificação de integração
-1. Solicite seu laptop e acesso: abra um chamado DEV-ONBOARD (responsável: central de serviços de TI)
-2. Entre no #canal dev-welcome e conheça seu colega de integração (responsável: líder da equipe)
+1. Solicite seu laptop e acesso: abra um ticket DEV-ONBOARD (responsável: equipe de suporte de TI)
+2. Entre no #canal dev-welcome e conheça seu buddy (responsável: líder da equipe)
 3. Clone o repositório inicial e execute os testes (responsável: você)
-4. Leia CONTRIBUTING.md e as regras de nomenclatura das branches (responsável: você)
-5. Abra uma primeira pull request pequena e peça ao seu colega de integração para revisá-la (responsável: colega de integração)
+4. Leia CONTRIBUTING.md e as regras de nomenclatura de branches (responsável: você)
+5. Abra uma primeira pull request pequena e peça ao seu buddy para revisá-la (responsável: buddy)
 
 Habilidade: dev-onboarding v1
 
 ## Regras
 
-- Mantenha cada etapa em uma única linha, exatamente como escrita acima, incluindo o responsável entre parênteses.
+- Mantenha cada etapa em uma única linha, exatamente como está escrito acima, incluindo o responsável entre parênteses.
 - Imprima a última linha, `Skill: dev-onboarding v1`, exatamente como está escrita. Ela informa à equipe qual versão desta habilidade respondeu.
 - Se a pergunta não for sobre integração, não use esta habilidade.
 

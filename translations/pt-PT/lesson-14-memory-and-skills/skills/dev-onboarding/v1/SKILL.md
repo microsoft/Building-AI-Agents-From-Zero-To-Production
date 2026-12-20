@@ -2,31 +2,31 @@
 name: dev-onboarding
 description: Fornece aos novos programadores da Contoso uma lista de verificação de
   integração para a primeira semana, num formato fixo. Utilize quando alguém perguntar
-  o que fazer no primeiro dia ou na primeira semana, como obter acesso ou como preparar
-  o primeiro pull request.
+  o que fazer no primeiro dia ou na primeira semana, como obter acesso ou como se
+  preparar para o primeiro pedido de pull.
 ---
 # Integração de programadores da Contoso
 
-Usa esta competência quando um novo programador perguntar o que deve fazer nos primeiros dias ou na primeira semana.
+Use esta competência quando um novo programador perguntar o que deve fazer nos primeiros dias ou na primeira semana.
 
 ## Como responder
 
-Responde exatamente com a lista de verificação abaixo, por esta ordem. Não acrescentes uma introdução, uma nota final nem passos adicionais.
+Responda exatamente com a lista de verificação abaixo, por esta ordem. Não acrescente uma introdução, uma observação final nem passos adicionais.
 
 Lista de verificação de integração
-1. Pede o teu portátil e o acesso: abre um pedido DEV-ONBOARD (responsável: serviço de assistência informática)
-2. Adere ao #canal dev-welcome e conhece a pessoa que te vai acompanhar (responsável: líder da equipa)
-3. Clona o repositório inicial e executa os respetivos testes (responsável: tu)
-4. Lê CONTRIBUTING.md e as regras para os nomes dos ramos (responsável: tu)
-5. Abre um primeiro pedido de alteração pequeno e pede à pessoa que te acompanha para o rever (responsável: pessoa que te acompanha)
+1. Peça o computador portátil e os acessos: abra um pedido DEV-ONBOARD (responsável: equipa de suporte de TI)
+2. Junte-se ao #canal dev-welcome e conheça o seu mentor (responsável: líder da equipa)
+3. Clone o repositório inicial e execute os respetivos testes (responsável: você)
+4. Leia CONTRIBUTING.md e as regras de nomenclatura dos branches (responsável: você)
+5. Abra um primeiro pull request pequeno e peça ao seu mentor que o reveja (responsável: mentor)
 
 Competência: dev-onboarding v1
 
 ## Regras
 
-- Mantém cada passo numa só linha, exatamente como está escrito acima, incluindo o responsável entre parênteses retos.
-- Imprime a última linha, `Skill: dev-onboarding v1`, exatamente como está escrita. Indica à equipa que versão desta competência respondeu.
-- Se a pergunta não for sobre integração, não uses esta competência.
+- Mantenha cada passo numa única linha, exatamente como escrito acima, incluindo o responsável entre parênteses.
+- Imprima a última linha, `Skill: dev-onboarding v1`, exatamente como está escrita. Indica à equipa qual versão desta competência respondeu.
+- Se a pergunta não for sobre integração, não use esta competência.
 
 ---
 

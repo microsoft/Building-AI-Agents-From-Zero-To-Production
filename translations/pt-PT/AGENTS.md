@@ -31,25 +31,25 @@ Root docs: `README.md` (start here), `MIGRATION-GUIDE.md` (SDK migration detail)
 
 ## Golden rules
 
-1. **Nunca submeta segredos.** Apenas `*.env.example` são controlados; os ficheiros reais `.env` são
-   ignorados pelo git. Não codifique diretamente endpoints, chaves, tokens ou cadeias de ligação nos exemplos ou na documentação.
-2. **Não altere `translations/` nem `translated_images/`.** Estes são gerados automaticamente por uma
-   ação de tradução do GitHub. Nunca os edite manualmente; faça alterações na origem apenas nos ficheiros de lição do nível superior
+1. **Nunca faça commit de segredos.** Apenas `*.env.example` ficheiros são controlados pelo Git; os ficheiros reais `.env` são
+   ignorados pelo Git. Não codifique pontos de acesso, chaves, tokens ou cadeias de ligação em exemplos ou documentação.
+2. **Não altere `translations/` nem `translated_images/`.** São gerados automaticamente por uma
+   Não os edite manualmente; faça alterações à origem nos ficheiros de lição de nível superior
    apenas.
-3. **Sem modelos obsoletos.** Utilize **`gpt-5.1`** para conversação/avaliação **`gpt-5-codex`** para programação.
-   Não **introduza** nem `gpt-4o`, `gpt-4.1`, nem qualquer modelo descontinuado, e não utilize *GitHub Models*
-   (descontinuado a 30 de julho de 2026) — todos os modelos são disponibilizados através do Microsoft Foundry. Os modelos são descontinuados de acordo com
-   [o calendário publicado pelo Learn](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule):
-   em 10 de dezembro de 2026, `gpt-5-codex` será descontinuado a 17 de março de 2027 e `gpt-5.1` a 13 de julho de 2027. A execução semanal
-   `check_model_lifecycle.py` emite um aviso com 180 dias de antecedência e falha com 60 dias de antecedência. Quando isso acontecer, implemente o
-   substituto, altere os valores predefinidos, `.env.example` os ficheiros, `azure.yaml` e a documentação em conjunto, e repita as
+3. **Não utilize modelos descontinuados.** Utilize **`gpt-5.1`** para chat/avaliação e **`gpt-5-codex`** para programação.
+   Não **introduza** modelos `gpt-4o`, `gpt-4.1`, nem qualquer modelo descontinuado, e não utilize *GitHub Models*
+   (descontinuado em 30 de julho de 2026) — todos os modelos são disponibilizados através do Microsoft Foundry. Os modelos são descontinuados de acordo com o
+   [calendário publicado do Learn](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule):
+   à data de 10 de dezembro de 2026, `gpt-5-codex` será descontinuado em 17 de março de 2027 e `gpt-5.1` em 13 de julho de 2027. A execução semanal
+   `check_model_lifecycle.py` emite um aviso 180 dias antes e falha 60 dias antes. Nesse caso, implemente a
+   substituição, altere as predefinições, `.env.example` os ficheiros `azure.yaml` e a documentação em conjunto, e repita as
    verificações em execução das lições antes de integrar as alterações.
-4. **Utilize a superfície atual do SDK.** Os exemplos destinam-se aos pacotes de componentes do Agent Framework fixados em `requirements.txt`
-   com `FoundryChatClient` e a **Responses API**. Não reintroduza os antigos
-   `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` padrões.
-5. **Mantenha a terminologia atual**: *Microsoft Foundry* (não «Azure AI Foundry»), *Microsoft Agent
+4. **Utilize a interface atual do SDK.** Os exemplos destinam-se aos pacotes de componentes do Agent Framework fixados em `requirements.txt`
+   com `FoundryChatClient` e a **Responses API**. Não reintroduza os padrões
+   `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` anteriores.
+5. **Mantenha a terminologia atualizada**: *Microsoft Foundry* (e não «Azure AI Foundry»), *Microsoft Agent
    Framework*, *Hosted Agents*, *Capability Hosts*, *Microsoft Toolbox*, *MCP / Hosted MCP*, *A2A*,
-   *agente alojado no seu próprio cluster AKS (BYO AKS, pré-visualização)*.
+   *agente alojado no seu próprio cluster AKS (BYO AKS, versão preliminar)*.
 
 ## Setup
 
@@ -78,42 +78,42 @@ and port. Because samples call live Foundry endpoints, they need a valid `.env` 
 Utilize os [comandos de validação no README](./README.md#validate-the-samples).
 Execute cada conjunto de testes de contrato Python no ambiente próprio do respetivo `requirements.txt`.
 
-- **Verificação estática (tem de passar antes do commit):** compilação em bytecode de cada exemplo.
+- **Verificação estática (tem de passar antes da consolidação):** compilar em bytecode todos os exemplos.
   ```bash
   python -m py_compile $(git ls-files '*.py')
   ```
-  No PowerShell do Windows:
+  No Windows PowerShell:
   ```powershell
   git ls-files '*.py' | ForEach-Object { python -m py_compile $_ }
   ```
-- **Ligações Markdown:** A CI verifica todos os ficheiros Markdown de origem com lychee. Verifique as âncoras locais offline
+- **Ligações Markdown:** A CI verifica todo o Markdown de origem com o lychee. Verifique offline as âncoras locais
   e as ligações públicas com `.github/lychee.toml`.
 - **Testes de contrato offline:** `tests/test_repository_contracts.py` falha a compilação quando um azd
   `azure.yaml` aponta para um projeto, ponto de entrada ou Dockerfile inexistente, lê uma variável que nenhum README ou
-  `.env.example` documento documenta, ou quando falta uma suite de testes na matriz de CI. Também analisa os ficheiros de origem em busca de
-  modelos descontinuados, clientes antigos, pontos finais do GitHub Models e identificadores ou segredos ativos. As suas
-  mensagens indicam o ficheiro e a regra, nunca o valor encontrado.
-- **Definições do azd e comandos documentados:** o `manifests` trabalho de CI instala as extensões do azd indicadas
+  `.env.example` documenta, ou quando falta uma suite de testes na matriz da CI. Também procura nos ficheiros de origem
+  modelos descontinuados, clientes antigos, pontos finais do GitHub Models e identificadores ou segredos ativos. As respetivas
+  mensagens indicam o ficheiro e a regra, nunca o valor correspondente.
+- **Definições azd e comandos documentados:** o `manifests` trabalho da CI instala as extensões azd listadas
   em `.github/azd-extensions.txt`, executa `azd ai agent doctor --local-only` em cada `azure.yaml` que
-  encontra e executa `python .github/scripts/check_azd_docs.py`, que verifica exemplos Markdown e blocos
-  do GitHub Actions `run:` relativamente a `azd` comandos, subcomandos e opções em falta na
-  CLI instalada. Os pedidos de pull usam as versões fixadas do azd e das
+  encontra e executa `python .github/scripts/check_azd_docs.py`, que verifica exemplos Markdown e
+  GitHub Actions `run:` bloqueia a execução de `azd` comandos, subcomandos e opções em falta na
+  CLI. Os pedidos de integração usam as versões fixadas de azd e das
   extensões; a execução semanal também usa a versão mais recente (`azd ext install
-  microsoft.foundry`), para que uma alteração a montante seja detetada aí antes de chegar aos formandos. Coloque
-  `docs-check: skip` na linha anterior a um bloco de código para excluir um exemplo deliberado de um comando descontinuado.
-  Localmente, instale as mesmas extensões e, em seguida, execute o script a partir da raiz do repositório.
-- **Ciclo de vida dos modelos:** na execução semanal e nas execuções manuais (não nos pedidos de pull, porque lê o
-  Microsoft Learn), `python .github/scripts/check_model_lifecycle.py` encontra todos os nomes de modelos usados nos
+  microsoft.foundry`), para que uma alteração a montante seja detetada antes de chegar aos formandos. Coloque
+  `docs-check: skip` na linha anterior a um bloco de código para excluir um exemplo intencional de um comando descontinuado.
+  Localmente, instale as mesmas extensões e execute o script a partir da raiz do repositório.
+- **Ciclo de vida dos modelos:** na execução semanal e nas execuções manuais (não nos pedidos de integração, porque lê o
+  Microsoft Learn), `python .github/scripts/check_model_lifecycle.py` e encontra todos os nomes de modelos utilizados nos
   ficheiros de origem e compara-os com o calendário de descontinuação do Learn. Emite um aviso 180 dias antes da descontinuação e falha
-  60 dias antes ou quando um modelo é descontinuado. Os modelos proibidos pelo curso são ignorados.
-- **Teste de fumo:** `.github/workflows/smoke-test-hosted-agent.yml` pode invocar uma implementação alojada existente,
-  um prompt predefinido ou uma implementação de harness gerido (`workflow_dispatch` em `main`, com OIDC).
-  As verificações dos pedidos de pull não requerem credenciais nem implementações do Azure. A lição sobre alojamento no AKS
+  60 dias antes, ou assim que um modelo é descontinuado. Os modelos proibidos pelo curso são ignorados.
+- **Teste de fumo:** `.github/workflows/smoke-test-hosted-agent.yml` pode invocar uma implementação existente alojada,
+  um pedido predefinido ou uma implementação gerida do harness (`workflow_dispatch` em `main`, OIDC).
+  As verificações de PR não requerem credenciais nem implementações do Azure. A lição sobre alojamento no AKS
   (Lição 8) é abrangida apenas offline: testes unitários e `azd ai agent doctor --local-only`.
 
 A CI deteta automaticamente `.py` ficheiros e `azure.yaml` definições, pelo que os novos exemplos são abrangidos sem editar
 o fluxo de trabalho. Uma nova suite de testes (uma `tests/` pasta junto de um `requirements.txt`) precisa de uma entrada na
-`python-samples` matriz; o teste de contrato falha até esta ser adicionada. Não faça commit de código que falha
+`python-samples` matriz; o teste do contrato falha até ser adicionada. Não submeta código que falhe
 `py_compile`.
 
 ## Commit conventions
@@ -129,11 +129,11 @@ o fluxo de trabalho. Uma nova suite de testes (uma `tests/` pasta junto de um `r
 
 | Alteração | Localização |
 |--------|----------|
-| Narrativa do curso / texto da lição | `lesson-*/README.md` (apenas a origem — nunca `translations/`) |
+| Narrativa do curso / texto da aula | `lesson-*/README.md` (apenas no código-fonte — nunca `translations/`) |
 | Código executável | `lesson-*/**.py`, `setup_vector_store.py` |
-| Dependências | `requirements.txt` ficheiros (mantenha as versões fixadas). O Dependabot abre atualizações semanais agrupadas; integre-as apenas quando o fluxo de validação do curso for aprovado |
+| Dependências | `requirements.txt` ficheiros (manter as versões fixas). O Dependabot abre atualizações semanais agrupadas; integre-as apenas quando o fluxo de trabalho de validação do curso for aprovado |
 | Documentação das variáveis de ambiente | `.env.example`, ao nível da lição `.env.example` |
-| CI / verificação estática | `.github/workflows/` |
+| CI / barreira estática | `.github/workflows/` |
 | Competências do curso para assistentes de IA | `.github/skills/` |
 
 ---

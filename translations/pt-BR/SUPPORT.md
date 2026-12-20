@@ -1,19 +1,19 @@
 # Suporte
 
-## Como registrar problemas e obter ajuda  
+## Como registrar problemas e obter ajuda
 
-Este projeto usa o GitHub Issues para acompanhar bugs e solicitações de funcionalidades. Pesquise previamente por
-issues antes de abrir novas issues para evitar duplicatas. Para novas issues, registre seu bug ou
-solicitação de funcionalidade como uma nova Issue.
+Este projeto usa o GitHub Issues para acompanhar bugs e solicitações de recursos. Pesquise as
+issues existentes antes de registrar novas, para evitar duplicatas. Para novas issues, registre seu bug ou
+solicitação de recurso como uma nova issue.
 
-Para dúvidas de aprendizado, consulte [Como obter ajuda](./README.md#getting-help).
-Ao relatar uma falha de exemplo, inclua a lição, o comando, as versões dos pacotes e uma versão redigida da
-mensagem de erro. Não publique `.env` arquivos, tokens ou credenciais. Relate problemas de segurança usando
-a [política de segurança](./SECURITY.md), e não em uma issue pública.
+Para dúvidas sobre aprendizado, consulte [Como obter ajuda](./README.md#getting-help).
+Ao relatar uma falha em um exemplo, inclua a lição, o comando, as versões dos pacotes e uma versão redigida da
+mensagem de erro. Não publique `.env` arquivos, tokens ou credenciais. Denuncie problemas de segurança usando
+a [política de segurança](./SECURITY.md), não uma issue pública.
 
-## Política de Suporte da Microsoft  
+## Política de suporte da Microsoft
 
-O suporte para este curso está limitado aos recursos listados acima.
+O suporte para este curso se limita aos recursos listados acima.
 
 ---
 

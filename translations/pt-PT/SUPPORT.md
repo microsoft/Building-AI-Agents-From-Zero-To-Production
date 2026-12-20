@@ -1,19 +1,19 @@
 # Suporte
 
-## Como reportar problemas e obter ajuda  
+## Como comunicar problemas e obter ajuda
 
-Este projeto utiliza o GitHub Issues para acompanhar erros e pedidos de funcionalidades. Pesquise os
-problemas existentes antes de submeter novos problemas, para evitar duplicados. Para novos problemas, submeta o erro ou
-pedido de funcionalidade como um novo problema.
+Este projeto utiliza os GitHub Issues para acompanhar erros e pedidos de funcionalidades. Pesquise os
+problemas existentes antes de criar novos, para evitar duplicados. Para novos problemas, apresente o seu erro ou
+pedido de funcionalidade como um novo Issue.
 
-Para questões sobre aprendizagem, consulte [Obter ajuda](./README.md#getting-help).
-Ao comunicar uma falha de um exemplo, inclua a lição, o comando, as versões dos pacotes e uma versão expurgada da
-mensagem de erro. Não publique `.env` ficheiros, tokens ou credenciais. Para comunicar problemas de segurança, utilize
-a [política de segurança](./SECURITY.md), em vez de abrir uma issue pública.
+Para questões de aprendizagem, consulte [Obter ajuda](./README.md#getting-help).
+Ao comunicar uma falha num exemplo, inclua a lição, o comando, as versões dos pacotes e a mensagem de erro redigida
+Não publique `.env` ficheiros, tokens ou credenciais. Comunique problemas de segurança através
+da [política de segurança](./SECURITY.md), não através de um issue público.
 
-## Política de Suporte da Microsoft  
+## Política de suporte da Microsoft
 
-O apoio a este curso limita-se aos recursos indicados acima.
+O suporte para este curso limita-se aos recursos indicados acima.
 
 ---
 

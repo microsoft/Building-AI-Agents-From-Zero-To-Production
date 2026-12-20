@@ -1,21 +1,21 @@
 # Guia de migração — Microsoft Foundry Agent Framework (julho de 2026)
 
-Este guia mapeia a superfície do SDK para a qual os exemplos do curso foram originalmente escritos
+Este guia mapeia a superfície do SDK contra a qual os exemplos do curso foram originalmente escritos
 para os pacotes Microsoft Agent Framework utilizados na **migração de julho de 2026**. Cada mapeamento e
-assinatura abaixo foi verificada nessa altura através da inspeção dos pacotes instalados
+assinatura abaixo foi verificado nessa altura através da inspeção dos pacotes instalados
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **estado do SDK, não uma referência atual da API.** A raiz `requirements.txt` seleciona agora versões mais recentes dos
-> pacotes do que as registadas nesta migração. Utilize-o para o ambiente do curso e consulte
-> a [referência atual da integração do Foundry](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
-> e a [referência do fornecedor de modelos](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
-> antes de atualizar chamadas ao SDK. Os exemplos «antes»/e «depois» abaixo são exemplos históricos de migração.
+> **instantâneo do SDK, não uma referência atual da API.** A configuração de raiz `requirements.txt` seleciona agora versões mais recentes
+> dos pacotes do que as registadas nesta migração. Utilize-a para o ambiente do curso e consulte
+> a [referência atual da integração com Foundry](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> e a [referência dos fornecedores de modelos](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
+> antes de atualizar as chamadas ao SDK. Os excertos antes/e depois abaixo são exemplos históricos de migração.
 
 Para o curso atual, instale os pacotes de componentes em [requirements.txt](../../requirements.txt).
-Em particular, não migre a antiga `client.get_toolbox()` chamada da tabela abaixo:
+Em particular, não adapte a antiga `client.get_toolbox()` chamada da tabela abaixo:
 utilize o [consumidor Toolbox executável](../../lesson-6-toolbox/toolbox_agent.py).
-Para recursos de agente com controlo de versões, em vez de agentes locais do framework, compare os
-[exemplos de prompts guardados e harness gerido](./lesson-2-agent-development/saved-agents/README.md)
+Para recursos de agente com versões, em vez de agentes locais do framework, compare os exemplos de
+[prompts guardados e harnesses geridos](./lesson-2-agent-development/saved-agents/README.md)
 com o [runtime alojado](./lesson-4-agentdeployment/README.md).
 
 > **Porque é que isto é importante:** com a mudança de marca para **Microsoft Foundry**, a superfície do cliente mudou
@@ -28,7 +28,7 @@ com o [runtime alojado](./lesson-4-agentdeployment/README.md).
 
 ## 1. Mapeamento de importações e cliente
 
-| Antigos (exemplos do curso) | Novo (Microsoft Foundry) |
+| Antigos (exemplos do curso) | Novos (Microsoft Foundry) |
 |----------------------|-------------------------|
 | `from agent_framework.azure import AzureAIClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureAIAgentClient` | `from agent_framework.foundry import FoundryChatClient` |
@@ -37,7 +37,7 @@ com o [runtime alojado](./lesson-4-agentdeployment/README.md).
 | `from agent_framework import HostedMCPTool` | `client.get_mcp_tool(...)` |
 | `from agent_framework import HostedFileSearchTool, HostedVectorStoreContent` | `client.get_file_search_tool(vector_store_ids=[...])` |
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
-| `MCPStreamableHTTPTool` (MCP do lado do cliente) | inalterado — continua `from agent_framework import MCPStreamableHTTPTool` |
+| `MCPStreamableHTTPTool` (MCP do lado do cliente) | inalterado — continua a `from agent_framework import MCPStreamableHTTPTool` |
 
 **Parâmetro de credenciais renomeado:** os clientes antigos recebiam `async_credential=...`;
 `FoundryChatClient` recebe `credential=...`.
@@ -70,7 +70,7 @@ client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observabi
 
 ---
 
-## 3. Antes / e depois — um único agente com uma ferramenta MCP alojada
+## 3. Antes / depois — um único agente com uma ferramenta MCP alojada
 
 **Antes** (`azure-learning-agent.py`):
 
@@ -111,7 +111,7 @@ agent = client.as_agent(
 
 ---
 
-## 4. Antes / e depois — pesquisa de ficheiros alojada (armazenamento vetorial)
+## 4. Antes / depois — pesquisa de ficheiros alojada (armazenamento vetorial)
 
 **Antes** (`employee-search-agent.py`):
 
@@ -151,13 +151,13 @@ agent = client.as_agent(
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` está obsoleto. Prefira a opção alojada `client.get_mcp_tool(...)`
-(sem ligação manual), ou, se tiver de utilizar a opção do lado do cliente `MCPStreamableHTTPTool`, envolva-a
-em `asyncio.run(...)` ou num `async with` contexto.
+`asyncio.get_event_loop()` está obsoleto. Prefira a ferramenta alojada `client.get_mcp_tool(...)`
+(sem ligação manual), ou, se tiver de utilizar o `MCPStreamableHTTPTool`, envolva-o
+num `asyncio.run(...)` ou num `async with` contexto.
 
 ---
 
-## 6. Superfícies avançadas no momento da migração
+## 6. Superfícies avançadas na altura da migração
 
 | Funcionalidade | Importação |
 |-----------|--------|
@@ -166,11 +166,11 @@ em `asyncio.run(...)` ou num `async with` contexto.
 | **Observabilidade / avaliação** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
 | **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
-| **Runtime de agente alojado** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
+| **runtime de agente alojado** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **Nota.** Estes excertos foram verificados quanto às importações e assinaturas com os pacotes de julho de 2026 acima.
-> A execução de ponta a ponta requer também um projeto Microsoft Foundry, um modelo de chat
-> implementado e (para a pesquisa de ficheiros) uma base de dados vetorial preenchida.
+> **Nota.** Estes excertos foram verificados quanto às importações e assinaturas com os pacotes de julho de 2026 indicados acima.
+> A execução de ponta a ponta requer também um projeto do Microsoft Foundry, um modelo de chat implementado
+> e (para a pesquisa de ficheiros) um armazenamento vetorial preenchido.
 
 ---
 
