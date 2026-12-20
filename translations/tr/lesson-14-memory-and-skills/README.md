@@ -1,64 +1,64 @@
 # Ders 14: Foundry aracıları için uzun süreli bellek ve yeniden kullanılabilir beceriler (önizleme)
 
-> **Durum: önizleme. Learn içeriği 10 Aralık 2026'da kontrol edildi.** Bellek depoları, bellek arama aracı, Foundry
+> **Durum: önizleme. Learn sayfası 10 Aralık 2026'da kontrol edildi.** Bellek depoları, bellek arama aracı, Foundry
 > becerileri ve Microsoft Copilot harness'ı önizleme özellikleridir. Adlar, sınırlar ve bölgeler
 > değişebilir. Bkz. [Microsoft Azure Önizlemeleri için Ek Kullanım Koşulları](https://azure.microsoft.com/support/legal/preview-supplemental-terms/).
 
-## Öğrenecekleriniz
+## Neler öğreneceksiniz
 
-- Bir **bellek deposunun** bir kullanıcı hakkındaki bilgileri konuşmalar arasında nasıl sakladığını ve bunun
-  konuşma depolamasından nasıl farklı olduğunu [Ders 5](../lesson-5-hosted-agents-production/README.md).
-- Belleğin kullanıcı başına nasıl kapsamlandırılacağını, bellek arama aracıyla bir aracıya nasıl ekleneceğini ve
+- Bir **bellek deposunun** konuşmalar boyunca bir kullanıcı hakkındaki bilgileri nasıl sakladığını ve bunun
+  Ders 5'teki konuşma depolamasından nasıl farklı olduğunu [Ders 5](../lesson-5-hosted-agents-production/README.md).
+- Belleğin kullanıcı başına nasıl sınırlandırılacağını, bellek arama aracıyla bir aracıya nasıl ekleneceğini ve
   kullanıcının belleğinin nasıl silineceğini.
-- Bir **beceri** (sürümlendirilmiş bir `SKILL.md` paket)oluşturma, 2. sürümü yayımlama ve sabitlenmiş bir
-  sürümü bir aracıya ekleme.
-- Becerilerin, yönetişimini yaptığınız araçlardan ve MCP sunucularından nasıl farklı olduğunu [Ders 6](../lesson-6-toolbox/README.md).
+- Bir **beceri** (sürümlenmiş bir `SKILL.md` paket)oluşturmayı, 2. sürümü yayımlamayı ve sabitlenmiş bir
+  sürümü bir aracıya eklemeyi.
+- Becerilerin, [Ders 6'da](../lesson-6-toolbox/README.md).
 
-## Ön koşullar
+## önem verdiğiniz araçlardan ve MCP sunucularından farkını.
 
-| Gereksinim | Ayrıntı |
+| Önkoşullar | Gereksinim |
 |------|--------|
-| Foundry projesi | Belleği destekleyen bir bölgedeki Microsoft Foundry projesi (ve beceri ekleme adımı için Copilot harness'ı). Learn sayfalarını şurada kontrol edin: [Kaynaklar](#sources). |
+| Ayrıntı | Foundry projesi (Belleği destekleyen bir bölgedeki Microsoft Foundry projesi)ve beceri ekleme adımı için Copilot harness'ı. Bkz. [Kaynaklar'daki](#sources). |
 | Rol | Projede Foundry User |
 | Sohbet modeli | Bir `gpt-5.1` dağıtım (`FOUNDRY_MODEL`) |
-| Eklemleme modeli | Aynı projede bir eklemleme dağıtımı (`MEMORY_EMBEDDING_MODEL`). Learn örneğinde `text-embedding-3-small`kullanılıyor. Seçim yapmadan önce model kullanımdan kaldırma takvimini kontrol edin. |
-| Araçlar | Python 3.12+, oturum açılmış Azure CLI (`az login`), `azd` 1.40.2 veya üzeri ve `azure.ai.skills` 1.0.1 uzantısı |
-| Paketler | `pip install -r requirements.txt` (kullanıyor `azure-ai-projects` 2.11.0) |
-| Maliyet | Eklemleme dağıtımı, model çağrıları ve bellek çıkarımı ücretlendirilir. Kapasiteyi düşük tutun ve işiniz bitince kaynakları temizleyin. |
+| Eklem modeli | Aynı projede bir ekleme dağıtımı (`MEMORY_EMBEDDING_MODEL`)gerekir. Learn örneği `text-embedding-3-small`kullanır. Seçim yapmadan önce model kullanımdan kaldırma takvimini kontrol edin. |
+| Araçlar | Python 3.12+, oturum açılmış Azure CLI (`az login`), `azd` sürüm 1.40.2 veya üstü ve `azure.ai.skills` 1.0.1 uzantısı |
+| Paketler | `pip install -r requirements.txt` (kullanır `azure-ai-projects` 2.11.0) |
+| Maliyet | Ekleme dağıtımı, model çağrıları ve bellek çıkarımı ücretlendirilir. Kapasiteyi düşük tutun ve işlemin sonunda kaynakları temizleyin. |
 
 ## 1. Kavramlar
 
-### Bellek ve konuşma geçmişi karşılaştırması
+### Bellek ve konuşma geçmişi
 
-| | Konuşma depolama (Ders 5) | Bellek deposu (bu ders, önizleme) | Kendiniz depoladığınız geçmiş |
+| | Konuşma depolaması (Ders 5) | Bellek deposu (bu ders, önizleme) | Kendinizin depoladığı geçmiş |
 |---|---|---|---|
-| İçerik | Tek bir konuşmanın her turu | Özetlenmiş kullanıcı bilgileri, özetler ve öğrenilmiş talimatlar | Tasarladığınız her şey |
-| Ömür | Tek bir konuşma | Kullanıcı başına anahtarlanmış olarak konuşmalar arasında `scope` | Siz silene kadar |
-| Çıkarım | Yok (yeniden oynatma) | Sohbet modeli tarafından otomatik yapılır, ardından arama için eklemlenir | Siz yazarsınız |
-| Gereksinimler | Bir konuşma kimliği | Sohbet modeli, eklemleme modeli, kullanıcı başına bir kapsam | Bir veritabanı ve erişim kodu |
-| Silme | Konuşmayı silin | `delete_scope` tek bir kullanıcı için veya depoyu silin | Kodunuz |
+| İçerik | Bir konuşmanın her turu | Özetlenmiş kullanıcı bilgileri, özetler ve öğrenilmiş yönergeler | Tasarladığınız her şey |
+| Ömür | Bir konuşma | Kullanıcı başına anahtarlanan, konuşmalar arası `scope` | Siz silene kadar |
+| Çıkarım | Yok (yeniden oynatma) | Sohbet modeli tarafından sizin için yapılır, ardından arama için gömülür | Siz yazarsınız |
+| Gereksinimler | Bir konuşma kimliği | Sohbet modeli, ekleme modeli ve kullanıcı başına bir kapsam | Bir veritabanı ve erişim kodu |
+| Silme | Konuşmayı silin | `delete_scope` bir kullanıcıya ait olanı veya depoyu silin | Kodunuz |
 
-Belleği, aracının *öğrendiği* bir kişi hakkındaki bilgiler için kullanın. Düzenlenmiş
+Belleği, aracının *öğrendiği* kişiye ait bilgiler için kullanın. Seçilmiş
 şirket bilgileri için Foundry IQ veya AI Search'ü, kullanıcının kendi belgeleri içinse dosya aramayı kullanın.
 
-### Beceriler, araçlar ve MCP karşılaştırması
+### Beceriler ve araçlar ile MCP
 
 | | Araç veya MCP sunucusu ([Ders 6](../lesson-6-toolbox/README.md)) | Beceri (bu ders, önizleme) |
 |---|---|---|
-| Nedir? | Bir *gerçekleştiren* çağrılabilir uç nokta | Model'e `SKILL.md` ne yapacağını söyleyen *nasıl* bir klasör |
-| Sürüm oluşturma | Araç kutusu sürümleri | Değiştirilebilir bir varsayılanın yanı sıra değiştirilemez beceri sürümleri |
-| Kod çalıştırır | Evet, sunucuda | Hayır, bunlar talimatlardır (ve isteğe bağlı başvuru dosyalarıdır) |
+| Nedir? | Çağrılabilir bir uç nokta, bir şey *yapar* yapan | Bir klasör ve `SKILL.md` modele ne yapacağını anlatan *nasıl* bileceğini açıklayan yönergeler |
+| Sürüm oluşturma | Araç kutusu sürümleri | Değiştirilebilir varsayılanın yanı sıra değişmez beceri sürümleri |
+| Kod çalıştırır | Evet, sunucuda | Hayır, yönergelerden ibarettir (ve isteğe bağlı başvuru dosyaları içerir) |
 
-Bir beceri, Microsoft Copilot harness'ını kullanan bir istem aracısına sabitlenebilir (önizleme), eklenebilir
-bir araç kutusuna eklenebilir veya bir aracı projesine indirilebilir.
+Bir beceri, Microsoft Copilot harness'ını kullanan bir istem aracısına sabitlenebilir (önizleme); bir
+araç kutusuna eklenebilir veya bir aracı projesine indirilebilir.
 
 ## 2. Bellek
 
-### Eklemleme dağıtımını oluşturma
+### Ekleme dağıtımını oluşturun
 
-Bellek deposu için bir eklemleme dağıtımı gerekir. Foundry hesabınızda bir tane oluşturun (dağıtımlar abonelikte değil, hesapta bulunur
-hesapta, abonelikte değil). Bu ders için 1 kapasite yeterlidir. Eğer `Standard` sunulmuyorsa
-bölgenizde, şunu kullanın: `GlobalStandard`.
+Bir bellek deposu için ekleme dağıtımı gerekir. Foundry hesabınızda bir tane oluşturun (dağıtımların bulunduğu yer
+abonelik değil, hesap). Bu ders için 1 kapasite yeterlidir. Bölgenizde `Standard` sunulmuyorsa
+şunu kullanın: `GlobalStandard`.
 
 **PowerShell**
 
@@ -78,9 +78,9 @@ az cognitiveservices account deployment create \
   --model-version 1 --model-format OpenAI --sku-name GlobalStandard --sku-capacity 1
 ```
 
-### Ortamı ayarlama
+### Ortamı ayarlayın
 
-Kopyalayın `.env.example`, gerekli değerleri girin ve dışa aktarın. Tek bir oturum için örnek:
+Kopyalayın `.env.example`, gerekli değerleri girin ve dışa aktarın. Tek oturum için örnek:
 
 **PowerShell**
 
@@ -109,16 +109,16 @@ python memory_agent.py setup
 python memory_agent.py demo
 ```
 
-`setup` bellek deposunu oluşturur (`MemoryStoreDefaultDefinition` sohbet ve eklemleme modellerinizle birlikte,
-kullanıcı profili ve sohbet özeti etkinleştirilmiş olarak) ve bir istem aracısıyla `MemorySearchPreviewTool`. Aracın
-kapsamı `{{$userId}}`olur; Foundry bunu her çağrıda gönderdiğiniz `x-memory-user-id` üstbilgiden doldurur.
+`setup` bellek deposunu oluşturur (`MemoryStoreDefaultDefinition` sohbet ve ekleme modellerinizle,
+kullanıcı profili ve sohbet özeti etkin olarak) ve bir istem aracısıyla `MemorySearchPreviewTool`. Aracının
+kapsamı `{{$userId}}`şeklindedir; Foundry bunu her çağrıda gönderdiğiniz `x-memory-user-id` üstbilgiden doldurur.
 
-`demo` üç konuşma çalıştırır:
+`demo` üç konuşma yürütür:
 
 1. Alice vejetaryen olduğunu, koyu kavrulmuş kahveyi sevdiğini ve Python ile çalıştığını söyler.
-2. Betik **bir kez** (varsayılan olarak 70 sn) bekler; çünkü çıkarım eşzamansızdır ve gecikmeli olarak birleştirilir
+2. Betik bekler **bir kez** (varsayılan olarak 70 sn) çünkü çıkarım eşzamansızdır ve
    `update_delay`.
-3. Alice için yepyeni bir konuşmada ne sipariş etmesi gerektiği sorulur. Aracı onun bilgilerini hatırlar.
+3. tarafından aralıklı olarak geciktirilir. Alice için yepyeni bir konuşmada ne sipariş etmesi gerektiği sorulur. Aracı onun bilgilerini hatırlar.
 4. Bob için yeni bir konuşmada aynı soru sorulur. Aracı onun hakkında hiçbir şey bilmez.
 
 Gözlemlenen çıktı (kısaltılmış):
@@ -130,7 +130,7 @@ Session 3 (bob, new conversation):
 I don't actually know anything about your diet yet ...
 ```
 
-### Kullanıcının belleğini inceleme ve silme
+### Bir kullanıcının belleğini inceleyin ve silin
 
 ```text
 python memory_agent.py show alice
@@ -145,27 +145,27 @@ Deleted all memories for alice
 ```
 
 Beş öğe arasında profil bilgileri, bir sohbet özeti ve iki *prosedürel* öğe (öğrenilmiş
-talimat)bulunuyordu. Prosedürel bellek varsayılan olarak açıktır; bu nedenle yazdığınız bilgilerden fazlasını görmeyi bekleyin.
+yönerge)vardı. Prosedürel bellek varsayılan olarak açıktır; bu nedenle girdiğiniz bilgilerden fazlasını görmeyi bekleyin.
 
 ### Gizlilik ve güvenlik
 
-- Bellek depoları kişisel veriler içerir. Kullanıcılara nelerin saklandığını bildirin ve bu verileri silmelerini sağlayın
-  (`delete_scope` kullanıcı başına; depoyu silmek geri alınamaz).
-- Hassas verileri hariç tutmak için `user_profile_details` kullanın ve `default_ttl_seconds` (oluşturma sırasında ayarlayın)
+- Bellek depoları kişisel veriler içerir. Kullanıcılara nelerin saklandığını bildirin ve verileri silmeleri için bir yol sunun
+  (`delete_scope` kullanıcı başına; depoyu silme işlemi geri alınamaz).
+- Şunu kullanın: `user_profile_details` hassas verileri hariç tutmak için; ayrıca `default_ttl_seconds` (oluşturma sırasında ayarlanan)
   otomatik sona erme için.
-- Bellek, istem enjeksiyonu yoluyla zehirlenebilir. İçerik Güvenliği'ni kullanın ve kötü niyetli girdilere karşı test yapın.
+- Bellek, istem enjeksiyonu yoluyla zehirlenebilir. İçerik Güvenliği'ni kullanın ve hasmane senaryolarla test edin.
 - Sınırlar: depo başına 100 kapsam ve kapsam başına 10.000 bellek. VNet ile desteklenmez.
 
 ## 3. Beceriler
 
 Bu klasördeki iki beceri sürümü `skills/dev-onboarding/v1` ve `v2`şeklindedir. 2. sürüm,
-zorunlu bir güvenlik eğitimi adımı ekler. Her klasörde bir `SKILL.md` bulunur; bu dosyada `name` ve `description` ön
-bilgileri (tırnaksız olmalıdır; ad küçük harflerden, rakamlardan ve tirelerden oluşmalı, en fazla 64 karakter olmalıdır).
+zorunlu bir güvenlik eğitimi adımı ekler. Her klasörde bir `SKILL.md` dosyası bulunur; bu dosyada `name` ve `description` ön
+bilgileri yer alır ((her ikisi de tırnaksız); ad küçük harflerden, rakamlardan ve kısa çizgilerden oluşmalı ve en fazla 64 karakter olmalıdır).
 
 ### azd ile
 
-Komut grubu `azd ai skill` (tekil)olur. Ön bilgi `name` beceri adıyla aynı olmalıdır;
-bu nedenle oluşturduğunuz beceriyle `name` eşleşen bir klasör kopyası kullanın.
+Komut grubu `azd ai skill` (tekildir). Ön bilgi `name` beceri adıyla aynı olmalıdır;
+bu nedenle oluşturduğunuz beceriyle aynı ada sahip `name` klasörün bir kopyasını kullanın.
 
 **PowerShell**
 
@@ -191,13 +191,13 @@ azd ai skill download dev-onboarding --version 2 --output-dir ./downloaded --no-
 azd ai skill delete dev-onboarding --force --no-prompt
 ```
 
-`update` mevcut bir sürümü hiçbir zaman değiştirmez; sonraki sürümü oluşturur. `--set-default-version` geri alma için
-varsayılanı değiştirir.
+`update` mevcut bir sürümü asla değiştirmez; sonraki sürümü oluşturur. `--set-default-version` komutu
+geri alma için varsayılan sürümü değiştirir.
 
 ### SDK ile
 
-`manage_skill.py` kullanır `project.beta.skills`. Klasörü sıkıştırır (ile `SKILL.md` arşivin
-kök dizininde), adı denetler ve karşıya yükler.
+`manage_skill.py` şunu kullanır: `project.beta.skills`. Klasörü sıkıştırır (ve `SKILL.md` arşivin
+köküne)yerleştirir, adı denetler ve yükler.
 
 ```text
 python manage_skill.py create dev-onboarding skills/dev-onboarding/v1
@@ -214,12 +214,12 @@ default version is now 1
 dev-onboarding  default=1  latest=2
 ```
 
-Bir sürüm yüklemek onu varsayılan da yaptı; bu nedenle geri almak istediğinizde `default` çalıştırın.
+Bir sürüm yüklemek onu aynı zamanda varsayılan yaptı; bu nedenle geri almak istediğinizde `default` komutunu çalıştırın.
 
-### Bir aracıya ekleme ve soru sorma
+### Bir aracıya ekleyin ve sorun
 
-Ekleme işlemi için Microsoft Copilot harness'ını destekleyen bir bölge ve proje gerekir (önizleme). Bir
-sürümü sabitleyerek varsayılan değiştiğinde aracının sürümünün değişmesini önleyin:
+Ekleme işlemi için Microsoft Copilot harness'ı önizlemesini destekleyen bir bölge ve proje gerekir (önizleme). Bir
+sürümü sabitleyin; böylece varsayılan değiştiğinde aracı etkilenmez:
 
 ```text
 python manage_skill.py attach dev-onboarding 2 --agent-name lesson14-skill-agent
@@ -238,7 +238,7 @@ python memory_agent.py cleanup
 python manage_skill.py delete dev-onboarding
 ```
 
-agents API'sini kullanarak beceri aracısını silin (`force`), ardından eklemleme dağıtımını silin:
+agents API'sini kullanarak beceri aracısını silin (`force`), ardından ekleme dağıtımını silin:
 
 **PowerShell**
 
@@ -261,33 +261,33 @@ az cognitiveservices account deployment delete \
 | Belirti | Çözüm |
 |---------|-----|
 | `SKU 'Standard' ... not supported in this region` | Şunu kullanın: `--sku-name GlobalStandard`. |
-| Alice'in ikinci oturumu bilgileri hatırlamıyor | Çıkarım eşzamansızdır. Şundan daha uzun süre bekleyin: `MEMORY_UPDATE_DELAY`, veya artırın `MEMORY_WAIT_SECONDS`. |
-| `azd ai skill` kimlik doğrulama hatasıyla başarısız oluyor | azd kendi oturum açma durumunu kullanır: şunu çalıştırın: `azd auth login`. SDK betiği `az login`. |
-| `Managed harness agents can only be called through the agent endpoint route` | Şunu kullanın: `get_openai_client(agent_name=...)` olarak `manage_skill.py ask` kullanılır. |
+| Alice'in ikinci oturumu bilgileri hatırlamıyor | Çıkarım eşzamansızdır. Şundan daha uzun bekleyin: `MEMORY_UPDATE_DELAY`, veya `MEMORY_WAIT_SECONDS`. |
+| `azd ai skill` kimlik doğrulama hatasıyla başarısız oluyor | azd kendi oturum açma bilgilerini kullanır: şunu çalıştırın: `azd auth login`. SDK betiği `az login`. |
+| `Managed harness agents can only be called through the agent endpoint route` | Şunu kullanın: `get_openai_client(agent_name=...)` olarak `manage_skill.py ask` yapılır. |
 | `conversation parameter is required` | Önce bir konuşma oluşturun ve kimliğini iletin. |
-| Beceri yüklemesi reddedildi | Tırnaksız `name` ve `description`, ad beceri adıyla aynı, en fazla 512 dosya. |
+| Beceri yüklemesi reddedildi | Tırnaksız `name` ve `description`, ad beceri adıyla aynı olmalı ve dosya sayısı en fazla 512 olmalıdır. |
 
 ## Doğrulananlar
 
-**Canlı (10 Aralık 2026, tek kullanımlık proje, North Central US):** eklemleme dağıtımının,
-bellek deposunun ve aracının oluşturulması; tek bir kullanıcı için konuşmalar arasında bilgi hatırlama ve başka bir kullanıcıdan yalıtım;
-`search_memories`, `delete_scope`, deponun ve aracının silinmesi; SDK ile beceri oluşturma, ikinci sürüm, listeleme,
-sürümler, varsayılanı değiştirme, Copilot harness aracısına ekleme, bir `ask`ve silme; eklemleme
-dağıtımının silinmesi.
+**Canlı olarak doğrulandı (10 Aralık 2026, geçici proje, North Central US):** ekleme dağıtımının oluşturulması,
+bellek deposu ve aracı; bir kullanıcı için konuşmalar arasında hatırlama, diğer kullanıcı için yalıtım;
+`search_memories`, `delete_scope`depo ve aracı silme; SDK ile beceri oluşturma, ikinci sürüm, listeleme,
+sürümleri, varsayılanı değiştirme, Copilot harness aracısına ekleme, bir `ask`ve silme; ekleme
+dağıtımını silme.
 
-**Canlı olarak doğrulanmadı:** azd `azd ai skill` komutları (test
-ortamında kimlik doğrulama başarısız oldu; bu nedenle yalnızca CLI yardımına göre çevrimdışı olarak kontrol edildi), `azd ai skill download`ve
-becerinin bir araç kutusuna eklenmesi.
+**Canlı olarak doğrulanmadı:** azd `azd ai skill` komutları (testte kimlik doğrulaması başarısız oldu
+ortamında; bu nedenle yalnızca CLI yardımına göre çevrimdışı denetlendi), `azd ai skill download`, ayrıca
+bir beceriyi araç kutusuna ekleme.
 
 **Çevrimdışı:** `tests/test_memory_and_skills.py` beceri ön bilgilerini ve sürümlerini, README
-komutlarını ve örnek yardımcı işlevleri ağ bağlantısı olmadan kontrol eder.
+komutlarını ve örnek yardımcılarını ağ kullanmadan denetler.
 
 ## Kaynaklar
 
 - [Foundry Agent Service'te bellek](https://learn.microsoft.com/azure/foundry/agents/concepts/what-is-memory)
 - [Bellek oluşturma ve kullanma](https://learn.microsoft.com/azure/foundry/agents/how-to/memory-usage)
 - [Beceriler](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/skills)
-- [Copilot harness ile araçları ve becerileri kullanma](https://learn.microsoft.com/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Copilot harness ile araç ve becerileri kullanma](https://learn.microsoft.com/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
 - [Model kullanımdan kaldırma takvimi](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)
 - [Agent Skills biçimi](https://agentskills.io)
 

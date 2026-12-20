@@ -1,20 +1,20 @@
 # Reverter um agente alojado
 
-Um agente alojado é imutável e os números de versão nunca são reutilizados. Uma reversão é, por isso, uma **alteração de encaminhamento**: apontar o endpoint do agente para a última versão funcional. Nada é reconstruído nem implementado novamente, e a versão com problemas continua disponível para diagnóstico.
+Uma versão de um agente alojado é imutável e os números de versão nunca são reutilizados. Por isso, uma reversão é uma **alteração de encaminhamento**: que aponta o ponto de acesso do agente para a última versão funcional. Nada é novamente compilado ou implementado, e a versão com problemas continua disponível para diagnóstico.
 
-> **Estado:** verificado a 10 de dezembro de 2026 com azd 1.40.2 e a `azure.ai.agents` extensão 1.3.1. Partes das orientações do Learn para CI/CD de agentes alojados/estão assinaladas como **(pré-visualização)**, pelo que os comandos e os resultados podem mudar. Este procedimento faz parte da [Lição 13](README.md).
+> **Estado:** verificado a 10 de dezembro de 2026 com azd 1.40.2 e a `azure.ai.agents` extensão 1.3.1. Partes das orientações do Learn para CI/CD estão marcadas como **(pré-visualização)**, por isso, os comandos e os resultados podem mudar. Este procedimento faz parte da [Lição 13](README.md).
 
 ## Antes de começar
 
 Precisa de três coisas:
 
-- O **nome do agente** (o `name` do serviço em `azure.yaml`) e o **nome do serviço** (a chave em `services:`). Na lição, são `dev-onboarding` para ambos. Os `azd ai agent` comandos recebem o nome do serviço. azd termina com `no azure.ai.agent service named '<agent-name>' found in azure.yaml` quando lhe indica um nome de agente diferente do nome do serviço. Os URLs dos pedidos abaixo usam o nome do agente.
-- O **número da última versão funcional**. O resumo do trabalho da execução com falhas apresenta-o como `Previous version`. Também o pode consultar no portal do Foundry.
-- O ambiente azd do estágio que está a corrigir, criado com `azd env new` ou selecionado com `azd env select <environment>`, e credenciais autenticadas para o projeto.
+- O **nome do agente** (o `name` do serviço em `azure.yaml`) e o **nome do serviço** (a chave em `services:`). Na lição, são `dev-onboarding` para ambos. Os `azd ai agent` comandos recebem o nome do serviço. O azd termina com `no azure.ai.agent service named '<agent-name>' found in azure.yaml` quando lhe indica um nome de agente diferente do nome do serviço. Os URLs dos pedidos abaixo usam o nome do agente.
+- O **número da última versão funcional**. O resumo do trabalho da execução com falhas apresenta-o como `Previous version`. Também pode consultá-lo no portal do Foundry.
+- O ambiente azd para a fase que está a corrigir, criado com `azd env new` ou selecionado com `azd env select <environment>`, e credenciais autenticadas para o projeto.
 
-## 1. Fixar o endpoint na versão funcional
+## 1. Fixar o ponto de acesso na versão funcional
 
-O endpoint serve a versão mais recente, a menos que um seletor de versão indique o contrário. Adicione um seletor ao serviço em `azure.yaml`. Use um número de versão literal, uma única regra e 100 por cento do tráfego. azd não expande `${VAR}` referências dentro deste bloco.
+O ponto de acesso serve a versão mais recente, a menos que um seletor de versão indique o contrário. Adicione um seletor ao serviço em `azure.yaml`. Utilize um número de versão literal, uma única regra e 100% do tráfego. O azd não expande `${VAR}` as referências dentro deste bloco.
 
 ```yaml
 services:
@@ -27,23 +27,23 @@ services:
             trafficPercentage: 100
 ```
 
-Aplique-o. Isto não cria uma versão nova:
+Aplique a alteração. Isto não cria uma nova versão:
 
 ```bash
 azd ai agent endpoint update dev-onboarding --force --no-prompt
 ```
 
-O passo do pipeline **Repor a versão anterior** faz automaticamente o mesmo quando um passo após a promoção falha, e apresenta um aviso. Esse passo apenas restaura a versão anterior. Nunca elimina a versão candidata.
+A etapa do pipeline **Repor a versão anterior** faz automaticamente o mesmo quando uma etapa posterior à promoção falha e apresenta um aviso. Essa etapa apenas restaura a versão anterior. Nunca elimina a versão candidata.
 
-## 2. Verificar o que o endpoint serve
+## 2. Verificar o que o ponto de acesso serve
 
-Volte a consultar o seletor. O resultado tem de apresentar uma regra, para a versão funcional, com 100 por cento:
+Consulte novamente o seletor. O resultado tem de apresentar uma regra, para a versão funcional, com 100%:
 
 ```bash
 azd ai agent endpoint show dev-onboarding -o json
 ```
 
-Depois, confirme com um pedido real. Envie um **sem** uma sessão, porque uma sessão fixada numa versão permanece nessa versão enquanto o respetivo compute estiver em execução. A resposta indica a versão que respondeu em `agent_reference.version`:
+Em seguida, confirme com um pedido real. Envie um **sem** uma sessão, porque uma sessão fixada numa versão permanece nessa versão enquanto o respetivo recurso de computação estiver em execução. A resposta indica a versão que respondeu em `agent_reference.version`:
 
 **bash**
 
@@ -66,24 +66,24 @@ $reply = Invoke-RestMethod -Method Post -Uri $uri -Headers @{ Authorization = "B
 $reply.agent_reference.version
 ```
 
-Por fim, reproduza os casos de teste smoke da mesma forma que o pipeline ([Passo 2 da lição](README.md#step-2-replay-the-smoke-cases)). Não enviam nenhuma versão, pelo que testam a rota que os seus clientes utilizam.
+Por fim, reproduza os casos de teste rápidos da mesma forma que o pipeline faz ([Passo 2 da lição](README.md#step-2-replay-the-smoke-cases)). Não especificam qualquer versão, por isso testam a rota que os seus clientes utilizam.
 
 ## 3. Perceber quem ainda está na versão com problemas
 
-- **Os novos pedidos** seguem o endpoint, pelo que chegam à versão funcional assim que a atualização for concluída.
-- **As sessões fixadas numa versão** continuam a ser executadas nessa versão. Após o tempo limite de inatividade (15 minutos por predefinição) essa sessão é retomada na versão do endpoint.
+- **Os novos pedidos** seguem o ponto de acesso, pelo que chegam à versão funcional assim que a atualização for concluída.
+- **As sessões fixadas numa versão** continuam a ser executadas nessa versão. Após o tempo limite de inatividade (15 minutos por predefinição) essa sessão retoma na versão do ponto de acesso.
 
-## 4. Corrigir o problema definitivamente
+## 4. Corrigir definitivamente
 
-Fixar novamente a versão é uma medida temporária. Quando souber a causa, publique a correção através do pipeline:
+Voltar a fixar uma versão é uma solução temporária. Quando souber a causa, publique a correção através do pipeline:
 
-1. Reverta ou corrija a alteração em `main`. O pipeline implementa então uma versão **nova** e fixa a produção na versão que estiver ativa nesse momento, executa testes smoke à candidata e promove-a após aprovação.
-2. Não volte a executar o workflow de uma execução de um commit mais antigo. O primeiro passo para deliberadamente quando `main` tem um commit mais recente, pelo que uma execução desatualizada nunca pode substituir uma versão mais recente.
-3. Registe o número da versão e o motivo no registo de lançamento (no pull request ou numa issue). Uma fixação manual não é armazenada no git, porque o pipeline edita `azure.yaml` apenas na cópia do runner.
+1. Reverta ou corrija a alteração em `main`. Em seguida, o pipeline implementa uma versão **nova** , fixa a produção na versão que estiver ativa nesse momento, testa a versão candidata e promove-a após aprovação.
+2. Não volte a executar o fluxo de trabalho de uma execução de um commit mais antigo. O primeiro passo é interrompido intencionalmente quando `main` existe um commit mais recente, para que uma execução desatualizada nunca possa substituir uma versão mais recente.
+3. Registe o número da versão e o motivo no registo da versão (no pedido de alteração ou numa ocorrência). Uma fixação manual não fica guardada no git, porque o pipeline edita `azure.yaml` apenas na cópia do executor.
 
-## Eliminar uma versão com problemas apenas como operação de limpeza
+## Eliminar uma versão com problemas apenas como limpeza
 
-Eliminar uma versão não é uma reversão, porque isso não altera o que o endpoint serve. Quando o endpoint estiver fixado com segurança e a versão já não for necessária, elimine apenas essa versão:
+Eliminar uma versão não é uma reversão, porque não altera o que o ponto de acesso serve. Quando o ponto de acesso estiver fixado em segurança e a versão já não for necessária, elimine apenas essa versão:
 
 ```bash
 azd ai agent delete dev-onboarding --version 4 --force --no-prompt
@@ -95,15 +95,15 @@ Sem `--version`, o comando elimina todo o agente e todas as respetivas versões.
 
 | Sintoma | Causa provável | O que fazer |
 | --- | --- | --- |
-| `endpoint update` pede-lhe que confirme uma alteração | azd pede consentimento para uma alteração incompatível. `--force` ignora a confirmação. | Leia a mensagem e, em seguida, indique `--force` se a alteração for a que pretende. |
-| `endpoint show` continua a apresentar a versão com problemas | A regra não foi guardada no `azure.yaml` que azd leu. | Confirme que está na pasta do agente e que o nome do serviço corresponde e, em seguida, atualize novamente. |
-| Os pedidos continuam a vir da versão com problemas | O cliente está a utilizar uma sessão fixada nessa versão. | Inicie uma nova sessão ou aguarde até ao fim do tempo limite de inatividade. |
-| `azd ai agent show` falha | Lê valores que `azd deploy` grava no ambiente azd, mas este ambiente ainda não tem nenhum. | Utilize `azd ai agent endpoint show`. Funciona num ambiente novo. |
-| O pipeline não restaurou a versão | A falha ocorreu antes da promoção, pelo que a produção nunca foi alterada. | Não há nada a fazer. Confirme o endpoint para ter a certeza. |
+| `endpoint update` pede-lhe que confirme uma alteração | O azd pede consentimento para uma alteração incompatível. `--force` ignora a confirmação. | Leia a mensagem e, em seguida, indique `--force` se a alteração for a que pretende. |
+| `endpoint show` continua a apresentar a versão com problemas | A regra não foi guardada no `azure.yaml` que o azd leu. | Confirme que está na pasta do agente e que o nome do serviço corresponde e, em seguida, atualize novamente. |
+| Os pedidos continuam a vir da versão com problemas | O autor do pedido está a utilizar uma sessão fixada nessa versão. | Inicie uma nova sessão ou aguarde que termine o tempo limite de inatividade. |
+| `azd ai agent show` falha | Lê valores que `azd deploy` grava no ambiente azd, e este ambiente ainda não tem nenhum. | Utilize `azd ai agent endpoint show`. Funciona num ambiente novo. |
+| O pipeline não restaurou a versão | A falha ocorreu antes da promoção, pelo que a produção nunca foi alterada. | Não é necessário fazer nada. Verifique o ponto de acesso para ter a certeza. |
 
-## Ver também
+## Veja também
 
-- [Lição 13: Publicar agentes com CI/CD/CI/CD](README.md)
+- [Lição 13: Publicar agentes com CI/CD](README.md)
 - [Gerir agentes alojados](https://learn.microsoft.com/azure/foundry/agents/how-to/manage-hosted-agent)
 - [Promover agentes alojados para produção com o Azure Developer CLI](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent-production)
 

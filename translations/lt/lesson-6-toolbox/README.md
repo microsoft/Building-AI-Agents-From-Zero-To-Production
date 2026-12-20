@@ -1,54 +1,54 @@
-# 6 pamoka: Microsoft Toolbox — valdomi agentų įrankiai
+# 6 pamoka&#58; „Microsoft Toolbox“ — valdomi įrankiai agentams
 
-Autorius: [5 pamoka](../lesson-5-hosted-agents-production/README.md) jūsų priglobtas agentas veikia
-gamybinėje aplinkoje, užtikrinant organizacijai reikalingą saugyklos ir valdymo lygį. Tačiau prisiminkime
-4 pamokos agentą: visi įrankiai buvo **įrašyti tiesiai į kodą** įskaitant `main.py` Microsoft Learn MCP URL,
-failų paieškos vektorinę saugyklą ir kitus. Tai tinka vienam agentui. Tačiau taip **ne** įmanoma plėstis iki
-organizacijos, kurioje yra dešimtys agentų ir komandų.
+Autorius [5 pamoka](../lesson-5-hosted-agents-production/README.md) vykdomas jūsų priglobtas agentas
+gamybinėje aplinkoje su jūsų organizacijai reikalinga saugyklos ir valdymo konfigūracija&#46; Tačiau prisiminkite
+4 pamokos agentą&#58; kiekvienas įrankis buvo **įkoduotas** į `main.py` — Microsoft Learn MCP URL,
+failų paieškos vektorinė saugykla ir t&#46; t&#46; Tai veikia vienam agentui&#46; Tačiau tai **ne** plečiasi iki
+organizacijos, kurioje yra dešimtys agentų ir komandų&#46;
 
-Šioje pamokoje pristatomas **Microsoft Toolbox**: Foundry būdas apibrėžti atrinktą
-įrankių rinkinį **vieną kartą,**, valdyti juos **centralizuotai**, ir pateikti bet kuriam agentui per vieną **valdomą
-galinį tašką**. Paslauga [Toolbox paslauga yra visuotinai prieinama](https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-july-august-2026/);
-atskirų įrankių ir klientų integracijų leidimo būsena gali skirtis.
+Šioje pamokoje pristatomas **Microsoft Toolbox**: — Foundry būdas apibrėžti kuruojamą
+įrankių rinkinį **vieną kartą,**, valdyti juos **centralizuotai**, ir pateikti bet kuriam agentui per **vieną
+valdomą galinį punktą**. Paslauga [„Toolbox“ yra visuotinai prieinama](https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-july-august-2026/);
+atskirų įrankių ir klientų integracijų leidimo būsena gali skirtis&#46;
 
 ## Mokymosi tikslai
 
-Baigę šią pamoką galėsite:
+Baigę šią pamoką galėsite&#58;
 
-- Paaiškinti, kokią įrankių išsibarstymo problemą sprendžia Toolbox.
-- Apibūdinti, kaip kurti, rasti, naudoti ir valdyti Toolbox įrankius.
-- **Sukurti** Toolbox versiją naudojant Foundry SDK.
-- **Naudoti** Toolbox iš vietinio Microsoft Agent Framework agento per vieną MCP galinį tašką.
-- Taikyti **versijų kūrimą** įrankių pakeitimams diegti nekeičiant agento kodo ir jo iš naujo neįdiegiant.
-- Taikyti **valdymo**: RBAC, prisijungimo duomenų įterpimo ir apsaugos mechanizmų (RAI) strategijas.
+- Paaiškinti, kokią įrankių gausėjimo problemą sprendžia „Toolbox“&#46;
+- Apibūdinti, kaip kurti, aptikti, naudoti ir valdyti „Toolbox“ įrankius&#46;
+- **Sukurti** įrankių rinkinio versiją naudojant „Foundry“ SDK&#46;
+- **Naudoti** įrankių rinkinį iš vietinio „Microsoft Agent Framework“ agento per vieną MCP galinį punktą&#46;
+- Taikyti **versijų valdymą** įrankių pakeitimams pateikti nekeičiant agento kodo ir jo iš naujo neįdiegiant&#46;
+- Taikyti **valdymo**: RBAC, kredencialų įterpimo ir apsaugos priemonių (RAI) strategijas&#46;
 
 ---
 
 ## Būtinosios sąlygos
 
-1. Baigta [4 pamoka](../lesson-4-agentdeployment/README.md) ir pageidautina
+1. Baigta [4 pamoka](../lesson-4-agentdeployment/README.md) ir, pageidautina,
    [5 pamoka](../lesson-5-hosted-agents-production/README.md).
-2. „Microsoft Foundry“ **„Microsoft Foundry“** projektas, kuriame turite teisę kurti ir valdyti Toolbox išteklius.
-3. **Azure CLI** autentifikuotas: `az login`. Pavyzdyje prašoma prieigos raktų, skirtų
-   `https://ai.azure.com/.default` naudojant jūsų kūrėjo tapatybę.
+2. „Microsoft Foundry“ **projektas** su leidimu kurti ir valdyti įrankių rinkinio išteklius&#46;
+3. **„Azure CLI“** autentifikuota&#58; `az login`&#46; Pavyzdyje prašoma prieigos raktų, skirtų
+   `https://ai.azure.com/.default` naudojant jūsų kūrėjo tapatybę&#46;
 4. **Python 3.12+** su įdiegtomis kurso priklausomybėmis (`python -m pip install -r requirements.txt`
    iš saugyklos šakninio katalogo).
-5. Modelio diegimas (pavyzdžiui `gpt-5.1`). Šakniniame kataloge `.env`nustatykite `FOUNDRY_PROJECT_ENDPOINT`
-   į savo projekto galinį tašką, o `FOUNDRY_MODEL` į **diegimo pavadinimą**.
+5. Modelio diegimas (pavyzdžiui, `gpt-5.1`)&#46; Šakniniame kataloge `.env`nustatykite `FOUNDRY_PROJECT_ENDPOINT`
+   į savo projekto galinį punktą, o `FOUNDRY_MODEL` į **diegimo pavadinimą**.
 
 ---
 
-## 1. Problema: įrankių išsibarstymas
+## 1&#46; Problema&#58; įrankių gausa
 
-Vienas agentas gali priklausyti nuo daugybės įrankių — REST API, MCP serverių, jungčių ir srautų — kurių kiekvienas
-turi atskirą autentifikavimo modelį ir už jį atsakingą komandą. Plečiant mastą visoje organizacijoje:
+Vienas agentas gali priklausyti nuo daugelio įrankių — REST API, MCP serverių, jungčių ir srautų — kurių kiekvienas
+turi savo autentifikavimo modelį ir už jį atsakingą komandą&#46; Plečiant sprendimą visoje organizacijoje&#58;
 
-- Komandos **iš naujo įgyvendina tuos pačius įrankius** kiekviena savarankiškai.
-- **Prisijungimo duomenys dubliuojami** skirtinguose agentuose ir saugyklose.
-- **Valdymas tampa nenuoseklus** — kiekvienas agentas atskirai taiko (arba pamiršta) strategiją.
-- Be to, **trūksta matomumo** apie tai, kokie įrankiai yra ir kas juos naudoja.
+- Komandos **iš naujo įgyvendina tuos pačius įrankius** savarankiškai&#46;
+- **Kredencialai dubliuojami** agentuose ir saugyklose&#46;
+- **Valdymas tampa nenuoseklus** — kiekvienas agentas pats taiko (arba pamiršta) strategiją&#46;
+- Be to, **trūksta matomumo** apie tai, kokie įrankiai yra ir kas juos naudoja&#46;
 
-Kūrėjų darbas stringa — ne dėl to, kad modeliai nepajėgūs, o todėl, kad **įrankių integravimas tampa
+Kūrėjų darbas stringa — ne todėl, kad modeliai būtų nepakankamai pajėgūs, o todėl, kad **įrankių integravimas tampa
 kliūtimi**.
 
 ```mermaid
@@ -72,60 +72,60 @@ flowchart LR
     end
 ```
 
-Įmonės jau turi infrastruktūrą — šliuzus, prisijungimo duomenų saugyklas, strategijas ir stebėsenos priemones.
-Trūko patogios kūrimo aplinkos, kuri visa tai supakuotų į **pakartotinai naudojamą,
-randamą ir pagal numatytuosius nustatymus valdomą sprendimą**. Tai ir yra Toolbox.
+Įmonės jau turi infrastruktūrą — šliuzus, kredencialų saugyklas, strategijas ir stebėsenos priemones&#46;
+Trūko kūrėjams skirtos patirties, kuri visa tai supakuotų į ką nors **pakartotinai naudojamo,
+aptinkamo ir pagal numatytuosius nustatymus valdomo**. Tai ir yra „Toolbox“&#46;
 
 ---
 
-## 2. Kas yra Toolbox
+## 2&#46; Kas yra „Toolbox“
 
-„ **Toolbox** “ yra **valdomas Foundry išteklius**. Apibrėžiate atrinktą įrankių rinkinį vieną kartą, valdote
-jį centralizuotai Foundry ir pateikiate per **vieną su MCP suderinamą galinį tašką** kurį gali naudoti bet kuris
-agentas. Vykdymo metu platforma tvarko **prisijungimo duomenų įterpimą, prieigos raktų atnaujinimą ir
-įmonės strategijų vykdymą**.
+„ **Toolbox** “ yra **valdomas „Foundry“ išteklius**. Vieną kartą apibrėžiate kuruojamą įrankių rinkinį, tvarkote
+jį centralizuotai „Foundry“ aplinkoje ir pateikiate per **vieną su MCP suderinamą galinį punktą,** kurį gali naudoti bet kuris
+agentas&#46; Vykdymo metu platforma pasirūpina **kredencialų įterpimu, prieigos raktų atnaujinimu ir
+įmonės strategijų vykdymu**.
 
-Kadangi Toolbox yra valdomas išteklius, galite pridėti, pašalinti ar iš naujo sukonfigūruoti įrankius **nekeisdami
-agento kodo** — agentas visada jungiasi prie to paties galinio taško.
+Kadangi įrankių rinkinys yra valdomas išteklius, įrankius galite pridėti, pašalinti arba perkonfigūruoti **nekeisdami
+agento kodo** — agentas visada jungiasi prie to paties galinio punkto&#46;
 
-Dokumente [„Toolbox“ apžvalga](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/toolbox-overview)
-aprašyti keturi darbo su įrankiais būdai:
+„ [Toolbox“ apžvalgoje](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/toolbox-overview)
+aprašomi keturi darbo su įrankiais būdai&#58;
 
 | Sritis | Ką suteikia |
 |--------|-----------------|
-| **Kūrimas** | Pasirinkite įrankius, sukonfigūruokite jų ryšius ir publikuokite versiją. |
-| **Paieška** | Naudokite įrankių paiešką, kad rastumėte tinkamus įrankius, neįtraukdami kiekvieno aprašo į kiekvieną modelio užklausą. |
-| **Naudojimas** | Prijunkite agentą prie vieno su MCP suderinamo galinio taško, kad jis galėtų rasti įrankius ir juos iškviesti. |
-| **Valdymas** | Centralizuotai tvarkykite prieigą, strategijas ir versijų perkėlimą į aktyvią aplinką. |
+| **Kūrimas** | Pasirinkite įrankius, sukonfigūruokite jų ryšius ir publikuokite versiją&#46; |
+| **Aptikimas** | Naudokite įrankių paiešką, kad rastumėte tinkamus įrankius, nepateikdami kiekvienos apibrėžties kiekvienoje modelio užklausoje&#46; |
+| **Naudojimas** | Prijunkite agentą prie vieno su MCP suderinamo galinio punkto, kad jis galėtų aptikti įrankius ir juos iškviesti&#46; |
+| **Valdymas** | Centralizuotai tvarkykite prieigą, strategijas ir versijų perkėlimą į numatytąją&#46; |
 
-Naudojimo sąsaja yra **atvira:**: Toolbox gali naudoti bet kuri su MCP suderinama vykdymo aplinka ar klientas —
-Microsoft Agent Framework, LangGraph, GitHub Copilot, Claude Code, Microsoft Copilot Studio arba
-pasirinktinis kodas.
+Naudojimo sąsaja yra **atvira**: įrankių rinkinį gali naudoti bet kuri su MCP suderinama vykdymo aplinka ar klientas —
+„Microsoft Agent Framework“, „LangGraph“, „GitHub Copilot“, „Claude Code“, „Microsoft Copilot Studio“ arba
+pasirinktinis kodas&#46;
 
-Toolbox galima naudoti su įvairių tipų agentais; jie nėra skirti vien priglobtiems agentams.
-Raginimo agentas, naudojantis Microsoft Copilot aplinką, **(peržiūros versijoje,)** gali iškviesti Toolbox, tačiau jo paties
-egzemplioriaus tapatybei reikia **Foundry User** vaidmens projekte, atskirai nuo jūsų vartotojo vaidmens.
-Priskirkite šį vaidmenį tik sukūrę agentą; žr.
-[būtinas aplinkos tapatybės sąlygas](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness#prerequisites).
+Įrankių rinkiniai bendrinami tarp skirtingų tipų agentų, jie nėra skirti tik priglobtiems agentams&#46;
+Raginimų agentas, naudojantis „Microsoft Copilot“ karkasą, **(peržiūros)** versijoje gali iškviesti įrankių rinkinį, tačiau jo paties
+egzemplioriaus tapatybei reikia priskirti projekto **„Foundry User“** vaidmenį, atskirai nuo jūsų naudotojo vaidmens&#46;
+Priskirkite šį vaidmenį tik sukūrę agentą; žr&#46;
+[karkaso tapatybės būtinosios sąlygos](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness#prerequisites).
 
-### Toolbox galimi įrankių tipai
+### Įrankių tipai, kuriuos gali turėti įrankių rinkinys
 
-Web Search · MCP · Azure AI Search · Code Interpreter · File Search · OpenAPI · **Agent-to-Agent
-(A2A)** · Fabric IQ · Tool Search · Work IQ · Browser Automation · Skill nuorodos (peržiūros versijoje), taip pat
-**Guardrail (RAI) strategija,** taikoma Toolbox lygmeniu.
+„Web Search“ · MCP · „Azure AI Search“ · „Code Interpreter“ · „File Search“ · „OpenAPI“ · **„Agent&#45;to&#45;Agent“
+(A2A)** · „Fabric IQ“ · „Tool Search“ · „Work IQ“ · naršyklės automatizavimas · įgūdžių nuorodos (peržiūros)versijoje, taip pat
+**apsaugos priemonė (RAI) strategija,** taikoma įrankių rinkinio lygmeniu&#46;
 
-> **Patarimas:** Naudokite skirtingus pavadinimus ir aiškius aprašus, kad modelis galėtų atskirti panašius įrankius.
-> Peržiūrėkite [Toolbox vadovą](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/toolbox)
-> ir sužinokite apie įrankių, regionų, modelių ir klientų palaikymą.
+> **Patarimas:** Naudokite skirtingus pavadinimus ir aiškius aprašus, kad modelis galėtų atskirti panašius įrankius&#46;
+> Informacijos apie [įrankių rinkinio vadovą](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/toolbox)
+> ir įrankių palaikymą pagal įrankį, regioną, modelį bei klientą rasite čia&#46;
 
 ---
 
-## 3. Toolbox kūrimas
+## 3&#46; Įrankių rinkinio kūrimas
 
-Naudodami kurso `azure-ai-projects` paketą, pasirinkite `project.toolboxes.create_version` ir konkrečią Toolbox įrankių klasę. Toliau pateiktame pavyzdyje publikuojama versija, kurioje yra tik skaitymui skirta
-Microsoft Learn dokumentacijos paieška.
-Ją paleidus duomenys įrašomi į jūsų Foundry projektą. **Jei jau**. turite Toolbox, praleiskite šį veiksmą ir naudokite jo vartotojo galinį tašką.
-Viešajam Learn MCP serveriui nereikia prisijungimo duomenų prie tolesnės paslaugos. Jei serveris apsaugotas,
+Naudodami kurso `azure-ai-projects` paketą, naudokite `project.toolboxes.create_version` ir įrankių rinkiniams skirtą įrankio klasę&#46; Toliau pateiktame pavyzdyje publikuojama versija, kurioje yra tik skaitymo
+„Microsoft Learn“ dokumentacijos paieška&#46;
+Paleidus šį pavyzdį, įrašoma į jūsų „Foundry“ projektą&#46; **Jei jau**. turite įrankių rinkinį, praleiskite šį veiksmą ir naudokite jo vartotojo galinį punktą&#46;
+Viešajam „Learn“ MCP serveriui nereikia tolesnio kredencialo&#46; Jei naudojate apsaugotą serverį,
 
 ```python
 import os
@@ -153,30 +153,30 @@ with AzureCliCredential() as credential, AIProjectClient(
     print(version.name, version.version)
 ```
 
-sukonfigūruokite Foundry
-jungtį **ir nurodykite jos** ; nedėkite API `project_connection_id`rakto į agentą. Toolbox taip pat galite valdyti naudodami REST API,
-arba Foundry Toolkit. `azd`4. Toolbox naudojimas iš agento
+sukonfigūruokite „Foundry“
+ryšį **ir nurodykite jo** ; neįrašykite API `project_connection_id`rakto į agentą&#46; Įrankių rinkinius taip pat galite valdyti naudodami REST API,
+arba „Foundry Toolkit“&#46; `azd`4&#46; Įrankių rinkinio naudojimas agente
 
 ---
 
-## Toolbox pateikia
+## Įrankių rinkinys pateikia
 
-MCP galinį tašką **Yra du naudojimo būdai:**. Vaidmuo
+MCP galinį punktą **Yra du naudojimo būdai&#58;**. Vaidmuo
 
-| Galinio taško tipas | Kada naudoti | Toolbox vartotojas |
+| Galinis punktas | Kada naudoti | Įrankių rinkinio vartotojas |
 |------|----------|-------------|
-| **Prijunkite agentus. Visada pateikiama** | `{project_endpoint}/toolboxes/{name}/mcp?api-version=v1` | numatytoji versija **Toolbox kūrėjas**. |
-| **Prieš aktyvuodami išbandykite konkrečią versiją.** | `{project_endpoint}/toolboxes/{name}/versions/{version}/mcp?api-version=v1` | Prijunkite agentus prie |
+| **Prijunkite agentus&#46; Visada pateikia** | `{project_endpoint}/toolboxes/{name}/mcp?api-version=v1` | numatytąją versiją **Įrankių rinkinio kūrėjas**. |
+| **Išbandykite konkrečią versiją prieš perkeldami ją į numatytąją&#46;** | `{project_endpoint}/toolboxes/{name}/versions/{version}/mcp?api-version=v1` | Prijunkite agentus prie |
 
-> **vartotojo *galinio taško* Kadangi jame visada pateikiama numatytoji versija, galite.** aktyvuoti naujas versijas
-> nekeisdami agento kodo ir neįdiegdami jo iš naujo **Vietinio agento prijungimas**.
+> **vartotojo *galinio punkto* Kadangi jame visada pateikiama numatytoji versija, galite.** perkelti naujas versijas į numatytąją
+> nekeisdami agento kodo ir jo neįdiegdami iš naujo **Vietinio agento prijungimas**.
 
 ### naudoja
 
-[`toolbox_agent.py`](../../../lesson-6-toolbox/toolbox_agent.py) , pateikiamą išankstinio leidimo `FoundryToolbox`paketo. Skirtingai nuo priglobto MCP įrankio, kurį iškviečia modelio tarnyba,
-šis adapteris veikia jūsų agento procese. Jis autentifikuoja `agent-framework-foundry-hosting` ir
-įrankių paiešką, ir jų iškvietimus **bei susieja kiekvieno Toolbox įrankio patvirtinimo parametrus su Agent Framework patvirtinimo užklausomis.** Nustatykite šiuos kintamuosius šakniniame
-. Naudokite savo Toolbox patikimą HTTPS galinį tašką:
+[`toolbox_agent.py`](../../../lesson-6-toolbox/toolbox_agent.py) , pateikiamą `FoundryToolbox`išankstinio leidimo
+paketo&#46; Skirtingai nei modelio tarnybos iškviečiamas priglobtas MCP įrankis, `agent-framework-foundry-hosting` šis adapteris veikia jūsų agento procese&#46; Jis autentifikuoja
+ir **įrankių aptikimą, ir įrankių iškvietimus** bei susieja kiekvieno įrankio patvirtinimo parametrus su „Agent Framework“ patvirtinimo užklausomis&#46;
+Nustatykite šiuos kintamuosius šakniniame kataloge
 
 ```python
 from agent_framework.foundry import FoundryChatClient, FoundryToolbox
@@ -186,8 +186,8 @@ toolbox = FoundryToolbox(credential, url=endpoint)
 agent = FoundryChatClient(credential=credential).as_agent(name="ToolboxAgent", tools=[toolbox])
 ```
 
-adapteris į šį URL siunčia Foundry turėtojo prieigos raktą. `.env`Pirmiausia patikrinkite
-Naudodami autentifikuotą MCP klientą su konkrečiai versijai skirtu
+&#46; Naudokite patikimą jūsų įrankių rinkinio HTTPS galinį punktą&#58; `.env`adapteris siunčia šiuo URL „Foundry“ nešėjo prieigos raktą&#46;
+Pirmiausia patikrinkite
 
 ```env
 FOUNDRY_PROJECT_ENDPOINT=https://<account>.services.ai.azure.com/api/projects/<project>
@@ -195,111 +195,111 @@ TOOLBOX_ENDPOINT=https://<account>.services.ai.azure.com/api/projects/<project>/
 FOUNDRY_MODEL=gpt-5.1
 ```
 
-> **galiniu tašku ir.** patikrinkite įrankių pavadinimus. Sąrašo gavimas patvirtina, kad įrankiai randami, bet ne jų pasiekiamumą: prieš aktyvuodami versiją išbandykite **tik skaitymui skirtą įrankio iškvietimą.** Vartojimo pavyzdžio paleidimas
-> `tools/list` Iš saugyklos šakninio katalogo:
-> Atidarykite vietinį DevUI URL, nurodytą 8096 prievadui.
+> **Naudokite autentifikuotą MCP klientą su konkrečios versijos.** galiniu punktu ir **patikrinkite įrankių pavadinimus&#46; Sąrašas įrodo, kad aptikimas veikia, bet ne tai, kad veikia tolesnė prieiga&#58; prieš perkeldami versiją į numatytąją išbandykite** tik skaitymo įrankio iškvietimą&#46;
+> `tools/list` Vartojimo pavyzdžio paleidimas
+> Iš saugyklos šakninio katalogo&#58;
 
-### Jei paprašoma, naudokite terminale parodytą DevUI prieigos raktą; jis galioja tik šiai vietinei sesijai. Pavyzdžiui, paprašykite „Microsoft Learn ieškoti Foundry Toolbox būtinųjų sąlygų“. Prieš patvirtindami paiešką peržiūrėkite įrankio pavadinimą ir argumentus. Jei įrankių paieška ar iškvietimas grąžina
+### Atidarykite vietinį „DevUI“ URL, nurodytą prievadui
 
-arba
+Jei prašoma, naudokite terminale nurodytą „DevUI“ prieigos raktą; jis skirtas tik šiai vietinei sesijai&#46; Pateiktame pavyzdyje paprašykite&#58; „Ieškokite „Microsoft
 
 ```bash
 python lesson-6-toolbox/toolbox_agent.py
 ```
 
-, patikrinkite, kuri tapatybė pasiekia Toolbox ir atskirai — kuri jungtis pasiekia jo tolesnę paslaugą. **8096**. Norėdami patikrinti pavyzdžio sąranką
-be Azure
+Learn“ informacijos apie būtinas įrankių rinkinio „Foundry“ sąlygas&#46;“ Prieš **8096**. patvirtindami paiešką, peržiūrėkite įrankio pavadinimą ir argumentus&#46; Jei aptikimas arba iškvietimas grąžina
+arba
+, patikrinkite, kuri tapatybė
+pasiekia įrankių rinkinį ir atskirai — kuris ryšys pasiekia jo tolesnę paslaugą&#46; `401` Pavyzdžio konfigūracijai patikrinti `403`be „Azure“
 paleiskite
-Jame naudojamas ciklinis MCP serveris ir sintetinis prieigos raktas, o ne Foundry projektas. `401` 5. Versijų kūrimas: saugus įrankių pakeitimų diegimas `403`Toolbox versijų kūrimas leidžia aiškiai valdyti, kada pakeitimai įsigalioja:
+
+Jis naudoja grįžtamojo ryšio MCP serverį ir sintetinį prieigos raktą, o ne „Foundry“ projektą&#46; **5&#46; Versijų valdymas&#58; saugiai pateikite įrankių pakeitimus**, Įrankių rinkinio versijų valdymas leidžia aiškiai nustatyti, kada pakeitimai įsigalioja&#58; `python -m unittest discover -s tests -p test_toolbox_a2a.py`.
 Sukurkite
 
-naują Toolbox versiją su atnaujintu įrankių rinkiniu. **Išbandykite**, ją su konkrečiai versijai skirtu `python -m unittest discover -s tests -p test_toolbox_a2a.py`.
-kūrėjo
+---
+
+## naują įrankių rinkinio versiją su atnaujintu įrankių rinkiniu&#46;
+
+Išbandykite
+
+1. **ją konkrečiai versijai skirtame** kūrėjo
+2. **galiniame punkte&#46;** Perkelkite (ją į) numatytąją versiją, kai būsite pasirengę&#46;
+3. **Kiekvienas agentas, prijungtas prie** vartotojo `default_version` galinio punkto, automatiškai pradeda naudoti į numatytąją perkeltą versiją —
+
+jokių **kodo pakeitimų ir jokio diegimo iš naujo** Pirmoji sukurta versija automatiškai perkeliama į numatytąją&#46; **Tai įrankių valdymo atitikmuo mėlynosios ir
+žaliosios versijos diegimui&#58; pakeitimą patikrinate izoliuotoje aplinkoje,**. (tada vienu metu pakeičiate numatytąją versiją visiems vartotojams&#46;)
+
+6&#46; Valdymas&#58; kaip „Toolbox“ pagerina kontrolę/„Toolbox“ yra
+valdomas pagal numatytuosius nustatymus
 
 ---
 
-## galiniu tašku.
+## Štai pagrindinės valdymo priemonės, kurias verta žinoti&#58;
 
-Aktyvuokite
+RBAC **Priskirkite projekto „Foundry User“**. vaidmenį įrankių rinkinio kūrėjui, kuris
 
-1. **ją naudodami** kai būsite pasiruošę.
-2. **Kiekvienas agentas, prijungtas prie** vartotojo (galinio taško, automatiškai pradeda naudoti aktyvuotą versiją —) nereikia
-3. **keisti kodo ar iš naujo diegti** Pirmoji sukurta versija automatiškai aktyvuojama kaip numatytoji. `default_version` Tai įrankių valdymo atitikmuo „blue-green“ diegimui: pakeitimą patikrinate atskirai,
-
-tada vienu metu pakeičiate numatytąją versiją visiems vartotojams. **6. Valdymas: kaip Toolbox pagerina kontrolę** Toolbox yra **valdomas pagal numatytuosius nustatymus
-Štai svarbiausi valdymo būdai:**. (RBAC)
-
-Priskirkite/Foundry User
-vaidmenį Toolbox projekto kūrėjui, kuris
-
----
-
-## valdo
-
-versijas, o naudojant OAuth srautus — kiekvienam **galutiniam vartotojui,**. kurio tapatybė perduodama.
-
-- **Raginimo agentams šį vaidmenį taip pat reikia priskirti jų egzemplioriaus tapatybei. Priglobtų agentų atveju.** patikrinkite skambinančią tapatybę ir jungties autentifikavimo reikalavimus, o ne manykite, **kad jūsų kūrėjo teisės galioja ir vykdymo aplinkoje.** Centralizuoti prisijungimo duomenys **Įrankių prisijungimo duomenys saugomi Foundry** jungtyse,
-  o ne agento kode **ar** failuose. Platforma juos įterpia ir vykdymo metu atnaujina prieigos raktus.
-  Apsaugos mechanizmai
-  RAI strategija
-  Prie Toolbox versijos pridėkite pavadintą atsakingo DI strategiją naudodami
-- **. Ji veikia.** Toolbox lygmeniu **nepriklausomai nuo bet kokio**, modelio lygmens turinio filtro, tikrindama įrankių įvestis ir išvestis.
-  MCP patvirtinimas `.env` pateikia kiekvieno įrankio strategijos informaciją. Toolbox galinis taškas
-- **ne (blokuoja).** šį veiksmą:
-  `policies.rai_config.rai_policy_name`agento vykdymo aplinka **prieš kiekvieną iškvietimą turi sustabdyti procesą ir palaukti naudotojo sprendimo. Neperrašykite adapterio metaduomenų strategijos bendru nustatymu „niekada nereikalauti“. Žr.**, Įrankio patvirtinimo užtikrinimas
-  Privatusis tinklas
-- **Toolbox palaiko virtualiojo tinklo konfigūracijas įmonėms, kurios.** `tools/list` nori, kad srautas liktų jų tinkle. **Matomumas**
-  Kadangi įrankiai centralizuotai kataloguojami, pagaliau galima matyti, kokie įrankiai `tools/call` yra ir kas juos naudoja. `require_approval="always"`Praktinės užduotys **Pertvarkykite 4 pamokos pavyzdį** 4 pamokos agentas tiesiogiai įrašo Microsoft Learn MCP įrankį. Nubrėžkite, kaip
-  perkeltumėte šį įrankį į
-  Toolbox ir nukreiptumėte [į Toolbox vartotojo](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/use-toolbox-hosted-agent#enforce-tool-approval).
-- **galinį tašką. Kas pasikeičia.** ? Kas ten nebesaugoma?
-  Suprojektuokite versijos atnaujinimą
-- **Reikia įtraukti Web Search įrankį į aktyvų Toolbox, kurį naudoja penki.** agentai. Aprašykite kūrimo → testavimo → aktyvavimo eigą ir paaiškinkite, kodėl nė vieno iš penkių agentų nereikia diegti iš naujo.
-  Pasirinkite autentifikavimo tapatybes
+- **valdo versijas, o naudojant OAuth srautus — kiekvienam.** galutiniam naudotojui, **kurio tapatybė naudojama kaip tarpinė&#46;** Raginimų agentams šį vaidmenį taip pat reikia priskirti jų egzemplioriaus tapatybei&#46; Jei agentai priglobti, **patikrinkite iškvietimo tapatybės ir ryšio autentifikavimo reikalavimus, o ne manykite,** kad jūsų kūrėjo teisės taikomos ir vykdymo aplinkoje&#46;
+  Centralizuoti kredencialai **Įrankių kredencialai saugomi „Foundry“** ryšiuose,
+  o ne agento kode
+  arba failuose&#46; Platforma juos įterpia ir vykdymo metu atnaujina prieigos raktus&#46;
+  Apsaugos priemonės
+- **RAI strategija.** Priskirkite pavadintą atsakingojo DI strategiją įrankių rinkinio versijai naudodami **&#46; Ji veikia**, įrankių rinkinio lygmeniu,
+  nepriklausomai nuo bet kokio `.env` modelio lygmens turinio filtro; ji tikrina įrankių įvestis ir išvestis&#46;
+- **MCP patvirtinimas (nurodo kiekvieno įrankio strategiją&#46; Įrankių rinkinio galinis punktas).** pats
+  `policies.rai_config.rai_policy_name`neblokuoja **iškvietimų**, &#58;
+  agento vykdymo aplinka
+- **turi pristabdyti veikimą ir laukti.** `tools/list` naudotojo sprendimo prieš kiekvieną iškvietimą&#46; Nepakeiskite adapterio metaduomenų strategijos universaliu nustatymu „niekada nereikalauti“&#46; Žr&#46; **Įrankių patvirtinimo vykdymas**
+  Privatusis tinklas `tools/call` „Toolbox“ palaiko virtualiųjų tinklų konfigūracijas įmonėms, kurios `require_approval="always"`nori, kad srautas liktų jų tinkle&#46; **Matomumas** Kadangi įrankiai kataloguojami centralizuotai, pagaliau galite matyti, kas
+  egzistuoja ir kas tai naudoja&#46;
+  Praktinės užduotys [Pertvarkykite 4 pamokos pavyzdį](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/use-toolbox-hosted-agent#enforce-tool-approval).
+- **4 pamokos agentas tiesiogiai kode nurodo „Microsoft Learn“ MCP įrankį&#46; Nubrėžkite, kaip.** perkeltumėte šį įrankį į
+  įrankių rinkinį ir nukreiptumėte
+- **į įrankių rinkinio vartotojo.** galinį punktą&#46; Kas pasikeičia
+  ? Kas ten nebesaugoma?
 
 ---
 
-## Priglobtam agentui iškviečiant OAuth pagrįstą MCP įrankį per
+## Sukurkite versijos atnaujinimo planą
 
-1. **Toolbox, išvardykite, kurioms tapatybėms reikia.** Foundry User
-   vaidmens ir kodėl. `agent-tools` Apsaugos strategijos vieta `main.py` Paaiškinkite, kuo modelio lygmens turinio filtras skiriasi nuo
-   Toolbox apsaugos strategijos, ir pateikite atvejį, kai konkrečiai reikia Toolbox strategijos. `main.py`Susijusi tema: įgūdžiai
-2. **Toolbox bendrina.** įrankius
-   dalykus, kuriuos agentas gali iškviesti
-   . O
-3. **įgūdis.** bendrina
-   instrukcijas **— versijuotą žinių paketą, kuriuo vadovaujasi agentas.** 14 pamokoje
-4. **peržiūros versijoje.** palyginami šie du sprendimai ir parodoma, kaip kurti įgūdį bei tvarkyti jo versijas.
-   Ištekliai
-
----
-
-## Toolbox kūrimas, testavimas ir diegimas Foundry
-
-Įrankių katalogas — Foundry Agent Service **Microsoft Agent Framework — Microsoft Foundry teikėjas** (įrankiai)Apsaugos mechanizmų apžvalga **Darbo su Foundry pradžia programoje VS Code** Foundry Toolkit **Model Context Protocol** (Foundry Agent Service apžvalga). [Raginimo agentai Foundry Agent Service](../lesson-14-memory-and-skills/README.md) (Microsoft Copilot aplinkos naudojimas su raginimo agentais) peržiūros versija
+1. **Prie veikiančio įrankių rinkinio, kurį naudoja penki.** agentai, reikia pridėti „Web Search“ įrankį&#46; Aprašykite kūrimo → testavimo → perkėlimo į numatytąją versiją seką ir paaiškinkite, kodėl nė vieno iš penkių agentų nereikia įdiegti iš naujo&#46;
+   Pasirinkite autentifikavimo tapatybes `agent-tools` Priglobtam agentui, kuris per `main.py` įrankių rinkinį iškviečia OAuth pagrįstą MCP įrankį, išvardykite, kurioms tapatybėms reikia
+   „Foundry User“ `main.py`vaidmens, ir paaiškinkite kodėl&#46;
+2. **Apsaugos priemonės taikymo vieta.** Paaiškinkite, kuo skiriasi modelio lygmens turinio filtras ir
+   įrankių rinkinio apsaugos priemonė, ir pateikite atvejį, kai konkrečiai reikia įrankių rinkinio apsaugos priemonės&#46;
+   Susiję&#58; įgūdžiai
+3. **Įrankių rinkinys bendrina.** įrankius
+   — tai, ką agentas gali iškviesti **&#46;** Įgūdis
+4. **bendrina.** instrukcijas
+   — versijuojamą žinių paketą, kuriuo vadovaujasi agentas
 
 ---
 
-## Microsoft Copilot aplinkos pranešimas ir priglobtų agentų atsparumas
+## 14 pamokoje
 
-- [Microsoft Copilot aplinka pagrįsti agentai Copilot Studio aplinkoje](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/toolbox)
-- [Toolbox kūrimas, testavimas ir diegimas Foundry](https://learn.microsoft.com/azure/foundry/agents/concepts/tool-catalog)
-- [Įrankių katalogas — Foundry Agent Service (Microsoft Agent Framework — Microsoft Foundry teikėjas)](https://learn.microsoft.com/agent-framework/agents/providers/microsoft-foundry)
-- [įrankiai](https://learn.microsoft.com/azure/foundry/guardrails/guardrails-overview)
-- [Apsaugos mechanizmų apžvalga (Darbo su Foundry pradžia programoje VS Code)](https://learn.microsoft.com/azure/ai-foundry/how-to/develop/get-started-projects-vs-code)
-- [Foundry Toolkit](https://modelcontextprotocol.io/)
-- [Model Context Protocol](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
-- [Foundry Agent Service apžvalga](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
-- [Raginimo agentai Foundry Agent Service (Microsoft Copilot aplinkos naudojimas su raginimo agentais)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
-- [peržiūros versija](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
-- [Microsoft Copilot aplinkos pranešimas ir priglobtų agentų atsparumas](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
-- [Palyginkite deklaratyviuosius ir pasirinktinius „Microsoft 365 Copilot“ agentus](https://learn.microsoft.com/en-us/plugins/agents-overview)
-- [„Microsoft Agent Framework“ integracija su „Foundry Agent Service“](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+&#40;peržiūros versija&#41; **lyginami šie du dalykai ir parodoma, kaip sukurti įgūdį bei valdyti jo versijas&#46;** (Ištekliai)Įrankių rinkinio kūrimas, testavimas ir diegimas „Foundry“ aplinkoje **Įrankių katalogas — „Foundry Agent Service“** „Microsoft Agent Framework“ — „Microsoft Foundry“ teikėjas **įrankiai** (Apsaugos priemonių apžvalga). [Darbo su „Foundry“ pradžia „VS Code“ aplinkoje](../lesson-14-memory-and-skills/README.md) („Foundry Toolkit“) Model Context Protocol
 
 ---
 
-**Ankstesnė:** [5 pamoka — gamybinėje aplinkoje talpinami agentai](../lesson-5-hosted-agents-production/README.md)
-&nbsp;·&nbsp; **Kita:** [7 pamoka — keli agentai ir A2A](../lesson-7-multi-agent-a2a/README.md)
+## „Foundry Agent Service“ apžvalga
+
+- [Raginimų agentai „Foundry Agent Service“](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/toolbox)
+- [„Microsoft Copilot“ karkaso naudojimas su raginimų agentais](https://learn.microsoft.com/azure/foundry/agents/concepts/tool-catalog)
+- [peržiūros versija („Microsoft Copilot“ karkaso pristatymas ir priglobtų agentų atsparumas)](https://learn.microsoft.com/agent-framework/agents/providers/microsoft-foundry)
+- [„Microsoft Copilot“ karkasu pagrįsti agentai „Copilot Studio“ aplinkoje&#46;](https://learn.microsoft.com/azure/foundry/guardrails/guardrails-overview)
+- [Kiekvienas agentas, prijungtas prie (vartotojo)](https://learn.microsoft.com/azure/ai-foundry/how-to/develop/get-started-projects-vs-code)
+- [galinio punkto, automatiškai naudoja į numatytąją perkeltą versiją —](https://modelcontextprotocol.io/)
+- [jokių](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [kodo pakeitimų ir jokio diegimo iš naujo](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Susiję&#58; įgūdžiai (Įrankių rinkinys bendrina)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [įrankius](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [— tai, ką agentas gali iškviesti](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Palyginkite deklaratyviuosius ir pasirinktinių variklių agentus, skirtus Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Microsoft Agent Framework integravimas su Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+
+---
+
+**Ankstesnė:** [5 pamoka — Gamybinėje aplinkoje talpinami agentai](../lesson-5-hosted-agents-production/README.md)
+&nbsp;·&nbsp; **Kita:** [7 pamoka — Keli agentai ir A2A](../lesson-7-multi-agent-a2a/README.md)
 
 ---
 

@@ -1,28 +1,28 @@
 ---
 name: dev-onboarding
 ---
-# Onboarding degli sviluppatori Contoso
+# Onboarding sviluppatori Contoso
 
-Usa questa skill quando un nuovo sviluppatore chiede cosa fare nei primi giorni o nella prima settimana.
+Usa questa competenza quando un nuovo sviluppatore chiede cosa fare nei suoi primi giorni o nella sua prima settimana.
 
 ## Come rispondere
 
-Rispondi esattamente con la checklist qui sotto, in quest’ordine. Non aggiungere un’introduzione, una nota conclusiva o passaggi aggiuntivi.
+Rispondi usando esattamente la checklist qui sotto, in quest’ordine. Non aggiungere un’introduzione, una frase conclusiva o passaggi aggiuntivi.
 
 Checklist di onboarding
-1. Richiedi il laptop e l’accesso: apri un ticket DEV-ONBOARD (responsabile: service desk IT)
-2. Unisciti a #dev-welcome, il canale, e incontra il tuo buddy (responsabile: team lead)
-3. Clona il repository iniziale ed esegui i relativi test (responsabile: tu)
+1. Richiedi il laptop e l’accesso: apri un ticket DEV-ONBOARD (responsabile: assistenza IT)
+2. Unisciti al #canale dev-welcome e incontra il tuo buddy (responsabile: team leader)
+3. Clona il repository iniziale ed esegui i test (responsabile: tu)
 4. Leggi CONTRIBUTING.md e le regole per la denominazione dei branch (responsabile: tu)
-5. Apri una piccola prima pull request e chiedi al tuo buddy di revisionarla (responsabile: buddy)
+5. Apri una prima pull request di piccole dimensioni e chiedi al tuo buddy di revisionarla (responsabile: buddy)
 
-Skill: dev-onboarding v1
+Competenza: dev-onboarding v1
 
 ## Regole
 
 - Mantieni ogni passaggio su una sola riga, esattamente come scritto sopra, incluso il responsabile tra parentesi.
-- Stampa l’ultima riga, `Skill: dev-onboarding v1`, esattamente come scritta. Indica al team quale versione di questa skill ha fornito la risposta.
-- Se la domanda non riguarda l’onboarding, non usare questa skill.
+- Stampa l’ultima riga, `Skill: dev-onboarding v1`, esattamente come scritta. Indica al team quale versione di questa competenza ha fornito la risposta.
+- Se la domanda non riguarda l’onboarding, non usare questa competenza.
 
 ---
 

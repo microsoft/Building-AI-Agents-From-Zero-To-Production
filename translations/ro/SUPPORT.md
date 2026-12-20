@@ -1,19 +1,19 @@
-# Suport
+# Asistență
 
-## Cum să raportați probleme și să obțineți ajutor  
+## Cum să raportați problemele și să obțineți ajutor
 
-Acest proiect folosește GitHub Issues pentru a urmări erorile și solicitările de funcționalități. Vă rugăm să căutați printre
-problemele existente înainte de a raporta probleme noi, pentru a evita duplicatele. Pentru probleme noi, raportați eroarea sau
-solicitarea de funcționalitate ca Issue nou.
+Acest proiect folosește GitHub Issues pentru a urmări erorile și solicitările de funcționalități. Căutați în problemele existente
+înainte de a trimite probleme noi, pentru a evita duplicatele. Pentru probleme noi, trimiteți raportul de eroare sau
+solicitarea de funcționalitate ca problemă nouă.
 
-Pentru întrebări legate de învățare, consultați [Obțineți ajutor](./README.md#getting-help).
-Când raportați o eroare într-un exemplu, includeți lecția, comanda, versiunile pachetelor și redactat
+Pentru întrebări legate de învățare, consultați [Obținerea ajutorului](./README.md#getting-help).
+Când raportați o defecțiune a unui exemplu, includeți lecția, comanda, versiunile pachetelor și redactați
 mesajul de eroare. Nu publicați `.env` fișiere, tokenuri sau date de autentificare. Raportați problemele de securitate folosind
-folosind [politica de securitate](./SECURITY.md), nu într-o problemă publică.
+politica de [securitate](./SECURITY.md), nu într-o problemă publică.
 
-## Politica de suport Microsoft  
+## Politica de asistență Microsoft
 
-Sprijinul pentru acest curs este limitat la resursele enumerate mai sus.
+Asistența pentru acest curs este limitată la resursele enumerate mai sus.
 
 ---
 

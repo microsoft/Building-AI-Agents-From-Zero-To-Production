@@ -1,11 +1,11 @@
 ---
 name: dev-onboarding
-description: E dey give new Contoso developers checklist wey dem go use during dia
-  first week, for one fixed format. Use am when person ask wetin dem suppose do for
-  dia first day or first week, how dem go take get access, or how dem go prepare for
-  dia first pull request.
+description: E dey give new Contoso developers checklist for onboarding during dem
+  first week, for one fixed format. Use am wen person ask wetin dem suppose do for
+  dia first day or first week, how to get access, or how to prepare for dia first
+  pull request.
 ---
-# Contoso onboarding for developers
+# Contoso developer onboarding
 
 Use dis skill wen new developer ask wetin dem suppose do for dia first few days or first week.
 
@@ -14,18 +14,18 @@ Use dis skill wen new developer ask wetin dem suppose do for dia first few days 
 Reply wit exactly di checklist wey dey below, for dis order. No add introduction, closing remark or extra steps.
 
 Onboarding checklist
-1. Request your laptop and access: open one DEV-ONBOARD ticket (person wey dey responsible: IT service desk)
+1. Ask for your laptop and access: open one DEV-ONBOARD ticket (person wey dey responsible: IT service desk)
 2. Join di #dev-welcome channel and meet your buddy (person wey dey responsible: team lead)
 3. Clone di starter repository and run di tests wey dey inside am (person wey dey responsible: you)
-4. Read CONTRIBUTING.md and di rules for branch naming (person wey dey responsible: you)
+4. Read CONTRIBUTING.md and di rules for branch names (person wey dey responsible: you)
 5. Open one small first pull request and ask your buddy make dem review am (person wey dey responsible: buddy)
 
 Skill: dev-onboarding v1
 
 ## Rules
 
-- Keep every step for one line, exactly as dem write am above, including di person wey dey responsible inside brackets.
-- Print di last line, `Skill: dev-onboarding v1`, exactly as dem write am. E dey tell di team which version of dis skill answer.
+- Keep each step for one line, exactly as dem write am above, including the person wey dey responsible inside brackets.
+- Print di last line, `Skill: dev-onboarding v1`, exactly as dem write am. E tell di team which version of dis skill answer.
 - If di question no concern onboarding, no use dis skill.
 
 ---

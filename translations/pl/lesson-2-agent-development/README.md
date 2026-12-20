@@ -1,24 +1,24 @@
-# Lekcja 2 Tworzenie Agenta
+# Lekcja 2. Tworzenie agentów
 
-W Lekcji 1 przyporządkowano pytania wdrożeniowe do narzędzi. Tutaj skonfigurujesz swojego pierwszego lokalnego agenta, zweryfikujesz odpowiedź w katalogu pracowników i zobaczysz, jak koordynator przekazuje prośbę specjaliście.
+W Lekcji 1 przyporządkowano pytania związane z wdrażaniem nowych pracowników do narzędzi. Tutaj skonfigurujesz swojego pierwszego agenta lokalnego, zweryfikujesz odpowiedź w katalogu pracowników i zobaczysz, jak koordynator przekazuje zapytanie specjaliście.
 
 ## Narzędzia i instrukcje konfiguracji
 
 ### Microsoft Foundry
 
-Przykłady działają w Twoim procesie Pythona i korzystają z [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) do inferencji modeli i hostowanych narzędzi. Otwarcie ich DevUI nie wdraża agenta. Wysyłanie wiadomości i przechowywanie plików może wiązać się z opłatami.
+Przykłady działają w procesie Pythona i używają [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) do wnioskowania modelu i korzystania z hostowanych narzędzi. Otwarcie DevUI nie wdraża agenta. Wysyłanie wiadomości i przechowywanie plików może wiązać się z opłatami.
 
 ### Modele OpenAI
 
-Przykłady kodu agentów w tym kursie są skonfigurowane tak, aby korzystać z modeli OpenAI za pośrednictwem [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry).
+Przykłady kodu agentów w tym kursie są skonfigurowane do korzystania z modeli OpenAI za pośrednictwem [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry).
 
-Postępuj zgodnie z instrukcjami [konfigurowania zasobów Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/tutorials/quickstart-create-foundry-resources) aby wdrożyć `gpt-5.1` na potrzeby czatu. W przypadku żądań związanych z programowaniem wdróż także `gpt-5-codex` w tym samym projekcie. Zapisz nazwy **wdrożeń**, które nie muszą być nazwami modeli.
+Postępuj zgodnie z instrukcjami [Skonfiguruj zasoby Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/tutorials/quickstart-create-foundry-resources) aby wdrożyć `gpt-5.1` do obsługi czatu. W przypadku zadań związanych z programowaniem wdroż także `gpt-5-codex` w tym samym projekcie. Zapisz **nazwy wdrożeń**, które nie muszą być nazwami modeli.
 
 ### Microsoft Agent Framework
 
-Jak wcześniej wspomniano, będziemy używać [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) do tworzenia i orkiestracji naszych Agentów AI.
+Jak wspomniano wcześniej, będziemy używać [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) zarówno do tworzenia, jak i koordynowania naszych agentów AI.
 
-W katalogu głównym repozytorium utwórz środowisko wirtualne za pomocą **Python 3.12 lub nowszego** i aktywuj je. Następnie zainstaluj przypięte pakiety kursu:
+W katalogu głównym repozytorium utwórz środowisko wirtualne z użyciem **Pythona 3.12 lub nowszego** i je aktywuj. Następnie zainstaluj przypięte wersje pakietów używanych w kursie:
 
 ```bash
 python -m venv .venv
@@ -29,93 +29,93 @@ python -m pip install -r requirements.txt
 
 ### Uwierzytelnianie w Azure
 
-Agenci uwierzytelniają się do Microsoft Foundry przy użyciu Twoich danych logowania Azure CLI
-(`AzureCliCredential`), więc musisz się zalogować przed uruchomieniem jakiegokolwiek przykładu:
+Agenci uwierzytelniają się w Microsoft Foundry za pomocą poświadczeń interfejsu wiersza poleceń Azure
+(`AzureCliCredential`), dlatego przed uruchomieniem dowolnego przykładu musisz się zalogować:
 
 ```bash
 az login
-# Jeśli masz więcej niż jedną subskrypcję, wybierz tę z Twoim projektem Foundry:
+# If you have more than one subscription, select the one with your Foundry project:
 az account set --subscription "<your-subscription-id>"
 ```
 
-Upewnij się, że Twoje konto ma rolę **Foundry User** w projekcie Foundry, aby mogło tworzyć
-i testować agentów. Ta rola była wcześniej nazywana **Azure AI User**; jej identyfikator roli i podstawowe
-uprawnienia pozostają bez zmian. Zobacz [kontrolę dostępu opartą na rolach w Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
-jeśli portal nadal wyświetla starą nazwę podczas wdrażania zmiany nazwy.
+Upewnij się, że Twoje konto ma przypisaną rolę **Foundry User** w projekcie Foundry, aby można było tworzyć
+i testować agentów. Wcześniej ta rola nosiła nazwę **Azure AI User**; jej identyfikator i podstawowe
+uprawnienia pozostają bez zmian. Zobacz [Kontrola dostępu oparta na rolach w Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
+jeśli podczas wdrażania zmiany nazwy portal nadal wyświetla starą nazwę.
 
 ### Konfiguracja zmiennych .env
 
-Aby uruchomić przykładowy kod w tym kursie, musisz utworzyć plik `.env` w katalogu głównym tego projektu.
+Aby uruchomić przykłady kodu z tego kursu, musisz utworzyć `.env` plik 
 
-Aby było łatwiej, możesz skopiować dostarczony plik `.env.example`:
+Aby ułatwić sobie to zadanie, możesz skopiować udostępniony `.env.example` plik:
 
 ```bash
 cp .env.example .env
 ``` 
 
-Wypełnij te ustawienia wdrożenia:
+Uzupełnij te ustawienia wdrożenia:
 
-| Zmienna | Co to jest | Gdzie znaleźć |
+| Zmienna | Co oznacza | Gdzie znaleźć |
 |----------|------------|------------------|
-| `FOUNDRY_PROJECT_ENDPOINT` | Twojego Foundry **projektu** adres punktu końcowego, kończący się na `/api/projects/<project>` | Portal Foundry → Twój projekt → **Przegląd** → *Punkty końcowe* |
-| `FOUNDRY_MODEL` | Nazwa wdrożenia modelu, na którym działają agenci (na przykład `gpt-5.1`) | Portal Foundry → **Modele + punkty końcowe** |
-| `FOUNDRY_CODING_MODEL` | Wdrożenie używane do programowania (domyślnie ustawione na `gpt-5-codex`) | Ten sam projekt → **Modele + punkty końcowe** |
+| `FOUNDRY_PROJECT_ENDPOINT` | Adres punktu końcowego projektu **Foundry** kończący się na `/api/projects/<project>` | Portal Foundry → Twój projekt → **Przegląd** → *Punkty końcowe* |
+| `FOUNDRY_MODEL` | Nazwa wdrożenia modelu, z którego korzystają agenci (na przykład `gpt-5.1`) | Portal Foundry → **Modele i punkty końcowe** |
+| `FOUNDRY_CODING_MODEL` | Wdrożenie używane do programowania (domyślnie `gpt-5-codex`) | Ten sam projekt → **Modele i punkty końcowe** |
 
-### Utwórz wektorowy magazyn pracowników
+### Utwórz magazyn wektorowy pracowników
 
-Agent pracowniczy, przepływ przekazania i Lekcja 3 przeszukują katalog pracowników przechowywany w
-Microsoft Foundry **magazynie wektorowym**. Utwórz go raz i skopiuj wyświetlony identyfikator do swojego `.env`
-jako `VECTOR_STORE_ID` (uruchom z katalogu głównego repozytorium, aby odczytał Twoje `.env`):
+Agent pracowniczy, przepływ przekazywania zadań i Lekcja 3 korzystają z katalogu pracowników przechowywanego w
+Microsoft Foundry **magazynie wektorowym**. Utwórz go raz i skopiuj wyświetlony identyfikator do pliku `.env`
+jako `VECTOR_STORE_ID` (uruchom z katalogu głównego repozytorium, aby został użyty Twój `.env`):
 
 ```bash
 python setup_vector_store.py
 ```
 
-Oba punkty wejścia konfiguracji przesyłają ten sam [`data/employees.md`](../data/employees.md) do nowego magazynu; uruchom tylko jeden. Jeśli używasz własnego konta magazynu, sprawdź [uprawnienia wyszukiwania plików](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/file-search#prerequisites), w tym **Storage Blob Data Contributor** w przypadku przekazywania plików.
+Oba sposoby konfiguracji przesyłają ten sam [`data/employees.md`](../data/employees.md) do nowego magazynu; uruchom tylko jeden z nich. Jeśli korzystasz z własnego konta magazynu, sprawdź [uprawnienia wyszukiwania plików](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/file-search#prerequisites), w tym **Storage Blob Data Contributor** wymagane do przesyłania plików.
 
 ### Uruchom przykład
 
-Każdy agent uruchamia swój własny lokalny DevUI. Na przykład:
+Każdy agent uruchamia własny lokalny DevUI. Na przykład:
 
 ```bash
 python lesson-2-agent-development/employee-search-agent.py
 ```
 
-Otwórz `http://localhost:8090`. Jeśli DevUI poprosi o token bearer, wklej **lokalny token DevUI** z terminala, a nie dane logowania do Azure ani GitHub. Zapytaj „Kto zarządza zespołem AI Engineering?” i porównaj odpowiedź z [`data/employees.md`](../data/employees.md). Zatrzymaj serwer, naciskając Ctrl+C. Użyj ponownie magazynu wektorów na potrzeby lekcji 3; po ukończeniu kursu usuń go i przesłany plik z projektu.
+Otwórz `http://localhost:8090`. Jeśli DevUI poprosi o token bearer, wklej **lokalny token DevUI** z terminala, a nie swoje poświadczenia Azure ani GitHub. Zapytaj „Who manages the AI Engineering Team?” i porównaj odpowiedź z [`data/employees.md`](../data/employees.md). Zatrzymaj serwer, naciskając Ctrl+C. Użyj tego samego magazynu wektorowego w Lekcji 3; po ukończeniu kursu usuń magazyn i przesłany plik z projektu.
 
 ## Agenci w tej lekcji
 
-Każdy przykład to samodzielny agent zbudowany przy użyciu Microsoft Agent Framework. Razem
-implementują scenariusze, które zaprojektowałeś w [Lekcji 1](../lesson-1-agent-design/README.md):
+Każdy przykład to samodzielny agent utworzony za pomocą Microsoft Agent Framework. Razem
+realizują scenariusze zaprojektowane w [Lekcji 1](../lesson-1-agent-design/README.md):
 
-| Przykład | Scenariusz 1 — wyszukiwanie pracowników | Użyte narzędzie | Port |
+| Przykład | Scenariusz z Lekcji 1 | Użyte narzędzie | Port |
 |--------|-------------------|-----------|------|
-| `employee-search-agent.py` | Scenariusz 1 — wyszukiwanie pracowników | hostowane w Foundry **wyszukiwanie plików** w magazynie wektorowym | 8090 |
+| `employee-search-agent.py` | Scenariusz 1 — wyszukiwanie pracowników | Hostowane w Foundry **wyszukiwanie plików** w magazynie wektorowym | 8090 |
 | `task-recommendation-agent.py` | Scenariusz 2 — rekomendowanie zadań | **GitHub MCP** serwer (hostowane narzędzie MCP) | 8095 |
-| `azure-learning-agent.py` | Scenariusz 3 — asystent programistyczny (badawczy) | **Microsoft Learn MCP** serwer (hostowane narzędzie MCP) | 8092 |
-| `coding-agent.py` | Scenariusz 3 — asystent programistyczny (programowanie) | Model programistyczny bezpośrednio; bez narzędzia Code Interpreter | 8093 |
-| `learning-recommendation-agent.py` | Agent pomocniczy | Learn MCP + rozumowanie | 8091 |
-| `agent-orchestration.py` | Kieruje pytaniami o ludzi, naukę i programowanie (nie wywołuje GitHub) | wieloagentowe **przekazywanie** orkiestracja | 8094 |
+| `azure-learning-agent.py` | Scenariusz 3 — asystent programisty (badania) | **Microsoft Learn MCP** serwer (hostowane narzędzie MCP) | 8092 |
+| `coding-agent.py` | Scenariusz 3 — asystent programisty (programowanie) | Bezpośrednio model programistyczny; bez narzędzia Code Interpreter | 8093 |
+| `learning-recommendation-agent.py` | Agent pomocniczy | Learn MCP + wnioskowanie | 8091 |
+| `agent-orchestration.py` | Kieruje pytania dotyczące ludzi, nauki i programowania (nie wywołuje GitHub) | wielu agentów **przekazywanie zadań** koordynacja | 8094 |
 
-Aby przetestować przekazanie, uruchom `python lesson-2-agent-development/agent-orchestration.py` i otwórz port 8094. Poproś: „Pokaż mi przykład funkcji Azure wyzwalanej przez żądanie HTTP w Pythonie”. Zwróć uwagę, czy triage przekazuje zadanie agentowi uczącemu się, który przygotuje dokumentację, a następnie agentowi programistycznemu, który wygeneruje fragment kodu. Przejrzyj wygenerowany kod, zanim samodzielnie go uruchomisz.
+Aby wypróbować przekazywanie zadań, uruchom `python lesson-2-agent-development/agent-orchestration.py` i otwórz port 8094. Zapytaj „Show me a Python example of an HTTP-triggered Azure Function”. Sprawdź, czy po wstępnej analizie zapytanie trafia do agenta edukacyjnego, który wyszukuje dokumentację, a następnie do agenta programistycznego, który tworzy fragment kodu. Przejrzyj wygenerowany kod, zanim go uruchomisz.
 
-> **Uwaga dotycząca agenta rekomendacji zadań.** `task-recommendation-agent.py` wymaga
-> `GITHUB_PERSONAL_ACCESS_TOKEN` w swoim `.env` (utwórz go pod adresem
+> **Uwaga dotycząca agenta rekomendującego zadania.** `task-recommendation-agent.py` wymaga
+> `GITHUB_PERSONAL_ACCESS_TOKEN` w Twoim `.env` (utwórz go pod adresem
 > <https://github.com/settings/personal-access-tokens/new>). Odczytuje ostatnie
-> commity programisty w GitHubie i otwarte zgłoszenia w określonym repozytorium. Użyj tokenu o szczegółowych uprawnieniach i krótkim okresie ważności
-> z dostępem tylko do odczytu do **Zawartość** i **Zgłoszenia** wyłącznie w wybranych repozytoriach.
-> Agent przekazuje token przez Foundry do GitHub. Nie wklejaj go do DevUI.
+> zatwierdzenia GitHub i otwarte zgłoszenia w określonym przez Ciebie repozytorium. Użyj krótkotrwałego tokenu o szczegółowym zakresie uprawnień, z dostępem tylko do odczytu do
+> oraz uprawnieniami do **Contents** i **Issues** wyłącznie w wybranych repozytoriach.
+> Agent przekazuje token do GitHub za pośrednictwem Foundry. Nie wklejaj go do DevUI.
 
-Aby porównać tych agentów działających w procesie z wersjonowanym zasobem w Foundry, przejdź do [przykładów zapisanego agenta promptu i środowiska testowego Microsoft Copilot](./saved-agents/README.md). Aby umożliwić użytkownikowi rozmowę z agentem zamiast wpisywania tekstu, zobacz [Lekcja 11: agenci głosowi](../lesson-11-voice-agents/README.md).
+Aby porównać tych agentów działających w procesie z wersjonowanym zasobem w Foundry, przejdź do przykładów dotyczących [zapisanych agentów promptowych i Microsoft Copilot harness](./saved-agents/README.md). Aby umożliwić użytkownikowi rozmowę z agentem zamiast wpisywania tekstu, zobacz [Lekcję 11: agenci głosowi](../lesson-11-voice-agents/README.md).
 
-## Zasoby
+## Materiały
 
-- [Omówienie usługi Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
-- [Agenci promptów w usłudze Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
-- [Korzystanie z Microsoft Copilot harness z agentami promptów (wersja zapoznawcza)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
-- [Ogłoszenie dotyczące Microsoft Copilot harness i odporności hostowanych agentów](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
-- [Agenci korzystający z Microsoft Copilot harness w Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
-- [Porównanie agentów deklaratywnych i agentów z niestandardowym aparatem dla Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Omówienie Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Agenci promptowi w Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Korzystanie z Microsoft Copilot harness z agentami promptowymi (wersja zapoznawcza)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Ogłoszenie Microsoft Copilot harness i odporność hostowanych agentów](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Agenci obsługiwani przez Microsoft Copilot harness w Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Porównanie agentów deklaratywnych i agentów z własnym silnikiem dla Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
 - [Integracja Microsoft Agent Framework z Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 - [Kontrola dostępu oparta na rolach w Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
 

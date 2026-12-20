@@ -1,16 +1,16 @@
 # După implementare
 
-Verifică dacă versiunea agentului tău este **activă** în portalul Foundry înainte de a porni
-[backendul ChatKit din Lecția 4](../README.md#3-start-the-chatkit-backend). Crearea unei versiuni începe
-procesul de provisionare; nu există o `start` comandă separată.
+Verificați că versiunea agentului dvs. este **activă** în portalul Foundry înainte de a începe
+[backendul ChatKit pentru lecția 4](../README.md#3-start-the-chatkit-backend). Crearea unei versiuni începe
+procesul de provizionare; nu există o `start` comandă.
 
-Calea recomandată `azd` implementează codul într-un **existent** proiect. Opționalele `infra/`
-fișiere Bicep furnizează doar un registru și un grup de resurse; acestea **nu** creează un proiect Foundry
-proiect, nu atribuie permisiuni registrului și nu implementează cod de agent. Acestea nu sunt utilizate de `azure.yaml`.
+Calea recomandată `azd` implementează codul într-un **existent** proiect. Fișierele opționale `infra/`
+provizionează doar un registru și un grup de resurse; ele **nu** creează un proiect Foundry, nu atribuie permisiuni pentru registru și nu implementează codul agentului. Ele nu sunt utilizate de
+. `azure.yaml`.
 
-Când ați terminat, eliminați versiunile agentului de instruire și orice imagini create. Ștergeți un grup de resurse
-numai dacă a fost dedicat acestui exercițiu. Nu ștergeți un proiect Foundry partajat, o implementare a modelului
-sau un depozit vectorial pentru angajați.
+Când ați terminat, eliminați versiunile agentului de instruire și toate imaginile pe care le-ați creat. Ștergeți un grup de resurse
+numai dacă a fost dedicat acestui exercițiu. Nu ștergeți un proiect Foundry partajat sau un model
+implementat ori un depozit vectorial al angajaților.
 
 ---
 

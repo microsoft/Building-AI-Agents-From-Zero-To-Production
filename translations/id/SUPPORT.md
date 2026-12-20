@@ -1,17 +1,17 @@
 # Dukungan
 
-## Cara mengajukan masalah dan mendapatkan bantuan  
+## Cara melaporkan masalah dan mendapatkan bantuan
 
 Proyek ini menggunakan GitHub Issues untuk melacak bug dan permintaan fitur. Harap telusuri
-issue yang sudah ada sebelum membuat issue baru untuk menghindari duplikasi. Untuk issue baru, ajukan bug atau
+issue yang sudah ada sebelum mengajukan issue baru untuk menghindari duplikasi. Untuk issue baru, ajukan bug atau
 permintaan fitur Anda sebagai Issue baru.
 
-Untuk pertanyaan seputar pembelajaran, lihat [Mendapatkan Bantuan](./README.md#getting-help).
-Saat melaporkan kegagalan sampel, sertakan pelajaran, perintah, versi paket, serta versi tersamarkan dari
-pesan kesalahan. Jangan unggah `.env` berkas, token, atau kredensial. Laporkan masalah keamanan sesuai
-dengan [kebijakan keamanan](./SECURITY.md), bukan melalui isu publik.
+Untuk pertanyaan tentang pembelajaran, lihat [Mendapatkan Bantuan](./README.md#getting-help).
+Saat melaporkan kegagalan sampel, sertakan pelajaran, perintah, versi paket, dan versi tersamarkan dari
+pesan kesalahan. Jangan unggah `.env` file, token, atau kredensial. Laporkan masalah keamanan sesuai
+dengan [kebijakan keamanan](./SECURITY.md), bukan melalui issue publik.
 
-## Kebijakan Dukungan Microsoft  
+## Kebijakan Dukungan Microsoft
 
 Dukungan untuk kursus ini terbatas pada sumber daya yang tercantum di atas.
 

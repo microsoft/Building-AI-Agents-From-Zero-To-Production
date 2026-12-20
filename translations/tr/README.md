@@ -2,16 +2,16 @@
 
 ![Sıfırdan Üretime Yapay Zekâ Aracıları Oluşturma](../../translated_images/tr/repo-thumbnail.083b24afed61b6dd.webp)
 
-### 🌐 Çok Dilli Destek
+### 🌐 Çoklu Dil Desteği
 
-#### Çevirilerin bakımında kullanılan araç&#58; [Co-op Translator](https://github.com/Azure/co-op-translator)
+#### Çeviriler şu araçla yönetilmektedir&#58; [Co-op Translator](https://github.com/Azure/co-op-translator)
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
 [Arapça](../ar/README.md) | [Bengalce](../bn/README.md) | [Bulgarca](../bg/README.md) | [Birmanca (Myanmar)](../my/README.md) | [Çince (Basitleştirilmiş)](../zh-CN/README.md) | [Çince (Geleneksel, Hong Kong)](../zh-HK/README.md) | [Çince (Geleneksel, Makao)](../zh-MO/README.md) | [Çince (Geleneksel, Tayvan)](../zh-TW/README.md) | [Hırvatça](../hr/README.md) | [Çekçe](../cs/README.md) | [Danca](../da/README.md) | [Felemenkçe](../nl/README.md) | [Estonca](../et/README.md) | [Fince](../fi/README.md) | [Fransızca](../fr/README.md) | [Almanca](../de/README.md) | [Yunanca](../el/README.md) | [İbranice](../he/README.md) | [Hintçe](../hi/README.md) | [Macarca](../hu/README.md) | [Endonezce](../id/README.md) | [İtalyanca](../it/README.md) | [Japonca](../ja/README.md) | [Kannada](../kn/README.md) | [Kmerce](../km/README.md) | [Korece](../ko/README.md) | [Litvanca](../lt/README.md) | [Malayca](../ms/README.md) | [Malayalam](../ml/README.md) | [Marathi](../mr/README.md) | [Nepalce](../ne/README.md) | [Nijerya Pidgin İngilizcesi](../pcm/README.md) | [Norveççe](../no/README.md) | [Farsça (Farsi)](../fa/README.md) | [Lehçe](../pl/README.md) | [Portekizce (Brezilya)](../pt-BR/README.md) | [Portekizce (Portekiz)](../pt-PT/README.md) | [Pencapça (Gurmukhi)](../pa/README.md) | [Rumence](../ro/README.md) | [Rusça](../ru/README.md) | [Sırpça (Kiril)](../sr/README.md) | [Slovakça](../sk/README.md) | [Slovence](../sl/README.md) | [İspanyolca](../es/README.md) | [Svahili](../sw/README.md) | [İsveççe](../sv/README.md) | [Tagalog (Filipince)](../tl/README.md) | [Tamilce](../ta/README.md) | [Telugu](../te/README.md) | [Tayca](../th/README.md) | [Türkçe](./README.md) | [Ukraynaca](../uk/README.md) | [Urduca](../ur/README.md) | [Vietnamca](../vi/README.md)
 
-> **Yerel olarak klonlamayı mı tercih ediyorsunuz?**
+> **Yerel Olarak Klonlamayı mı Tercih Ediyorsunuz?**
 >
-> Bu depo, indirme boyutunu önemli ölçüde artıran 50&#39;den fazla dilde çeviri içerir&#46; Çeviriler olmadan klonlamak için seyrek kullanıma alma yöntemini kullanın&#58;
+> Bu depo, indirme boyutunu önemli ölçüde artıran 50&#39;den fazla dilde çeviri içerir&#46; Çeviriler olmadan klonlamak için seyrek checkout kullanın&#58;
 >
 > **Bash / macOS / Linux:**
 > ```bash
@@ -27,147 +27,151 @@
 > git sparse-checkout set --no-cone "/*" "!translations" "!translated_images"
 > ```
 >
-> Bu yöntem, kursu tamamlamak için ihtiyacınız olan her şeyi çok daha hızlı indirmenizi sağlar&#46;
+> Böylece kursu tamamlamak için gereken her şeyi çok daha hızlı indirebilirsiniz&#46;
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE END -->
 
 ## Yapay Zekâ Aracısı Geliştirme Yaşam Döngüsünün temellerini öğreten bir kurs
 
 [![GitHub lisansı](https://img.shields.io/github/license/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](./LICENSE)
-[![GitHub katkıda bulunanlar](https://img.shields.io/github/contributors/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/graphs/contributors/?WT.mc_id=academic-105485-koreyst)
+[![GitHub katkıda bulunanları](https://img.shields.io/github/contributors/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/graphs/contributors/?WT.mc_id=academic-105485-koreyst)
 [![GitHub sorunları](https://img.shields.io/github/issues/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/issues/?WT.mc_id=academic-105485-koreyst)
 [![GitHub çekme istekleri](https://img.shields.io/github/issues-pr/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/pulls/?WT.mc_id=academic-105485-koreyst)
-[![Çekme istekleri memnuniyetle karşılanır](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com?WT.mc_id=academic-105485-koreyst)
+[![Çekme istekleri kabul edilir](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com?WT.mc_id=academic-105485-koreyst)
 
 [Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6)
 
 ## 🌱 Başlarken
 
-Bu kurs, yapay zekâ aracıları oluşturma ve dağıtmanın temellerini kapsayan dersler içerir&#46;
+Bu kursta yapay zekâ aracıları oluşturmanın ve dağıtmanın temellerini kapsayan dersler bulunmaktadır&#46;
 
-Her ders bir öncekinin üzerine kuruludur; bu nedenle baştan başlayıp sonuna kadar ilerlemenizi öneririz&#46;
+Her ders bir öncekinin üzerine kurulduğundan, baştan başlayıp sona kadar ilerlemenizi öneririz&#46;
 
-Yapay zekâ aracılarıyla ilgili konuları daha fazla keşfetmek isterseniz şu kursa göz atabilirsiniz&#58; [Yeni Başlayanlar için Yapay Zekâ Aracıları Kursu](https://aka.ms/ai-agents-beginners).
+Yapay zekâ aracısı konuları hakkında daha fazla bilgi edinmek isterseniz şu kursa göz atabilirsiniz&#58; [Yeni Başlayanlar için Yapay Zekâ Aracıları Kursu](https://aka.ms/ai-agents-beginners).
 
 ### Diğer Öğrencilerle Tanışın, Sorularınıza Yanıt Bulun
 
-Yapay zekâ aracıları oluştururken takılırsanız veya sorularınız olursa özel Discord kanalımıza katılın&#58; [Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6).
+Yapay zekâ aracıları oluştururken takılırsanız veya sorularınız olursa şu sunucudaki özel Discord kanalımıza katılın&#58; [Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6).
 
-### Gereksinimler
+### İhtiyaçlarınız
 
 1&#46; ve 5&#46; dersler tasarım ve üretim kararlarına odaklanır&#46; Diğer dersler çalıştırılabilir örnekler içerir&#46; Kendi kopyanızı oluşturmak için [bu depoyu çatallayabilirsiniz](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/fork) &#46;
 
 Bu kursta şu anda aşağıdakiler kullanılmaktadır&#58;
 
 - [Microsoft Agent Framework (MAF)](https://learn.microsoft.com/agent-framework/overview/)
-- [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) — dağıtılmış bir **GPT&#45;5 serisi** model içeren proje (örneğin `gpt-5.1`)&#46; Kullanım dışı bırakılmış GPT&#45;4o **ve** GPT&#45;4&#46;1 modellerini / kullanmayın&#46;
-- [Azure CLI](https://learn.microsoft.com/cli/azure/authenticate-azure-cli?view=azure-cli-latest) — herhangi bir örneği çalıştırmadan önce `az login` ile oturum açın
+- [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) — dağıtılmış bir **GPT&#45;5 serisi** model içeren proje (örneğin `gpt-5.1`)&#46; Kullanımdan kaldırılmış GPT&#45;4o **kullanmayın** veya / GPT&#45;4&#46;1 modellerini
+- [Azure CLI](https://learn.microsoft.com/cli/azure/authenticate-azure-cli?view=azure-cli-latest) — herhangi bir örneği çalıştırmadan önce şu komutla oturum açın&#58; `az login` &#46;
 - **Python 3&#46;12 veya üzeri**
 
 Başlamadan önce bu hizmetlere erişiminiz olduğundan emin olun&#46;
 
-**Model yaşam döngüsü:** Foundry modelleri yayımlanmış bir takvime göre kullanımdan kaldırılır&#46; 10 Aralık 2026 itibarıyla Microsoft Learn, `gpt-5-codex` (kodlama aracısının modeli) modelinin kullanımdan kaldırılma tarihini **17 Mart 2027** ve `gpt-5.1` modelininkini **13 Temmuz 2027**; olarak listeler; daha yeni GPT&#45;5 ve GPT&#45;6 modelleri genel kullanıma sunulmuştur&#46; Metin aracısı örneklerinin çoğu dağıtım adını şu tür bir ortam değişkeninden okur&#58; `FOUNDRY_MODEL`, `FOUNDRY_CODING_MODEL` veya `MODEL_DEPLOYMENT`; bazıları bunu zorunlu tutarken diğerleri varsayılan bir değer sağlar&#46; Daha yeni bir modele geçmek için modeli dağıtın ve örneğin değişkenini veya kaydedilmiş aracı yapılandırmasını değiştirin&#46; 8&#46; dersteki şu dosya da dahil olmak üzere birkaç bildirim doğrudan bir model belirtir&#58; `azure.yaml`&#46; Başlamadan önce [model kullanımdan kaldırma takvimini](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule) kontrol edin&#46; Haftalık bir CI denetimi, bu kursta adı geçen bir modelin kullanımdan kaldırılma tarihi yaklaştığında uyarı verir&#46;
+**Model yaşam döngüsü:** Foundry modelleri yayımlanmış bir takvime göre kullanımdan kaldırılır&#46; 10 Aralık 2026 itibarıyla Microsoft Learn, `gpt-5-codex` (kodlama aracısının modeli) modelinin kullanımdan kaldırılma tarihini **17 Mart 2027** ve `gpt-5.1` modelinin tarihini **13 Temmuz 2027**; olarak listeliyor; daha yeni GPT&#45;5 ve GPT&#45;6 modelleri genel kullanıma sunulmuştur&#46; Metin aracısı örneklerinin çoğu dağıtım adını şu tür bir ortam değişkeninden okur&#58; `FOUNDRY_MODEL`, `FOUNDRY_CODING_MODEL` veya `MODEL_DEPLOYMENT`; bazıları bunu zorunlu tutarken diğerleri varsayılan bir değer sağlar&#46; Daha yeni bir modele geçmek için modeli dağıtın ve örneğin değişkenini veya kayıtlı aracı yapılandırmasını değiştirin&#46; Bazı bildirim dosyaları modeli doğrudan ayarlar; bunların arasında 8&#46; dersteki şu dosya da bulunur&#58; `azure.yaml`&#46; Başlamadan önce [model kullanım dışı bırakma takvimini](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule) kontrol edin&#46; Haftalık bir CI kontrolü, bu kursta adı geçen bir modelin kullanımdan kaldırılma tarihi yaklaştığında uyarı verir&#46;
 
 ### Kapsayıcıda Geliştirme
 
-Şu [devcontainer yapılandırması](../../.devcontainer/devcontainer.json) Python 3&#46;12,
+Herkese açık [devcontainer yapılandırması](../../.devcontainer/devcontainer.json) şu genel kullanıma açık imajı kullanır&#58;
+`mcr.microsoft.com/devcontainers/python:3-3.12-bookworm` ve Python 3&#46;12,
 Node.js 22, Azure CLI, Azure Developer CLI (`azd`), Docker CLI ve VS Code için Python ve Bicep
-uzantılarını sağlar&#46; GitHub Codespaces&#39;te de çalışır&#46;
+uzantılarını sağlar&#46; Ayrıca GitHub Codespaces içinde de çalışır&#46; Şu ön ek&#58; `3-` şu imajın
+ana sürümünü sabitler; `3.12` ise Python&#39;ı kursun CI sürecinde kullanılan sürüme sabitler&#46;
+Kapsayıcı kurulumu için özel kayıt defteri veya Azure oturumu gerekmez&#46;
 
 1. Yerel geliştirme için Docker Desktop&#39;ı (veya Docker ile uyumlu başka bir çalışma ortamını) ve VS Code **Dev Containers** uzantısını yükleyin, ardından Docker&#39;ı başlatın&#46;
 2. Bu depoyu VS Code&#39;da açın ve Komut Paleti&#39;nden **Dev Containers: Reopen in Container** komutunu çalıştırın veya depo için bir Codespace oluşturun&#46;
-3. Kurulumun kök Python gereksinimlerini şu ortama yüklemesini bekleyin&#58; `/home/vscode/.venvs/course`&#46; Bu ortam Python ve yeni terminaller için otomatik olarak seçilir&#46; Ana bilgisayar işletim sisteminizde oluşturulmuş bir sanal ortamı etkinleştirmeyin&#46;
-4. Kök dizinde bir `.env` oluşturun; kaynak dosya&#58; [`.env.example`](../../.env.example)&#46; Mevcut değerleri koruyun ve Microsoft Foundry proje ve model ayarlarınızı doldurun&#46;
+3. Kurulumun kök Python gereksinimlerini şu ortama yüklemesini bekleyin&#58; `/home/vscode/.venvs/course`&#46; Bu ortam Python ve yeni terminaller için otomatik olarak seçilir&#46; Ana işletim sisteminizde oluşturulmuş bir sanal ortamı etkinleştirmeyin&#46;
+4. Kök dizinde `.env` dosyasını şu dosyadan oluşturun&#58; [`.env.example`](../../.env.example)&#46; Mevcut değerleri koruyun ve Microsoft Foundry proje ve model ayarlarınızı doldurun&#46;
 5. Kapsayıcı terminalinde şu komutla oturum açın&#58; `az login --use-device-code`&#46; Dağıtım dersleri için şu komutu da çalıştırın&#58; `azd auth login --use-device-code`.
 
-Örnekleri çalıştırmak için ders yönergelerini izleyin&#46; DevUI bağlantı noktaları **8090-8096**, A2A
-sunucu bağlantı noktası **9000**, ve ChatKit bağlantı noktaları **3000** ve **8001** otomatik olarak yönlendirilir&#46;
-Kapsayıcı kurulumu sırasında hiçbir aracı başlatılmaz ve hiçbir Azure kaynağı sağlanmaz&#46;
+Örnekleri çalıştırmak için ders yönergelerini izleyin&#46; DevUI bağlantı noktaları **8090-8096**, , A2A
+sunucusu bağlantı noktası **9000**, ve ChatKit bağlantı noktaları **3000** ve **8001** otomatik olarak yönlendirilir&#46;
+Kapsayıcı kurulumu sırasında hiçbir aracı başlatılmaz ve hiçbir Azure kaynağı oluşturulmaz&#46;
 
-4&#46; derste ek arka uç, barındırılan aracı ve ön uç bağımlılıkları vardır&#46; Dersin
-[kurulum yönergelerini](./lesson-4-agentdeployment/README.md)izleyin; Python bileşenlerinin her birinin kendi gereksinimlerini kullanması için
-ayrı sanal ortamlar kullanın&#46;
+4&#46; dersin ek arka uç, barındırılan aracı ve ön uç bağımlılıkları vardır&#46; Her birinin kendi gereksinimlerini kullanması için Python bileşenlerine ayrı sanal ortamlar oluşturarak
+[kurulum yönergelerini](./lesson-4-agentdeployment/README.md)izleyin&#46;
+Her Python bileşeni için ayrı bir sanal ortam kullanın&#46;
 Ön uç paketlerini şu komutla yükleyin&#58; `npm ci`
-&#46; Bu komutu ön uç dizininden çalıştırın&#46;
+&#46; Komutu ön uç dizininde çalıştırın&#46;
 
-Geliştirme kapsayıcısındaki Python 3&#46;12, kurs örneklerini ve ChatKit&#39;i çalıştırabilir&#46;
-Barındırılan çalışma ortamının kendisi için Python 3&#46;13 Dockerfile&#39;ını veya dersin `azd` kaynak
+Geliştirme kapsayıcısının Python 3&#46;12 sürümü, kurs örneklerini ve ChatKit&#39;i çalıştırabilir&#46;
+Barındırılan çalışma ortamının kendisi için Python 3&#46;13 Dockerfile dosyasını veya dersteki `azd` kaynak
 dağıtımını kullanın; her ikisi de çalışma ortamını geliştirme kapsayıcısından bağımsız olarak seçer&#46;
 
-Tarayıcı tabanlı GitHub Codespaces kullanırken ön ucu bu dizinden başlatın;
-bunun için aşağıdaki komutu çalıştırarak yönlendirilmiş ana bilgisayar adına açıkça izin verin&#58;
+Tarayıcı tabanlı GitHub Codespaces kullanırken, ön ucu ilgili dizinden başlatın
+ve şu komutu çalıştırarak yönlendirilen ana bilgisayar adına açıkça izin verin&#58;
 `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS="${CODESPACE_NAME}-3000.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}" npm run dev`.
 
-Kapsayıcı, 4&#46; dersin imajlarını derlemek için ana bilgisayarın Docker daemon&#39;una erişebilir&#46; Docker erişimi ana bilgisayarın daemon&#39;u üzerinde kontrol sağladığından,
-kapsayıcıda yalnızca güvenilir depoları açın&#46;
-Azure kimlik bilgileri ana bilgisayarınızdan bağlanmaz;
-kapsayıcıyı yeniden oluşturduktan sonra içinde tekrar oturum açın&#46; Mevcut `.env` dosyalarının üzerine kapsayıcı kurulumu sırasında hiçbir zaman yazılmaz&#46;
+Kapsayıcı, 4&#46; dersin imajlarını oluşturmak için ana makinenin Docker daemon&#39;ına erişebilir&#46; Yalnızca
+güvenilir depoları açın; çünkü Docker erişimi ana makinenin daemon&#39;ı üzerinde kontrol sağlar&#46;
+Azure kimlik bilgileri ana makinenizden bağlanmaz; kapsayıcıyı yeniden oluşturduktan
+sonra içinde tekrar oturum açın&#46; Mevcut `.env` dosyalarının üzerine kapsayıcı kurulumu sırasında asla yazılmaz&#46;
 
 > **💰 Maliyet ve temizlik.** Uygulamalı dersler gerçek Azure kaynakları oluşturur&#58; bir Microsoft Foundry
-> projesi, bir model dağıtımı, bir vektör deposu ve (4–6&#46; derslerde) barındırılan aracılar ile araç kutuları&#46;
-> Bu kaynaklar mevcut oldukları sürece maliyete neden olabilir&#46; Bir dersi veya kursu bitirdiğinizde
-> artık ihtiyaç duymadığınız kaynakları silin&#46; En basit yaklaşım, her şeyi özel bir kaynak
-> grubuna koymak ve işiniz bittiğinde grubun tamamını silmektir&#58;
+> projesi, bir model dağıtımı, bir vektör deposu ve (4–6&#46; derslerde) barındırılan aracılar ve araç kutuları&#46;
+> Bu kaynaklar var oldukları sürece maliyete yol açabilir&#46; Bir dersi veya kursu bitirdiğinizde artık
+> ihtiyacınız olmayan kaynakları silin&#46; En basit yaklaşım, her şeyi özel bir kaynak
+> grubuna yerleştirmek ve işiniz bittiğinde grubun tamamını silmektir&#58;
 >
 > ```bash
 > az group delete --name <your-resource-group> --yes --no-wait
 > ```
 >
-> Foundry portalından aracılara, vektör depolarına ve araç kutularına ait öğeleri tek tek de silebilirsiniz&#46;
+> Foundry portalından tek tek aracıları, vektör depolarını ve araç kutularını da silebilirsiniz&#46;
 
-> **Modeller hakkında not.** Bu kurs tüm modelleri şu hizmet üzerinden sunar&#58; **Microsoft Foundry**. Kurs, **kullanmaz**
-> şu hizmeti&#58; *GitHub Models*, Bu hizmet **30 Temmuz 2026** tarihinde kullanımdan kaldırılmıştır; Microsoft Foundry
+> **Modeller hakkında not.** Bu kurs tüm modelleri şu hizmet üzerinden sunar&#58; **Microsoft Foundry**. Şu hizmeti **kullanmaz**
+> &#58; *GitHub Models*, &#46; Bu hizmet **30 Temmuz 2026** tarihinde kullanımdan kaldırılmıştır; Microsoft Foundry
 > resmî geçiş yoludur&#46; GitHub Models&#39;ı çağıran eski kodunuz varsa bunun yerine bir Foundry
 > model dağıtımına yönlendirin&#46;
 
-Şuradan başlayın&#58; [Aracı türü seçimi](./lesson-1-agent-design/README.md#choosing-an-agent-type)
-&#46; Bu bölümde Foundry istem ve barındırılan aracılarını, Foundry&#39;deki Microsoft Copilot çalışma altyapısını **(önizleme)** ve
-Microsoft 365 Copilot aracılarını karşılaştırabilirsiniz&#46; Kurs, Developer Onboarding Agent&#39;ın
-mantığını kodunuzda tutarken Foundry üretim ortamındaki barındırmayı yönetir&#46;
+Foundry istem ve barındırılan aracılarını, Foundry&#39;deki Microsoft Copilot ortamını [Aracı türü seçimi](./lesson-1-agent-design/README.md#choosing-an-agent-type)
+bölümünden başlayarak karşılaştırın; bu bölüm ayrıca **(önizleme)** durumundaki ortamı ve
+Microsoft 365 Copilot aracılarını da karşılaştırır&#46; Kursta Developer Onboarding Agent&#39;ın
+mantığı kodunuzda kalırken Foundry üretim ortamında barındırılmasını yönetir&#46;
 
-Farkı kodda görmek için şu laboratuvarı çalıştırın&#58; [kaydedilmiş istem aracısı ve yönetilen çalışma altyapısı laboratuvarı](./lesson-2-agent-development/saved-agents/README.md)&#46; Varsayılan istem aracısı bir işe alım kontrol listesi döndürür&#46; Çalışma altyapısı örneği bunu bir konuşma çalışma alanına kaydeder ve sonraki turda geri okur&#46; Foundry&#39;nin kendi Python işleminizi çalıştırması gerektiğinde bunun yerine [4&#46; dersi](./lesson-4-agentdeployment/README.md) kullanın&#46; Bir model, araç veya önizleme çalışma ortamı seçmeden önce [Foundry kullanılabilirlik tablosunu](https://learn.microsoft.com/azure/foundry/agents/concepts/limits-quotas-regions) kontrol edin&#46;
+Aradaki farkı kodda görmek için [kayıtlı istem aracısı ve yönetilen ortam uygulamasını](./lesson-2-agent-development/saved-agents/README.md)çalıştırın&#46; Varsayılan istem aracısı bir işe alıştırma kontrol listesi döndürür&#46; Ortam örneği bu listeyi bir konuşma çalışma alanına kaydeder ve sonraki turda geri okur&#46; Foundry&#39;nin kendi Python işleminizi çalıştırması gerektiğinde bunun yerine [4&#46; dersi](./lesson-4-agentdeployment/README.md) kullanın&#46; Bir model, araç veya önizleme çalışma ortamı seçmeden önce [Foundry kullanılabilirlik tablosunu](https://learn.microsoft.com/azure/foundry/agents/concepts/limits-quotas-regions) kontrol edin&#46;
 
 ## 🗃️ Dersler
 
 | **Ders**         | **Açıklama**                                                                                  |
 |--------------------|--------------------------------------------------------------------------------------------------|
-| [Aracı Tasarımı](./lesson-1-agent-design/README.md)       | “Geliştirici İşe Alımı” Aracısı kullanım örneğimize ve etkili aracıların nasıl tasarlanacağına giriş  |
-| [Aracı Geliştirme](./lesson-2-agent-development/README.md)  | Microsoft Agent Framework (MAF)kullanarak yeni geliştiricilerin işe uyum sağlamasına yardımcı olacak bir dizi uzmanlaşmış aracı oluşturun&#46;       |
-| [Aracı Değerlendirmeleri](./lesson-3-agent-evals/README.md)  | Microsoft Foundry kullanarak yapay zekâ aracılarımızın performansını ve onları nasıl iyileştirebileceğinizi öğrenin&#46; |
-| [Aracı Dağıtımı](./lesson-4-agentdeployment/README.md)   | Microsoft Foundry barındırılan aracılarını ve OpenAI ChatKit&#39;i kullanarak bir yapay zekâ aracısını üretime nasıl dağıtacağınızı görün&#46;       |
-| [Üretimde Barındırılan Aracılar](./lesson-5-hosted-agents-production/README.md)   | Barındırılan bir aracıyı kurumsal üretime taşıyın&#58; Hosted Agents ve Capability Hosts karşılaştırması, kendi depolama alanınızı getirme, bellek ve yönetişim&#46;       |
-| [Microsoft Toolbox](./lesson-6-toolbox/README.md)   | Araçları bir kez tanımlayın ve merkezi olarak yönetin&#58; bir araç kutusu oluşturun, bunu bir aracıdan tek bir MCP uç noktası üzerinden kullanın ve araçları güvenle sürümlendirin&#46;       |
-| [Çoklu Ajan ve A2A](./lesson-7-multi-agent-a2a/README.md)   | Ajanları ağ bağlantılı hizmetler olarak oluşturun: açık Agent-to-Agent üzerinden bir ajanı kullanıma açın (A2A) protokolünü kullanın ve uzak bir ajanı eş olarak kullanın.       |
-| [Kendi AKS Kümenizde Barındırılan Ajanlar (Önizleme)](./lesson-8-hosted-agents-on-aks/README.md)   | Kendi işlettiğiniz bir Kubernetes kümesinde barındırılan bir ajan çalıştırın: kendi AKS kümenizi getirin, paylaşılan işletim modelini kullanın, küme ön kontrollerini yapın ve dağıtım adımlarını izleyin.       |
-| [Ajan İyileştirici (Önizleme)](./lesson-9-agent-optimizer/README.md)   | Değerlendirme odaklı bir döngüyle bir ajanı iyileştirin: başlangıç performansını puanlayın, Ajan İyileştirici'nin adaylar önermesini sağlayın, ardından en iyisini inceleyip uygulayın.       |
-| [Rutinler (Önizleme)](./lesson-10-routines/README.md)   | Bir ajanı programa göre veya bir olaya yanıt olarak çalıştırın, çalışma geçmişini görüntüleyin ve token harcamalarını durdurmak için rutinleri silin.       |
-| [Sesli Ajanlar](./lesson-11-voice-agents/README.md)   | Bir ajana ses verin: yönetilen bir sesli ajan oluşturun, mikrofon kullanmadan Python üzerinden onunla konuşun ve olay akışını, gecikmeyi ve güvenliği ele alın.       |
-| [Üretim İzleme](./lesson-12-production-monitoring/README.md)   | Bir ajanı kullanıma aldıktan sonra yönetin: izleri Application Insights'a gönderin, KQL ile sorgulayın ve canlı trafiği sürekli değerlendirmeyle puanlayın (önizleme).       |
-| [CI/Ajanlar için CD](./lesson-13-agent-cicd/README.md)   | Ajanların gerilemesini önleyin: GitHub Actions'ta değerlendirmeler ve duman testleri çalıştırın, test edilmiş bir sürümü üretime alın.       |
-| [Bellek ve Beceriler (Önizleme)](./lesson-14-memory-and-skills/README.md)   | Bir ajana konuşmalar arasında uzun süreli bellek kazandırın ve ajanlara ekleyebileceğiniz yeniden kullanılabilir, sürümlenmiş becerileri paketleyin.       |
+| [Aracı Tasarımı](./lesson-1-agent-design/README.md)       | &#34;Geliştiriciyi İşe Alıştırma&#34; aracısı kullanım örneğimize ve etkili aracıların nasıl tasarlanacağına giriş  |
+| [Aracı Geliştirme](./lesson-2-agent-development/README.md)  | Microsoft Agent Framework (MAF)kullanarak yeni geliştiricilerin işe alışmasına yardımcı olacak bir dizi uzmanlaşmış aracı oluşturun&#46;       |
+| [Aracı Değerlendirmeleri](./lesson-3-agent-evals/README.md)  | Microsoft Foundry kullanarak yapay zekâ aracılarımızın ne kadar iyi performans gösterdiğini ve nasıl iyileştirilebileceğini öğrenin&#46; |
+| [Aracı Dağıtımı](./lesson-4-agentdeployment/README.md)   | Microsoft Foundry barındırılan aracılarını ve OpenAI ChatKit&#39;i kullanarak bir yapay zekâ aracısını üretim ortamına nasıl dağıtacağınızı görün&#46;       |
+| [Üretim Ortamında Barındırılan Aracılar](./lesson-5-hosted-agents-production/README.md)   | Barındırılan bir aracıyı kurumsal üretim ortamına taşıyın&#58; Hosted Agents ve Capability Hosts karşılaştırması, kendi depolamanızı kullanma, bellek ve yönetişim&#46;       |
+| [Microsoft Toolbox](./lesson-6-toolbox/README.md)   | Araçları bir kez tanımlayın ve merkezi olarak yönetin: bir araç kutusu oluşturun, tek bir MCP uç noktası üzerinden bir aracıdan kullanın ve araçları güvenle sürümleyin.       |
+| [Çoklu Ajan ve A2A](./lesson-7-multi-agent-a2a/README.md)   | Ajanları ağ bağlantılı hizmetler olarak birleştirin: açık Agent-to-Agent (A2A) protokolü üzerinden bir ajanı kullanıma sunun ve uzak bir ajanı eş düzeyli olarak kullanın.       |
+| [Kendi AKS'nizde Barındırılan Ajanlar (Önizleme)](./lesson-8-hosted-agents-on-aks/README.md)   | Kullandığınız bir Kubernetes kümesinde barındırılan bir ajan çalıştırın: kendi AKS'nizi getirin, paylaşılan işletim modelini kullanın, küme ön kontrolü yapın ve dağıtım adımlarını izleyin.       |
+| [Agent Optimizer (Önizleme)](./lesson-9-agent-optimizer/README.md)   | Değerlendirme odaklı bir döngüyle bir ajanı iyileştirin: başlangıç performansını puanlayın, Agent Optimizer'ın adaylar önermesini sağlayın, ardından kazananı gözden geçirip uygulayın.       |
+| [Rutinler (Önizleme)](./lesson-10-routines/README.md)   | Bir ajanı zamanlanmış olarak veya bir olaya yanıt olarak çalıştırın, çalışma geçmişini okuyun ve token harcamalarını durdurmak için rutinleri silin.       |
+| [Sesli Ajanlar](./lesson-11-voice-agents/README.md)   | Bir ajana ses verin: yönetilen bir sesli ajan oluşturun, mikrofon kullanmadan Python'dan onunla konuşun ve olay akışını, gecikmeyi ve güvenliği ele alın.       |
+| [Üretim İzleme](./lesson-12-production-monitoring/README.md)   | Bir ajanı kullanıma aldıktan sonra işletin: izleri Application Insights'a gönderin, KQL ile sorgulayın ve canlı trafiği sürekli değerlendirmeyle puanlayın (önizleme).       |
+| [Ajanlar için CI/CD](./lesson-13-agent-cicd/README.md)   | Ajanların gerilemesini önleyin: GitHub Actions'ta değerlendirmeler ve duman testleri çalıştırın, test edilmiş bir sürümü üretime alın.       |
+| [Bellek ve Beceriler (Önizleme)](./lesson-14-memory-and-skills/README.md)   | Bir ajana konuşmalar arasında uzun süreli bellek kazandırın ve ajanlara ekleyebileceğiniz, yeniden kullanılabilir ve sürümlenmiş becerileri paketleyin.       |
 
 
 ## Örnekleri doğrulama
 
-Bu [kurs doğrulama iş akışı](../../.github/workflows/smoke-test-hosted-agent.yml) çekme isteklerinde, gönderimlerde `main`, ve haftalık olarak çalışır. Haftalık çalıştırma; bağımlılıklar, yeni azd veya Foundry uzantısı sürümleri ve taşınan belgeler dâhil olmak üzere bu deponun dışındaki değişiklikleri yakalar. Bu işlerin paketleri yüklemek için ağ erişimine ihtiyacı vardır, ancak **Azure hesabı, model dağıtımı, PAT veya gerçek `.env`**.
+Bu [kurs doğrulama iş akışı](../../.github/workflows/smoke-test-hosted-agent.yml) pull request'lerde, push'larda `main`ve haftalık olarak çalışır. Haftalık çalışma, bağımlılıklar, yeni azd veya Foundry uzantısı sürümleri ve taşınmış belgeler dâhil, bu deponun dışındaki değişiklikleri yakalar. Bu işlerin paketleri yüklemek için ağ erişimine ihtiyacı vardır, ancak **Azure hesabı, model dağıtımı, PAT veya gerçek `.env`**.
 
-| Denetim | Yerel olarak yeniden üretme |
+| Denetim | Yerel ortamda yeniden oluşturma |
 | --- | --- |
-| Python örneği davranışı ve SDK uyumluluğu | Depo kökünde **ayrı bir sanal ortam** kullanın (Python 3.12), `lesson-4-agentdeployment/hosted-agent` (çalışma zamanına karşılık gelen 3.13)ve `lesson-4-agentdeployment/chatkit-server` (3.12)kullanın. Her birinde şunu çalıştırın: `python -m pip install -r requirements.txt`, `python -m pip check`, ardından `python -m unittest discover -v -s tests`. |
-| Depo sözleşmeleri | Kök paketinin bir parçasıdır (`tests/test_repository_contracts.py`). Bir azd tanımı var olmayan bir giriş noktasına, Dockerfile'a veya proje klasörüne işaret ederse, belgelenmemiş bir değişkeni okursa ya da CI'ın çalıştırmadığı bir test paketine sahipse başarısız olur. Ayrıca kaynaklarda kullanım dışı bırakılmış modelleri, eski istemcileri ve etkin tanımlayıcıları veya gizli bilgileri tarar. |
-| ChatKit ön yüzü | Şuradan `lesson-4-agentdeployment/chatkit-server/frontend`çalıştırın: `npm ci` ve `npm run build` Node.js 22 ile. |
-| Dağıtım paketleme | CI, isteğe bağlı kayıt defteri Bicep'ini derler, Ders 4'teki barındırılan ajan ve Ders 8'deki AKS ajan Docker imajlarını sabitlenmiş gereksinimlerinden oluşturur ve her birinde `/readiness` sorgular. Şunu çalıştırır: `azd ai agent doctor --local-only` her birinde yönlendirilemeyen bir test uç noktasıyla `azure.yaml` kurstaki (barındırılan, yönetilen test altyapısı ve [AKS üzerinde barındırılan](./lesson-8-hosted-agents-on-aks/README.md) şu anda). Çekme isteklerinde sabitlenmiş azd ve uzantı sürümleri kullanılır (`.github/azd-extensions.txt`); haftalık çalıştırma ayrıca en yenisini yükler: `azd ext install microsoft.foundry`. Bir ajan dağıtmaz. |
-| İş akışı sözdizimi | CI, kurs iş akışında ve Ders 13'ün dağıtım ve değerlendirme şablonlarında actionlint çalıştırır. Yerel olarak şunu çalıştırın: `go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 .github/workflows/*.yml lesson-13-agent-cicd/workflows/*.yml`. |
-| Belgelenmiş azd komutları | `python .github/scripts/check_azd_docs.py` Markdown örneklerini ve GitHub Actions `run:` bloklarını denetler; yüklenmiş CLI'da bir `azd` komutu, alt komutu veya bayrağı bulunamadığında başarısız olur. Şurada listelenen uzantıları yükledikten sonra çalıştırın: `.github/azd-extensions.txt`; oturum açmayı gerektirmez. |
-| Model yaşam döngüsü | Haftalık çalıştırmada, `python .github/scripts/check_model_lifecycle.py` kaynaklarda adı geçen her modeli [Learn'in kullanım dışı bırakma takvimiyle](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)karşılaştırır. Kullanım dışı bırakılmadan 180 gün önce uyarır ve 60 gün önce başarısız olur. |
-| Belgeler ve sözdizimi | CI, izlenen Python dosyalarını derler ve kaynak Markdown'daki yerel yolları, bağlantı noktalarını ve herkese açık bağlantıları denetler. Oluşturulan çeviriler düzenlenmez. |
+| Python örnek davranışı ve SDK uyumluluğu | Bir **ayrı sanal ortam** deponun kök dizininde (Python 3.12), `lesson-4-agentdeployment/hosted-agent` (çalışma zamanıyla eşleşen 3.13), ve `lesson-4-agentdeployment/chatkit-server` (3.12). Her birinde önce şunu çalıştırın: `python -m pip install -r requirements.txt`, `python -m pip check`, ardından `python -m unittest discover -v -s tests`. |
+| Dev container | CI, tam `.devcontainer` yapılandırmasını özellikleri ve `postCreateCommand`dâhil olmak üzere derler, ardından `python -m pip check` ve kök test paketini `vscode` kursun sanal ortamında çalıştırır. Aynı işlemi yapmak için VS Code veya Codespaces'te dev container'ı yeniden oluşturun ve bu denetimleri terminalinde çalıştırın. Depo sözleşme testleri, Python sürümünün kurs CI matrisindeki sürümle eşleşmesini de gerektirir. |
+| Depo sözleşmeleri | Kök test paketinin bir parçasıdır (`tests/test_repository_contracts.py`). Bir azd tanımı olmayan bir giriş noktasına, Dockerfile'a veya proje klasörüne başvurursa, belgelenmemiş bir değişken okursa ya da CI'ın çalıştırmadığı bir test paketi içerirse başarısız olur. Ayrıca kaynak kodunu kullanım dışı modeller, eski istemciler ve canlı tanımlayıcılar veya gizli bilgiler açısından tarar. |
+| ChatKit ön ucu | Şuradan `lesson-4-agentdeployment/chatkit-server/frontend`, şunu çalıştırın: `npm ci` ve `npm run build` Node.js 22 ile. |
+| Dağıtım paketleme | CI, isteğe bağlı kayıt defteri Bicep'ini derler, Ders 4'teki barındırılan ajan ve Ders 8'deki AKS ajanı için sabitlenmiş gereksinimlerden Docker görüntüleri oluşturur ve her birinde `/readiness` denetimini yapar. Şunu çalıştırır: `azd ai agent doctor --local-only` her `azure.yaml` için kursun (barındırılan, yönetilen test düzeneğinde ve [AKS'de barındırılan](./lesson-8-hosted-agents-on-aks/README.md) şu anda)Pull request'lerde sabitlenmiş azd ve uzantı sürümleri kullanılır (`.github/azd-extensions.txt`); haftalık çalışma ayrıca en yeni sürümleri şununla yükler: `azd ext install microsoft.foundry`. Bir ajan dağıtmaz. |
+| İş akışı sözdizimi | CI, kurs iş akışında ve Ders 13'ün dağıtım ve değerlendirme şablonlarında actionlint çalıştırır. Yerel ortamda şunu çalıştırın: `go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 .github/workflows/*.yml lesson-13-agent-cicd/workflows/*.yml`. |
+| Belgelenmiş azd komutları | `python .github/scripts/check_azd_docs.py` Markdown örneklerini ve GitHub Actions `run:` bloklarını denetler; yüklü CLI'da bulunmayan bir `azd` komut, alt komut veya bayrak varsa başarısız olur. Şurada listelenen uzantıları yükledikten sonra çalıştırın: `.github/azd-extensions.txt`; oturum açmak gerekmez. |
+| Model yaşam döngüsü | Haftalık çalıştırmada, `python .github/scripts/check_model_lifecycle.py` kaynaklarda adı geçen her modeli [Learn'in kullanım dışı bırakma takvimiyle](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)karşılaştırır. Kullanım dışı bırakılmadan 180 gün önce uyarır, 60 gün önce başarısız olur. |
+| Belgeler ve sözdizimi | CI, izlenen Python dosyalarını derler ve kaynak Markdown'daki yerel yolları, bağlantı hedeflerini ve herkese açık bağlantıları denetler. Oluşturulan çeviriler düzenlenmez. |
 
-**Azure gerektirenler:** yerel denetimler, bir modelin bölgenizde kullanılabilir olduğunu, bir kimliğin verilerinizi okuyabildiğini veya bir ajanın yararlı yanıtlar verdiğini doğrulayamaz. Mevcut bir **mevcut** dağıtımı duman testiyle sınamak için şunu çalıştırın: **Foundry kursu doğrulaması → İş akışını çalıştır** üzerinde `main`seçin: `hosted`, `prompt`veya `harness` ve karşılık gelen ajan adını belirtin. İstem/test altyapısı, kaydedilmiş çalışma zamanını doğrular, ajana kapsamlandırılmış Responses uç noktası üzerinden bir istem gönderir, tamamlanmış ve boş olmayan metin yanıtı bekler ve görüşmesini temizler. Barındırılan denetim, [Ders 4 duman testi senaryolarını](../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)kullanır. Her iki iş de bir ajan dağıtmaz.
+**Azure gerektirenler:** yerel denetimler, bir modelin bölgenizde kullanılabilir olduğunu, bir kimliğin verilerinizi okuyabildiğini veya bir ajanın faydalı yanıtlar verdiğini doğrulayamaz. Mevcut bir **mevcut** dağıtımı duman testiyle denetlemek için şunu çalıştırın: **Foundry kurs doğrulaması → İş akışını çalıştır** üzerinde `main`. Şunu seçin: `hosted`, `prompt`, veya `harness` ve ilgili ajan adını girin. İstem/test düzeneği, kaydedilmiş çalışma zamanını doğrular, ajan kapsamlı Responses uç noktası üzerinden bir istem gönderir, tamamlanmış ve boş olmayan bir metin yanıtı bekler ve konuşmasını temizler. Barındırılan denetim, [Ders 4 duman testi örneklerini](../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)kullanır. Bu işlerin hiçbiri bir ajan dağıtmaz.
 
-Depo değişkenini yapılandırın: `FOUNDRY_PROJECT_ENDPOINT`ve sırları `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` ile `AZURE_SUBSCRIPTION_ID` bir [OIDC federasyonlu GitHub kimliği](https://learn.microsoft.com/azure/developer/github/connect-from-azure-openid-connect) için; bu kimliğe **Foundry User** test projesine erişimi verin. Model ve araç çağrıları ücretlendirmeye neden olabilir. Kalite değerlendirmesi için [Ders 3'ü](./lesson-3-agent-evals/README.md) kullanın; başarılı bir duman testi kalite puanı değildir.
+Depo değişkenini yapılandırın: `FOUNDRY_PROJECT_ENDPOINT`, ve gizli dizileri `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` ve `AZURE_SUBSCRIPTION_ID` bir [OIDC federasyonlu GitHub kimliği](https://learn.microsoft.com/azure/developer/github/connect-from-azure-openid-connect) için **Foundry User** test projesine erişimi olan. Model ve araç çağrıları ücret doğurabilir. Kalite değerlendirmesi için [Ders 3'ü](./lesson-3-agent-evals/README.md) kullanın; başarılı bir duman testi kalite puanı değildir.
 
 ## 🎒 Diğer Kurslar
 
-Ekibimiz başka kurslar da hazırlıyor! Göz atın:
+Ekibimiz başka kurslar da hazırlıyor! Şunlara göz atın:
 
 <!-- CO-OP TRANSLATOR OTHER COURSES START -->
 ### LangChain
@@ -192,52 +196,52 @@ Ekibimiz başka kurslar da hazırlıyor! Göz atın:
 
 ---
  
-### Temel Öğrenme
-[![Yeni Başlayanlar için Makine Öğrenmesi](https://img.shields.io/badge/ML%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=22C55E)](https://aka.ms/ml-beginners?WT.mc_id=academic-105485-koreyst)
+### Temel Öğrenim
+[![Yeni Başlayanlar için Makine Öğrenimi](https://img.shields.io/badge/ML%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=22C55E)](https://aka.ms/ml-beginners?WT.mc_id=academic-105485-koreyst)
 [![Yeni Başlayanlar için Veri Bilimi](https://img.shields.io/badge/Data%20Science%20for%20Beginners-84CC16?style=for-the-badge&labelColor=E5E7EB&color=84CC16)](https://aka.ms/datascience-beginners?WT.mc_id=academic-105485-koreyst)
 [![Yeni Başlayanlar için Yapay Zekâ](https://img.shields.io/badge/AI%20for%20Beginners-A3E635?style=for-the-badge&labelColor=E5E7EB&color=A3E635)](https://aka.ms/ai-beginners?WT.mc_id=academic-105485-koreyst)
 [![Yeni Başlayanlar için Siber Güvenlik](https://img.shields.io/badge/Cybersecurity%20for%20Beginners-F97316?style=for-the-badge&labelColor=E5E7EB&color=F97316)](https://github.com/microsoft/Security-101?WT.mc_id=academic-96948-sayoung)
 [![Yeni Başlayanlar için Web Geliştirme](https://img.shields.io/badge/Web%20Dev%20for%20Beginners-EC4899?style=for-the-badge&labelColor=E5E7EB&color=EC4899)](https://aka.ms/webdev-beginners?WT.mc_id=academic-105485-koreyst)
-[![Yeni Başlayanlar için Nesnelerin İnterneti](https://img.shields.io/badge/IoT%20for%20Beginners-14B8A6?style=for-the-badge&labelColor=E5E7EB&color=14B8A6)](https://aka.ms/iot-beginners?WT.mc_id=academic-105485-koreyst)
+[![Yeni Başlayanlar için IoT](https://img.shields.io/badge/IoT%20for%20Beginners-14B8A6?style=for-the-badge&labelColor=E5E7EB&color=14B8A6)](https://aka.ms/iot-beginners?WT.mc_id=academic-105485-koreyst)
 [![Yeni Başlayanlar için XR Geliştirme](https://img.shields.io/badge/XR%20Development%20for%20Beginners-38BDF8?style=for-the-badge&labelColor=E5E7EB&color=38BDF8)](https://github.com/microsoft/xr-development-for-beginners?WT.mc_id=academic-105485-koreyst)
 
 ---
  
 ### Copilot Serisi
-[![Yapay Zekâ ile Eşli Programlama için Copilot](https://img.shields.io/badge/Copilot%20for%20AI%20Paired%20Programming-FACC15?style=for-the-badge&labelColor=E5E7EB&color=FACC15)](https://aka.ms/GitHubCopilotAI?WT.mc_id=academic-105485-koreyst)
+[![Yapay Zekâ Destekli Eşli Programlama için Copilot](https://img.shields.io/badge/Copilot%20for%20AI%20Paired%20Programming-FACC15?style=for-the-badge&labelColor=E5E7EB&color=FACC15)](https://aka.ms/GitHubCopilotAI?WT.mc_id=academic-105485-koreyst)
 [![C için Copilot#/.NET](https://img.shields.io/badge/Copilot%20for%20C%23/.NET-FBBF24?style=for-the-badge&labelColor=E5E7EB&color=FBBF24)](https://github.com/microsoft/mastering-github-copilot-for-dotnet-csharp-developers?WT.mc_id=academic-105485-koreyst)
 [![Copilot Macerası](https://img.shields.io/badge/Copilot%20Adventure-FDE68A?style=for-the-badge&labelColor=E5E7EB&color=FDE68A)](https://github.com/microsoft/CopilotAdventures?WT.mc_id=academic-105485-koreyst)
 <!-- CO-OP TRANSLATOR OTHER COURSES END -->
 
 ## Katkıda Bulunma
 
-Bu proje katkıları ve önerileri memnuniyetle karşılar. Katkıların çoğu, aşağıdaki belgeyi kabul etmenizi gerektirir:
-Katkıda Bulunan Lisans Sözleşmesi (CLA) katkınızı kullanma hakkına sahip olduğunuzu ve bu hakkı gerçekten bize verdiğinizi beyan eden
-katkınızı kullanma hakları. Ayrıntılar için şu adresi ziyaret edin: <https://cla.opensource.microsoft.com>.
+Bu proje katkıları ve önerileri memnuniyetle karşılar. Katkıların çoğu, aşağıdaki hususları kabul etmenizi gerektirir:
+Katkıda Bulunan Lisans Sözleşmesi (CLA) katkınızı kullanma hakkına sahip olduğunuzu ve bu hakkı gerçekten bize verdiğinizi beyan eder.
+Katkınızın kullanım hakları hakkında ayrıntılı bilgi için şu adresi ziyaret edin: <https://cla.opensource.microsoft.com>.
 
-Bir çekme isteği gönderdiğinizde, bir CLA botu CLA sağlamanız gerekip gerekmediğini otomatik olarak belirler
-ve PR'yi uygun şekilde işaretler (ör. durum denetimi, yorum). Botun sağladığı talimatları
-izlemeniz yeterlidir. CLA'mızı kullanan tüm depolar genelinde bunu yalnızca bir kez yapmanız gerekir.
+Bir pull request gönderdiğinizde CLA botu, aşağıdakileri sağlamanız gerekip gerekmediğini otomatik olarak belirler:
+bir CLA ve PR'yi uygun şekilde işaretler (ör. durum denetimi, yorum). Botun talimatlarını izlemeniz yeterlidir.
+Bunu, CLA'mızı kullanan tüm depolarda yalnızca bir kez yapmanız gerekir.
 
 Bu proje, aşağıdaki belgeyi benimsemiştir: [Microsoft Açık Kaynak Davranış Kuralları](https://opensource.microsoft.com/codeofconduct/).
-Daha fazla bilgi için bkz. [Davranış Kuralları SSS](https://opensource.microsoft.com/codeofconduct/faq/) veya
-şu adresle iletişime geçin: [opencode@microsoft.com](mailto:opencode@microsoft.com) Ek soru veya yorumlarınızı iletebilirsiniz.
+Daha fazla bilgi için şu belgeye bakın: [Davranış Kuralları SSS](https://opensource.microsoft.com/codeofconduct/faq/) veya
+ile iletişime geçin: [opencode@microsoft.com](mailto:opencode@microsoft.com) ek sorularınız veya yorumlarınız için.
 
 ## Ticari Markalar
 
-Bu proje, projelere, ürünlere veya hizmetlere ait ticari markalar ya da logolar içerebilir. Microsoft'un ticari markalarının
-veya logolarının yetkili kullanımı, aşağıdaki yönergelere tabidir ve bunlara uymalıdır:
+Bu projede projelere, ürünlere veya hizmetlere ait ticari markalar ya da logolar bulunabilir. Microsoft'un ticari markalarının veya logolarının yetkili kullanımı
+şu kurallara tabidir ve bunlara uymalıdır:
 [Microsoft Ticari Marka ve Marka Yönergeleri](https://www.microsoft.com/legal/intellectualproperty/trademarks/usage/general).
-Bu projenin değiştirilmiş sürümlerinde Microsoft ticari markalarının veya logolarının kullanılması kafa karışıklığına yol açmamalı ya da Microsoft'un sponsor olduğu izlenimini vermemelidir.
+Bu projenin değiştirilmiş sürümlerinde Microsoft ticari markalarının veya logolarının kullanımı karışıklığa yol açmamalı ya da Microsoft'un sponsor olduğu izlenimini vermemelidir.
 Üçüncü taraf ticari markalarının veya logolarının her türlü kullanımı, ilgili üçüncü tarafların politikalarına tabidir.
 
 ## Yardım Alma
 
-Takılırsanız veya yapay zekâ uygulamaları geliştirmeyle ilgili sorularınız varsa şu topluluğa katılın:
+Takılırsanız veya yapay zekâ uygulamaları oluşturmayla ilgili sorularınız varsa şu topluluğa katılın:
 
 [Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6)
 
-Ürün geri bildirimi vermek veya uygulama geliştirirken karşılaştığınız hataları bildirmek için şu adresi ziyaret edin:
+Ürün geri bildiriminiz varsa veya geliştirme sırasında hatalarla karşılaşırsanız şurayı ziyaret edin:
 
 [![Microsoft Foundry Geliştirici Forumu](https://img.shields.io/badge/GitHub-Microsoft_Foundry_Developer_Forum-blue?style=for-the-badge&logo=github&color=000000&logoColor=fff)](https://aka.ms/foundry/forum)
 

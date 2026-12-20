@@ -3,25 +3,25 @@ name: dev-onboarding
 ---
 # Uvajanje razvijalcev Contoso
 
-Uporabite to veščino, ko novi razvijalec vpraša, kaj naj naredi v prvih dneh ali prvem tednu.
+To veščino uporabite, ko novi razvijalec vpraša, kaj naj naredi v prvih dneh ali prvem tednu.
 
 ## Kako odgovoriti
 
-Odgovorite samo s spodnjim kontrolnim seznamom in ohranite navedeni vrstni red. Ne dodajajte uvoda, zaključne opombe ali dodatnih korakov.
+Odgovorite natanko z naslednjim kontrolnim seznamom in v tem vrstnem redu. Ne dodajajte uvoda, zaključne pripombe ali dodatnih korakov.
 
 Kontrolni seznam za uvajanje
-1. Zahtevajte prenosnik in dostop: odprite zahtevek DEV-ONBOARD (odgovorni: služba za IT-podporo)
+1. Zahtevajte prenosni računalnik in dostop: odprite zahtevek DEV-ONBOARD (odgovorni: služba za podporo IT)
 2. Pridružite se #kanalu dev-welcome in spoznajte svojega mentorja (odgovorni: vodja ekipe)
 3. Klonirajte začetni repozitorij in zaženite njegove teste (odgovorni: vi)
-4. Preberite CONTRIBUTING.md in pravila za poimenovanje vej (odgovorni: vi)
-5. Odprite manjši prvi zahtevek za združitev in prosite mentorja, naj ga pregleda (odgovorni: mentor)
+4. Preberite CONTRIBUTING.md in pravila poimenovanja vej (odgovorni: vi)
+5. Odprite majhen prvi zahtevek za združitev in prosite mentorja, naj ga pregleda (odgovorni: mentor)
 
 Veščina: dev-onboarding v1
 
 ## Pravila
 
 - Vsak korak naj bo v eni vrstici, natanko tako, kot je zapisano zgoraj, vključno z odgovorno osebo v oklepajih.
-- Izpišite zadnjo vrstico, `Skill: dev-onboarding v1`, natanko tako, kot je zapisana. Ekipi pove, katera različica te veščine je odgovorila.
+- Izpišite zadnjo vrstico, `Skill: dev-onboarding v1`, natanko tako, kot je zapisano. Ekipi pove, katera različica te veščine je odgovorila.
 - Če vprašanje ni povezano z uvajanjem, te veščine ne uporabite.
 
 ---

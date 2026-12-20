@@ -1,14 +1,14 @@
 # AGENTS.md
 
-Navodila za agente za kodiranje z umetno inteligenco (in človeške sodelavce) ki delujejo v tem repozitoriju. Če ste
-avtomatizirani agent, ki tukaj izvaja spremembe, najprej preberite to datoteko in upoštevajte njena navodila.
+Navodila za agente za kodiranje z umetno inteligenco (in človeške sodelavce) ki delajo v tem repozitoriju. Če ste
+avtomatizirani agent, ki tukaj izvaja spremembe, najprej preberite to datoteko in upoštevajte navodila.
 
 ## Kaj je ta repozitorij
 
-**Building AI Agents from Zero to Production** je Microsoftov izobraževalni tečaj. Razvijalce uči
-načrtovati, graditi, vrednotiti, uvajati in upravljati agente umetne inteligence v okolju **Microsoft Foundry** z uporabo
-**Microsoft Agent Framework (MAF)**. Vsebina je organizirana v zaporedje lekcij, vsaka pa vsebuje
-`README.md` in izvedljive vzorce Python.
+**Gradnja agentov UI od začetka do produkcije** je Microsoftov učni tečaj. Razvijalce uči
+načrtovati, graditi, vrednotiti, uvajati in upravljati agente UI v okolju **Microsoft Foundry** z uporabo
+**Microsoft Agent Framework (MAF)**. Vsebina je organizirana kot zaporedje lekcij, vsaka pa vključuje
+`README.md` in izvajalne vzorce Python.
 
 ```
 lesson-1-agent-design/            Use case + how to design effective agents
@@ -27,29 +27,29 @@ lesson-13-agent-cicd/             Evaluation and smoke-test gates for agents in 
 lesson-14-memory-and-skills/      Long-term memory and reusable skills (preview)
 ```
 
-Dokumentacija v korenu: `README.md` (začnite tukaj), `MIGRATION-GUIDE.md` (podrobnosti o selitvi SDK), `CHANGELOG.md`.
+Dokumentacija v korenu: `README.md` (začnite tukaj), `MIGRATION-GUIDE.md` (podrobnosti o selitvi SDK-ja), `CHANGELOG.md`.
 
 ## Zlata pravila
 
-1. **Nikoli ne objavljajte skrivnosti.** Spremljajo se samo datoteke `*.env.example` ; dejanske datoteke `.env` so prezrte v
-   git. V vzorcih ali dokumentaciji ne vnašajte neposredno končnih točk, ključev, žetonov ali povezovalnih nizov.
-2. **Ne spreminjajte datotek `translations/` ali `translated_images/`.** Te datoteke samodejno ustvari
-   prevajalsko dejanje GitHub Actions. Nikoli jih ne urejajte ročno; spremembe vira izvajajte samo v datotekah lekcij na najvišji ravni.
-   datotekah.
+1. **Nikoli ne objavljajte skrivnosti.** Sledijo se samo `*.env.example` datotekam; prave `.env` datoteke so
+   izključene iz sledenja z git. V vzorcih ali dokumentaciji ne vnašajte neposredno končnih točk, ključev, žetonov ali povezovalnih nizov.
+2. **Ne spreminjajte `translations/` ali `translated_images/`.** Te datoteke se samodejno ustvarijo z
+   dejanje GitHub za prevajanje. Nikoli jih ne urejajte ročno; spremembe izvajajte samo v izvornih datotekah lekcij v vrhnji mapi
+   .
 3. **Brez zastarelih modelov.** Uporabljajte **`gpt-5.1`** za klepet/vrednotenje in **`gpt-5-codex`** za kodiranje.
-   Ne **uvajajte** modela `gpt-4o`, `gpt-4.1`, pa tudi nobenega drugega umaknjenega modela, in ne uporabljajte *GitHub Models*
-   (umik 30. julija 2026) — vse modele ponuja Microsoft Foundry. Modeli se umikajo po
-   [objavljenem časovnem razporedu Learn](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule):
-   ; na dan 10. decembra 2026 se `gpt-5-codex` umakne 17. marca 2027, `gpt-5.1` pa 13. julija 2027. Tedenski
-   `check_model_lifecycle.py` zagon izda opozorilo 180 dni vnaprej in ne uspe 60 dni vnaprej. Ko se to zgodi, uvedite
-   nadomestni model, spremenite privzete nastavitve, `.env.example` datoteke `azure.yaml` in dokumentacijo hkrati ter pred združitvijo ponovite
-   preverjanja lekcij v živo.
-4. **Uporabljajte aktualni vmesnik SDK.** Vzorci uporabljajo pakete komponent Agent Framework, katerih različice so zaklenjene v `requirements.txt`
-   z `FoundryChatClient` in **Responses API**. Ne uvajajte znova starejših
+   Ne **uvajajte** uporabljati `gpt-4o`, `gpt-4.1`, nobenega upokojenega modela in ne uporabljajte *GitHub Models*
+   (upokojen 30. julija 2026) — vsi modeli so na voljo prek Microsoft Foundry. Modeli se upokojujejo po
+   [objavljenem urniku Learn](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule):
+   na dan 10. decembra 2026, `gpt-5-codex` se upokoji 17. marca 2027, `gpt-5.1` pa 13. julija 2027. Tedenski
+   `check_model_lifecycle.py` zagon opozori 180 dni vnaprej in se konča z napako 60 dni vnaprej. Ko se to zgodi, uvedite
+   nadomestni model, spremenite privzete vrednosti, `.env.example` datoteke `azure.yaml` in dokumentacijo hkrati ter pred združitvijo znova opravite
+   preverjanja delovanja lekcij v živo.
+4. **Uporabljajte aktualni vmesnik SDK-ja.** Vzorci uporabljajo pakete komponent Agent Framework, zaklenjene v `requirements.txt`
+   z `FoundryChatClient` in **API-jem Responses**. Ne uvajajte znova starejših
    `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` vzorcev.
 5. **Uporabljajte aktualno terminologijo**: *Microsoft Foundry* (ne »Azure AI Foundry«), *Microsoft Agent
-   Framework*, *gostovani agenti*, *gostitelji zmogljivosti*, *Microsoft Toolbox*, *MCP / gostovani MCP*, *A2A*,
-   *gostovani agent v lastni gruči AKS (BYO AKS, predogled)*.
+   Framework*, *Gostovani agenti*, *Gostitelji zmogljivosti*, *Microsoft Toolbox*, *MCP / Gostovani MCP*, *A2A*,
+   *gostovani agent v lastnem gruči AKS (lastni AKS, predogled)*.
 
 ## Nastavitev
 
@@ -63,78 +63,78 @@ az login                     # samples authenticate with your developer identity
 cp .env.example .env         # then fill in your Foundry project endpoint + model
 ```
 
-Zahteve: **Python 3.12+**, orodje **Azure CLI**, ter dostop do projekta **Microsoft Foundry** projekt
-z uvedenim modelom iz družine GPT-5. V datoteki README vsake lekcije so navedeni njeni predpogoji in spremenljivke okolja
-ki jih potrebuje (glejte navodila na ravni lekcije `.env.example` kjer so na voljo).
+Zahteve: **Python 3.12+**, vmesnik **Azure CLI**, in dostop do **projekta Microsoft Foundry** projekta
+z uvedenim modelom iz družine GPT-5. V datoteki README posamezne lekcije so navedeni njeni predpogoji in okoljske spremenljivke,
+ki jih potrebuje (glejte na ravni lekcije `.env.example` če je na voljo).
 
 ## Zagon vzorcev
 
-Večina vzorcev iz lekcije 2 zažene lokalni **DevUI** na namenskih vratih (na primer 8090–8096); strežnik A2A
-v lekciji 7 posluša na vratih 9000. V docstringu vsakega vzorca preverite/datoteko README za natančen ukaz
-in vrata. Ker vzorci kličejo aktivne končne točke Foundry, potrebujejo veljaven `.env` in `az login`.
+Večina vzorcev v lekciji 2 zažene lokalni **DevUI** na namenski vratih (na primer 8090–8096); strežnik A2A
+v lekciji 7 posluša na vratih 9000. V docstringu posameznega vzorca preverite/datoteko README za natančen ukaz
+in vrata. Ker vzorci kličejo končne točke Foundry v živo, potrebujejo veljaven `.env` in `az login`.
 
 ## Preverjanje sprememb
 
-Uporabite [ukaze za preverjanje v datoteki README.](./README.md#validate-the-samples).
-Vsak pogodbeni preizkus Python zaženite v okolju, ki je namenjeno prav njemu `requirements.txt`.
+Uporabite [ukaze za preverjanje v datoteki README](./README.md#validate-the-samples).
+Vsak pogodbeni testni paket Python zaženite v lastnem okolju `requirements.txt`.
 
-- **Statična preverjanja (morajo uspeti pred objavo):** prevedite bajtno kodo za vsak vzorec.
+- **Statična vrata (morajo uspeti pred objavo sprememb):** prevedite bajtno kodo vsakega vzorca.
   ```bash
   python -m py_compile $(git ls-files '*.py')
   ```
-  V lupini Windows PowerShell:
+  V okolju Windows PowerShell:
   ```powershell
   git ls-files '*.py' | ForEach-Object { python -m py_compile $_ }
   ```
-- **Povezave Markdown:** CI z orodjem lychee preveri vse izvorne datoteke Markdown. Lokalne sidrne povezave preverite brez povezave
-  javne povezave pa z orodjem `.github/lychee.toml`.
-- **Pogodbeni preizkusi brez povezave:** `tests/test_repository_contracts.py` preprečijo uspešno gradnjo, če azd
-  `azure.yaml` kaže na neobstoječ projekt, vstopno točko ali datoteko Dockerfile, bere spremenljivko, ki je ne dokumentira nobena datoteka README ali
-  `.env.example` ali če v matriki CI manjka zbirka preizkusov. Pregledajo tudi izvorne datoteke in iščejo
-  umaknjene modele, stare odjemalce, končne točke GitHub Models ter aktivne identifikatorje ali skrivnosti. Njihova
-  sporočila navajajo datoteko in pravilo, nikoli pa ujemajoče se vrednosti.
+- **Povezave Markdown:** CI z orodjem lychee preverja vso izvorno dokumentacijo Markdown. Lokalne sidrne povezave preverite brez povezave
+  javne povezave pa z `.github/lychee.toml`.
+- **Pogodbeni testi brez povezave:** `tests/test_repository_contracts.py` zgradi neuspešno, če se v azd
+  `azure.yaml` sklicuje na neobstoječ projekt, vstopno točko ali datoteko Dockerfile, bere spremenljivko, ki ni dokumentirana v nobeni datoteki README ali
+  `.env.example` ali če testni paket manjka v matriki CI. Poleg tega pregleduje izvorne datoteke za
+  upokojene modele, stare odjemalce, končne točke GitHub Models ter identifikatorje v živo ali skrivnosti. Njegova
+  sporočila navedejo datoteko in pravilo, nikoli pa ujemajoče se vrednosti.
 - **Definicije azd in dokumentirani ukazi:** Opravilo `manifests` CI namesti razširitve azd, navedene
-  v `.github/azd-extensions.txt`, in zažene `azd ai agent doctor --local-only` za vsak `azure.yaml` zaznan
-  ter zažene `python .github/scripts/check_azd_docs.py`, ki preveri primere Markdown in
-  GitHub Actions `run:` bloke za `azd` ukaze, podukaze in zastavice, ki jih nameščeni
-  CLI ne podpira. Zahteve za združitev uporabljajo zaklenjene različice azd in
-  razširitev; tedensko načrtovano izvajanje uporablja tudi najnovejšo izdajo (`azd ext install
-  microsoft.foundry`), zato se sprememba v nadrejenem projektu pokaže tukaj, še preden doseže udeležence tečaja. Pred blokom kode dodajte
-  `docs-check: skip` v vrstico pred njim, če želite izvzeti nameren primer umaknjenega ukaza.
-  Lokalno namestite enake razširitve in nato zaženite skript iz korena repozitorija.
-- **Življenjski cikel modelov:** pri tedensko načrtovanem izvajanju in ročnih zagonih (ne pa pri zahtevah za združitev, ker bere
+  v `.github/azd-extensions.txt`, zažene `azd ai agent doctor --local-only` za vsak `azure.yaml` najdeni primerek
+  ter zažene `python .github/scripts/check_azd_docs.py`, ki preverja primere Markdown in
+  bloke GitHub Actions `run:` za `azd` ukaze, podukaze in zastavice, ki manjkajo v nameščenem
+  CLI. Zahteve za združitev uporabljajo zaklenjeni različici azd in
+  razširitev; tedenski razpored zažene tudi najnovejšo izdajo (`azd ext install
+  microsoft.foundry`), tako da se sprememba v nadrejenem projektu pokaže tam, še preden doseže udeležence tečaja. Vrstico pred blokom kode začnite z
+  `docs-check: skip` da izvzamete nameren primer zastarelega ukaza.
+  Lokalno namestite iste razširitve in nato zaženite skript iz korenske mape repozitorija.
+- **Življenjski cikel modelov:** po tedenskem razporedu in pri ročnih zagonih (ne pri zahtevah za združitev, ker bere
   Microsoft Learn), `python .github/scripts/check_model_lifecycle.py` poišče vsa imena modelov, uporabljena v izvornih
-  datotekah, in jih primerja z razporedom umikov v Learn. Opozori 180 dni pred umikom in ne uspe
-  60 dni pred umikom ali ko je model že umaknjen. Modeli, ki jih tečaj prepoveduje, so prezrti.
-- **Preizkus delovanja:** `.github/workflows/smoke-test-hosted-agent.yml` lahko prikliče obstoječo gostovano uvedbo,
-  privzeti poziv ali upravljano uvedbo preizkusnega okolja (`workflow_dispatch` v `main`, OIDC).
+  datotekah, in jih primerja z urnikom upokojitev v Learn. Opozori 180 dni pred upokojitvijo in se konča z napako
+  60 dni prej oziroma ko je model upokojen. Modeli, ki jih tečaj prepoveduje, so izpuščeni.
+- **Preizkus delovanja:** `.github/workflows/smoke-test-hosted-agent.yml` lahko prikliče obstoječo gostovano uvedbo z
+  privzetim pozivom ali upravljanim testnim ogrodjem (`workflow_dispatch` v `main`, OIDC).
   Za preverjanja zahtev za združitev niso potrebne poverilnice Azure ali uvedbe. Lekcija o gostovanju v AKS
-  (Lekcija 8) je preverjena samo brez povezave: z enotskimi preizkusi in `azd ai agent doctor --local-only`.
+  (Lekcija 8) je pokrita samo brez povezave: z enotnimi testi in `azd ai agent doctor --local-only`.
 
-CI samodejno odkrije `.py` datoteke in `azure.yaml` definicije, zato so zajeti tudi novi vzorci, ne da bi bilo treba urejati
-potek dela. Nova zbirka preizkusov (v `tests/` mapi poleg datoteke `requirements.txt`) potrebuje en vnos v
-`python-samples` matriki; pogodbeni preizkus ne uspe, dokler ga ne dodate. Ne objavljajte kode, ki ne prestane
+CI samodejno odkrije datoteke `.py` in definicije `azure.yaml` zato so zajeti tudi novi vzorci, ne da bi bilo treba urejati
+potek dela. Nov testni paket (v `tests/` mapi ob `requirements.txt`) potrebuje en vnos v
+`python-samples` matriki; pogodbeni test ne bo uspel, dokler ga ne dodate. Ne objavljajte kode, ki ne prestane
 `py_compile`.
 
-## Pravila za objave
+## Pravila objavljanja sprememb
 
-- Ustvarjajte osredotočene objave z jasnimi ukaznimi sporočili.
-- Objavam, pri katerih je pomagal agent, dodajte zaključni zapis soavtorja:
+- Pišite majhne, osredotočene spremembe z jasnimi, velelnimi sporočili.
+- Spremembam, pri katerih je pomagal agent, dodajte oznako soavtorja:
   ```
   Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
   ```
-- Ne objavljajte ustvarjenih predpomnilnikov, navideznih okolij ali datotek `.env` datotek (ki jih Git v celoti prezre).
+- Ne objavljajte ustvarjenih predpomnilnikov, navideznih okolij ali `.env` datotek (vse je izključeno iz sledenja z git).
 
 ## Kam umestiti posamezne spremembe
 
-| Sprememba | Mesto |
+| Sprememba | Lokacija |
 |--------|----------|
-| Zgodba tečaja / besedilo lekcije | `lesson-*/README.md` (samo v izvornih datotekah — nikoli `translations/`) |
-| Izvedljiva koda | `lesson-*/**.py`, `setup_vector_store.py` |
-| Odvisnosti | `requirements.txt` datoteke (ohranite zaklenjene različice). Dependabot tedensko odpira združene posodobitve; združite jih samo, če potek dela za preverjanje tečaja uspe |
-| Dokumentacija spremenljivk okolja | `.env.example`, na ravni lekcije `.env.example` |
-| CI / statična preverjanja | `.github/workflows/` |
-| Znanja tečaja za pomočnike umetne inteligence | `.github/skills/` |
+| Vsebina tečaja / besedilo lekcij | `lesson-*/README.md` (samo izvorno – nikoli `translations/`) |
+| Izvajalna koda | `lesson-*/**.py`, `setup_vector_store.py` |
+| Odvisnosti | `requirements.txt` datoteke (različice naj ostanejo zaklenjene). Dependabot vsak teden odpre združene predloge posodobitev; združite jih samo, če potek preverjanja tečaja uspe |
+| Dokumentacija okoljskih spremenljivk | `.env.example`, na ravni lekcije `.env.example` |
+| CI / statična vrata | `.github/workflows/` |
+| Veščine tečaja za pomočnike UI | `.github/skills/` |
 
 ---
 

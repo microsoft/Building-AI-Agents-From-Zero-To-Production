@@ -1,17 +1,17 @@
-# DI agentų kūrimas nuo pradžių iki parengimo naudoti
+# Dirbtinio intelekto agentų kūrimas: nuo nulio iki gamybinės aplinkos
 
-![DI agentų kūrimas nuo pradžių iki parengimo naudoti](../../translated_images/lt/repo-thumbnail.083b24afed61b6dd.webp)
+![Dirbtinio intelekto agentų kūrimas: nuo nulio iki gamybinės aplinkos](../../translated_images/lt/repo-thumbnail.083b24afed61b6dd.webp)
 
-### 🌐 Palaikymas keliomis kalbomis
+### 🌐 Palaikomos įvairios kalbos
 
-#### Vertimus prižiūri [Co-op Translator](https://github.com/Azure/co-op-translator)
+#### Vertimus prižiūri [„Co-op Translator“](https://github.com/Azure/co-op-translator)
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
-[Arabų](../ar/README.md) | [Bengalų](../bn/README.md) | [Bulgarų](../bg/README.md) | [Birmiečių (Mianmaras)](../my/README.md) | [Kinų (Supaprastintoji)](../zh-CN/README.md) | [Kinų (Tradicinė, Honkongas)](../zh-HK/README.md) | [Kinų (Tradicinė, Makao)](../zh-MO/README.md) | [Kinų (Tradicinė, Taivanas)](../zh-TW/README.md) | [Kroatų](../hr/README.md) | [Čekų](../cs/README.md) | [Danų](../da/README.md) | [Olandų](../nl/README.md) | [Estų](../et/README.md) | [Suomių](../fi/README.md) | [Prancūzų](../fr/README.md) | [Vokiečių](../de/README.md) | [Graikų](../el/README.md) | [Hebrajų](../he/README.md) | [Hindi](../hi/README.md) | [Vengrų](../hu/README.md) | [Indoneziečių](../id/README.md) | [Italų](../it/README.md) | [Japonų](../ja/README.md) | [Kanadų](../kn/README.md) | [Khmerų](../km/README.md) | [Korėjiečių](../ko/README.md) | [Lietuvių](./README.md) | [Malajų](../ms/README.md) | [Malajalių](../ml/README.md) | [Maratų](../mr/README.md) | [Nepaliečių](../ne/README.md) | [Nigerijos pidžinas](../pcm/README.md) | [Norvegų](../no/README.md) | [Persų (Farsi)](../fa/README.md) | [Lenkų](../pl/README.md) | [Portugalų (Brazilija)](../pt-BR/README.md) | [Portugalų (Portugalija)](../pt-PT/README.md) | [Pandžabų (Gurmukhi)](../pa/README.md) | [Rumunų](../ro/README.md) | [Rusų](../ru/README.md) | [Serbų (Kirilica)](../sr/README.md) | [Slovakų](../sk/README.md) | [Slovėnų](../sl/README.md) | [Ispanų](../es/README.md) | [Suahilių](../sw/README.md) | [Švedų](../sv/README.md) | [Tagalų (Filipiniečių)](../tl/README.md) | [Tamilų](../ta/README.md) | [Telugų](../te/README.md) | [Tajų](../th/README.md) | [Turkų](../tr/README.md) | [Ukrainiečių](../uk/README.md) | [Urdu](../ur/README.md) | [Vietnamiečių](../vi/README.md)
+[Arabų](../ar/README.md) | [Bengalų](../bn/README.md) | [Bulgarų](../bg/README.md) | [Birmiečių (Mianmaro)](../my/README.md) | [Kinų (supaprastinta)](../zh-CN/README.md) | [Kinų (tradicinė, Honkongas)](../zh-HK/README.md) | [Kinų (tradicinė, Makao)](../zh-MO/README.md) | [Kinų (tradicinė, Taivanas)](../zh-TW/README.md) | [Kroatų](../hr/README.md) | [Čekų](../cs/README.md) | [Danų](../da/README.md) | [Olandų](../nl/README.md) | [Estų](../et/README.md) | [Suomių](../fi/README.md) | [Prancūzų](../fr/README.md) | [Vokiečių](../de/README.md) | [Graikų](../el/README.md) | [Hebrajų](../he/README.md) | [Hindi](../hi/README.md) | [Vengrų](../hu/README.md) | [Indoneziečių](../id/README.md) | [Italų](../it/README.md) | [Japonų](../ja/README.md) | [Kanadų](../kn/README.md) | [Khmerų](../km/README.md) | [Korėjiečių](../ko/README.md) | [Lietuvių](./README.md) | [Malajų](../ms/README.md) | [Malajalių](../ml/README.md) | [Maratų](../mr/README.md) | [Nepaliečių](../ne/README.md) | [Nigerijos pidžinų](../pcm/README.md) | [Norvegų](../no/README.md) | [Persų (Farsi)](../fa/README.md) | [Lenkų](../pl/README.md) | [Portugalų (Brazilija)](../pt-BR/README.md) | [Portugalų (Portugalija)](../pt-PT/README.md) | [Pandžabų (Gurmukhi)](../pa/README.md) | [Rumunų](../ro/README.md) | [Rusų](../ru/README.md) | [Serbų (kirilica)](../sr/README.md) | [Slovakų](../sk/README.md) | [Slovėnų](../sl/README.md) | [Ispanų](../es/README.md) | [Svahilių](../sw/README.md) | [Švedų](../sv/README.md) | [Tagalogų (Filipinų)](../tl/README.md) | [Tamilų](../ta/README.md) | [Telugų](../te/README.md) | [Tajų](../th/README.md) | [Turkų](../tr/README.md) | [Ukrainiečių](../uk/README.md) | [Urdu](../ur/README.md) | [Vietnamiečių](../vi/README.md)
 
-> **Klonuoti į vietinį kompiuterį?**
+> **Klonuoti vietoje?**
 >
-> Šioje saugykloje yra daugiau nei 50 vertimų į įvairias kalbas, todėl atsisiunčiamų duomenų kiekis gerokai išauga. Norėdami klonuoti saugyklą be vertimų, naudokite dalinį išsiregistravimą:
+> Šioje saugykloje yra daugiau nei 50 vertimų į įvairias kalbas, todėl atsisiuntimas gerokai padidėja. Jei norite klonuoti be vertimų, naudokite retąjį atsisiuntimą:
 >
 > **Bash / macOS / Linux:**
 > ```bash
@@ -27,158 +27,162 @@
 > git sparse-checkout set --no-cone "/*" "!translations" "!translated_images"
 > ```
 >
-> Taip gausite viską, ko reikia kursui užbaigti, ir atsisiuntimas bus gerokai spartesnis.
+> Taip atsisiųsite viską, ko reikia kursui užbaigti, ir tai padarysite gerokai greičiau.
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE END -->
 
-## Kursas, kuriame mokoma DI agentų kūrimo ir diegimo gyvavimo ciklo pagrindų
+## Kursas apie DI agentų kūrimo ciklo pagrindus
 
-[![GitHub licencija](https://img.shields.io/github/license/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](./LICENSE)
-[![GitHub bendradarbiai](https://img.shields.io/github/contributors/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/graphs/contributors/?WT.mc_id=academic-105485-koreyst)
-[![GitHub problemos](https://img.shields.io/github/issues/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/issues/?WT.mc_id=academic-105485-koreyst)
-[![GitHub ištraukimo užklausos](https://img.shields.io/github/issues-pr/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/pulls/?WT.mc_id=academic-105485-koreyst)
-[![Kviečiame teikti ištraukimo užklausas](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com?WT.mc_id=academic-105485-koreyst)
+[![„GitHub“ licencija](https://img.shields.io/github/license/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](./LICENSE)
+[![„GitHub“ bendradarbiai](https://img.shields.io/github/contributors/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/graphs/contributors/?WT.mc_id=academic-105485-koreyst)
+[![„GitHub“ problemos](https://img.shields.io/github/issues/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/issues/?WT.mc_id=academic-105485-koreyst)
+[![„GitHub“ užklausos įtraukti pakeitimus](https://img.shields.io/github/issues-pr/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/pulls/?WT.mc_id=academic-105485-koreyst)
+[![Laukiame užklausų įtraukti pakeitimus](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com?WT.mc_id=academic-105485-koreyst)
 
-[Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6)
+[„Microsoft Foundry“ „Discord“](https://discord.gg/Kuaw3ktsu6)
 
-## 🌱 Pradžia
+## 🌱 Darbo pradžia
 
-Šį kursą sudaro pamokos, kuriose aptariami DI agentų kūrimo ir diegimo pagrindai.
+Šiame kurse pateikiamos pamokos apie DI agentų kūrimo ir diegimo pagrindus.
 
-Kiekviena pamoka grindžiama ankstesne, todėl rekomenduojame pradėti nuo pradžių ir nuosekliai pereiti visą kursą.
+Kiekviena pamoka grindžiama ankstesne, todėl rekomenduojame pradėti nuo pradžių ir nuosekliai pereiti iki galo.
 
-Jei norite daugiau sužinoti apie DI agentus, galite peržiūrėti [Kursą „DI agentai pradedantiesiems“](https://aka.ms/ai-agents-beginners).
+Jei norite daugiau sužinoti apie DI agentus, peržiūrėkite [DI agentų pradedantiesiems kursą](https://aka.ms/ai-agents-beginners).
 
 ### Susipažinkite su kitais besimokančiaisiais ir gaukite atsakymus į klausimus
 
-Jei įstrigote arba turite klausimų apie DI agentų kūrimą, prisijunkite prie specialaus mūsų „Discord“ kanalo [Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6).
+Jei užstrigote arba turite klausimų apie DI agentų kūrimą, prisijunkite prie specialaus „Discord“ kanalo, esančio [„Microsoft Foundry“ „Discord“ serveryje](https://discord.gg/Kuaw3ktsu6).
 
 ### Ko jums reikės
 
-1 ir 5 pamokose daugiausia dėmesio skiriama projektavimo ir parengimo naudoti sprendimams. Kitose pamokose pateikiami vykdomi pavyzdžiai. Galite [sukurti šios saugyklos šaką](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/fork) ir turėti savo kopiją.
+1 ir 5 pamokose daugiausia dėmesio skiriama projektavimo ir gamybinės aplinkos sprendimams. Kitose pamokose pateikiami paleidžiami pavyzdžiai. Galite [sukurti šios saugyklos išsišakojimą](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/fork) ir turėti savo kopiją.
 
-Šiame kurse šiuo metu naudojama:
+Šiuo metu šiame kurse naudojama:
 
-- [Microsoft Agent Framework (MAF)](https://learn.microsoft.com/agent-framework/overview/)
-- [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) — projektas su įdiegtu **GPT-5 serijos** modeliu (pavyzdžiui, `gpt-5.1`). Nenaudokite **nepalaikomų** GPT-4o / ir GPT-4.1 modelių.
-- [Azure CLI](https://learn.microsoft.com/cli/azure/authenticate-azure-cli?view=azure-cli-latest) — prieš paleisdami bet kurį pavyzdį prisijunkite naudodami `az login` paskyrą
-- **Python 3.12 arba naujesnė versija**
+- [„Microsoft Agent Framework“ (MAF)](https://learn.microsoft.com/agent-framework/overview/)
+- [„Microsoft Foundry“](https://azure.microsoft.com/en-us/products/ai-foundry) — projektą su įdiegtu **GPT-5 serijos** modeliu (pavyzdžiui `gpt-5.1`). Nenaudokite **nebenaudojamų** GPT-4o / ir GPT-4.1 modelių.
+- [„Azure CLI“](https://learn.microsoft.com/cli/azure/authenticate-azure-cli?view=azure-cli-latest) — prisijunkite naudodami `az login` prieš paleisdami bet kurį pavyzdį
+- **„Python“ 3.12 arba naujesnę versiją**
 
 Prieš pradėdami įsitikinkite, kad turite prieigą prie šių paslaugų.
 
-**Modelio gyvavimo ciklas:** Foundry modeliai nebenaudojami pagal paskelbtą grafiką. 2026 m. gruodžio 10 d. „Microsoft Learn“ nurodo, kad `gpt-5-codex` (kodavimo agento modelis) bus nebepalaikomas nuo **2027 m. kovo 17 d.** o `gpt-5.1` nuo **2027 m. liepos 13 d.**; naujesni GPT-5 ir GPT-6 modeliai paprastai jau yra pasiekiami. Dauguma tekstinių agentų pavyzdžių diegimo pavadinimą nuskaito iš aplinkos kintamojo, pavyzdžiui, `FOUNDRY_MODEL`, `FOUNDRY_CODING_MODEL` arba `MODEL_DEPLOYMENT`; kai kuriems pavyzdžiams jis būtinas, o kiti naudoja numatytąją reikšmę. Norėdami pereiti prie naujesnio modelio, jį įdiekite ir pakeiskite pavyzdžio kintamojo arba išsaugoto agento konfigūracijos reikšmę. Kai kuriuose aprašuose modelis nurodytas tiesiogiai, įskaitant 8 pamokos `azure.yaml`. Prieš pradėdami patikrinkite [modelių nebenaudojimo grafiką](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule) . Kas savaitę vykdomas CI patikrinimas įspėja, kai šiame kurse nurodytas modelis artėja prie nebenaudojimo datos.
+**Modelių gyvavimo ciklas:** „Foundry“ modeliai nebenaudojami pagal paskelbtą tvarkaraštį. 2026 m. gruodžio 10 d. „Microsoft Learn“ nurodo, kad `gpt-5-codex` (kodavimo agento modelis) bus nebenaudojamas **2027 m. kovo 17 d.** o `gpt-5.1` — **2027 m. liepos 13 d.**; naujesni GPT-5 ir GPT-6 modeliai yra visuotinai prieinami. Daugumoje tekstinių agentų pavyzdžių diegimo pavadinimas nuskaitomas iš aplinkos kintamojo, pavyzdžiui, `FOUNDRY_MODEL`, `FOUNDRY_CODING_MODEL` arba `MODEL_DEPLOYMENT`; kai kuriems pavyzdžiams jis būtinas, o kiti naudoja numatytąją reikšmę. Norėdami pereiti prie naujesnio modelio, jį įdiekite ir pakeiskite pavyzdžio kintamąjį arba išsaugotą agento konfigūraciją. Kai kuriuose manifestuose modelis nurodomas tiesiogiai, įskaitant 8 pamokos `azure.yaml`. Prieš pradėdami peržiūrėkite [modelių nebenaudojimo tvarkaraštį](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule) . Kas savaitę vykdomas CI patikrinimas įspėja, kai vienas iš kurse nurodytų modelių artėja prie nebenaudojimo datos.
 
-### Kūrimas konteineryje
+### Kurkite kūrimo konteineryje
 
-Konfigūracija [devcontainer](../../.devcontainer/devcontainer.json) suteikia Python 3.12,
-Node.js 22, Azure CLI, Azure Developer CLI (`azd`), Docker CLI ir Python bei Bicep
-plėtinius, skirtus VS Code. Ji taip pat veikia su GitHub Codespaces.
+Šioje [kūrimo konteinerio konfigūracijoje](../../.devcontainer/devcontainer.json) naudojamas viešas
+`mcr.microsoft.com/devcontainers/python:3-3.12-bookworm` atvaizdas, kuriame yra „Python“ 3.12,
+„Node.js“ 22, „Azure CLI“, „Azure Developer CLI“ (`azd`), „Docker CLI“ ir „Python“ bei „Bicep“
+„VS Code“ plėtiniai. Jis taip pat veikia „GitHub Codespaces“. `3-` prefiksas nurodo pagrindinę
+atvaizdo versiją; `3.12` nurodo „Python“ versiją, naudojamą kurso CI.
+Norint nustatyti konteinerį, nereikia privačios registrų saugyklos ar prisijungti prie „Azure“.
 
-1. Vietiniam kūrimui įdiekite Docker Desktop (arba kitą su Docker suderinamą vykdymo aplinką) ir VS Code **Dev Containers** plėtinį, tada paleiskite Docker.
-2. Atidarykite šią saugyklą VS Code ir paleiskite komandą **Dev Containers: Reopen in Container** iš komandų paletės arba sukurkite šiai saugyklai skirtą Codespace.
-3. Palaukite, kol sąranka įdiegs šakninio katalogo Python reikalavimus į `/home/vscode/.venvs/course`, kuris automatiškai parenkamas Python ir naujiems terminalams. Neaktyvinkite virtualiosios aplinkos, sukurtos pagrindinėje operacinėje sistemoje.
-4. Šakniniame kataloge sukurkite failą `.env` iš [`.env.example`](../../.env.example), išsaugodami esamas reikšmes, ir įrašykite savo Microsoft Foundry projekto bei modelio nustatymus.
-5. Konteinerio terminale prisijunkite naudodami `az login --use-device-code`. Diegimo pamokoms taip pat paleiskite `azd auth login --use-device-code`.
+1. Norėdami kurti vietoje, įdiekite „Docker Desktop“ (arba kitą su „Docker“ suderinamą vykdymo aplinką) ir „VS Code“ plėtinį **„Dev Containers“** , tada paleiskite „Docker“.
+2. Atidarykite šią saugyklą „VS Code“ ir paleiskite komandą **„Dev Containers: Reopen in Container“** iš komandų paletės arba sukurkite šiai saugyklai skirtą „Codespace“.
+3. Palaukite, kol sąranka įdiegs pagrindiniame kataloge esančias „Python“ priklausomybes į `/home/vscode/.venvs/course`, kuris automatiškai parenkamas „Python“ ir naujiems terminalams. Neaktyvinkite virtualiosios aplinkos, sukurtos pagrindinėje operacinėje sistemoje.
+4. Pagrindiniame kataloge sukurkite `.env` iš [`.env.example`](../../.env.example), išsaugodami visas esamas reikšmes, ir užpildykite „Microsoft Foundry“ projekto bei modelio nuostatas.
+5. Konteinerio terminale prisijunkite naudodami `az login --use-device-code`. Diegimo pamokose taip pat vykdykite `azd auth login --use-device-code`.
 
-Vykdykite pamokų instrukcijas, kad paleistumėte pavyzdžius. DevUI prievadai **8090-8096**, A2A
-serverio prievadas **9000**, ir ChatKit prievadai **3000** bei **8001** persiunčiami automatiškai.
-Konteinerio sąrankos metu agentai nepaleidžiami, o Azure ištekliai nesukuriami.
+Vykdykite pamokos instrukcijas, kad paleistumėte pavyzdžius. „DevUI“ prievadai **8090-8096**, A2A
+serverio prievadas **9000**, ir „ChatKit“ prievadai **3000** bei **8001** peradresuojami automatiškai.
+Konteinerio sąrankos metu agentai nepaleidžiami ir „Azure“ ištekliai nesukuriami.
 
-4 pamokai reikia papildomų vidinės programos, priglobto agento ir sąsajos priklausomybių. Vadovaukitės jos
-[sąrankos instrukcijomis](./lesson-4-agentdeployment/README.md), naudodami atskiras
-virtualiąsias aplinkas Python komponentams, kad kiekvienas naudotų savo priklausomybes.
-Įdiekite sąsajos paketus komanda `npm ci`
+4 pamokai reikia papildomų vidinės sistemos, talpinamų agentų ir sąsajos priklausomybių. Vadovaukitės jos
+[sąrankos instrukcijomis](./lesson-4-agentdeployment/README.md), „Python“ komponentams naudodami atskiras
+virtualiąsias aplinkas, kad kiekvienas komponentas naudotų savo priklausomybes.
+Įdiekite sąsajos paketus naudodami `npm ci`
 iš jos sąsajos katalogo.
 
-Kūrimo konteinerio Python 3.12 gali vykdyti kurso pavyzdžius ir ChatKit. Tačiau pačiai
-priglobtai vykdymo aplinkai naudokite jos Python 3.13 Dockerfile arba pamokos `azd` šaltinio
-diegimą; abiem atvejais vykdymo aplinka parenkama atskirai nuo kūrimo konteinerio.
+Kūrimo konteinerio „Python“ 3.12 versija tinka kurso pavyzdžiams ir „ChatKit“ paleisti. Tačiau pačiai
+talpinamai vykdymo aplinkai naudokite jos „Python“ 3.13 „Dockerfile“ arba pamokos `azd` šaltinio
+diegimą; abiem atvejais vykdymo aplinka pasirenkama nepriklausomai nuo kūrimo konteinerio.
 
-Jei naudojate naršyklėje veikiančią GitHub Codespaces aplinką, paleiskite sąsają iš to katalogo
-aiškiai leisdami jos persiųstą pagrindinio kompiuterio vardą, vykdydami
+Naudodami naršyklėje veikiančią „GitHub Codespaces“ aplinką, paleiskite sąsają iš to katalogo
+aiškiai nurodę jai leidžiamą peradresuotą pagrindinio kompiuterio vardą, vykdydami
 `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS="${CODESPACE_NAME}-3000.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}" npm run dev`.
 
-Konteineris gali pasiekti pagrindinio kompiuterio Docker tarnybą, kad galėtų kurti 4 pamokos atvaizdus. Atidarykite tik
-patikimas saugyklas, nes prieiga prie Docker suteikia galimybę valdyti pagrindinio kompiuterio tarnybą.
-Azure kredencialai iš pagrindinio kompiuterio neįkeliami; prisijunkite konteineryje iš naujo
-jį atkūrę. Esami `.env` failai konteinerio sąrankos metu niekada neperrašomi.
+Kūrimo konteineris gali pasiekti pagrindinio kompiuterio „Docker“ demoną ir kurti 4 pamokos atvaizdus. Atidarykite tik
+patikimas saugyklas, nes prieiga prie „Docker“ suteikia galimybę valdyti pagrindinio kompiuterio demoną.
+„Azure“ kredencialai iš pagrindinio kompiuterio neįkeliami; po konteinerio atkūrimo prisijunkite iš naujo
+jame. Esami `.env` failai konteinerio sąrankos metu niekada neperrašomi.
 
-> **💰 Išlaidos ir išteklių valymas.** Praktinėse pamokose sukuriami tikri Azure ištekliai – Microsoft Foundry
-> projektas, modelio diegimas, vektorių saugykla ir (4–6 pamokose) priglobti agentai ir įrankių rinkiniai.
+> **💰 Išlaidos ir išteklių išvalymas.** Praktinių pamokų metu sukuriami tikri „Azure“ ištekliai — „Microsoft Foundry“
+> projektas, modelio diegimas, vektorių saugykla ir (4–6 pamokose) talpinami agentai bei įrankių rinkiniai.
 > Kol šie ištekliai egzistuoja, jie gali kainuoti. Baigę pamoką arba visą kursą, ištrinkite
-> nebereikalingus išteklius. Paprasčiausia viską įtraukti į atskirą išteklių
-> grupę ir baigus darbą ištrinti visą grupę:
+> nebereikalingus išteklius. Paprasčiausia viską sudėti į atskirą išteklių
+> grupę ir baigus ją ištrinti:
 >
 > ```bash
 > az group delete --name <your-resource-group> --yes --no-wait
 > ```
 >
-> Taip pat galite atskirai ištrinti agentus, vektorių saugyklas ir įrankių rinkinius Foundry portale.
+> Taip pat galite atskirai ištrinti agentus, vektorių saugyklas ir įrankių rinkinius „Foundry“ portale.
 
-> **Pastaba apie modelius.** Šiame kurse visi modeliai teikiami per **Microsoft Foundry**. ; čia **nenaudojami**
-> 2026 m. liepos 30 d. *nebenaudojami*, GitHub Models **modeliai** — Microsoft Foundry yra
-> oficialus perkėlimo būdas. Jei turite senesnio kodo, kuris naudoja GitHub Models, nurodykite Foundry
+> **Pastaba apie modelius.** Šiame kurse visi modeliai teikiami per **„Microsoft Foundry“.**. Jame **nenaudojami**
+> „GitHub Models“, *kurie*, buvo nebenaudojami nuo **2026 m. liepos 30 d.** — oficialus perėjimo būdas yra „Microsoft Foundry“.
+> Jei turite senesnio kodo, kuris iškviečia „GitHub Models“, nurodykite vietoj jo „Foundry“
 > modelio diegimą.
 
 Pradėkite nuo temos [Agento tipo pasirinkimas](./lesson-1-agent-design/README.md#choosing-an-agent-type)
-ir palyginkite Foundry raginimo bei priglobtus agentus, Microsoft Copilot vykdymo aplinką **(— peržiūros versiją —)** Foundry aplinkoje ir Microsoft 365 Copilot agentus. Kurse „Developer Onboarding Agent“
-logika lieka jūsų kode, o Foundry pasirūpina jo priglobimu gamybinėje aplinkoje.
-Norėdami pamatyti kodo skirtumus, paleiskite
+, kad palygintumėte „Foundry“ raginimais pagrįstus ir talpinamus agentus, „Microsoft Copilot“ vykdymo aplinką **((peržiūros versiją))** „Microsoft“
+„Foundry“ platformoje ir „Microsoft 365 Copilot“ agentus. Kurse „Developer Onboarding Agent“
+logika išlieka jūsų kode, o „Foundry“ valdo jo talpinimą gamybinėje aplinkoje.
 
-išsaugoto raginimo agento ir valdomos vykdymo aplinkos laboratorinį darbą [. Numatytoji raginimo agento versija pateikia įvedimo į darbą kontrolinį sąrašą. Vykdymo aplinkos pavyzdyje jis išsaugomas pokalbio darbo srityje ir perskaitomas kitame etape. Naudokite](./lesson-2-agent-development/saved-agents/README.md)4 pamoką [jei norite, kad Foundry vykdytų jūsų Python procesą. Prieš pasirinkdami modelį, įrankį ar peržiūros vykdymo aplinką, patikrinkite](./lesson-4-agentdeployment/README.md) Foundry pasiekiamumo lentelę [.](https://learn.microsoft.com/azure/foundry/agents/concepts/limits-quotas-regions) prieš pasirinkdami modelį, įrankį ar peržiūros vykdymo aplinką.
+Norėdami pamatyti kodo skirtumus, paleiskite [išsaugoto raginimu pagrįsto agento ir valdomos vykdymo aplinkos laboratorinį darbą](./lesson-2-agent-development/saved-agents/README.md). Numatytoji raginimu pagrįsto agento versija pateikia įvadinį kontrolinį sąrašą. Vykdymo aplinkos pavyzdyje jis išsaugomas pokalbio darbo srityje ir nuskaitomas per kitą ėjimą. Naudokite [4 pamoką](./lesson-4-agentdeployment/README.md) vietoj to, jei norite, kad „Foundry“ paleistų jūsų „Python“ procesą. Prieš pasirinkdami modelį, įrankį ar peržiūros versijos vykdymo aplinką, patikrinkite [„Foundry“ prieinamumo lentelę](https://learn.microsoft.com/azure/foundry/agents/concepts/limits-quotas-regions) .
 
 ## 🗃️ Pamokos
 
-| **Pamoka**         | **Aprašas**                                                                                  |
+| **Pamoka**         | **Aprašymas**                                                                                  |
 |--------------------|--------------------------------------------------------------------------------------------------|
-| [Agentų projektavimas](./lesson-1-agent-design/README.md)       | Įvadas į mūsų „Developer Onboarding“ agento panaudojimo atvejį ir veiksmingų agentų projektavimą  |
-| [Agentų kūrimas](./lesson-2-agent-development/README.md)  | Naudodami Microsoft Agent Framework (MAF)sukurkite specializuotų agentų rinkinį, padedantį naujiems kūrėjams pradėti dirbti.       |
-| [Agentų vertinimas](./lesson-3-agent-evals/README.md)  | Naudodami Microsoft Foundry išsiaiškinkite, kaip veikia mūsų DI agentai ir kaip juos patobulinti. |
-| [Agentų diegimas](./lesson-4-agentdeployment/README.md)   | Naudodami Microsoft Foundry priglobtus agentus ir OpenAI ChatKit sužinokite, kaip įdiegti DI agentą gamybinėje aplinkoje.       |
-| [Gamybinėje aplinkoje priglobti agentai](./lesson-5-hosted-agents-production/README.md)   | Parenkite priglobtą agentą darbui įmonės gamybinėje aplinkoje: priglobti agentai ir galimybių pagrindiniai kompiuteriai, nuosava saugykla, atmintis ir valdymas.       |
-| [Microsoft Toolbox](./lesson-6-toolbox/README.md)   | Apibrėžkite įrankius vieną kartą ir valdykite juos centralizuotai: sukurkite įrankių rinkinį, naudokite jį agentui per vieną MCP galinį punktą ir saugiai versijuokite įrankius.       |
-| [Daugiagentės sistemos ir A2A](./lesson-7-multi-agent-a2a/README.md)   | Kurti agentus kaip tinklo paslaugas: pateikti agentą per atvirą Agent-to-Agent (A2A) protokolą ir naudoti nuotolinį agentą kaip lygiavertį.       |
-| [Priglobti agentai jūsų AKS klasteryje (Peržiūros versija)](./lesson-8-hosted-agents-on-aks/README.md)   | Paleiskite priglobtą agentą jūsų valdomame Kubernetes klasteryje: naudokite savo AKS klasterį, bendrą veikimo modelį, išankstinį klasterio patikrinimą ir diegimo instrukciją.       |
-| [Agentų optimizavimo įrankis (Peržiūros versija)](./lesson-9-agent-optimizer/README.md)   | Tobulinkite agentą naudodami vertinimu pagrįstą ciklą: įvertinkite pradinę versiją, leiskite Agent Optimizer pasiūlyti kandidatus, tada peržiūrėkite ir pritaikykite geriausią variantą.       |
-| [Rutinos (Peržiūros versija)](./lesson-10-routines/README.md)   | Paleiskite agentą pagal tvarkaraštį arba įvykus įvykiui, peržiūrėkite vykdymų istoriją ir ištrinkite rutinas, kad jos nebešvaistytų žetonų.       |
-| [Balso agentai](./lesson-11-voice-agents/README.md)   | Suteikite agentui balsą: sukurkite valdomą balso agentą, kalbėkite su juo iš Python aplinkos be mikrofono ir susipažinkite su įvykių eiga, delsa bei sauga.       |
-| [Stebėsena produkcinėje aplinkoje](./lesson-12-production-monitoring/README.md)   | Prižiūrėkite agentą po paleidimo: siųskite pėdsakus į Application Insights, pateikite jų užklausas naudodami KQL ir vertinkite tiesioginį srautą nuolatiniu vertinimu (peržiūros versija).       |
-| [CI/Agentų CD](./lesson-13-agent-cicd/README.md)   | Apsaugokite agentus nuo regresijų: vykdykite vertinimus ir dūmų testus GitHub Actions aplinkoje ir perkelkite patikrintą versiją į produkcinę aplinką.       |
-| [Atmintis ir įgūdžiai (Peržiūros versija)](./lesson-14-memory-and-skills/README.md)   | Suteikite agentui ilgalaikę atmintį visuose pokalbiuose ir supakuokite pakartotinai naudojamus, versijuojamus įgūdžius, kuriuos galite priskirti agentams.       |
+| [Agentų projektavimas](./lesson-1-agent-design/README.md)       | Įvadas į „Developer Onboarding“ agento naudojimo atvejį ir efektyvių agentų projektavimą  |
+| [Agentų kūrimas](./lesson-2-agent-development/README.md)  | Naudodami „Microsoft Agent Framework“ (MAF)sukurkite specializuotų agentų rinkinį, padedantį naujiems kūrėjams pradėti darbą.       |
+| [Agentų vertinimas](./lesson-3-agent-evals/README.md)  | Naudodami „Microsoft Foundry“ sužinokite, kaip veikia mūsų DI agentai ir kaip juos patobulinti. |
+| [Agentų diegimas](./lesson-4-agentdeployment/README.md)   | Sužinokite, kaip „Microsoft Foundry“ talpinamus agentus ir „OpenAI ChatKit“ naudoti DI agentui gamybinėje aplinkoje diegti.       |
+| [Gamybinėje aplinkoje talpinami agentai](./lesson-5-hosted-agents-production/README.md)   | Paruoškite talpinamą agentą įmonės gamybinei aplinkai: talpinami agentai ir galimybių prieglobos, nuosava saugykla, atmintis ir valdymas.       |
+| [„Microsoft“ įrankių rinkinys](./lesson-6-toolbox/README.md)   | Apibrėžkite įrankius vieną kartą ir valdykite juos centralizuotai: sukurkite įrankių rinkinį, naudokite jį iš agento per vieną MCP galinį punktą ir saugiai versijuokite įrankius.       |
+| [Keli agentai ir A2A](./lesson-7-multi-agent-a2a/README.md)   | Sujunkite agentus kaip tinkle veikiančias paslaugas: pateikite agentą per atvirąjį „Agent-to-Agent“ (A2A) protokolą ir naudokite nuotolinį agentą kaip lygiavertį.       |
+| [Priglobti agentai jūsų AKS aplinkoje (Peržiūra)](./lesson-8-hosted-agents-on-aks/README.md)   | Paleiskite priglobtą agentą jūsų valdomame „Kubernetes“ klasteryje: naudokite savo AKS, bendrą veikimo modelį, išankstinį klasterio patikrinimą ir diegimo instrukcijas.       |
+| [Agentų optimizavimo priemonė (Peržiūra)](./lesson-9-agent-optimizer/README.md)   | Tobulinkite agentą naudodami vertinimu pagrįstą ciklą: įvertinkite pradinę versiją, leiskite agentų optimizavimo priemonei pasiūlyti variantus, tada peržiūrėkite ir pritaikykite geriausią.       |
+| [Procedūros (Peržiūra)](./lesson-10-routines/README.md)   | Paleiskite agentą pagal tvarkaraštį arba reaguodami į įvykį, peržiūrėkite vykdymų istoriją ir panaikinkite procedūras, kad jos nebenaudotų žetonų.       |
+| [Balso agentai](./lesson-11-voice-agents/README.md)   | Suteikite agentui balsą: sukurkite valdomą balso agentą, kalbėkite su juo naudodami „Python“ be mikrofono, aptarkite įvykių srautą, delsą ir saugą.       |
+| [Gamybinės aplinkos stebėjimas](./lesson-12-production-monitoring/README.md)   | Prižiūrėkite agentą po paleidimo: siųskite sekimo duomenis į „Application Insights“, pateikite jų užklausas naudodami KQL ir vertinkite tiesioginį srautą nuolatiniu vertinimu (peržiūra).       |
+| [CI/Agentų CD](./lesson-13-agent-cicd/README.md)   | Apsaugokite agentus nuo regresijų: vykdykite vertinimus ir dūmų testus „GitHub Actions“ aplinkoje, tada perkelkite patikrintą versiją į gamybinę aplinką.       |
+| [Atmintis ir įgūdžiai (Peržiūra)](./lesson-14-memory-and-skills/README.md)   | Suteikite agentui ilgalaikę atmintį įvairiems pokalbiams ir sukurkite pakartotinai naudojamus, versijuojamus įgūdžius, kuriuos galėsite priskirti agentams.       |
 
 
 ## Pavyzdžių tikrinimas
 
-Kurso [tikrinimo darbo eiga](../../.github/workflows/smoke-test-hosted-agent.yml) vykdoma kuriant ištraukimo užklausas, siunčiant pakeitimus į `main`ir kas savaitę. Savaitinis vykdymas aptinka pokyčius už šios saugyklos ribų, įskaitant priklausomybes, naujas azd arba Foundry plėtinio versijas ir perkeltą dokumentaciją. Šioms užduotims reikia tinklo prieigos paketams įdiegti, tačiau **nereikia Azure paskyros, modelio diegimo, PAT ar tikros `.env`**.
+Ši [kurso tikrinimo darbo eiga](../../.github/workflows/smoke-test-hosted-agent.yml) vykdoma pateikus pull request, atliekant pakeitimus į `main`ir kas savaitę. Savaitinis vykdymas aptinka pakeitimus, įvykusius už šios saugyklos ribų, įskaitant priklausomybes, naujus „azd“ arba „Foundry“ plėtinių leidimus ir pasikeitusią dokumentaciją. Šioms užduotims reikia tinklo prieigos paketams įdiegti, tačiau **nereikia „Azure“ paskyros, modelio diegimo, PAT ar tikros `.env`**.
 
-| Tikrinimas | Paleidimas vietoje |
+| Patikra | Atkūrimas vietoje |
 | --- | --- |
-| Python pavyzdžių veikimas ir SDK suderinamumas | Naudokite **atskirą virtualiąją aplinką** saugyklos šakniniame kataloge (Python 3.12), `lesson-4-agentdeployment/hosted-agent` (3.13, atitinkančią vykdymo aplinką), ir `lesson-4-agentdeployment/chatkit-server` (3.12). Kiekvienoje jų paleiskite `python -m pip install -r requirements.txt`, `python -m pip check`, tada `python -m unittest discover -v -s tests`. |
-| Saugyklos sutartys | Šakninių testų rinkinio dalis (`tests/test_repository_contracts.py`). Tikrinimas nepraeina, jei azd apraše nurodomas neegzistuojantis įvesties taškas, Dockerfile arba projekto aplankas, nuskaitomas nedokumentuotas kintamasis arba yra testų rinkinys, kurio CI nevykdo. Taip pat šaltinio failuose ieškoma nebenaudojamų modelių, senųjų klientų ir realių identifikatorių ar slaptų duomenų. |
-| ChatKit sąsaja | Iš `lesson-4-agentdeployment/chatkit-server/frontend`, paleiskite `npm ci` ir `npm run build` naudodami Node.js 22. |
-| Diegimo paketų kūrimas | CI sukompiliuoja pasirenkamą registro Bicep kodą, sukuria 4 pamokos priglobto agento ir 8 pamokos AKS agento Docker atvaizdus pagal nurodytas priklausomybių versijas ir patikrina `/readiness` kiekviename iš jų. Vykdoma `azd ai agent doctor --local-only` su nepasiekiamu testavimo galiniu punktu kiekviename `azure.yaml` kurse esančiame (priglobtame, valdomame testavimo karkase ir [AKS priglobtame](./lesson-8-hosted-agents-on-aks/README.md) šiuo metu). Ištraukimo užklausose naudojamos nurodytos azd ir plėtinio versijos (`.github/azd-extensions.txt`); savaitinio vykdymo metu taip pat įdiegiamos naujausios versijos naudojant `azd ext install microsoft.foundry`. Agentas nediegiamas. |
-| Darbo eigos sintaksė | CI vykdo actionlint kurso darbo eigai ir 13 pamokos diegimo bei vertinimo šablonams patikrinti. Vietoje paleiskite `go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 .github/workflows/*.yml lesson-13-agent-cicd/workflows/*.yml`. |
-| Dokumentuotos azd komandos | `python .github/scripts/check_azd_docs.py` tikrina Markdown pavyzdžius ir GitHub Actions `run:` blokus ir pateikia klaidą, jei `azd` komandos, jos poaibio komandos arba parinkties nėra įdiegtoje CLI. Paleiskite tai įdiegę plėtinius, nurodytus `.github/azd-extensions.txt`; prisijungti nereikia. |
-| Modelio gyvavimo ciklas | Savaitinio vykdymo metu `python .github/scripts/check_model_lifecycle.py` palygina kiekvieną šaltiniuose minimą modelį su [Learn modelių nutraukimo tvarkaraščiu](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule). Įspėjama likus 180 dienų iki nutraukimo, o likus 60 dienų pateikiama klaida. |
-| Dokumentacija ir sintaksė | CI sukompiliuoja sekamus Python failus ir patikrina vietinius kelius, inkarus bei viešas nuorodas šaltinio Markdown dokumentuose. Sugeneruoti vertimai neredaguojami. |
+| „Python“ pavyzdžių veikimas ir SDK suderinamumas | Naudokite **atskirą virtualiąją aplinką** saugyklos šakniniame kataloge („Python 3.12“), `lesson-4-agentdeployment/hosted-agent` („Python 3.13“, atitinkančią vykdymo aplinką)ir `lesson-4-agentdeployment/chatkit-server` (3.12). Kiekvienoje aplinkoje paleiskite `python -m pip install -r requirements.txt`, `python -m pip check`tada `python -m unittest discover -v -s tests`. |
+| Kūrimo konteineris | CI sukuria visą `.devcontainer` konfigūraciją, įskaitant jos funkcijas ir `postCreateCommand`, tada vykdo `python -m pip check` ir šakninio katalogo testų rinkinį kaip `vscode` kurso virtualiojoje aplinkoje. Norėdami tai atkurti, iš naujo sukurkite kūrimo konteinerį „VS Code“ arba „Codespaces“ aplinkoje ir paleiskite šias patikras jo terminale. Saugyklos sutarties testams taip pat reikia, kad „Python“ versija atitiktų kurso CI matricą. |
+| Saugyklos sutartys | Šakninio testų rinkinio dalis (`tests/test_repository_contracts.py`). Testas nepavyksta, jei „azd“ apibrėžtyje nurodomas neegzistuojantis įvesties taškas, „Dockerfile“ arba projekto aplankas, skaitomas nedokumentuotas kintamasis arba yra testų rinkinys, kurio CI nevykdo. Jis taip pat tikrina šaltinio failus, ar juose nėra nebenaudojamų modelių, senųjų klientų ir tikrų identifikatorių ar slaptų duomenų. |
+| „ChatKit“ sąsaja | Nuo `lesson-4-agentdeployment/chatkit-server/frontend`paleiskite `npm ci` ir `npm run build` su „Node.js 22“. |
+| Diegimo pakavimas | CI sukompiliuoja pasirinktinį registro „Bicep“, sukuria 4 pamokos priglobto agento ir 8 pamokos AKS agento „Docker“ atvaizdus pagal užfiksuotas priklausomybes ir patikrina `/readiness` kiekviename iš jų. Ji vykdo `azd ai agent doctor --local-only` su nepasiekiamu bandomuoju galiniu punktu kiekviename `azure.yaml` kurso (priglobtame, valdomame tikrinimo įrankyje ir [AKS priglobtame](./lesson-8-hosted-agents-on-aks/README.md) šiuo metu). Pull request naudoja užfiksuotas „azd“ ir plėtinių versijas (`.github/azd-extensions.txt`); savaitinis vykdymas taip pat įdiegia naujausias versijas naudodamas `azd ext install microsoft.foundry`. Agentas nediegiamas. |
+| Darbo eigos sintaksė | CI vykdo „actionlint“ kurso darbo eigai ir 13 pamokos diegimo bei vertinimo šablonams patikrinti. Vietoje paleiskite `go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 .github/workflows/*.yml lesson-13-agent-cicd/workflows/*.yml`. |
+| Dokumentuotų „azd“ komandų | `python .github/scripts/check_azd_docs.py` patikra peržiūri „Markdown“ pavyzdžius ir „GitHub Actions“ `run:` blokus ir nepavyksta, jei `azd` komandos, subkomandos ar vėliavėlės nėra įdiegtame CLI. Paleiskite ją įdiegę plėtinius, nurodytus `.github/azd-extensions.txt`; prisijungti nereikia. |
+| Modelio gyvavimo ciklas | Savaitinio vykdymo metu `python .github/scripts/check_model_lifecycle.py` palygina kiekvieną šaltiniuose nurodytą modelį su [„Learn“ modelių palaikymo nutraukimo tvarkaraščiu](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule). Įspėjama likus 180 dienų iki palaikymo nutraukimo, o likus 60 dienų testas nepavyksta. |
+| Dokumentacija ir sintaksė | CI kompiliuoja sekamus „Python“ failus ir tikrina vietinius kelius, inkarus bei viešąsias nuorodas šaltinio „Markdown“ failuose. Sugeneruoti vertimai neredaguojami. |
 
-**Kam reikalinga Azure:** Vietiniai patikrinimai negali nustatyti, ar modelis pasiekiamas jūsų regione, ar tapatybė gali skaityti jūsų duomenis ir ar agentas pateikia naudingą atsakymą. Norėdami atlikti **esamo** diegimo dūmų testą, paleiskite **Foundry kurso tikrinimas → Vykdyti darbo eigą** adresu `main`Pasirinkite `hosted`, `prompt`arba `harness` ir pateikite atitinkamo agento pavadinimą. Raginimo/testavimo karkaso patikra patikrina išsaugotą vykdymo aplinką, per agentui skirtą Responses galinį punktą išsiunčia raginimą, reikalauja užbaigto netuščio teksto ir išvalo pokalbį. Priglobto agento patikrai naudojami [4 pamokos dūmų testo atvejai](../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json). Nė viena užduotis agento nediegia.
+**Kam reikia „Azure“:** vietinėmis patikromis neįmanoma nustatyti, ar modelis pasiekiamas jūsų regione, ar tapatybė gali skaityti jūsų duomenis, ar agentas pateikia naudingą atsakymą. Norėdami atlikti dūmų testą su **esamu** dieginiu, paleiskite **„Foundry“ kurso tikrinimas → Vykdyti darbo eigą** puslapyje `main`Pasirinkite `hosted`, `prompt`arba `harness` ir nurodykite atitinkamo agento pavadinimą. Raginimo/tikrinimo priemonės patikra patvirtina išsaugotą vykdymo aplinką, siunčia raginimą per agentui skirtą „Responses“ galinį punktą, reikalauja užbaigto ir netuščio teksto, tada išvalo pokalbio duomenis. Priglobto agento patikroje naudojami [4 pamokos dūmų testų atvejai](../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json). Nė viena užduotis agento nediegia.
 
-Konfigūruokite saugyklos kintamąjį `FOUNDRY_PROJECT_ENDPOINT`ir slaptus duomenis `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` bei `AZURE_SUBSCRIPTION_ID` skirtai [GitHub tapatybei, federuotai per OIDC](https://learn.microsoft.com/azure/developer/github/connect-from-azure-openid-connect) su **Foundry User** prieiga prie bandomojo projekto. Už modelių ir įrankių iškvietimus gali būti taikomi mokesčiai. Kokybės vertinimui naudokite [3 pamoką](./lesson-3-agent-evals/README.md) ; sėkmingas dūmų testas nėra kokybės įvertinimas.
+Konfigūruokite saugyklos kintamąjį `FOUNDRY_PROJECT_ENDPOINT`ir slaptus duomenis `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` bei `AZURE_SUBSCRIPTION_ID` skirtus [„GitHub“ tapatybei, susietai su OIDC](https://learn.microsoft.com/azure/developer/github/connect-from-azure-openid-connect) su **„Foundry User“** prieiga prie bandomojo projekto. Modelių ir įrankių iškvietimai gali kainuoti. Naudokite [3 pamoką](./lesson-3-agent-evals/README.md) kokybei įvertinti; sėkmingas dūmų testas nėra kokybės įvertinimas.
 
 ## 🎒 Kiti kursai
 
-Mūsų komanda rengia kitus kursus! Peržiūrėkite:
+Mūsų komanda rengia ir kitus kursus! Peržiūrėkite:
 
 <!-- CO-OP TRANSLATOR OTHER COURSES START -->
-### LangChain
-[![LangChain4j pradedantiesiems](https://img.shields.io/badge/LangChain4j%20for%20Beginners-22C55E?style=for-the-badge&&labelColor=E5E7EB&color=0553D6)](https://aka.ms/langchain4j-for-beginners)
-[![LangChain.js pradedantiesiems](https://img.shields.io/badge/LangChain.js%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=0553D6)](https://aka.ms/langchainjs-for-beginners?WT.mc_id=m365-94501-dwahlin)
-[![LangChain pradedantiesiems](https://img.shields.io/badge/LangChain%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=0553D6)](https://github.com/microsoft/langchain-for-beginners?WT.mc_id=m365-94501-dwahlin)
+### „LangChain“
+[![„LangChain4j“ pradedantiesiems](https://img.shields.io/badge/LangChain4j%20for%20Beginners-22C55E?style=for-the-badge&&labelColor=E5E7EB&color=0553D6)](https://aka.ms/langchain4j-for-beginners)
+[![„LangChain.js“ pradedantiesiems](https://img.shields.io/badge/LangChain.js%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=0553D6)](https://aka.ms/langchainjs-for-beginners?WT.mc_id=m365-94501-dwahlin)
+[![„LangChain“ pradedantiesiems](https://img.shields.io/badge/LangChain%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=0553D6)](https://github.com/microsoft/langchain-for-beginners?WT.mc_id=m365-94501-dwahlin)
 ---
 
-### Azure / Edge / MCP / Agentai
-[![AZD pradedantiesiems](https://img.shields.io/badge/AZD%20for%20Beginners-0078D4?style=for-the-badge&labelColor=E5E7EB&color=0078D4)](https://github.com/microsoft/AZD-for-beginners?WT.mc_id=academic-105485-koreyst)
-[![Edge AI pradedantiesiems](https://img.shields.io/badge/Edge%20AI%20for%20Beginners-00B8E4?style=for-the-badge&labelColor=E5E7EB&color=00B8E4)](https://github.com/microsoft/edgeai-for-beginners?WT.mc_id=academic-105485-koreyst)
+### „Azure“ / „Edge“ / MCP / agentai
+[![„AZD“ pradedantiesiems](https://img.shields.io/badge/AZD%20for%20Beginners-0078D4?style=for-the-badge&labelColor=E5E7EB&color=0078D4)](https://github.com/microsoft/AZD-for-beginners?WT.mc_id=academic-105485-koreyst)
+[![„Edge AI“ pradedantiesiems](https://img.shields.io/badge/Edge%20AI%20for%20Beginners-00B8E4?style=for-the-badge&labelColor=E5E7EB&color=00B8E4)](https://github.com/microsoft/edgeai-for-beginners?WT.mc_id=academic-105485-koreyst)
 [![MCP pradedantiesiems](https://img.shields.io/badge/MCP%20for%20Beginners-009688?style=for-the-badge&labelColor=E5E7EB&color=009688)](https://github.com/microsoft/mcp-for-beginners?WT.mc_id=academic-105485-koreyst)
 [![DI agentai pradedantiesiems](https://img.shields.io/badge/AI%20Agents%20for%20Beginners-00C49A?style=for-the-badge&labelColor=E5E7EB&color=00C49A)](https://github.com/microsoft/ai-agents-for-beginners?WT.mc_id=academic-105485-koreyst)
 
@@ -187,12 +191,12 @@ Mūsų komanda rengia kitus kursus! Peržiūrėkite:
 ### Generatyvinio DI serija
 [![Generatyvinis DI pradedantiesiems](https://img.shields.io/badge/Generative%20AI%20for%20Beginners-8B5CF6?style=for-the-badge&labelColor=E5E7EB&color=8B5CF6)](https://github.com/microsoft/generative-ai-for-beginners?WT.mc_id=academic-105485-koreyst)
 [![Generatyvinis DI (.NET)](https://img.shields.io/badge/Generative%20AI%20(.NET)-9333EA?style=for-the-badge&labelColor=E5E7EB&color=9333EA)](https://github.com/microsoft/Generative-AI-for-beginners-dotnet?WT.mc_id=academic-105485-koreyst)
-[![Generatyvinis DI (Java)](https://img.shields.io/badge/Generative%20AI%20(Java)-C084FC?style=for-the-badge&labelColor=E5E7EB&color=C084FC)](https://github.com/microsoft/generative-ai-for-beginners-java?WT.mc_id=academic-105485-koreyst)
-[![Generatyvinis DI (JavaScript)](https://img.shields.io/badge/Generative%20AI%20(JavaScript)-E879F9?style=for-the-badge&labelColor=E5E7EB&color=E879F9)](https://github.com/microsoft/generative-ai-with-javascript?WT.mc_id=academic-105485-koreyst)
+[![Generatyvinis DI („Java“)](https://img.shields.io/badge/Generative%20AI%20(Java)-C084FC?style=for-the-badge&labelColor=E5E7EB&color=C084FC)](https://github.com/microsoft/generative-ai-for-beginners-java?WT.mc_id=academic-105485-koreyst)
+[![Generatyvinis DI („JavaScript“)](https://img.shields.io/badge/Generative%20AI%20(JavaScript)-E879F9?style=for-the-badge&labelColor=E5E7EB&color=E879F9)](https://github.com/microsoft/generative-ai-with-javascript?WT.mc_id=academic-105485-koreyst)
 
 ---
  
-### Pagrindiniai mokymosi kursai
+### Pagrindiniai mokymai
 [![Mašininis mokymasis pradedantiesiems](https://img.shields.io/badge/ML%20for%20Beginners-22C55E?style=for-the-badge&labelColor=E5E7EB&color=22C55E)](https://aka.ms/ml-beginners?WT.mc_id=academic-105485-koreyst)
 [![Duomenų mokslas pradedantiesiems](https://img.shields.io/badge/Data%20Science%20for%20Beginners-84CC16?style=for-the-badge&labelColor=E5E7EB&color=84CC16)](https://aka.ms/datascience-beginners?WT.mc_id=academic-105485-koreyst)
 [![DI pradedantiesiems](https://img.shields.io/badge/AI%20for%20Beginners-A3E635?style=for-the-badge&labelColor=E5E7EB&color=A3E635)](https://aka.ms/ai-beginners?WT.mc_id=academic-105485-koreyst)
@@ -203,43 +207,43 @@ Mūsų komanda rengia kitus kursus! Peržiūrėkite:
 
 ---
  
-### Copilot serija
-[![Copilot poriniam programavimui su DI](https://img.shields.io/badge/Copilot%20for%20AI%20Paired%20Programming-FACC15?style=for-the-badge&labelColor=E5E7EB&color=FACC15)](https://aka.ms/GitHubCopilotAI?WT.mc_id=academic-105485-koreyst)
-[![Copilot, skirtas C#/.NET](https://img.shields.io/badge/Copilot%20for%20C%23/.NET-FBBF24?style=for-the-badge&labelColor=E5E7EB&color=FBBF24)](https://github.com/microsoft/mastering-github-copilot-for-dotnet-csharp-developers?WT.mc_id=academic-105485-koreyst)
-[![Copilot nuotykis](https://img.shields.io/badge/Copilot%20Adventure-FDE68A?style=for-the-badge&labelColor=E5E7EB&color=FDE68A)](https://github.com/microsoft/CopilotAdventures?WT.mc_id=academic-105485-koreyst)
+### „Copilot“ serija
+[![„Copilot“ poriniam programavimui su DI](https://img.shields.io/badge/Copilot%20for%20AI%20Paired%20Programming-FACC15?style=for-the-badge&labelColor=E5E7EB&color=FACC15)](https://aka.ms/GitHubCopilotAI?WT.mc_id=academic-105485-koreyst)
+[![„Copilot“ C#/.NET](https://img.shields.io/badge/Copilot%20for%20C%23/.NET-FBBF24?style=for-the-badge&labelColor=E5E7EB&color=FBBF24)](https://github.com/microsoft/mastering-github-copilot-for-dotnet-csharp-developers?WT.mc_id=academic-105485-koreyst)
+[![Nuotykiai su „Copilot“](https://img.shields.io/badge/Copilot%20Adventure-FDE68A?style=for-the-badge&labelColor=E5E7EB&color=FDE68A)](https://github.com/microsoft/CopilotAdventures?WT.mc_id=academic-105485-koreyst)
 <!-- CO-OP TRANSLATOR OTHER COURSES END -->
 
-## Prisidėjimas prie projekto
+## Prisidėjimas
 
-Kviečiame prisidėti prie šio projekto ir teikti pasiūlymus. Daugumai prisidėjimo būdų reikia sutikti su
-Prisidėtojo licencijos sutartimi (CLA) deklaruojant, kad turite teisę suteikti ir iš tikrųjų suteikiate mums
+Šiame projekte laukiame jūsų indėlio ir pasiūlymų. Daugeliu atvejų, norėdami prisidėti, turite sutikti su
+Prisidėtojo licencijos sutartimi ((CLA)) patvirtindami, kad turite teisę suteikti ir iš tiesų suteikiate mums
 teisę naudoti jūsų indėlį. Išsamesnės informacijos rasite <https://cla.opensource.microsoft.com>.
 
-Kai pateiksite ištraukimo užklausą, CLA robotas automatiškai nustatys, ar turite pateikti
-CLA, ir atitinkamai pažymės PR (pvz., būsenos patikra, komentaras). Tiesiog vykdykite
-roboto pateiktas instrukcijas. Tai reikės padaryti tik vieną kartą visose saugyklose, kuriose naudojame savo CLA.
+Kai pateiksite pull request, CLA robotas automatiškai nustatys, ar turite pateikti
+CLA, ir atitinkamai pažymės PR (pvz., būsenos patikra ar komentaras). Tiesiog vykdykite
+roboto pateiktas instrukcijas. Tai reikės atlikti tik vieną kartą visose saugyklose, kuriose naudojama mūsų CLA.
 
-Šiam projektui taikomas [Microsoft atvirojo kodo elgesio kodeksas](https://opensource.microsoft.com/codeofconduct/).
+Šiame projekte taikomas [„Microsoft“ atvirojo kodo elgesio kodeksas](https://opensource.microsoft.com/codeofconduct/).
 Daugiau informacijos rasite [elgesio kodekso DUK](https://opensource.microsoft.com/codeofconduct/faq/) arba
-susisiekite adresu [opencode@microsoft.com](mailto:opencode@microsoft.com) jei turite papildomų klausimų ar pastabų.
+susisiekite [opencode@microsoft.com](mailto:opencode@microsoft.com) jei turite daugiau klausimų ar pastabų.
 
 ## Prekių ženklai
 
-Šiame projekte gali būti projektų, produktų ar paslaugų prekių ženklų arba logotipų. Leidžiamas Microsoft
-prekių ženklų ar logotipų naudojimas turi atitikti
-[Microsoft prekių ženklų ir prekės ženklo gaires](https://www.microsoft.com/legal/intellectualproperty/trademarks/usage/general).
-Pakeistose šio projekto versijose Microsoft prekių ženklai ar logotipai negali kelti painiavos ar sudaryti įspūdžio, kad projektą remia Microsoft.
-Naudojant trečiųjų šalių prekių ženklus ar logotipus, būtina laikytis tų trečiųjų šalių politikos.
+Šiame projekte gali būti prekių ženklų arba projektų, produktų ar paslaugų logotipų. Leidžiamas „Microsoft“
+prekių ženklų ar logotipų naudojimas reglamentuojamas ir turi atitikti
+[„Microsoft“ prekių ženklų ir prekės ženklo gaires](https://www.microsoft.com/legal/intellectualproperty/trademarks/usage/general).
+Naudojant „Microsoft“ prekių ženklus ar logotipus pakeistose šio projekto versijose negalima sukelti painiavos ar sudaryti įspūdžio, kad „Microsoft“ remia projektą.
+Naudojant trečiųjų šalių prekių ženklus ar logotipus būtina laikytis tų trečiųjų šalių politikos.
 
 ## Pagalba
 
-Jei susidūrėte su sunkumais arba turite klausimų apie DI programų kūrimą, prisijunkite:
+Jei užstrigote arba turite klausimų apie DI programų kūrimą, prisijunkite:
 
-[Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6)
+[„Microsoft Foundry“ „Discord“ serveris](https://discord.gg/Kuaw3ktsu6)
 
-Jei turite atsiliepimų apie produktą arba kyla klaidų kuriant, apsilankykite:
+Jei turite pastabų apie produktą arba kuriant kyla klaidų, apsilankykite:
 
-[![Microsoft Foundry kūrėjų forumas](https://img.shields.io/badge/GitHub-Microsoft_Foundry_Developer_Forum-blue?style=for-the-badge&logo=github&color=000000&logoColor=fff)](https://aka.ms/foundry/forum)
+[![„Microsoft Foundry“ kūrėjų forume](https://img.shields.io/badge/GitHub-Microsoft_Foundry_Developer_Forum-blue?style=for-the-badge&logo=github&color=000000&logoColor=fff)](https://aka.ms/foundry/forum)
 
 ---
 

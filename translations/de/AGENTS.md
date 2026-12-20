@@ -1,13 +1,13 @@
 # AGENTS.md
 
-Anleitung für KI-Coding-Agenten (und menschliche Mitwirkende) die
-Wenn Sie ein automatisierter Agent sind, der hier Änderungen vornimmt, lesen Sie diese Datei zuerst und befolgen Sie sie.
+Anleitung für KI-Coding-Agenten (und menschliche Mitwirkende) die in diesem Repository arbeiten. Wenn Sie ein
+automatisierter Agent sind, der hier Änderungen vornimmt, lesen Sie zuerst diese Datei und befolgen Sie sie.
 
 ## Was dieses Repository ist
 
-**KI-Agenten von Grund auf bis zur Produktionsreife entwickeln** ist ein Microsoft-Lernkurs. Er vermittelt Entwicklern,
-KI-Agenten zu entwerfen, zu erstellen, zu evaluieren, bereitzustellen und zu betreiben auf **Microsoft Foundry** unter Verwendung des
-**Microsoft Agent Framework (MAF)**. Die Inhalte sind als Abfolge von Lektionen organisiert, jede mit einem
+**KI-Agenten von Grund auf bis zur Produktion entwickeln** ist ein Microsoft-Lernkurs. Er vermittelt Entwicklern,
+KI-Agenten zu entwerfen, zu erstellen, zu bewerten, bereitzustellen und zu betreiben – auf **Microsoft Foundry** mit dem
+**Microsoft Agent Framework (MAF)**. Die Inhalte sind als Abfolge von Lektionen organisiert, jeweils mit einem
 `README.md` und ausführbaren Python-Beispielen.
 
 ```
@@ -27,26 +27,26 @@ lesson-13-agent-cicd/             Evaluation and smoke-test gates for agents in 
 lesson-14-memory-and-skills/      Long-term memory and reusable skills (preview)
 ```
 
-Stammdokumentation: `README.md` (hier beginnen), `MIGRATION-GUIDE.md` (Details zur SDK-Migration), `CHANGELOG.md`.
+Dokumentation im Stammverzeichnis: `README.md` (hier beginnen), `MIGRATION-GUIDE.md` (Details zur SDK-Migration), `CHANGELOG.md`.
 
 ## Grundregeln
 
-1. **Niemals Geheimnisse committen.** Nur `*.env.example` Dateien werden nachverfolgt; echte `.env` Dateien sind
-   werden von Git ignoriert. Endpunkte, Schlüssel, Token oder Verbindungszeichenfolgen dürfen in Beispielen oder Dokumentation nicht fest codiert werden.
-2. **Nicht bearbeiten `translations/` oder `translated_images/`.** Diese werden automatisch von einer
-   Übersetzungs-GitHub-Aktion generiert. Bearbeiten Sie sie niemals von Hand, sondern nehmen Sie Änderungen nur an den Quelldateien der Lektionen auf der obersten Ebene vor.
+1. **Niemals Geheimnisse committen.** Nur `*.env.example` Dateien werden versioniert; echte `.env` Dateien werden
+   von Git ignoriert. Endpunkte, Schlüssel, Tokens oder Verbindungszeichenfolgen dürfen in Beispielen oder Dokumentation nicht fest codiert werden.
+2. **Nicht bearbeiten: `translations/` oder `translated_images/`.** Diese Dateien werden automatisch durch eine
+   GitHub-Aktion zur Übersetzung generiert. Bearbeiten Sie sie niemals von Hand; nehmen Sie Änderungen nur an den Quelldateien der Lektionen im obersten Verzeichnis vor.
    Dateien.
-3. **Keine veralteten Modelle.** Verwenden Sie **`gpt-5.1`** für Chats/für Evaluierungen und **`gpt-5-codex`** fürs Coding.
-   Führen Sie **keine** ein `gpt-4o`, `gpt-4.1`, und verwenden Sie auch keine anderen eingestellten Modelle oder GitHub Models. *GitHub Models*
-   (am 30. Juli 2026 eingestellt) — alle Modelle werden über Microsoft Foundry bereitgestellt. Modelle werden nach dem
-   [von Microsoft Learn veröffentlichten Zeitplan](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule):
-   mit Stand vom 10. Dezember 2026 `gpt-5-codex` am 17. März 2027 eingestellt und `gpt-5.1` am 13. Juli 2027. Der wöchentliche
-   `check_model_lifecycle.py` Durchlauf warnt 180 Tage im Voraus und schlägt 60 Tage vorher fehl. Aktualisieren Sie in diesem Fall die Bereitstellung auf den
-   Ersatz, ändern Sie die Standardwerte, `.env.example` Dateien `azure.yaml` und Dokumentation gemeinsam und wiederholen Sie die
-   Live-Prüfungen der Lektionen, bevor Sie die Änderungen zusammenführen.
-4. **Verwenden Sie die aktuelle SDK-Schnittstelle.** Die Beispiele zielen auf die Agent-Framework-Komponentenpakete ab, die in `requirements.txt`
-   mit `FoundryChatClient` und der **Responses API**. älteren
-   `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` Muster. Führen Sie diese nicht wieder ein.
+3. **Keine veralteten Modelle.** Verwenden Sie **`gpt-5.1`** für den Chat/für die Auswertung und **`gpt-5-codex`** für die Programmierung.
+   Führen Sie **keine** Einführung von `gpt-4o`, `gpt-4.1`, oder anderen eingestellten Modellen, durch und verwenden Sie nicht *GitHub Models*
+   (am 30. Juli 2026 eingestellt) – alle Modelle werden über Microsoft Foundry bereitgestellt. Modelle werden gemäß
+   [dem von Microsoft Learn veröffentlichten Zeitplan](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule):
+   mit Stand vom 10. Dezember 2026, `gpt-5-codex` wird am 17. März 2027 eingestellt und `gpt-5.1` am 13. Juli 2027. Der wöchentliche
+   `check_model_lifecycle.py` Lauf warnt 180 Tage im Voraus und schlägt 60 Tage im Voraus fehl. In diesem Fall stellen Sie den
+   Ersatz bereit, ändern Sie die Standardwerte, `.env.example` Dateien `azure.yaml` und Dokumentation gemeinsam und wiederholen Sie die
+   Live-Prüfungen der Lektionen vor dem Zusammenführen.
+4. **Verwenden Sie die aktuelle SDK-Oberfläche.** Die Beispiele zielen auf die in `requirements.txt`
+   festgelegten Agent-Framework-Komponentenpakete mit `FoundryChatClient` und der **Responses API**. Führen Sie die älteren
+   `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` Muster nicht wieder ein.
 5. **Verwenden Sie aktuelle Terminologie**: *Microsoft Foundry* (nicht „Azure AI Foundry“), *Microsoft Agent
    Framework*, *Hosted Agents*, *Capability Hosts*, *Microsoft Toolbox*, *MCP / Hosted MCP*, *A2A*,
    *gehosteter Agent im eigenen AKS-Cluster (BYO AKS, Vorschau)*.
@@ -64,77 +64,77 @@ cp .env.example .env         # then fill in your Foundry project endpoint + mode
 ```
 
 Voraussetzungen: **Python 3.12+**, die **Azure CLI**, und Zugriff auf ein **Microsoft Foundry** Projekt
-mit einem bereitgestellten Modell der GPT-5-Reihe. Die README-Datei jeder Lektion führt ihre eigenen Voraussetzungen und Umgebungsvariablen auf,
-die benötigt werden (siehe die Anleitung auf Lektionsebene `.env.example` sofern vorhanden).
+mit einem bereitgestellten Modell der GPT-5-Serie. Die README-Datei jeder Lektion führt ihre eigenen Voraussetzungen und die benötigten Umgebungsvariablen auf,
+die es benötigt (siehe auf Lektionsebene `.env.example` sofern vorhanden).
 
 ## Beispiele ausführen
 
-Die meisten Beispiele aus Lektion 2 starten eine lokale **DevUI** an einem eigens dafür vorgesehenen Port (zum Beispiel 8090–8096); der A2A
-Server in Lektion 7 lauscht an Port 9000. Prüfen Sie den Docstring des jeweiligen Beispiels/und die README-Datei auf den genauen Befehl
-und Port. Da die Beispiele Live-Endpunkte von Foundry aufrufen, benötigen sie eine gültige `.env` und `az login`.
+Die meisten Beispiele aus Lektion 2 starten eine lokale **DevUI** auf einem dedizierten Port (zum Beispiel 8090–8096); der A2A-
+Server in Lektion 7 lauscht auf Port 9000. Prüfen Sie den Docstring jedes Beispiels/und die README-Datei auf den genauen Befehl
+und Port. Da die Beispiele Live-Endpunkte von Foundry aufrufen, benötigen sie einen gültigen `.env` und `az login`.
 
-## Änderungen validieren
+## Änderungen überprüfen
 
 Verwenden Sie die [Validierungsbefehle in der README-Datei](./README.md#validate-the-samples).
-Führen Sie jede Python-Vertragstestsuite in der jeweils eigenen Umgebung aus `requirements.txt`.
+Führen Sie jede Python-Vertragstestsuite in der dafür vorgesehenen Umgebung aus. `requirements.txt`.
 
-- **Statische Prüfung (muss vor dem Commit erfolgreich sein):** alle Beispiele bytekompilieren.
+- **Statische Prüfung (muss vor dem Commit erfolgreich sein):** Bytekompilieren Sie jedes Beispiel.
   ```bash
   python -m py_compile $(git ls-files '*.py')
   ```
-  Unter Windows PowerShell:
+  In Windows PowerShell:
   ```powershell
   git ls-files '*.py' | ForEach-Object { python -m py_compile $_ }
   ```
-- **Markdown-Links:** CI prüft den gesamten Markdown-Quelltext mit lychee. Prüfen Sie lokale Anker offline
+- **Markdown-Links:** CI prüft alle Markdown-Quelldateien mit lychee. Prüfen Sie lokale Anker offline
   und öffentliche Links mit `.github/lychee.toml`.
-- **Offline-Vertragstests:** `tests/test_repository_contracts.py` lässt den Build fehlschlagen, wenn ein azd
-  `azure.yaml` auf ein fehlendes Projekt, einen fehlenden Einstiegspunkt oder eine fehlende Dockerfile verweist, eine Variable liest, die keine README-Datei oder
-  `.env.example` dokumentiert, oder wenn eine Testsuite in der CI-Matrix fehlt. Außerdem durchsucht der Test die Quellen nach
-  eingestellten Modellen, älteren Clients, GitHub-Models-Endpunkten sowie Live-Bezeichnern oder Geheimnissen. Seine
+- **Offline-Vertragstests:** `tests/test_repository_contracts.py` schlägt der Build fehl, wenn ein azd
+  `azure.yaml` auf ein fehlendes Projekt, einen fehlenden Einstiegspunkt oder eine fehlende Dockerfile verweist, eine Variable liest, die weder in einer README-Datei noch in
+  `.env.example` dokumentiert ist, oder wenn eine Testsuite in der CI-Matrix fehlt. Außerdem werden Quelldateien auf
+  eingestellte Modelle, veraltete Clients, GitHub-Models-Endpunkte sowie echte Kennungen oder Geheimnisse untersucht. Die
   Meldungen nennen die Datei und die Regel, niemals den gefundenen Wert.
-- **azd-Definitionen und dokumentierte Befehle:** Der `manifests` CI-Auftrag installiert die azd-Erweiterungen, die aufgeführt sind
-  in `.github/azd-extensions.txt`, führt `azd ai agent doctor --local-only` bei jedem `azure.yaml` gefundenen Eintrag
-  aus und führt `python .github/scripts/check_azd_docs.py`aus, das Markdown-Beispiele und
-  GitHub-Actions `run:` auf `azd` Befehle, Unterbefehle und Flags prüft, die in der installierten
+- **azd-Definitionen und dokumentierte Befehle:** Der `manifests` CI-Job installiert die aufgeführten azd-Erweiterungen
+  in `.github/azd-extensions.txt`, führt `azd ai agent doctor --local-only` bei jedem `azure.yaml` dort gefundenen Eintrag aus und führt
+  aus `python .github/scripts/check_azd_docs.py`, das Markdown-Beispiele und
+  GitHub-Actions- `run:` Blöcke auf `azd` Befehle, Unterbefehle und Flags prüft, die in der installierten
   CLI fehlen. Pull Requests verwenden die festgelegten azd- und
-  Erweiterungsversionen; der wöchentliche Zeitplan führt außerdem die neueste Version aus, sodass Änderungen von Upstream dort sichtbar werden, bevor sie Lernende erreichen. Fügen Sie (`azd ext install
-  microsoft.foundry`)in die Zeile vor einem Codeblock ein, um ein bewusst verwendetes Beispiel eines eingestellten Befehls auszunehmen.
-  `docs-check: skip` Installieren Sie lokal dieselben Erweiterungen und führen Sie anschließend das Skript im Stammverzeichnis des Repositorys aus.
-  Installieren Sie lokal dieselben Erweiterungen und führen Sie anschließend das Skript im Stammverzeichnis des Repositorys aus.
-- **Modelllebenszyklus:** bei den wöchentlichen und manuellen Ausführungen (nicht bei Pull Requests, da der Test
-  Microsoft Learn), `python .github/scripts/check_model_lifecycle.py` liest alle in den
-  Quellen verwendeten Modellnamen aus und vergleicht sie mit dem Einstellungszeitplan von Learn. Er warnt 180 Tage vor der Einstellung und schlägt
-  60 Tage davor oder nach der Einstellung eines Modells fehl. Für den Kurs verbotene Modelle werden ignoriert.
-- **Rauchtest:** `.github/workflows/smoke-test-hosted-agent.yml` kann eine bestehende gehostete,
-  Standard-Prompt- oder verwaltete Harness-Bereitstellung aufrufen (`workflow_dispatch` auf `main`, OIDC).
-  Für die PR-Prüfungen sind weder Azure-Anmeldedaten noch Bereitstellungen erforderlich. Die Lektion zum AKS-Hosting
-  (Lektion 8) wird nur offline geprüft: mit Unit-Tests und `azd ai agent doctor --local-only`.
+  Erweiterungsversionen; der wöchentliche Zeitplan führt außerdem die neueste Version aus, (`azd ext install
+  microsoft.foundry`)sodass eine Änderung beim Upstream dort sichtbar wird, bevor sie die Lernenden erreicht. Fügen Sie
+  `docs-check: skip` in der Zeile vor einem Codeblock ein, um ein bewusstes Beispiel eines veralteten Befehls auszunehmen.
+  Installieren Sie lokal dieselben Erweiterungen und führen Sie dann das Skript aus dem Repository-Stammverzeichnis aus.
+- **Modelllebenszyklus:** beim wöchentlichen Zeitplan und bei manuellen Ausführungen (nicht bei Pull Requests, da dabei
+  Microsoft Learn), `python .github/scripts/check_model_lifecycle.py` jedes in den
+  Quelldateien verwendete Modell ermittelt und mit dem Einstellungszeitplan von Learn abgeglichen. 180 Tage vor der Einstellung wird eine Warnung ausgegeben und 60 Tage vorher oder nach der Einstellung eines Modells schlägt die Prüfung fehl.
+  Für den Kurs verbotene Modelle werden ignoriert.
+- **Rauchtest:** `.github/workflows/smoke-test-hosted-agent.yml` kann eine vorhandene gehostete
+  Standard-Prompt- oder verwaltete Harness-Bereitstellung (`workflow_dispatch` auf `main`mit OIDC aufrufen).
+  Für die PR-Prüfungen sind keine Azure-Anmeldedaten oder Bereitstellungen erforderlich. Die Lektion zum AKS-Hosting
+  (Lektion 8) wird nur offline abgedeckt: durch Unit-Tests und `azd ai agent doctor --local-only`.
 
-CI erkennt automatisch `.py` Dateien und `azure.yaml` Definitionen, sodass neue Beispiele abgedeckt sind, ohne dass
-der Workflow bearbeitet werden muss. Eine neue Testsuite (in einem `tests/` Ordner neben einer `requirements.txt`) benötigt einen Eintrag in der
-`python-samples` Matrix; der Vertragstest schlägt fehl, bis dieser hinzugefügt wurde. Committen Sie keinen Code, bei dem
+CI erkennt automatisch `.py` Dateien und `azure.yaml` Definitionen, sodass neue Beispiele abgedeckt sind, ohne
+den Workflow zu bearbeiten. Eine neue Testsuite (in `tests/` einem Ordner neben einer `requirements.txt`) benötigt einen Eintrag in der
+`python-samples` Matrix; der Vertragstest schlägt fehl, bis dieser hinzugefügt wurde. Committen Sie keinen Code, der
 `py_compile`.
 
 ## Commit-Konventionen
 
-- Schreiben Sie gezielte Commits mit klaren, handlungsorientierten Nachrichten.
-- Fügen Sie bei agentengestützten Commits den Co-Autor-Trailer hinzu:
+- Schreiben Sie fokussierte Commits mit klaren, befehlsartigen Meldungen.
+- Fügen Sie bei mit Agent-Unterstützung erstellten Commits den Co-Author-Trailer hinzu:
   ```
   Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
   ```
-Committen Sie keine generierten Caches, virtuellen Umgebungen oder `.env` Dateien (alles von Git Ignorierte).
+Committen Sie keine generierten Caches, virtuellen Umgebungen oder `.env` Dateien (alle von Git ignoriert).
 
-## Wo bestimmte Änderungen vorzunehmen sind
+## Wo bestimmte Änderungen vorgenommen werden
 
 | Änderung | Ort |
 |--------|----------|
-| Kursinhalte / Lektionstext | `lesson-*/README.md` (nur in den Quelldateien — niemals `translations/`) |
+| Kursinhalte / Lektionstext | `lesson-*/README.md` (nur Quelldateien – niemals `translations/`) |
 | Ausführbarer Code | `lesson-*/**.py`, `setup_vector_store.py` |
-| Abhängigkeiten | `requirements.txt` Dateien (Versionen festlegen). Dependabot erstellt wöchentlich gruppierte Updates; führen Sie sie nur dann zusammen, wenn der Kursvalidierungs-Workflow erfolgreich ist |
-| Dokumentation zu Umgebungsvariablen | `.env.example`, auf Lektionsebene `.env.example` |
+| Abhängigkeiten | `requirements.txt` Dateien (Versionen festlegen). Dependabot erstellt wöchentliche gruppierte Updates; führen Sie sie nur zusammen, wenn der Kursvalidierungsworkflow erfolgreich ist |
+| Dokumentation zu Umgebungsvariablen | `.env.example`auf Lektionsebene `.env.example` |
 | CI / statische Prüfung | `.github/workflows/` |
-| Kurs-Skills für KI-Assistenten | `.github/skills/` |
+| Kurskompetenzen für KI-Assistenten | `.github/skills/` |
 
 ---
 

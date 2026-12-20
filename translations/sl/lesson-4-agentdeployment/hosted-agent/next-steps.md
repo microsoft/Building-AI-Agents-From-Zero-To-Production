@@ -1,16 +1,16 @@
 # Po uvedbi
 
-Preverite, ali je različica vašega agenta **aktivna** na portalu Foundry, preden začnete
-[Zaledje ChatKit za 4. lekcijo](../README.md#3-start-the-chatkit-backend). Ustvarjanje različice začne
-uvajanje; ukaz `start` ni ločen.
+Preverite, ali je različica vašega agenta **aktivna** v portalu Foundry, preden zaženete
+[Zaledni del ChatKit za lekcijo 4](../README.md#3-start-the-chatkit-backend). Ustvarjanje različice začne
+vzpostavljanje; ni ločenega `start` ukaza.
 
-Priporočena `azd` pot namesti kodo v **obstoječi** projekt. Izbirne `infra/`
-Datoteke Bicep zagotovijo samo register in skupino virov; pri tem pa **ne** ustvarijo Foundryjevega
-projekta, ne dodelijo dovoljenj za register in ne namestijo kode agenta. Ne uporablja jih `azure.yaml`.
+Priporočena `azd` pot uvede kodo v **obstoječi** projekt. Izbirne `infra/`
+datoteke Bicep vzpostavijo samo register in skupino virov; ne **ustvarijo** projekta Foundry,
+dodelijo dovoljenj za register ali uvedejo kode agenta. Ne uporabljajo se za `azure.yaml`.
 
-Ko končate, odstranite različice učnega agenta in vse slike, ki ste jih ustvarili. Izbrišite skupino virov
-samo, če je bila namenjena tej vaji. Ne izbrišite skupnega projekta Foundry, uvedbe modela
-ali vektorske shrambe za zaposlene.
+Ko končate, odstranite različice učnega agenta in vse slike, ki ste jih ustvarili. Skupino virov izbrišite
+samo, če je bila namenjena izključno tej vaji. Ne izbrišite projekta Foundry v skupni rabi, uvedbe modela
+ali vektorske shrambe zaposlenih.
 
 ---
 

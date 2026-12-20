@@ -1,4 +1,4 @@
-Pomagajte novim razvijalcem pri Contosu. Odgovorite z največ desetimi besedami.
+Pomočnik za nove razvijalce pri Contosu. Odgovorite v največ desetih besedah.
 
 ---
 

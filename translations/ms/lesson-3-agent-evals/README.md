@@ -1,18 +1,18 @@
 # Pelajaran 3: Penilaian Ejen dengan Microsoft Foundry
 
-Selamat datang ke pelajaran ketiga **"Membina Ejen AI dari Sifar hingga Pengeluaran"** kursus ini!
+Selamat datang ke pelajaran ketiga **"Membina Ejen AI dari Awal hingga Pengeluaran"** kursus!
 
 Dalam [Pelajaran 2](../lesson-2-agent-development/README.md) anda membina ejen. Dalam pelajaran ini anda
-akan mempelajari cara menjawab soalan yang jauh lebih sukar: **adakah ejen itu benar-benar bagus?** Menerbitkan ejen yang
-berfungsi memang mudah; mengetahui sama ada ia menghala dengan betul, berpandukan data anda dan menggunakan
-alatnya dengan betul ialah perkara yang membezakan demo daripada sistem pengeluaran.
+akan belajar cara menjawab soalan yang jauh lebih sukar: **adakah ejen itu bagus?** Melancarkan ejen yang
+berjalan memang mudah; mengetahui sama ada ejen itu membuat penghalaan dengan betul, berpandukan data anda dan menggunakan
+alatnya dengan betul membezakan demonstrasi daripada sistem pengeluaran.
 
 Dalam pelajaran ini kita akan membincangkan:
 
-- Sebab penilaian ejen penting dan perbezaannya daripada ujian tradisional
+- Sebab penilaian ejen penting dan perbezaannya daripada pengujian tradisional
 - Perbezaan antara **kebolehcerapan**, **ujian asas**, dan **penilaian**
 - Aliran kerja berbilang ejen yang akan kita ukur
-- Penilai terbina dalam **Microsoft Foundry** (kerelevanan, keterpaksaan pada sumber, ketepatan panggilan alat, penggunaan output alat)
+- Penilai terbina dalam **Microsoft Foundry** (kerelevanan, kesandaran, ketepatan panggilan alat, penggunaan output alat)
 - Panduan langkah demi langkah tentang saluran paip penilaian dalam [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py)
 - Cara menjalankannya dan membaca hasilnya
 
@@ -20,63 +20,63 @@ Dalam pelajaran ini kita akan membincangkan:
 
 ## Mengapa menilai ejen?
 
-Ujian unit tradisional menegaskan bahawa `add(2, 2) == 4`. Ejen tidak berfungsi begitu — gesaan yang sama
-boleh menghasilkan ayat yang berbeza setiap kali dijalankan, alat boleh dipanggil mengikut susunan yang berbeza, dan
-"betul" sering kali bersifat berperingkat, bukannya boolean. Anda tidak boleh menegaskan rentetan yang tepat.
+Ujian unit tradisional mengesahkan bahawa `add(2, 2) == 4`. Ejen tidak berfungsi begitu —
+gesaan yang sama boleh menghasilkan ungkapan berbeza setiap kali dijalankan, alat boleh dipanggil dalam susunan yang berbeza, dan
+"betul" selalunya bersifat berperingkat dan bukannya benar atau palsu. Anda tidak boleh mengesahkan rentetan yang tepat.
 
 Sebaliknya, anda menilai ejen berdasarkan **dimensi kualiti** menggunakan *penilai berasaskan model* (yang juga
-dipanggil "LLM sebagai hakim") serta semakan deterministik terhadap penggunaan alat. Ini memberitahu anda perkara seperti:
+dipanggil "LLM-as-a-judge") serta semakan deterministik terhadap penggunaan alat. Ini memberitahu anda perkara seperti:
 
 - Adakah jawapan itu benar-benar menjawab soalan? (**kerelevanan**)
-- Adakah jawapan disokong oleh data yang diperoleh, atau adakah ejen mereka-reka maklumat? (**keterpaksaan pada sumber**)
+- Adakah jawapan disokong oleh data yang diperoleh, atau adakah ejen berhalusinasi? (**kesandaran**)
 - Adakah ejen memanggil alat yang betul dengan argumen yang betul? (**ketepatan panggilan alat**)
-- Adakah ejen benar-benar menggunakan hasil yang dipulangkan oleh alat? (**penggunaan output alat**)
+- Adakah ejen benar-benar menggunakan hasil yang dikembalikan oleh alat? (**penggunaan output alat**)
 
 ### Tiga lapisan kualiti yang saling melengkapi
 
-Ini bukan teknik yang bersaing — ejen pengeluaran menggunakan ketiga-tiganya:
+Teknik-teknik ini tidak bersaing — ejen pengeluaran menggunakan ketiga-tiganya:
 
-| Lapisan | Soalan yang dijawab | Kos | Masa pelaksanaan | Dibincangkan dalam |
+| Lapisan | Soalan yang dijawab | Kos | Masa dijalankan | Dibincangkan dalam |
 |-------|--------------------|------|--------------|------------|
-| **Kebolehcerapan / dan pengesanan** | *Apakah yang dilakukan oleh ejen, langkah demi langkah?* | Pengingesan dan pengekalan telemetri mungkin dikenakan caj | Secara berterusan dalam pengeluaran, selepas konfigurasi | Pelajaran ini |
-| **Ujian asas** | *Adakah ejen boleh dicapai dan mengikuti gesaan asasnya?* | Satu atau lebih panggilan model langsung | Secara manual selepas penggunaan dalam kursus ini | [Pelajaran 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
-| **Penilaian** | *Sejauh mana **bagus** responsnya?* | Lebih perlahan, penggunaan model bermeter | Atas permintaan / setiap malam / sebelum keluaran | Pelajaran ini |
+| **Kebolehcerapan / pengesanan** | *Apakah yang dilakukan oleh ejen, langkah demi langkah?* | Pemerolehan dan penyimpanan telemetri boleh dikenakan caj | Secara berterusan dalam persekitaran pengeluaran, selepas dikonfigurasi | Pelajaran ini |
+| **Ujian asas** | *Adakah ejen boleh dicapai dan mematuhi gesaan asasnya?* | Satu atau lebih panggilan model langsung | Secara manual selepas penggunaan dalam kursus ini | [Pelajaran 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
+| **Penilaian** | *Sejauh mana **baik** responsnya?* | Lebih perlahan, kos dikira berdasarkan penggunaan model | Apabila diminta / setiap malam / sebelum keluaran | Pelajaran ini |
 
-Ujian asas menjawab "adakah ia rosak?"; penilaian pula menjawab "adakah ia bagus?". Anda perlukan kedua-duanya.
+Ujian asas menjawab "adakah ia rosak?"; penilaian menjawab "adakah ia bagus?". Anda memerlukan kedua-duanya.
 
 ---
 
 ## Prasyarat
 
 1. Selesaikan [Pelajaran 2](../lesson-2-agent-development/README.md) (ejen + stor vektor).
-2. Satu **projek Microsoft Foundry** dengan peranan **Pengguna Foundry** dan penggunaan sembang untuk hakim. Semak [prasyarat penilaian awan](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation#prerequisites).
-3. **Azure CLI** telah disahkan: `az login`.
-4. **Python 3.12+** dan persekitaran maya Pelajaran 2 telah diaktifkan. Dari akar repositori:
+2. Sebuah **Microsoft Foundry** projek dengan peranan **Foundry User** dan penggunaan sembang untuk hakim. Semak [prasyarat penilaian awan](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation#prerequisites).
+3. **Azure CLI** yang telah disahkan: `az login`.
+4. **Python 3.12+** dan persekitaran maya Pelajaran 2 diaktifkan. Dari akar repositori:
 
    ```bash
    python -m pip install -r requirements.txt
    ```
 
-5. Gunakan semula pemboleh ubah di akar repositori `.env`:
+5. Gunakan semula pemboleh ubah pada akar repositori anda `.env`:
 
    | Pemboleh ubah | Tujuan |
    |----------|---------|
-   | `FOUNDRY_PROJECT_ENDPOINT` | Titik akhir projek Foundry anda (`https://<account>.services.ai.azure.com/api/projects/<project>`). Dibaca oleh `FoundryChatClient` **dan** pembantu penilaian. |
-   | `FOUNDRY_MODEL` | Penggunaan model yang digunakan oleh **ejen** untuk beroperasi (cth. `gpt-5.1`). |
+   | `FOUNDRY_PROJECT_ENDPOINT` | Titik akhir projek Foundry anda (`https://<account>.services.ai.azure.com/api/projects/<project>`). Dibaca oleh ejen `FoundryChatClient` **dan** pembantu penilaian. |
+   | `FOUNDRY_MODEL` | Penggunaan model yang **digunakan oleh ejen** untuk dijalankan (cth. `gpt-5.1`). |
    | `FOUNDRY_CODING_MODEL` | Penggunaan untuk permintaan pengekodan (ditetapkan secara lalai kepada `gpt-5-codex`). |
    | `VECTOR_STORE_ID` | Stor vektor direktori pekerja yang dicipta dalam Pelajaran 2 |
    | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | Penggunaan model yang digunakan **oleh penilai** (ditetapkan secara lalai kepada `FOUNDRY_MODEL`, kemudian `gpt-5.1`) |
 
 > Penilai itu sendiri dikuasakan oleh model, jadi `AZURE_AI_MODEL_DEPLOYMENT_NAME`
-> menentukan penggunaan yang membuat penilaian — ia tidak semestinya model yang sama dengan yang digunakan oleh
+> menentukan penggunaan yang menjalankan penilaian — model itu tidak semestinya model yang sama dengan yang digunakan oleh
 > ejen anda.
 
 ---
 
-## Aliran kerja yang kita nilai
+## Aliran kerja yang sedang kita nilai
 
-Untuk menilai sesuatu, anda perlu menjalankannya terlebih dahulu. Pelajaran ini menggunakan semula **Penerimaan Pembangun**
-aliran kerja berbilang ejen: penyelaras **triage** menyerahkan tugasan kepada tiga pakar.
+Untuk menilai sesuatu, anda perlu menjalankannya dahulu. Pelajaran ini menggunakan semula aliran kerja **Orientasi Pembangun**
+berbilang ejen: penyelaras **triage** menyerahkan tugas kepada tiga pakar.
 
 ```mermaid
 flowchart TD
@@ -91,9 +91,9 @@ flowchart TD
     Triage -. captured responses .-> Evals
 ```
 
-Aliran kerja ini dibina dengan **serahan** orkestrasi Microsoft Agent Framework. Perkara utama
-untuk penilaian ialah **setiap giliran ejen dikekalkan pada bahagian pelayan** dan dikenal pasti melalui
-`response_id`. ID tersebut diberikan kepada perkhidmatan penilaian.
+Aliran kerja ini dibina dengan **serahan tugas** orkestrasi Microsoft Agent Framework. Perkara utama
+untuk penilaian ialah **setiap giliran ejen disimpan pada bahagian pelayan** dan dikenal pasti melalui
+`response_id`. ID tersebut akan kita serahkan kepada perkhidmatan penilaian.
 
 ---
 
@@ -102,50 +102,50 @@ untuk penilaian ialah **setiap giliran ejen dikekalkan pada bahagian pelayan** d
 [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py) melaksanakan saluran paip enam langkah. Berikut ialah fungsi setiap langkah
 dan sebabnya.
 
-### Langkah 1 — Jalankan aliran kerja dan jejak ID respons
+### Langkah 1 — Jalankan aliran kerja dan jejaki ID respons
 
-Contoh ini memberikan `store=True` dalam pilihan lalai setiap ejen dan menjalankan `workflow.run(query, stream=True)`. Bagi setiap ejen, ia merekodkan setiap `AgentResponseUpdate.response_id`yang berbeza. ID respons mengenal pasti satu respons model tersimpan, bukannya keseluruhan perbualan. Respons yang dikekalkan ialah
-bahan untuk penilaian — anda menilai respons *sebenar* yang menyerupai persekitaran pengeluaran, bukannya respons yang
-dijana semula.
+Contoh ini menghantar `store=True` dalam pilihan lalai setiap ejen dan menjalankan `workflow.run(query, stream=True)`. Bagi setiap ejen, contoh ini merekodkan setiap `AgentResponseUpdate.response_id`yang berbeza. ID respons mengenal pasti satu respons model yang disimpan, bukan keseluruhan perbualan. Respons yang disimpan ialah bahan mentah
+untuk penilaian — anda menilai respons *sebenar* yang menyerupai pengeluaran, bukannya respons yang dijana semula
+.
 
-### Langkah 2 — Ringkaskan perkara yang direkodkan
+### Langkah 2 — Ringkaskan perkara yang dirakam
 
-Ringkasan ringkas memaparkan bilangan respons yang dihasilkan oleh setiap ejen, supaya anda boleh mengesahkan bahawa aliran kerja
+Ringkasan ringkas memaparkan bilangan respons yang dihasilkan oleh setiap ejen, supaya anda boleh mengesahkan bahawa aliran kerja itu
 benar-benar menggunakan ejen yang ingin anda nilai.
 
 ### Langkah 3 — Dapatkan respons akhir
 
-Respons terakhir bagi setiap ejen `response_id` diperoleh melalui klien OpenAI yang serasi dengan
-projek (`project_client.get_openai_client().responses.retrieve(...)`) supaya anda boleh melihat pratonton
+Yang terakhir bagi setiap ejen `response_id` diambil melalui klien
+yang serasi dengan OpenAI bagi projek itu (`project_client.get_openai_client().responses.retrieve(...)`) supaya anda boleh melihat pratonton
 teks yang akan dinilai.
 
 ### Langkah 4 — Cipta penilaian
 
-Penilaian dicipta menggunakan empat penilai terbina dalam **Foundry**:
+Penilaian dicipta dengan empat **penilai terbina dalam Foundry**:
 
 | Penilai | `evaluator_name` | Perkara yang diukur |
 |-----------|------------------|------------------|
 | Kerelevanan | `builtin.relevance` | Adakah respons menjawab permintaan pengguna? |
-| Keterpaksaan pada sumber | `builtin.groundedness` | Adakah respons disokong oleh data alat yang/diperoleh (dan bukan direka-reka)? |
+| Kesandaran | `builtin.groundedness` | Adakah respons disokong oleh data yang diperoleh daripada/alat (dan bukannya hasil halusinasi)? |
 | Ketepatan panggilan alat | `builtin.tool_call_accuracy` | Adakah alat yang betul dipanggil dengan argumen yang betul? |
 | Penggunaan output alat | `builtin.tool_output_utilization` | Adakah ejen benar-benar menggunakan hasil alat dalam jawapannya? |
 
-Setiap penilai dimulakan dengan penggunaan yang dinamakan oleh `AZURE_AI_MODEL_DEPLOYMENT_NAME`.
+Setiap penilai dimulakan menggunakan penggunaan yang dinamakan oleh `AZURE_AI_MODEL_DEPLOYMENT_NAME`.
 
-> **Mengapa empat penilai ini?** Kerelevanan dan keterpaksaan pada sumber mengukur *kualiti jawapan*; manakala dua penilai
-> alat mengukur *tingkah laku ejen* — aspek yang langsung tidak diukur oleh metrik NLP tradisional. Bagi sistem
-> berbilang ejen yang menggunakan alat, metrik alat sering kali menunjukkan regresi sebenar.
+> **Mengapa empat penilai ini?** Kerelevanan dan kesandaran mengukur *kualiti jawapan*; Dua penilai
+> mengukur *tingkah laku ejen* — aspek yang langsung tidak diukur oleh metrik NLP tradisional. Bagi sistem yang menggunakan
+> alat dan melibatkan berbilang ejen, metrik alat sering menjadi tempat regresi sebenar tersembunyi.
 
 ### Langkah 5 — Jalankan penilaian
 
-Respons yang direkodkan `response_id`diserahkan kepada `evals.runs.create(...)` sebagai sumber data. Perkhidmatan
-memproses semula setiap respons tersimpan melalui setiap penilai.
+Yang dirakam `response_id`diserahkan kepada `evals.runs.create(...)` sebagai sumber data. Perkhidmatan
+memainkan semula setiap respons yang disimpan melalui setiap penilai.
 
 ### Langkah 6 — Pantau dan baca hasil
 
 Setelah selesai, contoh ini memaparkan bilangan hasil dan
-**`report_url`** — pautan terus ke portal Foundry untuk memeriksa skor bagi setiap metrik,
-kiraan lulus/dan gagal serta respons yang dinilai satu demi satu. Pelaksanaan yang gagal atau dibatalkan akan menghasilkan ralat. Contoh ini berhenti mengundi selepas 15 minit; tindakan ini **tidak** membatalkan pelaksanaan awan. Gunakan ID yang dipaparkan untuk menyemak portal.
+**`report_url`** — pautan terus ke portal Foundry untuk anda memeriksa skor setiap metrik,
+bilangan lulus/dan gagal serta respons yang dinilai satu per satu. Pelaksanaan yang gagal atau dibatalkan akan menimbulkan ralat. Contoh ini berhenti meninjau selepas 15 minit; tindakan ini **tidak** membatalkan pelaksanaan awan. Gunakan ID yang dipaparkan untuk menyemak portal.
 
 ---
 
@@ -155,7 +155,7 @@ kiraan lulus/dan gagal serta respons yang dinilai satu demi satu. Pelaksanaan ya
 python lesson-3-agent-evals/agent-evals.py
 ```
 
-Secara lalai, penilaian dijalankan terhadap pertanyaan contoh yang pertama
+Secara lalai, penilaian dilakukan terhadap pertanyaan contoh pertama
 (`"I'm new here! Has anyone worked at Microsoft here?"`). Dua lagi pertanyaan contoh untuk pembelajaran dan pengekodan
 disertakan dalam `run_evaluation_workflow()` — tukar pemboleh ubah `query` untuk mencuba senario penghalaan
 yang menggunakan lebih banyak ejen dalam satu pelaksanaan.
@@ -178,8 +178,8 @@ Step 6: Monitoring Evaluation
 
 ## Kebolehcerapan dan pengesanan
 
-Penilaian memberitahu anda *sejauh mana* respons itu bagus; **kebolehcerapan** memberitahu anda *perkara yang berlaku*
-untuk menghasilkannya. Skrip penilaian menggunakan ID respons tersimpan dan tidak mengaktifkan pengesanan atau memerlukan sumber Application Insights. Untuk mengaktifkannya, sambungkan Application Insights kepada projek, pasang pengeksport pilihan dalam persekitaran maya anda dan aktifkannya sekali dalam `create_agents`, sejurus selepas membina `triage_client`:
+Penilaian memberitahu anda *sejauh mana baik* respons yang dihasilkan; **kebolehcerapan** memberitahu anda *perkara yang berlaku*
+untuk menghasilkannya. Skrip penilaian menggunakan ID respons yang disimpan dan tidak mengaktifkan pengesanan atau memerlukan sumber Application Insights. Untuk mengaktifkannya, sambungkan Application Insights kepada projek, pasang pengeksport pilihan dalam persekitaran maya anda dan aktifkannya sekali dalam `create_agents`, sejurus selepas membina `triage_client`:
 
 ```bash
 python -m pip install "azure-monitor-opentelemetry>=1.8.10,<2"
@@ -189,33 +189,33 @@ python -m pip install "azure-monitor-opentelemetry>=1.8.10,<2"
 await triage_client.configure_azure_monitor(enable_sensitive_data=False)
 ```
 
-Gunakan pengesanan untuk menyiasat skor yang rendah: contohnya, adakah ejen pekerja memanggil carian fail? Jangan rekodkan kandungan sensitif untuk data pekerja sebenar. Pengingesan dan pengekalan telemetri mungkin dikenakan caj.
+Gunakan pengesanan untuk menyiasat skor yang rendah: contohnya, adakah ejen pekerja langsung memanggil carian fail? Jangan rakam kandungan sensitif bagi data pekerja sebenar. Pemerolehan dan penyimpanan telemetri boleh dikenakan caj.
 
 ---
 
 ## Daripada "berjalan" kepada "bagus": cara menggunakannya dalam amalan
 
-- **Gerbang sebelum keluaran.** Jalankan penilaian terhadap set pertanyaan perwakilan yang tetap sebelum
+- **Gerbang sebelum keluaran.** Jalankan penilaian terhadap set pertanyaan wakil yang tetap sebelum
   mempromosikan gesaan atau model baharu. Bandingkan skor dengan versi sebelumnya — anggap penurunan sebagai
   regresi.
-- **Petunjuk kualiti setiap malam.** Jadualkan penilaian untuk mengesan hanyutan akibat perubahan
-  data atau kebergantungan.
-- **Gandingkan dengan ujian asas.** Jalankan [ujian asas Pelajaran 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
-  terhadap titik akhir yang telah digunakan. Gunakan penilaian mengikut jadual atau sebelum keluaran untuk pemeriksaan kualiti yang lebih mendalam; dalam kursus ini, kedua-dua semakan langsung tidak dijalankan secara automatik pada setiap cantuman.
+- **Petunjuk kualiti setiap malam.** Jadualkan penilaian untuk mengesan hanyutan akibat perubahan data atau
+  kebergantungan.
+- **Gabungkan dengan ujian asas.** Jalankan [ujian asas Pelajaran 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
+  terhadap titik akhir yang telah digunakan. Gunakan penilaian mengikut jadual atau sebelum keluaran untuk pemeriksaan kualiti yang lebih mendalam; dalam kursus ini, kedua-dua semakan langsung tidak dijalankan secara automatik pada setiap penggabungan.
 
 ---
 
 ## Nota keserasian SDK
 
-Contoh ini menggunakan klien OpenAI khusus projek dan [kontrak penilaian respons tersimpan](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation-deployed-interactions). Kekalkan kebergantungan kursus yang dipinkan semasa mengikuti panduan ini. Jika metrik khusus alat tidak mempunyai skor, semak sama ada respons itu benar-benar mengandungi panggilan alat atau outputnya; balasan yang hanya menyerahkan tugasan bukanlah jawapan yang lengkap.
+Contoh ini menggunakan klien OpenAI khusus projek dan [kontrak penilaian respons tersimpan](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation-deployed-interactions). Kekalkan kebergantungan kursus yang telah dipinkan semasa mengikuti panduan ini. Jika metrik khusus alat tidak mempunyai skor, semak sama ada respons itu benar-benar mengandungi panggilan alat atau outputnya; balasan yang hanya menyerahkan tugas bukanlah jawapan yang lengkap.
 
-Pustaka klien OpenAI mungkin mengeluarkan amaran penyahgunaan tentang API Evals OpenAI. Contoh ini memanggil **titik akhir projek Foundry anda**, dan bukannya `api.openai.com`; gunakan panduan Microsoft Foundry di atas untuk kontrak perkhidmatan Azure.
+Pustaka klien OpenAI mungkin mengeluarkan amaran penamatan tentang API Evals OpenAI. Contoh ini memanggil **titik akhir projek Foundry anda**, dan bukannya `api.openai.com`; gunakan panduan Microsoft Foundry di atas untuk kontrak perkhidmatan Azure.
 
 ---
 
 ## Langkah seterusnya
 
-Penilaian tidak berhenti selepas pelancaran. [Pelajaran 12](../lesson-12-production-monitoring/README.md) menilai trafik langsung melalui penilaian berterusan, [Pelajaran 9](../lesson-9-agent-optimizer/README.md) menggunakan set data penilaian untuk menambah baik ejen secara automatik dalam (pratonton), manakala [Pelajaran 13](../lesson-13-agent-cicd/README.md) menjadikan penilaian dan ujian asas sebagai gerbang permintaan tarik.
+Penilaian tidak terhenti selepas pelancaran. [Pelajaran 12](../lesson-12-production-monitoring/README.md) menilai trafik langsung dengan penilaian berterusan, [Pelajaran 9](../lesson-9-agent-optimizer/README.md) menggunakan set data penilaian untuk menambah baik ejen secara automatik (pratonton), dan [Pelajaran 13](../lesson-13-agent-cicd/README.md) menjadikan penilaian dan ujian asas sebagai gerbang permintaan tarik.
 
 ---
 
@@ -225,13 +225,13 @@ Penilaian tidak berhenti selepas pelancaran. [Pelajaran 12](../lesson-12-product
 - [Penilai terbina dalam untuk AI generatif](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-evaluators/agent-evaluators)
 - [Kebolehcerapan dalam Microsoft Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/observability)
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
-- [Orkestrasi serahan ejen](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff)
+- [Orkestrasi serahan tugas ejen](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff)
 - [Gambaran keseluruhan Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
 - [Ejen gesaan dalam Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
 - [Gunakan abah-abah Microsoft Copilot dengan ejen gesaan (pratonton)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
-- [Pengumuman abah-abah Microsoft Copilot dan ketahanan ejen terhos](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Pengumuman abah-abah Microsoft Copilot dan daya tahan ejen terhos](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
 - [Ejen yang dikuasakan oleh abah-abah Microsoft Copilot dalam Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
-- [Bandingkan ejen deklaratif dengan ejen enjin tersuai untuk Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Bandingkan ejen deklaratif dan enjin tersuai untuk Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
 - [Penyepaduan Microsoft Agent Framework dengan Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 - [Gambaran keseluruhan pengesanan ejen dan pertimbangan kos](https://learn.microsoft.com/en-us/azure/foundry/observability/concepts/trace-agent-concept)
 

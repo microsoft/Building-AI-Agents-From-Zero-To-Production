@@ -31,25 +31,25 @@ Dokumen utama: `README.md` (mulai di sini), `MIGRATION-GUIDE.md` (detail migrasi
 
 ## Aturan emas
 
-1. **Jangan pernah melakukan commit rahasia.** Hanya `*.env.example` file yang dilacak; file asli `.env` file tersebut
-   diabaikan oleh Git. Jangan menulis endpoint, kunci, token, atau string koneksi secara hard-code dalam contoh atau dokumentasi.
-2. **Jangan sentuh `translations/` atau `translated_images/`.** Semua ini dibuat secara otomatis oleh sebuah
-   GitHub Action penerjemahan. Jangan pernah mengeditnya secara manual; buat perubahan sumber hanya pada file pelajaran tingkat teratas
-   saja.
-3. **Tidak menggunakan model yang sudah usang.** Gunakan **`gpt-5.1`** untuk chat/evaluasi dan **`gpt-5-codex`** untuk coding.
-   Harap **jangan** memperkenalkan `gpt-4o`, `gpt-4.1`, atau model apa pun yang sudah dihentikan, dan jangan gunakan *GitHub Models*
+1. **Jangan pernah melakukan commit terhadap rahasia.** Hanya `*.env.example` file yang dilacak; file asli `.env` file
+   diabaikan oleh Git. Jangan hardcode endpoint, kunci, token, atau string koneksi dalam sampel atau dokumentasi.
+2. **Jangan sentuh `translations/` atau `translated_images/`.** dibuat secara otomatis oleh sebuah
+   GitHub Action penerjemahan. Jangan pernah mengeditnya secara manual; buat perubahan sumber hanya pada file pelajaran di tingkat teratas
+   file saja.
+3. **Tidak ada model yang sudah dihentikan.** Gunakan **`gpt-5.1`** untuk evaluasi chat/dan **`gpt-5-codex`** untuk coding.
+   Pastikan **jangan** memperkenalkan `gpt-4o`, `gpt-4.1`, atau model lain yang sudah dihentikan, dan jangan gunakan *GitHub Models*
    (dihentikan pada 30 Juli 2026) — semua model disediakan melalui Microsoft Foundry. Model dihentikan sesuai
-   [jadwal yang dipublikasikan Learn](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule):
-   per 10 Desember 2026, `gpt-5-codex` dihentikan pada 17 Maret 2027 dan `gpt-5.1` pada 13 Juli 2027. Proses mingguan
+   [jadwal yang diterbitkan Learn](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule):
+   per 10 Desember 2026, `gpt-5-codex` akan dihentikan pada 17 Maret 2027 dan `gpt-5.1` pada 13 Juli 2027. Pengecekan mingguan
    `check_model_lifecycle.py` memberi peringatan 180 hari sebelumnya dan gagal 60 hari sebelumnya. Jika itu terjadi, terapkan
-   penggantinya, ubah nilai default, `.env.example` file, `azure.yaml` serta dokumentasi secara bersamaan, dan ulangi
-   pemeriksaan langsung pelajaran sebelum penggabungan.
-4. **Gunakan antarmuka SDK terkini.** Sampel menargetkan paket komponen Agent Framework yang versinya dikunci di `requirements.txt`
-   dengan `FoundryChatClient` dan **API Responses**. Jangan memperkenalkan kembali pola
-   `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` yang lebih lama.
+   penggantinya, ubah nilai default, `.env.example` file, `azure.yaml` dan dokumentasi secara bersamaan, lalu ulangi
+   pemeriksaan langsung pelajaran sebelum menggabungkan perubahan.
+4. **Gunakan permukaan SDK terkini.** Sampel menggunakan paket komponen Agent Framework yang versinya ditetapkan dalam `requirements.txt`
+   dengan `FoundryChatClient` serta **Responses API**. Jangan perkenalkan kembali
+   `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` pola yang lebih lama.
 5. **Gunakan terminologi terkini**: *Microsoft Foundry* (bukan "Azure AI Foundry"), *Microsoft Agent
    Framework*, *Hosted Agents*, *Capability Hosts*, *Microsoft Toolbox*, *MCP / Hosted MCP*, *A2A*,
-   *agen yang dihosting di klaster AKS Anda sendiri (BYO AKS, pratinjau)*.
+   *agen yang di-host di klaster AKS Anda sendiri (BYO AKS, pratinjau)*.
 
 ## Setup
 
@@ -76,9 +76,9 @@ Karena contoh memanggil endpoint Foundry langsung, mereka membutuhkan `.env` yan
 ## Memvalidasi perubahan
 
 Gunakan [perintah validasi di README](./README.md#validate-the-samples).
-Jalankan setiap rangkaian pengujian kontrak Python di lingkungan masing-masing `requirements.txt`.
+Jalankan setiap rangkaian pengujian kontrak Python di lingkungan khusus untuk masing-masing `requirements.txt`.
 
-- **Gerbang statis (harus lolos sebelum commit):** kompilasi bytecode setiap contoh.
+- **Gerbang statis (harus lulus sebelum commit):** melakukan byte-compile pada setiap sampel.
   ```bash
   python -m py_compile $(git ls-files '*.py')
   ```
@@ -86,34 +86,34 @@ Jalankan setiap rangkaian pengujian kontrak Python di lingkungan masing-masing `
   ```powershell
   git ls-files '*.py' | ForEach-Object { python -m py_compile $_ }
   ```
-- **Tautan Markdown:** CI memeriksa semua Markdown sumber menggunakan lychee. Periksa jangkar lokal secara offline
+- **Tautan Markdown:** CI memeriksa semua Markdown sumber menggunakan lychee. Periksa jangkar lokal secara luring
   dan tautan publik dengan `.github/lychee.toml`.
-- **Pengujian kontrak offline:** `tests/test_repository_contracts.py` menggagalkan build jika suatu azd
-  `azure.yaml` mengarah ke proyek, titik masuk, atau Dockerfile yang tidak ada, membaca variabel yang tidak didokumentasikan oleh README atau
-  `.env.example` dokumen, atau jika rangkaian pengujian tidak ada dalam matriks CI. Ini juga memindai sumber untuk
-  model yang sudah dihentikan, klien lama, endpoint GitHub Models, serta pengenal aktif atau rahasia. Pesannya
-  menyebutkan file dan aturan, bukan nilai yang cocok.
-- **Definisi azd dan perintah yang didokumentasikan:** job `manifests` memasang ekstensi azd yang tercantum
+- **Tes kontrak offline:** `tests/test_repository_contracts.py` membuat build gagal ketika azd
+  `azure.yaml` merujuk ke proyek, titik masuk, atau Dockerfile yang tidak ada, membaca variabel yang tidak didokumentasikan oleh README atau
+  `.env.example` mendokumentasikannya, atau ketika suite pengujian tidak ada dalam matriks CI. Tes ini juga memindai sumber untuk
+  model yang sudah dihentikan, klien lama, endpoint GitHub Models, serta pengenal atau rahasia aktif. Pesan-pesannya
+  menyebutkan nama file dan aturan, bukan nilai yang cocok.
+- **definisi azd dan perintah yang didokumentasikan:** job `manifests` CI menginstal ekstensi azd yang tercantum
   di `.github/azd-extensions.txt`, menjalankan `azd ai agent doctor --local-only` pada setiap `azure.yaml` yang
-  ditemukannya, dan menjalankan `python .github/scripts/check_azd_docs.py`, yang memeriksa contoh Markdown dan
-  GitHub Actions `run:` memblokir `azd` perintah, subperintah, dan flag yang tidak ada di
-  CLI yang terpasang. Pull request menggunakan azd dan
+  ditemukan, dan menjalankan `python .github/scripts/check_azd_docs.py`, yang memeriksa contoh Markdown dan
+  GitHub Actions `run:` memblokir `azd` perintah, subperintah, dan flag yang tidak ada dalam
+  CLI. Pull request menggunakan azd dan
   versi ekstensi yang dipatok; jadwal mingguan juga menjalankan rilis terbaru (`azd ext install
-  microsoft.foundry`), sehingga perubahan upstream terlihat di sana sebelum sampai ke peserta. Letakkan
-  `docs-check: skip` pada baris sebelum blok kode untuk mengecualikan contoh yang disengaja dari perintah yang sudah dihentikan.
-  Secara lokal, pasang ekstensi yang sama, lalu jalankan skrip dari akar repositori.
-- **Siklus hidup model:** pada jadwal mingguan dan eksekusi manual (tidak pada pull request, karena membaca
+  microsoft.foundry`), sehingga perubahan upstream muncul di sana sebelum sampai kepada peserta. Letakkan
+  `docs-check: skip` pada baris sebelum blok kode untuk mengecualikan contoh perintah lama yang memang disengaja.
+  Secara lokal, instal ekstensi yang sama, lalu jalankan skrip dari akar repositori.
+- **Siklus hidup model:** pada jadwal mingguan dan saat dijalankan secara manual (tidak pada pull request, karena tes ini membaca
   Microsoft Learn), `python .github/scripts/check_model_lifecycle.py` menemukan setiap nama model yang digunakan dalam
-  sumber dan membandingkannya dengan jadwal penghentian Learn. Ini memberi peringatan 180 hari sebelum penghentian dan menggagalkan
-  60 hari sebelumnya, atau setelah model dihentikan. Model yang dilarang oleh kursus diabaikan.
-- **Pengujian smoke:** `.github/workflows/smoke-test-hosted-agent.yml` dapat memanggil deployment terhosting yang sudah ada,
-  prompt default, atau deployment harness terkelola (`workflow_dispatch` di `main`, OIDC).
-  Pemeriksaan PR tidak memerlukan kredensial Azure atau deployment. Pelajaran hosting AKS
+  sumber dan membandingkannya dengan jadwal penghentian Learn. Tes ini memberikan peringatan 180 hari sebelum penghentian dan gagal
+  60 hari sebelumnya, atau setelah model dihentikan. Model yang dilarang oleh kursus ini diabaikan.
+- **Uji asap:** `.github/workflows/smoke-test-hosted-agent.yml` dapat memanggil deployment terhosting yang sudah ada,
+  prompt default atau deployment harness terkelola (`workflow_dispatch` di `main`, OIDC).
+  Pemeriksaan pull request tidak memerlukan kredensial atau deployment Azure. Pelajaran hosting AKS
   (Pelajaran 8) hanya dicakup secara offline: pengujian unit dan `azd ai agent doctor --local-only`.
 
-CI secara otomatis menemukan `.py` file dan `azure.yaml` definisi, sehingga sampel baru tercakup tanpa mengubah
-alur kerja. Suite pengujian baru (sebuah `tests/` folder di samping sebuah `requirements.txt`) memerlukan satu entri dalam
-`python-samples` ; uji kontrak akan gagal sampai entri tersebut ditambahkan. Jangan commit kode yang gagal
+CI otomatis menemukan `.py` file dan `azure.yaml` definisi, sehingga sampel baru tercakup tanpa mengedit
+alur kerja. Suite pengujian baru (sebuah `tests/` folder di sebelah sebuah `requirements.txt`) memerlukan satu entri di dalam
+`python-samples` matriks; pengujian kontrak gagal hingga entri tersebut ditambahkan. Jangan commit kode yang gagal
 `py_compile`.
 
 ## Konvensi commit
@@ -129,11 +129,11 @@ alur kerja. Suite pengujian baru (sebuah `tests/` folder di samping sebuah `requ
 
 | Perubahan | Lokasi |
 |--------|----------|
-| Narasi kursus / teks pelajaran | `lesson-*/README.md` (hanya sumber — jangan pernah `translations/`) |
+| Narasi kursus / teks pelajaran | `lesson-*/README.md` (hanya di sumber — jangan pernah `translations/`) |
 | Kode yang dapat dijalankan | `lesson-*/**.py`, `setup_vector_store.py` |
-| Dependensi | `requirements.txt` file (pertahankan versi agar tetap terkunci). Dependabot membuka pembaruan mingguan yang dikelompokkan; gabungkan pembaruan tersebut hanya jika alur kerja validasi kursus berhasil |
-| Dokumentasi variabel env | `.env.example`, tingkat pelajaran `.env.example` |
-| CI / gerbang statis | `.github/workflows/` |
+| Dependensi | `requirements.txt` file (pertahankan versi tetap dipatok). Dependabot membuat pembaruan mingguan yang dikelompokkan; gabungkan hanya jika alur kerja validasi kursus berhasil |
+| Dokumentasi variabel lingkungan | `.env.example`, tingkat pelajaran `.env.example` |
+| CI / pemeriksaan statis | `.github/workflows/` |
 | Keterampilan kursus untuk asisten AI | `.github/skills/` |
 
 ---

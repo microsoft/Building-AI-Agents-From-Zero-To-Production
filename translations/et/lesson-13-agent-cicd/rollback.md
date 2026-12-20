@@ -1,20 +1,20 @@
-# Taasta hostitud agendi eelmine versioon
+# Hostitud agendi tagasipööramine
 
-Hostitud agendi versioon on muutumatu ja versiooninumbreid ei kasutata kunagi uuesti. Seega on tagasipööramine **marsruutimise muudatus**: suuna agendi lõpp-punkt viimasele toimivale versioonile. Midagi ei ehitata uuesti ega juurutata uuesti ning vigane versioon jääb diagnostika jaoks kättesaadavaks.
+Hostitud agendi versioon on muutumatu ja versiooninumbreid ei kasutata kunagi uuesti. Seetõttu on tagasipööramine **marsruutimise muudatus**: agendi lõpp-punkti suunamine viimasele toimivale versioonile. Midagi ei ehitata uuesti ega juurutata uuesti ning vigane versioon jääb diagnoosimiseks kättesaadavaks.
 
-> **Olek:** kontrollitud 10. detsembril 2026 versiooniga azd 1.40.2 ja `azure.ai.agents` laiendusega 1.3.1. Osa hostitud agentide CI/CD juhendist on märgitud **(eelvaatena)**, seega võivad käsud ja väljund muutuda. See tööjuhend on osa [õppetunnist 13](README.md).
+> **Olek:** kontrollitud 10. detsembril 2026 versioonidega azd 1.40.2 ja `azure.ai.agents` laiendusega 1.3.1. Osa hostitud agentide CI/CD juhendist on märgitud **(eelvaatena)**, seega võivad käsud ja väljund muutuda. See juhend kuulub [õppetundi 13](README.md).
 
 ## Enne alustamist
 
-Vaja läheb kolme asja:
+Vajate kolme asja:
 
-- Agendi **nime** (teenuse `name` nime, mis on kirjas failis `azure.yaml`) ja **teenuse nime** (võti jaotises `services:`). Õppetunnis on need `dev-onboarding` mõlema puhul samad. Käsud `azd ai agent` kasutavad teenuse nime. Kui sisestad agendi nime, mis erineb teenuse nimest, peatub azd veaga `no azure.ai.agent service named '<agent-name>' found in azure.yaml` . Allolevates päringu URL-ides kasutatakse agendi nime.
-- Viimase toimiva **versiooni number**. Ebaõnnestunud käivituse töö kokkuvõttes on see loetletud kui `Previous version`. Selle leiad ka Foundry portaalist.
-- Selle etapi azd-keskkond, mida parandad ja mis on loodud käsuga `azd env new` või valitud käsuga `azd env select <environment>`, ning projekti sisselogitud mandaadid.
+- Agendi **nimi** (teenuse `name` jaotises `azure.yaml`) ja **teenuse nimi** (võti jaotises `services:`). Õppetunnis on need mõlema jaoks `dev-onboarding` . Käsud kasutavad teenuse nime. azd peatub veaga `azd ai agent` kui annate agendi nime, mis erineb teenuse nimest. Allolevad päringu URL-id kasutavad agendi nime. `no azure.ai.agent service named '<agent-name>' found in azure.yaml` Päringu URL-id allpool kasutavad agendi nime.
+- Viimase hea versiooni **number**. Ebaõnnestunud käituse töö kokkuvõttes on see loetletud kui `Previous version`. Saate seda lugeda ka Foundry portaalist.
+- azd-i keskkond parandatava etapi jaoks, mis on loodud käsuga `azd env new` või valitud käsuga `azd env select <environment>`ning sisselogitud projekti identimisteave.
 
-## 1. Suuna lõpp-punkt toimivale versioonile
+## 1. Suuna lõpp-punkt kindlale heale versioonile
 
-Lõpp-punkt teenindab uusimat versiooni, kui versioonivalija ei määra teisiti. Lisa teenusele failis `azure.yaml`versioonivalija. Kasuta konkreetset versiooninumbrit, üht reeglit ja 100 protsenti liiklusest. azd ei asenda `${VAR}` selles plokis olevaid viiteid.
+Lõpp-punkt teenindab uusimat versiooni, kui versioonivalija ei määra teisiti. Lisage teenusele jaotises `azure.yaml`valija. Kasutage sõnasõnalist versiooninumbrit, ühtainsat reeglit ja 100 protsenti liiklusest. azd ei asenda selles plokis olevaid `${VAR}` viiteid.
 
 ```yaml
 services:
@@ -27,23 +27,23 @@ services:
             trafficPercentage: 100
 ```
 
-Rakenda see. Uut versiooni ei looda:
+Rakendage muudatus. See ei loo uut versiooni:
 
 ```bash
 azd ai agent endpoint update dev-onboarding --force --no-prompt
 ```
 
-konveieri **eelmise versiooni taastamise** samm teeb sama asja automaatselt, kui mõni reklaamimisele järgnev samm ebaõnnestub, ning kuvab hoiatuse. See samm taastab ainult eelmise versiooni. See ei kustuta kunagi kandidaati.
+Töövoo **Eelmise versiooni taastamise** samm teeb sama automaatselt, kui mõni reklaamimisele järgnev samm ebaõnnestub, ja kuvab hoiatuse. See samm taastab ainult eelmise versiooni. See ei kustuta kunagi kandidaati.
 
-## 2. Kontrolli, millist versiooni lõpp-punkt teenindab
+## 2. Kontrolli, mida lõpp-punkt teenindab
 
-Vaata valija seadeid. Väljundis peab olema üks reegel toimiva versiooni jaoks ja liiklus peab olema 100 protsenti:
+Loe valija uuesti üle. Väljundis peab olema üks reegel, mis suunab 100 protsenti liiklusest heale versioonile:
 
 ```bash
 azd ai agent endpoint show dev-onboarding -o json
 ```
 
-Seejärel kinnita seda päris päringuga. Saada üks päring **ilma** seansita, sest versioonile kinnitatud seanss jääb selle versiooni juurde, kuni selle arvutusressurss töötab. Vastuses on märgitud vastanud versioon väljal `agent_reference.version`:
+Seejärel kontrolli seda päris päringuga. Saada üks päring **ilma** seansita, sest versioonile kinnitatud seanss püsib sellel versioonil, kuni selle arvutus töötab. Vastuses on teenindanud versiooni nimi kirjas `agent_reference.version`:
 
 **bash**
 
@@ -66,46 +66,46 @@ $reply = Invoke-RestMethod -Method Post -Uri $uri -Headers @{ Authorization = "B
 $reply.agent_reference.version
 ```
 
-Lõpuks korda suitsuteste samamoodi nagu konveier ([õppetunni 2. sammus](README.md#step-2-replay-the-smoke-cases))teeb. Need ei saada kaasa versiooni, seega testivad need marsruuti, mida sinu kliendid kasutavad.
+Lõpuks käivita suitsutestid uuesti samamoodi nagu töövoog ([õppetunni 2. sammus](README.md#step-2-replay-the-smoke-cases)). Need ei saada versiooni, seega testivad need marsruuti, mida sinu kliendid kasutavad.
 
-## 3. Selgita välja, kes kasutavad endiselt vigast versiooni
+## 3. Tee kindlaks, kes kasutab endiselt vigast versiooni
 
-- **Uued päringud** järgivad lõpp-punkti ja jõuavad seega kohe pärast värskenduse õnnestumist toimiva versioonini.
-- **Versioonile kinnitatud seansid** jätkavad selle kasutamist. Pärast jõudeoleku ajalõppu (vaikimisi 15 minutit) jätkab selline seanss lõpp-punktis oleva versiooniga.
+- **Uued päringud** järgivad lõpp-punkti, seega jõuavad need kohe pärast muudatuse õnnestumist hea versioonini.
+- **Versioonile kinnitatud seansid** jätkavad sellel töötamist. Pärast jõudeoleku ajalõppu (vaikimisi 15 minutit) jätkub selline seanss lõpp-punkti versioonis.
 
-## 4. Paranda probleem jäädavalt
+## 4. Paranda probleem lõplikult
 
-Versiooni uuesti määramine on ajutine lahendus. Kui oled põhjuse välja selgitanud, vii parandus konveieri kaudu välja:
+Versiooni uuesti kinnitamine on ajutine lahendus. Kui tead probleemi põhjust, vii parandus töövoo kaudu välja:
 
-1. Tühista muudatus või paranda see harus `main`. Seejärel juurutab konveier **uue** versiooni, määrab tootmiskeskkonna kasutama parajasti aktiivset versiooni, testib kandidaati suitsutestidega ning avaldab selle pärast heakskiitu.
-2. Ära käivita uuesti vana sissekande töövoo käivitust. Selle esimene samm peatub meelega, kui harus `main` on uuem sissekanne, nii et aegunud käivitus ei saa kunagi uuemat väljalaset üle kirjutada.
-3. Kirjuta versiooni number ja põhjus väljalaskekirjesse (tõmbetaotlusesse või probleemikirjeldusse). Käsitsi versiooni uuesti määramist git-i ei salvestata, sest konveier muudab faili `azure.yaml` ainult käituri koopias.
+1. Tühista või paranda muudatus harus `main`. Seejärel juurutab töövoog **uue** versiooni, kinnitab tootmiskeskkonna parajasti aktiivsele versioonile, testib kandidaati suitsutestidega ja reklaamib selle pärast kinnitamist.
+2. Ära käivita uuesti vana sissekande töövoo käitust. Selle esimene samm peatub tahtlikult, kui `main` on uuem sissekanne, nii et aegunud käitus ei saa kunagi uuemat väljalaset üle kirjutada.
+3. Kirjuta versiooninumber ja põhjus väljalaske kirjesse (tõmbetaotlusse või probleemi kirjesse). Käsitsi versiooni uuesti kinnitamist Git-i ei salvestata, sest töövoog muudab `azure.yaml` ainult käituri koopias.
 
 ## Kustuta vigane versioon ainult koristamise käigus
 
-Versiooni kustutamine ei ole tagasipööramine, sest see ei muuda lõpp-punkti teenindatavat versiooni. Kui lõpp-punkt on turvaliselt toimivale versioonile suunatud ja versiooni pole enam vaja, kustuta ainult see versioon:
+Versiooni kustutamine ei ole tagasipööramine, sest see ei muuda lõpp-punkti teenindatavat versiooni. Kui lõpp-punkt on turvaliselt kinnitatud ja versiooni pole enam vaja, kustuta ainult see versioon:
 
 ```bash
 azd ai agent delete dev-onboarding --version 4 --force --no-prompt
 ```
 
-Ilma `--version`käsuta kustutab käsk kogu agendi ja kõik selle versioonid. `--force` lõpetab aktiivsed seansid ning selle kasutamiseks on vaja nõusolekut, kui käivitad käsu koos võtmega `--no-prompt`.
+Ilma `--version`kustutab käsk kogu agendi ja kõik selle versioonid. `--force` lõpetab aktiivsed seansid ja tuleb lisada nõusolekuna, kui käivitad käsu koos `--no-prompt`.
 
 ## Kui marsruut ei muutu
 
 | Sümptom | Tõenäoline põhjus | Mida teha |
 | --- | --- | --- |
-| `endpoint update` palub sul muudatuse kinnitada | azd küsib nõusolekut tagasiühilduvust rikkuva muudatuse tegemiseks. `--force` jätab kinnituse vahele. | Loe teadet ja lisa seejärel `--force` kui tegemist on soovitud muudatusega. |
-| `endpoint show` loetleb endiselt vigase versiooni | Reegel ei salvestunud faili `azure.yaml` mida azd luges. | Veendu, et oled agendi kaustas ja teenuse nimi on õige, seejärel värskenda uuesti. |
-| Päringud tulevad endiselt vigasest versioonist | Kutsuja kasutab selle versiooniga seotud seanssi. | Alusta uut seanssi või oota jõudeoleku ajalõpu möödumist. |
-| `azd ai agent show` ebaõnnestub | See loeb väärtusi, mille `azd deploy` kirjutab azd-keskkonda, kuid selles keskkonnas pole neid veel. | Kasuta käsku `azd ai agent endpoint show`. See toimib ka uues keskkonnas. |
-| Konveier ei taastanud versiooni | Tõrge tekkis enne versiooni avaldamist, seega tootmiskeskkonna versiooni ei muudetud. | Midagi pole vaja teha. Kontrolli igaks juhuks lõpp-punkti. |
+| `endpoint update` palub sul muudatuse kinnitada | azd küsib luba tagasiühilduvust katkestavaks muudatuseks. `--force` jätab kinnituse küsimata. | Loe teadet ja seejärel lisa `--force` kui muudatus on see, mida kavatsed teha. |
+| `endpoint show` kuvab endiselt vigase versiooni | Reeglit ei salvestatud sellesse `azure.yaml` mida azd luges. | Kontrolli, et asud agendi kaustas ja teenuse nimi klapib, seejärel värskenda uuesti. |
+| Päringud tulevad endiselt vigasest versioonist | Helistaja kasutab selle versiooniga seotud seanssi. | Alusta uut seanssi või oota jõudeoleku ajalõppu. |
+| `azd ai agent show` ebaõnnestub | See loeb väärtusi, mida `azd deploy` kirjutab azd-i keskkonda, kuid selles keskkonnas pole neid veel. | Kasuta käsku `azd ai agent endpoint show`. See töötab ka värskes keskkonnas. |
+| Töövoog ei taastanud versiooni | Tõrge tekkis enne reklaamimist, seega tootmiskeskkonda ei muudetud. | Midagi pole vaja teha. Kontrolli igaks juhuks lõpp-punkti. |
 
 ## Vaata ka
 
 - [Õppetund 13: agentide väljalaskmine CI/CD abil](README.md)
-- [Halda hostitud agente](https://learn.microsoft.com/azure/foundry/agents/how-to/manage-hosted-agent)
-- [Avalda hostitud agendid tootmiskeskkonda Azure Developer CLI abil](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent-production)
+- [Hostitud agentide haldamine](https://learn.microsoft.com/azure/foundry/agents/how-to/manage-hosted-agent)
+- [Hostitud agentide reklaamimine tootmiskeskkonda Azure Developer CLI abil](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent-production)
 
 ---
 

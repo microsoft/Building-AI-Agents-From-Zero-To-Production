@@ -1,15 +1,15 @@
-# Aynı başlangıç görevini iki Foundry istem çalışma zamanı ile çalıştırın
+# Aynı işe alıştırma görevini iki Foundry prompt çalışma zamanıyla çalıştırın
 
-Bir [kaydedilmiş istem aracısının](https://learn.microsoft.com/azure/foundry/agents/concepts/prompt-agents) Foundry projenizde bir adı ve sürümü vardır. Foundry, talimatlarını çalıştırır. Bu, Python'ın model çağrılarını düzenlediği Lesson 2 DevUI örneğinden ve Foundry'nin [Lesson 4'teki barındırılan aracısından](../../lesson-4-agentdeployment/README.md)farklıdır; burada Foundry **kodunuzu**.
+Bir [kaydedilmiş prompt ajanının](https://learn.microsoft.com/azure/foundry/agents/concepts/prompt-agents) Foundry projenizde bir adı ve sürümü vardır. Foundry, talimatlarını çalıştırır. Bu, Python'ın model çağrılarını orkestre ettiği Lesson 2 DevUI örneğinden ve [Lesson 4'ün barındırılan ajanından](../../lesson-4-agentdeployment/README.md)farklıdır; bu örnekte Foundry **kodunuzu**.
 
 | Bunu deneyin | Nelere dikkat etmeli |
 | --- | --- |
-| [Varsayılan istem çalışma zamanı](../../../../lesson-2-agent-development/saved-agents/prompt_agent.py) | Sürümü belirlenmiş bir aracı, kontrol listesiyle ilgili bir soruyu yanıtlar. Kapsayıcıya, özel düzenlemeye veya harness araçlarına gerek yoktur. |
-| [Microsoft Copilot harness'i (önizleme)](../../../../lesson-2-agent-development/saved-agents/managed-harness/azure.yaml) | Hâlâ bir istem aracısıdır. Kontrol listesini yönetilen çalışma alanına yazabilir ve sonraki turda okuyabilir. Çalıştırılacak Docker görüntüsü veya yerel harness yoktur. |
+| [Varsayılan prompt çalışma zamanı](../../../../lesson-2-agent-development/saved-agents/prompt_agent.py) | Sürümü belirlenmiş bir ajan, kontrol listesiyle ilgili bir soruyu yanıtlar. Çalıştırılacak kapsayıcı, özel orkestrasyon veya harness aracı yoktur. |
+| [Microsoft Copilot harness'i (önizlemesi)](../../../../lesson-2-agent-development/saved-agents/managed-harness/azure.yaml) | Yine de bir prompt ajanıdır. Kontrol listesini yönetilen çalışma alanına yazabilir ve sonraki turda okuyabilir. Çalıştırılacak Docker görüntüsü veya yerel harness yoktur. |
 
-## 1. Varsayılan bir istem aracısı oluşturun
+## 1. Varsayılan bir prompt ajanı oluşturun
 
-Şunu yükleyin: [kök dizindeki gereksinimleri](../../../../requirements.txt), oturum açmak için `az login`ve şunu kopyalamak için [`.env.example`](../../../../.env.example) şuraya `.env` depo kök dizinindeki `FOUNDRY_PROJECT_ENDPOINT` ve `FOUNDRY_MODEL` öğesini kendi **proje** uç noktanız ve **dağıtım adınızla**. Kimliğinizin bu projeye **Foundry User** erişimi olması gerekir.
+Kök dizindeki gereksinimleri [yükleyin](../../../../requirements.txt)oturum açın ve `az login`kopyalayın [`.env.example`](../../../../.env.example) konumuna `.env` ve `FOUNDRY_PROJECT_ENDPOINT` değerlerini depo kök dizininde ayarlayın. Şunu ayarlayın: `FOUNDRY_MODEL` ve değerlerini kendi **projenizin** uç noktası ve **dağıtım adı**. Kimliğinizin bu projeye **Foundry User** erişimi olmalıdır.
 
 Depo kök dizininden:
 
@@ -17,19 +17,19 @@ Depo kök dizininden:
 python lesson-2-agent-development/saved-agents/prompt_agent.py
 ```
 
-Şunu arayın: `Created onboarding-…, version …` ardından boş olmayan bir kontrol listesi gelmelidir. Betik, benzersiz bir adla aracı oluşturur, bir konuşma başlatır, aracının Responses uç noktasını çağırır ve çıkışta konuşmayı ve örnek aracıyı siler. SDK'nın `allow_preview=True` özelliği **aracı kapsamındaki istemciyi**; etkinleştirir; Copilot harness'ini etkinleştirmez. Bu çağrı model kullanımına neden olur. Temizleme işleminden önce süreci keserseniz Foundry'de yalnızca çıktıda belirtilen örnek aracıyı silin.
+Şunu arayın: `Created onboarding-…, version …` ardından boş olmayan bir kontrol listesi gelmelidir. Betik, benzersiz bir adla ajan oluşturur, bir konuşma başlatır, ajanın Responses uç noktasını çağırır ve çıkışta konuşmayı ve örnek ajanı siler. SDK'nın `allow_preview=True` özelliği **ajana özel istemciyi**; etkinleştirir; Copilot harness'ini etkinleştirmez. Bu çağrı model kullanımına neden olur. Temizleme işlemi tamamlanmadan süreci keserseniz Foundry'de yalnızca adı yazdırılan örnek ajanı silin.
 
-## 2. Yönetilen Copilot harness'ini deneyin (genel önizleme)
+## 2. Yönetilen Copilot harness'ini deneyin (genel önizlemesi)
 
-Şu adı kullanın: **yeni aracı adı**: bu önizleme sırasında mevcut bir aracının sürümünü değiştirerek harness'i ekleyemez veya kaldıramazsınız. Önce [desteklenen bölgeleri ve modelleri](https://learn.microsoft.com/azure/foundry/agents/concepts/limits-quotas-regions#microsoft-copilot-harness-preview) kontrol edin. Dağıtım, akıl yürütmeyi ve araç çağırmayı desteklemelidir; kendi modelinizi kullandığınız dağıtımlar desteklenmez. Bu önizlemenin üretim SLA'sı yoktur.
+Bir **yeni ajan adı**: kullanın; bu önizleme sırasında mevcut bir ajan sürümünü değiştirerek harness'i ekleyemez veya kaldıramazsınız. Önce [desteklenen bölgeleri ve modelleri](https://learn.microsoft.com/azure/foundry/agents/concepts/limits-quotas-regions#microsoft-copilot-harness-preview) kontrol edin. Dağıtımın akıl yürütmeyi ve araç çağırmayı desteklemesi gerekir; kendi modelinizi getirdiğiniz dağıtımlar desteklenmez. Bu önizlemenin üretim SLA'sı yoktur.
 
-Şunu kullanın: **mevcut bir öğrenme projesi** ve model dağıtımını. Şunları yükleyin: [azd ve Foundry uzantıları](https://learn.microsoft.com/azure/foundry/agents/how-to/install-cli-foundry-extensions), oturum açmak için `azd auth login`ve bir terminalde şunu açın: `managed-harness` . Bu kabuk için önizlemeyi etkinleştirin:
+Mevcut bir **öğrenme projesini** ve model dağıtımını kullanın. [azd'yi ve Foundry uzantılarını](https://learn.microsoft.com/azure/foundry/agents/how-to/install-cli-foundry-extensions)yükleyin, `azd auth login`oturum açın ve `managed-harness` bir terminalde açın. Bu kabuk için önizlemeyi etkinleştirin:
 
 ```powershell
 $env:AZD_ALPHA_ENABLE_AGENTS_MANAGED_HARNESS = "true"
 ```
 
-Bash'te şunu kullanın: `export AZD_ALPHA_ENABLE_AGENTS_MANAGED_HARNESS=true`. azd ortamını açıkça ayarlayın: bu, deponun Python `.env`ortamından ayrıdır. Aşağıdaki yer tutucuları mevcut değerlerinizle değiştirin. Eğer `onboarding-checklist` zaten kullanılıyorsa dağıtımdan önce hizmetin `name` değerini `azure.yaml` yeni bir adla değiştirin.
+Bash'te şunu kullanın: `export AZD_ALPHA_ENABLE_AGENTS_MANAGED_HARNESS=true`. azd ortamını açıkça ayarlayın: bu, deponun Python `.env`ortamından ayrıdır. Aşağıdaki yer tutucuları mevcut değerlerinizle değiştirin. Eğer `onboarding-checklist` zaten kullanılıyorsa, dağıtımdan önce hizmetin `name` değerini `azure.yaml` içinde yeni bir adla değiştirin.
 
 ```sh
 azd env new onboarding-lab
@@ -41,18 +41,18 @@ azd deploy
 azd ai agent show --output json
 ```
 
-Yayımlanan sürümü denetleyin: tanımında `kind: prompt`, `harness.type: microsoft_copilot_preview`bulunmalı ve harness araç kümesinde yalnızca dosya okuma/ve yazma etkin olmalıdır. Bu örneğin kabuk erişimine, web erişimine, alt aracılara veya araç bağlantısına ihtiyacı yoktur.
+Yayımlanan sürümü kontrol edin: tanımında `kind: prompt`, `harness.type: microsoft_copilot_preview`bulunmalı ve harness araç kümesinde yalnızca dosya okuma/ve yazma etkin olmalıdır. Örnekte kabuk, web erişimi, alt ajanlar veya araç bağlantısı gerekmez.
 
 ```sh
 azd ai agent invoke --new-conversation "Save a two-item first pull request checklist to checklist.md."
 azd ai agent invoke "Read checklist.md back to me."
 ```
 
-Yalnızca dosyanın yazıldığı iddiasına değil, yanıt izindeki dosya işlemlerine bakın. SDK çıktısında bunlar `function_call` gibi öğelerdir: `create` ve `view`, her birinin ardından bir `function_call_output`gelir. **aynı konuşmayı**. kullanın. Yeni bir konuşmanın ayrı bir çalışma alanı olur ve dosyayı göremez; bu, kalıcı belge depolama değildir. SDK kodunda her istekte aracının **Responses** uç noktasını ve açıkça belirtilmiş bir konuşmayı kullanın. Proje düzeyindeki Responses uç noktası burada bunun yerine kullanılamaz.
+Yalnızca dosyanın yazıldığını iddia eden ifadeye değil, yanıt izindeki dosya işlemlerine bakın. SDK çıktısında bunlar `function_call` şu tür öğelerdir: `create` ve `view`, her birinin ardından bir `function_call_output`gelir. İkinci turda **aynı konuşmayı**. kullanmalısınız. Yeni bir konuşmanın ayrı bir çalışma alanı olur ve dosyayı göremez; bu, kalıcı belge depolama değildir. SDK kodunda her istekte ajanın **Responses** uç noktasını ve açıkça belirtilmiş bir konuşmayı kullanın. Proje düzeyindeki Responses uç noktası burada bunun yerine kullanılamaz.
 
-Kontrol listesini metin olarak geri okumak, indirilebilir bir dosya döndürmekten farklıdır. Oluşturulan dosyaları döndürmek veya Toolbox kullanmak için **aracı kimliğinin** de projede Foundry User rolüne sahip olması gerekir; yalnızca geliştiriciye vermek yeterli değildir. Bu laboratuvar bu iki özelliğe de ihtiyaç duymaz.
+Kontrol listesini metin olarak geri okumak, indirilebilir bir dosya döndürmekten farklıdır. Oluşturulan dosyaları döndürmek veya bir Toolbox kullanmak için **ajan kimliğinin** de projede Foundry User rolüne sahip olması gerekir; bu rolü yalnızca geliştiriciye vermek yeterli değildir. Bu laboratuvar için bu özelliklerin ikisi de gerekmez.
 
-İşiniz bittiğinde, bu örneğin dizininde `azd ai agent delete` komutunu çalıştırın. Onay isteminde hedef adını gözden geçirin; **şunları** silmeyin: paylaşılan projeyi veya kaynak grubunu. Bir betikte, `--no-prompt` açık onay olarak `--force` de gerekir. Güncel araç, dosya, kimlik ve önizleme sınırları için [Copilot harness'ini kullanma](https://learn.microsoft.com/azure/foundry/agents/how-to/use-tools-skills-copilot-harness?pivots=azd) bölümüne bakın.
+İşiniz bittiğinde, bu örneğin dizininde `azd ai agent delete` komutunu çalıştırın. Onay isteminde hedef adını gözden geçirin; ortak projeyi veya kaynak grubunu **sakın** silmeyin. Bir betikte `--no-prompt` ayrıca `--force` açık onay olarak gerekir. Bkz. [Copilot harness'ini kullanma](https://learn.microsoft.com/azure/foundry/agents/how-to/use-tools-skills-copilot-harness?pivots=azd) güncel araç, dosya, kimlik ve önizleme sınırları için.
 
 ---
 

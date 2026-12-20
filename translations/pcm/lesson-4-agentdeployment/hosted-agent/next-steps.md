@@ -1,16 +1,16 @@
-# After dem deploy am
+# After you don deploy am
 
-Make sure say your agent version dey **active** for the Foundry portal before you start the
-[Lesson 4 ChatKit backend](../README.md#3-start-the-chatkit-backend). Creating version go start
-provisioning; no separate `start` command.
+Check say your agent version dey **active** for Foundry portal before you start di
+[Lesson 4 ChatKit backend](../README.md#3-start-the-chatkit-backend). When you create one version, e start
+provisioning; no get separate `start` command.
 
-Di one wey dem recommend `azd` path dey deploy code go one **wey don dey** project. Di optional `infra/`
-Bicep files dey provision only one registry and resource group; dem **no** create one Foundry
-project, assign permission for registry or deploy agent code. Dem no dey use dem for `azure.yaml`.
+Di path we recommend `azd` dey deploy code go one **wey don dey** project. Di optional `infra/`
+Bicep files dey provision only one registry and resource group; dem **no** create Foundry
+project, give registry permissions or deploy agent code. Dem no dey use dem with `azure.yaml`.
 
 When you don finish, remove the training agent versions and any images wey you create. Delete one resource
-group only if dem dedicate am for this exercise. No delete any shared Foundry project, model
-deployment or employee vector store.
+group only if na only this exercise get am. No delete shared Foundry project, model
+deployment or staff vector store.
 
 ---
 

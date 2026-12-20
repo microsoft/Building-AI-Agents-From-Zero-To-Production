@@ -1,32 +1,32 @@
-# Przewodnik migracji — Microsoft Foundry Agent Framework (lipiec 2026 r.)
+# Przewodnik migracji — Microsoft Foundry Agent Framework (lipiec 2026)
 
-Ten przewodnik mapuje powierzchnię SDK, na podstawie której pierwotnie napisano przykłady kursu
-na pakiety Microsoft Agent Framework używane podczas **migracji z lipca 2026 r.**. Każde mapowanie i
-sygnatura poniżej zostały wtedy zweryfikowane przez introspekcję zainstalowanych pakietów
+Ten przewodnik mapuje powierzchnię SDK, względem której pierwotnie napisano przykłady kursu
+na pakiety Microsoft Agent Framework używane w ramach **migracji z lipca 2026 r.**. Każde mapowanie i
+sygnatura poniżej zostały wówczas zweryfikowane przez introspekcję zainstalowanych pakietów
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **migawka SDK, a nie aktualna dokumentacja API.** Główny `requirements.txt` wybiera teraz nowsze
-> wersje pakietów niż te odnotowane podczas tej migracji. Użyj go w środowisku kursu i zapoznaj się z
-> aktualną [dokumentacją integracji Foundry](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> **migawka SDK, a nie aktualna dokumentacja API.** główny `requirements.txt` wybiera teraz nowsze
+> wersje pakietów niż te odnotowane w ramach tej migracji. Użyj go w środowisku kursu i zapoznaj się z
+> z [aktualną dokumentacją integracji Foundry](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 > oraz [dokumentacją dostawców modeli](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
-> przed aktualizacją wywołań SDK. Poniższe fragmenty przed/i po zmianie to historyczne przykłady migracji.
+> przed aktualizacją wywołań SDK. Poniższe fragmenty przed/i po przedstawiają historyczne przykłady migracji.
 
-W bieżącym kursie zainstaluj pakiety komponentów z pliku [requirements.txt](../../requirements.txt).
+W bieżącym kursie zainstaluj pakiety komponentów z [requirements.txt](../../requirements.txt).
 W szczególności nie przenoś starego `client.get_toolbox()` wywołania z poniższej tabeli:
-użyj [działającego przykładu klienta Toolbox](../../lesson-6-toolbox/toolbox_agent.py).
+użyj [działającego konsumenta Toolbox](../../lesson-6-toolbox/toolbox_agent.py).
 W przypadku wersjonowanych zasobów agentów zamiast lokalnych agentów frameworka porównaj
-[przykłady zapisanych promptów i zarządzanych harnessów](./lesson-2-agent-development/saved-agents/README.md)
-ze środowiskiem [hostowanym](./lesson-4-agentdeployment/README.md).
+[przykłady zapisanych promptów i zarządzanego harnessu](./lesson-2-agent-development/saved-agents/README.md)
+z [hostowanym środowiskiem uruchomieniowym](./lesson-4-agentdeployment/README.md).
 
-> **Dlaczego to ważne:** wraz ze zmianą marki na **Microsoft Foundry**, interfejs klienta uległ zmianie
-> z `agent_framework.azure` (dawnych `AzureAI*` klas) na **`agent_framework.foundry`**
-> (`FoundryChatClient`, `FoundryAgent`). Dawne klasy narzędzi hostowanych dostępne na najwyższym poziomie
-> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) zostały usunięte; hostowane
-> narzędzia są teraz tworzone **z poziomu klienta** za pomocą `get_*_tool(...)` metod fabrykujących.
+> **Dlaczego to ważne:** wraz ze zmianą marki na **Microsoft Foundry**, zmieniła się powierzchnia klienta
+> z `agent_framework.azure` (starych `AzureAI*` klas) na **`agent_framework.foundry`**
+> (`FoundryChatClient`, `FoundryAgent`). Usunięto stare klasy narzędzi hostowanych najwyższego poziomu
+> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) ; hostowane
+> narzędzia są teraz tworzone **z klienta** za pomocą `get_*_tool(...)` metod fabrykujących.
 
 ---
 
-## 1. Mapowanie importów i klienta
+## 1. Importy i mapowanie klienta
 
 | Stare (przykłady kursu) | Nowe (Microsoft Foundry) |
 |----------------------|-------------------------|
@@ -151,26 +151,26 @@ agent = client.as_agent(
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` jest przestarzałe. Preferuj hostowane `client.get_mcp_tool(...)`
-(bez ręcznego łączenia), a jeśli musisz użyć po stronie klienta `MCPStreamableHTTPTool`, opakuj je
-w `asyncio.run(...)` lub w `async with` kontekście.
+`asyncio.get_event_loop()` jest przestarzałe. Zamiast tego używaj hostowanego `client.get_mcp_tool(...)`
+(bez ręcznego łączenia), lub jeśli musisz użyć po stronie klienta `MCPStreamableHTTPTool`, opakuj go
+w `asyncio.run(...)` lub w `async with` kontekst.
 
 ---
 
-## 6. Zaawansowane interfejsy dostępne w czasie migracji
+## 6. Zaawansowane interfejsy dostępne w chwili migracji
 
 | Możliwość | Import |
 |-----------|--------|
 | **Microsoft Toolbox** | `client.get_toolbox("<name>")`, `from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
-| **Foundry Memory** | `from agent_framework.foundry import FoundryMemoryProvider` |
-| **Obserwowalność / ewaluacja** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
+| **Pamięć Foundry** | `from agent_framework.foundry import FoundryMemoryProvider` |
+| **Obserwowalność / ocena** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
 | **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
-| **Środowisko uruchomieniowe hostowanych agentów** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
+| **Środowisko uruchomieniowe hostowanego agenta** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **Uwaga.** Powyższe fragmenty zweryfikowano pod kątem importów i sygnatur w pakietach z lipca 2026 r.
-> Do uruchomienia całości potrzebny jest ponadto projekt Microsoft Foundry, wdrożony model czatu
-> oraz (na potrzeby wyszukiwania plików) zapełniony magazyn wektorowy.
+> **Uwaga.** Poniższe fragmenty zweryfikowano pod kątem importów i sygnatur w wymienionych powyżej pakietach z lipca 2026 r.
+> Uruchomienie kompleksowe wymaga ponadto projektu Microsoft Foundry, wdrożonego modelu czatu oraz
+> oraz (do wyszukiwania plików) wypełnionego magazynu wektorowego.
 
 ---
 

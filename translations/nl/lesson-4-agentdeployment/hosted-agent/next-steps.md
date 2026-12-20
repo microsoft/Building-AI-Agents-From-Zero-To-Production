@@ -1,15 +1,15 @@
 # Na de implementatie
 
-Controleer of de versie van je agent **actief** is in het Foundry-portaal voordat je de
-[backend voor les 4 van ChatKit](../README.md#3-start-the-chatkit-backend). Het aanmaken van een versie start
-de provisioning; er is geen apart `start` commando.
+Controleer of de versie van je agent **actief** is in de Foundry-portal voordat je de
+[backend van Les 4 ChatKit](../README.md#3-start-the-chatkit-backend)start. Het aanmaken van een versie start
+de provisioning; er is geen afzonderlijke `start` opdracht.
 
-De aanbevolen `azd` route implementeert code in een **bestaand** project. De optionele `infra/`
-Bicep-bestanden richten alleen een register en resourcegroep in; ze maken **geen** Foundry-project aan, wijzen registermachtigingen toe of implementeren agentcode. Ze worden niet gebruikt door
-een project aan te maken, registermachtigingen toe te wijzen of agentcode te implementeren. Ze worden niet gebruikt door `azure.yaml`.
+Het aanbevolen `azd` pad implementeert code in een **bestaand** project. De optionele `infra/`
+Bicep-bestanden richten alleen een register en resourcegroep in; ze **maken geen** Foundry-
+project aan, wijzen geen registermachtigingen toe en implementeren geen agentcode. Ze worden niet gebruikt door `azure.yaml`.
 
-Verwijder na afloop de versies van de trainingsagent en eventuele afbeeldingen die je hebt gemaakt. Verwijder een resource-
-groep alleen als deze speciaal voor deze oefening is aangemaakt. Verwijder geen gedeeld Foundry-project, model-
+Verwijder na afloop de trainingsagentversies en eventuele images die je hebt gemaakt. Verwijder een resource
+groep alleen als die uitsluitend voor deze oefening was bedoeld. Verwijder geen gedeeld Foundry-project, model
 implementatie of vectorstore voor medewerkers.
 
 ---

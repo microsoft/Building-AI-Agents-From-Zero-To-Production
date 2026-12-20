@@ -1,34 +1,34 @@
-# प्रवासन मार्गदर्शिका — Microsoft Foundry Agent Framework (जुलाई 2026)
+# माइग्रेशन गाइड — Microsoft Foundry Agent Framework (जुलाई 2026)
 
-यह मार्गदर्शिका उस SDK सतह का मानचित्रण करती है जिसके आधार पर पाठ्यक्रम के नमूने मूलतः लिखे गए थे
-को Microsoft Agent Framework पैकेजों पर **जुलाई 2026 के प्रवासन**. नीचे दिए गए प्रत्येक मैपिंग और
-हस्ताक्षर उस समय स्थापित पैकेजों का निरीक्षण करके सत्यापित किए गए थे
+यह गाइड SDK के उस हिस्से का मिलान करती है जिसके लिए कोर्स के सैंपल मूल रूप से लिखे गए थे
+उन Microsoft Agent Framework पैकेजों से जिनका उपयोग **जुलाई 2026 के माइग्रेशन**. के लिए किया गया। उस समय नीचे दिए गए हर मिलान और
+सिग्नेचर को इंस्टॉल किए गए पैकेजों की जाँच करके सत्यापित किया गया था
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **SDK स्नैपशॉट, वर्तमान API संदर्भ नहीं.** रूट `requirements.txt` अब नए संस्करण चुनता है
-> इस दर्ज किए गए प्रवासन की तुलना में अधिक नए पैकेज संस्करण। इसका उपयोग पाठ्यक्रम के परिवेश के लिए करें और परामर्श लें
-> वर्तमान [Foundry एकीकरण संदर्भ](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> **SDK स्नैपशॉट, न कि वर्तमान API संदर्भ.** रूट `requirements.txt` अब इससे नए
+> पैकेज संस्करण चुनता है। इसे कोर्स के परिवेश के लिए उपयोग करें, और SDK कॉल अपडेट करने से पहले
+> इन [वर्तमान Foundry एकीकरण संदर्भ](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 > और [मॉडल-प्रदाता संदर्भ](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
-> SDK कॉल अपडेट करने से पहले। नीचे दिए गए पहले/बाद के स्निपेट ऐतिहासिक प्रवासन उदाहरण हैं।
+> से परामर्श करें। नीचे दिए गए पहले/बाद वाले स्निपेट ऐतिहासिक माइग्रेशन उदाहरण हैं।
 
-वर्तमान पाठ्यक्रम के लिए, कंपोनेंट पैकेज यहाँ इंस्टॉल करें [requirements.txt](../../requirements.txt).
+वर्तमान कोर्स के लिए, घटक पैकेज यहाँ इंस्टॉल करें [requirements.txt](../../requirements.txt).
 विशेष रूप से, नीचे दी गई तालिका के पुराने `client.get_toolbox()` कॉल को पोर्ट न करें:
-इसके बजाय इसका उपयोग करें [चलाने योग्य Toolbox उपभोक्ता](../../lesson-6-toolbox/toolbox_agent.py).
-स्थानीय फ्रेमवर्क एजेंटों के बजाय संस्करणबद्ध एजेंट संसाधनों के लिए, इनकी तुलना करें
-[सहेजे गए प्रॉम्प्ट और प्रबंधित harness उदाहरणों](./lesson-2-agent-development/saved-agents/README.md)
-के साथ [होस्टेड रनटाइम](./lesson-4-agentdeployment/README.md).
+इसके बजाय [चलने योग्य Toolbox उपभोक्ता](../../lesson-6-toolbox/toolbox_agent.py).
+स्थानीय फ़्रेमवर्क एजेंटों के बजाय संस्करणयुक्त एजेंट संसाधनों के लिए, इनकी तुलना करें
+[सहेजे गए प्रॉम्प्ट और प्रबंधित हार्नेस के उदाहरणों](./lesson-2-agent-development/saved-agents/README.md)
+से [होस्ट किए गए रनटाइम](./lesson-4-agentdeployment/README.md).
 
-> **यह क्यों महत्वपूर्ण है:** नाम बदलकर **Microsoft Foundry**, क्लाइंट सतह स्थानांतरित हो गई
-> से `agent_framework.azure` (पुरानी `AzureAI*` क्लासों) की ओर **`agent_framework.foundry`**
-> (`FoundryChatClient`, `FoundryAgent`). पुराने शीर्ष-स्तरीय होस्टेड-टूल क्लास हटा दिए गए; होस्टेड
-> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) टूल अब
-> बनाए जाते हैं **क्लाइंट से** फ़ैक्टरी विधियों के `get_*_tool(...)` माध्यम से।
+> **यह क्यों महत्वपूर्ण है:** के नए ब्रांड नाम **Microsoft Foundry**, के साथ क्लाइंट का इंटरफ़ेस बदल गया
+> से `agent_framework.azure` (पुरानी `AzureAI*` क्लासों) तक **`agent_framework.foundry`**
+> (`FoundryChatClient`, `FoundryAgent`)। पुराने शीर्ष-स्तरीय होस्टेड-टूल क्लास
+> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) हटा दिए गए; होस्टेड
+> टूल अब बनाए जाते हैं **क्लाइंट से** के ज़रिए `get_*_tool(...)` फ़ैक्टरी मेथड।
 
 ---
 
-## 1. इम्पोर्ट और क्लाइंट मैपिंग
+## 1. इम्पोर्ट और क्लाइंट का मिलान
 
-| पुराने (पाठ्यक्रम के नमूने) | नया (Microsoft Foundry) |
+| पुराने (कोर्स सैंपल) | नए (Microsoft Foundry) |
 |----------------------|-------------------------|
 | `from agent_framework.azure import AzureAIClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureAIAgentClient` | `from agent_framework.foundry import FoundryChatClient` |
@@ -39,12 +39,12 @@
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
 | `MCPStreamableHTTPTool` (क्लाइंट-साइड MCP) | अपरिवर्तित — अब भी `from agent_framework import MCPStreamableHTTPTool` |
 
-**क्रेडेंशियल पैरामीटर का नाम बदला गया:** पुराने क्लाइंट लेते थे `async_credential=...`;
-`FoundryChatClient` लेता है `credential=...`.
+**क्रेडेंशियल पैरामीटर का नाम बदला गया:** पुराने क्लाइंट में यह लिया जाता था `async_credential=...`;
+`FoundryChatClient` यह लेता है `credential=...`.
 
 ---
 
-## 2. सत्यापित हस्ताक्षर
+## 2. सत्यापित सिग्नेचर
 
 ```python
 FoundryChatClient(
@@ -143,7 +143,7 @@ agent = client.as_agent(
 
 ---
 
-## 5. अप्रचलित async पैटर्न
+## 5. अप्रचलित एसिंक पैटर्न
 
 **पहले** (`learning-recommendation-agent.py`):
 
@@ -151,13 +151,13 @@ agent = client.as_agent(
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` अप्रचलित है। इसके बजाय होस्टेड `client.get_mcp_tool(...)`
-(मैन्युअल कनेक्शन की आवश्यकता नहीं), या यदि आपको क्लाइंट-साइड `MCPStreamableHTTPTool`को रैप करना ही हो, तो उसे
-में `asyncio.run(...)` या किसी `async with` संदर्भ में।
+`asyncio.get_event_loop()` अप्रचलित है। होस्टेड `client.get_mcp_tool(...)`
+(मैन्युअल कनेक्ट न करें); या यदि आपको क्लाइंट-साइड वाला `MCPStreamableHTTPTool`ज़रूर उपयोग करना हो, तो उसे
+में `asyncio.run(...)` या किसी `async with` कॉन्टेक्स्ट में लपेटें।
 
 ---
 
-## 6. प्रवासन के समय उपलब्ध उन्नत सतहें
+## 6. माइग्रेशन के समय उपलब्ध उन्नत इंटरफ़ेस
 
 | क्षमता | इम्पोर्ट |
 |-----------|--------|
@@ -168,9 +168,9 @@ asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
 | **होस्टेड-एजेंट रनटाइम** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **ध्यान दें.** इन स्निपेटों के इम्पोर्ट और हस्ताक्षर ऊपर दिए गए जुलाई 2026 के पैकेजों के आधार पर सत्यापित किए गए थे।
-> एंड-टू-एंड निष्पादन के लिए Microsoft Foundry प्रोजेक्ट, तैनात चैट
-> मॉडल, और (फ़ाइल खोज के लिए) आबाद वेक्टर स्टोर की भी आवश्यकता है।
+> **ध्यान दें.** ऊपर दिए गए स्निपेट जुलाई 2026 के पैकेजों के विरुद्ध इम्पोर्ट और सिग्नेचर के लिए सत्यापित किए गए थे।
+> एंड-टू-एंड निष्पादन के लिए Microsoft Foundry प्रोजेक्ट, डिप्लॉय किया गया चैट
+> मॉडल, और (फ़ाइल खोज के लिए) भरा हुआ वेक्टर स्टोर भी आवश्यक है।
 
 ---
 

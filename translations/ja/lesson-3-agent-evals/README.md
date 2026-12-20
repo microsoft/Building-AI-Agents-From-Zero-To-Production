@@ -1,82 +1,82 @@
-# レッスン3：Microsoft Foundryでのエージェント評価
+# レッスン 3：Microsoft Foundry でのエージェント評価
 
-「 **"AIエージェントをゼロから本番環境まで構築する"** コース」の第3レッスンへようこそ!
+「 **"AI エージェントをゼロから本番環境へ"** 」コースの第 3 レッスンへようこそ!
 
-「 [レッスン2](../lesson-2-agent-development/README.md) 」ではエージェントを構築しました。このレッスンでは
-さらに難しい問いへの答え方を学びます。 **エージェントの品質は十分か?** 実行できるエージェントをリリースするのは簡単です。しかし、正しくルーティングし、データに根拠を置き、
-ツールを適切に使っているかを把握することが、デモと本番システムを分けるポイントです。
-その違いを生み出すのは、まさにこうした点です。
+レッスン [2](../lesson-2-agent-development/README.md) ではエージェントを構築しました。このレッスンでは、
+さらに難しい問いに答える方法を学びます。 **エージェントの性能は本当に優れているか?** 実行できるエージェントを
+リリースするのは簡単です。しかし、正しくルーティングし、データに根拠を置き、
+適切にツールを使えているかを把握することが、デモと本番システムを分けます。
 
-このレッスンでは、次の内容を扱います。
+このレッスンでは、次の内容を取り上げます。
 
 - エージェント評価が重要な理由と、従来のテストとの違い
-- 次の違い： <strong>オブザーバビリティ</strong>, <strong>スモークテスト</strong>, と <strong>評価</strong>
+- 次の違い <strong>可観測性</strong>, <strong>スモークテスト</strong>, と <strong>評価</strong>
 - 測定対象となるマルチエージェントのワークフロー
-- 組み込みの **Microsoft Foundry 評価器** (関連性、根拠性、ツール呼び出しの正確性、ツール出力の活用度)
-- 評価パイプラインの手順を追った解説（場所： [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py)
+- 組み込みの **Microsoft Foundry 評価器** (関連性、根拠性、ツール呼び出しの精度、ツール出力の活用度)
+- 評価パイプラインを順を追って確認する [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py)
 - 実行方法と結果の読み方
 
 ---
 
 ## エージェントを評価する理由
 
-従来の単体テストでは、 `add(2, 2) == 4`が成り立つことを検証します。エージェントはそうはいきません。同じ
-プロンプトでも実行のたびに表現が変わることがあり、ツールの呼び出し順序も異なる場合があります。また、
-「正しい」かどうかは真偽値ではなく、程度の問題であることがよくあります。完全一致の文字列を検証することはできません。
+従来の単体テストでは、次のことを検証します `add(2, 2) == 4`。エージェントはそのようには動作しません。同じ
+プロンプトでも実行のたびに異なる言い回しが生成されることがあり、ツールの呼び出し順も変わり、
+「正しい」かどうかは二者択一ではなく程度の問題であることがよくあります。完全一致する文字列を検証することはできません。
 
-そこで、エージェントを次のような <strong>品質特性</strong> に沿って、モデルベースの <em>評価器</em> (（
-「LLM-as-a-judge」とも呼ばれます) ）と、ツール使用に関する決定論的なチェックで評価します。これにより、次のようなことがわかります。
+その代わり、エージェントを <strong>品質の観点</strong> に沿って、モデルベースの <em>評価器</em> (（別名
+「LLM による判定」) ）と、ツール使用に関する決定論的なチェックで評価します。これにより、次のようなことがわかります。
 
-- 回答は実際に質問に答えているか (<strong>関連性</strong>)
-- 回答は取得したデータに裏付けられているか。それともエージェントが幻覚を起こしたか (<strong>根拠性</strong>)
-- エージェントは適切な引数で正しいツールを呼び出したか (<strong>ツール呼び出しの正確性</strong>)
-- エージェントはツールの返した内容を実際に活用したか (<strong>ツール出力の活用度</strong>)
+- 回答は実際に質問に答えているか？ (<strong>関連性</strong>)
+- 回答は取得したデータに裏付けられているか、それともエージェントが幻覚を起こしたか？ (<strong>根拠性</strong>)
+- エージェントは適切な引数で正しいツールを呼び出したか？ (<strong>ツール呼び出しの精度</strong>)
+- エージェントはツールから返された情報を実際に使ったか？ (<strong>ツール出力の活用度</strong>)
 
-### 相互に補完する3つの品質レイヤー
+### 相互補完的な 3 つの品質レイヤー
 
-これらは競合する手法ではありません。本番環境のエージェントでは、3つすべてを使います。
+これらは競合する手法ではありません。本番環境のエージェントでは、3 つすべてを使います。
 
-| レイヤー | 答える問い | コスト | 実行タイミング | 対象レッスン |
+| レイヤー | 答える問い | コスト | 実行タイミング | 取り上げるレッスン |
 |-------|--------------------|------|--------------|------------|
-| **オブザーバビリティ / トレース** | *エージェントは段階ごとに何をしたか?* | テレメトリの取り込みと保持に料金が発生する場合があります | 設定後、本番環境で継続的に | このレッスン |
-| <strong>スモークテスト</strong> | *エージェントに接続でき、基本プロンプトに従っているか?* | 1回以上の実際のモデル呼び出し | このコースではデプロイ後に手動で実行 | [レッスン4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
-| <strong>評価</strong> | *回答の <strong>品質は</strong> どの程度か?* | 低速で、モデルの利用量に応じて課金 | 必要に応じて / 夜間 / リリース前 | このレッスン |
+| **可観測性 / トレース** | *エージェントは手順ごとに何をしたか?* | テレメトリの取り込みと保持に料金が発生する場合があります | 構成後、本番環境で継続的に | このレッスン |
+| <strong>スモークテスト</strong> | *エージェントに接続でき、基本的なプロンプトに従っているか?* | 1 回以上のライブモデル呼び出し | このコースでは、デプロイ後に手動で実行 | [レッスン 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
+| <strong>評価</strong> | *応答の <strong>品質は</strong> どの程度か?* | 時間がかかり、モデルの使用量に応じて課金 | 必要に応じて / 夜間 / リリース前 | このレッスン |
 
-スモークテストが答えるのは「壊れていないか？」、評価が答えるのは「品質は十分か？」です。両方が必要です。
+スモークテストが答えるのは「壊れていないか？」、評価が答えるのは「品質は良いか？」です。両方が必要です。
 
 ---
 
 ## 前提条件
 
-1. 完了済みの [レッスン2](../lesson-2-agent-development/README.md) (エージェントとベクターストア).
-2. 次のものを用意してください。 **Microsoft Foundry** プロジェクトと、 **Foundry User** ロール、および評価を行うためのチャットデプロイ。 [クラウド評価の前提条件](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation#prerequisites).
+1. 完了済みの [レッスン 2](../lesson-2-agent-development/README.md) (のエージェントとベクトルストア).
+2. 次の **Microsoft Foundry** プロジェクト、 **Foundry User** ロール、および判定用のチャットデプロイ。 [クラウド評価の前提条件](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation#prerequisites).
 3. **Azure CLI** で認証済みであること。 `az login`.
-4. **Python 3.12+** と、レッスン2の仮想環境が有効になっていること。リポジトリのルートから実行します。
+4. **Python 3.12+** およびレッスン 2 の仮想環境が有効になっていること。リポジトリのルートから、
 
    ```bash
    python -m pip install -r requirements.txt
    ```
 
-5. リポジトリのルートにある `.env`:
+5. リポジトリルートにある `.env`:
 
    | 変数 | 用途 |
    |----------|---------|
-   | `FOUNDRY_PROJECT_ENDPOINT` | Foundryプロジェクトのエンドポイント (`https://<account>.services.ai.azure.com/api/projects/<project>`)。エージェントの `FoundryChatClient` <strong>および</strong> 評価ヘルパーによって読み取られます。 |
-   | `FOUNDRY_MODEL` | エージェントが <strong>実行に</strong> 使用するモデルのデプロイ (例： `gpt-5.1`). |
-   | `FOUNDRY_CODING_MODEL` | コーディング要求用のデプロイ (の既定値です。 `gpt-5-codex`). |
-   | `VECTOR_STORE_ID` | レッスン2で作成した従業員ディレクトリのベクターストア |
-   | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | 評価器が使用するモデルのデプロイ <strong>先頭が</strong> (の既定値です。 `FOUNDRY_MODEL`。続いて `gpt-5.1`) |
+   | `FOUNDRY_PROJECT_ENDPOINT` | Foundry プロジェクトのエンドポイント (`https://<account>.services.ai.azure.com/api/projects/<project>`)。エージェントの `FoundryChatClient` <strong>と</strong> 評価ヘルパーが読み取ります。 |
+   | `FOUNDRY_MODEL` | 次のモデルデプロイ。 <strong>エージェントが</strong> 実行される (例： `gpt-5.1`). |
+   | `FOUNDRY_CODING_MODEL` | コーディング要求用のデプロイ (デフォルト値は `gpt-5-codex`). |
+   | `VECTOR_STORE_ID` | レッスン 2 で作成した従業員ディレクトリのベクトルストア |
+   | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | 評価器が使用するモデルデプロイ <strong>評価器が使用する</strong> (デフォルト値は `FOUNDRY_MODEL`、その後 `gpt-5.1`) |
 
-> 評価器自体もモデルを使って動作するため、 `AZURE_AI_MODEL_DEPLOYMENT_NAME`
-> は評価に使うデプロイを指定します。エージェントが使用するモデルと同じである必要はありません。
-> エージェントが使用するモデルと同じである必要はありません。
+> 評価器自体もモデルを利用するため、 `AZURE_AI_MODEL_DEPLOYMENT_NAME`
+> はどのデプロイを判定に使うかを指定します。エージェントが使用するモデルと
+> 同じである必要はありません。
 
 ---
 
-## 評価対象のワークフロー
+## 評価するワークフロー
 
 何かを評価するには、まずそれを実行する必要があります。このレッスンでは、 <strong>開発者オンボーディング</strong>
-のマルチエージェント・ワークフローを再利用します。 <strong>トリアージ</strong> コーディネーターが3人の専門エージェントに引き継ぎます。
+マルチエージェントのワークフローを再利用します。そこでは、 <strong>トリアージ</strong> コーディネーターが 3 つの専門エージェントに処理を引き継ぎます。
 
 ```mermaid
 flowchart TD
@@ -91,61 +91,61 @@ flowchart TD
     Triage -. captured responses .-> Evals
 ```
 
-このワークフローは、Microsoft Agent Frameworkの <strong>ハンドオフ</strong> オーケストレーションで構築されています。評価の要点は、
-ということです。 **すべてのエージェントターンがサーバー側に永続化され、** で識別されます。
-`response_id`そのIDを評価サービスに渡します。
+このワークフローは、Microsoft Agent Framework の <strong>ハンドオフ</strong> オーケストレーションで構築されています。評価の重要な
+考え方は、 **各エージェントのターンがサーバー側に永続化され、** によって識別されることです。
+`response_id`これらの ID を評価サービスに渡します。
 
 ---
 
 ## 評価パイプラインの手順
 
-[`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py) は6つのステップからなるパイプラインを実装します。各ステップの内容と
+[`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py) は 6 段階のパイプラインを実装します。各段階の内容と、
 その理由を説明します。
 
-### ステップ1 — ワークフローを実行し、応答IDを追跡する
+### ステップ 1 — ワークフローを実行し、応答 ID を追跡する
 
-サンプルでは、 `store=True` を各エージェントの既定のオプションに渡して実行します。 `workflow.run(query, stream=True)`。各エージェントについて、個別の `AgentResponseUpdate.response_id`を記録します。応答IDは、会話全体ではなく、保存された1つのモデル応答を識別します。永続化された応答は、評価の生の
-素材です。評価するのは、 <em>実際の</em> 本番環境を想定した応答であり、再生成された
-応答ではありません。
+サンプルでは、各エージェントのデフォルトオプションに `store=True` を渡して、 `workflow.run(query, stream=True)`を実行します。エージェントごとに、個別の `AgentResponseUpdate.response_id`を記録します。応答 ID は、会話全体ではなく、保存された 1 つのモデル応答を識別します。永続化された応答は評価の生の
+素材です。評価対象は、再生成したものではなく、 <em>実際の</em> 本番環境に即した応答です。
+。
 
-### ステップ2 — 取得内容を要約する
+### ステップ 2 — 取得内容を要約する
 
-簡単な要約に、各エージェントが生成した応答数が表示されます。これにより、評価対象のエージェントが
-実際に実行されたことを確認できます。
+簡単な要約に各エージェントが生成した応答数が表示されるので、評価対象とするエージェントが
+実際にワークフローで実行されたことを確認できます。
 
-### ステップ3 — 最終応答を取得する
+### ステップ 3 — 最終応答を取得する
 
-各エージェントの最後の `response_id` 応答は、プロジェクトのOpenAI互換
-クライアント (`project_client.get_openai_client().responses.retrieve(...)`) を通じて取得され、評価対象となる
+各エージェントの最後の `response_id` は、プロジェクトの OpenAI 互換
+クライアント (`project_client.get_openai_client().responses.retrieve(...)`) を通じて取得されます。これにより、判定対象となる
 テキストをプレビューできます。
 
-### ステップ4 — 評価を作成する
+### ステップ 4 — 評価を作成する
 
-評価は、次の4つの **Foundry組み込み評価器**:
+評価は、次の 4 つの組み込み **Foundry 評価器**:
 
-| 評価器 | `evaluator_name` | 測定内容 |
+| 評価器 | `evaluator_name` | 測定対象 |
 |-----------|------------------|------------------|
-| 関連性 | `builtin.relevance` | 応答はユーザーの要求に答えているか |
-| 根拠性 | `builtin.groundedness` | 応答は取得した/ツールデータ (に裏付けられており、幻覚ではないか)? |
-| ツール呼び出しの正確性 | `builtin.tool_call_accuracy` | 適切な引数で正しいツールが呼び出されたか |
-| ツール出力の活用度 | `builtin.tool_output_utilization` | エージェントは回答でツールの結果を実際に活用したか |
+| 関連性 | `builtin.relevance` | 応答はユーザーの要求に答えているか？ |
+| 根拠性 | `builtin.groundedness` | 応答は、取得した/ツールデータ (に裏付けられており、幻覚ではないか？)? |
+| ツール呼び出しの精度 | `builtin.tool_call_accuracy` | 適切な引数で正しいツールが呼び出されたか？ |
+| ツール出力の活用度 | `builtin.tool_output_utilization` | エージェントは回答にツールの結果を実際に使ったか？ |
 
 各評価器は、 `AZURE_AI_MODEL_DEPLOYMENT_NAME`.
 
-> **で指定されたデプロイを使って初期化されます。?** なぜこの4つなのか *関連性と根拠性は、*; 回答の品質を測定します。2つのツール
-> 評価器は <em>エージェント的な振る舞い</em> を測定します。これは、従来のNLP指標ではまったく捉えられない部分です。
-> ツールを使うマルチエージェントシステムでは、実際のリグレッションが見つかるのはツール指標であることがよくあります。
+> **で指定されたデプロイを使って初期化されます。?** なぜこの 4 つなのか *関連性と根拠性は、*; 回答の品質
+> を測定し、2 つのツール *評価器は、* エージェント的な振る舞い
+> を測定します。これは従来の NLP 指標ではまったく見落とされる部分です。ツールを使うマルチエージェントシステムでは、ツールに関する指標に実際のリグレッションが隠れていることがよくあります。
 
-### ステップ5 — 評価を実行する
+### ステップ 5 — 評価を実行する
 
-取得した `response_id`はデータソースとして `evals.runs.create(...)` に渡されます。
-サービスは保存された各応答を、すべての評価器で再評価します。
+取得した `response_id`は、 `evals.runs.create(...)` をデータソースとして渡されます。
+サービスは、保存された各応答をすべての評価器で再実行します。
 
-### ステップ6 — 監視して結果を読む
+### ステップ 6 — 監視して結果を読む
 
-完了すると、サンプルは結果数と
-**`report_url`** を出力します。これはFoundryポータルへのディープリンクで、指標ごとのスコア、
-合格数/、不合格数、個別に評価された応答を確認できます。失敗またはキャンセルされた実行ではエラーが発生します。サンプルは15分後にポーリングを停止しますが、クラウドでの実行を <strong>キャンセル</strong> するわけではありません。出力されたIDを使ってポータルで確認してください。
+完了すると、サンプルは結果件数と
+**`report_url`** を出力します。これは Foundry ポータルへのディープリンクで、指標ごとのスコア、
+合格/・不合格の件数、個別に判定された応答を確認できます。実行が失敗またはキャンセルされると、エラーが発生します。サンプルは 15 分後にポーリングを停止しますが、クラウドでの実行は <strong>キャンセルされ</strong> ません。出力された ID を使ってポータルで確認してください。
 
 ---
 
@@ -155,12 +155,12 @@ flowchart TD
 python lesson-3-agent-evals/agent-evals.py
 ```
 
-既定では、最初のサンプルクエリを評価します。
-(`"I'm new here! Has anyone worked at Microsoft here?"`)学習用とコーディング用のサンプルクエリがあと2つ
-に含まれています。 `run_evaluation_workflow()` 変数を切り替えて、 `query` 1回の実行でより多くのエージェントを動かすルーティングシナリオを試してください。
-1回の実行でより多くのエージェントを動かすルーティングシナリオを試してください。
+デフォルトでは、最初のサンプルクエリを評価します
+(`"I'm new here! Has anyone worked at Microsoft here?"`)。学習用とコーディング用のサンプルクエリがあと 2 つ、
+に含まれています `run_evaluation_workflow()` 。 `query` 変数を切り替えると、
+1 回の実行でより多くのエージェントを呼び出すルーティングシナリオを試せます。
 
-コンソールには次のように表示されます。
+想定されるコンソールの流れ：
 
 ```
 Step 1: Running Developer Onboarding Workflow
@@ -176,10 +176,10 @@ Step 6: Monitoring Evaluation
 
 ---
 
-## オブザーバビリティとトレーシング
+## 可観測性とトレース
 
-評価によってわかるのは、 <em>応答がどの程度良かったか</em> です。一方、 <strong>オブザーバビリティ</strong> によってわかるのは、 <em>何が起きたか</em>
-です。評価スクリプトは保存済みの応答IDを使用し、トレーシングを有効にしたり、Application Insightsリソースを必要としたりしません。利用するには、Application Insightsをプロジェクトに接続し、仮想環境にオプションのエクスポーターをインストールして、 `create_agents`を構築した直後に一度だけ有効にします。 `triage_client`:
+評価でわかるのは応答の <em>品質</em> ですが、 <strong>可観測性</strong> では応答が生成されるまでに <em>何が起きたか</em>
+がわかります。評価スクリプトは保存済みの応答 ID を使用し、トレースを有効にする必要も、Application Insights リソースも必要ありません。トレースを使うには、Application Insights をプロジェクトに接続し、仮想環境にオプションのエクスポーターをインストールして、 `create_agents`の構築直後に一度だけ有効にします。 `triage_client`:
 
 ```bash
 python -m pip install "azure-monitor-opentelemetry>=1.8.10,<2"
@@ -189,51 +189,51 @@ python -m pip install "azure-monitor-opentelemetry>=1.8.10,<2"
 await triage_client.configure_azure_monitor(enable_sensitive_data=False)
 ```
 
-スコアが低かった原因を調査するにはトレーシングを使います。たとえば、従業員エージェントがファイル検索を呼び出したかを確認できます。実際の従業員データを扱う場合は、機密コンテンツの記録を無効にしてください。テレメトリの取り込みと保持には料金が発生する場合があります。
+スコアが低い場合はトレースを使って原因を調べます。たとえば、従業員エージェントはファイル検索を呼び出したでしょうか？実際の従業員データを扱うときは、機密コンテンツの記録をオフにしてください。テレメトリの取り込みと保持に料金が発生する場合があります。
 
 ---
 
-## 「実行する」から「品質を高める」へ：実践での活用方法
+## 「実行する」から「品質が良い」へ：実践での活用方法
 
-- **リリース前のゲート.** 新しいプロンプトやモデルを昇格させる前に、固定した代表的なクエリセットで評価を実行します。
-  前のバージョンとスコアを比較し、低下を
+- **リリース前のゲート.** 新しいプロンプトやモデルを
+  昇格する前に、代表的なクエリを固定したセットに対して評価を実行します。以前のバージョンとスコアを比較し、低下を
   リグレッションとして扱います。
-- **夜間の品質シグナル.** データや依存関係の
-  変更によるドリフトを検出できるよう、評価をスケジュール実行します。
-- **スモークテストと併用.** デプロイ済みのエンドポイントに対して、 [レッスン4のスモークテスト](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
-  を実行します。より深い品質チェックには、スケジュール実行またはリリース前の評価を使います。このコースでは、どちらのライブチェックもマージごとに自動実行されるわけではありません。
+- **夜間の品質シグナル.** 評価をスケジュールし、データや依存関係の
+  変更によるドリフトを検出します。
+- **スモークテストと組み合わせる.** デプロイ済みエンドポイントに対して [レッスン 4 のスモークテスト](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
+  を実行します。より詳細な品質チェックには、スケジュールに従って、またはリリース前に評価を使います。このコースでは、どちらのライブチェックもマージのたびに自動実行されることはありません。
 
 ---
 
-## SDKの互換性に関する注意
+## SDK の互換性に関する注意
 
-このサンプルでは、プロジェクトスコープのOpenAIクライアントと、 [保存済み応答の評価コントラクト](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation-deployed-interactions)を使用します。手順に従う際は、コースで固定されている依存関係を維持してください。ツール固有の指標にスコアがない場合は、その応答にツール呼び出しまたはツール出力が実際に含まれていたか確認してください。引き継ぎだけの応答は、完全な回答ではありません。
+サンプルでは、プロジェクトスコープの OpenAI クライアントと [保存済み応答の評価コントラクト](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation-deployed-interactions)を使用します。この手順を実行するときは、コースで固定されている依存関係を維持してください。ツール固有の指標にスコアがない場合は、その応答にツール呼び出しまたはその出力が実際に含まれていたかを確認してください。ハンドオフだけの応答は、完全な回答ではありません。
 
-OpenAIクライアントライブラリから、OpenAIのEvals APIに関する非推奨警告が出る場合があります。このサンプルが呼び出すのは **お使いのFoundryプロジェクトのエンドポイントであり、**, では `api.openai.com`ありません。Azureサービスのコントラクトについては、上記のMicrosoft Foundryガイドを参照してください。
+OpenAI クライアントライブラリが、OpenAI の Evals API に関する非推奨の警告を出すことがあります。このサンプルが呼び出すのは、 **Foundry プロジェクトのエンドポイント**, であり、 `api.openai.com`ではありません。Azure サービスのコントラクトについては、上記の Microsoft Foundry ガイドを参照してください。
 
 ---
 
 ## 次に進むには
 
-評価はリリースして終わりではありません。 [レッスン12](../lesson-12-production-monitoring/README.md) では継続的評価により実際のトラフィックをスコアリングし、 [レッスン9](../lesson-9-agent-optimizer/README.md) では評価データセットを使ってエージェントを自動的に改善します。 (プレビュー)機能で、 [レッスン13](../lesson-13-agent-cicd/README.md) では評価とスモークテストをプルリクエストのゲートにします。
+評価はリリース後も続きます。 [レッスン 12](../lesson-12-production-monitoring/README.md) では継続的な評価でライブトラフィックを採点し、 [レッスン 9](../lesson-9-agent-optimizer/README.md) では評価データセットを使ってエージェントを自動的に改善する (プレビュー)を扱い、 [レッスン 13](../lesson-13-agent-cicd/README.md) では評価とスモークテストをプルリクエストのゲートにします。
 
 ---
 
 ## リソース
 
-- [生成AIモデルとアプリケーションを評価する (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-approach-gen-ai)
-- [生成AI向けの組み込み評価器](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-evaluators/agent-evaluators)
-- [Microsoft Foundryのオブザーバビリティ](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/observability)
+- [生成 AI モデルとアプリケーションを評価する (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-approach-gen-ai)
+- [生成 AI 用の組み込み評価器](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-evaluators/agent-evaluators)
+- [Microsoft Foundry の可観測性](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/observability)
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
-- [エージェントのハンドオフ・オーケストレーション](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff)
-- [Foundry Agent Serviceの概要](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
-- [Foundry Agent Serviceのプロンプトエージェント](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
-- [プロンプトエージェントでMicrosoft Copilotハーネスを使用する (プレビュー)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
-- [Microsoft Copilotハーネスの発表とホスト型エージェントのレジリエンス](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
-- [Copilot StudioのMicrosoft Copilotハーネスを利用したエージェント](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
-- [Microsoft 365 Copilot向けの宣言型エージェントとカスタムエンジンエージェントを比較する](https://learn.microsoft.com/en-us/plugins/agents-overview)
-- [Microsoft Agent FrameworkとFoundry Agent Serviceの統合](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
-- [エージェントトレーシングの概要とコストに関する考慮事項](https://learn.microsoft.com/en-us/azure/foundry/observability/concepts/trace-agent-concept)
+- [エージェントのハンドオフ オーケストレーション](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff)
+- [Foundry Agent Service の概要](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Foundry Agent Service のプロンプト エージェント](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [プロンプト エージェントで Microsoft Copilot ハーネスを使用する (プレビュー)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Microsoft Copilot ハーネスのお知らせとホステッド エージェントのレジリエンス](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Copilot Studio の Microsoft Copilot ハーネスを利用するエージェント](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Microsoft 365 Copilot の宣言型エージェントとカスタム エンジン エージェントを比較する](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Microsoft Agent Framework と Foundry Agent Service の統合](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [エージェント トレースの概要とコストに関する考慮事項](https://learn.microsoft.com/en-us/azure/foundry/observability/concepts/trace-agent-concept)
 
 ---
 

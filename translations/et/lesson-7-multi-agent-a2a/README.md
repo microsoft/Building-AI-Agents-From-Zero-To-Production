@@ -1,63 +1,63 @@
-# Õppetund 7: Mitme agendi orkestreerimine ja agentidevaheline (A2A)
+# Õppetund 7: Mitme agendi orkestreerimine ja agentidevaheline suhtlus (A2A)
 
-Autor [Õppetund 6](../lesson-6-toolbox/README.md) abil saate luua hallatud tööriistu ja majutatud agente.
-Kuid päris süsteemides kasutatakse harva **ühte** agenti. Süsteemi laiendamisel ühendate **mitu** agenti — mõned on teie
-hallata, mõned teiste meeskondade hallata ja mõned töötavad hoopis teistes organisatsioonides. Selles õppetunnis käsitleme seda,
+Autor [Õppetund 6](../lesson-6-toolbox/README.md) abil saad luua hallatavaid tööriistu ja majutatud agente.
+Kuid päris süsteemides kasutatakse harva **ühte** agenti. Süsteemi laiendades ühendad **palju** agenti — osa neist
+kuulub sulle, osa teistele tiimidele ja osa tegutseb täiesti teistes organisatsioonides. See õppetund räägib sellest,
 kuidas agendid töötavad **koos**.
 
-Olete juba tutvunud ühe mitme agendi lahendusega
-[õppetunnis 2 `agent-orchestration.py`](../lesson-2-agent-development/README.md): üleandmis- **muster**
-kus triaažiagent suunab päringud spetsialistidele **ühes protsessis**. See õppetund liigub
-ühe taseme võrra ülespoole — käsitledes **agentidevahelist suhtlust (A2A)**, , mis on avatud protokoll eraldiseisvate agentide jaoks, mis töötavad
-**võrguteenustena** ning kutsuvad üksteist protsesside, meeskondade ja organisatsioonide piiride üleselt.
+Tutvusid juba ühe mitme agendiga lahenduse vormiga
+[õppetunnis 2 `agent-orchestration.py`](../lesson-2-agent-development/README.md): ehk **üleandmise**
+mustriga, kus triaažiagent suunab päringud spetsialistidele **ühe protsessi**. sees. See õppetund liigub
+ühe taseme võrra ülespoole — käsitledes **agentidevahelist suhtlust (A2A)**, ehk avatud protokolli agentidele, mis töötavad sõltumatute
+**võrguteenustena** ja kutsuvad üksteist protsesside, tiimide ja organisatsioonide piiride üleselt.
 
 ## Õpieesmärgid
 
-Selle õppetunni lõpuks oskate:
+Selle õppetunni lõpuks oskad:
 
-- Selgitada erinevust **protsessisisese orkestreerimise** (üleandmis-/töövoogude) ja
+- Selgitada erinevust **samas protsessis toimuva orkestreerimise** (üleandmise/töövoogude) ja
   **agentidevahelise (A2A)** suhtluse vahel ning valida sobiva lahenduse.
-- Kirjeldada A2A ehitusplokke: **Agent Card**, **oskused**, **ülesanded**, ja **avastamine**.
-- **Avaldada** Microsoft Agent Frameworki agendi A2A teenusena, kasutades `A2AExecutor`.
-- **Kasutada** kaugagenti võrgupõhise partnerina, kasutades `A2AAgent`.
-- Rakendada A2A-le ettevõtte vajadusi: **turve, identiteet, haldus, jälgitavus ja kulu**.
+- Kirjeldada A2A põhikomponente: **agendikaart**, **oskused**, **ülesanded**, ja **avastamine**.
+- **Avaldada** Microsoft Agent Frameworki agendi A2A-teenusena, kasutades `A2AExecutor`.
+- **Tarbida** kaugagenti võrgupõhise partnerina, kasutades `A2AAgent`.
+- Rakendada A2A puhul ettevõtte vajadusi: **turve, identiteet, haldus, jälgitavus ja kulu**.
 
 ---
 
 ## Eeltingimused
 
-1. Läbitud [Õppetund 2](../lesson-2-agent-development/README.md) (agentide arendamine ja orkestreerimine).
-2. Serveri jaoks on vaja **serveri jaoks**, Microsoft Foundry **projekti** koos `gpt-5-codex` juurutusega ning
-   **Azure CLI** autendituna `az login`. Kohalik klient ei vaja Azure'i identimisteavet.
-3. **Python 3.12+** koos paigaldatud kursuse sõltuvustega (`python -m pip install -r requirements.txt`
-   hoidla juurkataloogist). Adapter on eelversioonis; näites kasutatakse `agent-framework-a2a` **adapterit** on eelversioonis; näites kasutatakse
-   A2A Python SDK versiooni 1.x koos selle `http-server` lisandmooduli ja Uvicorniga HTTP-teenuse käitamiseks.
-4. Määrake `FOUNDRY_PROJECT_ENDPOINT` juurkataloogis `.env`. Kui teie koodimudeli juurutusel on kohandatud nimi, määrake
-   selleks see nimi; vaikeväärtus on `FOUNDRY_CODING_MODEL` selleks see nimi; vaikeväärtus on `gpt-5-codex`.
+1. Läbitud [õppetund 2](../lesson-2-agent-development/README.md) (agentide arendus ja orkestreerimine).
+2. Serveri **jaoks**, on vaja **Microsoft Foundry** projekti koos `gpt-5-codex` juurutusega ning
+   **Azure CLI-d** autenditud käsuga `az login`. Kohalik klient ei vaja Azure'i mandaate.
+3. **Python 3.12+** koos kursuse sõltuvustega (`python -m pip install -r requirements.txt`
+   hoidla juurkataloogist). `agent-framework-a2a` **adapter** on eelväljalaske versioon; näidis kasutab
+   A2A Python SDK 1.x versiooni koos selle `http-server` lisaga ja Uvicorni HTTP-teenuse pakkumiseks.
+4. Määra `FOUNDRY_PROJECT_ENDPOINT` juurkataloogis `.env`. Kui sinu koodimudelil on kohandatud
+   nimi, määra `FOUNDRY_CODING_MODEL` selleks see nimi; vaikeväärtus on `gpt-5-codex`.
 
 ---
 
-## 1. Kaks viisi, kuidas agendid koos töötavad
+## 1. Kaks viisi agentide koostööks
 
-Ühtainsat „mitme agendi” mustrit pole. Valige oma **piirile**:
+Ühtainsat „mitme agendi“ mustrit pole. Vali oma **piiriga**:
 
-| Muster | Kus agendid töötavad | Kuidas nad ühenduvad | Kasutage, kui |
+| Muster | Kus agendid töötavad | Kuidas nad ühenduvad | Millal kasutada |
 |---------|------------------|------------------|----------|
-| **Üleandmistöövoog / Töövoog** (Õppetund 2) | Üks protsess, üks koodibaas | Mälusisene graaf (`HandoffBuilder`, `WorkflowBuilder`) | Teie hallata on kõik agendid ja paigaldate need koos. |
-| **Agentidevaheline suhtlus (A2A)** (see õppetund) | Eraldi teenused, eraldi elutsüklid | Avatud **A2A-protokoll** HTTP kaudu, leitavad **Agent Cardide kaudu** | Agendid kuuluvad eri meeskondadele/või organisatsioonidele, skaleeruvad iseseisvalt või on kirjutatud eri raamistikega. |
+| **Üleandmine / Töövoog** (õppetund 2) | Üks protsess, üks koodibaas | Mälusisene graaf (`HandoffBuilder`, `WorkflowBuilder`) | Sulle kuuluvad kõik agendid ja juurutad need koos. |
+| **Agentidevaheline suhtlus (A2A)** (see õppetund) | Eraldi teenused, eraldi elutsüklid | Avatud **A2A-protokoll** HTTP kaudu, avastamine toimub **agendikaartide abil** | Agendid kuuluvad eri tiimidele/või organisatsioonidele, skaleeruvad iseseisvalt või on loodud eri raamistikes. |
 
-Üleandmine puudutab **rakendusesisest suunamist**. A2A aga puudutab **agentide kokkupanemist
-eraldiseisvate teenustena** — agentide puhul on see nagu funktsioonikutsetelt mikroteenustele üleminek.
+Üleandmine tähendab **rakendusesisest suunamist**. A2A tähendab **agentide kombineerimist
+sõltumatute teenustena** — agentide puhul sama, mis funktsioonikutsetelt mikroteenustele üleminek.
 
-Siin loodud kohandatud mitme agendi orkestreerimine ja võrgupõhised A2A partnerid sobivad Foundry
-**majutatud agendi** teega; Microsoft 365 Copiloti **kohandatud mootoriga agendid** toetavad samuti
+Sinu loodud kohandatud mitme agendi orkestreerimine ja võrku ühendatud A2A partnerid sobituvad
+**majutatud agendi** teekonnaga Foundrys; Microsoft 365 Copiloti **kohandatud mootoriga agendid** toetavad samuti
 agentidevahelisi stsenaariume.
-Microsoft Copiloti keskkond **(eelversioon)** Foundrys saab delegeerida sisseehitatud alamagentidele, kuid
-see pole sama piir nagu iseseisvalt juurutatud võrgupõhistel A2A partneritel.
-Foundry [hallatav A2A tööriist](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/agent-to-agent)
-on eraldi viis **kutsuda** kaugagente: `a2a` protokolli 1.0 jaoks on üldiselt saadaval;
-`a2a_preview` protokolli 0.3 jaoks on endiselt eelversioon. Siin käitate **serverit ja klienti ise**;
-kumbagi ei juurutata näite abil.
+Microsoft Copiloti käituskeskkond **(eelvaates)** Foundrys saab ülesandeid delegeerida sisseehitatud alamagentidele, kuid
+see pole sama piir kui sõltumatult juurutatud, võrku ühendatud A2A partneritel.
+Foundry [hallatav A2A-tööriist](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/agent-to-agent)
+on eraldi viis **kutsuda** kaugagente: `a2a` protokolli versioon 1.0 jaoks on üldiselt saadaval;
+`a2a_preview` protokolli versiooni 0.3 jaoks on endiselt eelvaates. Siin käivitad **serveri ja kliendi ise**;
+näidis ei juuruta kumbagi.
 
 ```mermaid
 flowchart LR
@@ -75,34 +75,34 @@ flowchart LR
     end
 ```
 
-> **Need töötavad koos.** Orkestreerija, mille loote kasutades `HandoffBuilder` saab kaasata **kaug-A2A-agendid**
-> osalistena — protsessisisene suunamine teenustele, mis võivad ise töötada ükskõik kus.
+> **Need sobituvad kokku.** Orkestreerija, mille lood rakendusega `HandoffBuilder` võib kasutada **kaug-A2A agente**
+> osalistena — protsessisisene suunamine teenustesse, mis võivad töötada ükskõik kus.
 
 ---
 
-## 2. A2A ehitusplokid
+## 2. A2A põhikomponendid
 
-A2A on **avatud protokoll** (mitte Microsofti-spetsiifiline), seega saavad A2A agenti kasutada Microsoft
-Agent Framework, LangGraph, kohandatud kood või mõne teise ettevõtte tehnoloogiapinu. Olulised on neli mõistet:
+A2A on **avatud protokoll** (ega ole Microsofti-spetsiifiline), seega saab A2A agenti kasutada Microsofti
+Agent Framework, LangGraph, kohandatud kood või mõne muu ettevõtte tehnoloogiapinu. Olulised on neli mõistet:
 
-- **Agent Card** — väike JSON-dokument, mis avaldatakse aadressil
-  `/.well-known/agent-card.json`ning tutvustab agendi **nime, kirjeldust, URL-i, versiooni,
-  oskusi ja võimalusi**. Nii saab klient **avastada** mida kaugagent teha suudab.
-- **Oskused** — agendi deklareeritud võimalused (`id`, `name`, `description`, `tags`,
+- **Agendikaart** — väike JSON-dokument, mis avaldatakse aadressil
+  `/.well-known/agent-card.json`ja mis sisaldab agendi **nime, kirjeldust, URL-i, versiooni,
+  oskusi ja võimalusi**. Selle abil saab klient teada, **mida** kaugagent teha suudab.
+- **Oskused** — agendi deklareeritud võimed (`id`, `name`, `description`, `tags`,
   `examples`). Kliendid (ja mudelid) kasutavad neid otsustamaks, kas agenti kutsuda.
-- **Ülesanded** — teenus võib tagastada sõnumi otse või jälgida päringut kui **ülesannet** (esitatud →
-  töötlemisel → lõpetatud/nurjunud). See server hoiab ülesandeid mälus ja avaldab agendi
-  voogedastatud teksti artefaktina **artefaktina**: väljundi, mida klient lõpetatud ülesandest loeb.
-- **Avastamine** — ainult URL-i saanud klient hangib Agent Cardi ja saab teada, kuidas agenti kutsuda.
+- **Ülesanded** — teenus saab tagastada sõnumi otse või jälgida päringut kui **ülesannet** (esitatud →
+  töös → lõpetatud/ebaõnnestunud). See server jälgib ülesandeid mälus ja avaldab agendi
+  voogedastatud teksti **artefaktina**: — väljundina, mida klient loeb lõpetatud ülesandest.
+- **Avastamine** — ainult URL-i saanud klient hangib agendikaardi ja saab teada, kuidas agenti kutsuda.
 
 ---
 
-## 3. Agendi avaldamine A2A teenusena — `a2a_server.py`
+## 3. Avalda agent A2A-teenusena — `a2a_server.py`
 
-Koodi **Loo/serveeri** pool seob koodiassistendi kokku kasutades `A2AExecutor`. In
-[`a2a_server.py`](../../../lesson-7-multi-agent-a2a/a2a_server.py), `create_app(agent, url)` teeb kaks asja. Esiteks
-deklareerib `AgentInterface(url=url, protocol_binding="JSONRPC", protocol_version="1.0")`: klient
-saab teada nii, kuhu sõnum saata, kui ka seda, kuidas see kodeerida. Teiseks lisab server kaks marsruuti:
+Käivitamise **ja teenindamise/pool ühendab koodiassistendi** abil `A2AExecutor`.
+[`a2a_server.py`](../../../lesson-7-multi-agent-a2a/a2a_server.py), `create_app(agent, url)` Agendikaart
+määratleb `AgentInterface(url=url, protocol_binding="JSONRPC", protocol_version="1.0")`: klient
+saab teada nii selle, kuhu sõnum saata, kui ka selle, kuidas see kodeerida. Lisaks ühendab server kaks marsruuti:
 
 ```python
 from a2a.server.request_handlers import DefaultRequestHandler
@@ -119,17 +119,17 @@ handler = DefaultRequestHandler(
 app = Starlette(routes=[*create_agent_card_routes(card), *create_jsonrpc_routes(handler, "/")])
 ```
 
-Pange tähele, et agendi kood on **muutmata** — `A2AExecutor` kohandab teie olemasoleva agendi protokolliga.
-Näite `FoundryTextExecutor` säilitab Responses-voo ühe üksikasja: lõplik
-teksti hetktõmmis **asendab** voogedastatud osad, selle asemel et vastust teist korda lisada.
-Agent Card muudab agendi **leitavaks** iga A2A kliendi jaoks.
+Pane tähele, et agendi kood jääb **muutmata** — `A2AExecutor` kohandab sinu olemasoleva agendi protokolliga.
+Näidis `FoundryTextExecutor` säilitab Responses-voo ühe omaduse: lõplik
+teksti hetktõmmis **asendab** voogedastatud fragmendid, selle asemel et vastust teist korda juurde lisada.
+Agendikaart teeb selle **avastatavaks** mis tahes A2A kliendile.
 
 ---
 
-## 4. Kaugagendi kasutamine — `a2a_client.py`
+## 4. Kasuta kaugagenti — `a2a_client.py`
 
-Kasutamise **Kasuta** pool loob ühenduse kaugagendiga **URL-i kaudu**, hangib selle Agent Cardi ja kutsub agenti
-täpselt nagu kohalikku agenti. Vaadake [`a2a_client.py`](../../../lesson-7-multi-agent-a2a/a2a_client.py):
+Kasutamise **pool ühendub** kaugagendiga **URL-i kaudu**, hangib selle agendikaardi ja kutsub agenti
+täpselt nagu kohalikku agenti. Vaata [`a2a_client.py`](../../../lesson-7-multi-agent-a2a/a2a_client.py):
 
 ```python
 import httpx
@@ -143,16 +143,16 @@ async with httpx.AsyncClient(timeout=60) as http:
         print(result.text)
 ```
 
-Siin `url` on usaldatud serveri põhi-URL. Ainult `url` edastamine `A2AAgent` looks
-minimaalse kaardi, mitte ei hangiks avaldatud kaarti.
+Siin `url` on usaldatud serveri baasaadress. Ainult `url` edastades `A2AAgent` loodaks
+minimaalne kaart, selle asemel et avaldatud kaart hankida.
 
 See ongi A2A mõte: kutsuja poolelt käitub kaugagent nagu iga teinegi
-`agent_framework` agent, nii et saate selle lisada töövoogu või anda talle ülesande üle — kuigi see töötab
-teises protsessis ja teises masinas ning kuulub teisele meeskonnale.
+`agent_framework` agent, nii et saad selle töövoogu lisada või anda talle ülesande üle — ehkki see töötab
+teises protsessis, teises masinas ja kuulub teisele tiimile.
 
-### Käivitage algusest lõpuni
+### Käivita algusest lõpuni
 
-Käivitage need käsud **hoidla juurkataloogist**, kasutades mõlemas terminalis kursuse keskkonda.
+Käivita need käsud **hoidla juurkataloogist**, kasutades mõlemas terminalis kursuse keskkonda.
 
 ```bash
 # Terminal 1 — leave the server running
@@ -162,73 +162,73 @@ python lesson-7-multi-agent-a2a/a2a_server.py
 python lesson-7-multi-agent-a2a/a2a_client.py "Write a Python function that reverses a string."
 ```
 
-Näete, kuidas koodiassistendi vastus saabub A2A-protokolli kaudu. Avage
-`http://localhost:9000/.well-known/agent-card.json` avaldatud Agent Cardi vaatamiseks brauseris.
-Kui port 9000 on hõivatud, muutke mõlemat `A2A_PORT` ja `A2A_SERVER_URL` jaotises `.env`. Jätke `A2A_HOST`
-loopback-aadressile: demol puudub **autentimine**. Peatage server klahvikombinatsiooniga Ctrl+C.
+Näed, kuidas koodiassistendi vastus saabub A2A-protokolli kaudu. Ava brauseris
+`http://localhost:9000/.well-known/agent-card.json` avaldatud agendikaardi vaatamiseks.
+Kui port 9000 on hõivatud, muuda mõlemat `A2A_PORT` ja `A2A_SERVER_URL` failis `.env`. Jäta `A2A_HOST`
+loopback-liidesele: demol puudub **autentimine**. Peata server klahvikombinatsiooniga Ctrl+C.
 
-**Ilma Azure'ita:** käivitage `python -m unittest discover -s tests -p test_toolbox_a2a.py`. A2A
-test käivitab saadaoleval loopback-pordil serveri, leiab Agent Cardi ja saadab päris
-JSON-RPC päringu läbi `A2AAgent`. Ainult mudelipõhine agent asendatakse deterministliku agendiga.
+**Ilma Azure'ita:** käivita `python -m unittest discover -s tests -p test_toolbox_a2a.py`. A2A
+test käivitab serveri saadaval oleval loopback-pordil, avastab agendikaardi ja saadab päris
+JSON-RPC-päringu läbi `A2AAgent`. Deterministlik agent asendab ainult mudelipõhise agendi.
 
 ---
 
 ## 5. Ettevõtte vajadused
 
-Agentide muutmine võrguteenusteks tekitab samu probleeme mis iga hajussüsteemi puhul —
-lisaks mõnele AI-spetsiifilisele probleemile:
+Agentide võrguteenusteks muutmine toob kaasa samad probleemid nagu igas hajussüsteemis —
+ning lisaks mõned AI-spetsiifilised:
 
-- **Identiteet ja autentimine.** Agent Cardi väljad `security_schemes` ja `security_requirements`
-  **kirjeldavad**, autentimist, kuid ei jõusta seda. Enne juurutamist jõustage autentimine ja
-  volitage iga kutsuja ülesanne ja konteksti ID-d. Kliendid saavad lisada identimisteabe kasutades
-  `auth_interceptor`; kasutage võrgupõhiste partnerite jaoks HTTPS-i ja usaldatud agentide URL-e.
-- **Haldus.** Kasutage A2A-d koos [6. õppetunni Toolboxiga](../lesson-6-toolbox/README.md): kaug
-  agendi saab avaldada **A2A tööriistana** hallatud tööriistakastis, nii et RBAC, identimisteabe lisamine
-  ja kaitsepiirete eeskirjad rakenduvad tsentraalselt.
-- **Jälgitavus.** Päring ületab nüüd protsessipiire, seega edastage jälitusteave kogu kutse ulatuses.
-  Lubage [Foundry jälgitavus / OpenTelemetry](../lesson-3-agent-evals/README.md) funktsioonis **mõlemal** nii
-  orkestreerijal kui ka igal kaugagendil, et saada üks algusest lõpuni ulatuv jälg.
-- **Versioonimine.** Agent Cardil on `version`. Käsitlege seda nagu API-t: täiendavad muudatused on ohutud;
-  oskuse lepingu rikkumine vajab uut versiooni ja kasutajatele üleminekuaega.
-- **Töökindlus.** Kaugagendid võivad üksteisest sõltumatult tõrkuda. Määrake ajalõpud (`A2AAgent(timeout=...)`) ja
-  käsitlege osalisi tõrkeid. `InMemoryTaskStore` kaotab taaskäivitamisel ülesanded; tootmiskeskkonna koopiad vajavad
-  ühist püsivat andmesalvestit koos omandiõiguse kontrolliga.
-- **Kulu.** Kaugagent võib teha null, ühe või mitu mudelikõnet. Päringute hargnemine võib tokenite
-  kulu mitmekordistada; eelistage suunamist **ühele** sobivale agendile, mitte päringu levitamist paljudele.
+- **Identiteet ja autentimine.** Agendikaardi väljad `security_schemes` ja `security_requirements`
+  **kirjeldavad**, autentimist, kuid ei jõusta seda. Enne juurutamist jõusta autentimine ja
+  kontrolli iga kutsuja ülesande- ja konteksti-ID-de õigusi. Kliendid saavad mandaadid lisada päisega
+  `auth_interceptor`; kasuta võrku ühendatud partnerite puhul HTTPS-i ja usaldusväärseid agendi URL-e.
+- **Haldus.** Ühenda A2A [õppetunni 6 Toolboxiga](../lesson-6-toolbox/README.md): kaug
+  agendi saab avaldada **A2A-tööriistana** hallatavas tööriistakastis, nii et RBAC, mandaatide sisestamine
+  ja kaitsemeetmete eeskirjad rakenduvad tsentraalselt.
+- **Jälgitavus.** Päring ületab nüüd protsessipiire, seega edasta jälitusteave kogu kutse ulatuses.
+  Luba [Foundry jälgitavus / OpenTelemetry](../lesson-3-agent-evals/README.md) nii **orkestreerijal** kui ka
+  igal kaugagendil, et saada üks algusest lõpuni jälitus.
+- **Versioonimine.** Agendikaardil on `version`. Käsitle seda nagu API-t: lisavad muudatused on ohutud;
+  oskuse lepingu rikkumine nõuab uut versiooni ja tarbijatele üleminekuaega.
+- **Töökindlus.** Kaugagendid võivad üksteisest sõltumatult tõrkuda. Määra aegumistähtajad (`A2AAgent(timeout=...)`) ja
+  käsitle osalisi tõrkeid. `InMemoryTaskStore` kaotab taaskäivitamisel ülesanded; tootmiskeskkonna koopiad vajavad
+  ühist püsivat andmehoidlat koos omandiõiguse kontrolliga.
+- **Kulu.** Kaugagent võib teha null, ühe või mitu mudelikõnet. Päringute laialisaatmine võib tokenite
+  kulu mitmekordistada; eelista suunamist **ühele** sobivale agendile, selle asemel et päringut paljudele edastada.
 
-Kui agent peaks käivituma hiljem ajakava või sündmuse järgi, mitte kutsuma kohe teist agenti, vaadake
-[Õppetund 10: rutiinid](../lesson-10-routines/README.md) (eelversioon).
+Kui agent peaks partneri kohe kutsumise asemel töötama hiljem ajakava või sündmuse alusel, vaata
+[õppetund 10: rutiinid](../lesson-10-routines/README.md) (eelvaade).
 
 ---
 
 ## Praktilised harjutused
 
-1. **Lisage teine teenus.** Kopeerige `a2a_server.py` et avaldada **employee-search** agendi pordil
-   9001, kasutades selle enda Agent Cardi ja oskusi. Käivitage mõlemad ning laske kliendil kumbagi kutsuda.
-2. **Orkestreerige kaugpartnereid.** Looge väike `HandoffBuilder` (või lihtne suunaja) mille osaliste hulka
-   kuuluvad kaks `A2AAgent`s-i, mis osutavad teie kahele teenusele. Suunake päring sobivale agendile.
-3. **Turvake see.** Lisage kliendile `auth_interceptor` ja nõudke serveris kandja luba.
-   Mis juhtub, kui luba puudub? Kus salvestaksite loa tootmiskeskkonnas?
-4. **Üleandmine vs A2A.** Kirjutage kaks lühikest lõiku: millal kasutaksite 2. õppetunni protsessisisest
-   üleandmist ja millal on A2A lisakeerukus põhjendatud? Tooge kummagi kohta konkreetne näide.
+1. **Lisa teine teenus.** Kopeeri `a2a_server.py` fail, et avaldada **employee-search** agent pordil
+   9001, millel on oma agendikaart ja oskused. Käivita mõlemad teenused ning lase kliendil kutsuda kumbagi.
+2. **Orkestreeri kaugpartnereid.** Loo väike `HandoffBuilder` (või lihtne suunaja,) mille osaliste hulka
+   kuulub kaks `A2AAgent`s-i, mis osutavad sinu kahele teenusele. Suuna päring sobivale teenusele.
+3. **Turva see.** Lisa kliendile `auth_interceptor` ja nõua serveris kandjatõendit.
+   Mis juhtub, kui tõend puudub? Kus hoiaksid tõendit tootmiskeskkonnas?
+4. **Üleandmine või A2A.** Kirjuta kaks lühikest lõiku: millal jätaksid alles õppetunni 2 protsessisisese
+   üleandmise ja millal on A2A lisakeerukus õigustatud? Too kummagi kohta konkreetne näide.
 
 ---
 
-## Materjalid
+## Ressursid
 
-- [Ise hostitavad A2A agendid — Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/hosting/self-hosting/a2a/)
+- [Ise majutatavad A2A agendid — Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/hosting/self-hosting/a2a/)
 - [Töövoo võimalused ja mitme agendi orkestreerimine — Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/workflows/)
 - [A2A-protokolli spetsifikatsioon](https://a2a-protocol.org/)
 - [A2A Python SDK (`a2a-sdk`)](https://github.com/a2aproject/a2a-python)
-- [Ühenduse loomine A2A lõpp-punktiga Foundry Agent Service'ist](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/agent-to-agent)
+- [Foundry Agent Service'ist A2A lõpp-punktiga ühenduse loomine](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/agent-to-agent)
 - [Foundry Agent Service'i ülevaade](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
 - [Prompt-agendid Foundry Agent Service'is](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
-- [Microsoft Copiloti keskkonna kasutamine prompt-agentidega (eelversioon)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
-- [Microsoft Copiloti keskkonna teadaanne ja majutatud agentide vastupidavus](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
-- [Microsoft Copiloti keskkonna toel töötavad agendid Copilot Studios](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Microsoft Copiloti käituskeskkonna kasutamine prompt-agentidega (eelvaade)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Microsoft Copiloti käituskeskkonna teadaanne ja majutatud agentide töökindlus](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Microsoft Copiloti käituskeskkonnal põhinevad agendid Copilot Studios](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
 - [Microsoft 365 Copiloti deklaratiivsete ja kohandatud mootoriga agentide võrdlus](https://learn.microsoft.com/en-us/plugins/agents-overview)
 - [Microsoft Agent Frameworki integreerimine Foundry Agent Service'iga](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
-- [Ühenduse loomine kaug-A2A-agentidega Microsoft Agent Frameworki abil](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/a2a)
+- [Ühendumine kaug-A2A agentidega Microsoft Agent Frameworki abil](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/a2a)
 
 ---
 

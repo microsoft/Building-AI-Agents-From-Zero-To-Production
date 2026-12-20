@@ -1,26 +1,26 @@
 # คู่มือการย้าย — Microsoft Foundry Agent Framework (กรกฎาคม 2026)
 
-คู่มือนี้จับคู่พื้นผิว API ของ SDK ที่ใช้เขียนตัวอย่างในหลักสูตรแต่เดิม
+คู่มือนี้จับคู่พื้นผิว API ของ SDK ที่ตัวอย่างในหลักสูตรเขียนขึ้นเพื่อใช้งานแต่เดิม
 กับแพ็กเกจ Microsoft Agent Framework ที่ใช้สำหรับการย้ายใน **กรกฎาคม 2026**. การจับคู่และ
 ลายเซ็นด้านล่างได้รับการตรวจสอบในเวลานั้นโดยตรวจสอบแพ็กเกจที่ติดตั้งไว้
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **สแนปช็อตของ SDK ไม่ใช่เอกสารอ้างอิง API ปัจจุบัน.** ไฟล์รูท `requirements.txt` เลือกเวอร์ชันที่ใหม่กว่า
-> ของแพ็กเกจมากกว่าการย้ายที่บันทึกไว้นี้ ใช้ข้อมูลนี้กับสภาพแวดล้อมของหลักสูตร และดู
-> เอกสารอ้างอิง [การผสานรวม Foundry ปัจจุบัน](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> **ภาพรวม SDK ไม่ใช่เอกสารอ้างอิง API ปัจจุบัน.** รูท `requirements.txt` ตอนนี้เลือกใช้เวอร์ชันแพ็กเกจที่ใหม่กว่า
+> แพ็กเกจของการย้ายครั้งนี้ ใช้ข้อมูลนี้สำหรับสภาพแวดล้อมของหลักสูตร และดู
+> เอกสาร [อ้างอิงการผสานรวม Foundry ปัจจุบัน](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 > และ [เอกสารอ้างอิงผู้ให้บริการโมเดล](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
-> ก่อนอัปเดตการเรียกใช้ SDK ตัวอย่างก่อน/และหลังการย้ายด้านล่างเป็นตัวอย่างการย้ายในอดีต
+> ก่อนอัปเดตการเรียกใช้ SDK ตัวอย่างก่อนและหลังด้านล่างเป็นตัวอย่างการย้ายในอดีต/ก่อนและหลังด้านล่างเป็นตัวอย่างการย้ายในอดีต
 
-สำหรับหลักสูตรปัจจุบัน ให้ติดตั้งแพ็กเกจคอมโพเนนต์ใน [requirements.txt](../../requirements.txt).
-โดยเฉพาะ อย่าย้าย `client.get_toolbox()` การเรียกใช้แบบเก่าจากตารางด้านล่างมาใช้:
-ให้ใช้ [ตัวอย่างผู้ใช้ Toolbox ที่เรียกใช้ได้](../../lesson-6-toolbox/toolbox_agent.py).
-หากต้องการทรัพยากรเอเจนต์ที่กำหนดเวอร์ชัน แทนเอเจนต์เฟรมเวิร์กในเครื่อง ให้เปรียบเทียบ
-[ตัวอย่างพรอมต์ที่บันทึกไว้และฮาร์เนสที่มีการจัดการ](./lesson-2-agent-development/saved-agents/README.md)
+สำหรับหลักสูตรปัจจุบัน ให้ติดตั้งแพ็กเกจคอมโพเนนต์ในไฟล์ [requirements.txt](../../requirements.txt).
+โดยเฉพาะอย่างยิ่ง อย่าย้ายการเรียกใช้แบบเก่า `client.get_toolbox()` จากตารางด้านล่างมาใช้:
+ให้ใช้ [ตัวอย่างผู้ใช้ Toolbox ที่เรียกใช้งานได้](../../lesson-6-toolbox/toolbox_agent.py).
+หากต้องการทรัพยากรเอเจนต์ที่มีเวอร์ชัน แทนเอเจนต์เฟรมเวิร์กในเครื่อง ให้เปรียบเทียบตัวอย่าง
+[พรอมป์ต์ที่บันทึกไว้และ harness ที่มีการจัดการ](./lesson-2-agent-development/saved-agents/README.md)
 กับ [รันไทม์ที่โฮสต์](./lesson-4-agentdeployment/README.md).
 
-> **เหตุผลที่เรื่องนี้สำคัญ:** เมื่อเปลี่ยนชื่อแบรนด์เป็น **Microsoft Foundry**, พื้นผิว API ของไคลเอ็นต์ก็เปลี่ยนไป
-> จาก `agent_framework.azure` (คลาส `AzureAI*` แบบเก่า) เป็น **`agent_framework.foundry`**
-> (`FoundryChatClient`, `FoundryAgent`). คลาสเครื่องมือที่โฮสต์ระดับบนสุดแบบเก่า
+> **เหตุผลที่เรื่องนี้สำคัญ:** เมื่อเปลี่ยนแบรนด์เป็น **Microsoft Foundry**, พื้นผิว API ของไคลเอ็นต์จึงเปลี่ยนไป
+> จาก `agent_framework.azure` (คลาส `AzureAI*` แบบเดิม) เป็น **`agent_framework.foundry`**
+> (`FoundryChatClient`, `FoundryAgent`). คลาสเครื่องมือที่โฮสต์ระดับบนสุดแบบเดิม
 > (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) ถูกนำออกแล้ว ส่วนเครื่องมือที่โฮสต์
 > ตอนนี้สร้างขึ้น **จากไคลเอ็นต์** ผ่าน `get_*_tool(...)` เมธอดจากโรงงาน
 
@@ -28,7 +28,7 @@
 
 ## 1. การจับคู่การนำเข้าและไคลเอ็นต์
 
-| เดิม (ตัวอย่างในหลักสูตร) | ใหม่ (Microsoft Foundry) |
+| แบบเก่า (ตัวอย่างในหลักสูตร) | แบบใหม่ (Microsoft Foundry) |
 |----------------------|-------------------------|
 | `from agent_framework.azure import AzureAIClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureAIAgentClient` | `from agent_framework.foundry import FoundryChatClient` |
@@ -39,7 +39,7 @@
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
 | `MCPStreamableHTTPTool` (MCP ฝั่งไคลเอ็นต์) | ไม่เปลี่ยนแปลง — ยังคง `from agent_framework import MCPStreamableHTTPTool` |
 
-**เปลี่ยนชื่อพารามิเตอร์ข้อมูลรับรอง:** ไคลเอ็นต์แบบเก่ารับค่า `async_credential=...`;
+**เปลี่ยนชื่อพารามิเตอร์ข้อมูลประจำตัว:** ไคลเอ็นต์แบบเก่ารับค่า `async_credential=...`;
 `FoundryChatClient` รับค่า `credential=...`.
 
 ---
@@ -70,7 +70,7 @@ client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observabi
 
 ---
 
-## 3. ก่อน / และหลัง — เอเจนต์หนึ่งตัวพร้อมเครื่องมือ MCP ที่โฮสต์
+## 3. ก่อน / หลัง — เอเจนต์เดี่ยวที่มีเครื่องมือ MCP แบบโฮสต์
 
 **ก่อน** (`azure-learning-agent.py`):
 
@@ -111,7 +111,7 @@ agent = client.as_agent(
 
 ---
 
-## 4. ก่อน / และหลัง — การค้นหาไฟล์ที่โฮสต์ (ที่เก็บเวกเตอร์)
+## 4. ก่อน / หลัง — การค้นหาไฟล์แบบโฮสต์ (ที่เก็บเวกเตอร์)
 
 **ก่อน** (`employee-search-agent.py`):
 
@@ -151,26 +151,26 @@ agent = client.as_agent(
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` เลิกใช้แล้ว ควรใช้เครื่องมือที่โฮสต์ `client.get_mcp_tool(...)`
-(โดยไม่ต้องเชื่อมต่อด้วยตนเอง)หรือหากจำเป็นต้องใช้ MCP ฝั่งไคลเอ็นต์ `MCPStreamableHTTPTool`ให้ครอบไว้
-ใน `asyncio.run(...)` หรือบริบท `async with` บริบท
+`asyncio.get_event_loop()` เลิกใช้แล้ว ควรเลือกใช้แบบโฮสต์ `client.get_mcp_tool(...)`
+(โดยไม่ต้องเชื่อมต่อด้วยตนเอง), หรือหากจำเป็นต้องใช้ฝั่งไคลเอ็นต์ `MCPStreamableHTTPTool`, ให้ครอบไว้
+ใน `asyncio.run(...)` หรือ `async with` บริบท
 
 ---
 
-## 6. ความสามารถขั้นสูงในช่วงที่ทำการย้าย
+## 6. พื้นผิว API ขั้นสูง ณ เวลาที่ย้าย
 
 | ความสามารถ | การนำเข้า |
 |-----------|--------|
 | **Microsoft Toolbox** | `client.get_toolbox("<name>")`, `from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
 | **Foundry Memory** | `from agent_framework.foundry import FoundryMemoryProvider` |
-| **การสังเกตการณ์ / การประเมินผล** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
+| **การสังเกตการณ์ / การประเมิน** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
 | **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
-| **รันไทม์เอเจนต์ที่โฮสต์** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
+| **รันไทม์เอเจนต์แบบโฮสต์** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **หมายเหตุ.** ตัวอย่างเหล่านี้ได้รับการตรวจสอบการนำเข้าและลายเซ็นกับแพ็กเกจเดือนกรกฎาคม 2026 ที่ระบุไว้ด้านบน
-> การเรียกใช้ตั้งแต่ต้นจนจบยังต้องมีโปรเจกต์ Microsoft Foundry และแชตที่ปรับใช้แล้ว
-> โมเดล และ (สำหรับการค้นหาไฟล์) ที่เก็บเวกเตอร์ซึ่งมีข้อมูล
+> **หมายเหตุ.** ตัวอย่างเหล่านี้ได้รับการตรวจสอบการนำเข้าและลายเซ็นกับแพ็กเกจเดือนกรกฎาคม 2026 ที่ระบุไว้ข้างต้น
+> การเรียกใช้งานตั้งแต่ต้นจนจบยังต้องมีโปรเจ็กต์ Microsoft Foundry และแชตที่ติดตั้งใช้งานแล้ว
+> โมเดล และ (สำหรับการค้นหาไฟล์) ที่เก็บเวกเตอร์ซึ่งมีข้อมูลแล้ว
 
 ---
 

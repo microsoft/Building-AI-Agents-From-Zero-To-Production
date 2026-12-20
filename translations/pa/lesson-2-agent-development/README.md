@@ -1,24 +1,24 @@
-# ਪਾਠ 2 ਏਜੰਟ ਵਿਕਾਸ
+# ਪਾਠ 2: ਏਜੰਟ ਵਿਕਾਸ
 
-ਪਾਠ 1 ਵਿੱਚ ਤੁਸੀਂ ਨਵੇਂ ਕਰਮਚਾਰੀਆਂ ਦੇ ਸ਼ੁਰੂਆਤੀ ਸਵਾਲਾਂ ਨੂੰ ਸਾਧਨਾਂ ਨਾਲ ਜੋੜਿਆ ਸੀ। ਇੱਥੇ ਤੁਸੀਂ ਆਪਣਾ ਪਹਿਲਾ ਸਥਾਨਕ ਏਜੰਟ ਸੰਰਚਿਤ ਕਰੋਗੇ, ਕਰਮਚਾਰੀ ਡਾਇਰੈਕਟਰੀ ਦੇ ਆਧਾਰ ’ਤੇ ਇੱਕ ਜਵਾਬ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋਗੇ, ਅਤੇ ਵੇਖੋਗੇ ਕਿ ਇੱਕ ਕੋਆਰਡੀਨੇਟਰ ਕਿਸੇ ਬੇਨਤੀ ਨੂੰ ਕਿਸੇ ਮਾਹਰ ਕੋਲ ਕਿਵੇਂ ਭੇਜਦਾ ਹੈ।
+ਪਾਠ 1 ਵਿੱਚ ਤੁਸੀਂ ਆਨਬੋਰਡਿੰਗ ਸਵਾਲਾਂ ਨੂੰ ਟੂਲਾਂ ਨਾਲ ਜੋੜਿਆ ਸੀ। ਇੱਥੇ ਤੁਸੀਂ ਆਪਣਾ ਪਹਿਲਾ ਲੋਕਲ ਏਜੰਟ ਕਨਫਿਗਰ ਕਰੋਗੇ, ਕਰਮਚਾਰੀ ਡਾਇਰੈਕਟਰੀ ਦੇ ਆਧਾਰ ’ਤੇ ਜਵਾਬ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋਗੇ ਅਤੇ ਦੇਖੋਗੇ ਕਿ ਕੋਆਰਡੀਨੇਟਰ ਕਿਸੇ ਬੇਨਤੀ ਨੂੰ ਮਾਹਰ ਏਜੰਟ ਤੱਕ ਕਿਵੇਂ ਪਹੁੰਚਾਉਂਦਾ ਹੈ।
 
-## ਟੂਲ ਅਤੇ ਸੈਟਅਪ ਹਦਾਇਤਾਂ
+## ਟੂਲ ਅਤੇ ਸੈੱਟਅੱਪ ਹਦਾਇਤਾਂ
 
 ### Microsoft Foundry
 
-ਨਮੂਨੇ ਤੁਹਾਡੀ Python ਪ੍ਰਕਿਰਿਆ ਵਿੱਚ ਚੱਲਦੇ ਹਨ ਅਤੇ ਵਰਤਦੇ ਹਨ [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) ਮਾਡਲ ਇਨਫਰੈਂਸ ਅਤੇ ਹੋਸਟ ਕੀਤੇ ਟੂਲਾਂ ਲਈ। ਉਹਨਾਂ ਦਾ DevUI ਖੋਲ੍ਹਣ ਨਾਲ ਕੋਈ ਏਜੰਟ ਡਿਪਲੌਇ ਨਹੀਂ ਹੁੰਦਾ। ਸੁਨੇਹੇ ਭੇਜਣ ਅਤੇ ਫ਼ਾਈਲਾਂ ਸਟੋਰ ਕਰਨ ਲਈ ਖ਼ਰਚਾ ਲੱਗ ਸਕਦਾ ਹੈ।
+ਇਹ ਨਮੂਨੇ ਤੁਹਾਡੀ Python ਪ੍ਰਕਿਰਿਆ ਵਿੱਚ ਚੱਲਦੇ ਹਨ ਅਤੇ [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) ਨੂੰ ਮਾਡਲ ਇਨਫਰੈਂਸ ਅਤੇ ਹੋਸਟ ਕੀਤੇ ਟੂਲਾਂ ਲਈ ਵਰਤਦੇ ਹਨ। ਉਨ੍ਹਾਂ ਦਾ DevUI ਖੋਲ੍ਹਣ ਨਾਲ ਏਜੰਟ ਡਿਪਲੌਇ ਨਹੀਂ ਹੁੰਦਾ। ਸੁਨੇਹੇ ਭੇਜਣ ਅਤੇ ਫ਼ਾਈਲਾਂ ਸਟੋਰ ਕਰਨ ਦੇ ਖ਼ਰਚੇ ਲੱਗ ਸਕਦੇ ਹਨ।
 
 ### OpenAI ਮਾਡਲ
 
-ਇਸ ਕੋਰਸ ਵਿੱਚ ਏਜੰਟ ਕੋਡ ਦੇ ਨਮੂਨੇ OpenAI ਮਾਡਲਾਂ ਦੀ ਵਰਤੋਂ ਲਈ ਇਸ ਸੇਵਾ ਦੇ ਜ਼ਰੀਏ ਸੈੱਟ ਕੀਤੇ ਗਏ ਹਨ [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry).
+ਇਸ ਕੋਰਸ ਦੇ ਏਜੰਟ ਕੋਡ ਨਮੂਨੇ, [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry).
 
-ਇਹਨਾਂ ਹਦਾਇਤਾਂ ਦੀ ਪਾਲਣਾ ਕਰੋ [Microsoft Foundry ਸਰੋਤ ਸੈਟ ਅੱਪ ਕਰੋ](https://learn.microsoft.com/en-us/azure/foundry/tutorials/quickstart-create-foundry-resources) ਤੈਨਾਤ ਕਰਨ ਲਈ `gpt-5.1` ਚੈਟ ਲਈ। ਕੋਡਿੰਗ ਬੇਨਤੀਆਂ ਲਈ, ਇਹ ਵੀ ਤੈਨਾਤ ਕਰੋ `gpt-5-codex` ਉਸੇ ਪ੍ਰੋਜੈਕਟ ਵਿੱਚ। ਇਹ ਦਰਜ ਕਰੋ **ਤੈਨਾਤੀ ਦੇ ਨਾਮ**, ਜਿਨ੍ਹਾਂ ਦਾ ਮਾਡਲਾਂ ਦੇ ਨਾਮ ਹੋਣਾ ਲਾਜ਼ਮੀ ਨਹੀਂ ਹੈ।
+ਵਿੱਚ OpenAI ਮਾਡਲ ਵਰਤਣ ਲਈ ਸੈੱਟ ਕੀਤੇ ਗਏ ਹਨ। [Microsoft Foundry ਸਰੋਤ ਸੈੱਟ ਅੱਪ ਕਰੋ](https://learn.microsoft.com/en-us/azure/foundry/tutorials/quickstart-create-foundry-resources) ਚੈਟ ਲਈ `gpt-5.1` ਨੂੰ ਡਿਪਲੌਇ ਕਰਨ ਲਈ `gpt-5-codex` ਵੀ ਉਸੇ ਪ੍ਰੋਜੈਕਟ ਵਿੱਚ ਡਿਪਲੌਇ ਕਰੋ। **ਡਿਪਲੌਇਮੈਂਟ ਦੇ ਨਾਂ**, ਦਰਜ ਕਰੋ; ਇਹ ਮਾਡਲਾਂ ਦੇ ਨਾਂ ਤੋਂ ਵੱਖਰੇ ਹੋ ਸਕਦੇ ਹਨ।
 
 ### Microsoft Agent Framework
 
-ਜਿਵੇਂ ਪਹਿਲਾਂ ਜ਼ਿਕਰ ਕੀਤਾ ਗਿਆ, ਅਸੀਂ ਆਪਣੇ AI ਏਜੰਟ ਬਣਾਉਣ ਅਤੇ ਉਨ੍ਹਾਂ ਨੂੰ ਅਨੁਸ਼ਾਸਿਤ (orchestrate) ਕਰਨ ਲਈ [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) ਦੀ ਵਰਤੋਂ ਕਰਾਂਗੇ।
+ਜਿਵੇਂ ਪਹਿਲਾਂ ਦੱਸਿਆ ਗਿਆ ਸੀ, ਅਸੀਂ [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) ਦੀ ਵਰਤੋਂ ਆਪਣੇ AI ਏਜੰਟ ਬਣਾਉਣ ਅਤੇ ਉਨ੍ਹਾਂ ਦਾ ਆਰਕੇਸਟ੍ਰੇਸ਼ਨ ਕਰਨ ਲਈ ਕਰਾਂਗੇ।
 
-ਰਿਪੋਜ਼ਟਰੀ ਦੇ ਰੂਟ ਤੋਂ, **Python 3.12 ਜਾਂ ਇਸ ਤੋਂ ਬਾਅਦ ਦਾ ਸੰਸਕਰਣ** ਨਾਲ ਇੱਕ ਵਰਚੁਅਲ ਵਾਤਾਵਰਣ ਬਣਾਓ ਅਤੇ ਇਸਨੂੰ ਸਰਗਰਮ ਕਰੋ। ਫਿਰ ਕੋਰਸ ਦੇ ਪਿੰਨ ਕੀਤੇ ਪੈਕੇਜ ਇੰਸਟਾਲ ਕਰੋ:
+ਰਿਪੋਜ਼ਟਰੀ ਦੇ ਰੂਟ ਤੋਂ, **Python 3.12 ਜਾਂ ਇਸ ਤੋਂ ਬਾਅਦ ਦਾ ਸੰਸਕਰਣ** ਵਰਤ ਕੇ ਇੱਕ ਵਰਚੁਅਲ ਵਾਤਾਵਰਨ ਬਣਾਓ ਅਤੇ ਇਸਨੂੰ ਐਕਟੀਵੇਟ ਕਰੋ। ਫਿਰ ਕੋਰਸ ਦੇ ਪਿੰਨ ਕੀਤੇ ਪੈਕੇਜ ਇੰਸਟਾਲ ਕਰੋ:
 
 ```bash
 python -m venv .venv
@@ -27,97 +27,97 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-### Azure ਨਾਲ ਪ੍ਰਮਾਣਿਕਰਨ
+### Azure ਨਾਲ ਪ੍ਰਮਾਣੀਕਰਨ ਕਰੋ
 
-ਏਜੰਟ ਤੁਹਾਡੇ Azure CLI ਕ੍ਰੈਡੈਂਸ਼ਲਜ਼
-(`AzureCliCredential`), ਇਸ ਲਈ ਕਿਸੇ ਵੀ ਸੈਂਪਲ ਨੂੰ ਚਲਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਤੁਹਾਨੂੰ ਸਾਈਨ ਇਨ ਕਰਨਾ ਲਾਜ਼ਮੀ ਹੈ:
+ਏਜੰਟ ਤੁਹਾਡੇ Azure CLI ਕ੍ਰੈਡੈਂਸ਼ਲਾਂ ਦੀ ਵਰਤੋਂ ਕਰਕੇ Microsoft Foundry ਨਾਲ ਪ੍ਰਮਾਣੀਕਰਨ ਕਰਦੇ ਹਨ
+(`AzureCliCredential`)ਇਸ ਲਈ ਕੋਈ ਵੀ ਨਮੂਨਾ ਚਲਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਸਾਈਨ ਇਨ ਕਰਨਾ ਲਾਜ਼ਮੀ ਹੈ:
 
 ```bash
 az login
-# ਜੇ ਤੁਹਾਡੇ ਕੋਲ ਇੱਕ ਤੋਂ ਵੱਧ ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਹਨ, ਤਾਂ ਉਸ ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਨੂੰ ਚੁਣੋ ਜਿਸ ਵਿੱਚ ਤੁਹਾਡਾ Foundry ਪ੍ਰੋਜੈਕਟ ਹੈ:
+# If you have more than one subscription, select the one with your Foundry project:
 az account set --subscription "<your-subscription-id>"
 ```
 
-ਯਕੀਨੀ ਬਣਾਓ ਕਿ ਤੁਹਾਡੇ ਖਾਤੇ ਕੋਲ **Foundry User** ਭੂਮਿਕਾ ਹੋਵੇ, ਜੋ ਇਸਨੂੰ Foundry ਪ੍ਰੋਜੈਕਟ ਵਿੱਚ ਏਜੰਟ ਬਣਾਉਣ ਦੇ ਯੋਗ ਕਰੇ
-ਅਤੇ ਏਜੰਟਾਂ ਦੀ ਜਾਂਚ ਕਰੇ। ਇਸ ਭੂਮਿਕਾ ਨੂੰ ਪਹਿਲਾਂ ਇਹ ਕਿਹਾ ਜਾਂਦਾ ਸੀ **Azure AI User**; ਇਸਦੀ ਭੂਮਿਕਾ ID ਅਤੇ ਮੁੱਖ
-ਅਨੁਮਤੀਆਂ ਵਿੱਚ ਕੋਈ ਤਬਦੀਲੀ ਨਹੀਂ ਹੋਈ। ਵੇਖੋ [Foundry ਦੀ ਭੂਮਿਕਾ-ਅਧਾਰਿਤ ਪਹੁੰਚ ਨਿਯੰਤਰਣ](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
-ਜੇ ਨਾਮ ਬਦਲਣ ਦੀ ਪ੍ਰਕਿਰਿਆ ਦੌਰਾਨ ਪੋਰਟਲ ਅਜੇ ਵੀ ਪੁਰਾਣਾ ਨਾਮ ਦਿਖਾਉਂਦਾ ਹੈ।
+ਯਕੀਨੀ ਬਣਾਓ ਕਿ ਤੁਹਾਡੇ ਖਾਤੇ ਕੋਲ Foundry ਪ੍ਰੋਜੈਕਟ ਵਿੱਚ **Foundry User** ਦੀ ਭੂਮਿਕਾ ਹੈ, ਤਾਂ ਜੋ ਇਹ ਏਜੰਟ ਬਣਾ
+ਅਤੇ ਟੈਸਟ ਕਰ ਸਕੇ। ਪਹਿਲਾਂ ਇਸ ਭੂਮਿਕਾ ਦਾ ਨਾਂ **Azure AI User**; ਸੀ; ਇਸਦਾ ਰੋਲ ID ਅਤੇ ਮੁੱਖ
+ਇਜਾਜ਼ਤਾਂ ਨਹੀਂ ਬਦਲੀਆਂ। ਵੇਖੋ [Foundry ਦੀ ਭੂਮਿਕਾ-ਆਧਾਰਿਤ ਪਹੁੰਚ ਨਿਯੰਤਰਣ](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
+ਜੇ ਨਾਂ ਬਦਲਣ ਦੀ ਪ੍ਰਕਿਰਿਆ ਦੌਰਾਨ ਪੋਰਟਲ ਵਿੱਚ ਪੁਰਾਣਾ ਨਾਂ ਅਜੇ ਵੀ ਦਿਖਾਈ ਦੇ ਰਿਹਾ ਹੋਵੇ।
 
-### .env ਵੇਰੀਐਬਲ ਸੈਟਅਪ
+### .env ਵੇਰੀਏਬਲ ਸੈੱਟ ਅੱਪ ਕਰੋ
 
-ਇਸ ਕੋਰਸ ਦੇ ਕੋਡ ਨਮੂਨੇ ਚਲਾਉਣ ਲਈ, ਤੁਹਾਨੂੰ ਇਸ ਪ੍ਰੋਜੈਕਟ ਦੀ ਰੂਟ ਡਾਇਰੈਕਟਰੀ ਵਿੱਚ ਇੱਕ `.env` ਫਾਈਲ ਬਣਾਉਣੀ ਪਵੇਗੀ। 
+ਇਸ ਕੋਰਸ ਦੇ ਕੋਡ ਨਮੂਨੇ ਚਲਾਉਣ ਲਈ, ਤੁਹਾਨੂੰ ਇਸ ਪ੍ਰੋਜੈਕਟ ਦੀ ਰੂਟ ਡਾਇਰੈਕਟਰੀ ਵਿੱਚ ਇੱਕ `.env` ਫ਼ਾਈਲ ਬਣਾਉਣੀ ਪਵੇਗੀ। 
 
-ਆਸਾਨੀ ਲਈ, ਤੁਸੀਂ ਦਿੱਤੀ `.env.example` ਫਾਈਲ ਨੂੰ ਕਾਪੀ ਕਰ ਸਕਦੇ ਹੋ:
+ਇਸਨੂੰ ਆਸਾਨ ਬਣਾਉਣ ਲਈ, ਤੁਸੀਂ ਦਿੱਤੀ ਗਈ `.env.example` ਫ਼ਾਈਲ ਦੀ ਨਕਲ ਕਰ ਸਕਦੇ ਹੋ:
 
 ```bash
 cp .env.example .env
 ``` 
 
-ਇਹ ਤੈਨਾਤੀ ਸੈਟਿੰਗਾਂ ਭਰੋ:
+ਇਹ ਡਿਪਲੌਇਮੈਂਟ ਸੈਟਿੰਗਾਂ ਭਰੋ:
 
 | ਵੇਰੀਏਬਲ | ਇਹ ਕੀ ਹੈ | ਇਹ ਕਿੱਥੇ ਮਿਲੇਗਾ |
 |----------|------------|------------------|
-| `FOUNDRY_PROJECT_ENDPOINT` | ਤੁਹਾਡਾ Foundry **ਪ੍ਰੋਜੈਕਟ** ਐਂਡਪੌਇੰਟ, ਜਿਸਦਾ ਅੰਤ ਹੁੰਦਾ ਹੈ `/api/projects/<project>` | Foundry ਪੋਰਟਲ → ਤੁਹਾਡਾ ਪ੍ਰੋਜੈਕਟ → **ਸੰਖੇਪ ਜਾਣਕਾਰੀ** → *ਐਂਡਪੌਇੰਟਸ* |
-| `FOUNDRY_MODEL` | ਮਾਡਲ ਡਿਪਲੌਇਮੈਂਟ ਦਾ ਉਹ ਨਾਮ ਜਿਸ 'ਤੇ ਤੁਹਾਡੇ ਏਜੰਟ ਚੱਲਦੇ ਹਨ (ਉਦਾਹਰਨ ਲਈ `gpt-5.1`) | Foundry ਪੋਰਟਲ → **ਮਾਡਲ + ਐਂਡਪੌਇੰਟਸ** |
-| `FOUNDRY_CODING_MODEL` | ਕੋਡਿੰਗ ਲਈ ਵਰਤਿਆ ਜਾਣ ਵਾਲਾ ਡਿਪਲੌਇਮੈਂਟ (ਮੂਲ ਰੂਪ ਵਿੱਚ ਸੈੱਟ ਹੁੰਦਾ ਹੈ `gpt-5-codex`) | ਉਹੀ ਪ੍ਰੋਜੈਕਟ → **ਮਾਡਲ + ਐਂਡਪੌਇੰਟਸ** |
+| `FOUNDRY_PROJECT_ENDPOINT` | ਤੁਹਾਡੇ Foundry **ਪ੍ਰੋਜੈਕਟ ਦਾ** ਐਂਡਪੌਇੰਟ, ਜਿਸਦਾ ਅੰਤ `/api/projects/<project>` | Foundry ਪੋਰਟਲ → ਤੁਹਾਡਾ ਪ੍ਰੋਜੈਕਟ → **Overview** → *Endpoints* |
+| `FOUNDRY_MODEL` | ਉਸ ਮਾਡਲ ਡਿਪਲੌਇਮੈਂਟ ਦਾ ਨਾਂ ਜਿਸ ’ਤੇ ਤੁਹਾਡੇ ਏਜੰਟ ਚੱਲਦੇ ਹਨ (ਉਦਾਹਰਨ ਲਈ `gpt-5.1`) | Foundry ਪੋਰਟਲ → **Models + endpoints** |
+| `FOUNDRY_CODING_MODEL` | ਕੋਡਿੰਗ ਲਈ ਵਰਤਿਆ ਜਾਣ ਵਾਲਾ ਡਿਪਲੌਇਮੈਂਟ (ਮੂਲ ਰੂਪ ਵਿੱਚ `gpt-5-codex`) | ਉਹੀ ਪ੍ਰੋਜੈਕਟ → **Models + endpoints** |
 
-### ਕਰਮਚਾਰੀ ਵੇਕਟਰ ਸਟੋਰ ਬਣਾਓ
+### ਕਰਮਚਾਰੀ ਵੈਕਟਰ ਸਟੋਰ ਬਣਾਓ
 
-ਕਰਮਚਾਰੀ ਏਜੰਟ, ਹੈਂਡਆਫ਼ ਵਰਕਫ਼ਲੋ ਅਤੇ Lesson 3 ਇੱਕ ਕਰਮਚਾਰੀ ਡਾਇਰੈਕਟਰੀ ਵਿੱਚ ਖੋਜ ਕਰਦੇ ਹਨ ਜੋ ਇੱਕ
-Microsoft Foundry **ਵੈਕਟਰ ਸਟੋਰ**. ਇਸਨੂੰ ਇੱਕ ਵਾਰ ਬਣਾਓ ਅਤੇ ਇਸ ਵੱਲੋਂ ਪ੍ਰਿੰਟ ਕੀਤੀ ID ਨੂੰ ਆਪਣੇ `.env`
-ਵਜੋਂ `VECTOR_STORE_ID` (ਰਿਪੋਜ਼ਟਰੀ ਦੇ ਰੂਟ ਤੋਂ ਚਲਾਓ ਤਾਂ ਜੋ ਇਹ ਤੁਹਾਡਾ `.env`):
+ਕਰਮਚਾਰੀ ਏਜੰਟ, ਹੈਂਡਆਫ਼ ਵਰਕਫ਼ਲੋ ਅਤੇ ਪਾਠ 3,
+Microsoft Foundry **ਵਿੱਚ ਰੱਖੀ ਕਰਮਚਾਰੀ ਡਾਇਰੈਕਟਰੀ ਨੂੰ ਖੋਜਣ ਲਈ ਵੈਕਟਰ ਸਟੋਰ**. ਇਸਨੂੰ ਇੱਕ ਵਾਰ ਬਣਾਓ ਅਤੇ ਇਸ ਵੱਲੋਂ ਦਿਖਾਈ ID ਨੂੰ ਆਪਣੀ `.env`
+ਵਿੱਚ `VECTOR_STORE_ID` (ਵਜੋਂ ਕਾਪੀ ਕਰੋ। ਇਸਨੂੰ ਰਿਪੋਜ਼ਟਰੀ ਦੇ ਰੂਟ ਤੋਂ ਚਲਾਓ, ਤਾਂ ਜੋ ਇਹ ਤੁਹਾਡਾ `.env`):
 
 ```bash
 python setup_vector_store.py
 ```
 
-ਦੋਵੇਂ ਸੈੱਟਅੱਪ ਐਂਟਰੀ ਪੁਆਇੰਟ ਇੱਕੋ ਚੀਜ਼ ਅਪਲੋਡ ਕਰਦੇ ਹਨ [`data/employees.md`](../data/employees.md) ਨਵੇਂ ਸਟੋਰ ਵਿੱਚ; ਸਿਰਫ਼ ਇੱਕ ਹੀ ਚਲਾਓ। ਜੇ ਤੁਸੀਂ ਆਪਣਾ ਸਟੋਰੇਜ ਖਾਤਾ ਵਰਤਦੇ ਹੋ, ਤਾਂ ਜਾਂਚੋ ਕਿ [ਫ਼ਾਈਲ ਖੋਜ ਦੀਆਂ ਇਜਾਜ਼ਤਾਂ](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/file-search#prerequisites), ਸਮੇਤ **Storage Blob Data Contributor** ਅਪਲੋਡਾਂ ਲਈ।
+ਦੋਵੇਂ ਸੈੱਟਅੱਪ ਐਂਟਰੀ ਪੁਆਇੰਟ ਇੱਕੋ [`data/employees.md`](../data/employees.md) ਨਵੇਂ ਸਟੋਰ ਵਿੱਚ ਅੱਪਲੋਡ ਕਰਦੇ ਹਨ; ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਸਿਰਫ਼ ਇੱਕ ਚਲਾਓ। ਜੇ ਤੁਸੀਂ ਆਪਣਾ ਸਟੋਰੇਜ ਖਾਤਾ ਵਰਤਦੇ ਹੋ, ਤਾਂ [ਫ਼ਾਈਲ ਖੋਜ ਦੀਆਂ ਇਜਾਜ਼ਤਾਂ](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/file-search#prerequisites)ਜਾਂਚੋ, ਜਿਸ ਵਿੱਚ **Storage Blob Data Contributor** ਅੱਪਲੋਡਾਂ ਲਈ ਸ਼ਾਮਲ ਹੈ।
 
 ### ਇੱਕ ਨਮੂਨਾ ਚਲਾਓ
 
-ਹਰ ਏਜੰਟ ਆਪਣਾ ਲੋਕਲ DevUI ਚਲਾਉਂਦਾ ਹੈ। ਉਦਾਹਰਣ ਵਜੋਂ:
+ਹਰ ਏਜੰਟ ਆਪਣਾ ਲੋਕਲ DevUI ਚਲਾਉਂਦਾ ਹੈ। ਉਦਾਹਰਨ ਲਈ:
 
 ```bash
 python lesson-2-agent-development/employee-search-agent.py
 ```
 
-ਖੋਲ੍ਹੋ `http://localhost:8090`। ਜੇ DevUI ਬੇਅਰਰ ਟੋਕਨ ਮੰਗੇ, ਤਾਂ **ਸਥਾਨਕ DevUI ਟੋਕਨ** ਟਰਮੀਨਲ ਤੋਂ ਪੇਸਟ ਕਰੋ, ਤੁਹਾਡੇ Azure ਜਾਂ GitHub ਪ੍ਰਮਾਣ-ਪੱਤਰਾਂ ਤੋਂ ਨਹੀਂ। “AI Engineering Team ਦਾ ਪ੍ਰਬੰਧਨ ਕੌਣ ਕਰਦਾ ਹੈ?” ਪੁੱਛੋ ਅਤੇ ਜਵਾਬ ਨੂੰ ਇਸ ਦੇ ਮੁਤਾਬਕ ਜਾਂਚੋ [`data/employees.md`](../data/employees.md)। Ctrl+C ਨਾਲ ਸਰਵਰ ਬੰਦ ਕਰੋ। Lesson 3 ਲਈ ਵੈਕਟਰ ਸਟੋਰ ਨੂੰ ਦੁਬਾਰਾ ਵਰਤੋ; ਕੋਰਸ ਪੂਰਾ ਕਰਨ 'ਤੇ ਇਸਨੂੰ ਅਤੇ ਅੱਪਲੋਡ ਕੀਤੀ ਫ਼ਾਈਲ ਨੂੰ ਪ੍ਰੋਜੈਕਟ ਤੋਂ ਹਟਾ ਦਿਓ।
+ਖੋਲ੍ਹੋ `http://localhost:8090`. ਜੇ DevUI ਬੇਅਰਰ ਟੋਕਨ ਮੰਗੇ, ਤਾਂ ਟਰਮੀਨਲ ਤੋਂ ਮਿਲਿਆ **ਲੋਕਲ DevUI ਟੋਕਨ** ਪੇਸਟ ਕਰੋ, ਆਪਣੇ Azure ਜਾਂ GitHub ਕ੍ਰੈਡੈਂਸ਼ਲ ਨਹੀਂ। “Who manages the AI Engineering Team?” ਪੁੱਛੋ ਅਤੇ ਜਵਾਬ ਦੀ ਜਾਂਚ [`data/employees.md`](../data/employees.md)ਨਾਲ ਕਰੋ। Ctrl+C ਦਬਾ ਕੇ ਸਰਵਰ ਰੋਕੋ। ਪਾਠ 3 ਲਈ ਵੈਕਟਰ ਸਟੋਰ ਮੁੜ ਵਰਤੋ; ਕੋਰਸ ਪੂਰਾ ਕਰਨ ’ਤੇ ਇਸਨੂੰ ਅਤੇ ਅੱਪਲੋਡ ਕੀਤੀ ਫ਼ਾਈਲ ਨੂੰ ਪ੍ਰੋਜੈਕਟ ਵਿੱਚੋਂ ਹਟਾ ਦਿਓ।
 
 ## ਇਸ ਪਾਠ ਦੇ ਏਜੰਟ
 
-ਹਰ ਨਮੂਨਾ ਇੱਕ standalone ਏਜੰਟ ਹੈ ਜੋ Microsoft Agent Framework ਨਾਲ ਬਣਾਇਆ ਗਿਆ ਹੈ। ਇਕੱਠੇ ਇਹ
-ਉਹ ਸਿਨੇਰੀਓਜ਼ ਲਾਗੂ ਕਰਦੇ ਹਨ ਜੋ ਤੁਸੀਂ [ਪਾਠ 1](../lesson-1-agent-design/README.md) ਵਿੱਚ ਡਿਜ਼ਾਈਨ ਕੀਤੇ ਸਨ:
+ਹਰ ਨਮੂਨਾ Microsoft Agent Framework ਨਾਲ ਬਣਾਇਆ ਇੱਕ ਸੁਤੰਤਰ ਏਜੰਟ ਹੈ। ਇਕੱਠੇ ਮਿਲ ਕੇ ਇਹ
+ਤੁਹਾਡੇ ਵੱਲੋਂ ਬਣਾਏ ਗਏ ਦ੍ਰਿਸ਼ਾਂ ਨੂੰ ਲਾਗੂ ਕਰਦੇ ਹਨ [ਪਾਠ 1](../lesson-1-agent-design/README.md):
 
-| ਨਮੂਨਾ | ਪਾਠ 1 ਦਾ ਦ੍ਰਿਸ਼ | ਵਰਤਿਆ ਗਿਆ ਟੂਲ | ਪੋਰਟ |
+| ਨਮੂਨਾ | ਪਾਠ 1 ਦਾ ਦ੍ਰਿਸ਼ | ਵਰਤਿਆ ਟੂਲ | ਪੋਰਟ |
 |--------|-------------------|-----------|------|
-| `employee-search-agent.py` | ਦ੍ਰਿਸ਼ 1 — ਕਰਮਚਾਰੀ ਖੋਜ | Foundry-ਹੋਸਟ ਕੀਤਾ **ਫ਼ਾਈਲ ਖੋਜ** ਵੈਕਟਰ ਸਟੋਰ ਉੱਤੇ | 8090 |
+| `employee-search-agent.py` | ਦ੍ਰਿਸ਼ 1 — ਕਰਮਚਾਰੀ ਖੋਜ | Foundry ਵੱਲੋਂ ਹੋਸਟ ਕੀਤੀ **ਫ਼ਾਈਲ ਖੋਜ** ਵੈਕਟਰ ਸਟੋਰ ਉੱਤੇ | 8090 |
 | `task-recommendation-agent.py` | ਦ੍ਰਿਸ਼ 2 — ਕੰਮ ਦੀ ਸਿਫ਼ਾਰਸ਼ | **GitHub MCP** ਸਰਵਰ (ਹੋਸਟ ਕੀਤਾ MCP ਟੂਲ) | 8095 |
 | `azure-learning-agent.py` | ਦ੍ਰਿਸ਼ 3 — ਕੋਡ ਸਹਾਇਕ (ਖੋਜ) | **Microsoft Learn MCP** ਸਰਵਰ (ਹੋਸਟ ਕੀਤਾ MCP ਟੂਲ) | 8092 |
-| `coding-agent.py` | ਦ੍ਰਿਸ਼ 3 — ਕੋਡ ਸਹਾਇਕ (ਕੋਡ) | ਸਿੱਧਾ ਕੋਡਿੰਗ ਮਾਡਲ; Code Interpreter ਟੂਲ ਨਹੀਂ | 8093 |
+| `coding-agent.py` | ਦ੍ਰਿਸ਼ 3 — ਕੋਡ ਸਹਾਇਕ (ਕੋਡ) | ਕੋਡਿੰਗ ਮਾਡਲ ਸਿੱਧਾ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ; Code Interpreter ਟੂਲ ਨਹੀਂ | 8093 |
 | `learning-recommendation-agent.py` | ਸਹਾਇਕ ਏਜੰਟ | Learn MCP + ਤਰਕ-ਵਿਚਾਰ | 8091 |
-| `agent-orchestration.py` | ਲੋਕਾਂ, ਸਿੱਖਣ ਅਤੇ ਕੋਡਿੰਗ ਸੰਬੰਧੀ ਸਵਾਲਾਂ ਨੂੰ ਰੂਟ ਕਰਦਾ ਹੈ (GitHub ਨੂੰ ਕਾਲ ਨਹੀਂ ਕਰਦਾ) | ਮਲਟੀ-ਏਜੰਟ **ਸੌਂਪਣ** ਆਰਕੇਸਟ੍ਰੇਸ਼ਨ | 8094 |
+| `agent-orchestration.py` | ਲੋਕਾਂ, ਸਿੱਖਣ ਅਤੇ ਕੋਡਿੰਗ ਬਾਰੇ ਸਵਾਲਾਂ ਨੂੰ ਸਹੀ ਥਾਂ ਭੇਜਦਾ ਹੈ (GitHub ਨੂੰ ਕਾਲ ਨਹੀਂ ਕਰਦਾ) | ਬਹੁ-ਏਜੰਟ **ਹੈਂਡਆਫ਼** ਆਰਕੇਸਟ੍ਰੇਸ਼ਨ | 8094 |
 
-ਹੈਂਡਆਫ਼ ਦੀ ਕੋਸ਼ਿਸ਼ ਕਰਨ ਲਈ, ਸ਼ੁਰੂ ਕਰੋ `python lesson-2-agent-development/agent-orchestration.py` ਅਤੇ ਪੋਰਟ 8094 ਖੋਲ੍ਹੋ। ਪੁੱਛੋ, “ਮੈਨੂੰ HTTP-ਟਰਿੱਗਰ ਕੀਤੇ Azure Function ਦੀ Python ਉਦਾਹਰਨ ਦਿਖਾਓ।” ਵੇਖੋ ਕਿ ਟ੍ਰਾਇਆਜ ਦਸਤਾਵੇਜ਼ੀਕਰਨ ਲਈ ਲਰਨਿੰਗ ਏਜੰਟ ਨੂੰ ਅਤੇ ਫਿਰ ਕੋਡ ਸਨਿੱਪਟ ਲਈ ਕੋਡਿੰਗ ਏਜੰਟ ਨੂੰ ਹੈਂਡਆਫ਼ ਕਰਦਾ ਹੈ। ਖੁਦ ਚਲਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਤਿਆਰ ਕੀਤੇ ਕੋਡ ਦੀ ਸਮੀਖਿਆ ਕਰੋ।
+ਹੈਂਡਆਫ਼ ਅਜ਼ਮਾਉਣ ਲਈ, ਸ਼ੁਰੂ ਕਰੋ `python lesson-2-agent-development/agent-orchestration.py` ਅਤੇ ਪੋਰਟ 8094 ਖੋਲ੍ਹੋ। “Show me a Python example of an HTTP-triggered Azure Function.” ਪੁੱਛੋ। ਵੇਖੋ ਕਿ ਟ੍ਰਾਇਏਜ ਦਸਤਾਵੇਜ਼ਾਂ ਲਈ ਸਿੱਖਣ ਵਾਲੇ ਏਜੰਟ ਅਤੇ ਫਿਰ ਕੋਡ ਸਨਿੱਪਟ ਲਈ ਕੋਡਿੰਗ ਏਜੰਟ ਨੂੰ ਬੇਨਤੀ ਸੌਂਪਦਾ ਹੈ। ਆਪਣੇ ਆਪ ਕੋਡ ਚਲਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਤਿਆਰ ਕੀਤੇ ਕੋਡ ਦੀ ਸਮੀਖਿਆ ਕਰੋ।
 
-> **ਟਾਸਕ ਸਿਫ਼ਾਰਸ਼ ਏਜੰਟ ਬਾਰੇ ਨੋਟ.** `task-recommendation-agent.py` ਲਈ ਲੋੜੀਂਦਾ ਇੱਕ
-> `GITHUB_PERSONAL_ACCESS_TOKEN` ਤੁਹਾਡੇ `.env` (ਇੱਥੇ ਇੱਕ ਬਣਾਓ
-> <https://github.com/settings/personal-access-tokens/new>)। ਇਹ ਡਿਵੈਲਪਰ ਦੀਆਂ ਹਾਲੀਆ
-> GitHub ਕਮਿਟਾਂ ਅਤੇ ਤੁਹਾਡੇ ਵੱਲੋਂ ਨਿਰਧਾਰਤ ਰਿਪੋਜ਼ਟਰੀ ਵਿੱਚ ਖੁੱਲ੍ਹੇ ਇਸ਼ੂਜ਼ ਪੜ੍ਹਦਾ ਹੈ। ਬਾਰੀਕੀ ਨਾਲ ਸੀਮਿਤ, ਥੋੜ੍ਹੇ ਸਮੇਂ ਲਈ
-> ਜਿਸ ਦੀ ਸਿਰਫ਼ ਪੜ੍ਹਨ-ਮਾਤਰ **Contents** ਅਤੇ **Issues** ਤੱਕ ਪਹੁੰਚ ਹੋਵੇ ਅਤੇ ਸਿਰਫ਼ ਲੋੜੀਂਦੀਆਂ ਰਿਪੋਜ਼ਟਰੀਆਂ ਲਈ ਹੋਵੇ।
+> **ਕੰਮ ਦੀ ਸਿਫ਼ਾਰਸ਼ ਕਰਨ ਵਾਲੇ ਏਜੰਟ ਬਾਰੇ ਨੋਟ.** `task-recommendation-agent.py` ਨੂੰ ਤੁਹਾਡੇ
+> `GITHUB_PERSONAL_ACCESS_TOKEN` ਵਿੱਚ ਇੱਕ ਦੀ ਲੋੜ ਹੈ `.env` (ਇੱਕ ਇੱਥੇ ਬਣਾਓ
+> <https://github.com/settings/personal-access-tokens/new>)। ਇਹ ਡਿਵੈਲਪਰ ਦੇ ਹਾਲੀਆ
+> GitHub ਕਮਿਟਾਂ ਅਤੇ ਤੁਹਾਡੇ ਵੱਲੋਂ ਨਿਰਧਾਰਤ ਰਿਪੋਜ਼ਟਰੀ ਦੇ ਖੁੱਲ੍ਹੇ ਇਸ਼ੂ ਪੜ੍ਹਦਾ ਹੈ। ਸੀਮਿਤ ਅਧਿਕਾਰਾਂ ਵਾਲਾ, ਥੋੜ੍ਹੇ ਸਮੇਂ ਲਈ ਵੈਧ
+> ਸਿਰਫ਼ ਪੜ੍ਹਨ ਦੀ ਇਜਾਜ਼ਤ ਵਾਲਾ ਟੋਕਨ **Contents** ਅਤੇ **Issues** ਦੀ ਪਹੁੰਚ ਸਿਰਫ਼ ਲੋੜੀਂਦੀਆਂ ਰਿਪੋਜ਼ਟਰੀਆਂ ਲਈ ਦਿਓ।
 > ਏਜੰਟ ਟੋਕਨ ਨੂੰ Foundry ਰਾਹੀਂ GitHub ਤੱਕ ਭੇਜਦਾ ਹੈ। ਇਸਨੂੰ DevUI ਵਿੱਚ ਪੇਸਟ ਨਾ ਕਰੋ।
 
-Foundry ਵਿੱਚ ਵਰਜਨਬੱਧ ਸਰੋਤ ਨਾਲ ਇਨ੍ਹਾਂ ਇਨ-ਪ੍ਰੋਸੈੱਸ ਏਜੰਟਾਂ ਦੀ ਤੁਲਨਾ ਕਰਨ ਲਈ, ਅੱਗੇ ਵੇਖੋ [ਸੇਵ ਕੀਤੇ ਪ੍ਰੌਂਪਟ ਏਜੰਟ ਅਤੇ Microsoft Copilot ਹਾਰਨੈੱਸ ਦੀਆਂ ਉਦਾਹਰਨਾਂ](./saved-agents/README.md). ਕਿਸੇ ਵਰਤੋਂਕਾਰ ਨੂੰ ਟਾਈਪ ਕਰਨ ਦੀ ਬਜਾਏ ਏਜੰਟ ਨਾਲ ਗੱਲ ਕਰਨ ਦੇਣ ਲਈ, ਵੇਖੋ [ਪਾਠ 11: ਵੌਇਸ ਏਜੰਟ](../lesson-11-voice-agents/README.md).
+ਇਨ੍ਹਾਂ ਇਨ-ਪ੍ਰੋਸੈੱਸ ਏਜੰਟਾਂ ਦੀ Foundry ਵਿੱਚ ਵਰਜਨ ਕੀਤੇ ਸਰੋਤ ਨਾਲ ਤੁਲਨਾ ਕਰਨ ਲਈ, ਅੱਗੇ ਵਧੋ [ਸੇਵ ਕੀਤੇ ਪ੍ਰੌਮਪਟ ਏਜੰਟ ਅਤੇ Microsoft Copilot harness ਦੀਆਂ ਉਦਾਹਰਨਾਂ ਵੱਲ](./saved-agents/README.md)। ਜੇ ਤੁਸੀਂ ਚਾਹੁੰਦੇ ਹੋ ਕਿ ਵਰਤੋਂਕਾਰ ਟਾਈਪ ਕਰਨ ਦੀ ਬਜਾਏ ਏਜੰਟ ਨਾਲ ਗੱਲ ਕਰੇ, ਤਾਂ ਵੇਖੋ [ਪਾਠ 11: ਵੌਇਸ ਏਜੰਟ](../lesson-11-voice-agents/README.md).
 
 ## ਸਰੋਤ
 
-- [Foundry Agent Service ਦੀ ਸੰਖੇਪ ਜਾਣਕਾਰੀ](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
-- [Foundry Agent Service ਵਿੱਚ ਪ੍ਰੌਂਪਟ ਏਜੰਟ](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
-- [ਪ੍ਰੌਂਪਟ ਏਜੰਟਾਂ ਨਾਲ Microsoft Copilot harness ਦੀ ਵਰਤੋਂ ਕਰੋ (ਪੂਰਵਦਰਸ਼ਨ)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
-- [Microsoft Copilot harness ਦੀ ਘੋਸ਼ਣਾ ਅਤੇ ਹੋਸਟ ਕੀਤੇ ਏਜੰਟਾਂ ਦੀ ਲਚਕਤਾ](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
-- [Copilot Studio ਵਿੱਚ Microsoft Copilot harness ਦੁਆਰਾ ਸੰਚਾਲਿਤ ਏਜੰਟ](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Foundry Agent Service ਦੀ ਜਾਣ-ਪਛਾਣ](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Foundry Agent Service ਵਿੱਚ ਪ੍ਰੌਮਪਟ ਏਜੰਟ](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [ਪ੍ਰੌਮਪਟ ਏਜੰਟਾਂ ਨਾਲ Microsoft Copilot harness ਦੀ ਵਰਤੋਂ ਕਰੋ (ਪ੍ਰੀਵਿਊ)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Microsoft Copilot harness ਦੀ ਘੋਸ਼ਣਾ ਅਤੇ ਹੋਸਟ ਕੀਤੇ ਏਜੰਟਾਂ ਦੀ ਲਚਕਦਾਰ ਉਪਲਬਧਤਾ](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Copilot Studio ਵਿੱਚ Microsoft Copilot harness ਨਾਲ ਸੰਚਾਲਿਤ ਏਜੰਟ](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
 - [Microsoft 365 Copilot ਲਈ ਘੋਸ਼ਣਾਤਮਕ ਅਤੇ ਕਸਟਮ ਇੰਜਣ ਏਜੰਟਾਂ ਦੀ ਤੁਲਨਾ ਕਰੋ](https://learn.microsoft.com/en-us/plugins/agents-overview)
 - [Foundry Agent Service ਨਾਲ Microsoft Agent Framework ਦਾ ਏਕੀਕਰਨ](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
-- [Microsoft Foundry ਵਿੱਚ ਭੂਮਿਕਾ-ਅਧਾਰਿਤ ਪਹੁੰਚ ਨਿਯੰਤਰਣ](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
+- [Microsoft Foundry ਵਿੱਚ ਭੂਮਿਕਾ-ਆਧਾਰਿਤ ਪਹੁੰਚ ਨਿਯੰਤਰਣ](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
 
 ---
 

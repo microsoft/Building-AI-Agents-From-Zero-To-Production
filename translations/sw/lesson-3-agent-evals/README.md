@@ -1,82 +1,82 @@
-# Somo la 3: Tathmini za Mawakala kwa kutumia Microsoft Foundry
+# Somo la 3: Tathmini za Ajenti kwa kutumia Microsoft Foundry
 
-Karibu kwenye somo la tatu la **"Kujenga Mawakala wa AI kuanzia Sifuri hadi Uzalishaji"** kozi!
+Karibu kwenye somo la tatu la **"Kujenga Ajenti za AI kuanzia Sifuri hadi Uzalishaji"** kozi!
 
-Katika [Somo la 2](../lesson-2-agent-development/README.md) ulijenga mawakala. Katika somo hili
-utajifunza jinsi ya kujibu swali gumu zaidi: **je, wanafanya kazi vizuri?** Kusafirisha wakala
-unaofanya kazi ni rahisi; kujua kama unaelekeza maombi ipasavyo, unategemea data yako, na unatumia
-zana zake vizuri ndiko kunakotofautisha onyesho na mfumo wa uzalishaji.
+Katika [Somo la 2](../lesson-2-agent-development/README.md) ulijenga ajenti. Katika somo hili
+utajifunza jinsi ya kujibu swali gumu zaidi: **je, zinafaa kweli?** Kusafirisha ajenti inayofanya kazi
+ni rahisi; kujua ikiwa inaelekeza maombi kwa usahihi, inategemea data yako, na inatumia
+zana zake ipasavyo ndiko kunakotofautisha onyesho na mfumo wa uzalishaji.
 
 Katika somo hili tutashughulikia:
 
-- Kwa nini tathmini ya mawakala ni muhimu na inavyotofautiana na majaribio ya kawaida
+- Kwa nini tathmini ya ajenti ni muhimu na inatofautianaje na majaribio ya kawaida
 - Tofauti kati ya **uangalizi**, **majaribio ya awali**, na **tathmini**
-- Mtiririko wa kazi wa mawakala wengi tutakaoupima
-- Vikadiriaji vilivyojengewa ndani vya **Microsoft Foundry** (umuhimu, uthibitishwaji, usahihi wa kuita zana, matumizi ya matokeo ya zana)
+- Mtiririko wa kazi wa ajenti wengi tutakaopima
+- Vitathmini vilivyojengewa ndani vya **Microsoft Foundry** (umuhimu, msingi katika data, usahihi wa miito ya zana, matumizi ya matokeo ya zana)
 - Mwongozo wa hatua kwa hatua wa mchakato wa tathmini katika [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py)
 - Jinsi ya kuuendesha na kusoma matokeo
 
 ---
 
-## Kwa nini utathmini mawakala?
+## Kwa nini kutathmini ajenti?
 
-Jaribio la kawaida la kitengo huthibitisha kwamba `add(2, 2) == 4`. Mawakala hawafanyi kazi hivyo — kidokezo kilekile
+Jaribio la kawaida la kitengo hukagua kwamba `add(2, 2) == 4`. Ajenti hawafanyi kazi hivyo — kidokezo kilekile
 kinaweza kutoa maneno tofauti kila kinapoendeshwa, zana zinaweza kuitwa kwa mpangilio tofauti, na
-mara nyingi “usahihi” huwa wa viwango tofauti badala ya kuwa ndiyo au hapana. Huwezi kuthibitisha kwa kulinganisha tungo halisi.
+"usahihi" mara nyingi huwa wa viwango tofauti badala ya jibu la ndiyo au hapana. Huwezi kukagua mifuatano halisi ya maandishi.
 
-Badala yake, unatathmini mawakala kwa kuzingatia **vipimo vya ubora** ukitumia *vikadiriaji vinavyotegemea modeli* (ambavyo pia
-huitwa “LLM-as-a-judge”) pamoja na ukaguzi bainifu wa matumizi ya zana. Hii hukuambia mambo kama:
+Badala yake, unatathmini ajenti kwa kutumia **vipimo vya ubora** vinavyotumia *vitathmini vinavyotegemea modeli* (pia
+vinavyoitwa "LLM kama mwamuzi") pamoja na ukaguzi usiobadilika wa matumizi ya zana. Hii hukufahamisha mambo kama:
 
-- Je, jibu lilijibu swali kweli? (**umuhimu**)
-- Je, jibu linaungwa mkono na data iliyopatikana, au wakala alibuni taarifa? (**uthibitishwaji**)
-- Je, wakala aliita zana sahihi kwa hoja sahihi? (**usahihi wa kuita zana**)
-- Je, wakala alitumia kweli kile kilichorejeshwa na zana? (**matumizi ya matokeo ya zana**)
+- Je, jibu lilijibu swali kwa hakika? (**umuhimu**)
+- Je, jibu linaungwa mkono na data iliyopatikana, au ajenti ilibuni taarifa? (**msingi katika data**)
+- Je, ajenti iliita zana sahihi kwa hoja sahihi? (**usahihi wa miito ya zana**)
+- Je, ajenti ilitumia kwa hakika kile kilichorejeshwa na zana? (**matumizi ya matokeo ya zana**)
 
-### Tabaka tatu za ubora zinazokamilishana
+### Tabaka tatu zinazokamilishana za ubora
 
-Hizi si mbinu zinazoshindana — wakala wa uzalishaji huzitumia zote tatu:
+Hizi si mbinu zinazoshindana — ajenti ya uzalishaji hutumia zote tatu:
 
 | Tabaka | Swali linalojibiwa | Gharama | Wakati wa kuendesha | Limeangaziwa katika |
 |-------|--------------------|------|--------------|------------|
-| **Uangalizi / ufuatiliaji** | *Wakala alifanya nini, hatua kwa hatua?* | Uingizaji na uhifadhi wa data ya telemetry unaweza kutozwa | Mara kwa mara katika uzalishaji, baada ya kusanidi | Somo hili |
-| **Majaribio ya awali** | *Je, wakala anapatikana na anafuata kidokezo chake cha msingi?* | Simu moja au zaidi za modeli halisi | Kwa mikono baada ya kutumwa katika kozi hii | [Somo la 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
-| **Tathmini** | *Majibu ni **mazuri** kwa kiwango gani?* | Huchukua muda zaidi, gharama huhesabiwa kwa matumizi ya modeli | Inapohitajika / kila usiku / kabla ya kutolewa | Somo hili |
+| **Uangalizi / ufuatiliaji** | *Ajenti ilifanya nini, hatua kwa hatua?* | Uingizaji na uhifadhi wa data za telemetry vinaweza kutozwa | Mara kwa mara katika mazingira ya uzalishaji, baada ya kusanidiwa | Somo hili |
+| **Majaribio ya awali** | *Je, ajenti inapatikana na inafuata kidokezo chake cha msingi?* | Simu moja au zaidi za modeli ya moja kwa moja | Kwa mikono baada ya kusambaza katika kozi hii | [Somo la 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
+| **Tathmini** | *Je, majibu ni **bora** kwa kiwango gani?* | Huchukua muda zaidi, gharama hutegemea matumizi ya modeli | Inapohitajika / kila usiku / kabla ya kutolewa | Somo hili |
 
-Majaribio ya awali hujibu “je, imeharibika?”; tathmini hujibu “je, ni nzuri?”. Unahitaji yote mawili.
+Majaribio ya awali hujibu "je, imeharibika?"; tathmini hujibu "je, ni nzuri?". Unahitaji yote mawili.
 
 ---
 
 ## Mahitaji ya awali
 
-1. Umemaliza [Somo la 2](../lesson-2-agent-development/README.md) (mawakala + hifadhi ya vekta).
-2. Mradi wa **Microsoft Foundry** wenye jukumu la **Foundry User** na utumaji wa chat kwa ajili ya hakimu. Angalia [mahitaji ya awali ya tathmini ya wingu](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation#prerequisites).
-3. **Azure CLI** ikiwa imeidhinishwa: `az login`.
-4. **Python 3.12+** na mazingira pepe ya Somo la 2 yamewashwa. Kutoka kwenye mzizi wa hazina:
+1. Kamilisha [Somo la 2](../lesson-2-agent-development/README.md) (ajenti + hifadhi ya vekta).
+2. Mradi wa **Microsoft Foundry** wenye jukumu la **Mtumiaji wa Foundry** na usambazaji wa mazungumzo kwa ajili ya mwamuzi. Angalia [mahitaji ya awali ya tathmini ya wingu](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation#prerequisites).
+3. **Azure CLI** ukiwa umeingia: `az login`.
+4. **Python 3.12+** na mazingira pepe ya Somo la 2 yakiwa yamewashwa. Kutoka kwenye mzizi wa hazina:
 
    ```bash
    python -m pip install -r requirements.txt
    ```
 
-5. Tumia tena vigezo vilivyo kwenye mzizi wa hazina yako `.env`:
+5. Tumia tena mipangilio ya mzizi wa hazina yako `.env`:
 
-   | Kigezo | Madhumuni |
+   | Kigezo | Kusudi |
    |----------|---------|
-   | `FOUNDRY_PROJECT_ENDPOINT` | Mwisho wa mradi wako wa Foundry (`https://<account>.services.ai.azure.com/api/projects/<project>`). Husomwa na mawakala' `FoundryChatClient` **na** msaidizi wa tathmini. |
-   | `FOUNDRY_MODEL` | Utumaji wa modeli ambao **mawakala** hutumia (kwa mfano, `gpt-5.1`). |
-   | `FOUNDRY_CODING_MODEL` | Utumaji kwa maombi ya kuandika msimbo (ni chaguo-msingi la `gpt-5-codex`). |
+   | `FOUNDRY_PROJECT_ENDPOINT` | Mwisho wa mradi wako wa Foundry (`https://<account>.services.ai.azure.com/api/projects/<project>`). Husomwa na `FoundryChatClient` **na** msaidizi wa tathmini wa ajenti. |
+   | `FOUNDRY_MODEL` | Usambazaji wa modeli ambao **ajenti** hutumia (kwa mfano, `gpt-5.1`). |
+   | `FOUNDRY_CODING_MODEL` | Usambazaji wa maombi ya usimbaji (huwa chaguo-msingi la `gpt-5-codex`). |
    | `VECTOR_STORE_ID` | Hifadhi ya vekta ya saraka ya wafanyakazi iliyoundwa katika Somo la 2 |
-   | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | Utumaji wa modeli unaotumiwa **na vikadiriaji** (ni chaguo-msingi la `FOUNDRY_MODEL`, kisha `gpt-5.1`) |
+   | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | Usambazaji wa modeli unaotumiwa **na vitathmini** (huwa chaguo-msingi la `FOUNDRY_MODEL`, kisha `gpt-5.1`) |
 
-> Vikadiriaji vyenyewe huendeshwa na modeli, kwa hiyo `AZURE_AI_MODEL_DEPLOYMENT_NAME`
-> hudhibiti utumaji utakaofanya tathmini — si lazima uwe modeli ileile ambayo
-> mawakala wako hutumia.
+> Vitathmini vyenyewe vinaendeshwa na modeli, kwa hiyo `AZURE_AI_MODEL_DEPLOYMENT_NAME`
+> hudhibiti usambazaji unaofanya tathmini — si lazima uwe modeli ileile ambayo
+> ajenti zako hutumia.
 
 ---
 
 ## Mtiririko wa kazi tunaoutathmini
 
-Ili kutathmini kitu, lazima kwanza ukiendeshe. Somo hili linatumia tena mtiririko wa kazi wa **Developer Onboarding**
-wa mawakala wengi: mratibu wa **triage** hukabidhi kazi kwa wataalamu watatu.
+Ili kutathmini kitu, kwanza unahitaji kukiendesha. Somo hili linatumia tena mtiririko wa kazi wa **Kumwanzisha Msanidi**
+wa ajenti wengi: mratibu wa **upangaji wa awali** hukabidhi kazi kwa wataalamu watatu.
 
 ```mermaid
 flowchart TD
@@ -91,61 +91,61 @@ flowchart TD
     Triage -. captured responses .-> Evals
 ```
 
-Mtiririko wa kazi umejengwa kwa **handoff** ya upangaji wa Microsoft Agent Framework. Jambo kuu
-la tathmini ni kwamba **kila zamu ya wakala huhifadhiwa upande wa seva** na kutambuliwa kwa
-`response_id`. Hizi ndizo ID tunazokabidhi kwa huduma ya tathmini.
+Mtiririko wa kazi umejengwa kwa **makabidhiano** ya uratibu wa Microsoft Agent Framework. Wazo kuu
+la tathmini ni kwamba **kila zamu ya ajenti huhifadhiwa upande wa seva** na kutambuliwa kwa
+`response_id`. Vitambulisho hivyo ndivyo tunavyowasilisha kwa huduma ya tathmini.
 
 ---
 
 ## Mchakato wa tathmini, hatua kwa hatua
 
-[`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py) hutumia mchakato wa hatua sita. Hivi ndivyo kila hatua inavyofanya
+[`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py) hutekeleza mchakato wa hatua sita. Hivi ndivyo kila hatua hufanya
 na kwa nini.
 
-### Hatua ya 1 — Endesha mtiririko wa kazi na ufuatilie ID za majibu
+### Hatua ya 1 — Endesha mtiririko wa kazi na ufuatilie vitambulisho vya majibu
 
-Sampuli hupitisha `store=True` katika chaguo-msingi za kila wakala na kuendesha `workflow.run(query, stream=True)`. Kwa kila wakala, huhifadhi kila `AgentResponseUpdate.response_id`tofauti. ID ya jibu hutambua jibu moja la modeli lililohifadhiwa, si mazungumzo yote. Majibu yaliyohifadhiwa ndiyo
-malighafi ya tathmini — unatathmini majibu halisi ya *uzalishaji* , si majibu yaliyotolewa upya
-.
+Mfano hupitisha `store=True` katika chaguo-msingi za kila ajenti na huendesha `workflow.run(query, stream=True)`. Kwa kila ajenti, hurekodi kila `AgentResponseUpdate.response_id`ya kipekee. Kitambulisho cha jibu hutambua jibu moja la modeli lililohifadhiwa, si mazungumzo yote. Majibu yaliyohifadhiwa ndiyo
+malighafi ya tathmini — unatathmini majibu *halisi* yanayofanana na ya uzalishaji, si majibu
+yaliyotengenezwa upya.
 
-### Hatua ya 2 — Fanya muhtasari wa kilichokusanywa
+### Hatua ya 2 — Fupisha kilichonaswa
 
-Muhtasari mfupi huchapisha idadi ya majibu yaliyotolewa na kila wakala, ili uweze kuthibitisha kuwa mtiririko wa kazi
-uliendesha kweli mawakala unaokusudia kuwatathmini.
+Muhtasari wa haraka huchapisha idadi ya majibu yaliyotolewa na kila ajenti, ili uweze kuthibitisha kuwa mtiririko wa kazi
+ulitumia kwa hakika ajenti unaokusudia kutathmini.
 
 ### Hatua ya 3 — Pata majibu ya mwisho
 
-Kwa kila wakala, jibu la mwisho la `response_id` hupatikana kupitia mteja wa OpenAI unaooana na
-mradi (`project_client.get_openai_client().responses.retrieve(...)`) ili uweze kuhakiki
+Kwa kila ajenti, `response_id` ya mwisho hupatikana kupitia
+mteja wa OpenAI unaooana na mradi (`project_client.get_openai_client().responses.retrieve(...)`) ili uweze kuhakiki
 maandishi yatakayotathminiwa.
 
 ### Hatua ya 4 — Unda tathmini
 
-Tathmini huundwa kwa kutumia vikadiriaji vinne vya Foundry **vilivyojengewa ndani**:
+Tathmini huundwa kwa kutumia vitathmini vinne **vilivyojengewa ndani vya Foundry**:
 
-| Kikadiriaji | `evaluator_name` | Kinachopima |
+| Kitathmini | `evaluator_name` | Kinachopimwa |
 |-----------|------------------|------------------|
 | Umuhimu | `builtin.relevance` | Je, jibu linashughulikia ombi la mtumiaji? |
-| Uthibitishwaji | `builtin.groundedness` | Je, jibu linaungwa mkono na data iliyopatikana kutoka/kwenye zana (badala ya kubuniwa?)? |
-| Usahihi wa kuita zana | `builtin.tool_call_accuracy` | Je, zana sahihi ziliitwa kwa hoja sahihi? |
-| Matumizi ya matokeo ya zana | `builtin.tool_output_utilization` | Je, wakala alitumia kweli matokeo ya zana katika jibu lake? |
+| Msingi katika data | `builtin.groundedness` | Je, jibu linaungwa mkono na data iliyopatikana kutoka kwa/zana (na si kubuniwa?)? |
+| Usahihi wa miito ya zana | `builtin.tool_call_accuracy` | Je, zana sahihi ziliitwa kwa hoja sahihi? |
+| Matumizi ya matokeo ya zana | `builtin.tool_output_utilization` | Je, ajenti ilitumia kwa hakika matokeo ya zana katika jibu lake? |
 
-Kila kikadiriaji huanzishwa kwa utumaji uliotajwa na `AZURE_AI_MODEL_DEPLOYMENT_NAME`.
+Kila kitathmini huanzishwa kwa usambazaji uliotajwa na `AZURE_AI_MODEL_DEPLOYMENT_NAME`.
 
-> **Kwa nini hivi vinne?** Umuhimu na uthibitishwaji hupima *ubora wa jibu*; vikadiriaji viwili vya zana
-> hupima *tabia ya kiwakala* — sehemu ambayo vipimo vya kawaida vya NLP hukosa kabisa. Kwa mfumo unaotumia zana na mawakala wengi,
-> vipimo vya zana mara nyingi ndivyo hufichua matatizo halisi ya utendaji.
+> **Kwa nini hivi vinne?** Umuhimu na msingi katika data hupima *ubora wa jibu*; vitathmini viwili vya zana
+> hupima *tabia ya kiwakala* — sehemu ambayo vipimo vya kawaida vya NLP hukosa kabisa. Kwa mfumo
+> unaotumia zana na ajenti wengi, vipimo vya zana mara nyingi hufichua matatizo halisi.
 
 ### Hatua ya 5 — Endesha tathmini
 
-Majibu yaliyokusanywa `response_id`hupitishwa kwa `evals.runs.create(...)` kama chanzo cha data. Huduma
-hupitisha tena kila jibu lililohifadhiwa kwenye kila kikadiriaji.
+Majibu `response_id`yaliyorekodiwa hupitishwa kwa `evals.runs.create(...)` kama chanzo cha data. Huduma
+huendesha tena kila jibu lililohifadhiwa kupitia kila kitathmini.
 
 ### Hatua ya 6 — Fuatilia na usome matokeo
 
-Tathmini inapokamilika, sampuli huchapisha idadi ya matokeo na
-**`report_url`** — kiungo cha moja kwa moja kwenye lango la Foundry ambapo unaweza kukagua alama za kila kipimo,
-idadi ya/mafaulu na kushindwa, pamoja na majibu binafsi yaliyotathminiwa. Uendeshaji ulioshindwa au ulioghairiwa husababisha hitilafu. Sampuli huacha kusubiri baada ya dakika 15; hii **ha** ighairi uendeshaji wa wingu. Tumia ID iliyochapishwa kuangalia lango.
+Baada ya kukamilika, mfano huchapisha idadi ya matokeo na
+**`report_url`** — kiungo cha moja kwa moja cha kufungua Foundry portal, ambapo unaweza kukagua alama za kila kipimo,
+idadi ya zilizofaulu/na zilizofeli, pamoja na majibu yaliyotathminiwa moja moja. Uendeshaji ukifeli au ukighairiwa, hitilafu huripotiwa. Mfano huacha kusubiri baada ya dakika 15; jambo hili **halifanyi** uendeshaji wa wingu ugairi. Tumia kitambulisho chake kilichochapishwa kukagua portal.
 
 ---
 
@@ -156,9 +156,9 @@ python lesson-3-agent-evals/agent-evals.py
 ```
 
 Kwa chaguo-msingi, hutathmini swali la kwanza la mfano
-(`"I'm new here! Has anyone worked at Microsoft here?"`). Maswali mengine mawili ya mfano ya kujifunza na kuandika msimbo
-yamo kwenye `run_evaluation_workflow()` — badilisha kigezo cha `query` ili kujaribu hali za uelekezaji
-zinazoendesha mawakala wengi zaidi katika uendeshaji mmoja.
+(`"I'm new here! Has anyone worked at Microsoft here?"`). Maswali mengine mawili ya mfano ya kujifunza na usimbaji
+yamejumuishwa katika `run_evaluation_workflow()` — badilisha kigezo cha `query` ili kujaribu hali za uelekezaji
+zinazotumia ajenti wengi zaidi katika uendeshaji mmoja.
 
 Mtiririko unaotarajiwa kwenye dashibodi:
 
@@ -178,8 +178,8 @@ Step 6: Monitoring Evaluation
 
 ## Uangalizi na ufuatiliaji
 
-Tathmini hukuambia *majibu yalikuwa mazuri kwa kiwango gani* ; **uangalizi** hukueleza *kilichotokea*
-ili kuyatoa. Hati ya tathmini hutumia ID za majibu yaliyohifadhiwa na haiwashi ufuatiliaji wala kuhitaji rasilimali ya Application Insights. Ili kujiunga, unganisha Application Insights kwenye mradi, sakinisha kisafirishaji cha hiari kwenye mazingira yako pepe, kisha ukiwashe mara moja katika `create_agents`, mara tu baada ya kuunda `triage_client`:
+Tathmini hukuambia *majibu yalikuwa mazuri kwa kiwango gani* ; **uangalizi** hukuambia *kilichotokea*
+ili kuyatoa. Hati ya tathmini hutumia vitambulisho vya majibu yaliyohifadhiwa na haiwashi ufuatiliaji wala kuhitaji rasilimali ya Application Insights. Ili kuuwasha, unganisha Application Insights kwenye mradi, sakinisha kisafirishaji cha hiari katika mazingira yako pepe, kisha uiwashe mara moja katika `create_agents`, mara tu baada ya kuunda `triage_client`:
 
 ```bash
 python -m pip install "azure-monitor-opentelemetry>=1.8.10,<2"
@@ -189,51 +189,51 @@ python -m pip install "azure-monitor-opentelemetry>=1.8.10,<2"
 await triage_client.configure_azure_monitor(enable_sensitive_data=False)
 ```
 
-Tumia ufuatiliaji kuchunguza alama mbaya: kwa mfano, je, wakala wa wafanyakazi aliita utafutaji wa faili? Usirekodi maudhui nyeti unaposhughulikia data halisi ya wafanyakazi. Uingizaji na uhifadhi wa data ya telemetry unaweza kutozwa.
+Tumia ufuatiliaji kuchunguza alama mbaya: kwa mfano, je, ajenti wa wafanyakazi aliita utafutaji wa faili? Zima kurekodi maudhui nyeti unapotumia data halisi ya wafanyakazi. Uingizaji na uhifadhi wa data za telemetry vinaweza kutozwa.
 
 ---
 
-## Kutoka “inaendeshwa” hadi “nzuri”: jinsi ya kutumia hili kwa vitendo
+## Kutoka kwenye "inaendesha" hadi "nzuri": jinsi ya kutumia hili kwa vitendo
 
-- **Kizuizi kabla ya kutolewa.** Endesha tathmini kwa kutumia seti isiyobadilika ya maswali wakilishi kabla ya
-  kupeleka kidokezo au modeli mpya. Linganisha alama na toleo lililotangulia — chukulia kushuka kuwa
+- **Kizuizi kabla ya kutolewa.** Endesha tathmini kwa seti isiyobadilika ya maswali wakilishi kabla ya
+  kupeleka kidokezo au modeli mpya. Linganisha alama na toleo lililotangulia — chukulia kushuka kwa alama kama
   kurudi nyuma kwa ubora.
-- **Kiashiria cha ubora cha kila usiku.** Panga tathmini ili kugundua kuyumba kunakosababishwa na mabadiliko ya data au vitegemezi
-  .
-- **Oanisha na majaribio ya awali.** Endesha [jaribio la awali la Somo la 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
-  kwenye sehemu ya mwisho iliyotumwa. Tumia tathmini kwa ratiba au kabla ya kutolewa ili kufanya ukaguzi wa kina wa ubora; katika kozi hii, ukaguzi wowote wa moja kwa moja hauendeshwi kiotomatiki kwa kila muunganisho wa mabadiliko.
+- **Kiashiria cha ubora cha kila usiku.** Panga tathmini ili kugundua mabadiliko yanayotokana na data au utegemezi
+  uliobadilika.
+- **Iunganishe na majaribio ya awali.** Endesha [jaribio la awali la Somo la 4](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
+  kwenye mwisho uliosambazwa. Tumia tathmini kwa ratiba au kabla ya kutolewa kwa ukaguzi wa kina zaidi wa ubora; katika kozi hii, ukaguzi wa moja kwa moja haufanyiki kiotomatiki kila muunganisho unapofanywa.
 
 ---
 
-## Dokezo kuhusu ulinganifu wa SDK
+## Dokezo kuhusu uoanifu wa SDK
 
-Sampuli hutumia mteja wa OpenAI wa kiwango cha mradi na mkataba wa tathmini ya majibu [yaliyohifadhiwa](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation-deployed-interactions). Unapofuata mwongozo huu, tumia vitegemezi vilivyobandikwa vya kozi. Ikiwa kipimo maalum cha zana hakina alama, angalia kama jibu hilo lilikuwa na wito wa zana au matokeo yake; jibu linalokabidhi kazi pekee si jibu kamili.
+Mfano hutumia mteja wa OpenAI wa mradi na [mkataba wa tathmini ya majibu yaliyohifadhiwa](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation-deployed-interactions). Tumia utegemezi uliowekwa maalum kwa kozi unapofuata mwongozo huu. Ikiwa kipimo mahususi cha zana hakina alama, angalia ikiwa jibu hilo lilikuwa na mwito wa zana au matokeo yake; jibu linalokabidhi kazi pekee si jibu kamili.
 
-Maktaba ya mteja wa OpenAI inaweza kuonyesha onyo la kuacha kutumia API ya Evals ya OpenAI. Sampuli hii huita **mwisho wa mradi wako wa Foundry**, si `api.openai.com`; tumia mwongozo wa Microsoft Foundry hapo juu kuhusu mkataba wa huduma ya Azure.
-
----
-
-## Hatua inayofuata
-
-Tathmini haikomi baada ya uzinduzi. [Somo la 12](../lesson-12-production-monitoring/README.md) hutathmini trafiki ya moja kwa moja kwa kutumia tathmini endelevu, [Somo la 9](../lesson-9-agent-optimizer/README.md) hutumia seti ya data ya tathmini kuboresha wakala kiotomatiki (katika toleo la hakikisho), na [Somo la 13](../lesson-13-agent-cicd/README.md) hubadilisha tathmini na majaribio ya awali kuwa vizuizi vya ombi la kuunganisha mabadiliko.
+Maktaba ya mteja wa OpenAI inaweza kuonyesha onyo la kuacha kutumia API ya Evals ya OpenAI. Mfano huu hupiga **mwisho wa mradi wako wa Foundry**, wala si `api.openai.com`; tumia mwongozo wa Microsoft Foundry hapo juu kwa mkataba wa huduma ya Azure.
 
 ---
 
-## Nyenzo
+## Hatua zinazofuata
+
+Tathmini haikomi baada ya uzinduzi. [Somo la 12](../lesson-12-production-monitoring/README.md) hutathmini trafiki ya moja kwa moja kwa kutumia tathmini endelevu, [Somo la 9](../lesson-9-agent-optimizer/README.md) hutumia seti ya data ya tathmini kuboresha ajenti kiotomatiki (ya majaribio), na [Somo la 13](../lesson-13-agent-cicd/README.md) hubadilisha tathmini na majaribio ya awali kuwa vizuizi vya maombi ya kuvuta mabadiliko.
+
+---
+
+## Rasilimali
 
 - [Tathmini modeli na programu za AI zalishi (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-approach-gen-ai)
-- [Vikadiriaji vilivyojengewa ndani vya AI zalishi](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-evaluators/agent-evaluators)
+- [Vitathmini vilivyojengewa ndani vya AI zalishi](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-evaluators/agent-evaluators)
 - [Uangalizi katika Microsoft Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/observability)
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
-- [Upangaji wa handoff wa wakala](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff)
+- [Uratibu wa makabidhiano ya ajenti](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff)
 - [Muhtasari wa Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
-- [Mawakala wa kidokezo katika Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
-- [Tumia Microsoft Copilot harness pamoja na mawakala wa kidokezo (hakikisho)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
-- [Tangazo la Microsoft Copilot harness na ustahimilivu wa mawakala waliopangishwa](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
-- [Mawakala wanaotumia Microsoft Copilot harness katika Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
-- [Linganisha mawakala wa injini elekezi na injini maalum kwa Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Ajenti za vidokezo katika Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Tumia Microsoft Copilot harness pamoja na ajenti za vidokezo (ya majaribio)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Tangazo la Microsoft Copilot harness na ustahimilivu wa ajenti zinazopangishwa](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Ajenti zinazoendeshwa na Microsoft Copilot harness katika Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Linganisha ajenti za injini tangazo na za injini maalum za Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
 - [Muunganisho wa Microsoft Agent Framework na Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
-- [Muhtasari wa ufuatiliaji wa wakala na mambo ya kuzingatia kuhusu gharama](https://learn.microsoft.com/en-us/azure/foundry/observability/concepts/trace-agent-concept)
+- [Muhtasari wa ufuatiliaji wa ajenti na mambo ya kuzingatia kuhusu gharama](https://learn.microsoft.com/en-us/azure/foundry/observability/concepts/trace-agent-concept)
 
 ---
 

@@ -1,10 +1,10 @@
 # पाठ ४: Microsoft Foundry Hosted Agents + ChatKit मार्फत एजेन्ट डिप्लोय गर्ने
 
-यस पाठले उपकरणहरू प्रयोग गर्ने एजेन्टलाई Microsoft Foundry मा होस्ट गरिएको एजेन्टका रूपमा डिप्लोय गर्ने र त्यससँग अन्तरक्रिया गर्न ChatKit-आधारित फ्रन्टएन्ड बनाउने तरिका देखाउँछ।
+यस पाठमा टुलहरू प्रयोग गर्ने एजेन्टलाई Microsoft Foundry मा hosted agent का रूपमा डिप्लोय गर्ने र त्यससँग अन्तरक्रिया गर्न ChatKit-आधारित फ्रन्टएन्ड बनाउने तरिका देखाइन्छ।
 
 ## आर्किटेक्चर
 
-होस्ट गरिएको एजेन्ट **एकल `DevOnboardingAgent`** (मा चलिरहेको `gpt-5.1`) ले दुई होस्ट गरिएका उपकरण प्रयोग गरेर विकासकर्ता-अनबोर्डिङसम्बन्धी प्रश्नहरूको उत्तर दिन्छ: **File Search** कर्मचारी निर्देशिका भेक्टर स्टोरमा चल्ने उपकरण, र **Microsoft Learn MCP** उपकरण। ChatKit React फ्रन्टएन्डले FastAPI ब्याकएन्डसँग सञ्चार गर्छ, जसले Foundry मार्फत एजेन्टलाई कल गर्छ **Responses API**.
+Hosted agent एउटा **एकल `DevOnboardingAgent`** (मा चल्ने `gpt-5.1`) हो, जसले दुईवटा hosted tool प्रयोग गरी विकासकर्ता-अनबोर्डिङसम्बन्धी प्रश्नहरूको उत्तर दिन्छ: एउटा **File Search** कर्मचारी-निर्देशिका vector store मा चल्ने tool, र **Microsoft Learn MCP** tool। ChatKit React फ्रन्टएन्डले FastAPI ब्याकएन्डसँग कुरा गर्छ, जसले Foundry **Responses API**.
 
 ```mermaid
 flowchart TD
@@ -20,26 +20,26 @@ flowchart TD
 
 ## पूर्वापेक्षाहरू
 
-1. **Microsoft Foundry प्रोजेक्ट** होस्ट गरिएका एजेन्ट र तपाईंले प्रयोग गर्ने उपकरणहरू समर्थन गर्ने क्षेत्रमा
-   (यस पाठ्यक्रमको उदाहरण North Central US हो; जाँच गर्नुहोस् [हालको उपलब्धता](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents))
+1. **Microsoft Foundry project** तपाईंले प्रयोग गर्ने tools र hosted agents समर्थन गर्ने क्षेत्रभित्रको
+   (पाठको उदाहरणमा North Central US प्रयोग गरिएको छ; जाँच गर्नुहोस् [हालको उपलब्धता](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents))
 2. **Azure CLI** प्रमाणीकरण गरिएको (`az login`)
-3. **Azure Developer CLI** (`azd`) सिफारिस गरिएको डिप्लोयमेन्टका लागि Microsoft Foundry एक्सटेन्सनसहित
-4. **Python 3.13** होस्ट गरिएको रनटाइमका लागि (ChatKit ले Python 3.12 लाई पनि समर्थन गर्छ)र **Node.js 22.12+** Vite का लागि
-5. एउटा `gpt-5.1` डिप्लोयमेन्ट र कर्मचारी निर्देशिका भेक्टर स्टोर **त्यही प्रोजेक्टमा**. आवश्यक परे [पाठ्यक्रमको भेक्टर-स्टोर सेटअप स्क्रिप्ट](../../../setup_vector_store.py) प्रयोग गर्नुहोस्।
-6. यो **Foundry Project Manager** डिप्लोय गर्नको लागि भूमिका, र एजेन्टको पहिचानका लागि उपयुक्त मोडेल तथा उपकरण पहुँच। हेर्नुहोस् [होस्ट गरिएको एजेन्टका अनुमतिहरू](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions).
+3. **Azure Developer CLI** (`azd`) सिफारिस गरिएको डिप्लोयका लागि Microsoft Foundry extension सहित
+4. **Python 3.13** hosted runtime का लागि (ChatKit ले Python 3.12 लाई पनि समर्थन गर्छ), र **Node.js 22.12+** Vite का लागि
+5. एउटा `gpt-5.1` डिप्लोयमेन्ट र कर्मचारी-निर्देशिका vector store **उही project मा**. यदि आवश्यक भए [पाठको vector-store सेटअप स्क्रिप्ट](../../../setup_vector_store.py) प्रयोग गर्नुहोस्।
+6. यो **Foundry Project Manager** डिप्लोय गर्न भूमिका, र एजेन्टको पहिचानका लागि उपयुक्त मोडेल तथा tool पहुँच हुनुपर्छ। हेर्नुहोस् [hosted agent का अनुमतिहरू](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions).
 
-## द्रुत सुरुआत
+## द्रुत सुरुवात
 
-> **होस्ट गरिएको एजेन्ट किन??** प्रम्प्ट एजेन्टले Foundry लाई मोडेल, निर्देशनहरू
-> र समर्थित उपकरणहरूको कन्फिगरेसन चलाउन दिन्छ; होस्ट गरिएको एजेन्टले तपाईंको आफ्नै कोड र फ्रेमवर्क चलाउँछ।
-> यस पाठ्यक्रमले Microsoft Agent Framework को संयोजन, निर्भरता र भविष्यका
-> ह्यान्डअफहरूमा आफ्नो नियन्त्रण कायम राख्छ, जबकि Foundry ले होस्टिङ व्यवस्थापन गर्छ।
-> तलको डिप्लोयमेन्ट एउटा उपकरण प्रयोग गर्ने अनबोर्डिङ एजेन्टबाट सुरु हुन्छ, पाठ २–३ को
-> पूर्ण बहु-एजेन्ट कार्यप्रवाहबाट होइन।
-> फेरि हेर्नुहोस् [पाठ १ मा एजेन्टको प्रकार छनोट गर्ने](../lesson-1-agent-design/README.md#choosing-an-agent-type)
-> आफ्नो परिस्थितिका लागि रनटाइम छनोट गर्नुअघि।
+> **Hosted agent किन?** Prompt agent ले Foundry लाई मोडेल, निर्देशनहरू
+> र समर्थित tools को कन्फिगरेसन चलाउन दिन्छ; hosted agent ले तपाईंको आफ्नै कोड र framework चलाउँछ।
+> यस पाठले Microsoft Agent Framework orchestration, dependencies र भविष्यका
+> handoff मा स्वामित्व कायम राख्छ, जबकि Foundry ले hosting व्यवस्थापन गर्छ।
+> तलको डिप्लोयमेन्ट एउटा tool प्रयोग गर्ने अनबोर्डिङ एजेन्टबाट सुरु हुन्छ, Lessons 2–3 को पूर्ण बहु-एजेन्ट
+> कार्यप्रवाहबाट होइन।
+> फेरि हेर्नुहोस् [Lesson 1 मा एजेन्टको प्रकार छनोट गर्ने](../lesson-1-agent-design/README.md#choosing-an-agent-type)
+> आफ्नो परिदृश्यका लागि runtime छनोट गर्नुअघि।
 
-### १. वातावरणीय चरहरू सेट अप गर्नुहोस्
+### १. वातावरणका चरहरू सेटअप गर्नुहोस्
 
 ```bash
 cd lesson-4-agentdeployment
@@ -47,16 +47,16 @@ cp .env.example .env
 # Set AZURE_AI_PROJECT_ENDPOINT, VECTOR_STORE_ID and the actual MODEL_DEPLOYMENT name.
 ```
 
-### २. होस्ट गरिएको एजेन्ट डिप्लोय गर्नुहोस्
+### २. Hosted Agent डिप्लोय गर्नुहोस्
 
-**विकल्प A: स्रोत कोड डिप्लोय गर्नुहोस् `azd` (सिफारिस गरिएको; Docker वा रजिस्ट्री आवश्यक छैन).** सुरु गर्नुहोस्
-`lesson-4-agentdeployment`। घोषणापत्रले विद्यमान प्रोजेक्ट र मोडेल प्रयोग गर्छ; यो नमुना चलाउनकै लागि
-नयाँ प्रोजेक्ट उपलब्ध नगराउनुहोस्। `azd` 1.40.2 र `azure.ai.agents` 1.3.1
-एक्सटेन्सन प्रयोग गर्दा, गैर-अन्तरक्रियात्मक Python स्क्याफोल्डले पूर्वनिर्धारित रूपमा कोड डिप्लोयमेन्ट रोज्छ। यहाँ टेम्प्लेटले
-पहिल्यै यही विकल्प रोजेको छ: `codeConfiguration` ले Python 3.13 निर्दिष्ट गर्छ र `main.py`. `azd deploy` अपलोड गर्छ
-रिमोट बिल्डका लागि स्रोत कोड; यसले **गर्दैन** छेउमा रहेको Dockerfile बिल्ड। सेवाको
-[`.agentignore`](../../../lesson-4-agentdeployment/hosted-agent/.agentignore) ले भर्चुअल वातावरण, `.env` फाइलहरू र
-अन्य स्थानीय सामग्रीलाई अपलोडबाट हटाउँछ। डिप्लोयमेन्ट र आह्वानमा शुल्क लाग्न सक्छ।
+**विकल्प A: स्रोत कोड डिप्लोय गर्नुहोस् `azd` (सिफारिस गरिएको; Docker वा registry आवश्यक छैन).** सुरु गर्नुहोस्
+`lesson-4-agentdeployment`। Manifest ले विद्यमान project र model प्रयोग गर्छ; यो नमुना चलाउनकै लागि नयाँ
+project नबनाउनुहोस्। `azd` 1.40.2 र `azure.ai.agents` 1.3.1
+extension प्रयोग गर्दा, non-interactive Python scaffold ले पूर्वनिर्धारित रूपमा code deployment गर्छ। यहाँ template ले
+पहिल्यै यही विकल्प चयन गर्छ: `codeConfiguration` Python 3.13 निर्दिष्ट गर्छ र `main.py`. `azd deploy` अपलोड गर्छ
+टाढाबाट build गर्न source; यसले छेउको Dockerfile **बनाउँदैन** । सेवाको
+[`.agentignore`](../../../lesson-4-agentdeployment/hosted-agent/.agentignore) ले virtual environment, `.env` फाइलहरू र
+अन्य स्थानीय सामग्रीलाई अपलोडबाट हटाउँछ। डिप्लोयमेन्ट र आह्वान गर्दा शुल्क लाग्न सक्छ।
 
 ```bash
 azd ext install microsoft.foundry
@@ -72,21 +72,21 @@ azd ai agent show --output json
 azd ai agent doctor
 ```
 
-का लागि नयाँ लक्ष्य डाइरेक्टरी प्रयोग गर्नुहोस् `init`; त्यसपछि `azd` आदेशहरू चलाउनुहोस् र एजेन्टमा हुने परिवर्तनहरू त्यही
-प्रारम्भ गरिएको प्रतिलिपिमा गर्नुहोस्। प्रोजेक्टको **स्रोत ID** प्रयोग गर्नुहोस् `--project-id`यसको HTTPS API अन्तिमबिन्दु होइन।
-डिप्लोयमेन्टले `azd` वातावरण पढ्छ, **होइन** तपाईंको पाठ। `.env`Foundry ले उपलब्ध गराउँछ `FOUNDRY_PROJECT_ENDPOINT`;
-घोषणापत्रले मोडेल र भेक्टर-स्टोरका मानहरू उपलब्ध गराउँछ। तपाईंको संस्करणले
-**सक्रिय**, भनी देखाएपछि `HOSTED_AGENT_NAME` पाठमा `.env` लाई **डिप्लोय गरिएको एजेन्टको नाम**
-बाट `show`सेट गर्नुहोस्। अरू कसैको एजेन्टको नाम पुनः प्रयोग गर्दा त्यसको नयाँ संस्करण बन्नेछ।
-अन्तिमबिन्दु, सेसन फाइल र लगहरू जाँच्न हेर्नुहोस् [डिप्लोय गरिएको होस्ट गरिएको
-एजेन्ट सञ्चालन गर्ने](../lesson-5-hosted-agents-production/README.md#operate-a-deployed-hosted-agent).
-हेर्नुहोस् [Agent Framework मार्फत होस्टिङ](https://learn.microsoft.com/azure/foundry/how-to/develop/framework-hosted-agents).
+यसका लागि नयाँ target directory `init`प्रयोग गर्नुहोस्; त्यसपछि `azd` का आदेशहरू चलाउनुहोस् र एजेन्टका परिवर्तनहरू त्यही
+प्रारम्भ गरिएको प्रतिमा गर्नुहोस्। Project को **resource ID** प्रयोग गर्नुहोस् `--project-id`, यसको HTTPS API endpoint होइन।
+डिप्लोयमेन्टले `azd` वातावरण पढ्छ, **पढ्दैन** तपाईंको पाठको `.env`। Foundry ले `FOUNDRY_PROJECT_ENDPOINT`;
+इन्जेक्ट गर्छ; manifest ले model र vector-store का मानहरू दिन्छ। तपाईंको संस्करणले
+**सक्रिय**, भएको देखाएपछि `HOSTED_AGENT_NAME` पाठमा `.env` लाई **डिप्लोय गरिएको agent को नाम**
+बाट सेट गर्नुहोस् `show`। अरू कसैको agent नाम पुनः प्रयोग गर्दा उनीहरूको agent को नयाँ संस्करण बन्नेछ।
+Endpoint, session files र logs हेर्न [डिप्लोय गरिएको hosted agent सञ्चालन गर्ने
+हेर्नुहोस्](../lesson-5-hosted-agents-production/README.md#operate-a-deployed-hosted-agent).
+हेर्नुहोस् [Agent Framework सँग hosting](https://learn.microsoft.com/azure/foundry/how-to/develop/framework-hosted-agents).
 
-**विकल्प B: आफ्नै Linux कन्टेनर दर्ता गर्नुहोस्.** विद्यमान रजिस्ट्री प्रयोग गर्नुहोस्। तपाईंलाई पुश पहुँच चाहिन्छ
-र Foundry प्रोजेक्टको व्यवस्थापन गरिएको पहिचानलाई **AcrPull** (वा **Container Registry Repository
-Reader** ABAC-सक्षम रजिस्ट्रीमा)भूमिका चाहिन्छ। हेर्नुहोस् [कन्टेनरका आवश्यकताहरू र अनुमतिहरू](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent).
-पाठमा `IMAGE_URI` लाई `.env` रजिस्ट्री लगइन सर्भर, रिपोजिटरी र अद्वितीय ट्यागमा सेट गर्नुहोस्।
-बाट `lesson-4-agentdeployment`:
+**विकल्प B: आफ्नै Linux container दर्ता गर्नुहोस्.** विद्यमान registry प्रयोग गर्नुहोस्। तपाईंलाई push पहुँच चाहिन्छ
+र Foundry project को managed identity लाई **AcrPull** (वा **Container Registry Repository
+Reader** ABAC-सक्षम registry मा)। हेर्नुहोस् [container का आवश्यकताहरू र अनुमतिहरू](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent).
+सेट गर्नुहोस् `IMAGE_URI` पाठमा `.env` लाई registry login server, repository र अद्वितीय tag मा सेट गर्नुहोस्।
+यहाँबाट `lesson-4-agentdeployment`:
 
 ```bash
 cd hosted-agent
@@ -98,12 +98,12 @@ python deploy.py --build  # build linux/amd64, push and register; use --deploy i
 python deploy.py --status <returned-version>
 ```
 
-Foundry ले दर्ता गरिएको प्रत्येक संस्करण स्वतः उपलब्ध गराउँछ। वैकल्पिक [रजिस्ट्री Bicep](../../../lesson-4-agentdeployment/hosted-agent/infra/main.bicep)
-ले ACR र स्रोत समूह मात्र बनाउँछ; यसले Foundry कन्फिगर वा रजिस्ट्री भूमिका प्रदान गर्दैन।
+Foundry ले प्रत्येक दर्ता गरिएको संस्करण स्वतः provision गर्छ। ऐच्छिक [registry Bicep](../../../lesson-4-agentdeployment/hosted-agent/infra/main.bicep)
+ले ACR र resource group मात्र बनाउँछ; Foundry कन्फिगर गर्दैन वा registry भूमिकाहरू तोक्दैन।
 
-### ३. ChatKit ब्याकएन्ड सुरु गर्नुहोस्
+### ३. ChatKit Backend सुरु गर्नुहोस्
 
-एउटा **रिपोजिटरीको मूल डाइरेक्टरीमा नयाँ टर्मिनल**:
+एउटा **repository को root मा नयाँ terminal**:
 
 ```bash
 cd lesson-4-agentdeployment/chatkit-server
@@ -114,13 +114,13 @@ python app.py
 ```
 
 सर्भरले लोड गर्छ `../.env`। स्थानीय तयारी जाँच्न `http://127.0.0.1:8001/health` मा जानुहोस्
-Foundry कल नगरी। सन्देश पठाउँदा यसले तपाईंको विकासकर्ता पहिचान र नाम दिइएको एजेन्टको पूर्वनिर्धारित संस्करण प्रयोग गर्छ।
-ChatKit ले आफ्नै स्थानीय SQLite संवाद प्रतिलिपि राख्छ र प्रत्येक चरणसँगै हालैका सन्देशहरू पठाउँछ।
-प्रत्येक चरणसँगै।
+— Foundry लाई कल नगरी। सन्देश पठाउँदा यसले तपाईंको विकासकर्ता पहिचान र नाम दिइएको agent को पूर्वनिर्धारित release प्रयोग गर्छ।
+ChatKit ले आफ्नै स्थानीय SQLite transcript राख्छ र प्रत्येक turn सँग हालसालैका सन्देशहरू पठाउँछ।
+प्रत्येक पालोमा।
 
-### ४. ChatKit फ्रन्टएन्ड सुरु गर्नुहोस्
+### ४. ChatKit Frontend सुरु गर्नुहोस्
 
-अर्को **रिपोजिटरीको मूल डाइरेक्टरीमा नयाँ टर्मिनल**:
+अर्को **repository को root मा नयाँ terminal**:
 
 ```bash
 cd lesson-4-agentdeployment/chatkit-server/frontend
@@ -128,32 +128,36 @@ npm ci
 npm run dev
 ```
 
-खोल्नुहोस् `http://localhost:3000`। Vite ले प्रोक्सी गर्छ `/chatkit` मा `127.0.0.1:8001`; यदि तपाईंले
-ब्याकएन्ड पोर्ट परिवर्तन गर्नुभयो भने, Vite सुरु गर्दा सेट गर्नुहोस्। दुवै सर्भरहरू `BACKEND_URL` सेट गर्नुहोस्। दुवै सर्भरहरू **स्थानीय एकल-प्रयोगकर्ता डेमो हुन्**.
-प्रोक्सी वा ब्याकएन्डलाई अन्य प्रयोगकर्तासमक्ष खुला नगर्नुहोस्। उत्पादन वातावरणमा प्रमाणीकरण, प्रयोगकर्ताअनुसारको
-स्टोर सन्दर्भ, समान-मूलको `/chatkit` रुट र दर्ता गरिएको सार्वजनिक `VITE_CHATKIT_API_DOMAIN_KEY`
-फ्रन्टएन्ड बिल्डको समयमा आवश्यक पर्छ। ब्राउजरलाई OpenAI ChatKit CDN पहुँच पनि चाहिन्छ।
+खोल्नुहोस् `http://localhost:3000`। Vite ले proxy गर्छ `/chatkit` मा `127.0.0.1:8001`; यदि तपाईंले
+ब्याकएन्डको port परिवर्तन गर्नुभयो भने, Vite सुरु गर्दा सेट गर्नुहोस् `BACKEND_URL` । दुवै सर्भर **एकल-प्रयोगकर्ताका स्थानीय demo हुन्**.
+ब्याकएन्डले `/chatkit` ठ्याक्कै browser origin बाट आएका अनुरोध मात्र स्वीकार गर्छ
+`http://localhost:3000` सहितको `application/json` content type। Origin नभएका,
+`null`वा फरक Origin भएका अनुरोध अस्वीकार गरिन्छन्, origin-विहीन command-line API कलसमेत।
+यी browser अनुरोध जाँचहरू प्रमाणीकरण होइनन्।
+Proxy वा backend अन्य प्रयोगकर्ताका लागि खुला नगर्नुहोस्। उत्पादन वातावरणमा प्रमाणीकरण, प्रयोगकर्ताअनुसारको
+store context, same-origin `/chatkit` route, र फ्रन्टएन्ड build गर्दा दर्ता गरिएको सार्वजनिक `VITE_CHATKIT_API_DOMAIN_KEY`
+आवश्यक हुन्छ। Browser लाई OpenAI ChatKit CDN पहुँच पनि चाहिन्छ।
 
-### ५. एप्लिकेसन परीक्षण गर्नुहोस्
+### ५. अनुप्रयोग परीक्षण गर्नुहोस्
 
-खोल्नुहोस् `http://localhost:3000` आफ्नो ब्राउजरमा र यी प्रश्नहरू प्रयास गर्नुहोस्:
+खोल्नुहोस् `http://localhost:3000` आफ्नो browser मा र यी प्रश्नहरू प्रयास गर्नुहोस्:
 
-**कर्मचारी खोज:**
-- “म यहाँ नयाँ हुँ! के कसैले Microsoft मा काम गरेको छ?”
+**कर्मचारी खोजी:**
+- “म यहाँ नयाँ हुँ! Microsoft मा कसैले काम गरेको छ?”
 - “Azure Functions को अनुभव कससँग छ?”
 
 **सिकाइका स्रोतहरू:**
 - “Kubernetes का लागि सिकाइ मार्ग बनाउनुहोस्”
-- “क्लाउड आर्किटेक्चरका लागि कुन प्रमाणपत्रहरू लिनु उपयुक्त हुन्छ?”
+- “Cloud architecture का लागि कुन प्रमाणपत्र लिनुपर्छ?”
 
-**कोडिङ सहायता:**
-- “CosmosDB मा जडान गर्न Python कोड लेख्न मद्दत गर्नुहोस्”
-- “Azure Function कसरी बनाउने देखाउनुहोस्”
+**कोडिङमा सहायता:**
+- “CosmosDB सँग जडान गर्न Python कोड लेख्न मद्दत गर्नुहोस्”
+- “Azure Function कसरी बनाउने भनेर देखाउनुहोस्”
 
-**दुई उपकरणसम्बन्धी प्रश्नहरू:**
-- “म क्लाउड इन्जिनियरका रूपमा काम सुरु गर्दैछु। मैले कससँग सम्पर्क गर्नुपर्छ र के सिक्नुपर्छ?”
+**दुईवटा tool समेट्ने प्रश्नहरू:**
+- “म cloud engineer का रूपमा काम सुरु गर्दैछु। मैले कससँग सम्पर्क गर्नुपर्छ र के सिक्नुपर्छ?”
 
-## प्रोजेक्टको संरचना
+## Project संरचना
 
 ```
 lesson-4-agentdeployment/
@@ -181,74 +185,74 @@ lesson-4-agentdeployment/
             └── index.css
 ```
 
-## एजेन्ट र यसका उपकरणहरू
+## Agent र यसका Tools
 
-होस्ट गरिएको एजेन्ट **एकल एजेन्ट हो** (`DevOnboardingAgent`मा परिभाषित `hosted-agent/main.py`) जसले अनबोर्डिङका तीन क्षेत्र सम्हाल्छ। छुट्टाछुट्टै उप-एजेन्ट संयोजन गर्नुको सट्टा, यसले प्रत्येक क्षमता उपकरणका रूपमा उपलब्ध गराउँछ (वा सिधै मोडेलमा निर्भर गर्छ):
+Hosted agent एउटा **एकल agent** (`DevOnboardingAgent`हो, जसलाई `hosted-agent/main.py`) मा परिभाषित गरिएको छ र यसले अनबोर्डिङका तीन क्षेत्र सम्हाल्छ। छुट्टाछुट्टै sub-agent orchestration गर्नुको सट्टा यसले प्रत्येक क्षमता tool का रूपमा उपलब्ध गराउँछ (वा मोडेलमै निर्भर रहन्छ):
 
-| क्षमता | यसलाई कसरी सम्हालिन्छ | उपकरण |
+| क्षमता | कसरी सम्हालिन्छ | Tool |
 |-----------|------------------|------|
-| **कर्मचारी खोज र सम्पर्कहरू** | कर्मचारी निर्देशिका भेक्टर स्टोरमा Foundry-होस्ट गरिएको File Search | `client.get_file_search_tool(vector_store_ids=[...])` |
-| **सिकाइ र तालिम** | Microsoft Learn MCP सर्भर (होस्ट गरिएको MCP उपकरण) | `client.get_mcp_tool(url="https://learn.microsoft.com/api/mcp")` |
-| **कोडिङ सहायता** | यसलाई `gpt-5.1` मोडेलले सिधै सम्हाल्छ — बाह्य उपकरण छैन | — |
+| **कर्मचारी खोजी र सम्पर्क** | कर्मचारी-निर्देशिका vector store मा Foundry-hosted File Search | `client.get_file_search_tool(vector_store_ids=[...])` |
+| **सिकाइ र तालिम** | Microsoft Learn MCP server (hosted MCP tool) | `client.get_mcp_tool(url="https://learn.microsoft.com/api/mcp")` |
+| **कोडिङ सहायता** | सम्हालिन्छ `gpt-5.1` मोडेलले नै — बाह्य tool छैन | — |
 
-एजेन्ट यससँग सिर्जना गरिएको हो `Agent(client=client, ...)` र 8088 पोर्टमा यससँग सेवा दिइन्छ
-`ResponsesHostServer(agent).run()`। होस्ट एडाप्टरले Responses इतिहास सम्हाल्छ; भित्री मोडेल
-क्लाइन्टले दोहोरो संवाद प्रतिलिपि पनि राख्दैन।
+Agent बनाइन्छ `Agent(client=client, ...)` र port 8088 मा यसमार्फत सेवा दिइन्छ
+`ResponsesHostServer(agent).run()`। Host adapter ले Responses history सम्हाल्छ; भित्री model
+client ले छुट्टै प्रतिलिपि transcript पनि राख्दैन।
 
-> **डिजाइन टिप्पणी.** यस पाठको पहिलेका मस्यौदाहरूमा `HandoffBuilder` बहु-एजेन्ट कार्यप्रवाह (ट्रायेज → विशेषज्ञहरू)प्रयोग गरिएको थियो। प्रकाशित एजेन्ट एउटा उपकरण प्रयोग गर्ने एकल एजेन्ट हो, जुन अनबोर्डिङ शैलीका प्रश्नोत्तरका लागि डिप्लोय गर्न र बुझ्न सजिलो छ। बहु-एजेन्ट संयोजन र ह्यान्डअफको उदाहरणका लागि पाठ २ र पाठ ३ हेर्नुहोस्।
+> **डिजाइन टिप्पणी.** यस पाठका पहिलेका मस्यौदाहरूमा `HandoffBuilder` बहु-एजेन्ट कार्यप्रवाह (Triage → विशेषज्ञहरू)प्रयोग गरिएको थियो। प्रकाशित agent एउटा tool प्रयोग गर्ने agent हो, जुन अनबोर्डिङ शैलीका प्रश्नोत्तरका लागि डिप्लोय गर्न र बुझ्न सजिलो छ। बहु-एजेन्ट orchestration र handoff को उदाहरणका लागि Lesson 2 र Lesson 3 हेर्नुहोस्।
 
-## होस्ट गरिएको एजेन्टको आधारभूत परीक्षण (CI गेट)
+## Hosted Agent को Smoke Test (CI Gate)
 
-होस्ट गरिएको एजेन्टलाई “सफलतापूर्वक” डिप्लोय गर्नुले कन्ट्रोल प्लेनले मात्र
-परिभाषा स्वीकार गरेको प्रमाणित गर्छ — यसले **गर्दैन** एजेन्टले साँच्चै उत्तर दिन्छ भन्ने प्रमाणित। निर्भरता छुटेको,
-मोडेलको गलत राउटिङ वा म्याद सकिएको कनेक्सनले हरियो देखिने तर मौन एजेन्ट बनाउन सक्छ।
+Hosted agent सफलतापूर्वक डिप्लोय भयो भन्नुको अर्थ control plane ले मात्र
+परिभाषा स्वीकार गर्‍यो — यसले **भने** agent ले वास्तवमै उत्तर दिन्छ भन्ने प्रमाणित गर्दैन। निर्भरता छुटेको,
+मोडेलको routing गलत भएको वा connection म्याद सकिएको कारणले agent सफल देखिए पनि मौन रहन सक्छ।
 
-यस पाठमा हल्का **स्मोक परीक्षण** समावेश छ, जसले छिटो र कम खर्चिलो डिप्लोयमेन्ट-पछिको
-गेटको काम गर्छ। यसले [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test)
-GitHub Action प्रयोग गरी एजेन्टलाई प्रम्प्टसहित POST गर्छ, यसको Foundry **Responses** अन्तिमबिन्दुमा
+यस पाठमा हल्का **smoke test** समावेश छ, जसले डिप्लोयपछिको छिटो र सस्तो
+जाँचद्वारको काम गर्छ। यसले [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test)
+GitHub Action प्रयोग गरी agent को Foundry **Responses** endpoint मा prompt हरू POST
 (`POST {project_endpoint}/agents/{agent_name}/endpoint/protocols/openai/responses`)
-र फर्किएको पाठमा अपेक्षित कुरा छ कि छैन जाँच्छ। यसले बिग्रिएका डिप्लोयमेन्ट, प्रमाणीकरणमा आएको समस्या,
-सिस्टम-प्रम्प्टमा भएको विचलन र थ्रेडिङ बिग्रिएको कुरा केही सेकेन्डमै पत्ता लगाउँछ।
+गर्छ र फर्किएको पाठ जाँच्छ। यसले बिग्रिएका डिप्लोयमेन्ट, प्रमाणीकरणका प्रतिगमन,
+system prompt मा आएको विचलन र threading का समस्या केही सेकेन्डमै पत्ता लगाउँछ।
 
-> स्मोक परीक्षणहरू **होइनन्** मा भएका पूर्ण मूल्याङ्कनको विकल्प
-> [पाठ ३](../lesson-3-agent-evals/README.md) — यी पूरक हुन्। स्मोक परीक्षणले
-> उत्तर दिन्छन् *"के एजेन्ट पहुँचयोग्य छ, प्रतिक्रिया दिइरहेको छ र आधारभूत प्रम्प्ट अपेक्षाहरू पालना गरिरहेको छ?"*;
-> मूल्याङ्कनले उत्तर दिन्छ *"प्रतिक्रिया कति राम्रो छ?"*. हरेक डिप्लोयमेन्टमा यो कम खर्चिलो गेट चलाउनुहोस्।
+> Smoke test हरू **होइनन्** मा भएका पूर्ण evaluations को विकल्प
+> [Lesson 3](../lesson-3-agent-evals/README.md) — ती पूरक हुन्। Smoke test ले
+> जवाफ दिन्छन् *"के agent पहुँचयोग्य छ, उत्तर दिइरहेको छ र आधारभूत prompt अपेक्षाहरू पालना गर्छ?"*;
+> evaluations ले जवाफ दिन्छन् *"उत्तर कति राम्रो छ?"*. हरेक deployment मा यो सस्तो जाँच चलाउनुहोस्।
 
 ### के परीक्षण गरिन्छ
 
-क्याटलग यहाँ छ [`hosted-agent/tests/smoke-tests.json`](../../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)
-र एजेन्टका तीन क्षेत्रका साथै प्रम्प्ट पालना र बहु-टर्न थ्रेडिङ परीक्षण गर्छ:
+Catalog यहाँ छ [`hosted-agent/tests/smoke-tests.json`](../../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)
+र यसले agent का तीनवटै क्षेत्रका साथै prompt पालना र multi-turn threading परीक्षण गर्छ:
 
-| परीक्षण | यसले के प्रमाणित गर्छ |
+| परीक्षण | यसले के पुष्टि गर्छ |
 |------|------------------|
-| `reachability` | एजेन्टले खाली नभएको र विषयसँग सम्बन्धित पाठ फर्काउँछ |
-| `employee-search` | File-search क्षेत्रमा स्वस्थ `200` (प्रतिक्रिया दिन्छ; यो डेटा-निर्भर हुन्छ) |
-| `learning-path` | सिकाइ क्षेत्रले विषय दोहोर्‍याउँछ र मार्ग-शैलीको उत्तर तयार गर्छ |
-| `coding-assistance` | कोडिङ क्षेत्रले कोड-जस्तो Python उत्तर फर्काउँछ |
-| `prompt-adherence-offtopic` | उत्तरमा विशिष्ट केक-रेसिपीका शब्दहरू हुँदैनन्; यो गुणस्तर मूल्याङ्कन नभई एउटा प्रोक्सी हो |
-| `threading-turn-1/2` | संवादको अवस्था चरणहरूबीच कायम रहन्छ `previous_response_id` |
+| `reachability` | Agent ले खाली नभएको, विषयसँग सम्बन्धित पाठ दिन्छ |
+| `employee-search` | File Search क्षेत्रले स्वस्थ `200` (उत्तर दिन्छ; यो डेटामा निर्भर हुन्छ) |
+| `learning-path` | सिकाइ क्षेत्रले विषय दोहोर्‍याउँछ र मार्ग-जस्तो उत्तर दिन्छ |
+| `coding-assistance` | कोडिङ क्षेत्रले code-जस्तो Python उत्तर दिन्छ |
+| `prompt-adherence-offtopic` | उत्तरमा केक रेसिपीका निश्चित शब्दहरू आउँदैनन्; यो गुणस्तर मूल्याङ्कन होइन, एउटा proxy हो |
+| `threading-turn-1/2` | संवादको अवस्था turn हरूमा कायम रहन्छ, यसको माध्यमबाट `previous_response_id` |
 
 ### CI मा चलाउनुहोस्
 
-यो [Foundry पाठ्यक्रम प्रमाणीकरण कार्यप्रवाह](../../../.github/workflows/smoke-test-hosted-agent.yml)
-ले Azure खाता बिना Python व्यवहार, फ्रन्टएन्ड बिल्ड, डिप्लोयमेन्ट प्याकेजिङ र कागजात जाँच्छ।
-हेर्नुहोस् [नमुनाहरू प्रमाणीकरण गर्नुहोस्](../README.md#validate-the-samples) स्थानीय आदेशहरूका लागि।
-Azure-सँग जडित स्मोक परीक्षण छुट्टै छ: Actions मा चयन गर्नुहोस् **Foundry course validation → Run
-कार्यप्रवाह** मा `main`चयन गर्नुहोस् `hosted` र यसलाई विद्यमान एजेन्टमा लक्षित गर्नुहोस्। यसले शुल्क लाग्ने प्रम्प्टहरू पठाउँछ;
+यो [Foundry पाठ प्रमाणीकरण workflow](../../../.github/workflows/smoke-test-hosted-agent.yml)
+ले Azure
+खाताबिना Python व्यवहार, फ्रन्टएन्ड build, deployment packaging र दस्तावेजीकरण जाँच्छ। हेर्नुहोस् [नमुनाहरू प्रमाणीकरण गर्ने](../README.md#validate-the-samples) स्थानीय आदेशहरूका लागि।
+Azure-जडित smoke test छुट्टै छ: Actions मा **Foundry course validation → Run
+workflow** मा `main`छनोट गर्नुहोस् `hosted` र विद्यमान agent तर्फ निर्देशित गर्नुहोस्। यसले शुल्क लाग्ने prompt पठाउँछ;
 यसले स्रोतहरू डिप्लोय गर्दैन।
 
-यी रिपोजिटरी **चरहरू** र **सिक्रेटहरू** स्मोक कार्यका लागि कन्फिगर गर्नुहोस्:
+यो repository का **variables** र **secrets** लाई smoke job का लागि कन्फिगर गर्नुहोस्:
 
 | प्रकार | नाम | मान |
 |------|------|-------|
-| चर | `FOUNDRY_PROJECT_ENDPOINT` | `https://<account>.services.ai.azure.com/api/projects/<project>` |
-| चर | `HOSTED_AGENT_NAME` | डिप्लोय गरिएको एजेन्टको नाम (जस्तै, `dev-onboarding` — यो तपाईंको डिप्लोयमेन्टसँग मेल खानुपर्छ) |
-| सिक्रेट | `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | OIDC फेडरेटेड पहिचानका लागि `azure/login` |
+| Variable | `FOUNDRY_PROJECT_ENDPOINT` | `https://<account>.services.ai.azure.com/api/projects/<project>` |
+| Variable | `HOSTED_AGENT_NAME` | डिप्लोय गरिएको agent को नाम (उदाहरणका लागि `dev-onboarding` — तपाईंको deployment सँग मिल्नुपर्छ) |
+| Secret | `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | का लागि OIDC federated identity `azure/login` |
 
-रनरको पहिचानलाई **Foundry User** भूमिका **Foundry प्रोजेक्टको दायरामा** यो
-नमुनाका Responses र संवाद सञ्चालनका लागि आवश्यक छ। यस भूमिकाको पुरानो नाम **Azure AI User**;
-थियो; यसको भूमिका ID उही छ। नाम परिवर्तन लागू भइरहँदा भूमिका ID प्रयोग गर्नुहोस्:
+Runner identity लाई **Foundry User** भूमिका **Foundry project को दायरामा** यो
+नमुना सञ्चालन गर्न Responses र conversation सम्बन्धी कार्यहरूका लागि आवश्यक छ। यस भूमिकाको पुरानो नाम **Azure AI User**;
+थियो; यसको role ID परिवर्तन भएको छैन। नाम परिवर्तनको क्रममा role ID प्रयोग गर्नुहोस्:
 
 ```bash
 az role assignment create \
@@ -259,8 +263,8 @@ az role assignment create \
 
 ### स्थानीय रूपमा चलाउनुहोस्
 
-पुश गर्नुअघि यही क्याटलग चलाउन सक्नुहुन्छ। डेटा-प्लेन टोकन प्राप्त गर्नुहोस्, जसको दायरा
-`https://ai.azure.com/` हो, र रनरलाई आफ्नो डिप्लोयमेन्टमा लक्षित गर्नुहोस्:
+Push गर्नुअघि यही catalog चलाउन सक्नुहुन्छ। Data-plane token प्राप्त गर्नुहोस्, जसको scope
+`https://ai.azure.com/` मा तोकिएको हो, र runner लाई आफ्नो deployment तर्फ निर्देशित गर्नुहोस्:
 
 ```bash
 # From the course repo root; the runner can obtain a token from your active az login.
@@ -271,36 +275,36 @@ python ai-smoketest/scripts/smoke-tests.py \
   --tests-file lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json
 ```
 
-एक्जिट कोडहरू: `0` सबै पास भए `1` कुनै दाबी परीक्षण असफल भयो `2` रनर त्रुटि (गलत क्याटलग / टोकन).
+Exit code हरू: `0` सबै पास भए, `1` assertion असफल भयो, `2` runner त्रुटि (गलत catalog / token).
 
-## के प्रमाणीकरण गरियो
+## के प्रमाणीकरण गरिएको छ
 
-२०२६ डिसेम्बर १० मा अस्थायी Microsoft Foundry प्रोजेक्टमा `gpt-5.1` डिप्लोयमेन्टसहित जाँच गरिएको।
+१० डिसेम्बर २०२६ मा एउटा अस्थायी Microsoft Foundry project मा `gpt-5.1` deployment सहित परीक्षण गरिएको।
 
 | चरण | नतिजा |
 |------|--------|
-| `setup_vector_store.py` इन्डेक्सिङ पूरा हुन पर्खन्छ, त्यसपछि एजेन्टले कर्मचारी निर्देशिकासम्बन्धी प्रश्नहरूको उत्तर दिन्छ | प्रत्यक्ष चलाइएको |
-| स्थानीय रूपमा होस्ट गरिएको एजेन्ट: निर्देशिकामा आधारित उत्तर र कोडिङ उत्तर | प्रत्यक्ष चलाइएको |
-| विकल्प A स्रोत डिप्लोयमेन्ट, `show`, `doctor`एउटै सेसनमा दुई आह्वान; दोस्रोले पहिलो चरण सम्झन्छ | को पहिलेको बिल्डसँग प्रत्यक्ष चलाइएको `azure.ai.agents` एक्सटेन्सन (beta.22) र फेरि `azd` 1.40.2 सँग `azure.ai.agents` 1.3.1 |
-| यसमा स्मोक परीक्षणहरू `hosted-agent/tests/smoke-tests.json` डिप्लोय गरिएको एजेन्टमा | पहिलो रनमा ७ मध्ये ६ पास भए, किनकि एजेन्टले विषयबाहिरको अनुरोधको उत्तर दियो। यसमा दायरासम्बन्धी निर्देशनहरू `main.py` कडा बनाइए र त्यसपछि पुनः चलाउँदा दुवै टुलचेनमा ७ मध्ये ७ पास भए |
-| डिप्लोय गरिएको एजेन्टसँग ChatKit ब्याकएन्ड: स्ट्रिम गरिएको उत्तर, पुनः सुरु गरेपछि संवाद पुनः चलाइएको | पहिलेको एक्सटेन्सन बिल्डसँग मात्र प्रत्यक्ष चलाइएको। फ्रन्टएन्ड बिल्ड गरियो, तर ब्राउजरमार्फत चलाइएन |
-| `azd ai agent delete --force` | प्रत्यक्ष चलाइएको; एजेन्ट र यसका संस्करणहरू हटाइए |
-| अफलाइन परीक्षणहरू (`hosted-agent` 2, `chatkit-server` 4), कन्टेनर निर्माण र `/readiness` प्रोब | परीक्षणहरू र कन्टेनर निर्माण स्थानीय रूपमा सफल हुन्छन्; `/readiness` यसले HTTP 200 फर्काउँछ र Docker स्वास्थ्य जाँच सफल हुन्छ। यी पुल अनुरोधका CI जाँचका रूपमा कन्फिगर गरिएका छन्; पुनर्लेखन गरिएको कार्यप्रवाह अझै GitHub मा चलेको छैन |
+| `setup_vector_store.py` पहिले indexing कुर्छ, त्यसपछि agent ले कर्मचारी-निर्देशिकासम्बन्धी प्रश्नहरूको उत्तर दिन्छ | प्रत्यक्ष चलाउनुहोस् |
+| स्थानीय रूपमा hosted agent चलाउने: निर्देशिकामा आधारित उत्तर र कोडिङ उत्तर | प्रत्यक्ष चलाउनुहोस् |
+| विकल्प A स्रोत deployment, `show`, `doctor`एउटै session मा दुई invocation, जसले पहिलो turn सम्झन्छ | को पहिलेको build सँग प्रत्यक्ष चलाउनुहोस् `azure.ai.agents` extension (beta.22) र फेरि `azd` 1.40.2 तथा `azure.ai.agents` 1.3.1 |
+| का smoke case हरू `hosted-agent/tests/smoke-tests.json` डिप्लोय गरिएको agent विरुद्ध | पहिलो पटक agent ले विषयबाहिरको अनुरोधको उत्तर दिएका कारण ७ मध्ये ६ वटा पास भए। निर्देशनहरूको दायरा `main.py` कडा पारियो र त्यसपछि दुवै toolchain मा पुनः परीक्षण गर्दा ७ मध्ये ७ पास भए |
+| तैनाथ गरिएको एजेन्टविरुद्ध ChatKit ब्याकइन्ड: स्ट्रिम गरिएको जवाफ, पुनःसुरु गरेपछि पनि वार्तालाप पुनःप्राप्ति | पहिलेको एक्स्टेन्सन बिल्ड मात्र प्रयोग गरेर लाइभ चलाउनुहोस्। फ्रन्टएन्ड बिल्ड गरिएको थियो, तर ब्राउजरमार्फत चलाइएको थिएन |
+| `azd ai agent delete --force` | लाइभ चलाउनुहोस्; एजेन्ट र यसका संस्करणहरू हटाइएका थिए |
+| अफलाइन परीक्षणहरू (`hosted-agent` 2, `chatkit-server` 4), कन्टेनर बिल्ड र `/readiness` प्रोब | परीक्षणहरू र कन्टेनर बिल्ड स्थानीय रूपमा सफल हुन्छन्; `/readiness` ले HTTP 200 फर्काउँछ र Docker स्वास्थ्य जाँच सफल हुन्छ। यी पुल-अनुरोध CI जाँचका रूपमा कन्फिगर गरिएका छन्; पुनर्लेखन गरिएको कार्यप्रवाह अहिलेसम्म GitHub मा चलेको छैन |
 
-**चलाइएको छैन:** विकल्प B (`deploy.py` आफ्नै रजिस्ट्रीमा पुश गरेर छवि दर्ता गर्ने), र
-म्यानुअल GitHub Actions स्मोक जब र GitHub मा होस्ट गरिएको CI कन्टेनर निर्माण।
+**नचलाइएको:** विकल्प B (`deploy.py` आफ्नै रजिस्ट्रीमा पुश गरेर इमेज दर्ता गर्ने),
+म्यानुअल GitHub Actions स्मोक जब, र GitHub-होस्टेड CI कन्टेनर बिल्ड।
 
 ## समस्या निवारण
 
-### एजेन्टले प्रतिक्रिया दिइरहेको छैन
-- होस्ट गरिएको एजेन्ट Microsoft Foundry मा तैनाथ र चलिरहेको छ कि छैन जाँच गर्नुहोस्
+### एजेन्टले जवाफ दिइरहेको छैन
+- होस्ट गरिएको एजेन्ट Microsoft Foundry मा तैनाथ भएको र चलिरहेको छ भनी पुष्टि गर्नुहोस्
 - जाँच गर्नुहोस् कि `HOSTED_AGENT_NAME` तपाईंको तैनाथीसँग मेल खान्छ र रिलिज संस्करण **सक्रिय छ**
 
-### भेक्टर स्टोरमा त्रुटिहरू
-- निश्चित गर्नुहोस् कि `VECTOR_STORE_ID` सही रूपमा सेट गरिएको छ
-- भेक्टर स्टोरमा कर्मचारीको डेटा छ कि छैन जाँच गर्नुहोस्
+### भेक्टर स्टोरसम्बन्धी त्रुटिहरू
+- यो सुनिश्चित गर्नुहोस् कि `VECTOR_STORE_ID` सही रूपमा सेट गरिएको छ
+- भेक्टर स्टोरमा कर्मचारीको डेटा छ भनी पुष्टि गर्नुहोस्
 
-### प्रमाणीकरणमा त्रुटिहरू
+### प्रमाणीकरण त्रुटिहरू
 - चलाउनुहोस् `az login` प्रमाणपत्रहरू ताजा गर्न
 - तपाईंसँग Microsoft Foundry परियोजनामा पहुँच छ भनी सुनिश्चित गर्नुहोस्
 
@@ -308,13 +312,13 @@ python ai-smoketest/scripts/smoke-tests.py \
 
 - [Microsoft Foundry मा होस्ट गरिएका एजेन्टहरू](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents)
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
-- [OpenAI ChatKit का स्व-होस्ट गरिएका उदाहरणहरू](https://github.com/openai/openai-chatkit-advanced-samples)
+- [OpenAI ChatKit स्व-होस्ट गरिएका उदाहरणहरू](https://github.com/openai/openai-chatkit-advanced-samples)
 - [Azure Developer CLI](https://learn.microsoft.com/en-us/azure/developer/azure-developer-cli/overview)
 - [AI Smoke Test GitHub Action](https://github.com/marketplace/actions/ai-smoke-test)
-- [GitHub Actions मार्फत Microsoft Foundry एजेन्टहरूको स्मोक परीक्षण गर्नुहोस् (ब्लग)](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
-- [Foundry Agent Service को अवलोकन](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
-- [Foundry Agent Service मा प्रॉम्प्ट एजेन्टहरू](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
-- [प्रॉम्प्ट एजेन्टहरूसँग Microsoft Copilot harness प्रयोग गर्नुहोस् (पूर्वावलोकन)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [GitHub Actions प्रयोग गरी Microsoft Foundry एजेन्टहरूको स्मोक परीक्षण (ब्लग)](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
+- [Foundry Agent Service को परिचय](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Foundry Agent Service मा प्रम्प्ट एजेन्टहरू](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [प्रम्प्ट एजेन्टहरूसँग Microsoft Copilot harness प्रयोग गर्नुहोस् (पूर्वावलोकन)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
 - [Microsoft Copilot harness को घोषणा र होस्ट गरिएका एजेन्टहरूको लचिलोपन](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
 - [Copilot Studio मा Microsoft Copilot harness द्वारा सञ्चालित एजेन्टहरू](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
 - [Microsoft 365 Copilot का लागि घोषणात्मक र अनुकूलन इन्जिन एजेन्टहरूको तुलना गर्नुहोस्](https://learn.microsoft.com/en-us/plugins/agents-overview)
@@ -325,24 +329,24 @@ python ai-smoketest/scripts/smoke-tests.py \
 
 ## अर्का चरणहरू
 
-एउटा **समर्पित परीक्षण एजेन्टका लागि**, चलाउनुहोस् `azd ai agent show --output json` सुरुमा तयार पारिएको प्रतिलिपिमा
-र चलाउनुअघि नाम पुष्टि गर्नुहोस् `azd ai agent delete --force`. यसले मेटाउँछ **सबै संस्करणहरू**
-र एजेन्टका सत्रहरू अन्त्य गर्छ। कुनै पनि परीक्षण कुराकानीहरू र कर्मचारी-निर्देशिका
+एउटा **समर्पित परीक्षण एजेन्ट**, चलाउनुहोस् `azd ai agent show --output json` प्रारम्भ गरिएको प्रतिलिपिमा
+चलाउनुअघि नाम पुष्टि गर्नुहोस् `azd ai agent delete --force`. यसले मेटाउँछ **सबै संस्करणहरू**
+र एजेन्टका सत्रहरू समाप्त गर्छ। कुनै पनि परीक्षण वार्तालाप, कर्मचारी निर्देशिकाको
 भेक्टर स्टोर **र छुट्टै अपलोड गरिएको यसको स्रोत फाइल** तपाईंले यो अभ्यासका लागि सिर्जना गर्नुभएको भए मात्र हटाउनुहोस्।
-तपाईंले सिर्जना गर्नुभएका कुनै पनि छविहरू हटाउनुहोस्। समर्पित प्रयोगशाला
-स्रोत समूहमा साझा परियोजना, मोडेल वा डेटा छैनन् भनी पुष्टि गरेपछि मात्र मेटाउनुहोस्।
-स्थानीय सर्भरहरू रोक्नुहोस् र मेटाउनुहोस् `chatkit-server/chatkit_onboarding.db` यदि तपाईंलाई यसको ट्रान्सक्रिप्ट आवश्यक छैन भने।
+तपाईंले सिर्जना गर्नुभएका कुनै पनि इमेज हटाउनुहोस्। समर्पित प्रयोगशाला
+साझा परियोजना, मोडेल वा डेटा नभएको पुष्टि गरेपछि मात्र स्रोत समूह मेटाउनुहोस्।
+स्थानीय सर्भरहरू रोक्नुहोस् र मेटाउनुहोस् `chatkit-server/chatkit_onboarding.db` यदि तपाईंलाई यसको ट्रान्सक्रिप्ट अब आवश्यक छैन भने।
 
-तपाईंको एजेन्ट Microsoft-व्यवस्थापित पूर्वाधारमा चल्छ। यसलाई उद्यम-स्तरको उत्पादनमा लैजान —
-यसको डेटा कहाँ रहन्छ भन्ने नियन्त्रण गर्न (डेटा सार्वभौमिकता, निजी नेटवर्किङ, आफ्नै Azure ल्याउनुहोस्
-Cosmos DB / Storage / AI Search) र यसका उपकरणहरूको व्यवस्थापन गर्न — अगाडि बढ्नुहोस्
+तपाईंको एजेन्ट Microsoft-व्यवस्थित पूर्वाधारमा चल्छ। यसलाई उद्यम उत्पादनमा लैजान —
+यसको डेटा कहाँ रहन्छ भन्ने नियन्त्रण गर्दै (डेटा सार्वभौमिकता, निजी नेटवर्किङ, आफ्नै Azure ल्याउने
+Cosmos DB / Storage / AI Search) र यसका उपकरणहरूको शासन गर्ने — यसपछि जारी राख्नुहोस्
 **[पाठ ५: उत्पादनका लागि होस्ट गरिएका एजेन्टहरू](../lesson-5-hosted-agents-production/README.md)**, जसले
-बीचको महत्त्वपूर्ण भिन्नता स्पष्ट गर्छ **Hosted Agents** र **Capability Hosts**.
+बीचको महत्त्वपूर्ण भिन्नता स्पष्ट पार्छ **होस्ट गरिएका एजेन्टहरू** र **क्षमता होस्टहरू**.
 
-एजेन्ट तैनाथ भएपछि, तपाईं यसलाई [रुटिनमार्फत निश्चित तालिकामा चलाउन](../lesson-10-routines/README.md)
-(पूर्वावलोकनमा) र [उत्पादनमा अनुगमन गर्न पनि सक्नुहुन्छ](../lesson-12-production-monitoring/README.md).
-स्मोक परीक्षण र मूल्याङ्कनमार्फत परिवर्तनहरूलाई रोकथाम गरी परीक्षण गरिएको संस्करण प्रवर्द्धन गर्नेबारे जान्न, हेर्नुहोस्
-[पाठ १३: CI/एजेन्टहरूका लागि CD](../lesson-13-agent-cicd/README.md).
+एजेन्ट तैनाथ भएपछि, तपाईं यसलाई [रुटिनहरूमार्फत तालिकाअनुसार चलाउन पनि सक्नुहुन्छ](../lesson-10-routines/README.md)
+(पूर्वावलोकन) र [उत्पादनमा अनुगमन गर्न सक्नुहुन्छ](../lesson-12-production-monitoring/README.md).
+स्मोक परीक्षण र मूल्याङ्कनद्वारा परिवर्तनहरूलाई नियन्त्रण गर्ने, अनि परीक्षण गरिएको संस्करणलाई प्रवर्द्धन गर्नेबारे जान्न, हेर्नुहोस्
+[पाठ १३: CI/CD एजेन्टहरूका लागि](../lesson-13-agent-cicd/README.md).
 
 ---
 

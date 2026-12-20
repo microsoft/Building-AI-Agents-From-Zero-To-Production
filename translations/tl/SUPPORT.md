@@ -1,17 +1,17 @@
 # Suporta
 
-## Paano mag-file ng mga isyu at humingi ng tulong  
+## Paano magsumite ng mga isyu at humingi ng tulong
 
-Ginagamit ng proyektong ito ang GitHub Issues para subaybayan ang mga bug at kahilingan para sa feature. Pakihanap muna ang mga dati nang
+Ginagamit ng proyektong ito ang GitHub Issues upang subaybayan ang mga bug at kahilingan para sa mga feature. Pakihanap muna ang mga umiiral na
 isyu bago magsumite ng mga bagong isyu upang maiwasan ang mga duplicate. Para sa mga bagong isyu, isumite ang iyong bug o
-kahilingan para sa feature bilang isang bagong Issue.
+kahilingan para sa feature bilang bagong Issue.
 
-Para sa mga tanong tungkol sa pag-aaral, tingnan ang [Pagkuha ng Tulong](./README.md#getting-help).
-Kapag nag-uulat ng pagkabigo sa isang sample, isama ang aralin, command, mga bersyon ng package at ang na-redact na
-mensahe ng error. Huwag i-post `.env` mga file, token o kredensyal. Iulat ang mga isyu sa seguridad gamit
-ang [patakaran sa seguridad](./SECURITY.md), hindi sa isang pampublikong isyu.
+Para sa mga tanong tungkol sa pag-aaral, tingnan ang [Paghingi ng Tulong](./README.md#getting-help).
+Kapag nag-uulat ng pagkabigo sa isang sample, isama ang aralin, command, mga bersyon ng package, at inalisan ng sensitibong impormasyon na
+mensahe ng error. Huwag mag-post ng `.env` mga file, token, o kredensyal. Iulat ang mga isyu sa seguridad sa pamamagitan ng
+patakaran sa [seguridad](./SECURITY.md), hindi bilang pampublikong isyu.
 
-## Patakaran sa Suporta ng Microsoft  
+## Patakaran sa Suporta ng Microsoft
 
 Limitado ang suporta para sa kursong ito sa mga mapagkukunang nakalista sa itaas.
 

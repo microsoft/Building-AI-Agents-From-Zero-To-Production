@@ -1,15 +1,15 @@
 # 部署后
 
-请在 Foundry 门户中确认你的代理版本处于 <strong>活动状态</strong> ，然后再启动
-[第 4 课 ChatKit 后端](../README.md#3-start-the-chatkit-backend)。创建版本会开始
-预配；不存在单独的 `start` 命令。
+请检查你的代理版本是否 <strong>处于活动状态</strong> 在开始
+[第 4 课 ChatKit 后端](../README.md#3-start-the-chatkit-backend)。创建版本会启动
+资源预配；无需单独执行 `start` 命令。
 
 推荐的 `azd` 路径会将代码部署到一个 <strong>现有的</strong> 项目。可选的 `infra/`
-Bicep 文件仅预配注册表和资源组；它们并 <strong>不</strong> 创建 Foundry
-项目、分配注册表权限或部署代理代码。它们不会用于 `azure.yaml`.
+Bicep 文件仅预配注册表和资源组；它们 <strong>不会</strong> 创建 Foundry
+项目、分配注册表权限或部署代理代码。它们不用于 `azure.yaml`.
 
-完成后，删除训练代理版本以及你创建的任何映像。仅在专用于此练习时才删除一个资源
-组。不要删除共享的 Foundry 项目、模型
+完成后，删除训练用的代理版本以及你创建的任何映像。只有在资源
+组专用于此练习时才删除它。不要删除共享的 Foundry 项目、模型
 部署或员工向量存储。
 
 ---

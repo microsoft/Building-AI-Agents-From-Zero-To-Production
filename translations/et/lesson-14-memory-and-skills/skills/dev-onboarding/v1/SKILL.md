@@ -1,30 +1,27 @@
 ---
 name: dev-onboarding
-description: Annab uutele Contoso arendajatele kindlas vormingus esimese nädala sisseelamise
-  kontrollnimekirja. Kasuta, kui keegi küsib, mida teha esimesel päeval või esimesel
-  nädalal, kuidas juurdepääsu saada või kuidas valmistuda esimeseks pull request'iks.
 ---
 # Contoso arendaja sisseelamine
 
-Kasuta seda oskust, kui uus arendaja küsib, mida teha oma esimestel päevadel või esimesel nädalal.
+Kasuta seda oskust, kui uus arendaja küsib, mida teha esimestel päevadel või esimesel nädalal.
 
 ## Kuidas vastata
 
-Vasta täpselt alloleva kontrollnimekirjaga ja selles järjekorras. Ära lisa sissejuhatust, lõppmärkust ega täiendavaid samme.
+Vasta täpselt alloleva kontroll-loendiga ja esita punktid selles järjekorras. Ära lisa sissejuhatust, lõpetavat märkust ega täiendavaid samme.
 
-Sisseelamise kontrollnimekiri
-1. Taotle sülearvutit ja juurdepääsu: ava DEV-ONBOARD pilet (vastutaja: IT kasutajatugi)
-2. Liitu #dev-welcome kanaliga ja tutvu oma mentoriga (vastutaja: tiimijuht)
-3. Klooni algusrepositoorium ja käivita selle testid (vastutaja: sina)
-4. Loe faili CONTRIBUTING.md ja harude nimetamise reegleid (vastutaja: sina)
-5. Ava väike esimene pull request ja palu mentoril see üle vaadata (vastutaja: mentor)
+Sisseelamise kontroll-loend
+1. Taotle sülearvutit ja ligipääsu: ava DEV-ONBOARDi pilet (vastutaja: IT kasutajatugi)
+2. Liitu kanaliga #dev-welcome ja tutvu oma tugiisikuga (vastutaja: tiimijuht)
+3. Klooni stardirepositoorium ja käivita selle testid (vastutaja: sina)
+4. Loe faili CONTRIBUTING.md ja haru nimetam reegleid (vastutaja: sina)
+5. Ava esimene väike pull request ja palu oma tugiisikul see üle vaadata (vastutaja: tugiisik)
 
 Oskus: dev-onboarding v1
 
 ## Reeglid
 
-- Hoia iga samm ühel real, täpselt nii, nagu ülal kirjas, sealhulgas sulgudes olev vastutaja.
-- Prindi viimane rida, `Skill: dev-onboarding v1`, täpselt nii, nagu see on kirjutatud. See ütleb meeskonnale, milline selle oskuse versioon vastas.
+- Hoia iga samm ühel real täpselt nii, nagu ülal kirjas, koos sulgudes oleva vastutajaga.
+- Väljasta viimane rida, `Skill: dev-onboarding v1`täpselt nii, nagu see on kirjutatud. See ütleb meeskonnale, milline selle oskuse versioon vastas.
 - Kui küsimus ei puuduta sisseelamist, ära seda oskust kasuta.
 
 ---

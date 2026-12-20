@@ -1,34 +1,34 @@
-# ရွှေ့ပြောင်းမှုလမ်းညွှန် — Microsoft Foundry Agent Framework (၂၀၂၆ ဇူလိုင်)
+# ရွှေ့ပြောင်းအသုံးပြုမှု လမ်းညွှန် — Microsoft Foundry Agent Framework (၂၀၂၆ ခုနှစ် ဇူလိုင်လ)
 
-ဤလမ်းညွှန်တွင် သင်ခန်းစာနမူနာများကို မူလက ရေးသားခဲ့သည့် SDK အစိတ်အပိုင်းများကို
-၂၀၂၆ ဇူလိုင် ရွှေ့ပြောင်းမှုအတွက် အသုံးပြုသည့် Microsoft Agent Framework ပက်ကေ့ဂျ်များသို့ **၂၀၂၆ ဇူလိုင် ရွှေ့ပြောင်းမှု**. ကိုက်ညီမှုတစ်ခုချင်းစီနှင့်
-အောက်ပါ signature များကို ထိုအချိန်က ထည့်သွင်းထားသည့် ပက်ကေ့ဂျ်များကို စစ်ဆေးခြင်းဖြင့် အတည်ပြုထားသည်
+ဤလမ်းညွှန်တွင် သင်ခန်းစာနမူနာများကို မူလက ရေးသားခဲ့သည့် SDK မျက်နှာပြင်ကို
+၂၀၂၆ ခုနှစ် ဇူလိုင်လ ရွှေ့ပြောင်းမှုအတွက် အသုံးပြုသော Microsoft Agent Framework ပက်ကေ့ဂျ်များသို့ **ရွှေ့ပြောင်းခြင်း**. အောက်ပါ မြေပုံညွှန်းချက်တိုင်းနှင့်
+signature များကို ထိုအချိန်က ထည့်သွင်းထားသော ပက်ကေ့ဂျ်များကို စစ်ဆေးခြင်းဖြင့် အတည်ပြုထားသည်
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **SDK snapshot ဖြစ်ပြီး လက်ရှိ API ကို ကိုးကားထားခြင်းမဟုတ်ပါ.** root `requirements.txt` ယခု ပိုမိုသစ်လွင်သော
-> ပက်ကေ့ဂျ်ဗားရှင်းများကို ရွေးချယ်ထားသည်။ သင်တန်းပတ်ဝန်းကျင်အတွက် ၎င်းကို အသုံးပြုပြီး၊ SDK ခေါ်ဆိုမှုများကို အပ်ဒိတ်မလုပ်မီ
-> အဆိုပါ [လက်ရှိ Foundry ပေါင်းစည်းမှုဆိုင်ရာ ကိုးကားချက်](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
-> နှင့် [မော်ဒယ်ပံ့ပိုးသူဆိုင်ရာ ကိုးကားချက်](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
-> ကို တိုင်ပင်ပါ။ အောက်ပါ မပြင်ဆင်မီ/ပြင်ဆင်ပြီးနောက် နမူနာများသည် ယခင်ရွှေ့ပြောင်းမှုမှတ်တမ်းများဖြစ်သည်။
+> **လက်ရှိ API ကိုးကားစာတမ်းမဟုတ်ဘဲ SDK အခြေအနေမှတ်တမ်းတစ်ခုဖြစ်သည်.** root `requirements.txt` ယခုအခါ ပိုမိုသစ်လွင်သော
+> ဤမှတ်တမ်းတင်ထားသော ရွှေ့ပြောင်းမှုထက် ပက်ကေ့ဂျ်ဗားရှင်းများကို ရွေးချယ်ထားသည်။ သင်တန်းပတ်ဝန်းကျင်အတွက် ၎င်းကို အသုံးပြုပြီး၊ တိုင်ပင်ရန်
+> အောက်ပါ [လက်ရှိ Foundry ပေါင်းစည်းမှု ကိုးကားစာတမ်း](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> နှင့် [မော်ဒယ်ပံ့ပိုးသူ ကိုးကားစာတမ်း](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
+> SDK ခေါ်ဆိုမှုများကို အပ်ဒိတ်မလုပ်မီ။ အောက်ပါ မတိုင်မီ/ပြီးနောက် နမူနာများသည် ယခင်ရွှေ့ပြောင်းမှု နမူနာများဖြစ်သည်။
 
 လက်ရှိသင်တန်းအတွက် component ပက်ကေ့ဂျ်များကို [requirements.txt](../../requirements.txt).
-အထူးသဖြင့် အောက်ပါဇယားရှိ ယခင် `client.get_toolbox()` ခေါ်ဆိုမှုကို ပြောင်းမသုံးပါနှင့်။
-အစား [အသုံးပြုနိုင်သော Toolbox သုံးစွဲသူ](../../lesson-6-toolbox/toolbox_agent.py).
-ဒေသတွင်း framework agent များအစား ဗားရှင်းသတ်မှတ်ထားသော agent ရင်းမြစ်များကို အသုံးပြုရန်၊ အောက်ပါတို့ကို နှိုင်းယှဉ်ကြည့်ပါ-
+အထူးသဖြင့် အောက်ပါဇယားရှိ ရှေးဟောင်း `client.get_toolbox()` ခေါ်ဆိုမှုကို မပြောင်းရွှေ့ပါနှင့်။
+အစား [အလုပ်လုပ်နိုင်သော Toolbox consumer ကို](../../lesson-6-toolbox/toolbox_agent.py).
+ဒေသတွင်း framework agent များအစား ဗားရှင်းသတ်မှတ်ထားသော agent အရင်းအမြစ်များအတွက်၊ အောက်ပါတို့ကို နှိုင်းယှဉ်ပါ
 [သိမ်းဆည်းထားသော prompt နှင့် စီမံခန့်ခွဲထားသော harness နမူနာများ](./lesson-2-agent-development/saved-agents/README.md)
 နှင့် [hosted runtime](./lesson-4-agentdeployment/README.md).
 
-> **ဤအချက်သည် အဘယ်ကြောင့် အရေးကြီးသနည်း:** အမည်ကို **Microsoft Foundry**, ဟု ပြောင်းလဲလိုက်သည့်အခါ client အစိတ်အပိုင်းများသည်
-> မှ `agent_framework.azure` (ယခင် `AzureAI*` class များ) သို့ ပြောင်းရွှေ့သွားသည် **`agent_framework.foundry`**
-> (`FoundryChatClient`, `FoundryAgent`). ယခင် အဆင့်မြင့် hosted-tool class များ
-> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) ကို ဖယ်ရှားလိုက်ပြီး hosted
-> tool များကို ယခုအခါ client မှ **ဖန်တီးသည်** မှတစ်ဆင့် `get_*_tool(...)` factory method များကို အသုံးပြု၍။
+> **ဤအချက်သည် အဘယ်ကြောင့် အရေးကြီးသနည်း:** အမည်ပြောင်းလဲမှုနှင့်အတူ **Microsoft Foundry**, client မျက်နှာပြင်သည် ပြောင်းရွှေ့သွားသည်
+> မှ `agent_framework.azure` (ယခင် `AzureAI*` class များ) သို့ **`agent_framework.foundry`**
+> (`FoundryChatClient`, `FoundryAgent`). ယခင် top-level hosted-tool class များ
+> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) ကို ဖယ်ရှားခဲ့ပြီး hosted
+> tool များကို ယခုအခါ ဖန်တီးသည် **client မှ** အသုံးပြု၍ `get_*_tool(...)` factory method များဖြင့်။
 
 ---
 
-## ၁။ Import နှင့် client ကိုက်ညီမှု
+## ၁။ Import နှင့် client အစားထိုးမှု
 
-| ယခင် (သင်တန်းနမူနာများ) | အသစ် (Microsoft Foundry) |
+| အဟောင်း (သင်တန်းနမူနာများ) | အသစ် (Microsoft Foundry) |
 |----------------------|-------------------------|
 | `from agent_framework.azure import AzureAIClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureAIAgentClient` | `from agent_framework.foundry import FoundryChatClient` |
@@ -37,10 +37,10 @@
 | `from agent_framework import HostedMCPTool` | `client.get_mcp_tool(...)` |
 | `from agent_framework import HostedFileSearchTool, HostedVectorStoreContent` | `client.get_file_search_tool(vector_store_ids=[...])` |
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
-| `MCPStreamableHTTPTool` (client ဘက်ရှိ MCP) | မပြောင်းလဲပါ — ယခင်အတိုင်း `from agent_framework import MCPStreamableHTTPTool` |
+| `MCPStreamableHTTPTool` (client ဘက်ရှိ MCP) | မပြောင်းလဲ — ယခင်အတိုင်း `from agent_framework import MCPStreamableHTTPTool` |
 
-**Credential ပါရာမီတာ အမည်ပြောင်းလဲခြင်း:** ယခင် client များတွင် ပါဝင်ခဲ့သည် `async_credential=...`;
-`FoundryChatClient` တွင် ပါဝင်သည် `credential=...`.
+**Credential parameter အမည်ပြောင်းထားသည်:** ယခင် client များက လက်ခံခဲ့သည် `async_credential=...`;
+`FoundryChatClient` လက်ခံသည် `credential=...`.
 
 ---
 
@@ -70,9 +70,9 @@ client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observabi
 
 ---
 
-## ၃။ မပြင်ဆင်မီ / ပြင်ဆင်ပြီးနောက် — hosted MCP tool ပါသော agent တစ်ခုတည်း
+## ၃။ မတိုင်မီ / ပြီးနောက် — hosted MCP tool ပါသော agent တစ်ခု
 
-**မပြင်ဆင်မီ** (`azure-learning-agent.py`):
+**မတိုင်မီ** (`azure-learning-agent.py`):
 
 ```python
 from azure.identity.aio import AzureCliCredential
@@ -91,7 +91,7 @@ agent = client.create_agent(
 )
 ```
 
-**ပြင်ဆင်ပြီးနောက်** (Microsoft Foundry):
+**ပြီးနောက်** (Microsoft Foundry):
 
 ```python
 from azure.identity.aio import AzureCliCredential
@@ -111,9 +111,9 @@ agent = client.as_agent(
 
 ---
 
-## ၄။ မပြင်ဆင်မီ / ပြင်ဆင်ပြီးနောက် — hosted file search (vector store)
+## ၄။ မတိုင်မီ / ပြီးနောက် — hosted file search (vector store)
 
-**မပြင်ဆင်မီ** (`employee-search-agent.py`):
+**မတိုင်မီ** (`employee-search-agent.py`):
 
 ```python
 from agent_framework import ChatAgent, HostedFileSearchTool, HostedVectorStoreContent
@@ -129,7 +129,7 @@ agent = ChatAgent(
 )
 ```
 
-**ပြင်ဆင်ပြီးနောက်**:
+**ပြီးနောက်**:
 
 ```python
 from agent_framework.foundry import FoundryChatClient
@@ -143,34 +143,34 @@ agent = client.as_agent(
 
 ---
 
-## ၅။ အသုံးမပြုသင့်တော့သော async ပုံစံ
+## ၅။ အသုံးမပြုရန် သတ်မှတ်ထားသော async ပုံစံ
 
-**မပြင်ဆင်မီ** (`learning-recommendation-agent.py`):
+**မတိုင်မီ** (`learning-recommendation-agent.py`):
 
 ```python
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` အသုံးမပြုသင့်တော့ပါ။ hosted `client.get_mcp_tool(...)`
-(ကို ကိုယ်တိုင်ချိတ်ဆက်ရန် မလိုပါ), သို့မဟုတ် client ဘက်ရှိ `MCPStreamableHTTPTool`ကို မဖြစ်မနေ အသုံးပြုရပါက ၎င်းကို
-အတွင်း `asyncio.run(...)` သို့မဟုတ် `async with` context တစ်ခုဖြင့် ပတ်ထားပါ။
+`asyncio.get_event_loop()` ကို အသုံးမပြုရန် သတ်မှတ်ထားသည်။ hosted ကို ဦးစားပေးပါ `client.get_mcp_tool(...)`
+((ကိုယ်တိုင် connect လုပ်ရန်မလို)), သို့မဟုတ် client ဘက်ရှိကို မဖြစ်မနေ အသုံးပြုရပါက `MCPStreamableHTTPTool`, ၎င်းကို ထုပ်ပိုးပါ
+အတွင်း `asyncio.run(...)` သို့မဟုတ် `async with` context တစ်ခု။
 
 ---
 
-## ၆။ ရွှေ့ပြောင်းချိန်က အဆင့်မြင့်လုပ်ဆောင်ချက်များ
+## ၆။ ရွှေ့ပြောင်းစဉ်က အဆင့်မြင့် လုပ်ဆောင်ချက်များ
 
-| လုပ်ဆောင်နိုင်စွမ်း | Import |
+| စွမ်းဆောင်ရည် | Import |
 |-----------|--------|
 | **Microsoft Toolbox** | `client.get_toolbox("<name>")`, `from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
 | **Foundry Memory** | `from agent_framework.foundry import FoundryMemoryProvider` |
-| **စောင့်ကြည့်လေ့လာမှု / အကဲဖြတ်မှု** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
+| **Observability / အကဲဖြတ်ခြင်း** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
 | **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
 | **Hosted-agent runtime** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **မှတ်ချက်.** ဤနမူနာများကို အထက်ပါ ၂၀၂၆ ဇူလိုင် ပက်ကေ့ဂျ်များနှင့် နှိုင်းယှဉ်၍ import နှင့် signature များကို အတည်ပြုထားသည်။
-> အစအဆုံး လုပ်ဆောင်ရန် Microsoft Foundry project တစ်ခု၊ ဖြန့်ချထားသော chat
-> မော်ဒယ်တစ်ခုနှင့် (file search အတွက်) ဖြည့်သွင်းပြီးသား vector store တစ်ခု လိုအပ်သည်။
+> **မှတ်ချက်.** ဤနမူနာများကို အထက်ပါ ၂၀၂၆ ခုနှစ် ဇူလိုင်လ ပက်ကေ့ဂျ်များနှင့် ကိုက်ညီကြောင်း import နှင့် signature များကို စစ်ဆေးအတည်ပြုထားသည်။
+> အစမှအဆုံး အကောင်အထည်ဖော်ရန် Microsoft Foundry ပရောဂျက်တစ်ခု၊ အသုံးပြုရန် ဖြန့်ချိထားသော chat
+> မော်ဒယ်တစ်ခုနှင့် (file search အတွက်) အချက်အလက်ဖြည့်သွင်းထားသော vector store တစ်ခု လိုအပ်သည်။
 
 ---
 

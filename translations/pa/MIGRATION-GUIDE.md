@@ -1,34 +1,34 @@
 # ਮਾਈਗ੍ਰੇਸ਼ਨ ਗਾਈਡ — Microsoft Foundry Agent Framework (ਜੁਲਾਈ 2026)
 
-ਇਹ ਗਾਈਡ SDK ਦੀ ਉਸ ਸਤਹ ਨੂੰ ਮੌਜੂਦਾ ਪੈਕੇਜਾਂ ਨਾਲ ਮਿਲਾਉਂਦੀ ਹੈ ਜਿਸ ਦੇ ਆਧਾਰ 'ਤੇ ਕੋਰਸ ਦੇ ਨਮੂਨੇ ਮੂਲ ਰੂਪ ਵਿੱਚ ਲਿਖੇ ਗਏ ਸਨ
-Microsoft Agent Framework ਪੈਕੇਜਾਂ ਵਿੱਚ **ਜੁਲਾਈ 2026 ਦੀ ਮਾਈਗ੍ਰੇਸ਼ਨ**. ਹਰ ਮੈਪਿੰਗ ਅਤੇ
-ਹੇਠਾਂ ਦਿੱਤੇ ਸਿਗਨੇਚਰਾਂ ਦੀ ਉਸ ਸਮੇਂ ਇੰਸਟਾਲ ਕੀਤੇ ਪੈਕੇਜਾਂ ਦੀ ਜਾਂਚ ਕਰਕੇ ਪੁਸ਼ਟੀ ਕੀਤੀ ਗਈ ਸੀ
+ਇਹ ਗਾਈਡ SDK ਦੀ ਉਸ ਸਤਹ ਨੂੰ ਮੈਪ ਕਰਦੀ ਹੈ ਜਿਸ ਦੇ ਮੁਤਾਬਕ ਕੋਰਸ ਦੇ ਨਮੂਨੇ ਮੂਲ ਰੂਪ ਵਿੱਚ ਲਿਖੇ ਗਏ ਸਨ
+Microsoft Agent Framework ਪੈਕੇਜਾਂ ਵੱਲ **ਜੁਲਾਈ 2026 ਦੀ ਮਾਈਗ੍ਰੇਸ਼ਨ**. ਹਰ ਮੈਪਿੰਗ ਅਤੇ
+ਹੇਠਾਂ ਦਿੱਤੇ ਸਿਗਨੇਚਰ ਉਸ ਸਮੇਂ ਇੰਸਟਾਲ ਕੀਤੇ ਪੈਕੇਜਾਂ ਦੀ ਜਾਂਚ ਕਰਕੇ ਤਸਦੀਕ ਕੀਤੇ ਗਏ ਸਨ
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **SDK ਸਨੈਪਸ਼ਾਟ, ਮੌਜੂਦਾ API ਹਵਾਲਾ ਨਹੀਂ.** ਰੂਟ `requirements.txt` ਹੁਣ ਹੋਰ ਨਵੇਂ
-> ਪੈਕੇਜ ਵਰਜਨ ਚੁਣਦਾ ਹੈ। ਇਸਨੂੰ ਕੋਰਸ ਦੇ ਵਾਤਾਵਰਣ ਲਈ ਵਰਤੋ, ਅਤੇ ਸਲਾਹ ਲਓ
-> ਮੌਜੂਦਾ [Foundry ਏਕੀਕਰਨ ਦਾ ਹਵਾਲਾ](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
-> ਅਤੇ [ਮਾਡਲ-ਪ੍ਰਦਾਤਾ ਦਾ ਹਵਾਲਾ](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
-> ਹੇਠਾਂ ਦਿੱਤੇ ਪਹਿਲਾਂ/ਬਾਅਦ ਵਾਲੇ ਕੋਡ ਨਮੂਨੇ ਇਤਿਹਾਸਕ ਮਾਈਗ੍ਰੇਸ਼ਨ ਉਦਾਹਰਨਾਂ ਹਨ।
+> **SDK ਦਾ ਸਨੈਪਸ਼ਾਟ, ਮੌਜੂਦਾ API ਹਵਾਲਾ ਨਹੀਂ.** ਰੂਟ `requirements.txt` ਹੁਣ ਹੋਰ ਨਵੇਂ ਵਰਜਨਾਂ ਦੀ ਚੋਣ ਕਰਦਾ ਹੈ
+> ਇਸ ਦਰਜ ਕੀਤੀ ਮਾਈਗ੍ਰੇਸ਼ਨ ਨਾਲੋਂ ਨਵੇਂ ਪੈਕੇਜ ਵਰਜਨਾਂ ਦੀ। ਇਸਨੂੰ ਕੋਰਸ ਦੇ ਵਾਤਾਵਰਨ ਲਈ ਵਰਤੋ, ਅਤੇ ਸਲਾਹ ਲਈ ਵੇਖੋ
+> ਮੌਜੂਦਾ [Foundry ਇੰਟੀਗ੍ਰੇਸ਼ਨ ਹਵਾਲਾ](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> ਅਤੇ [ਮਾਡਲ-ਪ੍ਰਦਾਤਾ ਹਵਾਲਾ](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
+> SDK ਕਾਲਾਂ ਨੂੰ ਅੱਪਡੇਟ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ। ਹੇਠਾਂ ਦਿੱਤੇ ਪਹਿਲਾਂ ਵਾਲੇ/ਬਾਅਦ ਵਾਲੇ ਸਨਿੱਪਟ ਇਤਿਹਾਸਕ ਮਾਈਗ੍ਰੇਸ਼ਨ ਦੀਆਂ ਉਦਾਹਰਨਾਂ ਹਨ।
 
 ਮੌਜੂਦਾ ਕੋਰਸ ਲਈ, ਕੰਪੋਨੈਂਟ ਪੈਕੇਜ ਇੱਥੇ ਇੰਸਟਾਲ ਕਰੋ [requirements.txt](../../requirements.txt).
-ਖ਼ਾਸ ਤੌਰ 'ਤੇ, ਪੁਰਾਣੀ `client.get_toolbox()` ਕਾਲ ਨੂੰ ਹੇਠਾਂ ਦਿੱਤੀ ਸਾਰਣੀ ਤੋਂ ਨਾ ਲਿਆਓ:
-ਇਸਦੀ ਵਰਤੋਂ ਕਰੋ [ਚੱਲਣਯੋਗ Toolbox ਖਪਤਕਾਰ](../../lesson-6-toolbox/toolbox_agent.py).
-ਸਥਾਨਕ ਫਰੇਮਵਰਕ ਏਜੰਟਾਂ ਦੀ ਬਜਾਏ ਵਰਜਨ ਵਾਲੇ ਏਜੰਟ ਸਰੋਤਾਂ ਲਈ, ਤੁਲਨਾ ਕਰੋ
-[ਸੰਭਾਲੇ ਹੋਏ ਪ੍ਰੋਂਪਟ ਅਤੇ ਪ੍ਰਬੰਧਿਤ ਹਾਰਨੈੱਸ ਦੀਆਂ ਉਦਾਹਰਨਾਂ ਦੀ](./lesson-2-agent-development/saved-agents/README.md)
-ਨਾਲ [ਹੋਸਟ ਕੀਤੇ ਰਨਟਾਈਮ](./lesson-4-agentdeployment/README.md).
+ਖਾਸ ਤੌਰ 'ਤੇ, ਪੁਰਾਣੀ `client.get_toolbox()` ਕਾਲ ਨੂੰ ਹੇਠਾਂ ਦਿੱਤੀ ਸਾਰਣੀ ਤੋਂ ਨਾ ਲਿਆਓ:
+ਵਰਤੋ [ਚੱਲਣਯੋਗ Toolbox ਖਪਤਕਾਰ](../../lesson-6-toolbox/toolbox_agent.py).
+ਸਥਾਨਕ ਫਰੇਮਵਰਕ ਏਜੰਟਾਂ ਦੀ ਬਜਾਏ ਵਰਜਨ-ਨਿਯੰਤਰਿਤ ਏਜੰਟ ਸਰੋਤਾਂ ਲਈ, ਤੁਲਨਾ ਕਰੋ
+[ਸੰਭਾਲੇ ਪ੍ਰੌਂਪਟ ਅਤੇ ਪ੍ਰਬੰਧਿਤ ਹਾਰਨੈੱਸ ਦੀਆਂ ਉਦਾਹਰਨਾਂ ਦੀ](./lesson-2-agent-development/saved-agents/README.md)
+ਨਾਲ [ਹੋਸਟ ਕੀਤਾ ਰਨਟਾਈਮ](./lesson-4-agentdeployment/README.md).
 
-> **ਇਹ ਕਿਉਂ ਮਹੱਤਵਪੂਰਨ ਹੈ:** ਨਵਾਂ ਬ੍ਰਾਂਡ ਨਾਮ **Microsoft Foundry**, ਦੇ ਨਾਲ, ਕਲਾਇੰਟ ਦੀ ਸਤਹ ਬਦਲ ਗਈ
+> **ਇਹ ਕਿਉਂ ਮਹੱਤਵਪੂਰਨ ਹੈ:** ਨਾਂ ਬਦਲ ਕੇ **Microsoft Foundry**, ਕਲਾਇੰਟ ਦੀ ਸਤਹ ਬਦਲ ਗਈ
 > ਤੋਂ `agent_framework.azure` (ਪੁਰਾਣੀਆਂ `AzureAI*` ਕਲਾਸਾਂ) ਵੱਲ **`agent_framework.foundry`**
 > (`FoundryChatClient`, `FoundryAgent`). ਪੁਰਾਣੀਆਂ ਉੱਚ-ਪੱਧਰੀ ਹੋਸਟ ਕੀਤੇ-ਟੂਲ ਕਲਾਸਾਂ
 > (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) ਹਟਾ ਦਿੱਤੀਆਂ ਗਈਆਂ; ਹੋਸਟ ਕੀਤੇ
-> ਟੂਲ ਹੁਣ ਬਣਾਏ ਜਾਂਦੇ ਹਨ **ਕਲਾਇੰਟ ਤੋਂ** ਫੈਕਟਰੀ `get_*_tool(...)` ਤਰੀਕਿਆਂ ਰਾਹੀਂ।
+> ਟੂਲ ਹੁਣ ਬਣਾਏ ਜਾਂਦੇ ਹਨ **ਕਲਾਇੰਟ ਤੋਂ** ਰਾਹੀਂ `get_*_tool(...)` ਫੈਕਟਰੀ ਵਿਧੀਆਂ।
 
 ---
 
 ## 1. ਇੰਪੋਰਟ ਅਤੇ ਕਲਾਇੰਟ ਮੈਪਿੰਗ
 
-| ਪੁਰਾਣੇ (ਕੋਰਸ ਦੇ ਨਮੂਨੇ) | ਨਵਾਂ (Microsoft Foundry) |
+| ਪੁਰਾਣੇ (ਕੋਰਸ ਦੇ ਨਮੂਨੇ) | ਨਵੇਂ (Microsoft Foundry) |
 |----------------------|-------------------------|
 | `from agent_framework.azure import AzureAIClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureAIAgentClient` | `from agent_framework.foundry import FoundryChatClient` |
@@ -37,14 +37,14 @@ Microsoft Agent Framework ਪੈਕੇਜਾਂ ਵਿੱਚ **ਜੁਲਾਈ 2
 | `from agent_framework import HostedMCPTool` | `client.get_mcp_tool(...)` |
 | `from agent_framework import HostedFileSearchTool, HostedVectorStoreContent` | `client.get_file_search_tool(vector_store_ids=[...])` |
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
-| `MCPStreamableHTTPTool` (ਕਲਾਇੰਟ-ਸਾਈਡ MCP) | ਬਿਨਾਂ ਬਦਲਾਅ — ਅਜੇ ਵੀ `from agent_framework import MCPStreamableHTTPTool` |
+| `MCPStreamableHTTPTool` (ਕਲਾਇੰਟ-ਪਾਸੇ ਦਾ MCP) | ਅਣਬਦਲਿਆ — ਹਾਲੇ ਵੀ `from agent_framework import MCPStreamableHTTPTool` |
 
-**ਕ੍ਰੈਡੈਂਸ਼ਲ ਪੈਰਾਮੀਟਰ ਦਾ ਨਾਮ ਬਦਲਿਆ ਗਿਆ:** ਪੁਰਾਣੇ ਕਲਾਇੰਟਾਂ ਵਿੱਚ ਸੀ `async_credential=...`;
-`FoundryChatClient` ਵਿੱਚ ਹੈ `credential=...`.
+**ਕ੍ਰੈਡੈਂਸ਼ਲ ਪੈਰਾਮੀਟਰ ਦਾ ਨਾਂ ਬਦਲਿਆ:** ਪੁਰਾਣੇ ਕਲਾਇੰਟ ਲੈਂਦੇ ਸਨ `async_credential=...`;
+`FoundryChatClient` ਲੈਂਦਾ ਹੈ `credential=...`.
 
 ---
 
-## 2. ਪੁਸ਼ਟੀ ਕੀਤੇ ਸਿਗਨੇਚਰ
+## 2. ਤਸਦੀਕ ਕੀਤੇ ਸਿਗਨੇਚਰ
 
 ```python
 FoundryChatClient(
@@ -70,7 +70,7 @@ client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observabi
 
 ---
 
-## 3. ਪਹਿਲਾਂ / ਬਾਅਦ — ਹੋਸਟ ਕੀਤੇ MCP ਟੂਲ ਵਾਲਾ ਇੱਕ ਏਜੰਟ
+## 3. ਪਹਿਲਾਂ / ਬਾਅਦ — ਹੋਸਟ ਕੀਤੇ MCP ਟੂਲ ਵਾਲਾ ਇੱਕੋ ਏਜੰਟ
 
 **ਪਹਿਲਾਂ** (`azure-learning-agent.py`):
 
@@ -111,7 +111,7 @@ agent = client.as_agent(
 
 ---
 
-## 4. ਪਹਿਲਾਂ / ਬਾਅਦ — ਹੋਸਟ ਕੀਤੀ ਫ਼ਾਈਲ ਖੋਜ (ਵੈਕਟਰ ਸਟੋਰ)
+## 4. ਪਹਿਲਾਂ / ਬਾਅਦ — ਹੋਸਟ ਕੀਤੀ ਫਾਈਲ ਖੋਜ (ਵੈਕਟਰ ਸਟੋਰ)
 
 **ਪਹਿਲਾਂ** (`employee-search-agent.py`):
 
@@ -143,7 +143,7 @@ agent = client.as_agent(
 
 ---
 
-## 5. ਅਸਮਕਾਲੀ ਪੈਟਰਨ, ਜਿਸਦੀ ਵਰਤੋਂ ਬੰਦ ਕੀਤੀ ਗਈ ਹੈ
+## 5. ਅਸਮਰਥਿਤ ਅਸਿੰਕ ਪੈਟਰਨ
 
 **ਪਹਿਲਾਂ** (`learning-recommendation-agent.py`):
 
@@ -151,26 +151,26 @@ agent = client.as_agent(
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` ਦੀ ਵਰਤੋਂ ਬੰਦ ਕੀਤੀ ਗਈ ਹੈ। ਹੋਸਟ ਕੀਤੇ `client.get_mcp_tool(...)`
-(ਨੂੰ ਤਰਜੀਹ ਦਿਓ; ਹੱਥੀਂ ਕਨੈਕਟ ਕਰਨ ਦੀ ਲੋੜ ਨਹੀਂ)ਜਾਂ ਜੇ ਤੁਹਾਨੂੰ ਕਲਾਇੰਟ-ਸਾਈਡ ਵਰਤਣਾ ਹੀ ਪਵੇ `MCPStreamableHTTPTool`ਤਾਂ ਇਸਨੂੰ ਲਪੇਟੋ
-ਵਿੱਚ `asyncio.run(...)` ਜਾਂ ਕਿਸੇ `async with` ਸੰਦਰਭ ਵਿੱਚ।
+`asyncio.get_event_loop()` ਅਸਮਰਥਿਤ ਹੈ। ਹੋਸਟ ਕੀਤਾ `client.get_mcp_tool(...)`
+(ਹੱਥੀਂ ਕਨੈਕਟ ਕਰਨ ਦੀ ਲੋੜ ਨਹੀਂ), ਜਾਂ ਜੇ ਤੁਹਾਨੂੰ ਕਲਾਇੰਟ-ਪਾਸੇ ਵਾਲਾ ਵਰਤਣਾ ਹੀ ਪਵੇ `MCPStreamableHTTPTool`, ਤਾਂ ਇਸਨੂੰ ਲਪੇਟੋ
+ਵਿੱਚ `asyncio.run(...)` ਜਾਂ ਇੱਕ `async with` ਕਾਂਟੈਕਸਟ।
 
 ---
 
-## 6. ਮਾਈਗ੍ਰੇਸ਼ਨ ਵੇਲੇ ਉੱਨਤ ਸਤਹਾਂ
+## 6. ਮਾਈਗ੍ਰੇਸ਼ਨ ਦੇ ਸਮੇਂ ਉੱਨਤ ਸਤਹਾਂ
 
 | ਸਮਰੱਥਾ | ਇੰਪੋਰਟ |
 |-----------|--------|
 | **Microsoft Toolbox** | `client.get_toolbox("<name>")`, `from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
 | **Foundry Memory** | `from agent_framework.foundry import FoundryMemoryProvider` |
-| **ਨਿਰੀਖਣਯੋਗਤਾ / ਮੁਲਾਂਕਣ** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
+| **ਨਿਰੀਖਣਯੋਗਤਾ / eval** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
 | **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
 | **ਹੋਸਟ ਕੀਤਾ ਏਜੰਟ ਰਨਟਾਈਮ** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **ਨੋਟ.** ਇਨ੍ਹਾਂ ਕੋਡ ਨਮੂਨਿਆਂ ਦੀ ਉੱਪਰ ਦਿੱਤੇ ਜੁਲਾਈ 2026 ਦੇ ਪੈਕੇਜਾਂ ਦੇ ਮੁਕਾਬਲੇ ਇੰਪੋਰਟ ਅਤੇ ਸਿਗਨੇਚਰ ਪੱਧਰ 'ਤੇ ਪੁਸ਼ਟੀ ਕੀਤੀ ਗਈ ਸੀ।
-> ਸ਼ੁਰੂ ਤੋਂ ਅੰਤ ਤੱਕ ਚਲਾਉਣ ਲਈ Microsoft Foundry ਪ੍ਰੋਜੈਕਟ, ਤੈਨਾਤ ਕੀਤਾ ਹੋਇਆ ਚੈਟ
-> ਮਾਡਲ, ਅਤੇ (ਫ਼ਾਈਲ ਖੋਜ ਲਈ) ਭਰਿਆ ਹੋਇਆ ਵੈਕਟਰ ਸਟੋਰ ਲੋੜੀਂਦਾ ਹੈ।
+> **ਨੋਟ.** ਇਨ੍ਹਾਂ ਸਨਿੱਪਟਾਂ ਦੇ ਇੰਪੋਰਟ ਅਤੇ ਸਿਗਨੇਚਰ ਉੱਪਰ ਦਿੱਤੇ ਜੁਲਾਈ 2026 ਦੇ ਪੈਕੇਜਾਂ ਨਾਲ ਤਸਦੀਕ ਕੀਤੇ ਗਏ ਸਨ।
+> ਸ਼ੁਰੂ ਤੋਂ ਅੰਤ ਤੱਕ ਚਲਾਉਣ ਲਈ Microsoft Foundry ਪ੍ਰੋਜੈਕਟ ਅਤੇ ਤੈਨਾਤ ਕੀਤਾ ਚੈਟ
+> ਮਾਡਲ, ਅਤੇ (ਫਾਈਲ ਖੋਜ ਲਈ) ਭਰਿਆ ਹੋਇਆ ਵੈਕਟਰ ਸਟੋਰ ਲੋੜੀਂਦਾ ਹੈ।
 
 ---
 

@@ -1,15 +1,15 @@
 # Po nasazení
 
-Zkontrolujte, zda je verze vašeho agenta **aktivní** na portálu Foundry, než začnete s
-[backendem ChatKit lekce 4](../README.md#3-start-the-chatkit-backend). Vytvoření verze spustí
+Ověřte, že je vaše verze agenta **aktivní** na portálu Foundry před spuštěním
+[backendu ChatKit pro lekci 4](../README.md#3-start-the-chatkit-backend). Vytvořením verze se spustí
 zřizování; neexistuje samostatný `start` příkaz.
 
-Doporučený `azd` postup nasazuje kód do **existujícího** projektu. Volitelné `infra/`
-Soubory Bicep zřizují pouze registr a skupinu prostředků; **nevytvářejí** projekt Foundry,
-nepřiřazují oprávnění k registru ani nenasazují kód agenta. Nejsou využívány nástrojem `azure.yaml`.
+Doporučený `azd` postup nasadí kód do **existujícího** projektu. Volitelné `infra/`
+soubory Bicep zřizují pouze registr a skupinu prostředků; jejich účelem **není** vytváření projektu Foundry
+ani přiřazování oprávnění k registru ani nasazování kódu agenta. Nepoužívají se pro `azure.yaml`.
 
-Po dokončení odeberte verze trénovacího agenta a všechny obrázky, které jste vytvořili. Odstraňte skupinu prostředků
-pouze pokud byla vyhrazena pro toto cvičení. Neodstraňujte sdílený projekt Foundry, nasazení modelu
+Po dokončení odstraňte verze trénovacího agenta a všechny image, které jste vytvořili. Skupinu prostředků odstraňte
+pouze pokud byla vyhrazena pro toto cvičení. Neodstraňujte sdílený projekt Foundry ani nasazení modelu
 ani vektorové úložiště zaměstnanců.
 
 ---

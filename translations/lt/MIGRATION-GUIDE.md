@@ -1,34 +1,34 @@
-# Perkėlimo vadovas — Microsoft Foundry Agent Framework (2026 m. liepa)
+# Migravimo vadovas — Microsoft Foundry Agent Framework (2026 m. liepa)
 
-Šiame vadove apžvelgiama SDK sąsaja, kuriai iš pradžių buvo parašyti kurso pavyzdžiai
-ir pateikiami atitikmenys Microsoft Agent Framework paketams, naudojamiems **perkelti 2026 m. liepą**. Kiekvienas atitikmuo ir
-toliau pateiktas signatūras tuo metu patikrinome išnagrinėję įdiegtus paketus
+Šiame vadove susiejama SDK sąsaja, pagal kurią iš pradžių buvo parašyti kurso pavyzdžiai
+su Microsoft Agent Framework paketais, naudojamais **2026 m. liepos mėn. migracijai**. Kiekvienas susiejimas ir
+toliau pateiktas parašas tuo metu buvo patikrintas analizuojant įdiegtus paketus
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **SDK momentinė kopija, o ne dabartinė API nuoroda.** Pagrindiniame projekte `requirements.txt` dabar pasirenkamos naujesnės
-> paketų versijos nei šio perkėlimo metu užfiksuotos. Naudokite šį vadovą kurso aplinkoje ir prieš atnaujindami SDK iškvietimus peržiūrėkite
-> dabartinę [Foundry integravimo nuorodą](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
-> ir [modelių teikėjų nuorodą](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
-> „prieš“/„po“ pavyzdžiai toliau yra istoriniai perkėlimo pavyzdžiai.
+> **SDK versijos momentinė kopija, o ne dabartinė API nuoroda.** Šakniniame projekte `requirements.txt` dabar pasirenkamos naujesnės
+> paketų versijos nei užfiksuotos šiame migracijos įraše. Naudokite jį kurso aplinkoje, o prieš atnaujindami SDK iškvietimus
+> peržiūrėkite [dabartinę Foundry integracijos dokumentaciją](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> ir [modelių teikėjų dokumentaciją](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
+> prieš/po ištraukos žemiau yra istoriniai migravimo pavyzdžiai.
 
-Dabartiniam kursui įdiekite komponentų paketus, nurodytus faile [requirements.txt](../../requirements.txt).
-Visų pirma, neperkelkite senojo `client.get_toolbox()` iškvietimo iš toliau pateiktos lentelės:
-naudokite [paleidžiamą „Toolbox“ vartotojo pavyzdį](../../lesson-6-toolbox/toolbox_agent.py).
-Jei jums reikia versijuojamų agentų išteklių, o ne vietinių karkaso agentų, palyginkite
-[išsaugoto raginimo ir valdomo vykdymo aplinkos pavyzdžius](./lesson-2-agent-development/saved-agents/README.md)
-su [priglobta vykdymo aplinka](./lesson-4-agentdeployment/README.md).
+Dabartiniam kursui įdiekite komponentų paketus iš [requirements.txt](../../requirements.txt).
+Visų pirma neperkelkite senojo `client.get_toolbox()` iškvietimo iš toliau pateiktos lentelės:
+naudokite [paleidžiamą Toolbox vartotojo pavyzdį](../../lesson-6-toolbox/toolbox_agent.py).
+Jei naudojate versijuojamus agentų išteklius, o ne vietinius framework agentus, palyginkite
+[išsaugoto raginimo ir valdomo testavimo karkaso pavyzdžius](./lesson-2-agent-development/saved-agents/README.md)
+su [talpinama vykdymo aplinka](./lesson-4-agentdeployment/README.md).
 
 > **Kodėl tai svarbu:** pakeitus prekės ženklą į **Microsoft Foundry**, pasikeitė kliento sąsaja
-> iš `agent_framework.azure` (senųjų `AzureAI*` klasių) į **`agent_framework.foundry`**
-> (`FoundryChatClient`, `FoundryAgent`). Senosios aukščiausio lygmens priglobtų įrankių klasės
-> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) buvo pašalintos; priglobti
-> įrankiai dabar kuriami **iš kliento** naudojant `get_*_tool(...)` gamyklinius metodus.
+> nuo `agent_framework.azure` (senųjų `AzureAI*` klasių) į **`agent_framework.foundry`**
+> (`FoundryChatClient`, `FoundryAgent`). Senos aukščiausio lygmens talpinamų įrankių klasės
+> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) buvo pašalintos; talpinami
+> įrankiai dabar kuriami **iš kliento** naudojant `get_*_tool(...)` gamyklos metodus.
 
 ---
 
-## 1. Importavimo ir kliento atitikmenys
+## 1. Importavimas ir kliento susiejimas
 
-| Seni (kurso pavyzdžiai) | Nauji (Microsoft Foundry) |
+| Senasis (kurso pavyzdžiuose) | Naujasis (Microsoft Foundry) |
 |----------------------|-------------------------|
 | `from agent_framework.azure import AzureAIClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureAIAgentClient` | `from agent_framework.foundry import FoundryChatClient` |
@@ -37,14 +37,14 @@ su [priglobta vykdymo aplinka](./lesson-4-agentdeployment/README.md).
 | `from agent_framework import HostedMCPTool` | `client.get_mcp_tool(...)` |
 | `from agent_framework import HostedFileSearchTool, HostedVectorStoreContent` | `client.get_file_search_tool(vector_store_ids=[...])` |
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
-| `MCPStreamableHTTPTool` (kliento MCP) | nepakitęs — vis dar `from agent_framework import MCPStreamableHTTPTool` |
+| `MCPStreamableHTTPTool` (kliento pusės MCP) | nepakito — vis dar `from agent_framework import MCPStreamableHTTPTool` |
 
 **Pervadintas kredencialo parametras:** senieji klientai priimdavo `async_credential=...`;
 `FoundryChatClient` priima `credential=...`.
 
 ---
 
-## 2. Patikrintos signatūros
+## 2. Patikrinti parašai
 
 ```python
 FoundryChatClient(
@@ -70,7 +70,7 @@ client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observabi
 
 ---
 
-## 3. Prieš / ir po — vienas agentas su priglobtu MCP įrankiu
+## 3. Prieš / po — vienas agentas su talpinamu MCP įrankiu
 
 **Prieš** (`azure-learning-agent.py`):
 
@@ -111,7 +111,7 @@ agent = client.as_agent(
 
 ---
 
-## 4. Prieš / ir po — priglobta failų paieška (vektorių saugykla)
+## 4. Prieš / po — talpinama failų paieška (vektorių saugykla)
 
 **Prieš** (`employee-search-agent.py`):
 
@@ -151,26 +151,26 @@ agent = client.as_agent(
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` nebenaudojamas. Pirmenybę teikite priglobtam `client.get_mcp_tool(...)`
-(nereikia jungtis rankiniu būdu), arba, jei būtina naudoti kliento pusės `MCPStreamableHTTPTool`, apgaubkite jį
+`asyncio.get_event_loop()` nebenaudojama. Pirmenybę teikite talpinamai parinkčiai `client.get_mcp_tool(...)`
+((nereikia jungtis rankiniu būdu)), o jei privalote naudoti kliento pusės `MCPStreamableHTTPTool`, apgaubkite jį
 į `asyncio.run(...)` arba `async with` kontekstą.
 
 ---
 
-## 6. Išplėstinės sąsajos perkėlimo metu
+## 6. Pažangesnės sąsajos migracijos metu
 
 | Galimybė | Importas |
 |-----------|--------|
 | **Microsoft Toolbox** | `client.get_toolbox("<name>")`, `from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
-| **Foundry atmintis** | `from agent_framework.foundry import FoundryMemoryProvider` |
-| **Stebėsena / vertinimas** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
+| **Foundry Memory** | `from agent_framework.foundry import FoundryMemoryProvider` |
+| **Stebimumas / vertinimas** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
 | **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
-| **Priglobtų agentų vykdymo aplinka** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
+| **talpinamų agentų vykdymo aplinka** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **Pastaba.** Šie pavyzdžiai buvo patikrinti pagal importus ir signatūras, naudojant pirmiau nurodytus 2026 m. liepos paketus.
-> Be to, norint atlikti vykdymą nuo pradžios iki galo, reikia Microsoft Foundry projekto, įdiegto pokalbių
-> modelio ir (failų paieškai) užpildytos vektorių saugyklos.
+> **Pastaba.** Šios ištraukos buvo patikrintos pagal importavimo ir parašų atitiktį, naudojant pirmiau nurodytus 2026 m. liepos mėn. paketus.
+> Vykdymui nuo pradžios iki galo taip pat reikia Microsoft Foundry projekto ir įdiegto pokalbių
+> modelio, taip pat (failų paieškai) užpildytos vektorių saugyklos.
 
 ---
 

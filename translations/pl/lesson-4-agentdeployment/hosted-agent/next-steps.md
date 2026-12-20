@@ -1,16 +1,16 @@
 # Po wdrożeniu
 
-Sprawdź, czy wersja Twojego agenta jest **aktywna** w portalu Foundry przed rozpoczęciem
-[backendu ChatKit — lekcja 4](../README.md#3-start-the-chatkit-backend). Utworzenie wersji rozpoczyna
-proces aprowizacji; nie ma osobnego `start` polecenia.
+Sprawdź, czy wersja agenta jest **aktywna** w portalu Foundry przed uruchomieniem
+[backendu ChatKit z lekcji 4](../README.md#3-start-the-chatkit-backend). Utworzenie wersji rozpoczyna
+aprowizację; nie ma osobnego `start` polecenia.
 
 Zalecana `azd` ścieżka wdraża kod do **istniejącego** projektu. Opcjonalne `infra/`
-pliki Bicep tworzą tylko rejestr i grupę zasobów; nie **tworzą** projektu Foundry,
+Pliki Bicep aprowizują tylko rejestr i grupę zasobów; nie **tworzą** projektu Foundry,
 nie przypisują uprawnień do rejestru ani nie wdrażają kodu agenta. Nie są używane przez `azure.yaml`.
 
-Po zakończeniu usuń wersje agenta szkoleniowego oraz wszelkie utworzone obrazy. Usuń grupę
-zasobów tylko wtedy, gdy była przeznaczona wyłącznie do tego ćwiczenia. Nie usuwaj współdzielonego projektu Foundry ani modelu
-wdrożonego ani magazynu wektorowego pracowników.
+Po zakończeniu usuń wersje agenta szkoleniowego i wszelkie utworzone obrazy. Usuń grupę zasobów
+tylko wtedy, gdy była przeznaczona wyłącznie do tego ćwiczenia. Nie usuwaj współdzielonego projektu Foundry, wdrożenia modelu
+ani magazynu wektorowego pracowników.
 
 ---
 

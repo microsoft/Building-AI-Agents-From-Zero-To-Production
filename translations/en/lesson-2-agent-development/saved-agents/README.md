@@ -53,10 +53,3 @@ Look for the file operations in the response trace, not just a claim that a file
 Reading the checklist back as text is different from returning a downloadable file. To return generated files or use a Toolbox, the **agent identity** also needs Foundry User on the project; granting it only to the developer is not enough. This lab needs neither of those capabilities.
 
 When finished, run `azd ai agent delete` in this example's directory. Review the target name at the confirmation prompt; do **not** delete the shared project or resource group. In a script, `--no-prompt` also needs `--force` as explicit consent. See [Use the Copilot harness](https://learn.microsoft.com/azure/foundry/agents/how-to/use-tools-skills-copilot-harness?pivots=azd) for current tool, file, identity and preview limits.
-
----
-
-<!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Disclaimer**:
-This document has been translated using AI translation service [Co-op Translator](https://github.com/Azure/co-op-translator). While we strive for accuracy, please be aware that automated translations may contain errors or inaccuracies. The original document in its native language should be considered the authoritative source. For critical information, professional human translation is recommended. We are not liable for any misunderstandings or misinterpretations arising from the use of this translation.
-<!-- CO-OP TRANSLATOR DISCLAIMER END -->

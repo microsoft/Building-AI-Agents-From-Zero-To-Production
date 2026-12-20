@@ -1,35 +1,35 @@
 # Zaženite isto uvajalno opravilo z dvema izvajalnikoma pozivov Foundry
 
-En [shranjeni agent s pozivom](https://learn.microsoft.com/azure/foundry/agents/concepts/prompt-agents) ima ime in različico v vašem projektu Foundry. Foundry izvaja njegova navodila. To se razlikuje od vzorca DevUI iz lekcije 2, kjer Python orkestrira klice modela, in od [gostovanega agenta iz lekcije 4](../../lesson-4-agentdeployment/README.md), kjer Foundry izvaja **vašo kodo**.
+En [shranjeni agent s pozivom](https://learn.microsoft.com/azure/foundry/agents/concepts/prompt-agents) ima ime in različico v vašem projektu Foundry. Foundry izvaja njegova navodila. To se razlikuje od vzorca DevUI iz 2. lekcije, kjer Python orkestrira klice modela, in od [gostovanega agenta iz 4. lekcije](../../lesson-4-agentdeployment/README.md), kjer Foundry izvaja **vašo kodo**.
 
 | Preizkusite to | Na kaj bodite pozorni |
 | --- | --- |
-| [Privzeti izvajalnik pozivov](../../../../lesson-2-agent-development/saved-agents/prompt_agent.py) | Agent z različico odgovori na vprašanje s kontrolnega seznama. Brez vsebnika, lastne orkestracije ali orodij ogrodja. |
-| [ogrodje Microsoft Copilot (predogled)](../../../../lesson-2-agent-development/saved-agents/managed-harness/azure.yaml) | Še vedno gre za agenta s pozivom. Kontrolni seznam lahko zapiše v svoj upravljani delovni prostor in ga prebere v naslednjem koraku. Za izvajanje ne potrebujete slike Docker ali lokalnega ogrodja. |
+| [Privzeti izvajalnik pozivov](../../../../lesson-2-agent-development/saved-agents/prompt_agent.py) | Agent z določeno različico odgovori na vprašanje s kontrolnega seznama. Brez vsebnika, lastne orkestracije ali orodij ogrodja. |
+| [ogrodje Microsoft Copilot (predogledna različica)](../../../../lesson-2-agent-development/saved-agents/managed-harness/azure.yaml) | Še vedno gre za agenta s pozivom. Kontrolni seznam lahko zapiše v svoje upravljano delovno okolje in ga prebere v naslednjem koraku. Za zagon ne potrebujete slike Docker ali lokalnega ogrodja. |
 
 ## 1. Ustvarite privzetega agenta s pozivom
 
-Namestite [zahteve v korenskem imeniku](../../../../requirements.txt), prijavite se z `az login`, in kopirajte [`.env.example`](../../../../.env.example) v `.env` v korenskem imeniku repozitorija. Nastavite `FOUNDRY_PROJECT_ENDPOINT` in `FOUNDRY_MODEL` na svoj **projektni** končno točko in **ime uvedbe**. Vaša identiteta potrebuje **vlogo Foundry User** dostop do tega projekta.
+Namestite [korenske odvisnosti](../../../../requirements.txt), prijavite se z `az login`, nato pa kopirajte [`.env.example`](../../../../.env.example) v `.env` v korenskem imeniku repozitorija. Nastavite `FOUNDRY_PROJECT_ENDPOINT` in `FOUNDRY_MODEL` na svoj **projekt** končno točko in **ime uvedbe**. Vaša identiteta potrebuje dostop **Foundry User** do tega projekta.
 
-V korenskem imeniku repozitorija zaženite:
+V korenskem imeniku repozitorija:
 
 ```sh
 python lesson-2-agent-development/saved-agents/prompt_agent.py
 ```
 
-Poiščite `Created onboarding-…, version …` čemur sledi neprazen kontrolni seznam. Skript ustvari agenta z enoličnim imenom, začne pogovor, pokliče končno točko Responses agenta ter ob izhodu izbriše pogovor in vzorčnega agenta. SDK-jev `allow_preview=True` omogoča **odjemalca z obsegom agenta**; ne omogoča pa ogrodja Copilot. Ta klic povzroči porabo modela. Če postopek prekinete pred čiščenjem, v Foundry izbrišite samo izpisanega vzorčnega agenta.
+Poiščite `Created onboarding-…, version …` čemur sledi kontrolni seznam, ki ni prazen. Skript ustvari agenta z enoličnim imenom, začne pogovor, pokliče končno točko Responses agenta ter ob izhodu izbriše pogovor in vzorčnega agenta. SDK-jev `allow_preview=True` omogoča **odjemalec, omejen na agenta**; vendar ne omogoča ogrodja Copilot. Ta klic porablja modelne vire. Če postopek prekinete pred čiščenjem, v Foundry izbrišite samo izpisanega vzorčnega agenta.
 
 ## 2. Preizkusite upravljano ogrodje Copilot (javni predogled)
 
-Uporabite **novo ime agenta**: v tem predogledu ogrodja ne morete dodati ali odstraniti s spreminjanjem obstoječe različice agenta. Najprej preverite [podprte regije in modele](https://learn.microsoft.com/azure/foundry/agents/concepts/limits-quotas-regions#microsoft-copilot-harness-preview) Uvedba mora podpirati sklepanje in klice orodij; uvedbe z lastnim modelom niso podprte. Ta predogled nima produkcijske pogodbe SLA.
+Uporabite **novo ime agenta**: med tem predogledom ogrodja ne morete dodati ali odstraniti tako, da spremenite obstoječo različico agenta. Najprej preverite [podprte regije in modele](https://learn.microsoft.com/azure/foundry/agents/concepts/limits-quotas-regions#microsoft-copilot-harness-preview) Končna točka uvedbe mora podpirati sklepanje in klice orodij; uvedbe z lastnim modelom niso podprte. Ta predogled nima produkcijske pogodbe o ravni storitve.
 
-Uporabite **obstoječi učni projekt** in uvedbo modela. Namestite [azd in razširitve Foundry](https://learn.microsoft.com/azure/foundry/agents/how-to/install-cli-foundry-extensions), prijavite se z `azd auth login`in odprite `managed-harness` v terminalu. Za to lupino omogočite predogled:
+Uporabite **obstoječi učni projekt** in uvedbo modela. Namestite [azd in razširitve Foundry](https://learn.microsoft.com/azure/foundry/agents/how-to/install-cli-foundry-extensions), prijavite se z `azd auth login`, nato pa v terminalu odprite `managed-harness` . Za to lupino omogočite predogled:
 
 ```powershell
 $env:AZD_ALPHA_ENABLE_AGENTS_MANAGED_HARNESS = "true"
 ```
 
-V Bashu uporabite `export AZD_ALPHA_ENABLE_AGENTS_MANAGED_HARNESS=true`. Izrecno nastavite okolje azd: ločeno je od repozitorijevega Python `.env`. Spodnje nadomestne oznake zamenjajte z obstoječimi vrednostmi. Če `onboarding-checklist` je že v uporabi, spremenite `name` v `azure.yaml` na novo ime pred uvedbo.
+V Bashu uporabite `export AZD_ALPHA_ENABLE_AGENTS_MANAGED_HARNESS=true`. Izrecno nastavite okolje azd: ločeno je od Pythonovega okolja v repozitoriju `.env`. Spodnje nadomestne vrednosti zamenjajte z obstoječimi. Če je `onboarding-checklist` že v uporabi, spremenite `name` storitve v `azure.yaml` na novo ime pred uvedbo.
 
 ```sh
 azd env new onboarding-lab
@@ -41,18 +41,18 @@ azd deploy
 azd ai agent show --output json
 ```
 
-Preverite objavljeno različico: njena definicija mora vsebovati `kind: prompt`, `harness.type: microsoft_copilot_preview`, v naboru orodij ogrodja pa omogočite samo branje datotek/in pisanje. Primer ne potrebuje lupine, spletnega dostopa, podagentov ali povezave z orodjem.
+Preverite objavljeno različico: njena definicija mora imeti omogočeno `kind: prompt`, `harness.type: microsoft_copilot_preview`, samo branje datotek/pa mora biti edino omogočeno v naboru orodij ogrodja. Primer ne potrebuje lupine, dostopa do spleta, podagentov ali povezave z orodjem.
 
 ```sh
 azd ai agent invoke --new-conversation "Save a two-item first pull request checklist to checklist.md."
 azd ai agent invoke "Read checklist.md back to me."
 ```
 
-V sledi odziva poiščite operacije z datotekami, ne le trditve, da je bila datoteka zapisana. V izhodu SDK so to `function_call` elementi, kot sta `create` in `view`, vsakemu pa sledi `function_call_output`. Drugi korak mora uporabljati **isti pogovor**. Nov pogovor dobi ločen delovni prostor in ne vidi datoteke; to ni trajna shramba dokumentov. V kodi SDK uporabite **agenta** končno točko Responses in pri vsaki zahtevi izrecno navedite pogovor. Končna točka Responses na ravni projekta tu ni ustrezna zamenjava.
+V sledi odziva poiščite operacije z datotekami, ne le trditve, da je bila datoteka zapisana. V izhodu SDK so to `function_call` elementi, kot sta `create` in `view`, vsakemu pa sledi `function_call_output`. Drugi korak mora uporabiti **isti pogovor**. Nov pogovor dobi ločeno delovno okolje in ne more videti datoteke; to ni trajna shramba dokumentov. V kodi SDK uporabite **končno točko Responses agenta** in pri vsaki zahtevi izrecno navedite pogovor. Končna točka Responses na ravni projekta tukaj ni zamenljiva z njo.
 
-Branje kontrolnega seznama nazaj kot besedila se razlikuje od vračanja datoteke za prenos. Za vračanje ustvarjenih datotek ali uporabo orodja Toolbox **identiteta** agenta potrebuje tudi vlogo Foundry User v projektu; dodelitev te vloge samo razvijalcu ne zadostuje. Ta laboratorijska vaja ne potrebuje nobene od teh zmogljivosti.
+Prebrati kontrolni seznam nazaj kot besedilo ni isto kot vrniti datoteko za prenos. Za vračanje ustvarjenih datotek ali uporabo orodja Toolbox **identiteta agenta** potrebuje tudi vlogo Foundry User v projektu; če jo dodelite samo razvijalcu, to ne zadostuje. Ta laboratorijska vaja ne potrebuje nobene od teh zmožnosti.
 
-Ko končate, zaženite `azd ai agent delete` v imeniku tega primera. V pozivu za potrditev preverite ciljno ime; nikakor **ne** izbrišite projekta ali skupine virov v skupni rabi. V skriptu `--no-prompt` mora biti tudi `--force` izrecno soglasje. Glejte [Uporaba ogrodja Copilot](https://learn.microsoft.com/azure/foundry/agents/how-to/use-tools-skills-copilot-harness?pivots=azd) za trenutne omejitve orodij, datotek, identitete in predogleda.
+Ko končate, zaženite `azd ai agent delete` v imeniku tega primera. V pozivu za potrditev preverite ciljno ime; tega **ne** izbrišite projekta ali skupine virov v skupni rabi. V skriptu `--no-prompt` potrebuje tudi `--force` kot izrecno soglasje. Oglejte si [Uporaba ogrodja Copilot](https://learn.microsoft.com/azure/foundry/agents/how-to/use-tools-skills-copilot-harness?pivots=azd) za aktualne omejitve orodij, datotek, identitet in predogleda.
 
 ---
 

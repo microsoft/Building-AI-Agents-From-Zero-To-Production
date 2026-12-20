@@ -1,35 +1,35 @@
-# Spustite rovnakú úlohu pri úvodnom nastavení s dvoma prostrediami Foundry na vykonávanie výziev
+# Spustite tú istú úlohu úvodného nastavenia s dvoma prostrediami na spúšťanie promptov Foundry
 
-Jeden [uložený agent výziev](https://learn.microsoft.com/azure/foundry/agents/concepts/prompt-agents) má názov a verziu vo vašom projekte Foundry. Foundry vykonáva jeho pokyny. To sa líši od ukážky DevUI z lekcie 2, kde Python orchestruje volania modelu, a od [agenta hostovaného v lekcii 4](../../lesson-4-agentdeployment/README.md), kde Foundry spúšťa **váš kód**.
+Agent [s uloženým promptom](https://learn.microsoft.com/azure/foundry/agents/concepts/prompt-agents) má názov a verziu vo vašom projekte Foundry. Foundry vykonáva jeho pokyny. To sa líši od ukážky DevUI z lekcie 2, kde volania modelu orchestruje Python, a od [agenta hostovaného v lekcii 4](../../lesson-4-agentdeployment/README.md), kde Foundry spúšťa **váš kód**.
 
-| Vyskúšajte toto | Čo sledovať |
+| Vyskúšajte | Na čo sa zamerať |
 | --- | --- |
-| [Predvolené prostredie na vykonávanie výziev](../../../../lesson-2-agent-development/saved-agents/prompt_agent.py) | Verziovaný agent odpovie na otázku z kontrolného zoznamu. Netreba kontajner, vlastnú orchestráciu ani nástroje harness. |
-| [Harness Microsoft Copilot (verejná ukážka)](../../../../lesson-2-agent-development/saved-agents/managed-harness/azure.yaml) | Stále ide o agenta výziev. Môže zapísať kontrolný zoznam do svojho spravovaného pracovného priestoru a prečítať ho v ďalšom ťahu. Netreba spúšťať obraz Dockeru ani lokálny harness. |
+| [Predvolené prostredie na spúšťanie promptov](../../../../lesson-2-agent-development/saved-agents/prompt_agent.py) | Agent s verziou odpovedá na otázku z kontrolného zoznamu. Bez kontajnera, vlastnej orchestrácie alebo nástrojov harnessu. |
+| [Microsoft Copilot harness (verejná ukážka)](../../../../lesson-2-agent-development/saved-agents/managed-harness/azure.yaml) | Stále ide o agenta promptu. Môže zapísať kontrolný zoznam do spravovaného pracovného priestoru a prečítať ho v nasledujúcom ťahu. Na spustenie nie je potrebný obraz Dockeru ani lokálny harness. |
 
-## 1. Vytvorte predvoleného agenta výziev
+## 1. Vytvorenie predvoleného agenta promptu
 
-Nainštalujte [požiadavky v koreňovom adresári](../../../../requirements.txt), prihláste sa pomocou `az login`a skopírujte [`.env.example`](../../../../.env.example) do `.env` v koreňovom adresári repozitára. Nastavte `FOUNDRY_PROJECT_ENDPOINT` a `FOUNDRY_MODEL` na svoj **projekt** koncový bod a **názov nasadenia**. Vaša identita potrebuje **Foundry User** prístup k tomuto projektu.
+Nainštalujte [závislosti z koreňového adresára](../../../../requirements.txt), prihláste sa pomocou `az login`a skopírujte [`.env.example`](../../../../.env.example) do `.env` v koreňovom adresári repozitára. Nastavte `FOUNDRY_PROJECT_ENDPOINT` a `FOUNDRY_MODEL` na svoj **projekt** koncový bod a **názov nasadenia**. Vaša identita potrebuje **Foundry User** prístup k tomuto projektu.
 
-Vykonajte z koreňového adresára repozitára:
+V koreňovom adresári repozitára spustite:
 
 ```sh
 python lesson-2-agent-development/saved-agents/prompt_agent.py
 ```
 
-Hľadajte `Created onboarding-…, version …` a za ním neprázdny kontrolný zoznam. Skript vytvorí agenta s jedinečným názvom, spustí konverzáciu, zavolá koncový bod Responses agenta a pri ukončení odstráni konverzáciu aj ukážkového agenta. SDK `allow_preview=True` aktivuje **klienta v rozsahu agenta**; neaktivuje však harness Copilot. Toto volanie spotrebúva zdroje modelu. Ak proces prerušíte pred vyčistením, odstráňte vo Foundry iba vypísaného ukážkového agenta.
+Očakávajte `Created onboarding-…, version …` a za ním neprázdny kontrolný zoznam. Skript vytvorí agenta s jedinečným názvom, začne konverzáciu, zavolá koncový bod Responses agenta a pri ukončení odstráni konverzáciu aj ukážkového agenta. SDK `allow_preview=True` umožňuje **klienta s obmedzením na agenta**; ; neumožňuje však Copilot harness. Toto volanie spotrebúva modelové zdroje. Ak proces prerušíte pred vyčistením, odstráňte vo Foundry iba vypísaného ukážkového agenta.
 
-## 2. Vyskúšajte spravovaný harness Copilot (verejná ukážka)
+## 2. Vyskúšanie spravovaného Copilot harnessu (verejná ukážka)
 
-Použite **nový názov agenta**: počas tejto ukážky nemôžete pridať ani odstrániť harness zmenou existujúcej verzie agenta. Najprv skontrolujte [podporované oblasti a modely](https://learn.microsoft.com/azure/foundry/agents/concepts/limits-quotas-regions#microsoft-copilot-harness-preview) . Nasadenie musí podporovať uvažovanie a volanie nástrojov; nasadenia modelov typu bring-your-own-model nie sú podporované. Táto ukážka nemá produkčnú zmluvu SLA.
+Použite **nový názov agenta**: počas tejto ukážky nemôžete pridať ani odstrániť harness zmenou existujúcej verzie agenta. Najprv skontrolujte [podporované oblasti a modely](https://learn.microsoft.com/azure/foundry/agents/concepts/limits-quotas-regions#microsoft-copilot-harness-preview) Nasadenie musí podporovať uvažovanie a volanie nástrojov; nasadenia s vlastným modelom nie sú podporované. Táto ukážka nemá produkčnú SLA.
 
-Použite **existujúci výučbový projekt** a nasadenie modelu. Nainštalujte [azd a rozšírenia Foundry](https://learn.microsoft.com/azure/foundry/agents/how-to/install-cli-foundry-extensions), prihláste sa pomocou `azd auth login`a otvorte `managed-harness` v termináli. V danom prostredí shellu povoľte ukážkovú funkciu:
+Použite **existujúci vzdelávací projekt** a nasadenie modelu. Nainštalujte [azd a rozšírenia Foundry](https://learn.microsoft.com/azure/foundry/agents/how-to/install-cli-foundry-extensions), prihláste sa pomocou `azd auth login`, a otvorte `managed-harness` v termináli. Povoľte ukážkovú funkciu pre túto shellovú reláciu:
 
 ```powershell
 $env:AZD_ALPHA_ENABLE_AGENTS_MANAGED_HARNESS = "true"
 ```
 
-V Bash použite `export AZD_ALPHA_ENABLE_AGENTS_MANAGED_HARNESS=true`. Explicitne nastavte prostredie azd: je oddelené od Pythonu v repozitári `.env`. Nahraďte nižšie uvedené zástupné symboly svojimi existujúcimi hodnotami. Ak sa už používa `onboarding-checklist` , zmeňte `name` služby v `azure.yaml` na nový názov pred nasadením.
+V Bash použite `export AZD_ALPHA_ENABLE_AGENTS_MANAGED_HARNESS=true`. Explicitne nastavte prostredie azd: je oddelené od Pythonu v repozitári `.env`. Nižšie uvedené zástupné hodnoty nahraďte svojimi existujúcimi hodnotami. Ak `onboarding-checklist` sa už používa, zmeňte `name` služby v `azure.yaml` na nový názov pred nasadením.
 
 ```sh
 azd env new onboarding-lab
@@ -41,18 +41,18 @@ azd deploy
 azd ai agent show --output json
 ```
 
-Skontrolujte publikovanú verziu: jej definícia by mala obsahovať `kind: prompt`, `harness.type: microsoft_copilot_preview`a mať povolené iba čítanie súborov/a zápis súborov v sade nástrojov harness. Ukážka nepotrebuje shell, prístup na web, podagentov ani pripojenie k nástroju.
+Skontrolujte publikovanú verziu: jej definícia by mala obsahovať `kind: prompt`, `harness.type: microsoft_copilot_preview`, a mať povolené iba čítanie súborov/a zápis v sade nástrojov harnessu. Príklad nepotrebuje shell, webový prístup, podagentov ani pripojenie k nástroju.
 
 ```sh
 azd ai agent invoke --new-conversation "Save a two-item first pull request checklist to checklist.md."
 azd ai agent invoke "Read checklist.md back to me."
 ```
 
-V trasovaní odpovede hľadajte operácie so súbormi, nielen tvrdenie, že bol súbor zapísaný. Vo výstupe SDK sú to `function_call` položky, napríklad `create` a `view`, za každou nasleduje `function_call_output`. Druhý ťah musí používať **tú istú konverzáciu**. Nová konverzácia dostane samostatný pracovný priestor a nemôže vidieť súbor; nejde o trvalé úložisko dokumentov. V kóde SDK použite **koncový bod Responses** agenta a pri každej požiadavke explicitne zadajte konverzáciu. Koncový bod Responses na úrovni projektu tu nie je zameniteľný.
+Sledujte operácie so súbormi v stope odpovede, nielen tvrdenie, že súbor bol zapísaný. Vo výstupe SDK ide o `function_call` položky, ako sú `create` a `view`, za ktorými nasleduje `function_call_output`. Druhý ťah musí používať tú istú **konverzáciu**. Nová konverzácia dostane samostatný pracovný priestor a súbor nevidí; nejde o trvalé úložisko dokumentov. V kóde SDK použite **agenta** koncový bod Responses a explicitnú konverzáciu pri každej požiadavke. Koncový bod Responses na úrovni projektu tu nie je zameniteľný.
 
-Prečítanie kontrolného zoznamu späť ako textu sa líši od vrátenia súboru na stiahnutie. Ak chcete vrátiť vygenerované súbory alebo použiť Toolbox, **identita agenta** tiež potrebuje rolu Foundry User v projekte; udeliť ju iba vývojárovi nestačí. Toto laboratórne cvičenie nepotrebuje ani jednu z týchto možností.
+Prečítanie kontrolného zoznamu späť ako textu sa líši od vrátenia súboru na stiahnutie. Ak chcete vracať vygenerované súbory alebo používať Toolbox, **identita agenta** tiež potrebuje Foundry User v projekte; udelenie prístupu iba vývojárovi nestačí. Tento praktický postup nepotrebuje ani jednu z týchto možností.
 
-Po dokončení spustite `azd ai agent delete` v adresári tejto ukážky. Skontrolujte cieľový názov vo výzve na potvrdenie; **ne** odstraňujte zdieľaný projekt ani skupinu prostriedkov. V skripte `--no-prompt` potrebuje aj `--force` ako výslovný súhlas. Pozrite si [Používanie harness Copilot](https://learn.microsoft.com/azure/foundry/agents/how-to/use-tools-skills-copilot-harness?pivots=azd) aktuálne obmedzenia týkajúce sa nástrojov, súborov, identity a ukážkovej verzie.
+Po dokončení spustite `azd ai agent delete` v adresári tohto príkladu. Vo výzve na potvrdenie skontrolujte názov cieľa; nikdy **ne** odstraňujte zdieľaný projekt ani skupinu prostriedkov. V skripte `--no-prompt` tiež vyžaduje `--force` ako výslovný súhlas. Pozrite si [Používanie Copilot harnessu](https://learn.microsoft.com/azure/foundry/agents/how-to/use-tools-skills-copilot-harness?pivots=azd) aktuálne obmedzenia nástrojov, súborov, identity a ukážkovej verzie.
 
 ---
 

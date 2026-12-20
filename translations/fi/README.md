@@ -7,11 +7,11 @@
 #### Käännöksiä ylläpitää [Co-op Translator](https://github.com/Azure/co-op-translator)
 
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE START -->
-[Arabia](../ar/README.md) | [Bengali](../bn/README.md) | [Bulgaria](../bg/README.md) | [Burma (Myanmar)](../my/README.md) | [Kiina (Yksinkertaistettu)](../zh-CN/README.md) | [Kiina (Perinteinen, Hongkong)](../zh-HK/README.md) | [Kiina (Perinteinen, Macao)](../zh-MO/README.md) | [Kiina (Perinteinen, Taiwan)](../zh-TW/README.md) | [Kroatia](../hr/README.md) | [Tšekki](../cs/README.md) | [Tanska](../da/README.md) | [Hollanti](../nl/README.md) | [Viro](../et/README.md) | [Suomi](./README.md) | [Ranska](../fr/README.md) | [Saksa](../de/README.md) | [Kreikka](../el/README.md) | [Heprea](../he/README.md) | [Hindi](../hi/README.md) | [Unkari](../hu/README.md) | [Indonesia](../id/README.md) | [Italia](../it/README.md) | [Japani](../ja/README.md) | [Kannada](../kn/README.md) | [Khmer](../km/README.md) | [Korea](../ko/README.md) | [Liettua](../lt/README.md) | [Malaiji](../ms/README.md) | [Malayalam](../ml/README.md) | [Marathi](../mr/README.md) | [Nepali](../ne/README.md) | [Nigerian pidgin](../pcm/README.md) | [Norja](../no/README.md) | [Persia (Farsi)](../fa/README.md) | [Puola](../pl/README.md) | [Portugali (Brasilia)](../pt-BR/README.md) | [Portugali (Portugali)](../pt-PT/README.md) | [Punjabi (Gurmukhi)](../pa/README.md) | [Romania](../ro/README.md) | [Venäjä](../ru/README.md) | [Serbia (Kyrillinen)](../sr/README.md) | [Slovakia](../sk/README.md) | [Slovenia](../sl/README.md) | [Espanja](../es/README.md) | [Swahili](../sw/README.md) | [Ruotsi](../sv/README.md) | [Tagalog (Filipino)](../tl/README.md) | [Tamili](../ta/README.md) | [Telugu](../te/README.md) | [Thai](../th/README.md) | [Turkki](../tr/README.md) | [Ukraina](../uk/README.md) | [Urdu](../ur/README.md) | [Vietnam](../vi/README.md)
+[arabia](../ar/README.md) | [bengali](../bn/README.md) | [bulgaria](../bg/README.md) | [burma (Myanmar)](../my/README.md) | [kiina (yksinkertaistettu)](../zh-CN/README.md) | [kiina (perinteinen, Hongkong)](../zh-HK/README.md) | [kiina (perinteinen, Macao)](../zh-MO/README.md) | [kiina (perinteinen, Taiwan)](../zh-TW/README.md) | [kroatia](../hr/README.md) | [tšekki](../cs/README.md) | [tanska](../da/README.md) | [hollanti](../nl/README.md) | [viro](../et/README.md) | [suomi](./README.md) | [ranska](../fr/README.md) | [saksa](../de/README.md) | [kreikka](../el/README.md) | [heprea](../he/README.md) | [hindi](../hi/README.md) | [unkari](../hu/README.md) | [indonesia](../id/README.md) | [italia](../it/README.md) | [japani](../ja/README.md) | [kannada](../kn/README.md) | [khmer](../km/README.md) | [korea](../ko/README.md) | [liettua](../lt/README.md) | [malaiji](../ms/README.md) | [malajalam](../ml/README.md) | [marathi](../mr/README.md) | [nepali](../ne/README.md) | [nigerialainen pidgin](../pcm/README.md) | [norja](../no/README.md) | [persia (farsi)](../fa/README.md) | [puola](../pl/README.md) | [portugali (Brasilia)](../pt-BR/README.md) | [portugali (Portugali)](../pt-PT/README.md) | [punjabi (gurmukhi)](../pa/README.md) | [romania](../ro/README.md) | [venäjä](../ru/README.md) | [serbia (kyrillinen)](../sr/README.md) | [slovakki](../sk/README.md) | [sloveeni](../sl/README.md) | [espanja](../es/README.md) | [swahili](../sw/README.md) | [ruotsi](../sv/README.md) | [tagalog (filipino)](../tl/README.md) | [tamili](../ta/README.md) | [telugu](../te/README.md) | [thai](../th/README.md) | [turkki](../tr/README.md) | [ukraina](../uk/README.md) | [urdu](../ur/README.md) | [vietnam](../vi/README.md)
 
-> **Kloonaa paikallisesti?**
+> **Kloonaa mieluummin paikallisesti?**
 >
-> Tämä tietovarasto sisältää yli 50 kielikäännöstä, mikä kasvattaa latauskokoa huomattavasti. Jos haluat kloonata tietovaraston ilman käännöksiä, käytä sparse checkoutia:
+> Tässä repositoriossa on yli 50 käännöstä, mikä kasvattaa latauskokoa huomattavasti. Voit kloonata repositorion ilman käännöksiä käyttämällä osittaista uloskuittausta:
 >
 > **Bash / macOS / Linux:**
 > ```bash
@@ -27,16 +27,16 @@
 > git sparse-checkout set --no-cone "/*" "!translations" "!translated_images"
 > ```
 >
-> Näin saat kaiken kurssin suorittamiseen tarvittavan huomattavasti nopeammalla latauksella.
+> Näin saat kaiken, mitä tarvitset kurssin suorittamiseen, ja lataus on paljon nopeampi.
 <!-- CO-OP TRANSLATOR LANGUAGES TABLE END -->
 
 ## Kurssi tekoälyagenttien kehityksen elinkaaren perusteista
 
-[![GitHub-lisenssi](https://img.shields.io/github/license/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](./LICENSE)
+[![GitHub-lisenssi](https://img.shields.io/github/license/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](../../LICENSE)
 [![GitHub-avustajat](https://img.shields.io/github/contributors/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/graphs/contributors/?WT.mc_id=academic-105485-koreyst)
 [![GitHub-ongelmat](https://img.shields.io/github/issues/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/issues/?WT.mc_id=academic-105485-koreyst)
-[![GitHubin pull-pyynnöt](https://img.shields.io/github/issues-pr/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/pulls/?WT.mc_id=academic-105485-koreyst)
-[![PR:t tervetulleita](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com?WT.mc_id=academic-105485-koreyst)
+[![GitHub-pull-pyynnöt](https://img.shields.io/github/issues-pr/microsoft/Building-AI-Agents-From-Zero-To-Production.svg)](https://GitHub.com/microsoft/Building-AI-Agents-From-Zero-To-Production/pulls/?WT.mc_id=academic-105485-koreyst)
+[![Pull-pyynnöt tervetulleita](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com?WT.mc_id=academic-105485-koreyst)
 
 [Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6)
 
@@ -44,126 +44,134 @@
 
 Kurssi sisältää oppitunteja tekoälyagenttien rakentamisen ja käyttöönoton perusteista.
 
-Jokainen oppitunti rakentuu edellisen pohjalle, joten suosittelemme aloittamaan alusta ja etenemään loppuun asti.
+Jokainen oppitunti rakentuu edellisen päälle, joten suosittelemme aloittamaan alusta ja etenemään kurssin loppuun.
 
-Jos haluat tutustua tekoälyagentteihin liittyviin aiheisiin tarkemmin, tutustu [AI Agents For Beginners -kurssiin](https://aka.ms/ai-agents-beginners).
+Jos haluat tutustua tekoälyagentteihin liittyviin aiheisiin tarkemmin, voit katsoa [Tekoälyagentit aloittelijoille -kurssin](https://aka.ms/ai-agents-beginners).
 
 ### Tutustu muihin oppijoihin ja saat vastauksia kysymyksiisi
 
-Jos jäät jumiin tai sinulla on kysyttävää tekoälyagenttien rakentamisesta, liity tätä varten perustettuun Discord-kanavaamme palvelimella [Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6).
+Jos jäät jumiin tai sinulla on kysyttävää tekoälyagenttien rakentamisesta, liity tätä varten perustettuun Discord-kanavaamme osoitteessa [Microsoft Foundry Discord](https://discord.gg/Kuaw3ktsu6).
 
-### Mitä tarvitset
+<a id="what-you-need"></a>
 
-Oppitunneilla 1 ja 5 keskitytään suunnitteluun ja tuotantoon liittyviin päätöksiin. Muissa oppitunneissa on suoritettavia esimerkkejä. Voit [tehdä tästä tietovarastosta haaran](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/fork) luodaksesi oman kopiosi.
+### Tarvittavat välineet
+
+Oppitunnit 1 ja 5 käsittelevät suunnitteluun ja tuotantoon liittyviä päätöksiä. Muissa oppitunneissa on suoritettavia esimerkkejä. Voit [tehdä tästä repositoriosta haaran](https://github.com/microsoft/Building-AI-Agents-From-Zero-To-Production/fork) luodaksesi oman kopiosi.
 
 Tällä kurssilla käytetään tällä hetkellä seuraavia:
 
 - [Microsoft Agent Framework (MAF)](https://learn.microsoft.com/agent-framework/overview/)
-- [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) — projekti, jossa on käyttöönotettu **GPT-5-sarjan** malli (esimerkiksi `gpt-5.1`). Älä **missään tapauksessa** käytä käytöstä poistettua GPT-4o- tai / GPT-4.1-mallia.
-- [Azure CLI](https://learn.microsoft.com/cli/azure/authenticate-azure-cli?view=azure-cli-latest) — kirjaudu sisään komennolla `az login` ennen minkään esimerkin suorittamista
+- [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) — projekti, johon on otettu käyttöön **GPT-5-sarjan** malli (esimerkiksi `gpt-5.1`). Älä **käytä** käytöstä poistettuja GPT-4o- tai / GPT-4.1-malleja.
+- [Azure CLI](https://learn.microsoft.com/cli/azure/authenticate-azure-cli?view=azure-cli-latest) — kirjaudu sisään komennolla `az login` ennen esimerkkien suorittamista
 - **Python 3.12 tai uudempi**
 
-Varmista ennen aloittamista, että sinulla on näiden palveluiden käyttöoikeus.
+Varmista ennen aloittamista, että sinulla on pääsy näihin palveluihin.
 
-**Mallien elinkaari:** Foundry-mallien käytöstäpoisto noudattaa julkaistua aikataulua. Microsoft Learnin 10. joulukuuta 2026 julkaisemien tietojen mukaan `gpt-5-codex` (koodausagentin mallin) poistuvan käytöstä **17. maaliskuuta 2027** ja `gpt-5.1` myös **13. heinäkuuta 2027**; uudemmat GPT-5- ja GPT-6-mallit ovat yleisesti saatavilla. Useimmat tekstipohjaisten agenttien esimerkit lukevat käyttöönoton nimen ympäristömuuttujasta, kuten `FOUNDRY_MODEL`, `FOUNDRY_CODING_MODEL` tai `MODEL_DEPLOYMENT`; jotkin edellyttävät sitä, kun taas toisissa on oletusarvo. Jos haluat siirtyä uudempaan malliin, ota se käyttöön ja muuta esimerkin muuttujaa tai tallennetun agentin määritystä. Joissakin manifesteissa malli määritetään suoraan, kuten oppitunnin 8 `azure.yaml`. Tarkista [mallien käytöstäpoistoaikataulu](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule) ennen aloittamista. Viikoittainen CI-tarkistus varoittaa, kun jokin tällä kurssilla mainittu malli lähestyy käytöstäpoistoa.
+**Mallien elinkaari:** Foundry-mallien käytöstä poistamisesta ilmoitetaan julkaistun aikataulun mukaisesti. Microsoft Learnin 10. joulukuuta 2026 tilanteen mukaan `gpt-5-codex` (koodausagentin malli) poistuu käytöstä **17. maaliskuuta 2027** ja `gpt-5.1` 13. heinäkuuta 2027 **mennessä**; uudemmat GPT-5- ja GPT-6-mallit ovat yleisesti saatavilla. Useimmat tekstipohjaisten agenttien esimerkit lukevat käyttöönoton nimen ympäristömuuttujasta, kuten `FOUNDRY_MODEL`, `FOUNDRY_CODING_MODEL` tai `MODEL_DEPLOYMENT`; joissakin se on pakollinen, kun taas toisissa on oletusarvo. Jos haluat siirtyä uudempaan malliin, ota se käyttöön ja muuta esimerkin muuttujaa tai tallennettua agenttimääritystä. Joissakin luettelotiedostoissa malli määritetään suoraan, esimerkiksi oppitunnin 8 tiedostossa `azure.yaml`. Tarkista [mallien käytöstäpoiston aikataulu](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule) ennen aloittamista. Viikoittainen CI-tarkistus varoittaa, kun tällä kurssilla mainittu malli lähestyy käytöstäpoistoa.
 
-### Kehitä kontissa
+### Kehitä säilössä
 
-Tämä [devcontainer-määritys](../../.devcontainer/devcontainer.json) tarjoaa Python 3.12:n,
-Node.js 22:n, Azure CLI:n ja Azure Developer CLI:n (`azd`)sekä Docker CLI:n ja Python- ja Bicep-
-laajennukset VS Codeen. Se toimii myös GitHub Codespacesissa.
+Säilön [devcontainer-määritys](../../.devcontainer/devcontainer.json) käyttää julkista
+`mcr.microsoft.com/devcontainers/python:3-3.12-bookworm` näköistiedostoa ja sisältää Python 3.12:n,
+Node.js 22:n, Azure CLI:n, Azure Developer CLI:n (`azd`), Docker CLI:n sekä Python- ja Bicep-
+laajennukset VS Codea varten. Se toimii myös GitHub Codespacesissa. Etuliite `3-` kiinnittää
+näköistiedoston pääversion; `3.12` kiinnittää Pythonin kurssin CI:ssä käytettyyn versioon.
+Säilön käyttöönotto ei edellytä yksityistä rekisteriä tai Azureen kirjautumista.
 
-1. Asenna paikallista kehitystä varten Docker Desktop (tai muu Docker-yhteensopiva suoritusympäristö) sekä VS Coden **Dev Containers** -laajennus ja käynnistä sitten Docker.
-2. Avaa tämä tietovarasto VS Codessa ja suorita **Dev Containers: Reopen in Container** komentopaletista tai luo tietovarastolle Codespace.
-3. Odota, että määritys asentaa juurihakemiston Python-riippuvuudet tiedostoon `/home/vscode/.venvs/course`, joka valitaan automaattisesti Pythonille ja uusille terminaaleille. Älä aktivoi isäntäkäyttöjärjestelmääsi luotua virtuaaliympäristöä.
-4. Luo juureen `.env` tiedostosta [`.env.example`](../../.env.example)säilyttäen mahdolliset olemassa olevat arvot, ja täytä Microsoft Foundry -projektisi ja mallisi asetukset.
-5. Kirjaudu konttiterminaalissa sisään komennolla `az login --use-device-code`. Käyttöönottoa käsittelevillä oppitunneilla suorita myös `azd auth login --use-device-code`.
+1. Paikallista kehitystä varten asenna Docker Desktop (tai muu Docker-yhteensopiva suoritusalusta) sekä VS Coden **Dev Containers -** laajennus ja käynnistä sitten Docker.
+2. Avaa tämä repositorio VS Codessa ja suorita komento **Dev Containers: Reopen in Container** komentovalikosta tai luo repositoriolle Codespace.
+3. Odota, että asetukset asentavat juurihakemiston Python-riippuvuudet tiedostosta `/home/vscode/.venvs/course`, joka valitaan automaattisesti Pythonia ja uusia päätteitä varten. Älä aktivoi isäntäkäyttöjärjestelmässä luotua virtuaaliympäristöä.
+4. Luo juurihakemistoon `.env` tiedostosta [`.env.example`](../../.env.example)säilyttäen olemassa olevat arvot, ja täytä Microsoft Foundry -projektisi ja mallisi asetukset.
+5. Kirjaudu säilön päätteessä sisään komennolla `az login --use-device-code`. Suorita käyttöönottoa käsitteleviä oppitunteja varten myös `azd auth login --use-device-code`.
 
-Suorita esimerkit oppitunnin ohjeiden mukaisesti. DevUI:n portit **8090-8096**, A2A:n
-palvelimen portti **9000**, sekä ChatKitin portit **3000** ja **8001** välitetään automaattisesti.
-Kontin määrityksen aikana ei käynnistetä agentteja eikä luoda Azure-resursseja.
+Suorita esimerkit oppituntien ohjeiden mukaisesti. DevUI:n portit **8090-8096**, A2A:n
+palvelimen portti **9000**, ja ChatKitin portit **3000** sekä **8001** välitetään automaattisesti.
+Säilön asetusten aikana ei käynnistetä agentteja eikä luoda Azure-resursseja.
 
-Oppitunti 4 vaatii lisäksi backend-, isännöityjen agenttien ja frontendin riippuvuuksia. Noudata sen
-[määritysohjeita](./lesson-4-agentdeployment/README.md)ja käytä erillisiä
+Oppitunti 4 edellyttää lisäksi taustajärjestelmän, isännöidyn agentin ja käyttöliittymän riippuvuuksia. Noudata sen
+[asennusohjeita](./lesson-4-agentdeployment/README.md)käyttäen erillisiä
 virtuaaliympäristöjä sen Python-komponenteille, jotta kukin käyttää omia riippuvuuksiaan.
-Asenna frontend-paketit komennolla `npm ci`
-sen frontend-hakemistosta.
+Asenna käyttöliittymän paketit komennolla `npm ci`
+sen käyttöliittymähakemistosta.
 
-Kehityskontin Python 3.12:lla voi suorittaa kurssin esimerkit ja ChatKitin. Itse
-isännöityä suoritusympäristöä varten käytä sen Python 3.13 -Dockerfilea tai oppitunnin `azd` lähdekoodin
-käyttöönottoa; molemmissa suoritusympäristö valitaan kehityskontista riippumatta.
+Kehityssäilön Python 3.12:lla voi suorittaa kurssin esimerkkejä ja ChatKitia. Itse
+isännöityyn suoritusympäristöön tarvitaan sen Python 3.13 -Dockerfile tai oppitunnin `azd` lähdekoodin
+käyttöönotto; molemmissa suoritusympäristö määritetään kehityssäilöstä riippumatta.
 
-Kun käytät selainpohjaista GitHub Codespacesia, käynnistä frontend kyseisestä hakemistosta
-sallimalla sen välitetty isäntänimi nimenomaisesti suorittamalla
+Kun käytät selainpohjaista GitHub Codespacesia, käynnistä käyttöliittymä kyseisestä hakemistosta
+ja salli välitetty isäntänimi nimenomaisesti komennolla
 `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS="${CODESPACE_NAME}-3000.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}" npm run dev`.
 
-Kontti voi käyttää isännän Docker-daemonia oppitunnin 4 kuvien rakentamiseen. Avaa siinä vain
-luotettuja tietovarastoja, sillä Docker-käyttöoikeus antaa hallinnan isännän daemonin toimintaan.
-Azure-tunnistetietoja ei liitetä isännältä; kirjaudu kontissa uudelleen sisään
-sen uudelleenrakentamisen jälkeen. Olemassa olevia `.env` tiedostoja ei koskaan ylikirjoiteta kontin määrityksen aikana.
+Säilö voi käyttää isännän Docker-daemonia oppitunnin 4 näköistiedostojen muodostamiseen. Avaa vain
+luotettuja repositorioita, sillä Docker-käyttöoikeus antaa hallinnan isännän daemonia koskien.
+Azure-tunnistetietoja ei liitetä isännästä säilöön; kirjaudu uudelleen sisään säilössä
+sen uudelleenluomisen `.env` jälkeen. Säilön asetukset eivät koskaan korvaa olemassa olevia tiedostoja.
 
-> **💰 Kustannukset ja siivous.** Käytännön oppitunneilla luodaan oikeita Azure-resursseja — Microsoft Foundry
-> -projekti, mallin käyttöönotto, vektoritietovarasto sekä (oppitunneilla 4–6) isännöidyt agentit ja työkalupakit.
-> Näistä voi aiheutua kustannuksia niin kauan kuin ne ovat olemassa. Kun saat oppitunnin — tai kurssin — valmiiksi, poista
-> resurssit, joita et enää tarvitse. Helpoin tapa on sijoittaa kaikki erilliseen resurssi-
+> **💰 💰 Kustannukset ja siivous.** Käytännön oppitunnit luovat oikeita Azure-resursseja — Microsoft Foundry -
+> projektin, mallin käyttöönoton, vektorisäilön sekä (oppitunneilla 4–6) isännöityjä agentteja ja työkalupaketteja.
+> Näistä voi aiheutua kustannuksia niin kauan kuin ne ovat olemassa. Kun olet suorittanut oppitunnin tai kurssin, poista
+> resurssit, joita et enää tarvitse. Helpoin tapa on sijoittaa kaikki omaan resurssi-
 > ryhmään ja poistaa koko ryhmä, kun olet valmis:
 >
 > ```bash
 > az group delete --name <your-resource-group> --yes --no-wait
 > ```
 >
-> Voit myös poistaa yksittäisiä agentteja, vektoritietovarastoja ja työkalupakkeja Foundry-portaalista.
+> Voit myös poistaa yksittäisiä agentteja, vektorisäilöjä ja työkalupaketteja Foundry-portaalista.
 
-> **Huomautus malleista.** Tämä kurssi käyttää kaikkien mallien tarjoamiseen **Microsoft Foundrya**. Se ei **käytä**
-> palvelua *GitHub Models*, joka poistui käytöstä **30. heinäkuuta 2026** — Microsoft Foundry on
-> virallinen siirtymäpolku. Jos sinulla on vanhempaa koodia, joka kutsuu GitHub Modelsia, osoita se sen sijaan Foundry-
-> mallin käyttöönottoon.
+> **Huomautus malleista.** Tällä kurssilla kaikkia malleja käytetään palvelun kautta **Microsoft Foundry**. Se ei **käytä**
+> palvelua *GitHub Models,*, jonka käyttö päättyi **30. heinäkuuta 2026** — Microsoft Foundry on virallinen siirtymäpolku. Jos sinulla on vanhempaa koodia, joka kutsuu GitHub Modelsia, ohjaa se Foundryn
+> mallin käyttöönottoon
+> sen sijaan.
 
-Aloita osiosta [Agenttityypin valinta](./lesson-1-agent-design/README.md#choosing-an-agent-type)
-vertaillaksesi Foundryn prompt- ja isännöityjä agentteja, Microsoft Copilot -harnessia **((esiversio))** Foundryssa
+Aloita osiosta [Agenttityypin valitseminen](./lesson-1-agent-design/README.md#choosing-an-agent-type)
+vertaillaksesi Foundryn kehote- ja isännöityjä agentteja, Microsoft Copilot -harnessin **(esiversiota)** Foundryssa
 sekä Microsoft 365 Copilot -agentteja. Kurssilla Developer Onboarding Agentin
-logiikka säilyy koodissasi, kun Foundry huolehtii sen tuotantokäytöstä.
+logiikka säilyy koodissasi, kun taas Foundry hallinnoi sen isännöintiä tuotantoympäristössä.
 
-Näet eron koodissa suorittamalla [tallennetun prompt-agentin ja hallitun harnessin harjoituksen](./lesson-2-agent-development/saved-agents/README.md). Oletusarvoinen prompt-agentti palauttaa perehdytyksen tarkistuslistan. Harness-esimerkki tallentaa sen keskustelun työtilaan ja lukee sen takaisin seuraavalla vuorolla. Käytä sen sijaan [oppituntia 4](./lesson-4-agentdeployment/README.md) , kun haluat Foundryn suorittavan oman Python-prosessisi. Tarkista [Foundryn saatavuustaulukko](https://learn.microsoft.com/azure/foundry/agents/concepts/limits-quotas-regions) ennen mallin, työkalun tai esiversion suoritusympäristön valitsemista.
+Jos haluat nähdä eron koodissa, suorita [tallennetun kehotteen agentin ja hallitun harnessin harjoitus](./lesson-2-agent-development/saved-agents/README.md). Oletusarvoinen kehoteagentti palauttaa perehdytyksen tarkistuslistan. Harness-esimerkki tallentaa sen keskustelutyötilaan ja lukee sen seuraavalla vuorolla. Käytä [oppituntia 4](./lesson-4-agentdeployment/README.md) sen sijaan, kun haluat Foundryn suorittavan omaa Python-prosessiasi. Tarkista [Foundryn saatavuustaulukko](https://learn.microsoft.com/azure/foundry/agents/concepts/limits-quotas-regions) ennen mallin, työkalun tai esiversion suoritusympäristön valintaa.
 
 ## 🗃️ Oppitunnit
 
 | **Oppitunti**         | **Kuvaus**                                                                                  |
 |--------------------|--------------------------------------------------------------------------------------------------|
-| [Agenttien suunnittelu](./lesson-1-agent-design/README.md)       | Johdatus Developer Onboarding -agentin käyttötapaukseen ja tehokkaiden agenttien suunnitteluun  |
-| [Agenttien kehittäminen](./lesson-2-agent-development/README.md)  | Microsoft Agent Frameworkin avulla (MAF)rakennetaan joukko erikoistuneita agentteja auttamaan uusia kehittäjiä perehtymään.       |
-| [Agenttien arviointi](./lesson-3-agent-evals/README.md)  | Selvitä Microsoft Foundryn avulla, miten hyvin tekoälyagenttimme toimivat ja miten niitä voi parantaa. |
-| [Agenttien käyttöönotto](./lesson-4-agentdeployment/README.md)   | Tutustu Microsoft Foundryn isännöityjen agenttien ja OpenAI ChatKitin avulla tekoälyagentin tuotantoon viemiseen.       |
-| [Isännöidyt agentit tuotannossa](./lesson-5-hosted-agents-production/README.md)   | Vie isännöity agentti yritystason tuotantoon: isännöidyt agentit ja ominaisuusisännät, oma tallennustila, muisti ja hallinta.       |
-| [Microsoft Toolbox](./lesson-6-toolbox/README.md)   | Määritä työkalut kerran ja hallinnoi niitä keskitetysti: luo työkalupakki, käytä sitä agentista yhden MCP-päätepisteen kautta ja versioi työkaluja turvallisesti.       |
-| [Multiagentti- ja A2A](./lesson-7-multi-agent-a2a/README.md)   | Koosta agenteista verkotettuja palveluita: tarjoa agentti avoimen Agent-to-Agent (A2A) -protokollan kautta ja käytä etäagenttia vertaisena.       |
-| [Isännöidyt agentit omassa AKS-ympäristössäsi (Esiversio)](./lesson-8-hosted-agents-on-aks/README.md)   | Suorita isännöity agentti hallinnoimassasi Kubernetes-klusterissa: käytä omaa AKS-ympäristöäsi, yhteistä toimintamallia, klusterin ennakkotarkistusta ja käyttöönoton vaiheittaista opasta.       |
-| [Agentin optimointi (Esiversio)](./lesson-9-agent-optimizer/README.md)   | Paranna agenttia arviointiin perustuvalla työnkululla: pisteytä lähtötaso, anna Agent Optimizerin ehdottaa vaihtoehtoja ja tarkista sekä ota käyttöön paras niistä.       |
-| [Rutiinit (Esiversio)](./lesson-10-routines/README.md)   | Suorita agentti aikataulun mukaan tai tapahtuman seurauksena, tarkastele suoritushistoriaa ja poista rutiineja, jotta ne lakkaavat kuluttamasta tokeneita.       |
-| [Puheagentit](./lesson-11-voice-agents/README.md)   | Anna agentille ääni: luo hallinnoitu puheagentti, keskustele sen kanssa Pythonista ilman mikrofonia ja tutustu tapahtumavirtaan, viiveeseen ja tietoturvaan.       |
-| [Tuotannon valvonta](./lesson-12-production-monitoring/README.md)   | Ylläpidä agenttia käyttöönoton jälkeen: lähetä jäljitystiedot Application Insightsiin, tee niistä kyselyjä KQL:llä ja pisteytä reaaliaikaista liikennettä jatkuvalla arvioinnilla (esiversio).       |
-| [CI/Agenttien CD](./lesson-13-agent-cicd/README.md)   | Estä agenttien laadun heikkeneminen: suorita arvioinnit ja savutestit GitHub Actionsissa ja vie testattu versio tuotantoon.       |
-| [Muisti ja taidot (Esiversio)](./lesson-14-memory-and-skills/README.md)   | Anna agentille pitkäaikainen muisti keskustelujen välillä ja paketoi uudelleenkäytettäviä, versioituja taitoja, jotka liität agentteihin.       |
+| [Agentin suunnittelu](./lesson-1-agent-design/README.md)       | Johdanto Developer Onboarding -agentin käyttötapaukseen ja tehokkaiden agenttien suunnitteluun  |
+| [Agentin kehittäminen](./lesson-2-agent-development/README.md)  | Microsoft Agent Frameworkia käyttämällä (MAF)rakenna joukko erikoistuneita agentteja uusien kehittäjien perehdyttämisen tueksi.       |
+| [Agenttien arviointi](./lesson-3-agent-evals/README.md)  | Selvitä Microsoft Foundryn avulla, miten tekoälyagenttimme suoriutuvat ja miten niitä voidaan parantaa. |
+| [Agentin käyttöönotto](./lesson-4-agentdeployment/README.md)   | Katso, miten tekoälyagentti otetaan tuotantokäyttöön Microsoft Foundryn isännöityjen agenttien ja OpenAI ChatKitin avulla.       |
+| [Tuotantokäyttöön tarkoitetut isännöidyt agentit](./lesson-5-hosted-agents-production/README.md)   | Vie isännöity agentti yritystason tuotantoon: isännöidyt agentit ja ominaisuusisännät, oma tallennustila, muisti ja hallintamalli.       |
+| [Microsoft Toolbox](./lesson-6-toolbox/README.md)   | Määritä työkalut kerran ja hallinnoi niitä keskitetysti: kokoa työkalupakki, käytä sitä agentista yhden MCP-päätepisteen kautta ja versioi työkalut turvallisesti.       |
+| [Moniagenttijärjestelmät ja A2A](./lesson-7-multi-agent-a2a/README.md)   | Koosta agenteista verkon palveluita: tarjoa agentti avoimen Agent-to-Agent- (A2A) protokollan kautta ja käytä etäagenttia vertaisena.       |
+| [Isännöidyt agentit omassa AKS-ympäristössäsi (Esikatselu)](./lesson-8-hosted-agents-on-aks/README.md)   | Suorita isännöity agentti hallinnoimassasi Kubernetes-klusterissa: käytä omaa AKS-klusteriasi, jaettua toimintamallia, klusterin ennakkotarkistusta ja käyttöönotto-opasta.       |
+| [Agent Optimizer (Esikatselu)](./lesson-9-agent-optimizer/README.md)   | Paranna agenttia arviointiin perustuvalla kierrolla: pisteytä lähtötilanne, anna Agent Optimizerin ehdottaa vaihtoehtoja ja tarkista sekä ota käyttöön paras vaihtoehto.       |
+| [Rutiinit (Esikatselu)](./lesson-10-routines/README.md)   | Suorita agentti aikataulun mukaan tai tapahtuman seurauksena, tarkastele suoritushistoriaa ja poista rutiinit, jotta ne eivät enää kuluta tokeneita.       |
+| [Ääniagentit](./lesson-11-voice-agents/README.md)   | Anna agentille ääni: luo hallittu ääniagentti, keskustele sen kanssa Pythonista ilman mikrofonia ja käsittele tapahtumavirtaa, viivettä ja tietoturvaa.       |
+| [Tuotannon valvonta](./lesson-12-production-monitoring/README.md)   | Hallinnoi agenttia käyttöönoton jälkeen: lähetä jäljitystiedot Application Insightsiin, tee niistä kyselyitä KQL:llä ja pisteytä reaaliaikainen liikenne jatkuvalla arvioinnilla (esikatselu).       |
+| [Agenttien CI/CD/Käyttöönotto](./lesson-13-agent-cicd/README.md)   | Estä agenttien taantuminen: suorita arviointeja ja savutestejä GitHub Actionsissa ja siirrä testattu versio tuotantoon.       |
+| [Muisti ja taidot (Esikatselu)](./lesson-14-memory-and-skills/README.md)   | Anna agentille pitkäkestoinen keskustelujen välinen muisti ja kokoa uudelleenkäytettäviä, versioituja taitoja, joita voit liittää agentteihin.       |
 
+
+<a id="validate-the-samples"></a>
 
 ## Esimerkkien validointi
 
-Kurssin [validointityönkulku](../../.github/workflows/smoke-test-hosted-agent.yml) suoritetaan pull-pyyntöjen ja push-tapahtumien yhteydessä kohteeseen `main`, sekä viikoittain. Viikoittainen ajo havaitsee tämän repositorion ulkopuoliset muutokset, kuten riippuvuudet, azd:n tai Foundry-laajennusten uudet julkaisut sekä dokumentaation siirtymät. Nämä työt tarvitsevat verkkoyhteyden pakettien asentamista varten, mutta **Azure-tiliä, mallin käyttöönottoa, PAT-tunnusta tai oikeaa `.env`**.
+Kurssin [validointityönkulku](../../.github/workflows/smoke-test-hosted-agent.yml) suoritetaan pull requestien, pushien ja viikoittain. Viikoittainen suoritus havaitsee tämän repositorion ulkopuoliset muutokset, kuten riippuvuudet, uudet azd- tai Foundry-laajennusjulkaisut sekä siirtyneet dokumentaatiosivut. Nämä työt tarvitsevat verkkoyhteyden pakettien asentamiseen, mutta ne eivät tarvitse `main`todellista **Azure-tiliä, mallin käyttöönottoa, PAT-tunnusta tai `.env`**.
 
 | Tarkistus | Suorita paikallisesti |
 | --- | --- |
-| Python-esimerkkien toiminta ja SDK-yhteensopivuus | Käytä **erillistä virtuaaliympäristöä** repositoriojuuressa (Python 3.12), `lesson-4-agentdeployment/hosted-agent` (3.13:a, vastaamaan sen suoritusympäristöä), ja `lesson-4-agentdeployment/chatkit-server` (3.12). Suorita kummassakin `python -m pip install -r requirements.txt`, `python -m pip check`, sitten `python -m unittest discover -v -s tests`. |
-| Repositorion sopimukset | Osa juuritason testikokonaisuutta (`tests/test_repository_contracts.py`). Se epäonnistuu, jos azd-määritys osoittaa puuttuvaan aloituspisteeseen, Dockerfileen tai projektikansioon, lukee dokumentoimattoman muuttujan tai sisältää testikokonaisuuden, jota CI ei suorita. Se etsii myös lähdekoodista käytöstä poistettuja malleja, vanhoja asiakasohjelmia sekä oikeita tunnisteita tai salaisuuksia. |
-| ChatKit-käyttöliittymä | Suorita `lesson-4-agentdeployment/chatkit-server/frontend`, sitten `npm ci` ja `npm run build` Node.js 22:lla. |
-| Käyttöönoton paketointi | CI kääntää valinnaisen rekisterin Bicep-koodin, rakentaa Lesson 4:n isännöidyt ja Lesson 8:n AKS-agenttien Docker-kuvat lukituista vaatimuksista ja testaa `/readiness` kummankin. Se suorittaa `azd ai agent doctor --local-only` jokaisessa `azure.yaml` kurssin (isännöidyssä, hallinnoidussa testiympäristössä ja [AKS:ssä isännöidyn](./lesson-8-hosted-agents-on-aks/README.md) nykyään). Pull-pyynnöt käyttävät lukittuja azd- ja laajennusversioita (`.github/azd-extensions.txt`); viikoittainen ajo asentaa lisäksi uusimmat versiot komennolla `azd ext install microsoft.foundry`. Agenttia ei oteta käyttöön. |
+| Python-esimerkkien toiminta ja SDK-yhteensopivuus | Käytä **erillistä virtuaaliympäristöä** repositorion juuressa (Python 3.12), `lesson-4-agentdeployment/hosted-agent` (3.13:a, jotka vastaavat sen ajonaikaista ympäristöä), ja `lesson-4-agentdeployment/chatkit-server` (3.12). Suorita kussakin `python -m pip install -r requirements.txt`, `python -m pip check`ja sen jälkeen `python -m unittest discover -v -s tests`. |
+| Kehityssäilö | CI kokoaa koko `.devcontainer` määrityksen ominaisuuksineen ja `postCreateCommand`, minkä jälkeen suorittaa `python -m pip check` ja juuritason testikokonaisuuden `vscode` kurssin virtuaaliympäristössä. Toista tämä kokoamalla kehityssäilö uudelleen VS Codessa tai Codespacesissa ja suorittamalla nämä tarkistukset sen terminaalissa. Repositorion sopimustestit edellyttävät myös, että sen Python-versio vastaa kurssin CI-matriisia. |
+| Repositorion sopimukset | Osa juuritason testikokonaisuutta (`tests/test_repository_contracts.py`). Testi epäonnistuu, jos azd-määritys viittaa puuttuvaan aloituspisteeseen, Dockerfile-tiedostoon tai projektikansioon, lukee dokumentoimattoman muuttujan tai sisältää testikokonaisuuden, jota CI ei suorita. Se etsii lähdekoodista myös käytöstä poistettuja malleja, vanhoja asiakasohjelmia sekä todellisia tunnisteita tai salaisuuksia. |
+| ChatKit-käyttöliittymä | Suorita komento `lesson-4-agentdeployment/chatkit-server/frontend`, aja `npm ci` ja `npm run build` Node.js 22:lla. |
+| Käyttöönoton paketointi | CI kääntää valinnaisen rekisterin Bicep-koodin, kokoaa Lesson 4:n isännöidyn agentin ja Lesson 8:n AKS-agentin Docker-kuvat lukituista riippuvuuksista ja testaa `/readiness` kummankin. Se suorittaa `azd ai agent doctor --local-only` jokaisessa `azure.yaml` kurssin (isännöidyn, hallitun testikehyksen ja [AKS:ssä isännöidyn](./lesson-8-hosted-agents-on-aks/README.md) nykyään). Pull requestit käyttävät lukittuja azd- ja laajennusversioita (`.github/azd-extensions.txt`); viikoittainen ajo asentaa myös uusimmat versiot komennolla `azd ext install microsoft.foundry`. Se ei ota agenttia käyttöön. |
 | Työnkulun syntaksi | CI suorittaa actionlintin kurssin työnkululle sekä Lesson 13:n käyttöönotto- ja arviointimalleille. Suorita paikallisesti `go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 .github/workflows/*.yml lesson-13-agent-cicd/workflows/*.yml`. |
-| Dokumentoidut azd-komennot | `python .github/scripts/check_azd_docs.py` tarkistaa Markdown-esimerkit ja GitHub Actionsin `run:` lohkoja ja epäonnistuu, jos jokin `azd` komento, alikomento tai valitsin puuttuu asennetusta CLI:stä. Suorita se asennettuasi kohdassa `.github/azd-extensions.txt`luetellut laajennukset; kirjautumista ei tarvita. |
-| Mallien elinkaari | Viikoittaisen ajon yhteydessä `python .github/scripts/check_model_lifecycle.py` vertaa kaikkia lähteissä mainittuja malleja [Learnin käytöstäpoistoaikatauluun](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule). Se antaa varoituksen 180 päivää ennen käytöstäpoistoa ja epäonnistuu 60 päivää ennen sitä. |
-| Dokumentaatio ja syntaksi | CI kääntää seurattavat Python-tiedostot ja tarkistaa lähde-Markdownin paikalliset polut, ankkurit ja julkiset linkit. Luotuja käännöksiä ei muokata. |
+| Dokumentoidut azd-komennot | `python .github/scripts/check_azd_docs.py` tarkistaa Markdown-esimerkit ja GitHub Actions - `run:` lohkoista ja epäonnistuu, jos asennettuun CLI:hin ei sisälly `azd` komentoa, alikomentoa tai valitsinta. Suorita se, kun olet asentanut kohteessa `.github/azd-extensions.txt`luetellut laajennukset; kirjautumista ei tarvita. |
+| Mallien elinkaari | Viikoittaisessa ajossa `python .github/scripts/check_model_lifecycle.py` vertaa lähteissä mainittuja malleja kaikkia [Learnin käytöstäpoistoaikatauluun](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule). Se antaa varoituksen 180 päivää ennen käytöstäpoistoa ja epäonnistuu 60 päivää ennen sitä. |
+| Dokumentaatio ja syntaksi | CI kääntää seuratut Python-tiedostot ja tarkistaa paikalliset polut, ankkurit ja julkiset linkit lähteen Markdown-tiedostoista. Luotuja käännöksiä ei muokata. |
 
-**Mitä Azure edellyttää:** Paikallisilla tarkistuksilla ei voida varmistaa, että malli on saatavilla alueellasi, että identiteetti voi lukea tietojasi tai että agentti antaa hyödyllisen vastauksen. Voit tehdä savutestin **olemassa olevalle** käyttöönotolle suorittamalla **Foundry-kurssin validointi → Suorita työnkulku** kohteessa `main`. Valitse `hosted`, `prompt`, tai `harness` ja anna vastaavan agentin nimi. Kehotteen/testiympäristön tarkistus varmistaa tallennetun suoritusympäristön, lähettää kehotteen agenttikohtaiseen Responses-päätepisteeseen, edellyttää suorituksen valmistumista ja ei-tyhjää tekstiä sekä siivoaa keskustelun. Isännöity tarkistus käyttää [Lesson 4:n savutestitapauksia](../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json). Kumpikaan työ ei ota agenttia käyttöön.
+**Mihin Azurea tarvitaan:** paikallisilla tarkistuksilla ei voida varmistaa, onko malli käytettävissä alueellasi, voiko identiteetti lukea tietojasi tai antaako agentti hyödyllisen vastauksen. Voit savutestata **olemassa olevan** käyttöönoton suorittamalla **Foundry-kurssin validointi → Suorita työnkulku** kohteessa `main`. Valitse `hosted`, `prompt`tai `harness` ja anna vastaavan agentin nimi. Kehote-/testikehys tarkistaa tallennetun ajonaikaisen ympäristön, lähettää kehotteen agenttikohtaisen Responses-päätepisteen kautta, edellyttää valmista ja ei-tyhjää tekstiä sekä siivoaa keskustelun. Isännöity tarkistus käyttää [Lesson 4:n savutestitapauksia](../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json). Kumpikaan työ ei ota agenttia käyttöön.
 
-Määritä repositorion muuttuja `FOUNDRY_PROJECT_ENDPOINT`, ja salaisuudet `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` sekä `AZURE_SUBSCRIPTION_ID` GitHub-identiteettiä varten, joka käyttää [OIDC-yhdistettyä](https://learn.microsoft.com/azure/developer/github/connect-from-azure-openid-connect) ja jolla on **Foundry User** -käyttöoikeus testiprojektiin. Malli- ja työkalukutsut voivat aiheuttaa kustannuksia. Käytä laadun arviointiin [Lesson 3:a](./lesson-3-agent-evals/README.md) ; onnistunut savutesti ei ole laatupisteytys.
+Määritä repositorion muuttuja `FOUNDRY_PROJECT_ENDPOINT`ja salaisuudet `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` ja `AZURE_SUBSCRIPTION_ID` käyttöä varten [GitHub-identiteettiä, johon on yhdistetty OIDC](https://learn.microsoft.com/azure/developer/github/connect-from-azure-openid-connect) ja jolla on **Foundry User** käyttöoikeus testiprojektiin. Malli- ja työkalukutsut voivat aiheuttaa kuluja. Käytä [Lesson 3:a](./lesson-3-agent-evals/README.md) laadun arviointiin; onnistunut savutesti ei ole laatupisteytys.
 
 ## 🎒 Muita kursseja
 
@@ -198,7 +206,7 @@ Tiimimme tuottaa muitakin kursseja! Tutustu:
 [![Tekoäly aloittelijoille](https://img.shields.io/badge/AI%20for%20Beginners-A3E635?style=for-the-badge&labelColor=E5E7EB&color=A3E635)](https://aka.ms/ai-beginners?WT.mc_id=academic-105485-koreyst)
 [![Kyberturvallisuus aloittelijoille](https://img.shields.io/badge/Cybersecurity%20for%20Beginners-F97316?style=for-the-badge&labelColor=E5E7EB&color=F97316)](https://github.com/microsoft/Security-101?WT.mc_id=academic-96948-sayoung)
 [![Verkkokehitys aloittelijoille](https://img.shields.io/badge/Web%20Dev%20for%20Beginners-EC4899?style=for-the-badge&labelColor=E5E7EB&color=EC4899)](https://aka.ms/webdev-beginners?WT.mc_id=academic-105485-koreyst)
-[![Esineiden internet aloittelijoille](https://img.shields.io/badge/IoT%20for%20Beginners-14B8A6?style=for-the-badge&labelColor=E5E7EB&color=14B8A6)](https://aka.ms/iot-beginners?WT.mc_id=academic-105485-koreyst)
+[![IoT aloittelijoille](https://img.shields.io/badge/IoT%20for%20Beginners-14B8A6?style=for-the-badge&labelColor=E5E7EB&color=14B8A6)](https://aka.ms/iot-beginners?WT.mc_id=academic-105485-koreyst)
 [![XR-kehitys aloittelijoille](https://img.shields.io/badge/XR%20Development%20for%20Beginners-38BDF8?style=for-the-badge&labelColor=E5E7EB&color=38BDF8)](https://github.com/microsoft/xr-development-for-beginners?WT.mc_id=academic-105485-koreyst)
 
 ---
@@ -211,35 +219,37 @@ Tiimimme tuottaa muitakin kursseja! Tutustu:
 
 ## Osallistuminen
 
-Tämä projekti toivottaa tervetulleiksi osallistujien tekemät muutokset ja ehdotukset. Useimmat muutokset edellyttävät, että hyväksyt
-Contributor License Agreement -sopimuksen (CLA:n) ja vakuutat, että sinulla on oikeus myöntää meille ja todella myönnät meille
-oikeudet käyttää tekemääsi muutosta. Lisätietoja on osoitteessa <https://cla.opensource.microsoft.com>.
+Tämä projekti toivottaa tervetulleiksi osallistumispyynnöt ja ehdotukset. Useimmat osallistumistavat edellyttävät, että hyväksyt
+osallistujan lisenssisopimuksen (CLA-sopimuksen) ja vakuutat, että sinulla on oikeus myöntää meille oikeudet osallistumiseesi ja että tosiasiallisesti myönnät ne
+. Lisätietoja on osoitteessa <https://cla.opensource.microsoft.com>.
 
-Kun lähetät pull-pyynnön, CLA-botti selvittää automaattisesti, tarvitseeko sinun toimittaa
-CLA, ja merkitsee pull-pyynnön asianmukaisesti (esimerkiksi tilantarkistuksella tai kommentilla). Noudata vain
-botin antamia ohjeita. Tämä tarvitsee tehdä vain kerran kaikissa CLA:ta käyttävissä repositorioissa.
+Kun lähetät pull requestin, CLA-botti selvittää automaattisesti, tarvitseeko sinun toimittaa
+CLA-sopimus, ja merkitsee pull requestin asianmukaisesti (esimerkiksi tilatarkistuksella tai kommentilla). Noudata vain
+botin antamia ohjeita. Tämä tarvitsee tehdä vain kerran kaikissa repositorioissa, joissa CLA on käytössä.
 
 Tässä projektissa noudatetaan [Microsoftin avoimen lähdekoodin käytännesääntöjä](https://opensource.microsoft.com/codeofconduct/).
-Lisätietoja saat [käytännesääntöjen usein kysytyistä kysymyksistä](https://opensource.microsoft.com/codeofconduct/faq/) tai
-ottamalla yhteyttä osoitteeseen [opencode@microsoft.com](mailto:opencode@microsoft.com) jos sinulla on kysyttävää tai kommentoitavaa.
+Lisätietoja saat lukemalla [käytännesääntöjen usein kysytyt kysymykset](https://opensource.microsoft.com/codeofconduct/faq/) tai
+ottamalla yhteyttä osoitteeseen [opencode@microsoft.com](mailto:opencode@microsoft.com) jos sinulla on lisäkysymyksiä tai kommentteja.
 
 ## Tavaramerkit
 
-Tämä projekti voi sisältää projekteihin, tuotteisiin tai palveluihin liittyviä tavaramerkkejä tai logoja. Microsoftin tavaramerkkien
-tai logojen sallittuun käyttöön sovelletaan
+Tämä projekti voi sisältää projektien, tuotteiden tai palvelujen tavaramerkkejä tai logoja. Microsoftin
+tavaramerkkien tai logojen sallittuun käyttöön sovelletaan
 [Microsoftin tavaramerkki- ja brändiohjeita](https://www.microsoft.com/legal/intellectualproperty/trademarks/usage/general).
-Microsoftin tavaramerkkien tai logojen käyttö tämän projektin muokatuissa versioissa ei saa aiheuttaa sekaannusta eikä antaa ymmärtää, että Microsoft tukee niitä.
+Microsoftin tavaramerkkien tai logojen käyttö tämän projektin muokatuissa versioissa ei saa aiheuttaa sekaannusta eikä antaa ymmärtää, että Microsoft tukee projektia.
 Kolmansien osapuolten tavaramerkkien tai logojen käyttöön sovelletaan kyseisten kolmansien osapuolten käytäntöjä.
+
+<a id="getting-help"></a>
 
 ## Ohjeen saaminen
 
-Jos jäät jumiin tai sinulla on kysyttävää tekoälysovellusten rakentamisesta, liity mukaan:
+Jos jäät jumiin tai sinulla on kysyttävää tekoälysovellusten rakentamisesta, liity:
 
 [Microsoft Foundry Discordiin](https://discord.gg/Kuaw3ktsu6)
 
-Jos haluat antaa palautetta tuotteesta tai ilmoittaa virheistä sovellusten rakentamisen aikana, käy täällä:
+Jos haluat antaa tuotepalautetta tai ilmoittaa virheistä sovelluksia rakentaessasi, käy täällä:
 
-[![Microsoft Foundry -kehittäjäfoorumi](https://img.shields.io/badge/GitHub-Microsoft_Foundry_Developer_Forum-blue?style=for-the-badge&logo=github&color=000000&logoColor=fff)](https://aka.ms/foundry/forum)
+[![Microsoft Foundryn kehittäjäfoorumi](https://img.shields.io/badge/GitHub-Microsoft_Foundry_Developer_Forum-blue?style=for-the-badge&logo=github&color=000000&logoColor=fff)](https://aka.ms/foundry/forum)
 
 ---
 

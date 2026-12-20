@@ -1,20 +1,20 @@
-# Vrácení hostovaného agenta k předchozí verzi
+# Vrátit hostovaného agenta zpět
 
-Verze hostovaného agenta je neměnná a čísla verzí se nikdy znovu nepoužívají. Vrácení zpět je tedy **změna směrování**: která nasměruje endpoint agenta na poslední funkční verzi. Nic se znovu nesestavuje ani nenasazuje a chybná verze zůstává dostupná pro diagnostiku.
+Verze hostovaného agenta je neměnná a čísla verzí se nikdy znovu nepoužívají. Vrácení zpět je tedy **změnou směrování**: nastavení koncového bodu agenta na poslední funkční verzi. Nic se znovu nesestavuje ani nenasazuje a chybná verze zůstává dostupná pro diagnostiku.
 
-> **Stav:** ověřeno 10. prosince 2026 s azd 1.40.2 a `azure.ai.agents` rozšířením 1.3.1. Část pokynů Learn pro CI/CD **(ve verzi Preview)**, proto se příkazy a výstup mohou změnit. Tento postup je součástí [Lekce 13](README.md).
+> **Stav:** ověřeno 10. prosince 2026 pomocí azd 1.40.2 a `azure.ai.agents` rozšíření 1.3.1. Části dokumentace Learn pro CI hostovaných agentů/CD jsou označeny **(jako náhled)**, takže příkazy i výstup se mohou změnit. Tento postup je součástí [Lekce 13](README.md).
 
 ## Než začnete
 
 Potřebujete tři věci:
 
-- Název **agenta** (název `name` služby v `azure.yaml`) a **název služby** (klíč pod `services:`). V lekci jsou `dev-onboarding` pro obojí. Příkazy `azd ai agent` skončí chybou `no azure.ai.agent service named '<agent-name>' found in azure.yaml` pokud zadáte název agenta, který se liší od názvu služby. Níže uvedené adresy URL požadavků používají název agenta.
-- Číslo **poslední funkční verze**. jako `Previous version`. Najdete ho také na portálu Foundry.
-- Prostředí azd pro fázi, kterou opravujete, vytvořené pomocí `azd env new` nebo vybrané pomocí `azd env select <environment>`, a přihlašovací údaje k projektu.
+- Název **agenta** (název `name` služby v `azure.yaml`) a **název služby** (klíč pod `services:`). V lekci jsou `dev-onboarding` pro obojí. Příkazy `azd ai agent` používají název služby. azd skončí s chybou `no azure.ai.agent service named '<agent-name>' found in azure.yaml` pokud zadáte název agenta, který se liší od názvu služby. Níže uvedené adresy URL požadavků používají název agenta.
+- Číslo **poslední funkční verze**. Souhrn úlohy neúspěšného běhu ho uvádí jako `Previous version`. Můžete si ho také přečíst na portálu Foundry.
+- Prostředí azd pro fázi, kterou opravujete, vytvořené pomocí `azd env new` nebo vybrané pomocí `azd env select <environment>`, a přihlášené přihlašovací údaje k projektu.
 
-## 1. Připněte endpoint k funkční verzi
+## 1. Připněte koncový bod k funkční verzi
 
-Endpoint poskytuje nejnovější verzi, pokud není určeno jinak voličem verze. Přidejte volič ke službě v `azure.yaml`. Použijte pevné číslo verze, jedno pravidlo a 100 procent provozu. azd nerozbalí `${VAR}` reference uvnitř tohoto bloku.
+Koncový bod obsluhuje nejnovější verzi, pokud výběr verze neurčuje jinak. Přidejte do služby v souboru `azure.yaml`. Použijte konkrétní číslo verze, jedno pravidlo a 100 procent provozu. azd nerozvíjí `${VAR}` odkazy uvnitř tohoto bloku.
 
 ```yaml
 services:
@@ -27,23 +27,23 @@ services:
             trafficPercentage: 100
 ```
 
-Proveďte změnu. Tím se nevytvoří nová verze:
+Použijte změnu. Nevytvoří se tím nová verze:
 
 ```bash
 azd ai agent endpoint update dev-onboarding --force --no-prompt
 ```
 
-Krok pipeline **Vrátit předchozí verzi** udělá totéž automaticky, když po povýšení selže některý další krok, a zobrazí varování. Tento krok pouze obnoví předchozí verzi. Kandidáta nikdy neodstraní.
+Krok pipeline **Obnovit předchozí verzi** provede totéž automaticky, pokud po povýšení selže některý další krok, a zobrazí upozornění. Tento krok pouze obnoví předchozí verzi. Kandidáta nikdy nesmaže.
 
-## 2. Zkontrolujte, jakou verzi endpoint poskytuje
+## 2. Zkontrolujte, jakou verzi obsluhuje koncový bod
 
-Načtěte zpět volič. Výstup musí ukazovat jedno pravidlo pro funkční verzi se 100 procenty provozu:
+Znovu načtěte výběr verze. Výstup musí uvádět jedno pravidlo pro funkční verzi se 100 procenty provozu:
 
 ```bash
 azd ai agent endpoint show dev-onboarding -o json
 ```
 
-Pak to ověřte skutečným požadavkem. Odešlete jeden **bez** relace, protože relace připnutá k verzi na ní zůstává, dokud běží její výpočetní prostředí. Odpověď uvádí verzi, která na požadavek odpověděla, v `agent_reference.version`:
+Pak to ověřte skutečným požadavkem. Odešlete jeden požadavek **bez** relace, protože relace připnutá k verzi na ní zůstane, dokud běží její výpočetní prostředky. Odpověď uvádí verzi, která na požadavek odpověděla, v `agent_reference.version`:
 
 **bash**
 
@@ -66,40 +66,40 @@ $reply = Invoke-RestMethod -Method Post -Uri $uri -Headers @{ Authorization = "B
 $reply.agent_reference.version
 ```
 
-Nakonec stejným způsobem jako pipeline znovu spusťte testovací případy ([Krok 2 lekce](README.md#step-2-replay-the-smoke-cases)). Neodesílají žádnou verzi, takže ověřují trasu, kterou používají vaši klienti.
+Nakonec stejným způsobem jako pipeline zopakujte testovací případy ([Krok 2 lekce](README.md#step-2-replay-the-smoke-cases)). Neuvádějí žádnou verzi, takže testují trasu, kterou používají vaši klienti.
 
 ## 3. Zjistěte, kdo stále používá chybnou verzi
 
-- **Nové požadavky** se řídí endpointem, takže po úspěšném použití změny zamíří na funkční verzi.
-- **Relace připnuté k verzi** na ní pokračují. Po uplynutí časového limitu nečinnosti (ve výchozím nastavení 15 minut) taková relace pokračuje s verzí endpointu.
+- **Nové požadavky** se řídí koncovým bodem, takže se po úspěšném dokončení aktualizace dostanou k funkční verzi.
+- **Relace připnuté k verzi** na ní zůstávají spuštěné. Po vypršení časového limitu nečinnosti (který je ve výchozím nastavení 15 minut) se taková relace znovu připojí k verzi koncového bodu.
 
 ## 4. Opravte problém natrvalo
 
-Opětovné připnutí je pouze dočasné řešení. Jakmile zjistíte příčinu, dodejte opravu prostřednictvím pipeline:
+Opětovné připnutí je jen dočasné řešení. Jakmile zjistíte příčinu, nasaďte opravu prostřednictvím pipeline:
 
-1. Vraťte změnu nebo ji opravte ve větvi `main`. Pipeline pak nasadí **novou** verzi, připne produkci k právě aktivní verzi, otestuje kandidáta a po schválení ho povýší.
-2. Nespouštějte znovu běh workflow pro starší commit. Jeho první krok se záměrně zastaví, pokud `main` má novější commit, takže zastaralý běh nikdy nemůže přepsat novější vydání.
-3. Zapište číslo verze a důvod do záznamu o vydání (požadavku na stažení nebo issue). Ruční opětovné připnutí se do gitu neukládá, protože pipeline upravuje `azure.yaml` pouze ve své kopii na běhovém prostředí.
+1. Vraťte zpět nebo opravte změnu ve větvi `main`. Pipeline pak nasadí **novou** verzi, připne produkční prostředí k aktuálně aktivní verzi, otestuje kandidáta a po schválení ho povýší.
+2. Nespouštějte znovu běh pracovního postupu pro starší revizi. Jeho první krok se záměrně zastaví, pokud má `main` novější revizi, takže zastaralý běh nikdy nemůže přepsat novější vydání.
+3. Zapište číslo verze a důvod do záznamu o vydání (požadavku na začlenění nebo issue). Ruční opětovné připnutí se neukládá do gitu, protože pipeline upravuje `azure.yaml` pouze kopii v běhovém prostředí.
 
-## Chybnou verzi odstraňte pouze jako úklid
+## Chybnou verzi smažte pouze jako úklid
 
-Odstranění verze není vrácení změny, protože nemění verzi poskytovanou endpointem. Jakmile je endpoint bezpečně připnutý a verzi už nepotřebujete, odstraňte pouze tuto verzi:
+Smazání verze není vrácení zpět, protože nemění verzi obsluhovanou koncovým bodem. Jakmile je koncový bod bezpečně připnutý a verze už není potřeba, smažte pouze tuto verzi:
 
 ```bash
 azd ai agent delete dev-onboarding --version 4 --force --no-prompt
 ```
 
-Bez `--version`příkaz odstraní celého agenta včetně všech jeho verzí. `--force` ukončí aktivní relace a je nutný jako souhlas při spuštění s `--no-prompt`.
+Bez parametru `--version`příkaz smaže celého agenta i všechny jeho verze. `--force` ukončí aktivní relace a je vyžadováno jako potvrzení při spuštění s parametrem `--no-prompt`.
 
-## Když se trasa nepřepne
+## Když se směrování nezmění
 
-| Příznak | Pravděpodobná příčina | Postup |
+| Příznak | Pravděpodobná příčina | Co dělat |
 | --- | --- | --- |
-| `endpoint update` požaduje potvrzení změny | azd žádá o souhlas s nekompatibilní změnou. `--force` přeskočí potvrzení. | Přečtěte si zprávu a pak zadejte `--force` pokud jde o změnu, kterou chcete provést. |
-| `endpoint show` stále uvádí chybnou verzi | Pravidlo nebylo uloženo do `azure.yaml` , který azd načetl. | Zkontrolujte, že jste ve složce agenta a název služby odpovídá, a pak aktualizaci zopakujte. |
-| Požadavky stále přicházejí z chybné verze | Volající používá relaci připnutou k této verzi. | Zahajte novou relaci nebo počkejte, až vyprší časový limit nečinnosti. |
-| `azd ai agent show` selže | Načítá hodnoty, které `azd deploy` zapisuje do prostředí azd, ale toto prostředí zatím žádné nemá. | Použijte `azd ai agent endpoint show`. Funguje v novém prostředí. |
-| Pipeline neobnovila předchozí verzi | K selhání došlo před povýšením, takže produkční prostředí se vůbec nepřepnulo. | Není třeba nic dělat. Pro jistotu zkontrolujte endpoint. |
+| `endpoint update` požádá o potvrzení změny | azd žádá o souhlas s nekompatibilní změnou. `--force` přeskočí potvrzení. | Přečtěte si zprávu a pak předejte parametr `--force` pokud jde o změnu, kterou chcete provést. |
+| `endpoint show` stále uvádí chybnou verzi | Pravidlo nebylo uloženo do souboru `azure.yaml` který azd načetl. | Zkontrolujte, zda jste ve složce agenta a zda název služby odpovídá, a pak aktualizaci zopakujte. |
+| Požadavky stále obsluhuje chybná verze | Volající používá relaci připnutou k této verzi. | Začněte novou relaci nebo počkejte na vypršení časového limitu nečinnosti. |
+| `azd ai agent show` selže | Načítá hodnoty, které `azd deploy` zapisuje do prostředí azd, ale toto prostředí zatím žádné nemá. | Použijte parametr `azd ai agent endpoint show`. Funguje v novém prostředí. |
+| Pipeline verzi neobnovila | K selhání došlo před povýšením, takže produkční prostředí se nikdy nepřepnulo. | Není třeba nic dělat. Pro jistotu zkontrolujte koncový bod. |
 
 ## Viz také
 

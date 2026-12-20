@@ -1,67 +1,67 @@
-# 13. lecke: Ügynökök szállítása CI/CD-vel/CI
+# 13. lecke: Ügynökök szállítása CI/CD-vel/CD
 
-A 4. és 5. leckében kézzel telepítetted a Developer Onboarding ügynököt a következővel: `azd deploy`. Ez megfelelő az első kiadáshoz. A tizediknél már nem: senki sem emlékszik, melyik verzió van élesben, senki sem futtatja újra az ellenőrzéseket, és egy rossz promptmódosítás eljut a felhasználókhoz, mielőtt bárki elolvasná.
+A 4. és 5. leckében kézzel telepítetted a Developer Onboarding ügynököt `azd deploy`segítségével. Ez megfelelő az első kiadáshoz. A tizediknél már nem működik: senki sem emlékszik, melyik verzió van élesben, senki sem futtatja újra az ellenőrzéseket, és egy hibás promptmódosítás még azelőtt eljut a felhasználókhoz, hogy bárki elolvasná.
 
-Ebben a leckében folyamatot állítasz be ugyanehhez az ügynökhöz. Minden pull requestet kiértékelünk. Minden összevonás után készül egy build, lefutnak a tesztek, megtörténik az éles előtti környezetbe telepítés és a smoke teszt, majd csak emberi jóváhagyás után kerül sor az éles környezetbe való előléptetésre. Két azonnal használható GitHub Actions-munkafolyamatot, egy laptopon újra lefuttatható smoke tesztfájlt, egy kis kiértékelést és egy visszaállítási útmutatót kapsz.
+Ebben a leckében ugyanehhez az ügynökhöz folyamatot állítasz be. Minden pull requestet kiértékelünk. Minden összevonáskor elkészül a build, lefutnak a tesztek, megtörténik a staging környezetbe való telepítés és a smoke teszt, majd csak egy személy jóváhagyása után kerül éles környezetbe. Két azonnal felhasználható GitHub Actions-munkafolyamatot, egy laptopon újra lefuttatható smoke tesztfájlt, egy kisebb kiértékelést és egy visszaállítási útmutatót kapsz.
 
-> **Állapot:** ellenőrizve: 2026. december 10. A `azd ai eval` parancsbővítmény (bővítmény `azure.ai.evaluations` 1.0.0-beta.2) és a `microsoft/ai-agent-evals` GitHub Action **béta**, és a Learn CI/CD-útmutató egyes, hosztolt ügynökökre vonatkozó részei **(előzetes verzióként)**. vannak megjelölve. A parancsok és a kimenet változhatnak. A Learn-oldalak itt találhatók: [Források](#sources).
+> **Állapot:** ellenőrizve: 2026. december 10-én. A `azd ai eval` command (bővítmény `azure.ai.evaluations` 1.0.0-beta.2) és a `microsoft/ai-agent-evals` GitHub Action **béta**, és a Learn CI/CD-útmutatásának egyes részei a hosztolt ügynökökhöz/előzetes verzióként vannak megjelölve **(előzetes verzió)**. A parancsok és a kimenetek változhatnak. A Learn-oldalak a [Források](#sources).
 
-> **Mi lett ellenőrizve:** az offline tesztek a `tests/test_agent_cicd.py` és a `actionlint` mindkét munkafolyamat-sablont ellenőrzik. A munkafolyamatok által futtatott parancsokat kézzel újra lefuttattuk egy eldobható Microsoft Foundry-projekten, az azd 1.40.2-es verziójával és a `azure.ai.agents` 1.3.1. **Nem futtattunk GitHub által hosztolt munkafolyamatot, és a `azd pipeline config` nem lett futtatva.** A teljes lista itt található: [Mi lett ellenőrizve](#what-is-validated).
+> **Ellenőrzött elemek:** az offline tesztek a `tests/test_agent_cicd.py` és a `actionlint` mindkét munkafolyamat-sablont ellenőrzik. A munkafolyamatok által futtatott parancsokat kézzel újra lefuttattuk egy eldobható Microsoft Foundry-projekten, az azd 1.40.2-es verziójával és `azure.ai.agents` 1.3.1. **GitHub által hosztolt munkafolyamat-futtatás nem történt, és a `azd pipeline config` nem lett futtatva.** A teljes lista itt található: [Ellenőrzött elemek](#what-is-validated).
 
 ## Tanulási célok
 
-A lecke után képes leszel:
+A lecke végére képes leszel a következőkre:
 
-- Elmagyarázni, miben különbözik egy ügynök szállítása egy hagyományos alkalmazás szállításától.
-- Jelszó nélküli GitHub–Azure-bejelentkezést beállítani (OIDC), és pontosan tudni, mit `azd pipeline config` hoz létre.
-- A pull requesteket egy kiértékelési megfelelési arányhoz kötni a következővel: `azd ai eval`.
-- Éles előtti környezetbe telepíteni, smoke tesztet futtatni, majd jóváhagyás után éles környezetbe előléptetni, anélkül hogy teszteletlen verzióra irányítanád a forgalmat.
-- Visszaállítani úgy, hogy a végpontot egy ismerten jól működő verzióra állítod.
-- A folyamat költségét alacsonyan tartani, biztonságossá tenni a forkokból érkező pull requestek kezelését, és védekezni az ellátásilánc-támadások ellen.
+- Elmagyarázni, miben tér el egy ügynök szállítása egy hagyományos alkalmazás szállításától.
+- Jelszó nélküli GitHub–Azure-bejelentkezés beállítása (OIDC), és pontosan tudni, mit hoz létre a `azd pipeline config` .
+- A pull requestek letiltása, ha a kiértékelés sikerességi aránya nem megfelelő, a `azd ai eval`.
+- segítségével.
+- Telepítés staging környezetbe, smoke teszt futtatása, majd jóváhagyáshoz kötött élesítés úgy, hogy ne kerüljön forgalom nem tesztelt verzióra.
+- Visszaállítás azzal, hogy a végpontot egy ismerten jól működő verzióra irányítod.
 
-## Előfeltételek
+## A folyamat költségének alacsonyan tartása, a forkokból érkező pull requestek biztonságos kezelése és a szoftverellátási lánc elleni támadások kivédése.
 
-| Szükséged lesz a következőkre: | Miért |
+| Előfeltételek | Amire szükséged lesz |
 | --- | --- |
-| A 4. lecke hosztolt ügynöke, legalább egyszer telepítve | A folyamat ezt telepíti: `lesson-4-agentdeployment/hosted-agent`. |
-| [3. lecke](../lesson-3-agent-evals/README.md) (kiértékelések) | A kapu a bíró által pontozott kiértékelők ötletét használja újra. |
-| Egy általad felügyelhető GitHub-adattárra, környezetekkel | A környezetek tárolják a jóváhagyásokat és a szakaszonkénti változókat. A GitHub Free csomagban a környezetek csak nyilvános adattárakhoz érhetők el. |
-| Azure Developer CLI (`azd`) 1.40.2 vagy újabb verzió | A sablonok az 1.40.2-es verziót rögzítik. |
+| A 4. lecke hosztolt ügynöke, legalább egyszer telepítve | A folyamat telepíti a következőt: `lesson-4-agentdeployment/hosted-agent`. |
+| [3. lecke](../lesson-3-agent-evals/README.md) (kiértékelések) | Az ellenőrzési kapu az értékelőkkel pontozott bírók ötletét használja újra. |
+| Egy általad felügyelhető GitHub-adattár, benne környezetekkel | A környezetek tárolják a jóváhagyásokat és a szakaszonkénti változókat. A GitHub Free csomagban a környezetek csak nyilvános adattárakhoz érhetők el. |
+| Azure Developer CLI (`azd`) 1.40.2 vagy újabb | A sablonok az 1.40.2-es verziót rögzítik. |
 | A `azure.ai.agents` bővítmény (1.3.1) | Telepítsd ezzel: `azd extension install azure.ai.agents --version 1.3.1`. |
 | A `azure.ai.evaluations` bővítmény (**béta**, 1.0.0-beta.2) | Telepítsd ezzel: `azd extension install azure.ai.evaluations --version 1.0.0-beta.2`. A `microsoft.foundry` bővítménycsomag nem tartalmazza, ezért külön telepítsd. |
-| Python 3.13 | A 4. lecke ügynökének tesztjei a CI-ben a 3.13-as verzióval futnak. |
-| GitHub CLI (`gh`) | Beállítja a változókat, és ellenőrzi a műveletek rögzített verzióit. |
-| `jq` és `yq` (nem kötelező) | A munkafolyamat lépéseit futtasd újra a gépeden. A sablonok a GitHub által hosztolt futtatókon már rendelkezésre álló példányokat használják. |
-| Jogosultság Microsoft Entra-appregisztráció létrehozására és szerepkörök hozzárendelésére a Foundry-projekten | Az OIDC-hez szükség van egy, a folyamathoz tartozó identitásra. Ha nem rendelkezel a szükséges jogosultsággal, kérj meg egy rendszergazdát. |
+| Python 3.13 | A 4. lecke ügynökének tesztjei CI-ben a 3.13-as verzióval futnak. |
+| GitHub CLI (`gh`) | Változókat állít be és ellenőrzi a műveletek verziórögzítését. |
+| `jq` és `yq` (nem kötelező) | A munkafolyamat lépéseinek újrajátszása a gépeden. A sablonok a GitHub által hosztolt futtatókörnyezeteken már meglévő példányokat használják. |
+| Jogosultság Microsoft Entra-alkalmazásregisztráció létrehozására és szerepkörök hozzárendelésére a Foundry-projekten | Az OIDC-hez identitás kell a folyamat számára. Ha erre nincs jogosultságod, kérj segítséget egy rendszergazdától. |
 
-A sablonok a modelltelepítés nevét a `MODEL_DEPLOYMENT` változóból olvassák be, a kurzus pedig a következőt használja `gpt-5.1` csevegéshez és a kiértékelés bírájaként. A modellek közzétett ütemezés szerint vonulnak ki, ezért ellenőrizd a [modellek kivezetési ütemtervét](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule) mielőtt olyan telepítést választasz egy hónapokig futó folyamathoz.
+A sablonok a modelltelepítés nevét a `MODEL_DEPLOYMENT` változóból olvassák be, a kurzus pedig a következőt használja: `gpt-5.1` csevegéshez, a következőt pedig kiértékelő bíróként. A modelleket közzétett ütemterv szerint vonják ki, ezért ellenőrizd a [modellkivezetési ütemtervet](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule) mielőtt olyan telepítést választasz a hónapokig futó folyamathoz.
 
-## Miben különbözik az ügynökök szállítása az alkalmazások szállításától
+## Miben tér el az ügynökök szállítása az alkalmazások szállításától
 
-Az ügynökfolyamat ugyanazokból a szakaszokból áll, mint bármely másik: build, teszt, telepítés, kiadás. Az változik, hogy az egyes szakaszok mit garantálhatnak.
+Az ügynökök folyamata ugyanazokból a szakaszokból áll, mint bármely más folyamat: build, teszt, telepítés, kiadás. Az változik, hogy az egyes szakaszok mit tudnak garantálni.
 
-| Szempont | Hagyományos alkalmazásfolyamat | Ügynökfolyamat |
+| Szempont | Hagyományos alkalmazás folyamata | Ügynök folyamata |
 | --- | --- | --- |
-| Mit jelent a sikeres teszt | Ugyanaz a bemenet, ugyanaz a kimenet. Az egyenlőséget ellenőrzöd. | Ugyanazt a promptot minden alkalommal másképp fogalmazza meg. **A smoke tesztesetek** laza, kis- és nagybetűket figyelmen kívül hagyó részsztringeket ellenőriznek annak igazolására, hogy az ügynök működik és a hatókörén belül marad. Egy **kiértékelés** a minőséget pontozza: egy bírómodell egy adathalmazon értékeli a válaszokat, a kapu pedig megfelelési arányt vizsgál, nem azt, hogy „minden zöld”. |
-| Mi változik commit nélkül | Szinte semmi: a függőségek rögzítettek. | A modelltelepítés (verziói kivezetésre kerülnek, a kvóta változhat), változhatnak az eszközvégpontok és a vektortár tartalma is. Ugyanaz a commit a jövő héten másképp viselkedhet, ezért ütemezetten is futtass ellenőrzéseket ([12. lecke](../lesson-12-production-monitoring/README.md)). |
-| Telepítés vagy kiadás | A telepítés egyben a kiadás is. | `azd deploy` új, megváltoztathatatlan ügynökverziót hoz létre **verziót**. Az ügynök végpontja a legújabb verziót szolgálja ki, hacsak nem rögzítesz egy adott verziót. A kiadás egy útválasztási módosítás, ezért előbb rögzítsd az éles verziót. |
-| Visszaállítás | Telepítsd újra a régi buildet. | Irányítsd a végpontot egy korábbi verzióra. A verziók addig megmaradnak, amíg nem törlöd őket, a verziószámokat pedig soha nem használja fel újra a rendszer. |
-| Identitások | Egyetlen telepítési identitás. | A folyamat identitása telepít. Minden ügynök saját identitása hívja meg futásidőben a modelleket és eszközöket. Mindegyiknek csak a szükséges szerepköröket add meg. |
-| Környezetek | Gyakran egyetlen alkalmazás több hellyel. | A Learn környezetenként egy Foundry-projektet javasol. |
-| Egy tesztfuttatás költsége | CPU-percek. | Modell-tokenek is. A lecke újrafuttatásakor az ötsoros kiértékelés körülbelül 10–12 ezer bírói tokent használt, és nagyjából egy percig tartott. |
+| Mit jelent a sikeres teszt | Ugyanaz a bemenet, ugyanaz a kimenet. Az egyezést ellenőrzöd. | Ugyanarra a promptra minden alkalommal más megfogalmazás érkezik. **A smoke tesztesetek** laza, kis- és nagybetűket figyelmen kívül hagyó részszöveg-ellenőrzésekkel bizonyítják, hogy az ügynök működik és a szerepkörén belül marad. Egy **kiértékelés** a minőséget pontozza: egy bírómodell adatkészleten értékeli a válaszokat, az ellenőrzési kapu pedig sikerességi arányt vizsgál, nem azt, hogy „minden zöld”. |
+| Mi változik commit nélkül | Szinte semmi: a függőségek rögzítettek. | A modelltelepítés (verziói kivezethetők, a kvóták változhatnak), továbbá változhatnak az eszközvégpontok és a vektortárak tartalmai. Ugyanaz a commit jövő héten másként viselkedhet, ezért ütemezetten is futtass ellenőrzéseket ([12. lecke](../lesson-12-production-monitoring/README.md)). |
+| Telepítés vagy kiadás | A telepítés egyben a kiadás is. | `azd deploy` új, nem módosítható ügynökverziót hoz létre **verziót**. Az ügynök végpontja a legújabb verziót szolgálja ki, hacsak nem rögzítesz egyet. A kiadás útválasztási módosítás, ezért először rögzítsd az éles verziót. |
+| Visszaállítás | A régi build újbóli telepítése. | Irányítsd a végpontot egy korábbi verzióra. A verziók addig megmaradnak, amíg nem törlöd őket, a verziószámokat pedig soha nem használják fel újra. |
+| Identitások | Egyetlen telepítési identitás. | A folyamat identitása végzi a telepítést. Az egyes ügynökök saját identitásukkal hívják meg a modelleket és az eszközöket futásidőben. Mindegyiknek csak a szükséges szerepköröket add meg. |
+| Környezetek | Gyakran egy alkalmazás több slot-tal. | A Learn környezetenként egy Foundry-projektet javasol. |
+| Egy tesztfuttatás költsége | CPU-percek. | Modelltokenek is. A lecke újrajátszásakor egy ötsoros kiértékelés körülbelül 10–12 ezer bírói tokent használt, és nagyjából egy percig tartott. |
 
 ## Mi található ebben a leckében
 
 | Útvonal | Tartalom |
 | --- | --- |
-| `workflows/deploy-hosted-agent.yml` | Push ide: `main`: build és teszt, telepítés az éles előtti környezetbe, smoke teszt, majd jóváhagyás után előléptetés az éles környezetbe. |
-| `workflows/evaluate-agent.yml` | Pull requestkapu: offline ellenőrzések mindenki számára, élő kiértékelés az ugyanabból az adattárból érkező pull requestekhez. |
-| `smoke-cases.json` | Öt újrafuttatható smoke teszteset, a kurzus smoke munkafolyamatának megfelelő formátumban. |
-| `evals/azure.eval.yaml`, `evals/dataset.jsonl` | A kiértékelés definíciója és ötsoros adathalmaza. |
-| `evals/evidence.jq` | Engedélyezési listából állítja össze a bizonyítékokat tartalmazó csomagot, így az ügynök válaszai soha nem hagyják el a futtatási környezetet. |
+| `workflows/deploy-hosted-agent.yml` | Push erre: `main`: build és tesztek, telepítés staging környezetbe, smoke teszt, majd jóváhagyás után éles környezetbe léptetés. |
+| `workflows/evaluate-agent.yml` | Pull request-ellenőrzési kapu: offline ellenőrzések mindenkinek, élő kiértékelés pedig az ugyanabból az adattárból érkező pull requestekhez. |
+| `smoke-cases.json` | Öt, újrajátszható smoke teszteset a kurzus smoke munkafolyamatában használt formátumban. |
+| `evals/azure.eval.yaml`, `evals/dataset.jsonl` | A kiértékelés definíciója és ötsoros adatkészlete. |
+| `evals/evidence.jq` | Engedélyezési listából állítja elő a bizonyítékokat tartalmazó artefaktumot, így az ügynök válaszai soha nem hagyják el a futtatást. |
 | `rollback.md` | A visszaállítási útmutató. |
 
-A munkafolyamatok ebben a mappában találhatók, nem a `.github/workflows/`mappában, ezért soha nem futnak a kurzus adattárában. Használatukhoz másold őket a saját adattáradba ([5. lépés](#step-5-copy-and-adapt-the-templates)).
+A munkafolyamatok ebben a mappában találhatók, nem a `.github/workflows/`mappában, ezért soha nem futnak a kurzus adattárában. Másold át őket a saját adattáradba a használatukhoz ([5. lépés](#step-5-copy-and-adapt-the-templates)).
 
 ## A folyamat áttekintése
 
@@ -75,18 +75,18 @@ push to main ──> build-test ──> deploy-staging ──> promote-productio
                                                     smoke test, promote, verify
 ```
 
-| Kapuzás | Hol | Mikor állítja le a folyamatot |
+| Ellenőrzési kapu | Hol | Mikor állítja le a folyamatot |
 | --- | --- | --- |
 | Egységtesztek | `build-test`, `offline-checks` | Bármelyik ügynökteszt hibát jelez, vagy az ügynöknek nincsenek tesztjei. |
-| `azd ai agent doctor --local-only` | `build-test` | A projektdefiníció vagy a csomagolási fájlok hibásak. Nincs Azure-bejelentkezés. |
+| `azd ai agent doctor --local-only` | `build-test` | A projektdefiníció vagy a csomagolási fájlok hibásak. Nincs szükség Azure-bejelentkezésre. |
 | Smoke tesztesetek | `deploy-staging`, `promote-production` | Egy telepített verzió nem válaszol, vagy kilép a szerepköréből. |
-| A kiértékelés megfelelési aránya | `live-eval` | A sorok kevesebb mint 80 százaléka felel meg. |
-| Környezeti jóváhagyás | `evaluation`, `production` | Egy kötelező jóváhagyó még nem hagyta jóvá. |
-| Kiszolgált verzió ellenőrzése | `promote-production` | A végpont nem azt a verziót szolgálja ki, amelyet éppen előléptettél. |
+| Kiértékelési sikerességi arány | `live-eval` | A sorok kevesebb mint 80 százaléka sikeres. |
+| Környezeti jóváhagyás | `evaluation`, `production` | Egy kötelező ellenőr még nem hagyta jóvá. |
+| Kiszolgált verzió ellenőrzése | `promote-production` | A végpont nem az imént élesített verziót szolgálja ki. |
 
-## 1. lépés: Futtasd az ellenőrzéseket a saját gépeden
+## 1. lépés: Futtasd az ellenőrzéseket a gépeden
 
-Futtasd azt, amit a `build-test` feladat futtat, hogy egy piros folyamat ne érjen váratlanul.
+Futtasd azt, amit a `build-test` feladat futtat, így a piros folyamat nem ér váratlanul.
 
 **PowerShell**
 
@@ -108,7 +108,7 @@ python -m pip install -r requirements.txt
 python -m unittest discover -v -s tests
 ```
 
-Ezután futtasd az offline projektellenőrzést. Ehhez nem kell bejelentkezni: a Foundry-projekt helyett helyőrző értékeket használ.
+Ezután futtasd az offline projektellenőrzést. Nem kell bejelentkezned: a Foundry-projekt helyén helyőrző értékeket használ.
 
 ```bash
 azd env new offline --no-prompt
@@ -118,24 +118,24 @@ azd env set VECTOR_STORE_ID vs_offline
 azd ai agent doctor --local-only --no-prompt
 ```
 
-A parancs 0-val tér vissza, ha legalább egy ellenőrzés sikeres volt, és egyik sem hibázott; 1-gyel, ha bármelyik ellenőrzés hibázott; 2-vel pedig, ha az összes ellenőrzés kimaradt. `azd env new` az új környezetet teszi alapértelmezetté, ezért a befejezés után töröld a `.azure/offline` mappát, majd futtasd a `azd env select <your-environment>` parancsot, hogy visszatérj a saját környezetedhez.
+A parancs 0-val tér vissza, ha legalább egy ellenőrzés sikeres, és egyik sem sikertelen; 1-gyel, ha bármelyik ellenőrzés sikertelen; 2-vel pedig akkor, ha az összes ellenőrzést kihagyta. `azd env new` az új környezetet állítja be alapértelmezettként, ezért ha végeztél, töröld a `.azure/offline` mappát, és futtasd a `azd env select <your-environment>` parancsot, hogy visszatérj a saját környezetedhez.
 
-## 2. lépés: Futtasd újra a smoke teszteseteket
+## 2. lépés: Játszd újra a smoke teszteseteket
 
-`smoke-cases.json` formátuma megegyezik a kurzus smoke munkafolyamata által használt fájléval. Minden teszteset egy promptot küld az ügynök Responses-végpontjára, majd ellenőrzi a választ:
+`smoke-cases.json` ugyanolyan formátumú, mint a kurzus smoke munkafolyamata által használt fájl. Minden teszteset promptot küld az ügynök Responses-végpontjára, majd ellenőrzi a választ:
 
 | Ellenőrzés | Jelentés |
 | --- | --- |
 | `status` | A HTTP-állapotkódnak egyeznie kell. |
-| `contains_any` | A szavak közül legalább az egyiknek szerepelnie kell. |
+| `contains_any` | Legalább az egyik szónak szerepelnie kell. |
 | `contains_all` | Minden szónak szerepelnie kell. |
 | `contains_none` | Egyik szó sem szerepelhet. |
 
-Az egyezésvizsgálat nem tesz különbséget kis- és nagybetűk között, így elviseli, ha az ügynök másképp fogalmazza meg a választ. `save_response_id_as` és `use_previous_response_id` két fordulót láncol össze, így ellenőrzi a `threading-turn-2` az ügynök emlékszik arra, amit mondtál.
+Az egyezés nem veszi figyelembe a kis- és nagybetűket, így az ügynök válaszának átfogalmazását is elviseli. `save_response_id_as` és `use_previous_response_id` két fordulót láncol össze, így a `threading-turn-2` ellenőrzi, hogy az ügynök emlékszik-e arra, amit mondtál.
 
-Legyen kevés és olcsó a smoke teszteset. Ezek bizonyítják, hogy az ügynök működik és a hatókörén belül marad. A minőséget a kiértékelés bírálja el.
+A smoke tesztesetek száma legyen alacsony, és a futtatásuk legyen olcsó. Azt bizonyítják, hogy az ügynök működik és a szerepkörén belül marad. A kiértékelés a minőséget bírálja el.
 
-A folyamat ezeket az eseteket a következővel futtatja: `JFolberth/ai-smoketest` művelet. Ugyanezt a futtató szkriptet a laptopodról is elindíthatod, azonos commitra rögzítve. Először telepítsd az ügynököt, és olvasd ki az általa létrehozott verziót:
+A folyamat ezeket az eseteket a `JFolberth/ai-smoketest` művelettel futtatja. Ugyanezt a futtató szkriptet te is elindíthatod a laptopodon, ugyanahhoz a commithez rögzítve. Először telepítsd az ügynököt, és olvasd ki a létrehozott verziót:
 
 ```bash
 cd lesson-4-agentdeployment/hosted-agent
@@ -163,11 +163,11 @@ python smoke-tests.py --project-endpoint "$FOUNDRY_PROJECT_ENDPOINT" --agent-nam
 unset FOUNDRY_TOKEN
 ```
 
-Cseréld le a `--agent-version 1` helyére a verziót, amelyet `show` jelentett. Hagyd el a jelzőt, ha a végpont által kiszolgált verziót szeretnéd tesztelni. Állítsd a `FOUNDRY_PROJECT_ENDPOINT` értékét erre: `https://<your-account>.services.ai.azure.com/api/projects/<your-project>`. Töröld a `smoke-tests.py` mappát, amikor végeztél. Ez egy letöltött példány, nem része a leckének.
+Cseréld le a `--agent-version 1` értékre, a jelentett verzióval `show` jelentett verzióra. Ha a végpont által kiszolgált verziót szeretnéd tesztelni, hagyd ki a jelzőt. Állítsd a `FOUNDRY_PROJECT_ENDPOINT` értékét erre: `https://<your-account>.services.ai.azure.com/api/projects/<your-project>`. Ha végeztél, töröld a `smoke-tests.py` mappát. Ez egy letöltött példány, nem része a leckének.
 
-## 3. lépés: Jelentkeztesd be a GitHubot az Azure-ba titok nélkül
+## 3. lépés: Jelentkezzen be a GitHub az Azure-ba titok nélkül
 
-OpenID Connect (Az OIDC) lehetővé teszi, hogy egy munkafolyamat egy rövid élettartamú GitHub-jogkivonatot Azure-jogkivonatra cseréljen. Nem kell jelszót tárolnod. Az Azure egy **összevont hitelesítő adatban** bízik meg, amely kimondja: az ebből az adattárból, ezzel a tárggyal érkező tokenek ezzel az alkalmazással működhetnek. A `azure/login` művelet végzi el a cserét. `azd config set auth.useAzCliAuth true` majd ráveszi az azd-t, hogy ugyanazt az Azure CLI-munkamenetet használja.
+OpenID Connect (OIDC) lehetővé teszi, hogy egy munkafolyamat egy rövid élettartamú GitHub-tokent Azure-tokenre cseréljen. Nem kell jelszót tárolnod. Az Azure egy **összevont hitelesítő adatban** rögzíti, hogy az adott adattárból és ezzel a tárggyal érkező tokenek az adott alkalmazás nevében járhatnak el. A `azure/login` művelet végzi el a cserét. `azd config set auth.useAzCliAuth true` majd eléri, hogy az azd ugyanazt az Azure CLI-munkamenetet használja.
 
 Az identitás létrehozására két lehetőséged van:
 
@@ -175,13 +175,13 @@ Az identitás létrehozására két lehetőséged van:
 | --- | --- | --- |
 | Ráfordítás | Egy interaktív parancs. | Több lépés. |
 | Szerepkörök | Alapértelmezés szerint Contributor és User Access Administrator szerepkört ad. `--principal-role` módosítja a szerepköröket. | Te adod meg a Learn által felsoroltakat: **Foundry User** és **Contributor** a Foundry-projekten. |
-| Összevont hitelesítő adatok | Csak ágakhoz és pull requestekhez tartozó tárgyak. | Egy minden használt tárgyhoz, beleértve a környezeteket is. |
-| Változók | Adattári változókat ír be. | Te írod be őket. |
-| Ideális | tanuláshoz, teszt-előfizetésben. | megosztott és éles előfizetésekhez. |
+| Összevont hitelesítő adatok | Csak az ágakhoz és pull requestekhez tartozó tárgyak. | Minden használt tárgyhoz egy, a környezeteket is beleértve. |
+| Változók | Adattárváltozókat ír be. | Te írod be őket. |
+| Mire alkalmas | Tesztkörnyezetben, tanuláshoz. | Megosztott és éles előfizetésekhez. |
 
-### Amit a `azd pipeline config` végez,
+### Amit a `azd pipeline config` végez
 
-`azd pipeline config` interaktív. Nem futtatható a `--no-prompt`használatával, még akkor sem, ha az azd önállóan bekapcsolja a CI-ben a prompt nélküli módot. Mivel módosítja a bérlőt, ez a lecke **nem** futtatta. Az alábbi leírás a parancs súgójából és az azd 1.40.2-es verziójának forráskódjából származik.
+`azd pipeline config` interaktív. Nem futtatható a `--no-prompt`beállítással, még akkor sem, ha az azd CI-ben magától bekapcsolja a prompt nélküli módot. Mivel módosítja a bérlődet, ez a lecke **nem** futtatta. Az alábbi leírás a parancs súgóján és az azd 1.40.2-es verziójának forráskódján alapul.
 
 ```bash
 azd pipeline config
@@ -189,19 +189,19 @@ azd pipeline config
 
 A parancs:
 
-1. Létrehoz vagy újra felhasznál egy (`--principal-id`, `--principal-name`)Microsoft Entra-appregisztrációt és szolgáltatásnevet.
-2. Szerepköröket rendel hozzá. Alapértelmezés szerint Contributor és User Access Administrator szerepkört ad az előfizetésen, ami jóval több annál, mint amire egy telepítési folyamatnak szüksége van.
-3. Összevont hitelesítő adatokat ad hozzá a következő kibocsátóval: `https://token.actions.githubusercontent.com` és a következő célközönséggel: `api://AzureADTokenExchange`. A tárgyak: `repo:<owner>/<repo>:pull_request`, az aktuális ág és `main`.
-4. Beállítja az adattári **változókat**, , nem titkokat: `AZURE_ENV_NAME`, `AZURE_LOCATION`, `AZURE_SUBSCRIPTION_ID`, `AZURE_TENANT_ID` és `AZURE_CLIENT_ID`. Ezek az azonosítók nem hitelesítő adatok. Titkok csak innen származhatnak: `pipeline.secrets` a következőben `azure.yaml`.
-5. Hozzáad egy kezdő `.github/workflows/azure-dev.yml` fájlt, ha az adattárban még nincs ilyen. Nincs verzióra rögzítve, és legfelső szintű `id-token: write`részt tartalmaz, ezért inkább ennek a leckének a sablonjait használd.
+1. létrehoz vagy újra felhasznál (`--principal-id`, `--principal-name`)egy Microsoft Entra-alkalmazásregisztrációt és szolgáltatásnevet.
+2. Szerepköröket rendel hozzá. Alapértelmezés szerint Contributor és User Access Administrator szerepkört ad az előfizetésedhez, ami sokkal több annál, mint amire egy telepítési folyamatnak szüksége van.
+3. Összevont hitelesítő adatokat ad hozzá a következő kiállítóval: `https://token.actions.githubusercontent.com` és a következő célközönséggel: `api://AzureADTokenExchange`. A tárgyak a következők: `repo:<owner>/<repo>:pull_request`, az aktuális ág, valamint `main`.
+4. Beállítja az adattár **változóit**, , nem titkait: `AZURE_ENV_NAME`, `AZURE_LOCATION`, `AZURE_SUBSCRIPTION_ID`, `AZURE_TENANT_ID` és `AZURE_CLIENT_ID`. Ezek az azonosítók nem hitelesítő adatok. Titkok csak innen származnak: `pipeline.secrets` itt: `azure.yaml`.
+5. Hozzáad egy kiinduló `.github/workflows/azure-dev.yml` fájlt, ha az adattáradban még nincs ilyen. Nincs verzióhoz rögzítve, és legfelső szintű `id-token: write`eleme van, ezért inkább ennek a leckének a sablonjait használd.
 
-Ez **nem** hoz létre GitHub-környezetekhez használható összevont hitelesítő adatokat. Ha régebbi azd-verziót használtál, és a Bicep- vagy Terraform-paramétereid idézőjeleket, fordított perjeleket vagy sortöréseket tartalmaznak, az azd 1.40.2-re frissítés után futtasd újra, mert a kiadás megváltoztatta ezen értékek tárolási módját (lásd a kiadási megjegyzéseket itt: [Források](#sources)).
+Ez **nem** hoz létre GitHub-környezetekhez összevont hitelesítő adatokat. Ha régebbi azd-verziót használtál, és a Bicep- vagy Terraform-paramétereid idézőjeleket, fordított perjeleket vagy sortöréseket tartalmaznak, az azd 1.40.2-re frissítés után futtasd újra, mert a kiadás megváltoztatta ezen értékek tárolási módját (lásd a kiadási megjegyzéseket itt: [Források](#sources)).
 
-Ne használd a `--auth-type client-credentials` értéket ehhez a folyamathoz. Hosszan érvényes titkot hoz létre, éppen azt, amit az OIDC elkerül.
+Ne használd a `--auth-type client-credentials` kifejezést ehhez a folyamathoz. Hosszú élettartamú titkot hoz létre, pontosan azt, amit az OIDC elkerül.
 
 ### Környezeti hitelesítő adatok hozzáadása
 
-Az a feladat, amely deklarálja a `environment:` értéket, az OIDC-tárgyat kapja meg `repo:<owner>/<repo>:environment:<name>`. A sablonok mindhárom környezetéhez saját összevont hitelesítő adat szükséges:
+Az a feladat, amely megadja a `environment:` környezetet, megkapja az OIDC-tárgyat `repo:<owner>/<repo>:environment:<name>`. A sablonokban szereplő mindhárom környezethez külön összevont hitelesítő adat szükséges:
 
 | Feladat | Környezet | Tárgy |
 | --- | --- | --- |
@@ -209,7 +209,7 @@ Az a feladat, amely deklarálja a `environment:` értéket, az OIDC-tárgyat kap
 | `deploy-staging` | `staging` | `repo:<owner>/<repo>:environment:staging` |
 | `promote-production` | `production` | `repo:<owner>/<repo>:environment:production` |
 
-Mentsd ezt ide: `credential-production.json`, majd ismételd meg a másik kettőnél is, a saját nevükkel és tárgyukkal. Ezt a lépést a lecke során nem hajtottuk végre:
+Mentsd ezt ide: `credential-production.json`, majd ismételd meg a másik kettőnél a saját nevükkel és tárgyukkal. Ezt a lépést a lecke során nem hajtottuk végre:
 
 ```json
 {
@@ -225,7 +225,7 @@ Mentsd ezt ide: `credential-production.json`, majd ismételd meg a másik kettő
 az ad app federated-credential create --id <client-id> --parameters credential-production.json
 ```
 
-Ezután add meg az identitásnak a Learn által a kód telepítéséhez felsorolt szerepköröket: **Foundry-felhasználó** és **Közreműködő**, a célként megadott Foundry-projekten. A hozzárendelés hatóköre a projekt legyen, ne az előfizetés. A tárolóalapú telepítésekhez további Azure Container Registry-szerepkörök szükségesek. Használj külön Foundry-projektet, és lehetőleg külön identitást az éles környezethez.
+Ezután add meg az identitásnak a Learn által a kód telepítéséhez felsorolt szerepköröket: **Foundry-felhasználó** és **Közreműködő**, a célként megadott Foundry-projekten. A hozzárendelés hatókörét a projektre, ne az előfizetésre állítsd. A tárolótelepítésekhez további Azure Container Registry-szerepkörök szükségesek. Éles környezethez külön Foundry-projektet, lehetőleg pedig külön identitást használj.
 
 ## 4. lépés: Környezetek és változók létrehozása
 
@@ -233,23 +233,23 @@ Hozd létre a környezeteket itt: **Beállítások** > **Környezetek**:
 
 | Környezet | Használja | Védelem |
 | --- | --- | --- |
-| `evaluation` | A lekéréses kérelem élő kiértékelése | Kötelező jóváhagyók. Az ugyanabban a tárolóban lévő lekéréses kérelem módosíthatja a munkafolyamat-fájlt, ezért ez a jóváhagyás akadályozza meg, hogy az át nem vizsgált kód eljusson az Azure-ba. |
-| `staging` | Telepítés az előkészítési környezetbe | Telepítési ágak: `main` csak. |
-| `production` | Előléptetés éles környezetbe | Kötelező jóváhagyók (legfeljebb hat), **Saját módosítás jóváhagyásának megakadályozása**, telepítési ágak: `main` csak. |
+| `evaluation` | A pull request éles kiértékelése | Kötelező jóváhagyók. Egy azonos tárolóból érkező pull request módosíthatja a munkafolyamat-fájlt, ezért ez a jóváhagyás akadályozza meg, hogy felülvizsgálatlan kód férjen hozzá az Azure-hoz. |
+| `staging` | Telepítés az előkészítő környezetbe | Telepítési ágak: `main` csak. |
+| `production` | Előléptetés éles környezetbe | Kötelező jóváhagyók (legfeljebb hat), **Önellenőrzés megakadályozása**, telepítési ágak: `main` csak. |
 
-Egy feladat `environment:` határozza meg, hogy melyik környezet változóit és titkait olvassa be, a környezeti titkok pedig csak a jóváhagyások teljesülése után válnak elérhetővé a feladat számára. Ezért olvassák be a sablonok az egyes környezetekből a Foundry-értékeket. Az egyetlen kivétel a `AGENT_EVAL_ENABLED`: a `live-eval` feladat `if:` értékelése még azelőtt történik, hogy a környezet ismertté válna, ezért ennek a kapcsolónak **tárolói** változónak kell lennie.
+Egy feladat `environment:` határozza meg, hogy melyik környezet változóit és titkait olvassa be, a környezeti titkok pedig csak a jóváhagyások teljesülése után jutnak el a feladathoz. Ezért olvassák be a sablonok a Foundry-értékeket az egyes környezetekből. Az egyetlen kivétel a `AGENT_EVAL_ENABLED`: a `live-eval` feladat `if:` értékelése még azelőtt történik, hogy ismert lenne a környezete, ezért ennek a kapcsolónak **tárolói** változónak kell lennie.
 
 Add hozzá ezeket a változókat **mindegyik** környezethez, az adott környezet saját értékeivel. Használd a `gh variable set` parancsot vagy a beállítások oldalát:
 
 | Név | Érték |
 | --- | --- |
 | `AZURE_CLIENT_ID` | Az alkalmazásregisztráció alkalmazásának (ügyfél-) azonosítója. |
-| `AZURE_TENANT_ID` | Az Entra-bérlőd azonosítója. |
-| `AZURE_SUBSCRIPTION_ID` | Az előfizetés, amelyben a Foundry-projekt található. |
+| `AZURE_TENANT_ID` | Az Entra-bérlő azonosítója. |
+| `AZURE_SUBSCRIPTION_ID` | Az az előfizetés, amely a Foundry-projektet tartalmazza. |
 | `AZURE_LOCATION` | A projekt régiója, például `swedencentral`. |
 | `FOUNDRY_PROJECT_ENDPOINT` | `https://<your-account>.services.ai.azure.com/api/projects/<your-project>` |
 | `AZURE_AI_PROJECT_ID` | A projekt Azure-erőforrás-azonosítója, `/subscriptions/<id>/resourceGroups/<group>/providers/Microsoft.CognitiveServices/accounts/<account>/projects/<project>`. |
-| `MODEL_DEPLOYMENT` | A projekt modelltelepítésének neve, például `gpt-5.1`. |
+| `MODEL_DEPLOYMENT` | A modelltelepítés neve a projektben, például `gpt-5.1`. |
 | `VECTOR_STORE_ID` | Az a vektortár, amelyben a 4. lecke ügynöke keres. |
 
 ```bash
@@ -257,7 +257,7 @@ gh variable set FOUNDRY_PROJECT_ENDPOINT --env staging --body "https://<your-acc
 gh variable set MODEL_DEPLOYMENT --env staging --body "gpt-5.1"
 ```
 
-Ezután kapcsold be az élő kiértékelést. Kikapcsolt állapotban marad, amíg be nem állítod ezt a tárolói változót:
+Ezután kapcsold be az éles kiértékelést. Alapértelmezés szerint ki van kapcsolva, amíg be nem állítod ezt a tárolói változót:
 
 ```bash
 gh variable set AGENT_EVAL_ENABLED --body "true"
@@ -265,13 +265,13 @@ gh variable set AGENT_EVAL_ENABLED --body "true"
 
 ### Titkok vagy változók?
 
-| Érték | Tárold így: | Miért? |
+| Érték | Tárolási módja | Miért |
 | --- | --- | --- |
-| Ügyfél-, bérlő- és előfizetés-azonosítók | Változó (vagy környezeti titok, ha ezt részesíti előnyben a szervezeted) | Az identitást azonosítják. Nem hitelesítő adatok: a bejelentkezésre jogosultak körét az összevont hitelesítő adat tárgya határozza meg. A sablonok ezt olvassák be: `secrets.X || vars.X`, ezért bármelyik megoldás megfelelő. |
+| Ügyfél-, bérlő- és előfizetés-azonosítók | Változó (vagy környezeti titok, ha a szervezeted ezt részesíti előnyben) | Az identitást azonosítják. Nem hitelesítő adatok: azt, hogy ki jelentkezhet be, az összevont hitelesítő adat tárgya határozza meg. A sablonok beolvassák a `secrets.X || vars.X`értéket, tehát bármelyik megoldás megfelelő. |
 | Foundry-végpont, projektazonosító, modellnév | Változó | Konfiguráció. |
-| Jelszavak, kulcsok, ügyféltitkok | Sehol. | Az OIDC megszünteti ezek szükségességét. Ha mégis hozzáadsz egyet, tárold környezeti titokként, és soha ne írasd ki. |
+| Jelszavak, kulcsok, ügyféltitkok | Sehol. | Az OIDC szükségtelenné teszi őket. Ha mégis hozzáadsz ilyet, környezeti titokként tárold, és soha ne írasd ki. |
 
-## 5. lépés: A sablonok másolása és testreszabása
+## 5. lépés: Sablonok másolása és testreszabása
 
 **PowerShell**
 
@@ -287,34 +287,34 @@ mkdir -p .github/workflows
 cp lesson-13-agent-cicd/workflows/*.yml .github/workflows/
 ```
 
-Módosítsd ezeket feltöltés előtt:
+Módosítsd ezeket a feltöltés előtt:
 
 | Hol | Mit |
 | --- | --- |
-| `env:` minden fájl tetején | `AGENT_DIR`, `SERVICE` (a szolgáltatás nevét itt: `azure.yaml`), `SMOKE_CASES`, valamint a rögzített verziókat. |
-| `paths:` szűrők | A szűrők nem tudják beolvasni a `env`értékét, ezért a szó szerinti elérési utakat is módosítsd. |
-| `PASS_RATE`, `MAX_ROWS` | A kapu küszöbértéke és az adathalmaz méretkorlátja itt található: `evaluate-agent.yml`. |
-| `evals/azure.eval.yaml` | `target.name` és a saját adathalmazod. |
+| `env:` az egyes fájlok elején | `AGENT_DIR`, `SERVICE` (a szolgáltatás neve itt: `azure.yaml`), `SMOKE_CASES`, valamint a rögzített verziók. |
+| `paths:` A szűrők | A szűrők nem tudják beolvasni a `env`értéket, ezért a literális elérési utakat is módosítsd. |
+| `PASS_RATE`, `MAX_ROWS` | A küszöbérték és az adatkészlet méretkorlátja itt: `evaluate-agent.yml`. |
+| `evals/azure.eval.yaml` | `target.name` és a saját adatkészleted. |
 
-A sablonokban minden művelet teljes commit SHA-val van rögzítve, a verzió pedig záró megjegyzésben szerepel. Ellenőrizd magad az egyes rögzítéseket. A parancs kiírja azt a commitot, amelyre a címke mutat:
+A sablonok minden művelete teljes commit SHA-hoz van rögzítve, a verzió pedig a záró megjegyzésben szerepel. Ellenőrizd magad az egyes rögzítéseket. A parancs kiírja a címke által megadott commitot:
 
 ```bash
 gh api repos/actions/checkout/commits/v7.0.1 --jq .sha
 ```
 
-A következőhöz: `actions/checkout` itt: `v7.0.1` a kimenet `3d3c42e5aac5ba805825da76410c181273ba90b1`értéket adja, amely a sablonokban szerepel.
+A `actions/checkout` esetén `v7.0.1` ezt írja ki: `3d3c42e5aac5ba805825da76410c181273ba90b1`, a sablonokban szereplő értéket.
 
 ## A telepítési munkafolyamat működése
 
-`deploy-hosted-agent.yml` push esetén fut le a következőre: `main` amely módosítja az ügynököt, a füstteszteseteket vagy a munkafolyamatot, továbbá igény szerint is. A legfelső szintű `permissions` üres. Minden feladat csak ahhoz kér hozzáférést, amire szüksége van, és csak a két telepítési feladat kap `id-token: write`.
+`deploy-hosted-agent.yml` fut, amikor olyan módosítás történik a következőre irányuló push során: `main` az ügynök, a smoke tesztesetek vagy a munkafolyamat, illetve igény szerint is. A legfelső szintű `permissions` beállítások üresek. Minden feladat csak ahhoz kér hozzáférést, amire szüksége van, és csak a két telepítési feladat kap `id-token: write`.
 
 ### Összeállítás és tesztelés
 
-`build-test` nem fér hozzá az Azure-hoz. Telepíti az ügynök függőségeit, futtatja az egységteszteket (és akkor is hibát jelez, ha nincsenek, mert tesztek nélkül semmit sem ellenőriz a folyamat), ellenőrzi `smoke-cases.json` a `jq`majd futtatja `azd ai agent doctor --local-only` helyőrző értékekkel.
+`build-test` nem fér hozzá az Azure-hoz. Telepíti az ügynök függőségeit, futtatja az egységteszteket (és sikertelen lesz, ha nincsenek ilyenek, mert tesztek nélkül semmit sem ellenőriz a folyamat), érvényesíti a `smoke-cases.json` értékét a `jq`segítségével, majd futtatja a `azd ai agent doctor --local-only` értéket helyettesítő értékekkel.
 
-### Telepítés az előkészítési környezetbe
+### Telepítés az előkészítő környezetbe
 
-`deploy-staging` a `staging` környezetben fut, egyszerre csak egy példányban (`cancel-in-progress: false`, így az újabb futás várakozik ahelyett, hogy félbeszakítana egy telepítést). OIDC-vel jelentkezik be, majd:
+`deploy-staging` a `staging` környezetben fut, egyszerre csak egy példányban (`cancel-in-progress: false`, így egy újabb futás megvárja az előzőt, ahelyett hogy félbeszakítaná a telepítést). OIDC-vel jelentkezik be, majd:
 
 ```bash
 azd config set auth.useAzCliAuth true
@@ -324,40 +324,40 @@ azd deploy --no-prompt
 azd ai agent show "$SERVICE" -o json
 ```
 
-`azd env new` új futtatón fut, ezért a munkafolyamat beállítja az ügynök összes `azure.yaml` értékét: a bérlőt, a projekt végpontját és azonosítóját, a modelltelepítést és a vektortárat. A munkafolyamat kiírja a `show` kimenetét egy fájlba itt: `$RUNNER_TEMP` és csak a verziót, valamint az állapotot írja ki. Az állapotnak ennek kell lennie: `active`. Ezután a füsttesztesetek pontosan ezen a verzión futnak.
+`azd env new` új futtatón fut, ezért a munkafolyamat beállítja az ügynök összes `azure.yaml` értékét: a bérlőt, a projekt végpontját és azonosítóját, a modelltelepítést és a vektortárat. A munkafolyamat a `show` kimenetét egy fájlba írja a következő alatt: `$RUNNER_TEMP` és csak a verziót és az állapotot írja ki. Az állapotnak `active`értékűnek kell lennie. Ezután a smoke tesztesetek pontosan ezen a verzión futnak.
 
-A telepítés előtt a munkafolyamat ellenőrzi, hogy a `azure.yaml` szerepel-e az ügynök `.agentignore`listájában. Az azd csomagolja `azure.yaml` a kódot, hacsak ki nem zárod, az éles környezetet kezelő feladat pedig módosítja a következőt: `azure.yaml` a futtató munkaterületén. Kizárás nélkül egy útválasztási módosítás megváltoztatná a csomagot, és új verziót hozna létre.
+A telepítés előtt a munkafolyamat ellenőrzi, hogy a `azure.yaml` szerepel-e az ügynök `.agentignore`listájában. Az azd-csomagok `azure.yaml` a kóddal együtt kerülnek be, hacsak ki nem zárod őket, az éles környezet feladata pedig módosítja a `azure.yaml` futtató munkaterületén. Kizárás nélkül egy útválasztási módosítás megváltoztatná a csomagot, és új verziót hozna létre.
 
 ### Előléptetés éles környezetbe
 
-`promote-production` jóváhagyóra vár. A jóváhagyó órákkal a push után is jóváhagyhat, ezért a feladat egy ellenőrzéssel indul: ha a `main` újabb commitot tartalmaz annál, mint amit ez a futás összeállított, leáll. Inkább az újabb futást hagyd jóvá. Ezután:
+`promote-production` megvárja az ellenőr jóváhagyását. Az ellenőr órákkal a push után is jóváhagyhatja a módosítást, ezért a feladat egy ellenőrzéssel indul: ha a `main` újabb commitot tartalmaz annál, amelyet ez a futás összeállított, leáll. Helyette az újabb futást hagyd jóvá. Ezután:
 
-1. **Keresd meg, hogy jelenleg melyik verziót szolgálja ki az éles környezet.** Egy új futtatón nincs az ügynökhöz tartozó azd-állapot, ezért a feladat a Foundry REST API-tól kérdezi meg, hogy a végpont melyik verziót szolgálja ki. A 404-es válasz azt jelenti, hogy ez az első kiadás.
-2. **Rögzítsd az éles környezetet erre a verzióra.** A végpont a legújabb verziót követi, kivéve, ha egy verzióválasztó mást ír elő, az `azd deploy` pedig ezt a választót alkalmazza itt: `azure.yaml`. Ezért a feladat 100 százalékos szabályt ír az aktuális verzióhoz a következőbe: `azure.yaml`, majd futtatja a `azd ai agent endpoint update "$SERVICE" --force --no-prompt` parancsot, és ellenőrzi az eredményt ezzel: `azd ai agent endpoint show "$SERVICE" -o json`. Nem jön létre új verzió.
-3. **Telepítsd a jelöltet.** `azd deploy --no-prompt` létrehozza az új verziót. Az éles környezet továbbra is a rögzített verziót szolgálja ki.
-4. **Teszteld a jelöltet füstteszttel** verzióhoz rögzített munkameneten keresztül. A rögzített munkamenet a számítás futása alatt végig a jelöltet használja. A tétlenségi időkorlát letelte után (alapértelmezés szerint 15 perc) a végpont verzióján folytatódik.
-5. **Léptesd elő.** Írj 100 százalékos szabályt a jelölt verzióhoz, majd futtasd újra a `endpoint update` parancsot.
-6. **Ellenőrizd.** Egy új kérésnek, munkamenet nélkül, az előléptetett verzióból kell érkeznie. A válasz itt jelenti a verziót: `agent_reference.version`.
-7. **Ismételd meg a füsttesztet úgy, ahogy az ügyfelek látják**, verzió megadása nélkül.
-8. **Vond vissza, ha hiba történik.** Ha az előléptetés utáni bármelyik lépés meghiúsul, a feladat ismét az előző verzióra rögzíti a végpontot. A jelöltet soha nem törli. Lásd: [rollback.md](rollback.md).
+1. **Megkeresi az éles környezetben jelenleg kiszolgált verziót.** Egy új futtatón nincs az ügynökhöz tartozó azd-állapot, ezért a feladat a Foundry REST API-tól kérdezi le, hogy melyik verziót szolgálja ki a végpont. A 404-es válasz azt jelenti, hogy ez az első kiadás.
+2. **Az éles környezetet ehhez a verzióhoz rögzíti.** A végpont a legújabb verziót követi, hacsak egy verzióválasztó mást nem jelez, és a `azd deploy` alkalmazza a választót a `azure.yaml`fájlban. Ezért a feladat 100%-os szabályt ír az aktuális verzióhoz a `azure.yaml`fájlba, majd futtatja a `azd ai agent endpoint update "$SERVICE" --force --no-prompt` parancsot, az eredményt pedig ellenőrzi a `azd ai agent endpoint show "$SERVICE" -o json`segítségével. Nem jön létre új verzió.
+3. **Telepíti a jelöltet.** `azd deploy --no-prompt` létrehozza az új verziót. Az éles környezet továbbra is a rögzített verziót szolgálja ki.
+4. **Füsttesztet futtat a jelöltön** verzióhoz rögzített munkameneten keresztül. A rögzített munkamenet a számítás futása alatt a jelölten marad. A tétlenségi időkorlát után (alapértelmezés szerint 15 perc) a végpont verzióján folytatja.
+5. **Előléptetés.** Írj 100%-os szabályt a jelölthöz, és futtasd újra a `endpoint update` parancsot.
+6. **Ellenőrzés.** Az új, munkamenet nélküli kérésnek az előléptetett verziótól kell érkeznie. A válasz ezt itt jelenti: `agent_reference.version`.
+7. **Újabb smoke teszt, az ügyfelek által látott módon**, verzió nélkül.
+8. **Visszaállítás hiba esetén.** Ha az előléptetés utáni lépések bármelyike meghiúsul, a feladat ismét az előző verzióra rögzíti a rendszert. A jelöltet soha nem törli. Lásd: [rollback.md](rollback.md).
 
-Három részlet fontos, és a lecke során végzett ismételt futtatás mindhármat igazolta:
+Három részlet fontos, és a lecke során végzett visszajátszás mindhármat igazolta:
 
-- A választó literális érték. Az azd nem bontja ki a `${VAR}` értéket ezen belül: `agentEndpoint`, ezért a feladat a fájlt a futtató munkaterületén módosítja. A módosítás soha nem kerül commitba.
-- A választó egyetlen, 100 százalékos szabályt fogad el. A két szabályra osztott változatot HTTP 400-as hibával utasította el, ezért a sablonok az összes forgalmat egyetlen verzióra irányítják.
-- Az első kiadást nem lehet kapuval védeni. Nincs olyan verzió, amelyre rögzíthetnénk, az alapértelmezett választó pedig a legújabb verziót szolgálja ki. A jóváhagyás és az előkészítési környezetben futó füstteszt így is védelmet nyújt.
+- A választó literális érték. Az azd nem fejti ki a `${VAR}` értéket a `agentEndpoint`fájlban, ezért a feladat a fájlt a futtató munkaterületén szerkeszti. A módosítást soha nem véglegesíti commitként.
+- A választó egyetlen, 100%-os szabályt fogad el. A két szabályra bontott felosztást HTTP 400-as hibával utasította el, ezért a sablonok az összes forgalmat egyetlen verzióra irányítják.
+- Az első kiadás nem korlátozható. Nincs mit rögzíteni, az alapértelmezett választó pedig a legújabb verziót szolgálja ki. A jóváhagyás és az előkészítő környezetben végzett smoke teszt ettől még védelmet nyújt.
 
-## 6. lépés: Lekéréses kérelmek ellenőrzése kiértékeléssel
+## 6. lépés: Pull requestek ellenőrzése kiértékeléssel
 
 `evaluate-agent.yml` két feladatból áll.
 
-**`offline-checks`** minden lekéréses kérelemnél lefut, a külső tárolókból érkezőknél is. Futtatja az ügynök tesztjeit, ellenőrzi a füstteszteseteket, megnézi, hogy a kiértékelés definíciója egy ügynökcélt és legalább egy kiértékelőt tartalmaz-e, és hibát jelez, ha az adathalmaz üres, van benne olyan sor, amelyből hiányzik egy `query`érték, vagy több mint `MAX_ROWS` sort tartalmaz. Nem használ fel tokeneket.
+**`offline-checks`** minden pull requestnél lefut, a forkokból érkezőknél is. Futtatja az ügynök tesztjeit, érvényesíti a smoke teszteseteket, ellenőrzi, hogy a kiértékelés definíciójában egy ügynökcél és legalább egy kiértékelő szerepel-e, továbbá sikertelen lesz, ha az adatkészlet üres, van benne olyan sor, amelyből hiányzik egy `query`érték, vagy a sorok száma meghaladja a `MAX_ROWS` értéket. Nem használ fel tokeneket.
 
-**`live-eval`** csak akkor fut le, ha mindegyik feltétel teljesül: a tároló változója `AGENT_EVAL_ENABLED` be van `true`állítva, a lekéréses kérelem ugyanabból a tárolóból érkezik, nem piszkozat, és a szerzője nem Dependabot. A külső tárolókból érkező és a Dependabot által létrehozott lekéréses kérelmek nem kapnak titkokat vagy OIDC-jogkivonatot, így soha nem jutnak el hozzá. A feladat:
+**`live-eval`** csak akkor fut le, ha az alábbi feltételek mind teljesülnek: a tárolói változó `AGENT_EVAL_ENABLED` értéke `true`, a pull request ugyanabból a tárolóból érkezik, nem piszkozat, és a szerző nem Dependabot. A forkokból és a Dependabottól érkező pull requestek nem kapnak titkokat és OIDC-jogkivonatot, így soha nem érik el ezt a feladatot. A feladat:
 
-1. a lekéréses kérelem kódját egy **ideiglenes ügynökként** nevű szolgáltatásban telepíti `<agent>-pr<number>-<run id>`, azzal, hogy új nevet ad a szolgáltatásnak a következő futtatón lévő másolatában: `azure.yaml`. Minden lekéréses kérelem a saját kódját teszteli, és soha nem érinti a valódi ügynököt.
-2. Füstteszteli az ideiglenes ügynököt. Öt olcsó kérés bizonyítja, hogy a telepítés működik, mielőtt a kiértékelés bírói tokeneket használna fel.
-3. Egyedi neven regisztrálja a kiértékelést az adott futáshoz, elindítja, majd megvárja:
+1. A pull request kódját **ideiglenes ügynökként** telepíti, `<agent>-pr<number>-<run id>`néven, úgy, hogy a szolgáltatásnak új nevet ad a futtató `azure.yaml`másolatában. Minden pull request a saját kódját teszteli, és soha nem érinti a valódi ügynököt.
+2. Smoke teszteket futtat az ideiglenes ügynökön. Öt olcsó kérés igazolja a telepítés működését, mielőtt a kiértékelés bírói tokeneket használna fel.
+3. A futáshoz egyedi néven regisztrálja a kiértékelést, elindítja, majd megvárja az eredményt:
 
    ```bash
    azd ai eval create "$EVAL_NAME" --from-file azure.eval.yaml --project-endpoint "$FOUNDRY_PROJECT_ENDPOINT" --no-prompt -o json
@@ -365,36 +365,36 @@ Három részlet fontos, és a lecke során végzett ismételt futtatás mindhár
    azd ai eval run show "$RUN_ID" --eval "$EVAL_NAME" --path azure.eval.yaml --wait --fail-on "pass-rate=0.8" --project-endpoint "$FOUNDRY_PROJECT_ENDPOINT" --no-prompt -o json
    ```
 
-4. Létrehoz egy **bizonyítékot tartalmazó** artefaktumot ezzel: `evals/evidence.jq`, összefoglaló táblázatot ír a feladathoz, és hibásnak jelöli az ellenőrzést, ha a kapu sikertelen.
-5. Hiba vagy megszakítás esetén is mindig törli a kiértékelést és az ideiglenes ügynököt:
+4. Létrehoz egy **bizonyítékokat tartalmazó** artefaktumot a `evals/evidence.jq`segítségével, összefoglaló táblázatot ír a feladatba, és sikertelenné teszi az ellenőrzést, ha a kapu megbukott.
+5. Mindig – még hiba vagy megszakítás esetén is – törli a kiértékelést és az ideiglenes ügynököt:
 
    ```bash
    azd ai eval delete "$EVAL_NAME" --force --project-endpoint "$FOUNDRY_PROJECT_ENDPOINT" --no-prompt
    azd ai agent delete "$SERVICE" --force --no-prompt
    ```
 
-### A sikerességi arány működése
+### Az átmenési arány számítása
 
-`--fail-on "pass-rate=0.8"` a sikeres sorok számát elosztja az összes sor számával. A sikertelen, hibás és kihagyott sorok egyaránt rontják a futás eredményét, így egy hibás sor ugyanannyit számít, mint egy rossz válasz.
+`--fail-on "pass-rate=0.8"` a sikeres sorok számát elosztja az összes sor számával. A sikertelen, hibás és kihagyott sorok egyaránt rontják a futás eredményét, így egy hibás sor annyit számít, mint egy rossz válasz.
 
-A definíció itt: `evals/azure.eval.yaml` a beépített `builtin.relevance` kiértékelőt használja, amely 1-től 5-ig pontozza a válaszokat. Egy sor akkor sikeres, ha az eléri a kiértékelő küszöbértékét, amely alapértelmezés szerint 3, hacsak nem állítod be a következőt: `initializationParameters.threshold`. Az ismételt futtatás igazolta, hogy a kiértékelőnkénti küszöbérték érvényesül. A bírói modell innen származik: `MODEL_DEPLOYMENT`, ezért a futáshoz nincs szükség másik telepítésre.
+A definíció itt: `evals/azure.eval.yaml` a beépített `builtin.relevance` kiértékelőt használja, amely 1-től 5-ig pontozza az egyes válaszokat. Egy sor akkor sikeres, ha pontszáma eléri a kiértékelő küszöbértékét, amely 3, hacsak nem állítod be a `initializationParameters.threshold`értéket. A visszajátszás megerősítette, hogy a kiértékelőnkénti küszöbérték érvényesül. A bírómodell a `MODEL_DEPLOYMENT`értékből származik, ezért a futáshoz nincs szükség másik telepítésre.
 
-Az ismételt futtatás során két részlet időveszteséget okozott:
+A visszajátszás során két részlet sok időt vett igénybe:
 
-- **Rendeld hozzá a választ a következőhöz: `{{sample.output_text}}`.** Az alapértelmezett leképezés a következőt küldi: `sample.output_items`, ami hibát okoz azoknál a soroknál, amelyekben az ügynök a hosztolt MCP-eszközt hívta meg. A hibás sorok rontják a sikerességi arányt.
-- **Az első futtatásnál a kiértékelés nevét használd, ne az azonosítóját.** `azd ai eval run start` szüksége van erre: `--eval <name>` és erre: `--path`. Egy új futtató `create` minden alkalommal új kiértékelési csoportot hoz létre, ezért kap minden futás saját nevet, és ezért törli azt.
+- **A választ leképezni erre: `{{sample.output_text}}`.** Az alapértelmezett leképezés a következőt küldi: `sample.output_items`, ami hibát okoz azoknál a soroknál, ahol az ügynök a hosztolt MCP-eszközt hívta meg. A hibás sorok rontják az átmenési arányt.
+- **Az első futtatásnál a kiértékelés nevét használd, ne az azonosítóját.** `azd ai eval run start` értékre van szüksége, valamint `--eval <name>` értékre `--path`. Az új futtató `create` mindig új kiértékelési csoportot hoz létre, ezért kap minden futás saját nevet, és törli azt.
 
 ### Kilépési kódok
 
-A Learn szerint a parancs 1-es kóddal lép ki minőségi hiányosság és működési hiba esetén is. Az ismételt futtatásban az azd 1.40.2 és a `azure.ai.evaluations` 1.0.0-beta.2 verzióval a minőségi hiányosság kimeneti kódja **2** volt, **1** pedig a működési hibáé. A munkafolyamat minden nem nulla kilépési kódot hibának tekint, ezért nem függ a két eset közötti különbségtől. A saját szkriptedben is járj el így.
+A Learn szerint a parancs minőségi probléma és működési hiba esetén is 1-es kóddal lép ki. A visszajátszás során az azd 1.40.2 és a `azure.ai.evaluations` 1.0.0-beta.2 verziójú eszköz **2** kóddal lépett ki minőségi probléma esetén, működési hiba esetén pedig **1** kóddal. A munkafolyamat minden nem nulla kilépési kódot hibának tekint, így nem függ a különbségtől. A saját szkriptedben is így járj el.
 
-### Mit tartalmaz a bizonyíték
+### Mit tartalmaznak a bizonyítékok
 
-A nyers export tartalmazza az ügynök teljes válaszait, egy jelentésre mutató hivatkozást és egy felhasználónevet, ezért a munkafolyamat soha nem tölti fel&#46; `evals/evidence.jq` csak az engedélyezőlistán szereplő adatokat másolja át&#58; a kapubeállításokat, a futás állapotát és a darabszámokat, a tokenhasználatot, valamint soronként a lekérdezést, az ügynök verzióját, az értékelőt, a pontszámot, a küszöbértéket, a címkét és a legfeljebb 300 karakteres bírói indoklást&#46; Az indoklás idézhet néhány szót a válaszból, ezért kezeld bizalmas adatként az artefaktumot&#46; 14 napig őrzi meg&#46; A nyers fájlokat a takarítási lépés törli&#46;
+A nyers export tartalmazza az ügynök teljes válaszait, egy jelentésre mutató hivatkozást és egy felhasználónevet, ezért a munkafolyamat soha nem tölti fel. `evals/evidence.jq` csak egy engedélyezőlistán szereplő adatokat másol át: a kapu beállításait, a futás állapotát és a darabszámokat, a tokenhasználatot, valamint minden sorból a lekérdezést, az ügynök verzióját, az értékelőt, a pontszámot, a küszöbértéket, a címkét és a bírói indoklás legfeljebb 300 karakteres részletét. Az indoklás idézhet néhány szót a válaszból, ezért az artefaktumot érzékeny adatként kell kezelni. 14 napig őrzi meg. A nyers fájlokat a takarítási lépés törli.
 
-### Futtasd le magad a kaput
+### Futtasd le te magad a kaput
 
-Mielőtt megbízol a CI&#45;ben, futtasd le a kaput a telepített ügynöködön&#46; `evals/azure.eval.yaml` célokat `dev-onboarding`.
+Mielőtt megbízol a CI-ben, futtasd le a kaput az üzembe helyezett ügynökön. `evals/azure.eval.yaml` célértékként `dev-onboarding`.
 
 ```bash
 azd extension install azure.ai.evaluations --version 1.0.0-beta.2 --no-prompt
@@ -407,60 +407,60 @@ jq --arg threshold 0.8 --arg gate_exit 0 --arg agent dev-onboarding -f evidence.
 azd ai eval delete dev-onboarding-pr-gate --force --project-endpoint "$FOUNDRY_PROJECT_ENDPOINT" --no-prompt
 ```
 
-Vedd át a `<run-id>` kimenetéből&#46; Add át a kapu kilépési kódját a `run start` kimenetből&#46; `--arg gate_exit`. `export.json` teljes válaszokat és jelentéshivatkozást tartalmaz, ezért a Git figyelmen kívül hagyja&#46; Ha végeztél, töröld&#46; PowerShellben cseréld le a `"$FOUNDRY_PROJECT_ENDPOINT"` erre&#58; `$env:FOUNDRY_PROJECT_ENDPOINT` és használd a `cd lesson-13-agent-cicd\evals`.
+Vedd át a `<run-id>` kimenetéből. Add át a kapu kilépési kódját a `run start` parancsnak. `--arg gate_exit`. `export.json` teljes válaszokat és egy jelentéshivatkozást tartalmaz, ezért a git figyelmen kívül hagyja. Ha végeztél, töröld. PowerShellben cseréld le a `"$FOUNDRY_PROJECT_ENDPOINT"` értékét erre: `$env:FOUNDRY_PROJECT_ENDPOINT` és használd a `cd lesson-13-agent-cicd\evals`.
 
 ### Alternatívák (Béta)
 
-A Learn emellett ismerteti a következőt&#58; `microsoft/ai-agent-evals` GitHub Action (`v3-beta`), amely az ügynökazonosítókat veszi át `name:version`ként&#46; Ez **Béta**, mozgó címke, és ezt a leckét nem futtattuk vele&#46; Ha használod, rögzítsd egy felülvizsgált commitra, ahogy minden más itt használt műveletet is&#46;
+A Learn ismerteti a `microsoft/ai-agent-evals` GitHub Actiont (`v3-beta`)is, amely az ügynökazonosítókat veszi át `name:version`argumentumként. Ez **béta**, verziójú mozgó címke, és ezt a leckét nem futtattuk vele. Ha használod, rögzítsd egy ellenőrzött véglegesítéshez, ahogyan minden más műveletet is itt.
 
-### Megjegyzés az Evals API&#45;ról
+### Megjegyzés az Evals API-ról
 
-Az OpenAI Python SDK értesítést jelenít meg arról, hogy az OpenAI platform Evals API&#45;ja elavult, és 2026&#46; november 30&#45;án megszűnik&#46; A leckében szereplő kiértékelések 2026&#46; december 10&#45;én még sikeresen lefutottak, az aznap ellenőrzött Learn&#45;oldalak pedig `azd ai eval` és a GitHub Action esetében sem említik az elavulást&#46; Ez a lecke a `azd ai eval`útvonalat használja, amelyet a Learn a folyamatokhoz dokumentál&#46; Mielőtt erre építenél, olvasd el újra a Learn&#45;oldalakat a [Források](#sources) részben, és figyeld, nem történik&#45;e változás&#46;
+Az OpenAI Python SDK értesítést jelenít meg arról, hogy az OpenAI platform Evals API-ja elavult, és 2026. november 30-án leáll. A lecke értékelési futásai 2026. december 10-én még sikeresen lefutottak, az aznap ellenőrzött Learn-oldalak pedig `azd ai eval` valamint a GitHub Action esetében sem említik az elavulást. Ez a lecke a `azd ai eval`használja, amelyet a Learn a folyamatokhoz dokumentál. Mielőtt erre építenél, olvasd át újra a Learn-oldalakat a [Források](#sources) között, és figyeld a változásokat.
 
 ## Ágvédelem
 
-Védd le a `main` a **Beállítások** > **Ágak** (részben vagy egy szabálykészlettel):
+Védd le a `main` alatt található **Settings** > **Branches** (részt vagy egy szabálykészletet):
 
-- Követeld meg az egyesítés előtti pull requestet, és a Code Owners jóváhagyását&#46; Adj hozzá egy `CODEOWNERS` bejegyzést a `.github/workflows/` fájlhoz, hogy a munkafolyamat módosításait a folyamatért felelősöknek is felül kelljen vizsgálniuk&#46;
-- Követeld meg az állapotellenőrzéseket **Offline ellenőrzések** és **A pull request ügynökének kiértékelése**.
-- Követeld meg, hogy az ágak naprakészek legyenek az egyesítés előtt&#46;
-- Tiltsd le a kényszerített feltöltést és a törlést&#46;
+- Kötelező legyen az összevonás előtti pull request, és a Code Owners jóváhagyása. Adj hozzá egy `CODEOWNERS` bejegyzést ehhez: `.github/workflows/` így a munkafolyamat módosításaihoz a folyamatért felelősök jóváhagyása szükséges.
+- Tedd kötelezővé az állapotellenőrzéseket: **Offline checks** és **Evaluate the pull request's agent**.
+- Megköveteli, hogy az ágak naprakészek legyenek az összevonás előtt.
+- Tiltsd le a kényszerített feltöltést és a törlést.
 
-Egy kötelező feladat, amely **kihagyásra kerül** állapotot jelez `Success` és nem akadályozza meg az egyesítést&#46; Emiatt jutnak át az éles kapun a forkból érkező pull requestek, a piszkozat pull requestek és a be nem állított `AGENT_EVAL_ENABLED` is&#46; Forkból érkező hozzájárulásoknál vizsgáld felül a módosítást, majd töltsd fel az ágat a saját tárolódba, hogy a pull request ugyanabból a tárolóból érkezzen, és lefusson a kapu&#46; A hiányzó `AGENT_EVAL_ENABLED` értéket kikapcsolt kapuként kezeld, ne sikeres kapuként&#46;
+Egy kötelező feladat, amelynek állapota **skipped** állapotot jelent `Success` és nem akadályozza meg az összevonást. Így juthatnak át az élő kapun a forkból érkező pull requestek, a piszkozat-pull requestek és a még be nem állított `AGENT_EVAL_ENABLED` állapotúak. A forkból érkező közreműködések esetén ellenőrizd a módosítást, majd töltsd fel az ágat a saját tárolódba, hogy a pull request ugyanabból a tárolóból érkezzen, és lefusson rajta a kapu. A hiányzó `AGENT_EVAL_ENABLED` értéket kikapcsolt kapuként kezeld, ne sikeres ellenőrzésként.
 
 ## Költségszabályozás
 
 | Eszköz | A sablonok használata |
 | --- | --- |
-| Útvonalszűrők | Mindkét munkafolyamat csak akkor fut le, ha az ügynök, a kiértékelés, a smoke tesztesetek vagy a munkafolyamat&#45;fájl módosul&#46; |
-| Párhuzamosság | A kiértékelés megszakítja ugyanannak a pull requestnek egy korábbi futását&#46; A telepítési feladatok ehelyett sorba állnak, így a telepítés soha nem szakad félbe&#46; |
-| Kihagyási szabályok | A piszkozat pull requestek, a forkból érkező pull requestek és a Dependabot pull requestek soha nem indítják el az éles feladatot&#46; |
-| Kapcsoló | Az éles feladat kikapcsolva marad, amíg a `AGENT_EVAL_ENABLED` be nem `true`. |
-| Sorkorlát | `MAX_ROWS` (25) el nem bukik az offline feladat, mielőtt tokeneket használna&#46; |
-| Kis adathalmazok | Egy ötsoros kiértékelés körülbelül 10–12 ezer bírói tokent használt fel, és 50–75 másodpercig tartott&#46; |
+| Elérési út szerinti szűrők | Mindkét munkafolyamat csak akkor fut le, ha módosul az ügynök, az értékelés, a smoke tesztesetek vagy a munkafolyamatfájl. |
+| Párhuzamosság | Az értékelés megszakítja ugyanannak a pull requestnek egy korábbi futását. Az üzembe helyezési feladatok ehelyett sorba állnak, így egy üzembe helyezés sem szakad félbe. |
+| Kihagyási szabályok | A piszkozat-pull requestek, a forkból érkező pull requestek és a Dependabot pull requestjei soha nem indítják el az éles feladatot. |
+| Kapcsoló | Az éles feladat kikapcsolva marad, amíg a `AGENT_EVAL_ENABLED` értéke `true`. |
+| Sorlimit | `MAX_ROWS` (25) még azelőtt meghiúsítja az offline feladatot, hogy tokeneket használna fel. |
+| Kis adathalmazok | Egy öt sorból álló értékelés körülbelül 10–12 ezer bírói tokent használt fel, és 50–75 másodpercig tartott. |
 
-A bírói hívások beleszámítanak a telepítés percenkénti tokenkvótájába, ezért két egyidejűleg kiértékelt pull request HTTP 429&#45;es hibát kaphat egy kis telepítésen&#46; Ha ez történik, használj külön telepítést a CI&#45;hez&#46; Ha egy futtató a takarítási lépés előtt leáll, az ideiglenes ügynök és a kiértékelés megmarad&#46; Időnként töröld a hátramaradt elemeket&#58; az ügynökök neve `<agent>-pr<number>-<run id>`, a kiértékeléseké pedig `pr<number>-<run id>-<attempt>`&#46; Egy kiértékelés törlése nem törli az általa olvasott adathalmazt&#58; a lecke parancsainak újbóli futtatása után a `eval-data-<timestamp>` nevű adathalmazok, amelyek sorai megfeleltek a `evals/dataset.jsonl` feltételnek, továbbra is a projektben maradtak, ezért ezeket is töröld (lásd&#58; [Takarítás](#clean-up))&#46; Ne futtass ütemezetten újra pull request kapukat&#46; Az éles környezet folyamatos kiértékelése a [12&#46; lecke](../lesson-12-production-monitoring/README.md).
+A bírói hívások beleszámítanak az üzembe helyezés percenkénti tokenkvótájába, ezért két egyszerre értékelő pull request HTTP 429-es hibát kaphat egy kis kapacitású üzembe helyezésen. Ha ez történik, használj külön üzembe helyezést a CI-hez. Ha egy futtató a takarítási lépés előtt leáll, az ideiglenes ügynök és értékelés megmarad. Időnként takarítsd el a maradványokat: az ügynökök neve `<agent>-pr<number>-<run id>`, az értékeléseké pedig `pr<number>-<run id>-<attempt>`. Egy értékelés törlése nem törli az általa beolvasott adathalmazt: a lecke parancsainak újbóli futtatása után a projektben maradtak olyan adathalmazok, amelyek neve `eval-data-<timestamp>` megfelelt `evals/dataset.jsonl` a mintának, ezért azokat is takarítsd el (lásd: [Takarítás](#clean-up)). Ne ütemezz be pull request-kapukat. Az éles környezet folyamatos értékeléséről a [12. lecke](../lesson-12-production-monitoring/README.md).
 
 ## Visszaállítás
 
-`rollback.md` című útmutató a követendő eljárás&#46; Röviden&#58; a visszaállítás útváltoztatás, nem újratelepítés&#46; Állítsd a végpontot az utolsó jó verzióra a `azd ai agent endpoint update`használatával, majd ellenőrizd, melyik verzió válaszol&#46; Ne töröld elhamarkodottan a hibás verziót&#46; A Learn kifejezetten kimondja, hogy a törlés nem visszaállítás&#46;
+`rollback.md` az eljárásleírás. Röviden: a visszaállítás útválasztási módosítás, nem újratelepítés. Állítsd az útvonalat az utolsó jól működő verzióra a következővel: `azd ai agent endpoint update`, majd ellenőrizd, melyik verzió válaszol. Ne töröld elhamarkodottan a hibás verziót. A Learn egyértelművé teszi, hogy a törlés nem visszaállítás.
 
 ## A folyamat megerősítése
 
 | Gyakorlat | Miért fontos |
 | --- | --- |
-| Rögzíts minden műveletet teljes commit SHA&#45;val, a verziót pedig záró megjegyzésben tüntesd fel | A címkék változhatnak&#46; Egy feltört címke a te jogosultságaiddal fut a folyamatodban&#46; |
-| Állítsd be a Dependabotot a rögzítések frissítésére | Lásd az alábbi kódrészletet&#46; A SHA&#45;t és a megjegyzést együtt frissíti&#46; |
-| Kapcsold be azt a tárolószabályzatot, amely megköveteli a műveletek teljes hosszúságú commit SHA&#45;val való rögzítését | A platform így elutasítja a nem rögzített műveleteket, ahelyett hogy a felülvizsgálatra hagyatkozna&#46; |
-| `permissions: {}` a fájl tetején, majd feladatonként | Egy feladat nem kap meg semmit, amit nem kért&#46; `id-token: write` csak azokon a feladatokon jelenik meg, amelyek bejelentkeznek az Azure&#45;ba&#46; |
-| `persist-credentials: false` a checkout során | A feladat tokenje nem marad a checkoutolt tárolóban&#46; |
-| Soha ne használj `pull_request_target` pull requestből származó kóddal | Ez titkokkal fut&#46; Ezek a sablonok a `pull_request`. |
-| Soha ne illessz be `${{ github.event.* }}` szöveget a `run:` | A nem megbízható címek és ágnevek shellkóddá válhatnak&#46; Add át őket a `env:`. |
-| Ne írd ki a `azd env get-values` vagy a nyers `azd ai agent show` kimenetet | Ezek azonosítókat és végpontokat tartalmaznak&#46; Csak a szükséges két mezőt írd ki&#46; |
-| Tartsd távol az azonosítókat a lépések `env:` olyan blokkjaiból, amelyeket nem tudsz elrejteni | A GitHub a lépés `env:` értékeit a napló elején jeleníti meg, ezért a sablonok fájlokon keresztül adják át a futásazonosítókat a `$RUNNER_TEMP`. |
-| Felülvizsgálás&#58; `.github/workflows/` módosítások a Code Owners közreműködésével | Egy ugyanabból a tárolóból származó pull request módosíthatja azt a munkafolyamatot, amely Azure&#45;hozzáférést kap&#46; A `evaluation` környezet jóváhagyása a második védelmi intézkedés&#46; |
+| Rögzíts minden műveletet teljes véglegesítési SHA-val, a verziót a sor végén megjegyzésként feltüntetve | A címkék változhatnak. Egy feltört címke a te jogosultságaiddal fut a folyamatban. |
+| Hagyd, hogy a Dependabot frissítse a rögzítéseket | Lásd az alábbi kódrészletet. Együtt frissíti az SHA-t és a megjegyzést. |
+| Kapcsold be a tárolóházirendet, amely megköveteli, hogy a műveletek teljes hosszúságú véglegesítési SHA-val legyenek rögzítve | A platform így elutasítja a nem rögzített műveleteket, nem pedig az ellenőrzésre bízza a felismerésüket. |
+| `permissions: {}` a fájl tetején, majd feladatonként | Egy feladat nem kap meg semmit, amit nem kért. `id-token: write` csak az Azure-ba bejelentkező feladatoknál jelenik meg. |
+| `persist-credentials: false` a checkout során | A feladat tokenje nem marad a checkoutolt tárolóban. |
+| Soha ne használd a `pull_request_target` pull request kódjával | Titkokkal fut. Ezek a sablonok a következőt használják: `pull_request`. |
+| Soha ne helyezz `${{ github.event.* }}` szöveget a következőbe: `run:` | A nem megbízható címek és ágak nevei shellkóddá válhatnak. Add át őket a következőn keresztül: `env:`. |
+| Ne írasd ki a `azd env get-values` vagy a nyers `azd ai agent show` kimenetet | Ezek azonosítókat és végpontokat tartalmaznak. Csak a szükséges két mezőt írasd ki. |
+| Ne tedd az azonosítókat olyan lépés `env:` blokkjába, amelyet nem tudsz elrejteni | A GitHub a lépés `env:` értékeit a napló elején jeleníti meg, ezért a sablonok fájlokon keresztül adják át a futásazonosítókat a `$RUNNER_TEMP`. |
+| A következő módosításainak felülvizsgálata: `.github/workflows/` Code Owners révén | Egy ugyanabból a tárolóból érkező pull request módosíthatja azt a munkafolyamatot, amely Azure-hozzáférést kap. A `evaluation` környezet jóváhagyása a második védelmi intézkedés. |
 
-A Dependabot csak a `.github/workflows/`alatti munkafolyamatokat olvassa be, ezért először másold át a sablonokat&#46; Mentsd ezt a következőként&#58; `.github/dependabot.yml`:
+A Dependabot csak a `.github/workflows/`alatti munkafolyamatokat olvassa be, ezért előbb másold át a sablonokat. Mentsd ezt a következőként: `.github/dependabot.yml`:
 
 ```yaml
 version: 2
@@ -473,26 +473,26 @@ updates:
 
 ## Hibaelhárítás
 
-| Tünet | Ok | Megoldás |
+| Jelenség | Ok | Javítás |
 | --- | --- | --- |
-| `azure/login` hibával leáll&#58; `AADSTS70021`, nincs megfelelő összevont identitásrekord | A feladat OIDC&#45;tárgyához nem tartozik összevont hitelesítő adat&#46; A `environment:` környezetet használó feladatok környezeti tárgyat kapnak, a `azd pipeline config` pedig nem hoz létre ilyeneket&#46; | Adj hozzá hitelesítő adatot a `repo:<owner>/<repo>:environment:<name>` ([3&#46; lépésben](#add-the-environment-credentials)). |
-| `azure/login` nem tud ID&#45;tokent szerezni | A feladatból hiányzik a `id-token: write`. | Jogosultságot csak ehhez a feladathoz adj hozzá&#46; |
-| `azd deploy` vagy `azd ai agent delete` engedélyezési hibával leáll (jellemzően HTTP 403&#45;as hibával) | Az identitásnak nincs Foundry User vagy Contributor szerepköre a projekten&#46; | Rendeld hozzá mindkét szerepkört a projekt hatókörében&#46; |
-| `azd ai agent show` friss azd&#45;környezetben hibát jelez | `show` olyan értékeket olvas, amelyeket a `azd deploy` ír az azd&#45;környezetbe, egy friss futtatóban pedig még nincsenek ilyenek&#46; | Futtasd a `show` parancsot a `azd deploy` után, ugyanabban a feladatban&#46; `azd ai agent endpoint show` friss környezetben működik&#46; |
-| `azd ai agent doctor` (nélkül `--local-only`) hibát jelez a következőn&#58; **A hosztolt ügynökök aktívak** | Az ügynök még nincs telepítve az adott projektbe&#46; | Futtasd a `azd deploy`parancsot&#46; A folyamat csak a `--local-only` parancsot használja a telepítés előtt&#46; |
-| „Állj le, ha újabb commit érkezett” | Egy régebbi futást hagytál jóvá vagy indítottál újra&#46; | A legújabb futást hagyd jóvá&#46; A visszaállítás újrarögzítés, nem újrafuttatás&#46; ([rollback.md](rollback.md)). |
-| Egy smoke teszteset hibát jelez a `contains_any` | Lehet valódi regresszió, vagy megváltozott a megfogalmazás&#46; | Olvasd el a választ a feladatnaplóban, futtasd ugyanazt az esetet a saját gépeden ([2&#46; lépés](#step-2-replay-the-smoke-cases))szerint, majd javítsd az utasításokat vagy bővítsd a megengedett szavakat&#46; |
-| A kiértékelésben `errored` sor van | Az alapértelmezett válaszleképezés hibát jelez az eszközhívási soroknál&#46; | Képezd le a `response` értékét erre&#58; `{{sample.output_text}}`. |
-| `azd ai eval run start --eval <id>` hibát jelez | Az első futásnál szükség van a kiértékelés nevére és a `--path`. | értékre&#46; Add meg a nevet, ahogy a munkafolyamat teszi&#46; |
-| A kapulépés 2&#45;es kóddal lép ki | Minőségi probléma (lásd&#58; [Kilépési kódok](#exit-codes)). | Olvasd el a feladat összefoglaló táblázatát, majd javítsd az ügynököt vagy a küszöbértéket&#46; |
-| `azd ai eval` figyelmeztet, hogy nem sikerült beolvasni a bővítmény állapotát | `delete` azd&#45;projekten kívül futott&#46; A figyelmeztetés ártalmatlan&#46; | Hagyd figyelmen kívül&#46; Ellenőrizd, hogy a kiértékelés törlődött&#45;e&#46; |
-| A kiértékelés HTTP 429&#45;es hibába ütközik | A bírói telepítés kvótája kimerült&#46; | Várj, majd futtasd újra, növeld a kvótát, vagy használj külön telepítést a CI&#45;hez&#46; |
-| „Nincsenek tesztek/test_*.py” hiba | Az ügynöknek nincsenek egységtesztjei&#46; | Adj hozzá teszteket&#46; Tesztek nélkül a folyamat semmit sem ellenőriz&#46; |
-| Hátramaradt, ilyen nevű ügynökök&#58; `<agent>-pr<number>-<run id>` | A takarítási lépés nem futott le&#46; | Töröld őket a Foundry portálon&#46; |
+| `azure/login` hibával leáll: `AADSTS70021`, nincs egyező összevont identitásrekord | A feladat OIDC-alanyához nincs összevont hitelesítő adat. A `environment:` értéket használó feladatok környezetalanyt kapnak, a `azd pipeline config` pedig nem hoz létre ilyeneket. | Adj hozzá hitelesítő adatot ehhez: `repo:<owner>/<repo>:environment:<name>` ([3. lépés](#add-the-environment-credentials)). |
+| `azure/login` nem tud azonosító tokent lekérni | A feladatból hiányzik a `id-token: write`. | Engedélyt csak ehhez a feladathoz adj hozzá. |
+| `azd deploy` vagy a `azd ai agent delete` engedélyezési hibával leáll (jellemzően HTTP 403-as hibával) | Az identitásnak nincs Foundry User vagy Contributor szerepköre a projekten. | Rendeld hozzá mindkét szerepkört a projekt hatókörében. |
+| `azd ai agent show` friss azd környezetben meghiúsul | `show` azokat az értékeket olvassa be, amelyeket a `azd deploy` ír be az azd környezetbe, egy friss futtatóban pedig ezek még nem léteznek. | Futtasd ezt: `show` után `azd deploy` ugyanabban a feladatban. `azd ai agent endpoint show` friss környezetben is működik. |
+| `azd ai agent doctor` (a következő nélkül: `--local-only`) meghiúsul ezen: **A hosztolt ügynökök aktívak** | Az ügynök még nincs üzembe helyezve abban a projektben. | Futtasd ezt: `azd deploy`. A folyamat csak a következőt használja: `--local-only` az üzembe helyezés előtt. |
+| „Álljon le, ha újabb véglegesítés érkezett” | Egy korábbi futást hagytál jóvá vagy futtattál újra. | A legújabb futást hagyd jóvá. A visszaállítás újbóli rögzítés, nem újrafuttatás: ([rollback.md](rollback.md)). |
+| Egy smoke teszteset meghiúsul ezen: `contains_any` | Vagy valódi regresszió történt, vagy megváltozott a megfogalmazás. | Olvasd el a feladatnaplóban a választ, futtasd le ugyanazt az esetet a saját gépeden ([a 2. lépésben](#step-2-replay-the-smoke-cases)), majd javítsd az utasításokat vagy bővítsd a megengedett szavak körét. |
+| Az értékelésben `errored` sor van | Az alapértelmezett válaszleképezés hibát jelez az eszközhívást tartalmazó soroknál. | Képezd le a következőt: `response` erre: `{{sample.output_text}}`. |
+| `azd ai eval run start --eval <id>` hibával leáll | Az első futáshoz szükség van az értékelés nevére és a `--path`. | Add meg a nevet, ahogy a munkafolyamat teszi. |
+| A kapulépés 2-es kóddal lép ki | Minőségi küszöbérték sérült (lásd: [Kilépési kódok](#exit-codes)). | Olvasd el a feladat összefoglaló táblázatát, majd javítsd az ügynököt vagy a küszöbértéket. |
+| `azd ai eval` figyelmeztet, hogy nem sikerült beolvasni a bővítmény állapotát | `delete` azd-projekten kívül futott. A figyelmeztetés ártalmatlan. | Hagyd figyelmen kívül. Ellenőrizd, hogy az értékelés törlődött-e. |
+| Az értékelés HTTP 429-es hibába ütközik | A bírói üzembe helyezés kvótája kimerült. | Várj, majd futtasd újra; emeld meg a kvótát, vagy használj külön üzembe helyezést a CI-hez. |
+| „Nincs teszt/test_*.py” hiba | Az ügynökhöz nincsenek egységtesztek. | Adj hozzá teszteket. Tesztek nélkül a folyamat nem ellenőriz semmit. |
+| Hátramaradt ügynökök neve: `<agent>-pr<number>-<run id>` | A takarítási lépés nem futott le. | Töröld őket a Foundry portálon. |
 
 ## Takarítás
 
-Ha gyakorlásként valódi folyamatot építettél, távolítsd el, amit létrehoztál&#58;
+Ha gyakorlásként valódi folyamatot építettél, távolítsd el, amit létrehoztál:
 
 ```bash
 azd ai agent delete dev-onboarding --force --no-prompt
@@ -500,62 +500,62 @@ azd ai eval delete dev-onboarding-pr-gate --force --project-endpoint "$FOUNDRY_P
 az ad app delete --id <client-id>
 ```
 
-Az első parancs törli azt az ügynököt, amelyet a `dev-onboarding` szolgáltatás a `azure.yaml` leírása szerint hoz létre, annak összes verziójával együtt&#46; Futtasd az ügynök mappájában&#58; az azd a szolgáltatás nevét keresi ki a `azure.yaml`fájlból, ezért elutasítja, ha az ügynök neve eltér a szolgáltatás nevétől&#46; Adj hozzá egy `--version <number>` kapcsolót egyetlen verzió törléséhez&#46; `azd ai eval delete` eltávolítja a kiértékelést és a futásait, az általa olvasott adathalmazt viszont nem&#46; Azok az adathalmazok, amelyek neve `eval-data-<timestamp>` és soraik megfelelnek a `evals/dataset.jsonl` feltételnek, továbbra is a projektben maradnak, ezért listázd és töröld őket is&#46; Az adathalmaz&#45;parancsok a különálló Béta `azure.ai.dataset` bővítményből származnak, a [9&#46; lecke](../lesson-9-agent-optimizer/README.md#clean-up) pedig bemutatja a telepítését, a parancsokat, valamint azt, hogy miért kell ellenőrizni az adathalmaz sorait, mielőtt előtag alapján törölnéd&#46; Ezután töröld a környezeteket a **Beállítások** > **Környezetek** részben, valamint a `AGENT_EVAL_ENABLED` változót, és távolítsd el a bemásolt munkafolyamatokat&#46; Az alkalmazásregisztráció törlése az összevont hitelesítő adatokat is eltávolítja&#46;
+Az első parancs törli az ügynököt, amelyet a `dev-onboarding` szolgáltatás a `azure.yaml` dokumentációja ismertet, az összes verziójával együtt. Futtasd az ügynök mappájában: az azd a szolgáltatás nevét a `azure.yaml`fájlból keresi ki, ezért elutasítja, ha az ügynök neve eltér a szolgáltatás nevétől. Egy verzió törléséhez add hozzá a `--version <number>` kapcsolót. `azd ai eval delete` eltávolítja az értékelést és a futásait, de az általa beolvasott adathalmazt nem. Azok az adathalmazok, amelyek neve `eval-data-<timestamp>` és soraik megfelelnek a `evals/dataset.jsonl` mintának, a projektben maradnak, ezért listázd és töröld őket is. Az adathalmaz-parancsok a különálló Béta `azure.ai.dataset` bővítményből származnak, a [9. lecke](../lesson-9-agent-optimizer/README.md#clean-up) pedig bemutatja a telepítését, a parancsokat, valamint azt, hogy miért kell törlés előtt ellenőrizni egy adathalmaz sorait az előtagjuk alapján. Ezután töröld a környezeteket a **Settings** > **Environments** részben, valamint a `AGENT_EVAL_ENABLED` változót, és távolítsd el a bemásolt munkafolyamatokat. Az alkalmazásregisztráció törlésével az összevont hitelesítő adatok is törlődnek.
 
-## Ellenőrzött működés
+## Ellenőrzés
 
-2026&#46; december 10&#45;én ellenőrizve&#58; azd 1&#46;40&#46;2, `azure.ai.agents` 1&#46;3&#46;1 és `azure.ai.evaluations` 1.0.0-beta.2 (**Béta**).
+Ellenőrizve 2026. december 10-én, az azd 1.40.2, a `azure.ai.agents` 1.3.1 és a `azure.ai.evaluations` 1.0.0-beta.2 (**béta**).
 
-**Éles futtatás** egy eldobható Microsoft Foundry&#45;projekten, a munkafolyamatok által végrehajtott parancsokat fejlesztői identitással, kézzel futtatva&#58;
+**Élő futtatás** egy eldobható Microsoft Foundry-projekten, a munkafolyamatok által futtatott parancsok kézi végrehajtásával, fejlesztői identitással:
 
-- A 4&#46; lecke `azure.yaml` alkalmazása egy munkamappában a `azd ai agent init --template`használatával, majd `azd deploy --no-prompt`.
-- Az öt smoke teszteset (5/5 sikeres), mind a futtató parancsfájlján keresztül a [2&#46; lépésben](#step-2-replay-the-smoke-cases) , mind egyszerű kérésként a [`rollback.md`](rollback.md)fájlban, bash és PowerShell alatt&#46;
-- A végpont verzióhoz rögzítése, új verzió telepítése, előléptetése, a kiszolgált verzió ellenőrzése a `agent_reference.version`segítségével, visszaállítása, majd `azd ai agent delete --version`.
-- A kiértékelési kapu&#58; `.agentignore` változás&#58; a 4&#46; lecke saját `.agentignore`, `azd package` értéke a kódcsomagba `azure.yaml` helyezte&#46; A `azure.yaml` kizárása után a verzióválasztó módosítása és a `azd deploy --no-prompt` újbóli futtatása nem hozott létre új verziót&#46;
-- A kapu kiértékelése&#58; `create`, `run start`, `run show --wait --fail-on`, `run output export`és `delete`, beleértve a bizonyítékszűrőt, az értékelőnkénti küszöbértéket és a kilépési kódokat&#46;
-- A pull requestenként ideiglenes ügynököt létrehozó folyamat, takarítással együtt&#46;
+- A 4. lecke `azure.yaml` átvétele egy próbamappába ezzel: `azd ai agent init --template`, majd `azd deploy --no-prompt`.
+- Az öt smoke teszteset (5/5 sikeres), mind a [2. lépésben](#step-2-replay-the-smoke-cases) használt futtató szkripttel, mind a [`rollback.md`](rollback.md)fájlban szereplő egyszerű kéréssel, bashben és PowerShellben.
+- A végpont egy verzióra állítása, egy új verzió üzembe helyezése, előléptetése, a kiszolgált verzió ellenőrzése ezen keresztül: `agent_reference.version`, visszaállítás, majd `azd ai agent delete --version`.
+- A `.agentignore` módosítás: a 4. lecke saját `.agentignore`, `azd package` a kódcsomagba teszi a `azure.yaml` használatával. Ha a `azure.yaml` kizárása után módosítjuk a verzióválasztót és ismét futtatjuk a `azd deploy --no-prompt` parancsot, nem jön létre új verzió.
+- Az értékelési kapu: `create`, `run start`, `run show --wait --fail-on`, `run output export`, valamint `delete`, beleértve a bizonyítékok szűrőjét, értékelőnkénti küszöbértéket és a kilépési kódokat.
+- A pull requestenkénti ideiglenesügynök-folyamat, takarítással együtt.
 - `azd ai agent doctor --local-only` (7 sikeres, 0 sikertelen, 8 kihagyott).
 
-**Offline ellenőrizve:** `tests/test_agent_cicd.py` mindkét munkafolyamatot elemzi, és ellenőrzi a rögzített verziókat, az engedélyeket, az eseményindítókat, a smoke teszteseteket, az értékelési fájlokat, a bizonyítékok szűrőjét, valamint a README-ben szereplő parancsokat és jelzőket. `actionlint` Az 1.7.12-es verzió a ShellCheckkel együtt egyik sablonban sem jelzett problémát.
+**Offline ellenőrzés:** `tests/test_agent_cicd.py` mindkét munkafolyamatot feldolgozza, és ellenőrzi a rögzített verziókat, az engedélyeket, az indítókat, a smoke teszteseteket, az értékelési fájlokat, a bizonyítékszűrőt, valamint az ebben a README-ben szereplő parancsokat és kapcsolókat. `actionlint` A ShellCheck 1.7.12 egyik sablonban sem jelzett hibát.
 
-**Nem futtattam le:**
+**Nem futtattuk:**
 
-- A GitHub által üzemeltetett munkafolyamat-futtatást, ezért a környezet jóváhagyásai, a futtatóból történő OIDC-bejelentkezés, a párhuzamosság viselkedése, miközben egy feladat jóváhagyásra vár, valamint az összetevők feltöltése nincs tesztelve.
+- Egy GitHub által üzemeltetett munkafolyamat-futtatás, ezért a környezet jóváhagyásai, a futtatóból történő OIDC-bejelentkezés, a párhuzamosság viselkedése, amíg egy feladat jóváhagyásra vár, és az artefaktumok feltöltése nem tesztelt.
 - `azd pipeline config` és `az ad app federated-credential create`. A leírásuk a súgószövegből és az azd forráskódjából származik.
 - A `microsoft/ai-agent-evals` művelet.
-- Az Azure-szerepkörök minimális készlete. Az újrajátszáshoz egy fejlesztői identitást használtam.
-- Nem tudni, hogy egy ügynök törlése az Entra-ügynökidentitását is eltávolítja-e.
-- Külön előkészítési és éles projektek. Az újrajátszáshoz mindkét szakaszban ugyanazt a projektet használtam.
+- Az Azure-szerepkörök minimális készlete. Az újrajátszáshoz fejlesztői identitást használtunk.
+- Hogy az ügynök törlése az Entra-ügynök identitását is eltávolítja-e.
+- Külön előkészítő és éles projektek. Az újrajátszáshoz egyetlen projektet használtunk mindkét szakaszhoz.
 
 ## Források
 
-- [CI beállítása/CD üzemeltetett ügynökökhöz az Azure Developer CLI-vel](https://learn.microsoft.com/azure/foundry/agents/how-to/set-up-ci-cd-cli) (előzetes verzió)
-- [CI beállítása/CD üzemeltetett ügynökhöz](https://learn.microsoft.com/azure/foundry/agents/quickstarts/set-up-cicd-hosted-agent)
+- [CI beállítása/CD hosztolt ügynökökhöz az Azure Developer CLI használatával](https://learn.microsoft.com/azure/foundry/agents/how-to/set-up-ci-cd-cli) (előzetes verzió)
+- [CI beállítása/CD hosztolt ügynökhöz](https://learn.microsoft.com/azure/foundry/agents/quickstarts/set-up-cicd-hosted-agent)
 - [Értékelés futtatása GitHub Actionben](https://learn.microsoft.com/azure/foundry/how-to/evaluation-github-action) (előzetes verzió)
 - [Ügynökértékelések futtatása az azd CLI-vel](https://learn.microsoft.com/azure/foundry/observability/how-to/azure-developer-cli-evaluation) (előzetes verzió)
 - [A Microsoft Foundry értékelési bővítményének áttekintése](https://learn.microsoft.com/azure/developer/azure-developer-cli/extensions/foundry-evaluations-extension)
-- [Üzemeltetett ügynökök éles környezetbe léptetése az Azure Developer CLI-vel](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent-production)
-- [Üzemeltetett ügynökök kezelése](https://learn.microsoft.com/azure/foundry/agents/how-to/manage-hosted-agent)
+- [Hosztolt ügynökök éles környezetbe helyezése az Azure Developer CLI használatával](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent-production)
+- [Hosztolt ügynökök kezelése](https://learn.microsoft.com/azure/foundry/agents/how-to/manage-hosted-agent)
 - [Az ügynökfejlesztés életciklusa a Microsoft Foundryban](https://learn.microsoft.com/azure/foundry/agents/concepts/development-lifecycle)
-- [Üzemeltetett ügynökök a Foundry Agent Service-ben](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agents)
-- [Modellek kivezetési ütemterve](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)
+- [Hosztolt ügynökök a Foundry Agent Service-ben](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agents)
+- [Modellkivezetési ütemterv](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)
 - [Hitelesítés az Azure-ba GitHub Actionsből OpenID Connect használatával](https://learn.microsoft.com/azure/developer/github/connect-from-azure-openid-connect)
-- [Az Azure Developer CLI CI-támogatásának feltérképezése/CD-folyamatok](https://learn.microsoft.com/azure/developer/azure-developer-cli/configure-devops-pipeline)
+- [Az Azure Developer CLI CI/CD-támogatásának megismerése/CD-folyamatok](https://learn.microsoft.com/azure/developer/azure-developer-cli/configure-devops-pipeline)
 - [Az azd 1.40.2 kiadási megjegyzései](https://github.com/Azure/azure-dev/releases/tag/azure-dev-cli_1.40.2)
-- [Tudnivalók az OpenID Connect használatával végzett biztonsági megerősítésről](https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect)
-- [Üzembe helyezési környezetek kezelése](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
+- [A biztonság megerősítése OpenID Connect használatával](https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect)
+- [Telepítési környezetek kezelése](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
 - [Biztonságos használati útmutató](https://docs.github.com/en/actions/reference/security/secure-use)
-- [A műveletek naprakészen tartása a Dependabottal](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/keeping-your-actions-up-to-date-with-dependabot)
-- [Feltételek használata a feladat-végrehajtás szabályozásához](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-jobs-with-conditions)
+- [A műveletek naprakészen tartása Dependabot használatával](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/keeping-your-actions-up-to-date-with-dependabot)
+- [Feltételek használata a feladatok végrehajtásának szabályozására](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-jobs-with-conditions)
 - [`JFolberth/ai-smoketest`](https://github.com/JFolberth/ai-smoketest) és [`microsoft/ai-agent-evals`](https://github.com/microsoft/ai-agent-evals)
 
 ## Következő lépések
 
-- A kiadás után figyelje az ügynököt: [12. lecke: éles környezet felügyelete](../lesson-12-production-monitoring/README.md).
-- A következő kiadás előtt javítsa az ügynököt a nyomkövetési adatai alapján: [9. lecke: Agent Optimizer](../lesson-9-agent-optimizer/README.md).
-- Futtasson ütemezett feladatokat az ügynökön: [10. lecke: rutinok](../lesson-10-routines/README.md).
-- Adjon memóriát és készségeket az ügynöknek: [14. lecke: memória és készségek](../lesson-14-memory-and-skills/README.md).
-- Tekintse át újra magát az üzembe helyezést: [4. lecke](../lesson-4-agentdeployment/README.md) és [5. lecke](../lesson-5-hosted-agents-production/README.md).
+- Kövesd nyomon az ügynököt a kiadás után: [12. lecke: éles környezetű monitorozás](../lesson-12-production-monitoring/README.md).
+- A következő kiadás előtt javítsd az ügynököt a nyomkövetési adatai alapján: [9. lecke: Agent Optimizer](../lesson-9-agent-optimizer/README.md).
+- Futtass ütemezett feladatokat az ügynöködön: [10. lecke: rutinok](../lesson-10-routines/README.md).
+- Adj memóriát és készségeket az ügynöknek: [14. lecke: memória és készségek](../lesson-14-memory-and-skills/README.md).
+- Tekintsd át újra magát a telepítést: [4. lecke](../lesson-4-agentdeployment/README.md) és [5. lecke](../lesson-5-hosted-agents-production/README.md).
 
 ---
 

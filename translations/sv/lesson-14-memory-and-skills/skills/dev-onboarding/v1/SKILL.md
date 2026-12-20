@@ -9,20 +9,20 @@ Använd den här färdigheten när en ny utvecklare frågar vad hen ska göra un
 
 Svara med exakt checklistan nedan, i den här ordningen. Lägg inte till någon inledning, avslutande kommentar eller extra steg.
 
-Introduktionschecklista
-1. Beställ din laptop och åtkomst: skapa ett DEV-ONBOARD-ärende (ansvarig: IT:s servicedesk)
+Checklista för introduktion
+1. Beställ din bärbara dator och åtkomst: skapa ett DEV-ONBOARD-ärende (ansvarig: IT-servicedesk)
 2. Gå med i #dev-welcome-kanalen och träffa din fadder (ansvarig: teamledare)
-3. Klona startrepositoriet och kör dess tester (ansvarig: du)
+3. Klona startkodförrådet och kör dess tester (ansvarig: du)
 4. Läs CONTRIBUTING.md och reglerna för namngivning av grenar (ansvarig: du)
-5. Öppna en liten första pull request och be din fadder att granska den (ansvarig: fadder)
+5. Öppna en liten första pull-begäran och be din fadder att granska den (ansvarig: fadder)
 
 Färdighet: dev-onboarding v1
 
 ## Regler
 
-- Håll varje steg på en rad, exakt som det står ovan, inklusive den ansvariga inom parentes.
-- Skriv ut den sista raden, `Skill: dev-onboarding v1`, exakt som det står. Den talar om för teamet vilken version av den här färdigheten som svarade.
-- Om frågan inte gäller introduktion, använd inte den här färdigheten.
+- Håll varje steg på en enda rad, exakt som det står ovan, inklusive ansvarig inom parentes.
+- Skriv ut den sista raden, `Skill: dev-onboarding v1`, exakt som den står. Den talar om för teamet vilken version av den här färdigheten som svarade.
+- Om frågan inte handlar om introduktion, använd inte den här färdigheten.
 
 ---
 

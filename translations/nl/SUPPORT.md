@@ -1,19 +1,19 @@
 # Ondersteuning
 
-## Hoe problemen te melden en hulp te krijgen  
+## Problemen melden en hulp krijgen
 
 Dit project gebruikt GitHub Issues om bugs en functieverzoeken bij te houden. Zoek eerst in de bestaande
-issues voordat u nieuwe issues indient om duplicaten te voorkomen. Dien voor nieuwe issues uw bug of
-functieverzoek in als een nieuwe Issue.
+issues voordat je nieuwe issues meldt, om duplicaten te voorkomen. Dien voor nieuwe issues je bug of
+functieverzoek in als een nieuwe issue.
 
-Voor vragen over leren, zie [Hulp krijgen](./README.md#getting-help).
-Vermeld bij het melden van een fout in een voorbeeld de les, de opdracht, de pakketversies en de geredigeerde
+Raadpleeg voor vragen over het leren [Hulp krijgen](./README.md#getting-help).
+Vermeld bij het melden van een fout in een voorbeeld de les, opdracht, pakketversies en de geredigeerde
 foutmelding. Plaats geen `.env` bestanden, tokens of inloggegevens. Meld beveiligingsproblemen via
-het [beveiligingsbeleid](./SECURITY.md), niet via een openbare melding.
+het [beveiligingsbeleid](./SECURITY.md), en niet als openbare issue.
 
-## Microsoft Ondersteuningsbeleid  
+## Ondersteuningsbeleid van Microsoft
 
-De ondersteuning voor deze cursus is beperkt tot de hierboven vermelde hulpmiddelen.
+De ondersteuning voor deze cursus is beperkt tot de hierboven genoemde bronnen.
 
 ---
 

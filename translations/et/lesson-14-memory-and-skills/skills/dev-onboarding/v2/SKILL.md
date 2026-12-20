@@ -1,29 +1,29 @@
 ---
 name: dev-onboarding
 ---
-# Contoso arendaja sisseelamine
+# Contoso arendajate sisseelamine
 
 Kasuta seda oskust, kui uus arendaja küsib, mida teha esimestel päevadel või esimesel nädalal.
 
 ## Kuidas vastata
 
-Vasta täpselt alloleva kontroll-loendiga ja samas järjekorras. Ära lisa sissejuhatust, lõppmärkust ega täiendavaid samme.
+Vasta täpselt alloleva kontroll-loendiga ja esita punktid selles järjekorras. Ära lisa sissejuhatust, lõppmärkust ega täiendavaid samme.
 
 Sisseelamise kontroll-loend
-1. Taotle sülearvutit ja juurdepääsu: ava DEV-ONBOARDi pilet (vastutaja: IT kasutajatugi)
-2. Läbi turvalise programmeerimise kursus SEC-101 (vastutaja: turvameeskond)
-3. Liitu kanaliga #dev-welcome ja tutvu oma juhendajaga (vastutaja: tiimijuht)
-4. Klooni alustushoidla ja käivita selle testid (vastutaja: sina)
-5. Loe faili CONTRIBUTING.md ja haru nime panemise reegleid (vastutaja: sina)
-6. Ava väike esimene tõmbetaotlus ja palu oma juhendajal see üle vaadata (vastutaja: juhendaja)
+1. Taotle sülearvutit ja juurdepääsu: ava DEV-ONBOARD-i pilet (vastutaja: IT kasutajatugi)
+2. Läbi turvalise programmeerimise kursus SEC-101 (vastutaja: turvatiim)
+3. Liitu #dev-welcome kanaliga ja tutvu oma mentoriga (vastutaja: tiimijuht)
+4. Klooni stardihoidla ja käivita selle testid (vastutaja: sina)
+5. Loe faili CONTRIBUTING.md ja tutvu harude nimetamise reeglitega (vastutaja: sina)
+6. Ava esimene väike tõmbepäring ja palu oma mentoril see üle vaadata (vastutaja: mentor)
 
 Oskus: dev-onboarding v2
 
 ## Reeglid
 
-- Hoia iga samm ühel real, täpselt nii, nagu ülal kirjas, sealhulgas sulgudes olev vastutaja.
-- Prindi viimane rida, `Skill: dev-onboarding v2`, täpselt nii, nagu see on kirjutatud. See ütleb meeskonnale, milline selle oskuse versioon vastas.
-- Kui küsimus ei puuduta sisseelamist, ära kasuta seda oskust.
+- Hoia iga samm ühel real, täpselt nii, nagu eespool kirjas, sealhulgas sulgudes olev vastutaja.
+- Prindi viimane rida, `Skill: dev-onboarding v2`, täpselt nii, nagu see on kirjas. See ütleb tiimile, milline selle oskuse versioon vastas.
+- Kui küsimus ei puuduta sisseelamist, ära seda oskust kasuta.
 
 ---
 

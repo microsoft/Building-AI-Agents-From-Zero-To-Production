@@ -1,5 +1,8 @@
 ---
 name: dev-onboarding
+description: Yeni Contoso geliştiricilerine sabit bir biçimde ilk hafta işe alım kontrol
+  listesi sunar. Birisi ilk gününde veya ilk haftasında ne yapması gerektiğini, erişimi
+  nasıl alacağını ya da ilk çekme isteğine nasıl hazırlanacağını sorduğunda kullanın.
 ---
 # Contoso geliştirici oryantasyonu
 
@@ -10,18 +13,18 @@ Yeni bir geliştirici ilk günlerinde veya ilk haftasında ne yapması gerektiğ
 Aşağıdaki kontrol listesini tam olarak bu sırayla yanıt olarak verin. Giriş, kapanış notu veya ek adım eklemeyin.
 
 Oryantasyon kontrol listesi
-1. Dizüstü bilgisayarınızı ve erişim yetkinizi talep edin: bir DEV-ONBOARD bileti açın (sorumlu: BT hizmet masası)
-2. Şu kanala katılın: #dev-welcome kanalı ve mentörünüzle tanışın (sorumlu: ekip lideri)
+1. Dizüstü bilgisayarınızı ve erişim izinlerinizi talep edin: DEV-ONBOARD bileti açın (sorumlu: BT hizmet masası)
+2. Katılın #dev-welcome kanalına ve ekip arkadaşınızla tanışın (sorumlu: ekip lideri)
 3. Başlangıç deposunu klonlayın ve testlerini çalıştırın (sorumlu: siz)
 4. CONTRIBUTING.md dosyasını ve dal adlandırma kurallarını okuyun (sorumlu: siz)
-5. İlk küçük pull request'inizi açın ve mentörünüzden incelemesini isteyin (sorumlu: mentör)
+5. Küçük bir ilk çekme isteği açın ve ekip arkadaşınızdan incelemesini isteyin (sorumlu: ekip arkadaşınız)
 
 Beceri: dev-onboarding v1
 
 ## Kurallar
 
-- Her adımı, parantez içindeki sorumlu bilgisi de dâhil olmak üzere, yukarıda yazıldığı gibi tam olarak tek satırda tutun.
-- Son satırı yazdırın, `Skill: dev-onboarding v1`, tam olarak yazıldığı gibi. Bu, ekibe hangi beceri sürümünün yanıt verdiğini bildirir.
+- Her adımı, köşeli parantez içindeki sorumlu bilgisi de dahil olmak üzere, yukarıda yazıldığı gibi tam olarak tek satırda tutun.
+- Son satırı yazdırın, `Skill: dev-onboarding v1`, aynen yazıldığı gibi. Bu satır, ekibe bu yanıtı veren becerinin hangi sürüm olduğunu bildirir.
 - Soru oryantasyonla ilgili değilse bu beceriyi kullanmayın.
 
 ---

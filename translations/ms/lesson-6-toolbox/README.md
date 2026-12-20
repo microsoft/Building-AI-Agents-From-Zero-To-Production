@@ -1,55 +1,55 @@
-# Pelajaran 6&#58; Kotak Alat Microsoft — Alat Terkawal untuk Ejen
+# Pelajaran 6: Microsoft Toolbox — Alat Terkawal untuk Ejen
 
 Oleh [Pelajaran 5](../lesson-5-hosted-agents-production/README.md) ejen terhos anda berjalan dalam
-pengeluaran dengan pendirian storan dan tadbir urus yang diperlukan organisasi anda&#46; Tetapi lihat semula ejen
-Pelajaran 4&#58; setiap alat **dikodkan secara keras** ke dalam `main.py` — URL MCP Microsoft Learn, stor vektor carian fail, dan sebagainya&#46; Ini berfungsi untuk satu ejen&#46; Namun, ia
-tidak **berskala** kepada
-organisasi yang mempunyai berpuluh&#45;puluh ejen dan pasukan&#46;
+pengeluaran dengan kedudukan storan dan tadbir urus yang diperlukan oleh organisasi anda. Tetapi lihat semula
+ejen Lesson 4: setiap alat telah **dikodkan keras** ke dalam `main.py` — URL Microsoft Learn MCP, stor vektor carian fail dan sebagainya. Itu berfungsi untuk satu ejen. Ia
+carian fail dan sebagainya. Itu berfungsi untuk satu ejen. Ia **tidak** boleh diskalakan kepada
+organisasi yang mempunyai berpuluh-puluh ejen dan pasukan.
 
-Pelajaran ini memperkenalkan **Microsoft Toolbox**: cara Foundry membolehkan anda mentakrif set terpilih
-alat **sekali**, mengurusnya **secara berpusat**, dan mendedahkannya kepada mana&#45;mana ejen melalui satu **titik akhir tunggal yang
-dikawal selia**. Perkhidmatan [Toolbox tersedia secara umum](https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-july-august-2026/);
-alat individu dan integrasi klien mungkin mempunyai status keluaran yang berbeza&#46;
+Pelajaran ini memperkenalkan **Microsoft Toolbox**: cara Foundry membolehkan anda menentukan set terpilih
+alat **sekali**, menguruskannya **secara berpusat**, dan mendedahkannya kepada mana-mana ejen melalui satu **titik akhir tunggal
+yang ditadbir**. Perkhidmatan [Toolbox tersedia secara umum](https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-july-august-2026/);
+alat individu dan integrasi klien mungkin mempunyai status keluaran yang berbeza.
 
 ## Objektif Pembelajaran
 
-Pada akhir pelajaran ini, anda akan dapat&#58;
+Pada akhir pelajaran ini, anda akan dapat:
 
-- Terangkan masalah lambakan alat yang diselesaikan oleh Toolbox&#46;
-- Huraikan cara membina, menemukan, menggunakan dan mengawal selia alat toolbox&#46;
-- **Bina** versi toolbox dengan Foundry SDK&#46;
-- **Gunakan** toolbox daripada ejen Microsoft Agent Framework setempat melalui satu titik akhir MCP&#46;
-- Gunakan **pemberversian** untuk menghantar perubahan alat tanpa perubahan kod ejen atau penggunaan semula&#46;
-- Gunakan **tadbir urus**: RBAC, suntikan bukti kelayakan dan dasar perlindungan (RAI) &#46;
+- Terangkan masalah lambakan alat yang diselesaikan oleh Toolbox.
+- Huraikan cara membina, menemukan, menggunakan dan mentadbir alat toolbox.
+- **Bina** versi toolbox dengan Foundry SDK.
+- **Gunakan** toolbox daripada ejen Microsoft Agent Framework setempat melalui satu titik akhir MCP.
+- Gunakan **pengversian** untuk melancarkan perubahan alat tanpa perubahan kod ejen atau penggunaan semula.
+- Gunakan **tadbir urus**: RBAC, suntikan kelayakan dan dasar kawalan (RAI) .
 
 ---
 
 ## Prasyarat
 
-1. Selesaikan [Pelajaran 4](../lesson-4-agentdeployment/README.md) dan sebaik&#45;baiknya
-   [Pelajaran 5](../lesson-5-hosted-agents-production/README.md).
-2. Projek **Microsoft Foundry** dengan kebenaran untuk mencipta dan mengurus sumber toolbox&#46;
-3. **Azure CLI** yang telah disahkan&#58; `az login`&#46; Sampel ini meminta token untuk
-   `https://ai.azure.com/.default` menggunakan identiti pembangun anda&#46;
+1. Telah menamatkan [Lesson 4](../lesson-4-agentdeployment/README.md) dan sebaik-baiknya
+   [Lesson 5](../lesson-5-hosted-agents-production/README.md).
+2. Projek **Microsoft Foundry** dengan kebenaran untuk mencipta dan mengurus sumber toolbox.
+3. **Azure CLI** telah disahkan: `az login`. Sampel meminta token untuk
+   `https://ai.azure.com/.default` menggunakan identiti pembangun anda.
 4. **Python 3.12+** dengan kebergantungan kursus dipasang (`python -m pip install -r requirements.txt`
    dari akar repositori).
-5. Penggunaan model (contohnya `gpt-5.1`)&#46; Dalam akar `.env`, tetapkan `FOUNDRY_PROJECT_ENDPOINT`
+5. Penggunaan model (contohnya `gpt-5.1`). Dalam akar `.env`, tetapkan `FOUNDRY_PROJECT_ENDPOINT`
    kepada titik akhir projek anda dan `FOUNDRY_MODEL` kepada **nama penggunaan**.
 
 ---
 
-## 1&#46; Masalah&#58; lambakan alat
+## 1. Masalah: lambakan alat
 
 Satu ejen boleh bergantung pada banyak alat — API REST, pelayan MCP, penyambung dan aliran — setiap satunya
-dengan model pengesahan dan pasukan pemilik tersendiri&#46; Apabila skala anda berkembang merentas organisasi&#58;
+dengan model pengesahan dan pasukan pemiliknya sendiri. Apabila anda mengembangkannya merentas organisasi:
 
-- Pasukan **melaksanakan semula alat yang sama** secara berasingan&#46;
-- **Bukti kelayakan digandakan** merentas ejen dan repositori&#46;
-- **Tadbir urus menjadi tidak konsisten** — setiap ejen menguatkuasakan (atau terlupa) dasar secara tersendiri&#46;
-- Terdapat **sedikit keterlihatan** tentang alat yang wujud atau siapa yang menggunakannya&#46;
+- Pasukan **melaksanakan semula alat yang sama** secara berasingan.
+- **Kelayakan pendua diwujudkan** merentas ejen dan repositori.
+- **Tadbir urus menjadi tidak konsisten** — setiap ejen menguatkuasakan (atau terlupa akan) dasar secara tersendiri.
+- Terdapat **sedikit keterlihatan** tentang alat yang tersedia atau pihak yang menggunakannya.
 
-Pembangun tersekat — bukan kerana model tidak berkebolehan, tetapi kerana **integrasi alat menjadi
-batasan**.
+Pembangun tersekat — bukan kerana model tidak berupaya, tetapi kerana **integrasi alat menjadi
+kesesakan**.
 
 ```mermaid
 flowchart LR
@@ -72,60 +72,60 @@ flowchart LR
     end
 ```
 
-Perusahaan sudah mempunyai infrastruktur — get laluan, peti besi bukti kelayakan, dasar dan pemerhatian&#46;
-Yang tiada ialah pengalaman pembangun yang membungkusnya menjadi sesuatu yang **boleh digunakan semula,
-boleh ditemukan dan dikawal selia secara lalai**. Itulah Toolbox&#46;
+Perusahaan sudah mempunyai infrastrukturnya — get laluan, peti besi kelayakan, dasar dan kebolehcerapan.
+Perkara yang tiada ialah pengalaman pembangun yang membungkus semua itu menjadi sesuatu yang **boleh digunakan semula,
+boleh ditemukan dan ditadbir secara lalai**. Itulah Toolbox.
 
 ---
 
-## 2&#46; Apakah itu Toolbox
+## 2. Apakah itu Toolbox
 
-Sebuah **Toolbox** ialah **sumber Foundry terurus**. Anda mentakrif set alat terpilih sekali, mengurus
-alat tersebut secara berpusat dalam Foundry dan mendedahkannya melalui **satu titik akhir yang serasi dengan MCP** yang boleh digunakan oleh mana&#45;mana
-ejen&#46; Semasa masa jalan, platform mengendalikan **suntikan bukti kelayakan, penyegaran token dan
+Sebuah **Toolbox** ialah **sumber Foundry terurus**. Anda menentukan set alat terpilih sekali, mengurus
+alat tersebut secara berpusat dalam Foundry dan mendedahkannya melalui **satu titik akhir yang serasi dengan MCP** yang boleh digunakan oleh mana-mana
+ejen. Semasa masa jalan, platform mengendalikan **suntikan kelayakan, penyegaran token dan
 penguatkuasaan dasar perusahaan**.
 
-Oleh sebab toolbox ialah sumber terurus, anda boleh menambah, membuang atau mengkonfigurasi semula alat **tanpa
-mengubah kod dalam ejen anda** — ejen sentiasa bersambung ke titik akhir yang sama&#46;
+Oleh sebab toolbox ialah sumber terurus, anda boleh menambah, mengalih keluar atau mengkonfigurasi semula alat **tanpa
+mengubah kod dalam ejen anda** — ejen sentiasa bersambung ke titik akhir yang sama.
 
 Gambaran keseluruhan [Toolbox](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/toolbox-overview)
-menerangkan empat cara menggunakan alat&#58;
+menerangkan empat cara untuk bekerja dengan alat:
 
-| Tonggak | Fungsi yang disediakan |
+| Aspek | Fungsi yang disediakan |
 |--------|-----------------|
-| **Bina** | Pilih alat, konfigurasikan sambungannya dan terbitkan versi&#46; |
-| **Temukan** | Gunakan carian alat untuk mencari alat yang berkaitan tanpa menyenaraikan setiap takrifan dalam setiap permintaan model&#46; |
-| **Gunakan** | Sambungkan ejen ke satu titik akhir serasi MCP untuk menemukan dan memanggil alat&#46; |
-| **Kawal selia** | Urus akses, dasar dan kenaikan taraf versi secara berpusat&#46; |
+| **Bina** | Pilih alat, konfigurasikan sambungannya dan terbitkan versi. |
+| **Temukan** | Gunakan carian alat untuk mencari alat yang berkaitan tanpa menyenaraikan setiap takrif dalam setiap permintaan model. |
+| **Gunakan** | Sambungkan ejen kepada satu titik akhir serasi MCP untuk menemukan dan memanggil alat. |
+| **Tadbir** | Urus akses, dasar dan kenaikan versi secara berpusat. |
 
-Antara muka penggunaan adalah **terbuka**: mana&#45;mana masa jalan atau klien serasi MCP boleh menggunakan toolbox —
+Antara muka penggunaan adalah **terbuka**: mana-mana masa jalan atau klien serasi MCP boleh menggunakan toolbox —
 Microsoft Agent Framework, LangGraph, GitHub Copilot, Claude Code, Microsoft Copilot Studio atau
-kod tersuai&#46;
+kod tersuai.
 
-Toolbox dikongsi merentas jenis ejen, bukan dikhaskan untuk ejen terhos&#46;
-Ejen gesaan yang menggunakan harness Microsoft Copilot **(pratonton)** boleh memanggil toolbox, tetapi identiti instansnya sendiri
-memerlukan peranan **Foundry User** pada projek, berasingan daripada peranan pengguna anda&#46;
+Toolbox dikongsi merentas jenis ejen, bukan dikhaskan untuk ejen terhos.
+Ejen prompt yang menggunakan harness Microsoft Copilot **(pratonton)** boleh memanggil toolbox, tetapi identiti tika miliknya sendiri
+memerlukan peranan **Foundry User** pada projek, secara berasingan daripada peranan pengguna anda.
 Berikan peranan itu hanya selepas ejen diwujudkan; lihat
 [prasyarat identiti harness](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness#prerequisites).
 
-### Jenis alat yang boleh dimuatkan dalam toolbox
+### Jenis alat yang boleh terkandung dalam toolbox
 
-Web Search · MCP · Azure AI Search · Code Interpreter · File Search · OpenAPI · **Agent-to-Agent
-(A2A)** · Fabric IQ · Tool Search · Work IQ · Browser Automation · rujukan Skill (pratonton), serta dasar
-**Guardrail (RAI) yang** digunakan pada lapisan toolbox&#46;
+Carian Web · MCP · Azure AI Search · Code Interpreter · File Search · OpenAPI · **Ejen-ke-Ejen
+(A2A)** · Fabric IQ · Carian Alat · Work IQ · Automasi Pelayar · Rujukan Kemahiran (pratonton), serta
+**kawalan (RAI) dasar** yang digunakan pada lapisan toolbox.
 
-> **Petua:** Gunakan nama yang berbeza dan perihalan yang jelas supaya model dapat membezakan alat yang serupa&#46;
+> **Petua:** Gunakan nama yang berbeza dan perihalan yang jelas supaya model dapat membezakan alat yang serupa.
 > Semak [panduan toolbox](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/toolbox)
-> untuk sokongan mengikut alat, rantau, model dan klien&#46;
+> untuk sokongan mengikut alat, rantau, model dan klien.
 
 ---
 
-## 3&#46; Bina toolbox
+## 3. Bina toolbox
 
-Dengan `azure-ai-projects` pakej kursus, gunakan `project.toolboxes.create_version` dan kelas alat khusus toolbox&#46; Contoh berikut menerbitkan versi yang mengandungi carian dokumentasi
-Microsoft Learn yang hanya boleh dibaca&#46;
-Menjalankannya akan menulis ke projek Foundry anda **Jika anda sudah**. mempunyai toolbox, langkau langkah ini dan gunakan titik akhir penggunanya&#46;
-Pelayan MCP Learn awam tidak memerlukan bukti kelayakan perkhidmatan hiliran&#46; Untuk pelayan terlindung,
+Dengan pakej kursus `azure-ai-projects` , gunakan `project.toolboxes.create_version` dan kelas alat khusus toolbox. Contoh berikut menerbitkan versi yang mengandungi carian dokumentasi
+Microsoft Learn yang baca sahaja.
+Menjalankannya akan menulis kepada projek Foundry anda **Jika anda sudah**. mempunyai toolbox, langkau langkah ini dan gunakan titik akhir penggunaannya.
+Pelayan MCP Learn awam tidak memerlukan kelayakan perkhidmatan hiliran. Untuk pelayan yang dilindungi,
 
 ```python
 import os
@@ -153,30 +153,30 @@ with AzureCliCredential() as credential, AIProjectClient(
     print(version.name, version.version)
 ```
 
-konfigurasikan
-sambungan Foundry **dan rujuk** nya; jangan letakkan kunci API `project_connection_id`dalam ejen anda&#46; Anda juga boleh mengurus toolbox dengan REST API,
-, atau Foundry Toolkit&#46; `azd`4&#46; Gunakan toolbox daripada ejen anda
+konfigurasikan sambungan Foundry
+dan rujuk **nya; jangan letakkan kunci API** dalam ejen anda. Anda juga boleh mengurus toolbox dengan REST API, `project_connection_id`, atau Foundry Toolkit.
+4. Gunakan toolbox daripada ejen anda `azd`Toolbox mendedahkan
 
 ---
 
-## Toolbox mendedahkan
+## titik akhir MCP
 
-titik akhir MCP **Terdapat dua corak&#58;**. Peranan
+Terdapat dua corak: **Peranan**. Titik akhir
 
-| Titik akhir | Bila hendak digunakan | Pengguna Toolbox |
+| Masa penggunaan | Pengguna toolbox | Sambungkan ejen. Sentiasa menyediakan versi |
 |------|----------|-------------|
-| **Sambungkan ejen&#46; Sentiasa menyediakan** | `{project_endpoint}/toolboxes/{name}/mcp?api-version=v1` | versi lalai **Pembangun Toolbox**. |
-| **Uji versi tertentu sebelum menaikkan tarafnya&#46;** | `{project_endpoint}/toolboxes/{name}/versions/{version}/mcp?api-version=v1` | Sambungkan ejen ke titik akhir |
+| **lalai** | `{project_endpoint}/toolboxes/{name}/mcp?api-version=v1` | Pembangun toolbox **Uji versi tertentu sebelum menaikkannya.**. |
+| **Sambungkan ejen ke titik akhir** | `{project_endpoint}/toolboxes/{name}/versions/{version}/mcp?api-version=v1` | pengguna |
 
-> **pengguna *Oleh sebab titik akhir itu sentiasa menyediakan versi lalai, anda* boleh menaikkan taraf versi baharu.** tanpa mengubah kod ejen atau menggunakan semula
-> Sambungkan ejen setempat **menggunakan**.
+> **Oleh sebab titik akhir itu sentiasa menyediakan versi lalai, anda *boleh menaikkan versi baharu* tanpa mengubah kod ejen atau menggunakan semula.** Sambungkan ejen setempat
+> menggunakan **, yang disediakan oleh pakej**.
 
-### , yang disediakan oleh pakej
+### prakeluaran
 
-[`toolbox_agent.py`](../../../lesson-6-toolbox/toolbox_agent.py) prapengeluaran `FoundryToolbox`&#46; Tidak seperti alat MCP terhos yang dipanggil oleh perkhidmatan model,
-penyesuai ini berjalan dalam proses ejen anda&#46; Ia mengesahkan `agent-framework-foundry-hosting` kedua&#45;dua
-penemuan alat dan panggilan alat **serta memetakan tetapan kelulusan setiap alat toolbox kepada permintaan kelulusan Agent Framework&#46;** Tetapkan pemboleh ubah ini dalam akar
-anda&#46; Gunakan titik akhir HTTPS dipercayai milik toolbox anda sendiri&#58;
+[`toolbox_agent.py`](../../../lesson-6-toolbox/toolbox_agent.py) . Tidak seperti alat MCP terhos yang dipanggil oleh perkhidmatan model, `FoundryToolbox`penyesuai ini berjalan dalam proses ejen anda. Ia mengesahkan
+kedua-dua `agent-framework-foundry-hosting` penemuan alat dan panggilan alat
+serta memetakan tetapan kelulusan setiap alat dalam toolbox kepada permintaan kelulusan Agent Framework. **Tetapkan pemboleh ubah ini dalam akar** anda. Gunakan titik akhir HTTPS dipercayai milik toolbox anda sendiri:
+penyesuai menghantar token pembawa Foundry ke URL tersebut.
 
 ```python
 from agent_framework.foundry import FoundryChatClient, FoundryToolbox
@@ -186,8 +186,8 @@ toolbox = FoundryToolbox(credential, url=endpoint)
 agent = FoundryChatClient(credential=credential).as_agent(name="ToolboxAgent", tools=[toolbox])
 ```
 
-penyesuai menghantar token pembawa Foundry ke URL itu&#46; `.env`Sahkan dahulu
-Gunakan klien MCP yang disahkan dengan titik akhir khusus
+Sahkan dahulu `.env`Gunakan klien MCP yang disahkan dengan titik akhir
+khusus versi dan
 
 ```env
 FOUNDRY_PROJECT_ENDPOINT=https://<account>.services.ai.azure.com/api/projects/<project>
@@ -195,110 +195,110 @@ TOOLBOX_ENDPOINT=https://<account>.services.ai.azure.com/api/projects/<project>/
 FOUNDRY_MODEL=gpt-5.1
 ```
 
-> **versi.** dan **untuk memeriksa nama alat&#46; Penyenaraian membuktikan penemuan, bukan akses hiliran&#58; uji panggilan alat** baca sahaja sebelum menaikkan taraf versi&#46;
-> `tools/list` Jalankan sampel penggunaan
-> Dari akar repositori&#58;
+> **untuk memeriksa nama alat. Penyenaraian membuktikan penemuan, bukan akses perkhidmatan hiliran: uji panggilan alat.** baca sahaja sebelum menaikkan versi. **Jalankan sampel penggunaan** Dari akar repositori:
+> `tools/list` Buka URL DevUI setempat yang dipaparkan untuk port
+> Jika diminta, gunakan token DevUI yang dipaparkan dalam terminal anda; token itu hanya untuk sesi setempat ini. Untuk contoh di atas, minta “Cari Microsoft Learn untuk prasyarat bagi toolbox Foundry.” Semak nama dan argumen alat sebelum meluluskan carian. Jika penemuan atau panggilan mengembalikan
 
-### Buka URL DevUI setempat yang dicetak untuk port
+### atau
 
-Jika diminta, gunakan token DevUI yang dicetak dalam
+, semak identiti yang mengakses toolbox dan, secara berasingan, sambungan yang mengakses perkhidmatan hilirannya.
 
 ```bash
 python lesson-6-toolbox/toolbox_agent.py
 ```
 
-terminal anda; token itu hanya untuk sesi setempat ini&#46; Untuk contoh di atas, minta “Cari dalam **8096**. Microsoft Learn prasyarat untuk toolbox Foundry&#46;” Semak nama dan argumen alat sebelum
-meluluskan carian&#46; Jika penemuan atau panggilan memulangkan
-atau
-, semak identiti yang mengakses toolbox dan, secara berasingan, sambungan yang mengakses perkhidmatan hilirannya&#46; `401` Untuk menyemak pendawaian sampel `403`tanpa Azure
+Untuk menyemak pendawaian sampel **8096**. tanpa Azure
 jalankan
+Ia menggunakan pelayan MCP gelung balik dan token sintetik, bukannya projek Foundry.
+5. Pengversian: lancarkan perubahan alat dengan selamat `401` Pengversian toolbox memberi anda kawalan nyata tentang masa perubahan berkuat kuasa: `403`Cipta
+versi toolbox baharu dengan set alat yang dikemas kini.
 
-Ia menggunakan pelayan MCP gelung balik dan token sintetik, bukannya projek Foundry&#46; **5&#46; Pemberversian&#58; hantar perubahan alat dengan selamat**, Pemberversian Toolbox memberi anda kawalan jelas tentang masa perubahan berkuat kuasa&#58; `python -m unittest discover -s tests -p test_toolbox_a2a.py`.
-Cipta
-
----
-
-## versi toolbox baharu dengan set alat yang dikemas kini&#46;
-
-Uji
-
-1. **versi itu pada titik akhir khusus** pembangun
-2. **&#46;** Naikkan taraf (kepada) apabila anda sudah bersedia&#46;
-3. **Setiap ejen yang menghala ke titik akhir** pengguna `default_version` akan menggunakan versi yang dinaikkan taraf secara automatik —
-
-tiada **perubahan kod, tiada penggunaan semula** Versi pertama yang anda cipta dinaikkan taraf secara automatik menjadi lalai&#46; **Ini ialah padanan tadbir urus alat bagi penggunaan biru
-hijau&#58; anda mengesahkan perubahan secara berasingan,**. (kemudian menukar lalai untuk semua pengguna serentak&#46;)
-
-6&#46; Tadbir urus&#58; cara Toolbox meningkatkan kawalan/Toolbox
-dikawal selia secara lalai
+Uji **dengan titik akhir khusus versi**, pembangun `python -m unittest discover -s tests -p test_toolbox_a2a.py`.
+.
 
 ---
 
-## Tuil tadbir urus yang perlu anda ketahui&#58;
+## Naikkan
 
-RBAC **Berikan peranan**. Foundry User
+kepada
 
-- **pada projek toolbox kepada.** pembangun **yang** mengurus versi dan, untuk aliran OAuth, setiap **pengguna akhir** yang identitinya diproksikan&#46;
-  Ejen gesaan juga memerlukan penetapan pada identiti instans mereka sendiri&#46; Bagi ejen terhos, **sahkan identiti pemanggil dan keperluan pengesahan sambungan, bukannya menganggap** kebenaran pembangun anda turut terpakai pada masa jalan&#46;
-  Bukti kelayakan berpusat
-  Bukti kelayakan alat disimpan dalam
-  sambungan
-- **Foundry, bukannya dalam kod ejen.** atau **fail&#46; Platform menyuntikkannya dan menyegarkan token semasa masa jalan&#46;**, Guardrail
-  Dasar `.env` RAI
-- **Lampirkan dasar AI bertanggungjawab bernama pada versi toolbox melalui (&#46; Ia berjalan pada).** lapisan toolbox
-  `policies.rai_config.rai_policy_name`secara berasingan daripada sebarang **penapis kandungan peringkat model, menyaring input dan output alat&#46;**, Kelulusan MCP
-  melaporkan dasar bagi setiap alat&#46; Titik akhir toolbox
-- **tidak.** `tools/list` menyekat **untuk**
-  &#58; `tools/call` masa jalan ejen `require_approval="always"`mesti berhenti seketika dan menunggu **keputusan pengguna sebelum setiap panggilan&#46; Jangan gantikan dasar metadata penyesuai dengan tetapan menyeluruh “jangan sekali&#45;kali perlukan”&#46; Lihat** Kuatkuasakan kelulusan alat
-  Rangkaian peribadi
-  Toolbox menyokong konfigurasi rangkaian maya untuk perusahaan yang [mengekalkan trafik dalam rangkaian mereka&#46;](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/use-toolbox-hosted-agent#enforce-tool-approval).
-- **Keterlihatan.** Oleh sebab alat dikatalogkan secara berpusat, akhirnya anda memperoleh inventori tentang perkara yang
-  wujud dan siapa yang menggunakannya&#46;
-- **Latihan amali.** Ubah suai Pelajaran 4
-  Ejen Pelajaran 4 mengkodkan alat MCP Microsoft Learn secara keras&#46; Lakarkan cara anda
+1. **apabila anda sudah bersedia.** Setiap ejen yang menunjuk ke titik akhir
+2. **pengguna** akan memperoleh versi yang dinaikkan secara automatik — (tiada) perubahan kod dan tiada penggunaan semula
+3. **Versi pertama yang anda cipta dinaikkan secara automatik menjadi versi lalai.** Ini ialah padanan tadbir urus alat bagi pelaksanaan biru `default_version` hijau: anda mengesahkan perubahan secara terasing,
+
+kemudian menukar versi lalai untuk semua pengguna serentak. **6. Tadbir urus: cara Toolbox meningkatkan kawalan** Toolbox **ditadbir secara lalai
+Tuas tadbir urus yang perlu anda ketahui:**. (RBAC)
+
+Berikan peranan/Foundry User
+pada projek toolbox kepada
 
 ---
 
-## akan memindahkan alat itu ke dalam
+## pembangun
 
-1. **toolbox dan menghalakan semula.** ke titik akhir pengguna toolbox&#46; Apakah yang berubah dalam
-   ? Apakah yang tidak lagi berada di situ? `agent-tools` Rancang kenaikan versi `main.py` Anda perlu menambah alat Web Search ke toolbox langsung yang digunakan oleh lima
-   ejen&#46; Huraikan urutan cipta → uji → naik taraf dan jelaskan sebab tiada satu pun daripada lima ejen itu `main.py`perlu digunakan semula&#46;
-2. **Pilih identiti pengesahan.** Bagi ejen terhos yang memanggil alat MCP berasaskan OAuth melalui
-   toolbox, senaraikan identiti yang memerlukan peranan
-   Foundry User
-3. **dan sebabnya&#46;.** Penempatan guardrail
-   Terangkan perbezaan antara penapis kandungan peringkat model dengan **guardrail toolbox, dan berikan satu senario yang memerlukan guardrail toolbox secara khusus&#46;** Berkaitan&#58; skill
-4. **Toolbox berkongsi.** alat
-   perkara yang boleh dipanggil oleh ejen
+yang **mengurus versi dan, bagi aliran OAuth, kepada setiap**. pengguna akhir
+
+- **yang identitinya diproksikan..** Ejen prompt juga memerlukan penetapan peranan itu pada identiti tika masing-masing. Bagi ejen terhos, **sahkan identiti pemanggil dan keperluan pengesahan sambungan, bukannya menganggap** kebenaran pembangun anda turut terpakai pada masa jalan. **Kelayakan berpusat** Kelayakan alat disimpan dalam
+  sambungan **Foundry, bukan dalam kod ejen** atau
+  fail. Platform menyuntikkannya dan menyegarkan token semasa masa jalan.
+  Kawalan
+  dasar RAI
+- **Lampirkan dasar AI bertanggungjawab bernama pada versi toolbox melalui.** . Ia berjalan pada **lapisan toolbox**, secara berasingan daripada mana-mana
+  penapis kandungan peringkat model, dengan menapis input dan output alat. `.env` Kelulusan MCP
+- **melaporkan dasar bagi setiap alat. Titik akhir toolbox (tidak).** menyekat
+  `policies.rai_config.rai_policy_name`untuk **: masa jalan ejen**, mesti berhenti seketika dan menunggu
+  keputusan pengguna sebelum setiap panggilan. Jangan gantikan dasar metadata penyesuai dengan arahan menyeluruh “jangan sekali-kali memerlukan kelulusan”. Lihat
+- **Kuatkuasakan kelulusan alat.** `tools/list` Rangkaian persendirian **Toolbox menyokong konfigurasi rangkaian maya untuk perusahaan yang**
+  mengekalkan trafik di dalam rangkaian mereka. `tools/call` Keterlihatan `require_approval="always"`Oleh sebab alat dikatalogkan secara berpusat, akhirnya anda mendapat inventori tentang perkara yang **tersedia dan pihak yang menggunakannya.** Latihan amali
+  Ubah suai Lesson 4
+  Ejen Lesson 4 menetapkan alat MCP Microsoft Learn secara keras. Lakarkan cara anda [akan memindahkan alat itu ke dalam](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/use-toolbox-hosted-agent#enforce-tool-approval).
+- **toolbox dan mengarahkan semula.** ke pengguna toolbox
+  titik akhir. Apakah yang berubah dalam
+- **? Apakah yang tidak lagi berada di situ?.** Rancang peningkatan versi
+  Anda perlu menambah alat Carian Web pada toolbox aktif yang digunakan oleh lima ejen. Huraikan urutan cipta → uji → naikkan dan terangkan sebab tiada satu pun daripada lima ejen itu
 
 ---
 
-## &#46; Sebuah
+## perlu digunakan semula.
 
-skill **berkongsi** (arahan)pakej pengetahuan berversi yang diikuti oleh ejen **Pelajaran 14** pratonton **membandingkan kedua&#45;duanya dan menunjukkan cara mencipta serta membuat versi skill&#46;** (Sumber). [Cipta, uji dan gunakan toolbox dalam Foundry](../lesson-14-memory-and-skills/README.md) (Katalog alat — Foundry Agent Service) Microsoft Agent Framework — penyedia Microsoft Foundry
+1. **Pilih identiti pengesahan.** Bagi ejen terhos yang memanggil alat MCP berasaskan OAuth melalui
+   toolbox, senaraikan identiti yang memerlukan peranan `agent-tools` Foundry User `main.py` dan sebabnya.
+   Penempatan kawalan `main.py`Terangkan perbezaan antara penapis kandungan peringkat model dengan kawalan
+2. **toolbox, dan berikan satu senario yang memerlukan kawalan toolbox secara khusus..** Berkaitan: kemahiran
+   Toolbox berkongsi
+   alat
+3. **perkara yang boleh dipanggil oleh ejen.** . Satu
+   kemahiran **berkongsi** arahan
+4. **pakej pengetahuan berpengversian yang diikuti oleh ejen.** Lesson 14
+   pratonton
 
 ---
 
-## alat
+## membandingkan kedua-duanya serta menunjukkan cara mencipta dan mengversikan kemahiran.
 
-- [Gambaran keseluruhan Guardrails](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/toolbox)
-- [Mulakan dengan Foundry dalam VS Code](https://learn.microsoft.com/azure/foundry/agents/concepts/tool-catalog)
-- [Foundry Toolkit (Model Context Protocol)](https://learn.microsoft.com/agent-framework/agents/providers/microsoft-foundry)
-- [Gambaran keseluruhan Foundry Agent Service](https://learn.microsoft.com/azure/foundry/guardrails/guardrails-overview)
-- [Ejen gesaan dalam Foundry Agent Service (Gunakan harness Microsoft Copilot dengan ejen gesaan)](https://learn.microsoft.com/azure/ai-foundry/how-to/develop/get-started-projects-vs-code)
-- [pratonton](https://modelcontextprotocol.io/)
-- [Pengumuman harness Microsoft Copilot dan daya tahan ejen terhos](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
-- [Ejen berkuasa harness Microsoft Copilot dalam Copilot Studio](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
-- [Microsoft Copilot harness (alat)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
-- [skills](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
-- [alat](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+Sumber **Cipta, uji dan gunakan toolbox dalam Foundry** (Katalog alat — Foundry Agent Service)Microsoft Agent Framework — Pembekal Microsoft Foundry **alat** Gambaran keseluruhan kawalan **Mulakan penggunaan Foundry dalam VS Code** (Foundry Toolkit). [Model Context Protocol](../lesson-14-memory-and-skills/README.md) (Gambaran keseluruhan Foundry Agent Service) Ejen prompt dalam Foundry Agent Service
+
+---
+
+## Gunakan harness Microsoft Copilot dengan ejen prompt
+
+- [pratonton](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/toolbox)
+- [Pengumuman harness Microsoft Copilot dan daya tahan ejen terhos](https://learn.microsoft.com/azure/foundry/agents/concepts/tool-catalog)
+- [Ejen berkuasa harness Microsoft Copilot dalam Copilot Studio (Sumber tambahan: ejen dalam Copilot Studio)](https://learn.microsoft.com/agent-framework/agents/providers/microsoft-foundry)
+- [-](https://learn.microsoft.com/azure/foundry/guardrails/guardrails-overview)
+- [- (-)](https://learn.microsoft.com/azure/ai-foundry/how-to/develop/get-started-projects-vs-code)
+- [-](https://modelcontextprotocol.io/)
+- [-](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [-](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [- (-)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [-](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [-](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
 - [Bandingkan ejen deklaratif dan ejen enjin tersuai untuk Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
 - [Integrasi Microsoft Agent Framework dengan Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 
 ---
 
-**Sebelumnya:** [Pelajaran 5 — Ejen Dihoskan untuk Pengeluaran](../lesson-5-hosted-agents-production/README.md)
+**Sebelumnya:** [Pelajaran 5 — Ejen Terhos untuk Produksi](../lesson-5-hosted-agents-production/README.md)
 &nbsp;·&nbsp; **Seterusnya:** [Pelajaran 7 — Berbilang Ejen & A2A](../lesson-7-multi-agent-a2a/README.md)
 
 ---

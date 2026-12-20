@@ -1,34 +1,34 @@
-# Üleviimisjuhend — Microsoft Foundry Agent Framework (juuli 2026)
+# Migratsioonijuhend — Microsoft Foundry Agent Framework (juuli 2026)
 
-See juhend seostab kursuse näidete algselt kasutatud SDK-liidese
-Microsoft Agent Frameworki pakettidega, mida kasutatakse **2026. aasta juuli üleviimisel**. Kõik vastendused ja
+See juhend seostab SDK liidese, mille jaoks kursuse näited algselt kirjutati,
+Microsoft Agent Frameworki pakettidega, mida kasutati **2026. aasta juuli migratsioonis**. Kõik vastendused ja
 allpool toodud signatuurid kontrolliti sel ajal installitud pakette uurides
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **SDK hetktõmmis, mitte ajakohane API-viide.** Projekti juur `requirements.txt` valib nüüd uuemad
-> paketiversioonid kui selles dokumenteeritud üleviimises. Kasuta seda kursuse keskkonnas ning tutvu
-> praeguse [Foundry integratsiooni juhendiga](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
-> ja [mudelipakkuja juhendiga](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
-> enne SDK-kutsete uuendamist. Allpool toodud enne-/ja pärast-üleviimise näited on ajaloolised üleviimisnäited.
+> **SDK hetktõmmis, mitte praegune API viide.** Juurprojekt `requirements.txt` valib nüüd uuemad
+> paketiversioonid kui selles dokumenteeritud migratsioonis. Kasuta seda kursuse keskkonna jaoks ja vaata
+> ka [praegust Foundry integratsiooni juhendit](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> ja [mudelipakkujate juhendit](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
+> enne SDK kutsete uuendamist. Allpool toodud enne-/ja pärast-näited on ajaloolised migratsiooninäited.
 
-Praeguse kursuse jaoks paigalda komponendipaketid failis [requirements.txt](../../requirements.txt).
-Eelkõige ära vii üle allolevas tabelis toodud vana `client.get_toolbox()` kutset:
+Praeguse kursuse jaoks installi komponendipaketid failis [requirements.txt](../../requirements.txt).
+Eelkõige ära teisalda allolevast tabelist vana `client.get_toolbox()` kutset:
 kasuta selle asemel [käivitatavat Toolboxi tarbijat](../../lesson-6-toolbox/toolbox_agent.py).
-Versioonitud agendiressursside, mitte kohalike raamistikupõhiste agentide puhul võrdle
-[salvestatud prompti ja hallatava harness'i näiteid](./lesson-2-agent-development/saved-agents/README.md)
-koos [majutatud käituskeskkonnaga](./lesson-4-agentdeployment/README.md).
+Versioonitud agendiressursside võrdlemiseks kohalike raamistikupõhiste agentide asemel vaata
+[salvestatud prompti ja hallatud käituskeskkonna näiteid](./lesson-2-agent-development/saved-agents/README.md)
+koos [hostitud käituskeskkonnaga](./lesson-4-agentdeployment/README.md).
 
-> **Miks see oluline on:** seoses kaubamärgi muutmisega nimeks **Microsoft Foundry**, muutus kliendiliides
-> vanadest `agent_framework.azure` (vanadest `AzureAI*` klassidest) asemele **`agent_framework.foundry`**
-> (`FoundryChatClient`, `FoundryAgent`). Vanad tipptaseme majutatud tööriistaklassid
-> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) eemaldati; majutatud
-> tööriistad luuakse nüüd **kliendist** kaudu `get_*_tool(...)` tehasemeetodite abil.
+> **Miks see oluline on:** kaubamärgi muutmisega **Microsoft Foundryks**, kliendiliides muutus
+> vanadest `agent_framework.azure` (vanadest `AzureAI*` klassidest) uutele **`agent_framework.foundry`**
+> (`FoundryChatClient`, `FoundryAgent`). Vanad tipptaseme hostitud tööriistaklassid
+> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) eemaldati; hostitud
+> tööriistu luuakse nüüd **kliendis** tehase `get_*_tool(...)` meetodite kaudu.
 
 ---
 
 ## 1. Impordi- ja kliendivastendused
 
-| Vana (kursuse näidised) | Uus (Microsoft Foundry) |
+| Vanad (kursuse näited) | Uued (Microsoft Foundry) |
 |----------------------|-------------------------|
 | `from agent_framework.azure import AzureAIClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureAIAgentClient` | `from agent_framework.foundry import FoundryChatClient` |
@@ -39,7 +39,7 @@ koos [majutatud käituskeskkonnaga](./lesson-4-agentdeployment/README.md).
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
 | `MCPStreamableHTTPTool` (kliendipoolne MCP) | muutmata — endiselt `from agent_framework import MCPStreamableHTTPTool` |
 
-**Voliparameetri nimi muutus:** vanad kliendid kasutasid `async_credential=...`;
+**Autentimisandmete parameeter nimetati ümber:** vanad kliendid kasutasid `async_credential=...`;
 `FoundryChatClient` kasutab `credential=...`.
 
 ---
@@ -70,7 +70,7 @@ client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observabi
 
 ---
 
-## 3. Enne / pärast — üks agent majutatud MCP-tööriistaga
+## 3. Enne / ja pärast — üks agent hostitud MCP-tööriistaga
 
 **Enne** (`azure-learning-agent.py`):
 
@@ -111,7 +111,7 @@ agent = client.as_agent(
 
 ---
 
-## 4. Enne / pärast — majutatud failiotsing (vektorsalv)
+## 4. Enne / ja pärast — hostitud failiotsing (vektorhoidla)
 
 **Enne** (`employee-search-agent.py`):
 
@@ -151,13 +151,13 @@ agent = client.as_agent(
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` on aegunud. Eelista majutatud `client.get_mcp_tool(...)`
-(ilma käsitsi ühendamata)või kui pead kasutama kliendipoolset `MCPStreamableHTTPTool`siis ümbritse see
-kontekstiga `asyncio.run(...)` või `async with` kontekstiga.
+`asyncio.get_event_loop()` on aegunud. Eelista hostitud `client.get_mcp_tool(...)`
+(ilma käsitsi ühendamata), või kui pead kasutama kliendipoolset `MCPStreamableHTTPTool`, ümbritse see
+-ga `asyncio.run(...)` või `async with` kontekstiga.
 
 ---
 
-## 6. Täpsemad liidesed üleviimise ajal
+## 6. Migratsiooni ajal saadaolevad täiustatud liidesed
 
 | Võimekus | Import |
 |-----------|--------|
@@ -166,11 +166,11 @@ kontekstiga `asyncio.run(...)` või `async with` kontekstiga.
 | **Vaadeldavus / hindamine** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
 | **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
-| **Majutatud agendi käituskeskkond** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
+| **Hostitud agendi käituskeskkond** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **Märkus.** Ülaltoodud näidete import ja signatuurid kontrolliti 2026. aasta juuli pakettide põhjal.
-> Otsast lõpuni käivitamiseks on lisaks vaja Microsoft Foundry projekti ja juurutatud vestlusmudelit
-> ning (failiotsingu jaoks) täidetud vektorsalve.
+> **Märkus.** Need näited kontrolliti impordi ja signatuuride osas ülaltoodud 2026. aasta juuli pakettidega.
+> Täielik käivitamine nõuab lisaks Microsoft Foundry projekti, juurutatud vestlusmudelit
+> ja (failiotsingu jaoks) täidetud vektorhoidlat.
 
 ---
 

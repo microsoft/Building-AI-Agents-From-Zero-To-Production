@@ -1,196 +1,206 @@
 # Muudatuste logi
 
-Kõik olulised muudatused **Building AI Agents from Zero to Production** on dokumenteeritud siin&#46;
+Kõik märkimisväärsed muudatused kursusel **Building AI Agents from Zero to Production** on siin dokumenteeritud&#46;
 
 Vorming põhineb väljaandel [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-See kursus on pidevalt täienev õppekava, mitte versioonitud tarkvarapakett, seega on kirjed rühmitatud
+See kursus on pidevalt täienev õppekava, mitte versioonidega tarkvarapakett, seega on kirjed rühmitatud
 muudatuste jõustumise kuupäeva, mitte semantilise versiooninumbri järgi&#46;
+
+## 11&#46; detsember 2026
+
+- Värskendati avalikku arenduskonteineri baastõmmist versioonile
+  `mcr.microsoft.com/devcontainers/python:3-3.12-bookworm`, säilitades kursuse
+  Python 3&#46;12 käituskeskkonna ja selgesõnalise põhipaketi versioonipiirangu&#46;
+- Lisati CI&#45;kontrollid, mis loovad kogu arenduskonteineri, käivitavad selle seadistuskäsu,
+  kontrollivad sõltuvusi ja käivitavad juurkaustas testid mittejuurkasutajana `vscode` kasutajana&#46;
+  Võrguühenduseta lepingutest takistab tõmmise uuendamisel Pythoni versiooni märkamatult muutmast,
+  ilma kursuse CI&#45;maatriksit uuendamata&#46;
 
 ## 10&#46; detsember 2026
 
-- Lisati [Õppetund 8&#58; majutatud agendid teie enda AKS&#45;klastris](./lesson-8-hosted-agents-on-aks/README.md)
-  jaoks **eelvaate** too&#45;oma&#45;AKS&#45;i võimalust&#46; Käsitletakse, millal see valida, ühist töö
-  mudelit ja identiteete ning eelvaate piiranguid (sealhulgas lähtekoodi juurutamise puudumist, mistõttu on vaja
-  konteineripilti), võrku ja õigusi ning juurutamise, käivitamise ja jälgimise
-  ülevaadet&#46; See sisaldab konteineripõhist näidisagenti, millel on `azure.yaml` mis kasutab
-  `agentHosting`, ning võrguühenduseta `aks_preflight.py` tööriista, mis kontrollib AKS&#45;klastri vastavust
-  dokumenteeritud nõuetele&#46; Kaasas on uus `aks-hosted-agents` oskus ja võrguühenduseta testid&#46;
-  Näidisagenti ja selle konteineripilti käitati aktiivse `gpt-5.1` juurutuse vastu väljaspool AKS&#45;i&#46;
-  Klastri ettevalmistamisel, AKS&#45;i juurutamisel ja jälgimisel järgitakse Microsoft Learn’i ja ametlikku
-  näidist, kuid neid toiminguid pole algusest lõpuni läbi proovitud, sest selleks on vaja eelvaatefunktsioonidega tellimust ja
+- Lisati [8&#46; õppetund&#58; majutatud agendid teie enda AKS&#45;klastris](./lesson-8-hosted-agents-on-aks/README.md)
+  eelvaate **kaasa&#45;oma&#45;AKS&#45;i valiku jaoks&#46; Selles käsitletakse, millal see valida, ühist töökorraldus&#45;** mudelit ja identiteete, eelvaate piiranguid
+  sealhulgas lähtekoodi juurutamise puudumist, mistõttu on vaja (konteineripilti
+  ning võrgundust, õigusi ja juurutamise, käivitamise ning jälgimise)ülevaadet&#46; See sisaldab konteineripõhist näidisagenti koos
+  abilisega, mis kasutab `azure.yaml` ning võrguühenduseta
+  `agentHosting`tööriista, mis kontrollib AKS&#45;klastri vastavust `aks_preflight.py` dokumenteeritud nõuetele&#46; Lisatud on uus
+  oskus ja võrguühenduseta testid&#46; Nii `aks-hosted-agents` näidisagenti kui ka selle konteineripilti testiti aktiivse
+  juurutusega väljaspool AKS&#45;i&#46; `gpt-5.1` Klastri ettevalmistamine, AKS&#45;i juurutamine ja jälgimine järgivad Microsoft Learni ning ametlikku
+  näidist, kuid neid ei ole algusest lõpuni käivitatud, sest selleks on vaja eelvaadet toetavat tellimust ja
   tasulisi Kata&#45;sõlmi&#46;
-- Lisati [salvestatud viiba agendi ja Microsoft Copiloti harnessi labor](./lesson-2-agent-development/saved-agents/README.md).
-  Õppijad saavad võrrelda versioonitud viiba määratlust, eelvaate harness’it, millel on vestluspõhine
-  failide tööruum, ning olemasolevat majutatud Pythoni käituskeskkonda&#46; Harnessi näidis lubab faile lugeda/ja kirjutada
-  ilma kesta käskude, veebiandmete hankimise või alamagentide kasutamist lubamata&#46;
-- Käivitatavad näidised uuendati ühilduvatele, fikseeritud versiooniga SDK komponentidele&#46; Parandati DevUI registreerimine,
-  vektorihoidla indekseerimine, hindamise sisendid, majutatud juurutamine, ChatKiti vestluse taasesitus,
-  autenditud Toolboxi avastamine ja A2A päringu/ning vastuse käsitlemine&#46;
-- Laiendati [kursuse CI&#45;d](./README.md#validate-the-samples) baitkompileerimisest ja muudetud dokumendi
-  linkidest käitusaja lepingutestide, kasutajaliidese kontrollide, konteinerite ehitamiseni, mille käigus käivitatakse õppetunni 4 majutatud agent ja õppetunni 8 AKS&#45;agendid, azd definitsioonide kontrollide ning kogu hooldatava Markdowni kontrollimiseni&#46;
-  Tõmbepäringud ja iganädalased käivitused ei vaja Azure’i mandaate&#46; Eraldi käsitsi tehtav suitsutest võib
-  olla suunatud olemasolevale majutatud, vaikeviiba või hallatava harness’i juurutusele&#46; GitHub Actionsi
-  töövooge kontrollitakse actionlintiga, sealhulgas õppetunni 13 juurutamise ja hindamise malle&#46;
-  Esimene GitHubi hallatav käivitus leidis kaks viga, mida kohalikud käivitused ei tuvastanud&#58; lychee 0&#46;24 pakkis
-  oma arhiivi ümber, mistõttu viidete kontrollija kasutab nüüd
-  versiooni 2&#46;9&#46;0, ja konteinerite sondid `lychee-action` proovivad nüüd uuesti iga ühendusvea korral, sest Linuxi Docker lähtestab avaldatud pordiga ühenduse
-  kuni konteineris töötav server kuulab ühendusi&#46;
-  Dependabot laiendati GitHub Actionsist seitsme fikseeritud versiooniga Pythoni nõudekomplektini, ChatKiti
-- kasutajaliidese ja konteinerite baastõmmisteni&#46; Uuendused koondatakse iganädalastesse tõmbepäringutesse pärast
-  seitsmepäevast ooteaega, nii et kursuse valideerimistöövoog jõuab need enne ühendamist testida&#46;
-  Valideeritud tööriistakomplekt viidi versioonidele
-- azd 1&#46;40&#46;2 **ja** Foundry agendilaiendusele 1&#46;3&#46;1 **varem**
-  (&#46; Tõmbepäringud testivad neid fikseeritud versioone&#46; Iganädalane käivitus testib ka `1.0.0-beta.22`)azd uusimat versiooni ja
-  , mis on õppetundides õpetatav paigaldusviis, et uus ülesvoolu väljalase ilmuks sinna `azd ext install microsoft.foundry`enne, kui see õppijateni jõuab&#46;
-  Komplekt ei sisalda beeta&#45;hindamiste laiendust
+  Lisati
+- salvestatud viibaga agent ja Microsoft Copiloti raamistiku labor [Õppijad saavad võrrelda versioonitud viiba määratlust, eelvaateraamistikku, millel on vestluspõhine](./lesson-2-agent-development/saved-agents/README.md).
+  failitööruum, ja olemasolevat majutatud Pythoni käituskeskkonda&#46; Raamistiku näidis lubab faile lugeda
+  ja kirjutada/ilma shellikäsklusi, veebist sisu laadimist või alamagente lubamata&#46;
+  Käitatavad näidised uuendati ühilduvatele, fikseeritud versioonidega SDK komponentidele&#46; Parandati DevUI registreerimist,
+- vektoripoe indekseerimist, hindamise sisendeid, majutatud juurutamist, ChatKiti vestluste taasesitust,
+  autenditud Toolboxi tuvastamist ja A2A päringute
+  ning vastuste käsitlemist&#46;/Laiendati
+- kursuse CI&#45;d [baidikompileerimiselt ja muudetud dokumentide](./README.md#validate-the-samples) linkidelt käitusaja lepingutestidele, kasutajaliidese kontrollidele, konteineri koostamisele, mis käivitab 4&#46; õppetunni majutatud agendid
+  ja 8&#46; õppetunni AKS&#45;agendid, azd määratluste kontrollidele ning kogu hallatavale Markdownile&#46;
+  Tõmbepäringute ja iganädalaste käivituste jaoks pole Azure’i mandaate vaja&#46; Eraldi käsitsi tehtav suitsutest võib
+  sihtida olemasolevat majutatud, vaikeviibaga või hallatava raamistikuga juurutust&#46; GitHub Actionsi
+  töövooge kontrollitakse actionlintiga, sealhulgas 13&#46; õppetunni juurutus&#45; ja hindamismalle&#46;
+  Esimene GitHubis majutatud käivitus leidis kaks viga, mida kohalikud käivitused ei tuvastanud&#58; lychee 0&#46;24 pakkis
+  oma arhiivi ümber, mistõttu uuendati linkide kontrollija versioonile
+  2&#46;9&#46;0, ja konteineri kontrollid `lychee-action` kordavad nüüd katset iga ühenduse vea korral, sest Linuxi Docker lähtestab avaldatud pordi ühenduse
+  kuni konteineris olev server kuulama hakkab&#46;
+  Laiendati Dependaboti kasutust GitHub Actionsist kaugemale&#58; seitsmele fikseeritud Pythoni nõuete kogumile, ChatKiti
+- kasutajaliidesele ja konteineri baastõmmistele&#46; Uuendused koondatakse iganädalastesse tõmbepäringutesse pärast
+  seitsmepäevast ooteaega, et kursuse valideerimistöövoog saaks need enne ühendamist testida&#46;
+  Valideeritud tööriistakomplekt viidi versioonile
+- azd 1&#46;40&#46;2 **ja versioonile** Foundry agents extension 1&#46;3&#46;1 **mis oli varem**
+  (&#46; Tõmbepäringutes testitakse neid fikseeritud versioone&#46; Iganädalane käivitus testib ka `1.0.0-beta.22`)azd uusimat versiooni ja
+  , mis on tundides õpetatav installimisviis, nii et uus ülesvoolu väljalase kuvatakse `azd ext install microsoft.foundry`seal enne õppijateni jõudmist&#46; Komplekt
+  ei sisalda Beta evaluations laiendust
   `microsoft.foundry` , mida kasutab
-  (`azure.ai.evaluations`ega beeta&#45;andmestiku laiendust `azd ai eval`) , mida kasutab
-  (`azure.ai.dataset`; õppetundides, kus neid vaja läheb, paigaldatakse need eraldi&#46; `azd ai dataset`)Puhta paigalduse test näitas, et õppetunni 9 koristustoimingu andmestikukäsud ei läbinud
-  dokumentatsiooni kontrolli enne selle laienduse fikseeritud versiooni määramist&#46;
+  (`azure.ai.evaluations`ega Beta dataset laiendust `azd ai eval`) , mida kasutab
+  (`azure.ai.dataset`; neid vajavad tunnid paigaldavad need eraldi&#46; `azd ai dataset`)Puhta installi käivitus näitas, et 9&#46; õppetunni puhastuskäsud ei läbinud
+  dokumentatsiooni kontrolli enne, kui see laiendus oli fikseeritud versiooniga&#46;
   Lisati võrguühenduseta hoidla lepingutestid
-- &#46; CI (`tests/test_repository_contracts.py`)kontrolli käivitamine tahtlikult vigase manifesti vastu näitas, et
-  ei kontrolli `azd ai agent doctor --local-only` koodipõhise juurutuse sisenemispunkti olemasolu, seega kontrollivad testid iga azd definitsiooni projekti
-  kausta, sisenemispunkti, Dockerfile’i ja dokumenteeritud muutujaid&#46; Testid annavad ka vea, kui testikomplekt pole
-  CI&#45;ga ühendatud, ning otsivad lähtekoodist aegunud mudeleid, pärandkliente ja aktiivseid tunnuseid või saladusi&#46;
-  Kinnitati, et iga reegel tuvastab ette lisatud rikkumise, avaldamata leitud väärtust&#46;
-  Lisati dokumentatsiooni kontroll,
-- , mis lahendab `.github/scripts/check_azd_docs.py`Markdowni näidetes ja GitHub Actionsi `azd` plokkides olevad käsud installitud CLI
-  abil ning ebaõnnestub `run:` tundmatu alamkäsu või lipu korral&#46; See käivitub CI&#45;s laienduste fikseeritud versioonide vastu, mis on määratud failis `--help`, ja igal nädalal uusima väljalaske vastu, nii et ümbernimetatud lipp avastatakse
-  enne, kui õppija sellega kokku puutub&#46; Viimane kohalik käivitus kontrollis puhtas azd konfiguratsioonis, kuhu olid paigaldatud ainult
-  `.github/azd-extensions.txt`fikseeritud laiendused, 337 käsku
-  64 eraldiseisvat
-  ning aegunud käske ei leitud&#46; Varasemas kontrollis (kuue ette lisatud veaga dokumendis teatati kõigist kuuest veast&#46;) Dokumenteeriti mudeli elutsükkel ja lisati iganädalane kontroll&#46; Microsoft Learn loetleb mudeli
-  kasutuse lõpetamise kuupäevaks
-- 17&#46; märtsi 2027 ja mudeli `gpt-5-codex` kasutuse lõpetamise kuupäevaks 13&#46; juuli 2027, seega ütlevad juur&#45;README ja
-  nüüd seda ning `gpt-5.1` selgitavad, kuidas uuemale mudelile üle minna&#46; `AGENTS.md` loeb Learnist mudelite
-  kasutuselt kõrvaldamise ajakava, leiab lähtekoodis nimetatud mudelid ja annab hoiatuse 180 päeva enne kasutuselt kõrvaldamist ning `.github/scripts/check_model_lifecycle.py` annab vea 60 päeva enne seda&#46; See käivitub iganädalase ajakava alusel, mitte tõmbepäringute puhul&#46; Kursuse mudelid
-  ise ei muutu ja nende kuupäevade eel tuleb endiselt otsus teha&#46;
-  Õppetunde 1–7 katsetati aktiivse Microsoft Foundry projekti vastu
-  ja leitu põhjal tehti parandused&#46;
-- Õppetunni 7 klient loeb nüüd enne serveri kutsumist A2A Agent Cardi ning server ei korda enam (`gpt-5.1`) lõplikku vastust&#46; Õppetunni 4 majutatud agendi esimene aktiivne suitsutest vastas teemavälisele
-  päringule, mistõttu muudeti selle ulatuse juhised rangemaks ja kogu suitsutestide komplekt läbib nüüd testid&#46; Üht
-  õppetunni 2 näidist, mis vajab isiklikku GitHubi tokenit, ei käivitatud ning õppetunni 5 oma
-  salvestusruumi ja võimaluste hosti samme ei proovitud aktiivselt&#46;
+- &#46; CI (`tests/test_repository_contracts.py`)kontrolli käivitamine tahtlikult vigase manifestiga näitas, et
+  ei kontrolli, kas koodi juurutamise sisenemispunkt on olemas, seega kontrollivad testid iga azd määratluse projekti `azd ai agent doctor --local-only` kausta, sisenemispunkti, Dockerfile’i ja dokumenteeritud muutujaid&#46; Samuti annavad need vea, kui testikomplekt pole
+  CI&#45;ga ühendatud, ja otsivad lähtekoodist kasutuselt kõrvaldatud mudeleid, pärandkliente ning aktiivseid identifikaatoreid või saladusi&#46;
+  Kinnitati, et iga reegel tuvastab lisatud rikkumise, avaldamata vastavat väärtust&#46;
+  Lisati dokumentatsiooni kontroll
+  , mis lahendab
+- Markdowni näidetes ja GitHub Actionsi `.github/scripts/check_azd_docs.py`plokkides olevad käsud installitud CLI `azd` abil ning annab vea
+  tundmatu alamkäsu või lipu korral&#46; See töötab CI&#45;s laienduste fikseeritud versioonidega `run:` ja iganädalaselt uusima väljalaskega, nii et ümbernimetatud lipp leitakse `--help`enne, kui õppija selle otsa komistab&#46; Viimane kohalik käivitus kontrollis puhtas azd konfiguratsioonis, kus olid ainult
+  fikseeritud laiendused, 337 käsku ja
+  `.github/azd-extensions.txt`64 erinevat
+  käsku; aegunud käske ei leitud&#46; Varasem kontroll
+  kuue lisatud veaga (andis teada kõigist kuuest veast&#46;) Dokumenteeriti mudeli elutsükkel ja lisati iganädalane kontroll&#46; Microsoft Learn loetleb mudeli
+  kasutuselt kõrvaldamise kuupäevad
+- 17&#46; märtsiks 2027 ja `gpt-5-codex` 13&#46; juuliks 2027, seega on juurkausta README ja
+  seda nüüd kirjas ning `gpt-5.1` selgitavad, kuidas uuemale mudelile üle minna&#46; `AGENTS.md` loeb Learnist
+  kasutuselt kõrvaldamise ajakava, leiab lähtekoodis nimetatud mudelid, annab hoiatuse 180 päeva enne kõrvaldamist ja `.github/scripts/check_model_lifecycle.py` annab vea 60 päeva enne seda&#46; See käivitub iganädalase ajakava alusel, mitte tõmbepäringute puhul&#46; Kursuse mudelid
+  ise ei ole muutunud ning nende osas tuleb enne neid kuupäevi otsus teha&#46;
+  Testiti 1&#46;–7&#46; õppetundi aktiivse Microsoft Foundry projektiga
+  ja parandati leitud probleemid&#46;
+- 7&#46; õppetunni klient loeb nüüd enne serveri kutsumist A2A Agent Cardi ning server ei korda enam (`gpt-5.1`) lõplikku vastust&#46; 4&#46; õppetunni majutatud agendi esimene aktiivne suitsutest vastas teemavälisele
+  päringule, seega muudeti ulatuse juhiseid rangemaks ja kogu suitsutestide komplekt läbib nüüd kontrolli&#46; Üks
+  2&#46; õppetunni näidis, mille jaoks on vaja isiklikku GitHubi tokenit, jäi käivitamata ning 5&#46; õppetunni kaasa&#45;oma
+  salvestusruumi ja võimaluste hosti sammud jäid aktiivses keskkonnas käivitamata&#46;
   Lisati
-  Õppetund 9&#58; agendi optimeerija
-- eelvaatega [, koos hindamisel põhineva optimeerimis&#45; ja kandidaatide ülevaatamise tsükliga&#46; Aktiivses testis parandas võitnud variant mõõdetud](./lesson-9-agent-optimizer/README.md) (skoori, kuid sobitus üleliia väikese andmestikuga, mistõttu nõuab õppetund enne kasutamist eraldi hindamist&#46;)Lisati
-  Õppetund 10&#58; rutiinid
-  eelvaatega
-- , koos ajastatud ja [sündmustest käivitatavate agendikäivituste, käitamisajaloo, elutsüklihalduse ja koristamisega&#46; Ühekordseid ja viieminutilisi](./lesson-10-routines/README.md) (cron&#45;rutiine katsetati aktiivselt; sündmusepõhised käivitusteed on dokumenteeritud, kuid kontrollimata&#46;)Lisati
-  Õppetund 11&#58; hääleagendid
-  , mis käsitleb üldiselt saadaval olevat hallatava hääle
-- kasutusteed ning reaalaja, telefoniteenuse ja seotud funktsioonide eelvaatepiiranguid&#46; Teksti sisestamise ja WAV&#45;i [kliente katsetati aktiivselt; puhast](./lesson-11-voice-agents/README.md)ja mikrofoni sisendit ei ole kontrollitud&#46;
+  9&#46; õppetund&#58; agendi optimeerija
+- eelvaade [, mis sisaldab](./lesson-9-agent-optimizer/README.md) (hindamisel põhinevat optimeerimis&#45; ja kandidaatide ülevaatamise tsüklit&#46; Aktiivne võitja parandas mõõdetud)skoori, kuid sobitus väikese andmestikuga üle, seega nõuab õppetund enne kasutamist eraldi hindamist&#46;
   Lisati
-  Õppetund 12&#58; tootmise jälgimine `azd deploy` , mis käsitleb
-- Application Insightsi jälgi, KQL&#45;i ja pidevat hindamist&#46; Lõplikud filtreeritud käivituste, mahu ja [vigade päringud käivitati uuesti ning serveripoolsed agendi jäljed loetakse ühe korra&#46;](./lesson-12-production-monitoring/README.md)Lisati
-  Õppetund 13&#58; agentide CI
-  CD
-- , koos GitHub Actionsi mallidega [võrguühenduseta tõmbepäringute kontrollide, etapi suitsutestide, hindamisväravate, juurutamise ja tagasipööramise jaoks&#46;/Käsud käivitati uuesti ajutise projekti vastu; ei GitHubi hallatavat käivitust ega](./lesson-13-agent-cicd/README.md)käivitatud&#46;
+  10&#46; õppetund&#58; rutiinid
+- eelvaade [, mis hõlmab ajastatud ja](./lesson-10-routines/README.md) (sündmusepõhiseid agendikäivitusi, käitamisajalugu, elutsükli haldust ja puhastamist&#46; Ühekordseid ja viieminutilisi)cron&#45;rutiine testiti aktiivses keskkonnas; sündmusepõhised rajad on dokumenteeritud, kuid kontrollimata&#46;
   Lisati
-  Õppetund 14&#58; mälu ja oskused
-  `azd pipeline config` eelvaatega
-- , mis käsitleb [vestlusteülest mälu, kasutajate eraldatust, mälu kustutamist ja versioonitud korduvkasutatavaid oskusi&#46; SDK töövooge](./lesson-14-memory-and-skills/README.md) (katsetati aktiivselt;)CLI&#45;toiminguid ei ole kontrollitud&#46;
+  11&#46; õppetund&#58; häälagendid
+- , mis käsitleb üldiselt saadaval olevat hallatavat hääle [rada ning eelvaate piire reaalajas funktsioonide, telefoniteenuse ja seotud võimaluste puhul&#46; Teksti ja WAV&#45;faili](./lesson-11-voice-agents/README.md)kliendid testiti aktiivses keskkonnas; puhas
+  ja mikrofoni sisend jäävad kontrollimata&#46;
+  Lisati `azd deploy` 12&#46; õppetund&#58; tootmise jälgimine
+- , mis käsitleb [Application Insightsi jälgi, KQL&#45;i ja pidevat hindamist&#46; Lõplikud filtreeritud käivituste, mahu ja](./lesson-12-production-monitoring/README.md)vigade päringud käivitati uuesti aktiivses keskkonnas ning need loendavad serveripoolseid agendijälgi üks kord&#46;
+  Lisati
+  13&#46; õppetund&#58; agentide CI
+- ja CD koos GitHub Actionsi mallidega [võrguühenduseta tõmbepäringute kontrollide, etapi suitsutestide, hindamisväravate, edutamise ja tagasipööramise jaoks&#46;/Käsud taasesitati ajutise projekti põhjal; GitHubis majutatud käivitust ega](./lesson-13-agent-cicd/README.md)ei käivitatud&#46;
+  Lisati
+  14&#46; õppetund&#58; mälu ja oskused
+  `azd pipeline config` eelvaade
+- , mis käsitleb [vestlusteülest mälu, kasutajate eraldatust, mälu kustutamist ja versioonitud korduskasutatavaid oskusi&#46; SDK töövooge](./lesson-14-memory-and-skills/README.md) (testiti aktiivses keskkonnas;)CLI&#45;toimingud jäävad kontrollimata&#46;
   2&#46; detsember 2026
-  Lisati `azd ai skill` agenditüübi valimine
+  Lisati `azd ai skill` Agenditüübi valimine
 
-## õppetunnis 1&#58; Foundry viiba&#45;, häälepõhised viiba&#45; ja majutatud agendid;
+## 1&#46; õppetundi&#58; Foundry viibad, häälepõhised viibad ja majutatud agendid;
 
-### otsesed Responses API kutsed; Microsoft 365 Copiloti deklaratiivsed ja kohandatud mootoriga agendid; ning
-- **Microsoft Copiloti harness kui käituskeskkonna valik, mitte eraldi agenditüüp&#46;** Lühikesed selgitused õppetundides 4–7 selle kohta, miks Developer Onboarding Agent kasutab majutatud
-  agenti, kuidas tööriistakastid hõlmavad eri agenditüüpe ning kuidas sisseehitatud alamagendid erinevad võrgu kaudu ühendatud A2A partneritest&#46;
-  Tootmise võrdlus, käituskeskkonna halduse kontrollnimekirja punkt ja stsenaariumide liigitamise harjutus
-- õppetunnis 5 ning ajakohased lähteviited igas õppetunnis&#46;
+### Responses API otsekutsed; Microsoft 365 Copiloti deklaratiivsed ja kohandatud mootoriga agendid; ning
+- **Microsoft Copiloti raamistik käitusaja valikuna, mitte eraldi agenditüübina&#46;** Lühikesed seosed 4&#46;–7&#46; õppetunnis selgitavad, miks Developer Onboarding Agent kasutab majutatud
+  agenti, kuidas tööriistakastid hõlmavad eri agenditüüpe ning kuidas sisseehitatud alamagendid erinevad võrgus olevatest A2A partneritest&#46;
+  Tootmise võrdlus, käitusaja juhtimise kontrollnimekirja punkt ja stsenaariumide liigitamise harjutus
+- 5&#46; õppetunnis ning ajakohased allikalingid igas õppetunnis&#46;
   Muudeti
-- Värskendus valideeriti Microsofti dokumentatsiooni põhjal kuupäeval
-  2&#46; detsember 2026
+- Värskendust kontrolliti 2&#46; detsembri 2026 Microsofti dokumentatsiooni põhjal
+  Microsofti
 
-### Microsofti
-- Copiloti harness Foundrys on endiselt **eelvaates**. ning selle valik on võimalik ainult loomisel; mudeli toomist see ei toeta ja seda ei soovitata tootmises kasutada&#46;
-  Eristati Copilot Studio versiooniuuenduse **(eelvaadet)**, , mis loob standardagendist uue harness&#45;agendi,
-  Foundry loomisaegse käituskeskkonna valikust&#46;
-- Parandati pärandjuhiseid&#58; **(Azure AI User → Foundry User)**, tasuta
-  pidev jälitus →
-- selgesõnaliselt seadistatav telemeetria, millega võivad kaasneda tasud; pooleliolev migratsioon → juba **migreeritud näidis ning Code Interpreteri väited → tarnitud ainult mudelipõhine kodeerimisnäidis&#46;**, Eraldati privaatvõrgundus põhilisest/standardse salvestusruumi valikust&#58; BYO virtuaalne võrgundus
-  toetab mõlemat&#46; Säilitati Hosted Agenti ja Capability Hosti eristus&#46;
-  Varasemad Toolboxi SDK väljavõtted märgiti ajaloolisteks või näitlikeks ning lisati viide ajakohastele haldusjuhistele
-- ilma koodinäidiseid ega fikseeritud sõltuvusi muutmata&#46; Täpsustati, et migratsioonijuhend/kajastab juulikuu SDK signatuure, mitte praeguseid sõltuvuste versioone&#46;
-  Juur&#45;README tulevikku suunatud majutusvõimaluste kohatäide asendati agenditüüpide ülevaatega ning
-- GitHub Modelsi kasutuselt kõrvaldamise juhised muudeti minevikku&#46;
-  Parandati teisaldatud ChatKiti ja A2A ressursside lingid, lisati Learn MCP dokumentatsiooni link selle
-  programmilise lõpp&#45;punkti asemel ning eemaldati õppetunnist 4 olematu juurutusplaani kirje&#46;
+### Copiloti raamistik Foundrys on endiselt
+- eelvaates **ning valikut saab teha ainult loomisel; puudub**. oma mudeli kasutamise tugi ja tootmiskeskkonna soovitus&#46;
+  Eristati Copilot Studio versiooniuuenduse **(eelvaadet)**, , mis loob standardsest agendist uue raamistikuagendi,
+  Foundry loomisaegsest käitusaja valikust&#46;
+- Parandati aegunud juhiseid&#58; **(Azure AI User → Foundry User)**, tasuta
+  alati aktiivne jälgimine →
+- selgesõnaliselt seadistatud telemeetria võimalike tasudega, pooleliolev migratsioon → juba **migritud näidis ja Code Interpreteri väited → tarnitud ainult mudelil põhinev kodeerimisnäidis&#46;**, Eristati privaatvõrgundus ja põhitaseme/standardne salvestusruumi valik&#58; oma virtuaalne võrgundus
+  toetab mõlemat&#46; Säilitati majutatud agendi ja võimaluste hosti eristus&#46;
+  Varasemad Toolbox SDK väljavõtted märgiti ajalooliseks või näitlikuks ning lisati lingid ajakohastele haldusjuhistele,
+- muutmata koodinäidiseid ega fikseeritud sõltuvusi&#46; Täpsustati, et migratsioonijuhend/kajastab juuli SDK signatuure, mitte praeguseid sõltuvusversioone&#46;
+  Juurkausta README tulevikus saadaolevate majutusvõimaluste kohatäide asendati agenditüüpide ülevaatega ja
+- GitHub Modelsi kasutuselt kõrvaldamise juhised kirjutati minevikuvormis&#46;
+  Parandati teisaldatud ChatKiti ja A2A ressursside lingid, lingiti programmi lõpp&#45;punkti asemel Learn MCP dokumentatsioonile ning
+  eemaldati 4&#46; õppetunnist olematu rakendusplaani kirje&#46;
 - Aegunud
   Eemaldati
 - Foundry deklaratiivsed töövood
   eelvaade
 
-### lõpetati 1&#46; detsembril 2026 kasutuselt&#46; / Kasutage koodipõhist
-- **orkestreerimist Microsoft Agent Frameworkiga majutatud agendis&#46; See ei lõpeta Agent (Frameworki töövoogude kasutamist&#46; Vt) teenuse migratsioonijuhiseid.** on endiselt 2026&#46; aasta juuli SDK viide, mitte teenuse muudatuste juhend&#46;
+### kõrvaldati kasutuselt 1&#46; detsembril 2026 / Kasutage koodipõhist
+- **orkestreerimist Microsoft Agent Frameworkiga majutatud agendis&#46; See ei tähenda Agent (Frameworki töövoogude kasutuselt kõrvaldamist&#46; Vaadake) teenuse migratsioonijuhiseid.** on endiselt 2026&#46; aasta juuli SDK viide, mitte teenusemuudatuste juhend&#46;
   13&#46; juuli 2026
-  Lisati [Avalikuks jagamiseks mõeldud hoidla hügieen](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/workflow#migration-guide).
+  Lisati [Avaliku jagamise jaoks hoidla korrashoid](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/workflow#migration-guide).
   `MIGRATION-GUIDE.md` — tugevdati
 
 ## spetsiaalse
 
 ### Pythoni
-- **märkmike,** saladuste ja `.gitignore` operatsioonisüsteemi jaotisega
-  env&#45;failide variantidega, / säilitades samal ajal kõik / jälgitavad&#46; Lisati see / , (kaastöötaja `.pytest_cache/`, `.mypy_cache/`,
+- **märkmike** saladuste `.gitignore` OS&#45;i jaotisega
+  keskkonnafaili variante, / säilitades kõik / jälgitavad failid&#46; Lisati see / , (kaastöölise `.pytest_cache/`, `.mypy_cache/`,
   `.ruff_cache/`, `.ipynb_checkpoints/`, `*.egg-info/`)agendi juhend ja kursuse oskuse `*.env.example`
-  failid&#46; `CHANGELOG.md`Muudeti `AGENTS.md` Hoidla valmistati ette avalikuks jagamiseks&#58; isiklikud ja aktiivse keskkonna tunnused eemaldati/avalikustatud dokumentidest, sealhulgas konto, projekti, ressursirühma ja identiteedi nimed, ning sisemine
-  moderniseerimise
+  failid&#46; `CHANGELOG.md`Muudeti `AGENTS.md` Valmistati hoidla avalikuks jagamiseks ette&#58; eemaldati avaldatud dokumentidest isiklikud ja aktiivse keskkonna identifikaatorid/&#40;konto, projekti, ressursirühma ja identiteedi nimed&#41;
+  ning viidi sisemine
 
-### lünga analüüsi aruanne viidi hoidlast välja
-- ja õppijatele mõeldud kokkuvõte sellest on nüüd selles
-  (muudatuste logis) Täielik tehniline, terminoloogiline ja õppekava värskendus, mis viib kursuse vastavusse
-  Microsoft Foundry 2026/platvormiga&#46; Koodi tasemel migratsiooni üksikasjad leiate (siit&#46;
-  Lisati).
+### moderniseerimise
+- lünkade analüüsi aruanne hoidlast välja;
+  (selle õppijatele mõeldud kokkuvõte asub selles) muudatuste logis
+  Täielik tehniline, terminoloogiline ja õppekava värskendus, mis viib kursuse kooskõlla/Microsoft Foundry 2026 (platvormiga&#46; Kooditaseme migratsiooni üksikasju vt
+  siit&#46;).
 
 ## [2026 Foundry modernisation]
 
-Õppetund 5 – tootmiskõlblikud majutatud agendid
-**&#58; majutatud agendid ja** Capability Hostid, oma Cosmos DB toomine `MIGRATION-GUIDE.md` salvestusruum,
+Lisati
+**5&#46; õppetund – tootmiskeskkonna majutatud agendid** &#58; majutatud agendid ja `MIGRATION-GUIDE.md` võimaluste hostid, oma Cosmos DB
 
-### AI Search, mälu ja lõimede püsimine,
-- **majutatud MCP heakskiidutöövood ning halduse kontrollnimekiri&#46;** (`lesson-5-hosted-agents-production/`)Õppetund 6 – Microsoft Toolbox
-  &#58; määratlege tööriistad üks kord ja hallake neid / keskselt, lisaks käivitatav kasutusnäidis, / mis ühendub tööriistakastiga ühe
-  MCP lõpp&#45;punkti kaudu&#46;
-- **Õppetund 7 – mitme agendiga süsteemid ja A2A** (`lesson-6-toolbox/`)&#58; tehke agent kättesaadavaks avatud
-  Agent&#45;to&#45;Agent (`toolbox_agent.py`) A2A
-  protokolli kaudu
-- **ning kasutage kaugagenti partnerina** (`lesson-7-multi-agent-a2a/`)&#46; Valideeritud aktiivselt algusest lõpuni&#46;
-  Ülesande soovitamise agent (rakendab õppetunni 1 stsenaariumi 2, kasutades tööriistana GitHubi kaug&#45;MCP&#45;serverit&#46;) Vektorihoidla seadistusskript (`a2a_server.py`) &#58; loob vektorihoidla ja lisab sellesse andmed,
-  (`a2a_client.py`)millest töötajate otsingu agent sõltub
-- **ning millele oli varem viidatud, kuid mida polnud lisatud&#46;** (`lesson-2-agent-development/task-recommendation-agent.py`):
-  X
-- **X** (`setup_vector_store.py`)X
-  X (X).
+### salvestusruum,
+- **AI Search, mälu ja lõimede püsiv salvestamine,** (`lesson-5-hosted-agents-production/`)majutatud MCP heakskiidutöövood ja juhtimise kontrollnimekiri&#46;
+  6&#46; õppetund – Microsoft Toolbox / &#58; tööriistade ühekordne määratlemine ja keskne haldus / ning käitatav kasutusnäidis,
+  mis jõuab tööriistakastini ühe
+- **MCP lõpp&#45;punkti kaudu&#46;** (`lesson-6-toolbox/`)7&#46; õppetund – mitme agendi süsteemid ja A2A
+  &#58; agendi avaldamine avatud (`toolbox_agent.py`) Agent&#45;to&#45;Agent
+  A2A
+- **protokolli kaudu** (`lesson-7-multi-agent-a2a/`)ja kaugagendi kasutamine partnerina
+  &#46; Valideeritud aktiivses keskkonnas algusest lõpuni&#46; (Kursuse tehniline, terminoloogiline ja õppekava terviklik värskendus) kooskõlas Microsoft Foundry 2026 platvormiga (`a2a_server.py`) Vaadake
+  (`a2a_client.py`)kooditaseme migratsiooni üksikasju&#46;
+- **Ülesandesoovituste agent** (`lesson-2-agent-development/task-recommendation-agent.py`):
+  rakendab õppetunni 1 stsenaariumi 2, kasutades tööriistana GitHubi kaug-MCP-serverit.
+- **Vektorsalvesti seadistusskript** (`setup_vector_store.py`): loob ja täidab vektorsalvesti
+  millest töötajate otsingu agent sõltub (millele oli varem viidatud, kuid mis puudus).
 - **CI suitsutest + staatiline kontroll** (`.github/workflows/smoke-test-hosted-agent.yml`): üks `static` töö käivitab
-  `py_compile` ja markdown-link-check käivitatakse iga PR-i/tõuke korral; üks `smoke` töö käivitab AI Smoke Testi
-  toimingu juurutatud majutatud agendi vastu (OIDC-ga, `workflow_dispatch`).
-- **Eeltingimused ja seadistusjuhised** lisati igale õppetunnile ja juur-README-faili
-  (Python 3.12+, `az login`mudelijuhised, kulud ja puhastamine).
-- **Uus põhidokument**: `MIGRATION-GUIDE.md`.
+  `py_compile` ja markdown-link-checki igal PR-il/push'il; teine `smoke` töö käivitab AI Smoke Testi
+  toimingu juurutatud hostitud agendi vastu (OIDC-ga, `workflow_dispatch`).
+- **Eeltingimused ja seadistusjuhised** lisatud igasse õppetundi ja juurkausta README-faili
+  (Python 3.12+, `az login`, mudelijuhised, kulud ja koristamine).
+- **Uus keskne dokument**: `MIGRATION-GUIDE.md`.
 
 ### Muudetud
-- **Ümbernimetamine**: *Azure AI Foundry* → **Microsoft Foundryks** kogu kursuse ulatuses.
-- **SDK migratsioon** praegusele Microsoft Agent Frameworki liidesele — näidistes kasutatakse nüüd
-  `agent-framework` `1.2.0` koos `FoundryChatClient` ja **Responses API-t**, asemel varasemaid
-  varasemaid `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` mustreid.
-- **Sõltuvused lukustati versioonidele**: `requirements.txt` määrab nüüd fikseeritud versioonid `agent-framework`, `agent-framework-foundry`
-  ja seotud pakettidele, selle asemel et installida fikseerimata eelväljalaskeid, muutes näited korratavalt käivitatavaks.
-- **Keskkonnamuutujad** ühtlustati failides `deploy.py`, `agent.yaml`, `main.py` ja
+- **Brändiuuendus**: *Azure AI Foundry* → **Microsoft Foundry** kogu kursuse ulatuses.
+- **SDK migratsioon** praegusele Microsoft Agent Frameworki pinnale — näidised kasutavad nüüd
+  `agent-framework` `1.2.0` koos `FoundryChatClient` ja **Responses API**, asendades
+  varasemad `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` mustrid.
+- **Lukustatud sõltuvused**: `requirements.txt` lukustab nüüd `agent-framework`, `agent-framework-foundry`
+  ja seotud paketid, selle asemel et installida versioonipiiranguta väljalaskeeelseid pakette, muutes näidised korratavalt käivitatavaks.
+- **Keskkonnamuutujad** ühtlustatud failides `deploy.py`, `agent.yaml`, `main.py` ning
   `.env.example` failides.
-- README arhitektuuriskeemid ja agendi/stsenaariumide kataloog kirjutati ümber, et need vastaksid tarnitud koodile.
+- README arhitektuuriskeemid ja agendi/stsenaariumide kataloog kirjutati ümber, et see vastaks tarnitud koodile.
 
 ### Parandatud
-- Parandati katkine juur-README-faili link 4. õppetunnile (`lesson-4-agentdeployment`).
-- Lisati varem tühi 3. õppetunni README-fail (hindamised ja jälgitavus).
-- Aegunud `asyncio.get_event_loop().run_until_complete` muster
-  õppesoovitusi andvas agendis.
+- Parandati juur-README-s olev katkine link õppetunnile 4 (`lesson-4-agentdeployment`).
+- Koostati varem tühi õppetunni 3 README (hindamised + jälgitavus).
+- Asendati aegunud `asyncio.get_event_loop().run_until_complete` muster
+  õpisoovituste agendis.
 
 ### Aegunud / Eemaldatud
-- Eemaldati kõik kasutuskohad aegunud **GPT-4o / GPT-4.1** mudelitest. Vestlus- ja hindamisnäidetes kasutatakse nüüd
-  **gpt-5.1**; kodeerimisnäidetes kasutatakse **gpt-5-codex**.
-- Dokumenteeriti, et **GitHub Modelsi** kasutamine lõpetatakse (30. juulil 2026); kursus pakub kõiki mudeleid
+- Kõik kasutuskohad, kus kasutati kasutusest kõrvaldatud **GPT-4o / GPT-4.1** mudeleid, on eemaldatud. Vestlus- ja hindamisnäidised kasutavad nüüd
+  **gpt-5.1**; kodeerimisnäidised kasutavad **gpt-5-codex**.
+- Dokumenteeriti, et **GitHub Models** kasutus lõpetatakse (30. juulil 2026); kursus pakub kõiki mudeleid
   Microsoft Foundry kaudu ega sõltu GitHub Modelsist.
 
 ---

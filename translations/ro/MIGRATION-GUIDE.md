@@ -1,34 +1,34 @@
-# Ghid de migrare — Microsoft Foundry Agent Framework (iulie 2026)
+# Ghid de migrare — Microsoft Foundry Agent Framework (Iulie 2026)
 
-Acest ghid corelează suprafața SDK-ului pentru care au fost scrise inițial exemplele cursului
-cu pachetele Microsoft Agent Framework utilizate pentru **migrarea din iulie 2026**. Fiecare corespondență și
-semnătură de mai jos a fost verificată la momentul respectiv prin introspectarea pachetelor instalate
+Acest ghid pune în corespondență suprafața SDK cu care au fost scrise inițial exemplele cursului
+și pachetele Microsoft Agent Framework utilizate pentru **migrarea din iulie 2026**. Fiecare corespondență și
+semnătură de mai jos a fost verificată atunci prin introspectarea pachetelor instalate
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **instantaneu SDK, nu o referință API actuală.** Fișierul root `requirements.txt` selectează acum versiuni mai noi ale
-> pachetelor decât cele din această migrare documentată. Folosiți-l pentru mediul cursului și consultați
-> referința [actuală pentru integrarea Foundry](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
-> și [referința pentru furnizorii de modele](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
-> înainte de a actualiza apelurile SDK. Fragmentele de mai jos, cu varianta anterioară/și cea ulterioară, sunt exemple istorice de migrare.
+> **Instantaneu al SDK-ului, nu o referință API actuală.** Fișierul rădăcină `requirements.txt` selectează acum versiuni mai noi ale
+> pachetelor decât cele folosite în această migrare documentată. Folosiți-l pentru mediul cursului și consultați
+> documentația [actuală privind integrarea Foundry](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> și [documentația furnizorului de modele](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
+> înainte/după. Exemplele de mai jos sunt exemple istorice de migrare.
 
 Pentru cursul actual, instalați pachetele componentelor din [requirements.txt](../../requirements.txt).
-În special, nu adaptați vechiul `client.get_toolbox()` apel din tabelul de mai jos:
-folosiți [consumatorul Toolbox care poate fi rulat](../../lesson-6-toolbox/toolbox_agent.py).
-Pentru resurse de agenți versionate, în locul agenților locali ai frameworkului, comparați exemplele pentru
+În special, nu transferați vechiul `client.get_toolbox()` apel din tabelul de mai jos:
+folosiți [consumatorul Toolbox executabil](../../lesson-6-toolbox/toolbox_agent.py).
+Pentru resurse de agent versionate, în locul agenților locali ai frameworkului, comparați exemplele de
 [prompturi salvate și harness-uri gestionate](./lesson-2-agent-development/saved-agents/README.md)
-cu [runtime-ul găzduit](./lesson-4-agentdeployment/README.md).
+cu [mediul runtime găzduit](./lesson-4-agentdeployment/README.md).
 
-> **De ce este important:** odată cu schimbarea numelui în **Microsoft Foundry**, suprafața API a clientului s-a mutat
+> **De ce contează:** odată cu schimbarea numelui în **Microsoft Foundry**, suprafața clientului s-a mutat
 > de la `agent_framework.azure` (vechile `AzureAI*` clase) la **`agent_framework.foundry`**
 > (`FoundryChatClient`, `FoundryAgent`). Vechile clase de instrumente găzduite de nivel superior
 > (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) au fost eliminate; instrumentele găzduite
-> sunt acum create **din client** prin `get_*_tool(...)` metode factory.
+> sunt acum create **din client** prin `get_*_tool(...)` metode de fabrică.
 
 ---
 
 ## 1. Corespondența importurilor și a clientului
 
-| Vechile (exemple ale cursului) | Noul (Microsoft Foundry) |
+| Vechi (exemple de curs) | Nou (Microsoft Foundry) |
 |----------------------|-------------------------|
 | `from agent_framework.azure import AzureAIClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureAIAgentClient` | `from agent_framework.foundry import FoundryChatClient` |
@@ -37,9 +37,9 @@ cu [runtime-ul găzduit](./lesson-4-agentdeployment/README.md).
 | `from agent_framework import HostedMCPTool` | `client.get_mcp_tool(...)` |
 | `from agent_framework import HostedFileSearchTool, HostedVectorStoreContent` | `client.get_file_search_tool(vector_store_ids=[...])` |
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
-| `MCPStreamableHTTPTool` (MCP pe partea clientului) | neschimbat — încă `from agent_framework import MCPStreamableHTTPTool` |
+| `MCPStreamableHTTPTool` (MCP pe partea clientului) | neschimbat — este în continuare `from agent_framework import MCPStreamableHTTPTool` |
 
-**Numele parametrului de acreditare a fost schimbat:** clienții vechi primeau `async_credential=...`;
+**Parametrul de acreditare a fost redenumit:** clienții vechi primeau `async_credential=...`;
 `FoundryChatClient` primește `credential=...`.
 
 ---
@@ -111,7 +111,7 @@ agent = client.as_agent(
 
 ---
 
-## 4. Înainte / după — căutare de fișiere găzduită (magazin de vectori)
+## 4. Înainte / după — căutare de fișiere găzduită (magazin vectorial)
 
 **Înainte** (`employee-search-agent.py`):
 
@@ -143,7 +143,7 @@ agent = client.as_agent(
 
 ---
 
-## 5. Model asincron depreciat
+## 5. Model asincron învechit
 
 **Înainte** (`learning-recommendation-agent.py`):
 
@@ -151,8 +151,8 @@ agent = client.as_agent(
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` este depreciat. Preferați instrumentul găzduit `client.get_mcp_tool(...)`
-(fără conectare manuală), sau, dacă trebuie să folosiți varianta de pe partea clientului `MCPStreamableHTTPTool`, încadrați-l
+`asyncio.get_event_loop()` este depreciată. Preferați varianta găzduită `client.get_mcp_tool(...)`
+(fără conectare manuală), sau, dacă trebuie să folosiți varianta pe partea clientului `MCPStreamableHTTPTool`, înveliți-o
 în `asyncio.run(...)` sau într-un `async with` context.
 
 ---
@@ -168,9 +168,9 @@ asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
 | **Runtime pentru agenți găzduiți** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **Notă.** Aceste fragmente au fost verificate în privința importurilor și a semnăturilor folosind pachetele din iulie 2026 menționate mai sus.
+> **Notă.** Aceste exemple au fost verificate în privința importurilor și a semnăturilor cu pachetele din iulie 2026 menționate mai sus.
 > Executarea de la un capăt la altul necesită, de asemenea, un proiect Microsoft Foundry, un model de chat
-> implementat și (pentru căutarea de fișiere) un magazin de vectori populat.
+> implementat și (pentru căutarea de fișiere) un magazin vectorial populat.
 
 ---
 

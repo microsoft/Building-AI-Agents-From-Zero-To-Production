@@ -1,19 +1,19 @@
 # Tuki
 
-## Kuinka tehdä vikailmoituksia ja saada apua  
+## Ohjeita ongelmien ilmoittamiseen ja avun saamiseen
 
-Tässä projektissa käytetään GitHub Issues -osiota virheiden ja ominaisuuspyyntöjen seuraamiseen. Etsi aiemmat
-tiketit ennen uusien tekemistä päällekkäisyyksien välttämiseksi. Ilmoita uudesta virheestäsi tai
-ominaisuuspyynnöstäsi uutena tikettinä.
+Tämä projekti seuraa virheitä ja ominaisuuspyyntöjä GitHub Issues -palvelussa. Etsi ensin aiemmin ilmoitetuista
+ongelmista ennen uuden ilmoituksen tekemistä päällekkäisyyksien välttämiseksi. Tee uudesta virheestä tai
+ominaisuuspyynnöstä uusi ilmoitus.
 
-Oppimiseen liittyvissä kysymyksissä katso [Ohjeet](./README.md#getting-help).
-Kun ilmoitat näytteen epäonnistumisesta, sisällytä oppitunti, komento, pakettiversiot ja anonymisoitu
-virheilmoitus. Älä julkaise `.env` tiedostoja, tunnuksia tai kirjautumistietoja. Ilmoita tietoturvaongelmista tätä käytäntöä noudattaen
-tätä [tietoturvakäytäntöä](./SECURITY.md), älä julkisessa issue-seurannassa.
+Oppimiseen liittyvissä kysymyksissä katso [Avun saaminen](./README.md#getting-help).
+Kun ilmoitat esimerkin epäonnistumisesta, liitä mukaan oppitunti, komento, pakettien versiot ja anonymisoitu
+virheilmoitus. Älä julkaise `.env` tiedostoja, tokeneita tai tunnistetietoja. Ilmoita tietoturvaongelmista käyttäen
+tätä [tietoturvakäytäntöä](./SECURITY.md), älä julkisena ongelmailmoituksena.
 
-## Microsoftin tukipolitiikka  
+## Microsoftin tukikäytäntö
 
-Tämän kurssin tukipalvelut rajoittuvat edellä lueteltuihin resursseihin.
+Tämän kurssin tuki rajoittuu yllä lueteltuihin resursseihin.
 
 ---
 

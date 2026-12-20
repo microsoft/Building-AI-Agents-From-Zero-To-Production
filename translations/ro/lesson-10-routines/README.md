@@ -1,74 +1,74 @@
-# Lecția 10: Rulează agenți după un program sau la un eveniment cu rutine (previzualizare)
+# Lecția 10: Rulați agenți după un program sau la un eveniment cu rutine (previzualizare)
 
-> **Previzualizare.** Rutinele și extensia `azd ai routine` sunt în previzualizare și se pot modifica. Această lecție a fost verificată în raport cu Microsoft Learn și serviciul activ la 10 decembrie 2026 (`azure.ai.routines` 1.0.0, `azure-ai-projects` 2.11.0).
+> **Previzualizare.** Rutinele și extensia `azd ai routine` sunt în previzualizare și se pot schimba. Această lecție a fost verificată pe baza Microsoft Learn și a serviciului live la 10 decembrie 2026 (`azure.ai.routines` 1.0.0, `azure-ai-projects` 2.11.0).
 
-Până acum, ai pornit personal fiecare rulare a unui agent. O **rutină** îi spune Microsoft Foundry să invoce un agent pentru tine atunci când se declanșează un declanșator: la o anumită oră, după un program cron sau la sosirea unui eveniment. În această lecție creezi un agent simplu de tip „rezumat al ședinței zilnice”, îl rulezi cu o rutină cu declanșare unică și una cron, inspectezi rulările și ștergi totul.
+Până acum, ați pornit singuri fiecare rulare de agent. O **rutină** îi spune Microsoft Foundry să invoce un agent pentru dvs. atunci când se declanșează un declanșator: la o anumită oră, după un program cron sau când sosește un eveniment. În această lecție creați un mic agent „rezumat al ședinței zilnice”, îl rulați cu o rutină unică și una cron, inspectați rulările și ștergeți totul.
 
-## Ce a fost verificat
+## Ce este validat
 
 | Parte | Stare |
 |------|--------|
-| Teste offline (`tests/test_routines.py`): schema YAML, intervalul minim cron, logica funcțiilor auxiliare, comenzile README, fără identificatori | Trec local; CI le rulează la fiecare solicitare de integrare |
-| Crearea agentului și a rutinelor cu SDK-ul Python; o rutină cu declanșare unică și o rutină `*/5` cron s-au declanșat și s-au încheiat fiecare; `enable`, `disable`, `dispatch`, `list`, `delete` | Rulare activă la 10 decembrie 2026 |
-| `azd ai routine create --file`, `show`, `delete` | Rulare activă. `list` a returnat „Nu s-au găsit rutine” deși existau rutine; folosește SDK-ul `list` (consultă [Depanare](#troubleshooting)) |
-| Citirea răspunsului agentului pentru o rulare de rutină | **Neverificat.** Înregistrarea rulării furnizează un `response_id`, dar preluarea acestuia din Responses API a returnat eroarea 404 în testul nostru |
-| Declanșatoare de evenimente (`github_issue`, Teams `custom`) | **Nerulat.** Au nevoie de o conexiune GitHub sau Teams; sunt descrise doar pe baza Learn |
-| `azd ai routine update`, și `create` cu `--trigger/--at/--time-zone` opțiuni | **Nerulat în mediul activ** |
+| Teste offline (`tests/test_routines.py`): schema YAML, intervalul cron minim, logica funcțiilor auxiliare, comenzile README, fără identificatori | Trec local; CI le rulează la fiecare solicitare de extragere |
+| Crearea agentului și a rutinelor cu SDK-ul Python; o rutină unică și o rutină `*/5` cron s-au declanșat și s-au încheiat fiecare; `enable`, `disable`, `dispatch`, `list`, `delete` | Rulare live la 10 decembrie 2026 |
+| `azd ai routine create --file`, `show`, `delete` | Rularea live `list` a returnat „No routines found” deși existau rutine; folosiți SDK-ul `list` (consultați [Depanarea](#troubleshooting)) |
+| Citirea răspunsului agentului pentru o rulare de rutină | **Neverificat.** Înregistrarea rulării oferă un `response_id`, dar încercarea de a-l prelua din Responses API a returnat 404 în testul nostru |
+| Declanșatoare de evenimente (`github_issue`Teams `custom`) | **Nu a fost rulat.** Necesită o conexiune la GitHub sau Teams; sunt descrise numai pe baza Learn |
+| `azd ai routine update`, și `create` cu `--trigger/--at/--time-zone` opțiuni | **Nerulat live** |
 
 ## Obiective de învățare
 
-- Explică ce este o rutină și ce nu este.
-- Alege un declanșator (cu declanșare unică, recurent, de eveniment) și respectă-i limitele.
-- Scrie o rutină într-un fișier YAML sau creeaz-o din linia de comandă ori cu Python.
-- Consultă istoricul rulărilor, întrerupe o rutină și **șterge-o** ca să nu mai consume tokenuri.
+- Explicați ce este o rutină și ce nu este.
+- Alegeți un declanșator (unic, recurent, bazat pe eveniment) și respectați-i limitele.
+- Scrieți o rutină într-un fișier YAML sau creați-o din linia de comandă ori cu Python.
+- Consultați istoricul rulărilor, puneți o rutină pe pauză și **ștergeți-o** pentru a opri consumul de tokenuri.
 
 ## Cerințe preliminare
 
-- Lecțiile 1–2 (un agent cu prompt) și, pentru cazul găzduit, [Lecția 4](../lesson-4-agentdeployment/README.md) și [Lecția 5](../lesson-5-hosted-agents-production/README.md).
+- Lecțiile 1–2 (un agent bazat pe prompt) și, pentru cazul găzduit, [Lecția 4](../lesson-4-agentdeployment/README.md) și [Lecția 5](../lesson-5-hosted-agents-production/README.md).
 - Un proiect Microsoft Foundry cu o `gpt-5.1` implementare, într-o [regiune acceptată](https://learn.microsoft.com/azure/foundry/agents/how-to/use-routines) (nu UK West, Switzerland West, Japan West, UAE North sau Norway East).
-- Rolul **Foundry User** sau unul superior (sau superior) în proiect.
+- Rolul **Foundry User** sau superior (sau superior) în proiect.
 - Python 3.12+, Azure CLI (`az login`) și Azure Developer CLI (`azd`) cu extensia routines: `azd ext install azure.ai.routines`.
 
-> **Cost.** O rutină continuă să se declanșeze, iar fiecare declanșare rulează modelul, până când o ștergi. Șterge fiecare rutină pe care o creezi. Secțiunea [Curățare](#clean-up) trebuie să-ți vină în minte prima, nu ultima.
+> **Costuri.** O rutină continuă să se declanșeze, iar fiecare declanșare rulează modelul, până când o ștergeți. Ștergeți toate rutinele pe care le creați. Secțiunea [Curățarea](#clean-up) trebuie să vă vină în minte de la început, nu la final.
 
 ## 1. Ce este o rutină
 
-O rutină este o regulă stocată: **un declanșator** plus **o acțiune**. Când se declanșează, Foundry apelează agentul cu intrarea pe care ai stocat-o. O rutină nu este:
+O rutină este o regulă salvată: **un declanșator** plus **o acțiune**. Când se declanșează, Foundry apelează agentul cu intrarea salvată de dvs. O rutină nu este:
 
 | Nu este | De ce |
 |-----------|-----|
-| Un apel [A2A](../lesson-7-multi-agent-a2a/README.md) de tip | A2A este un agent care apelează alt agent în timp ce aștepți. O rutină nu are un apelant: platforma este apelantul, mai târziu. |
-| O sarcină CI sau un cron de pe calculatorul tău | Rulează în Foundry, cu identitatea agentului, chiar și când laptopul tău este oprit. |
-| Bucla proprie a agentului găzduit | Un agent găzduit îți rulează codul când este apelat. O rutină decide *când* să-l apeleze. Instrumentul de mementouri disponibil doar pentru agenții găzduiți permite unui agent să-și programeze singur apelurile. |
+| Un apel [A2A](../lesson-7-multi-agent-a2a/README.md) de apel | A2A este un agent care apelează un altul în timp ce așteptați. O rutină nu are apelant: platforma este apelantul, mai târziu. |
+| O lucrare CI sau un cron de pe mașina dvs. | Rulează în Foundry, cu identitatea agentului, chiar și când laptopul dvs. este oprit. |
+| Bucla proprie a agentului găzduit | Un agent găzduit rulează codul dvs. atunci când este apelat. O rutină decide *când* să-l apeleze. Instrumentul de mementouri disponibil numai pentru agenții găzduiți permite unui agent să-și programeze singur rulările. |
 
 ### Declanșatoare
 
 | Declanșator `type` | Se declanșează | Limite |
 |----------------|-------|--------|
-| `schedule` | La o expresie cron cu 5 câmpuri | Cel puțin 5 minute între rulări (serviciul respinge `*/2 * * * *`); `time_zone` necesară (nume IANA sau Windows) |
-| `timer` | O dată, la o oră ISO 8601 cu decalaj UTC | O singură declanșare; nu se repetă |
-| `github_issue` | Când se deschide sau se închide o problemă | Necesită o conexiune GitHub, un proprietar, un depozit și `issue_event` |
-| `custom` (Teams) | La un mesaj nou într-un canal | Necesită o conexiune Teams și detaliile canalului |
+| `schedule` | Pe baza unei expresii cron cu 5 câmpuri | Cel puțin 5 minute între rulări (serviciul respinge `*/2 * * * *`); `time_zone` obligatoriu (Numele IANA sau Windows) |
+| `timer` | O singură dată, la o oră ISO 8601 cu un decalaj UTC | O singură execuție; nu se repetă |
+| `github_issue` | Când o problemă este deschisă sau închisă | Necesită o conexiune GitHub, un proprietar, un depozit și `issue_event` |
+| `custom` (Teams) | La un mesaj nou pe canal | Necesită o conexiune Teams și detaliile canalului |
 
 ### Acțiune, intrare și identitate
 
-- Acțiunea este `invoke_agent_responses_api` (protocolul Responses) sau `invoke_agent_invocations_api`. Specifică ținta folosind exact unul dintre `agent_name` sau `agent_endpoint_id`. Agenții cu prompt și cei găzduiți funcționează; agenții de flux de lucru nu.
-- `input` este ceea ce primește agentul. Pentru declanșatoarele de evenimente, payloadul evenimentului o înlocuiește.
-- În mod implicit, rutina rulează cu **identitatea agentului**. `authorization.identity: creator` o rulează ca tine, dar o poți seta doar când creezi rutina.
-- Expedierile eșuate sunt reîncercate (de până la 5 ori). O rulare este marcată ca finalizată când punctul final al agentului acceptă apelul cu un cod de stare 2xx, nu când agentul își termină activitatea.
+- Acțiunea este `invoke_agent_responses_api` (protocolul Responses) sau `invoke_agent_invocations_api`. Specificați ținta folosind exact unul dintre `agent_name` sau `agent_endpoint_id`. Agenții bazați pe prompt și cei găzduiți funcționează; agenții de flux de lucru nu.
+- `input` este ceea ce primește agentul. Pentru declanșatoarele de evenimente, încărcătura utilă a evenimentului o înlocuiește.
+- În mod implicit, rutina rulează cu **identitatea agentului**. `authorization.identity: creator` o rulează ca dvs., dar puteți seta acest lucru numai când creați rutina.
+- Expedierile nereușite sunt reîncercate (de până la 5 ori). O rulare este marcată ca finalizată când punctul final al agentului acceptă apelul cu un cod de stare 2xx, nu când agentul își încheie activitatea.
 
 ### Fișier YAML sau linie de comandă?
 
-| Folosește | Când |
+| Folosiți | Când |
 |-----|------|
-| Un fișier YAML (`--file`, sau `manage_routines.py create FILE`) | Ușor de revizuit, repetabil, poate fi inclus în controlul versiunilor |
+| Un fișier YAML (`--file`, sau `manage_routines.py create FILE`) | Poate fi revizuit și reutilizat; se păstrează în controlul versiunilor |
 | Opțiuni (`azd ai routine create --trigger ...`) | Un experiment rapid |
 
-**Numele câmpurilor diferă în funcție de instrument.** Fișierele din [`routines/`](../../../lesson-10-routines/routines) folosesc denumirile camelCase `azd` așteaptă (`cronExpression`, `timeZone`, `agentName`). `azd` respins snake_case în `--file` în testul nostru. REST API și SDK-ul Python folosesc snake_case (`cron_expression`), așa că `manage_routines.py` convertește pentru tine.
+**Numele câmpurilor diferă în funcție de instrument.** Fișierele din [`routines/`](../../../lesson-10-routines/routines) folosesc numele camelCase `azd` se așteaptă la (`cronExpression`, `timeZone`, `agentName`). `azd` respins snake_case în `--file` în testul nostru. REST API și SDK-ul Python folosesc snake_case (`cron_expression`), așa că `manage_routines.py` face conversia pentru dvs.
 
-## 2. Creează agentul țintă
+## 2. Creați agentul țintă
 
-Agentul exemplu conține doar instrucțiuni: transformă câteva notițe într-un rezumat al ședinței zilnice, în trei puncte. Setează punctul final, apoi creează agentul.
+Agentul din exemplu conține doar instrucțiuni: transformă câteva notițe într-un rezumat al ședinței zilnice, în trei puncte. Setați punctul final, apoi creați agentul.
 
 ```powershell
 cd lesson-10-routines
@@ -94,9 +94,9 @@ python standup_agent.py create
 python standup_agent.py ask
 ```
 
-## 3. Previzualizează o rutină fără s-o trimiți
+## 3. Previzualizați o rutină fără a o trimite
 
-`--dry-run` validează fișierul (intervalul minim cron, fusul orar, un singur declanșator, un singur câmp pentru agent) și afișează corpul SDK-ului. Nu se creează nimic.
+`--dry-run` validează fișierul (intervalul cron minim, fusul orar, un declanșator, un câmp de agent) și afișează corpul SDK-ului. Nu se creează nimic.
 
 ```powershell
 python manage_routines.py create routines/weekday-digest.yaml --name standup-weekday --dry-run
@@ -106,7 +106,7 @@ python manage_routines.py create routines/weekday-digest.yaml --name standup-wee
 python manage_routines.py create routines/weekday-digest.yaml --name standup-weekday --dry-run
 ```
 
-## 4. Rulează o dată, peste cinci minute
+## 4. Rulați o dată, peste cinci minute
 
 `--run-in-minutes` înlocuiește data substituentă din fișier cu „acum plus N minute”, în UTC.
 
@@ -122,9 +122,9 @@ python manage_routines.py show standup-once
 python manage_routines.py runs standup-once
 ```
 
-Imediat după creare, `runs` afișează deja o rulare, `Running` în faza `queued`. Ruleaz-o din nou după ce trece ora: devine `Finished` / `completed`, cu `attempt_source` `timer_delivery`, un `response_id` și un `task_id`. În testul nostru, rularea s-a încheiat la aproximativ o secundă după ora declanșării.
+Imediat după creare, `runs` afișează deja o rulare, `Running` în faza `queued`. Rulați-o din nou după ce trece ora: devine `Finished` / `completed`, cu `attempt_source` `timer_delivery`, un `response_id` și un `task_id`. În testul nostru, rularea s-a încheiat la aproximativ o secundă după ora declanșării.
 
-Declanșează o rutină la cerere cu `dispatch`; intrarea se aplică numai acestei rulări:
+Declanșați o rutină la cerere cu `dispatch`; intrarea se aplică numai acestei rulări:
 
 ```powershell
 python manage_routines.py dispatch standup-once --input "Yesterday: tests. Today: docs. Blockers: none."
@@ -134,9 +134,9 @@ python manage_routines.py dispatch standup-once --input "Yesterday: tests. Today
 python manage_routines.py dispatch standup-once --input "Yesterday: tests. Today: docs. Blockers: none."
 ```
 
-## 5. Rulează după un program, apoi întrerupe rutina
+## 5. Rulați după un program, apoi puneți pe pauză
 
-Creează rutina pentru zilele lucrătoare, listeaz-o, apoi dezactiveaz-o și reactiveaz-o. O rutină dezactivată nu se declanșează niciodată.
+Creați rutina pentru zilele lucrătoare, listați-o, apoi dezactivați-o și reactivați-o. O rutină dezactivată nu se declanșează niciodată.
 
 ```powershell
 python manage_routines.py create routines/weekday-digest.yaml --name standup-weekday
@@ -152,11 +152,11 @@ python manage_routines.py disable standup-weekday
 python manage_routines.py enable standup-weekday
 ```
 
-Cele două `*.disabled.yaml` fișiere arată rutine create cu `enabled: false`: un rezumat de vineri și unul care folosește `authorization.identity: creator`. Creează-le dezactivate, citește-le cu `show`, apoi activează-le doar când intenționezi să o faci.
+Cele două `*.disabled.yaml` fișiere prezintă rutine create cu `enabled: false`: un rezumat de vineri și una care folosește `authorization.identity: creator`. Creați-le dezactivate, citiți-le cu `show`, apoi activați-le numai când este cazul.
 
 ## 6. Același lucru cu `azd`
 
-`azd` citește aceleași fișiere. Comenzile au nevoie de un punct final de proiect (`-p`, sau de `azd ai project set`) și de o sesiune autentificată `az` . Pe un calculator lent, primul apel poate eșua cu o eroare de autentificare până când tokenul Azure CLI este pus în cache; rulează `az account get-access-token` o dată și încearcă din nou.
+`azd` citește aceleași fișiere. Comenzile necesită un punct final de proiect (`-p`, sau `azd ai project set`) și o sesiune autentificată `az` . Pe o mașină lentă, primul apel poate eșua cu o eroare de autentificare până când tokenul Azure CLI este memorat în cache; rulați `az account get-access-token` o dată și reîncercați.
 
 ```powershell
 azd ai routine create standup-azd --file routines/friday-wrap-up.disabled.yaml
@@ -176,11 +176,11 @@ azd ai routine run list standup-azd --top 5
 azd ai routine dispatch standup-azd --input "Yesterday: demo. Today: retro. Blockers: none."
 ```
 
-Opțiunile sunt utile pentru experimente rapide, de exemplu `azd ai routine create NAME --trigger recurring --cron "0 9 * * 1-5" --time-zone UTC --action agent-response --agent-name standup-digest --enabled=false`. Tipul declanșatorului, tipul acțiunii și identitatea de expediere pot fi setate doar la creare; `update` modifică restul. Rulează `azd ai routine create --help` pentru lista completă.
+Opțiunile sunt pentru experimente rapide, de exemplu `azd ai routine create NAME --trigger recurring --cron "0 9 * * 1-5" --time-zone UTC --action agent-response --agent-name standup-digest --enabled=false`. Tipul declanșatorului, tipul acțiunii și identitatea expedierii pot fi setate numai la creare; `update` modifică restul. Rulați `azd ai routine create --help` pentru lista completă.
 
 ## Curățare
 
-Șterge mai întâi **rutinele, apoi agentul**. O rutină rămasă continuă să se declanșeze pentru un agent care nu mai există sau continuă să consume tokenuri dacă acesta există. Numele pentru care nu s-a creat nimic indică pur și simplu „nu a fost găsit”.
+Ștergeți **mai întâi rutinele, apoi agentul**. O rutină rămasă continuă să apeleze un agent care nu mai există sau continuă să consume tokenuri dacă acesta există. Numele pentru care nu s-a creat nimic vor afișa pur și simplu „not found”.
 
 ```powershell
 python manage_routines.py delete standup-once
@@ -198,32 +198,32 @@ python manage_routines.py list
 python standup_agent.py delete
 ```
 
-`list` ar trebui să nu mai afișeze nimic de-al tău înainte să ștergi agentul.
+`list` ar trebui să nu mai afișeze nimic de-al dvs. înainte să ștergeți agentul.
 
-## Testează componentele offline
+## Testați componentele offline
 
-Din rădăcina depozitului: `python -m unittest discover -v -s tests -p test_routines.py`. Nu are nevoie de acces la Azure.
+Din rădăcina depozitului: `python -m unittest discover -v -s tests -p test_routines.py`. Nu necesită acces la Azure.
 
-## Depanare
+## Depanarea
 
-| Simptom | Cauză și remediu |
+| Simptom | Cauză și soluție |
 |---------|---------------|
-| `must not run more frequently than once every 5 minutes` | Intervalul cron este sub 5 minute. Folosește `*/5` sau un interval mai lung. |
-| `routine property "...cron_expression" is not supported; use "cronExpression"` | Ai dat comenzii `azd` de creare un snake_case fișier. Folosește camelCase sau creează-l cu `manage_routines.py`. |
-| `azd` eșuează cu `AzureDeveloperCLICredential: exit status 1` | Preluarea tokenului este lentă. Rulează `az` o dată, apoi încearcă din nou. `az account get-access-token` spune „Nu s-au găsit rutine” |
-| `azd ai routine list` Observat în versiunea 1.0.0, deși serviciul avea rutine. Folosește | O rutină cu declanșare unică nu se declanșează niciodată `python manage_routines.py list`. |
-| este în trecut, nu are un decalaj UTC sau rutina este dezactivată. | `at` Eroare 404 la preluarea |
-| unei rulări `response_id` | Observat în testul nostru; citește înregistrarea rulării din `runs` în schimb. |
-| Eroare de permisiune | Ai nevoie de rolul Foundry User sau unul superior în proiect. |
+| `must not run more frequently than once every 5 minutes` | Intervalul cron este mai mic de 5 minute. Folosiți `*/5` sau un interval mai mare. |
+| `routine property "...cron_expression" is not supported; use "cronExpression"` | Ați dat comenzii `azd` de creare un snake_case fișier. Folosiți camelCase sau creați-l cu `manage_routines.py`. |
+| `azd` eșuează cu `AzureDeveloperCLICredential: exit status 1` | Preluarea lentă a `az` tokenului. Rulați `az account get-access-token` o dată, apoi reîncercați. |
+| `azd ai routine list` afișează „No routines found” | Observat în versiunea 1.0.0, deși serviciul avea rutine. Folosiți `python manage_routines.py list`. |
+| O rutină unică nu se declanșează niciodată | `at` este în trecut, nu are un decalaj UTC sau rutina este dezactivată. |
+| 404 la preluarea `response_id` | Observat în testul nostru; citiți în schimb înregistrarea rulării din `runs` . |
+| Eroare de permisiune | Aveți nevoie de rolul Foundry User sau de unul superior în proiect. |
 
 ## Pașii următori
 
-- Urmărește rulările, costurile și eșecurile rutinelor în [Lecția 12: monitorizarea în producție](../lesson-12-production-monitoring/README.md).
-- Compară cu apelurile agent-la-agent în [Lecția 7: A2A](../lesson-7-multi-agent-a2a/README.md).
+- Urmăriți rulările, costurile și erorile rutinelor în [Lecția 12: monitorizarea producției](../lesson-12-production-monitoring/README.md).
+- Comparați cu apelurile agent-la-agent în [Lecția 7: A2A](../lesson-7-multi-agent-a2a/README.md).
 
 ## Surse
 
-- [Rulează agenți cu rutine (Microsoft Learn)](https://learn.microsoft.com/azure/foundry/agents/how-to/use-routines)
+- [Rulați agenți cu rutine (Microsoft Learn)](https://learn.microsoft.com/azure/foundry/agents/how-to/use-routines)
 - [Instrumentul de mementouri pentru agenții găzduiți (Microsoft Learn)](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/reminder-tool)
 
 ---

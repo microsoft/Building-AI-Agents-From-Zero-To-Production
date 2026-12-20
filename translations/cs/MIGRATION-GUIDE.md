@@ -1,28 +1,28 @@
 # Průvodce migrací — Microsoft Foundry Agent Framework (červenec 2026)
 
-Tento průvodce mapuje rozhraní SDK, vůči němuž byly původně napsány ukázky kurzu,
+Tento průvodce mapuje rozhraní SDK, pro které byly původně napsány ukázky kurzu,
 na balíčky Microsoft Agent Framework používané při **migraci v červenci 2026**. Každé mapování a
 signatura níže byly v té době ověřeny introspekcí nainstalovaných balíčků
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **Snímek SDK, nikoli aktuální reference API.** Kořenový soubor `requirements.txt` nyní vybírá novější
-> verze balíčků než tato zaznamenaná migrace. Použijte jej v prostředí kurzu a prostudujte
-> také [aktuální referenci integrace Foundry](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> **snímek SDK, nikoli aktuální reference API.** Kořenový soubor `requirements.txt` nyní vybírá novější
+> verze balíčků než v této zaznamenané migraci. Použijte jej pro prostředí kurzu a prostudujte
+> aktuální [referenci integrace Foundry](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 > a [referenci poskytovatele modelu](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
-> než aktualizujete volání SDK. Níže uvedené ukázky před/a po migraci jsou historické příklady.
+> před aktualizací volání SDK. Níže uvedené ukázky před/a po migraci jsou historickými příklady migrace.
 
-Pro aktuální kurz nainstalujte komponentové balíčky uvedené v [requirements.txt](../../requirements.txt).
-Zejména nepřenášejte staré `client.get_toolbox()` volání z tabulky níže:
-použijte [spustitelného klienta Toolbox](../../lesson-6-toolbox/toolbox_agent.py).
-Pokud místo lokálních agentů frameworku používáte verzované prostředky agenta, porovnejte
-[příklady uložených promptů a spravovaných harnessů](./lesson-2-agent-development/saved-agents/README.md)
-s [hostovaným runtime](./lesson-4-agentdeployment/README.md).
+Pro aktuální kurz nainstalujte balíčky komponent uvedené v souboru [requirements.txt](../../requirements.txt).
+Zejména nepřenášejte staré `client.get_toolbox()` volání z níže uvedené tabulky:
+místo toho použijte [spustitelný příklad konzumenta Toolbox](../../lesson-6-toolbox/toolbox_agent.py).
+U verzovaných prostředků agentů namísto lokálních agentů frameworku porovnejte
+[příklady uloženého promptu a spravovaného harness](./lesson-2-agent-development/saved-agents/README.md)
+s [hostovaným běhovým prostředím](./lesson-4-agentdeployment/README.md).
 
-> **Proč je to důležité:** po přejmenování na **Microsoft Foundry**, se změnilo klientské rozhraní
-> z `agent_framework.azure` (původních `AzureAI*` tříd) na **`agent_framework.foundry`**
-> (`FoundryChatClient`, `FoundryAgent`). Staré třídy hostovaných nástrojů na nejvyšší úrovni
-> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) byly odebrány; hostované
-> nástroje se nyní vytvářejí **z klienta** pomocí `get_*_tool(...)` továrních metod.
+> **Proč na tom záleží:** po přejmenování na **Microsoft Foundry**, se rozhraní klienta přesunulo
+> ze `agent_framework.azure` (starých `AzureAI*` tříd) na **`agent_framework.foundry`**
+> (`FoundryChatClient`, `FoundryAgent`). Staré třídy hostovaných nástrojů na nejvyšší úrovni byly odstraněny; hostované
+> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) nástroje se nyní vytvářejí
+> z klienta **pomocí** továrních `get_*_tool(...)` metod.
 
 ---
 
@@ -39,8 +39,8 @@ s [hostovaným runtime](./lesson-4-agentdeployment/README.md).
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
 | `MCPStreamableHTTPTool` (MCP na straně klienta) | beze změny — stále `from agent_framework import MCPStreamableHTTPTool` |
 
-**Přejmenovaný parametr přihlašovacích údajů:** staré klienty přijímaly `async_credential=...`;
-`FoundryChatClient` přijímá `credential=...`.
+**Přejmenování parametru přihlašovacích údajů:** starší klienti používali `async_credential=...`;
+`FoundryChatClient` používá `credential=...`.
 
 ---
 
@@ -151,26 +151,26 @@ agent = client.as_agent(
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` je zastaralé. Upřednostněte hostovaný `client.get_mcp_tool(...)`
-(bez ručního připojení)nebo pokud musíte použít klientský `MCPStreamableHTTPTool`jej zabalte
-do `asyncio.run(...)` nebo `async with` kontextu.
+`asyncio.get_event_loop()` je zastaralý. Upřednostněte hostovaný `client.get_mcp_tool(...)`
+(bez ručního připojení), nebo pokud musíte použít nástroj na straně klienta `MCPStreamableHTTPTool`, zabalte jej
+do `asyncio.run(...)` nebo do `async with` kontextu.
 
 ---
 
-## 6. Pokročilá rozhraní v době migrace
+## 6. Pokročilé možnosti v době migrace
 
 | Možnost | Import |
 |-----------|--------|
 | **Microsoft Toolbox** | `client.get_toolbox("<name>")`, `from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
 | **Foundry Memory** | `from agent_framework.foundry import FoundryMemoryProvider` |
-| **Pozorovatelnost / eval** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
+| **Observabilita / vyhodnocování** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
 | **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
-| **Runtime hostovaného agenta** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
+| **běhové prostředí hostovaných agentů** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **Poznámka.** Tyto ukázky byly ověřeny z hlediska importů a signatur vůči výše uvedeným balíčkům z července 2026.
-> Spuštění od začátku do konce navíc vyžaduje projekt Microsoft Foundry, nasazený chatovací
-> model a (pro vyhledávání souborů) naplněné vektorové úložiště.
+> **Poznámka.** Tyto úryvky byly ověřeny z hlediska importů a signatur vůči výše uvedeným balíčkům z července 2026.
+> Spuštění od začátku do konce navíc vyžaduje projekt Microsoft Foundry, nasazený chatový
+> model a (v případě vyhledávání souborů) naplněné vektorové úložiště.
 
 ---
 

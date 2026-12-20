@@ -31,25 +31,25 @@ Dokumen utama: `README.md` (mula di sini), `MIGRATION-GUIDE.md` (perincian migra
 
 ## Peraturan emas
 
-1. **Jangan sekali-kali komitkan rahsia.** Hanya `*.env.example` fail dijejak; fail sebenar `.env` fail diabaikan oleh git
-   diabaikan oleh git. Jangan tetapkan titik akhir, kunci, token atau rentetan sambungan secara tetap dalam sampel atau dokumentasi.
-2. **Jangan sentuh `translations/` atau `translated_images/`.** Ini dijana secara automatik oleh
-   GitHub Action untuk terjemahan. Jangan edit secara manual; buat perubahan pada fail sumber di peringkat teratas pelajaran
+1. **Jangan sekali-kali commit rahsia.** Hanya `*.env.example` fail dijejak; fail sebenar `.env` fail
+   diabaikan oleh git. Jangan tetapkan endpoint, kunci, token atau rentetan sambungan secara keras dalam sampel atau dokumentasi.
+2. **Jangan sentuh `translations/` atau `translated_images/`.** Semua ini dijana secara automatik oleh
+   Tindakan GitHub untuk terjemahan. Jangan suntingnya secara manual; buat perubahan sumber hanya dalam fail pelajaran peringkat teratas
    sahaja.
-3. **Tiada model yang telah ditamatkan.** Gunakan **`gpt-5.1`** untuk sembang/penilaian dan **`gpt-5-codex`** untuk pengekodan.
-   Jangan **sekali-kali** perkenalkan `gpt-4o`, `gpt-4.1`, atau mana-mana model yang telah ditamatkan, dan jangan gunakan *GitHub Models*
+3. **Tiada model yang tidak digunakan lagi.** Gunakan **`gpt-5.1`** untuk sembang/penilaian dan **`gpt-5-codex`** untuk pengekodan.
+   Jangan **sekali-kali** memperkenalkan `gpt-4o`, `gpt-4.1`, atau mana-mana model yang telah ditamatkan, dan jangan gunakan *GitHub Models*
    (ditamatkan pada 30 Julai 2026) — semua model disediakan melalui Microsoft Foundry. Model ditamatkan mengikut
-   [jadual Learn yang diterbitkan](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule):
-   setakat 10 Disember 2026, `gpt-5-codex` ditamatkan pada 17 Mac 2027 dan `gpt-5.1` pada 13 Julai 2027. Pelaksanaan mingguan
-   `check_model_lifecycle.py` memberi amaran 180 hari lebih awal dan gagal 60 hari lebih awal. Apabila itu berlaku, gunakan
-   pengganti, ubah nilai lalai, `.env.example` fail `azure.yaml` serta dokumentasi bersama-sama, dan ulangi
-   semakan langsung pelajaran sebelum menggabungkan perubahan.
-4. **Gunakan API SDK semasa.** Sampel menyasarkan pakej komponen Agent Framework yang versinya dikunci dalam `requirements.txt`
-   dengan `FoundryChatClient` dan **Responses API**. Jangan perkenalkan semula
+   [jadual yang diterbitkan oleh Learn](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule):
+   setakat 10 Disember 2026, `gpt-5-codex` akan ditamatkan pada 17 Mac 2027 dan `gpt-5.1` pada 13 Julai 2027. Pelaksanaan mingguan
+   `check_model_lifecycle.py` memberi amaran 180 hari lebih awal dan gagal 60 hari lebih awal. Apabila hal ini berlaku, gunakan
+   pengganti, ubah nilai lalai, `.env.example` fail, `azure.yaml` dan dokumentasi bersama-sama, serta ulangi pemeriksaan langsung pelajaran
+   sebelum menggabungkan perubahan.
+4. **Gunakan permukaan SDK semasa.** Sampel menyasarkan pakej komponen Agent Framework yang versinya dikunci dalam `requirements.txt`
+   dengan `FoundryChatClient` serta **Responses API**. Jangan perkenalkan semula corak lama
    `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` corak.
-5. **Kekalkan istilah terkini**: *Microsoft Foundry* (bukan "Azure AI Foundry"), *Microsoft Agent
+5. **Pastikan istilah sentiasa terkini**: *Microsoft Foundry* (bukan "Azure AI Foundry"), *Microsoft Agent
    Framework*, *Hosted Agents*, *Capability Hosts*, *Microsoft Toolbox*, *MCP / Hosted MCP*, *A2A*,
-   *ejen terhos pada kluster AKS anda sendiri (BYO AKS, pratonton)*.
+   *ejen dihoskan pada kluster AKS anda sendiri (BYO AKS, pratonton)*.
 
 ## Persediaan
 
@@ -76,9 +76,9 @@ dan port. Oleh kerana contoh memanggil titik akhir Foundry yang hidup, mereka me
 ## Mengesahkan perubahan
 
 Gunakan [arahan pengesahan dalam README](./README.md#validate-the-samples).
-Jalankan setiap suite kontrak Python dalam persekitarannya sendiri `requirements.txt`.
+Jalankan setiap suite kontrak Python dalam persekitarannya sendiri untuk `requirements.txt`.
 
-- **Pemeriksaan statik (mesti lulus sebelum komit):** mengkompilkan setiap sampel bait.
+- **Pemeriksaan statik (mesti lulus sebelum komit):** lakukan byte-compile pada setiap sampel.
   ```bash
   python -m py_compile $(git ls-files '*.py')
   ```
@@ -86,34 +86,34 @@ Jalankan setiap suite kontrak Python dalam persekitarannya sendiri `requirements
   ```powershell
   git ls-files '*.py' | ForEach-Object { python -m py_compile $_ }
   ```
-- **Pautan Markdown:** CI memeriksa semua Markdown sumber menggunakan lychee. Semak sauh tempatan secara luar talian
+- **Pautan Markdown:** CI menyemak semua Markdown sumber menggunakan lychee. Semak sauh tempatan di luar talian
   dan pautan awam dengan `.github/lychee.toml`.
-- **Ujian kontrak luar talian:** `tests/test_repository_contracts.py` menggagalkan binaan apabila azd
-  `azure.yaml` merujuk kepada projek, titik masuk atau Dockerfile yang tiada, membaca pemboleh ubah yang tidak didokumenkan dalam README atau
-  `.env.example` dokumen, atau apabila suite ujian tiada daripada matriks CI. Ia juga mengimbas sumber untuk
+- **Ujian kontrak luar talian:** `tests/test_repository_contracts.py` menyebabkan binaan gagal apabila azd
+  `azure.yaml` merujuk projek, titik masuk atau Dockerfile yang tiada, membaca pemboleh ubah yang tidak didokumenkan dalam README atau
+  `.env.example` dokumentasi, atau apabila suite ujian tiada dalam matriks CI. Ia turut mengimbas sumber untuk
   model yang telah ditamatkan, klien legasi, titik akhir GitHub Models serta pengecam atau rahsia aktif. Mesejnya
-  menyatakan fail dan peraturan, bukan nilai yang sepadan.
-- **Definisi azd dan arahan yang didokumenkan:** tugas `manifests` CI memasang sambungan azd yang disenaraikan
-  dalam `.github/azd-extensions.txt`, menjalankan `azd ai agent doctor --local-only` pada setiap `azure.yaml` yang
-  ditemuinya, dan menjalankan `python .github/scripts/check_azd_docs.py`, yang menyemak contoh Markdown dan
-  GitHub Actions `run:` blok untuk `azd` arahan, sub-arahan dan bendera yang tiada dalam
+  menyatakan nama fail dan peraturan, bukan nilai yang sepadan.
+- **Takrifan azd dan arahan yang didokumenkan:** kerja `manifests` CI memasang sambungan azd yang disenaraikan
+  dalam `.github/azd-extensions.txt`menjalankan `azd ai agent doctor --local-only` pada setiap `azure.yaml` yang
+  ditemui, dan menjalankan `python .github/scripts/check_azd_docs.py`, yang menyemak contoh Markdown dan
+  GitHub Actions `run:` menyekat blok bagi `azd` arahan, subarahan dan bendera yang tiada dalam CLI yang dipasang
   CLI. Permintaan tarik menggunakan versi azd dan
-  sambungan yang dipinkan; jadual mingguan juga menjalankan keluaran terbaharu (`azd ext install
+  sambungan yang dipinkan; jadual mingguan turut menjalankan keluaran terkini (`azd ext install
   microsoft.foundry`), supaya perubahan huluan muncul di sana sebelum sampai kepada pelajar. Letakkan
-  `docs-check: skip` pada baris sebelum blok kod untuk mengecualikan contoh sengaja bagi arahan yang telah ditamatkan.
+  `docs-check: skip` pada baris sebelum blok kod untuk mengecualikan contoh arahan lama yang disengajakan.
   Secara setempat, pasang sambungan yang sama, kemudian jalankan skrip dari akar repositori.
-- **Kitar hayat model:** dalam jadual mingguan dan larian manual (bukan pada permintaan tarik, kerana ia membaca
-  Microsoft Learn), `python .github/scripts/check_model_lifecycle.py` mencari setiap nama model yang digunakan dalam
-  sumber dan membandingkannya dengan jadual penamatan Learn. Ia memberi amaran 180 hari sebelum penamatan dan gagal
-  60 hari sebelumnya, atau sebaik sahaja model ditamatkan. Model yang dilarang oleh kursus diabaikan.
+- **Kitar hayat model:** mengikut jadual mingguan dan semasa larian manual (bukan pada permintaan tarik, kerana ia membaca
+  Microsoft Learn), `python .github/scripts/check_model_lifecycle.py` mengesan setiap nama model yang digunakan dalam
+  sumber dan membandingkannya dengan jadual penamatan Learn. Ia memberikan amaran 180 hari sebelum penamatan dan menggagalkan binaan
+  60 hari sebelum penamatan, atau sebaik sahaja model ditamatkan. Model yang dilarang oleh kursus diabaikan.
 - **Ujian asap:** `.github/workflows/smoke-test-hosted-agent.yml` boleh memanggil penggunaan terhos sedia ada,
   gesaan lalai atau penggunaan harness terurus (`workflow_dispatch` pada `main`, OIDC).
-  Tiada kelayakan atau penggunaan Azure diperlukan untuk pemeriksaan PR. Pelajaran pengehosan AKS
-  (Pelajaran 8) diliputi luar talian sahaja: ujian unit dan `azd ai agent doctor --local-only`.
+  Pemeriksaan permintaan tarik tidak memerlukan kelayakan Azure atau penggunaan. Pelajaran pengehosan AKS
+  (Pelajaran 8) diliputi di luar talian sahaja: ujian unit dan `azd ai agent doctor --local-only`.
 
-CI mengesan secara automatik `.py` fail dan `azure.yaml` definisi, jadi sampel baharu diliputi tanpa mengedit
-aliran kerja. Suite ujian baharu (sebuah `tests/` folder bersebelahan dengan sebuah `requirements.txt`) memerlukan satu entri dalam
-`python-samples` matriks; ujian kontrak akan gagal sehingga ia ditambahkan. Jangan komitkan kod yang gagal
+CI mengesan secara automatik `.py` fail dan `azure.yaml` takrifan, jadi sampel baharu diliputi tanpa mengedit
+aliran kerja. Suite ujian baharu (satu `tests/` folder bersebelahan dengan satu `requirements.txt`) memerlukan satu entri dalam
+`python-samples` matriks; ujian kontrak gagal sehingga ia ditambahkan. Jangan komitkan kod yang gagal
 `py_compile`.
 
 ## Konvensyen komit
@@ -130,10 +130,10 @@ aliran kerja. Suite ujian baharu (sebuah `tests/` folder bersebelahan dengan seb
 | Perubahan | Lokasi |
 |--------|----------|
 | Naratif kursus / teks pelajaran | `lesson-*/README.md` (sumber sahaja — jangan sekali-kali `translations/`) |
-| Kod yang boleh dijalankan | `lesson-*/**.py`, `setup_vector_store.py` |
-| Kebergantungan | `requirements.txt` fail (pastikan versi dikunci). Dependabot membuka kemas kini mingguan secara berkumpulan; gabungkannya hanya apabila aliran kerja pengesahan kursus lulus |
+| Kod boleh dijalankan | `lesson-*/**.py`, `setup_vector_store.py` |
+| Kebergantungan | `requirements.txt` fail (pastikan versi kekal dikunci). Dependabot membuka kemas kini berkumpulan setiap minggu; gabungkannya hanya apabila aliran kerja pengesahan kursus lulus |
 | Dokumentasi pemboleh ubah persekitaran | `.env.example`, pada peringkat pelajaran `.env.example` |
-| CI / gerbang statik | `.github/workflows/` |
+| CI / pintu semakan statik | `.github/workflows/` |
 | Kemahiran kursus untuk pembantu AI | `.github/skills/` |
 
 ---

@@ -1,47 +1,47 @@
-# Oppitunti 11: Anna agentillesi ääni Foundryn ääniagenteilla
+# Oppitunti 11: Anna agentillesi ääni Foundryn puheagenteilla
 
-> **Tila (tarkistettu Microsoft Learnistä 10. joulukuuta 2026).** Microsoft Foundryn **ääniagentit ovat
-> yleisesti saatavilla (GA)**. Jotkin niihin liittyvät osat ovat edelleen **esikatselussa**: GPT-Live-ääniagentit
-> (`sub_protocol: live`), `microsoft-realtime-flash-1` -malli, SIP-sidonnat, puhelinkampanjat,
-> puhelun jälkeinen toimitus, upotetut aliagentit ja WebRTC. Tässä oppitunnissa käytetään vain GA-polkuja, ja kaikki
-> esikatselutoiminnot merkitään. *Esikatselu* tarkoittaa, ettei palvelutasosopimusta ole, ominaisuudet voivat muuttua, eikä Microsoft
+> **Tila (tarkistettu Microsoft Learnistä 10. joulukuuta 2026).** Microsoft Foundryn **puheagentit ovat
+> yleisesti saatavilla (GA)**. Muutamat niihin liittyvät osat ovat edelleen **esiversiossa**: GPT-Live-puheagentit
+> (`sub_protocol: live`), eli `microsoft-realtime-flash-1` malli, SIP-sidonnat, puhelinkampanjat,
+> puhelun jälkeinen toimitus, upotetut aliagentit ja WebRTC. Tässä oppitunnissa käytetään vain GA-polkuja, ja jokainen
+> esiversiovaihe merkitään. *Esiversio* tarkoittaa, ettei palvelutasosopimusta ole, ominaisuudet voivat muuttua eikä Microsoft
 > suosittele sitä tuotantokäyttöön.
 
-> **Mitä on validoitu.** Suoritettu reaaliajassa 10. joulukuuta 2026 kertakäyttöistä Foundry-projektia vasten:
+> **Vahvistettu.** Suoritettu 10. joulukuuta 2026 kertakäyttöisessä Foundry-projektissa:
 > `azd ai agent init --kind prompt-voice` (azd 1.40.2, `azure.ai.agents` 1.3.1), hallitun
-> ääniagentin luominen ja `voice_client.py` , jossa oli `--text` ja `--wav` (tervehdys, työkalukutsu, litteraatti ja ääni
-> toimivat). **Ei suoritettu:** `azd deploy` loppuun (katso viimeinen osio), mikrofoniasiakasohjelma,
+> puheagentin luominen ja `voice_client.py` käyttäen `--text` sekä `--wav` (tervehdys, työkalukutsu, litterointi ja ääni
+> takaisin). **Ei suoritettu:** `azd deploy` loppuun (katso viimeinen osio), mikrofoniasiakasohjelma,
 > isännöidyn kääreen polku ja leikkikenttä. Offline-testit suoritetaan CI:ssä ilman Azure-tiliä.
 
-Oppitunnissa [2](../lesson-2-agent-development/README.md) loit tekstipohjaisia agentteja. Monet todelliset käyttäjät eivät
-halua kirjoittaa: he haluavat puhua handsfree-tilassa ja kuulla vastauksen alle sekunnissa. **ääniagentti**
-tekee juuri niin. Tässä oppitunnissa luot sellaisen yhdellä `azd` komennolla, otat sen käyttöön ja käyt
-keskustelua sen kanssa Pythonista **ilman mikrofonia**.
+Oppitunnissa [Oppitunnilla 2](../lesson-2-agent-development/README.md) rakensit tekstipohjaisia agentteja. Monet oikeat käyttäjät eivät
+halua kirjoittaa: he haluavat puhua kädet vapaina ja kuulla vastauksen alle sekunnissa. A **puheagentti**
+tekee juuri tämän. Tässä oppitunnissa luot sellaisen yhdellä `azd` komennolla, otat sen käyttöön ja käyt
+keskustelun sen kanssa Pythonista **ilman mikrofonia**.
 
 ## Mitä opit
 
-- Miten ääniagentti eroaa aiemmin luomistasi tekstipohjaisista agenteista.
-- Kaksi tapaa käyttää sitä: **hallittu** (Foundry isännöi kaiken) tai **isännöity kääre** (koodisi
+- Miten puheagentti eroaa aiemmin rakentamistasi tekstipohjaisista agenteista.
+- Kaksi tapaa suorittaa se: **hallittu** (Foundry isännöi kaikkea) tai **isännöity kääre** (koodisi
   tuottaa vastaukset).
 - Mitä reaaliaikaisen mallin, äänen, vuoron tunnistuksen ja litteroinnin asetukset tekevät.
-- Miten asiakas yhdistää WebSocket-yhteyden kautta ja missä järjestyksessä keskustelun tapahtumat näkyvät.
-- Miten testata kirjoitetulla tekstillä tai äänitallennetiedostolla sekä (halutessasi) mikrofonilla.
-- Viiveen, kustannusten, alueen ja tietoturvan perusteet.
+- Miten asiakasohjelma muodostaa yhteyden WebSocketin kautta ja missä järjestyksessä tapahtumat näkyvät keskustelussa.
+- Miten testata kirjoitetulla tekstillä tai tallennetulla äänitiedostolla, ja (halutessasi) mikrofonilla.
+- Viiveen, kustannusten, alueen ja suojauksen perusteet.
 
 ## Edellytykset
 
-1. [Oppitunti 2](../lesson-2-agent-development/README.md) (tiedät, mitä agentti, ohjeet ja työkalu tarkoittavat).
-2. Microsoft Foundry -projekti alueella, jossa ääniagentit ovat saatavilla (katso
+1. [Oppitunti 2](../lesson-2-agent-development/README.md) (tiedät, mikä agentti, ohjeet ja työkalu ovat).
+2. Microsoft Foundry -projekti alueella, jossa puheagentit ovat käytettävissä (katso
    [tuetut alueet](https://learn.microsoft.com/azure/foundry/agents/concepts/limits-quotas-regions#supported-regions)
-   sekä projektisi **Mallit** -sivu).
-3. Foundry-käyttäjä **rooli** rooli projektissa (sen avulla voit luoda agentteja ja kutsua niitä).
+   ja projektisi **Mallit** -sivu).
+3. Foundry User -rooli **Foundry User** projektissa (sen avulla voit luoda agentteja ja kutsua niitä).
 4. Azure CLI:hen kirjautuneena (`az login`), **Azure Developer CLI (`azd`) 1.37.0 tai uudempi** ja
    `azure.ai.agents` laajennus **1.0.0 tai uudempi** (oppitunti suoritettiin versiolla azd 1.40.2 ja laajennuksella 1.3.1)sekä
    **Python 3.12 tai uudempi**.
-5. **Kustannushuomautus.** Ääniagenttien laskutus perustuu reaaliaikaisen mallin syöte- ja tulostetokeneihin (äänitokenit), puheen
-   tunnistus litteraattia varten sekä lisättyjen puhelin- tai avatar-ominaisuuksien käyttö. Lyhyt testikeskustelu
-   maksaa senttejä; avoimeksi jätetty istunto ei. Katso
-   [Äänipohjaisten agenttien hinnoittelu](https://learn.microsoft.com/azure/foundry/agents/concepts/voice-agent-pricing).
+5. **Kustannushuomautus.** Puheagenttien laskutus perustuu reaaliaikaisen mallin syöte- ja tulostetokeneihin, (äänitunnistukseen)litterointia varten sekä lisäämiisi puhelin- tai avatar-ominaisuuksiin. Lyhyt testikeskustelu
+   maksaa senttejä; istunnon jättäminen auki ei. Katso
+   puhepohjaisten agenttien hinnoittelu
+   [Puhepohjaisten agenttien hinnoittelu](https://learn.microsoft.com/azure/foundry/agents/concepts/voice-agent-pricing).
 
 Määritä Python oppitunnin kansiosta:
 
@@ -61,73 +61,73 @@ pip install -r requirements.txt
 
 ---
 
-## 1. Ääniagentti vai tekstipohjainen agentti?
+## 1. Puheagentti vai tekstipohjainen agentti?
 
-A **ääniagentti** on Foundry-agentti, jonka suorituksenaikainen ympäristö on reaaliaikainen **puheesta puheeksi** istunto eikä
-pyyntö ja vastaus. Ääni virtaa molempiin suuntiin yhden avoimen yhteyden kautta. Foundry suorittaa
-istunnon **Voice Liven**, kautta. Se on palvelu, joka hoitaa puheentunnistuksen, **vuorottelun** (eli sen tietämisen,
+A **puheagentti** on Foundry-agentti, jonka suorituksenaikainen ympäristö on reaaliaikainen **puheesta puheeksi** -istunto eikä
+pyyntö ja vastaus. Ääni kulkee molempiin suuntiin yhden avoimen yhteyden kautta. Foundry suorittaa
+istunnon **Voice Liven**, kautta; se on palvelu, joka käsittelee puheentunnistuksen, **vuoronvaihdon** (eli sen tunnistamisen,
 milloin lopetat puhumisen), mallin ja puhesynteesin.
 
-| | Tekstiagentti (Oppitunti 2) | Ääniagentti |
+| | Tekstipohjainen agentti (Oppitunti 2) | Puheagentti |
 |---|---|---|
-| Syöte ja tuloste | Tekstiä, yksi pyyntö ja yksi vastaus | Äänen suoratoisto molempiin suuntiin (myös teksti toimii) |
+| Syöte ja tuloste | Tekstiä, yksi pyyntö ja yksi vastaus | Suoratoistettava ääni molempiin suuntiin (teksti toimii myös) |
 | Yhteys | HTTPS (Responses API) | Yksi WebSocket keskustelua kohden |
-| Kuka päättää vuoron päättymisestä | Sinä (lähetät viestin) | Palvelu (vuorontunnistus) |
-| Voiko käyttäjä keskeyttää? | Ei | Kyllä (päällepuhuminen) |
-| Testaus `azd ai agent invoke` | Kyllä | **Ei.** Se ei ole ääniasiakasohjelma. Käytä leikkikenttää tai Voice Live -asiakasohjelmaa, kuten tämän oppitunnin |
-| Vuorovaikutustila | Muutettavissa | **Kiinteä luontihetkellä.** Vaihtaaksesi luo toinen agentti |
+| Kuka päättää vuoron päättymisestä | Sinä (lähetät viestin) | Palvelu (vuoron tunnistus) |
+| Voiko käyttäjä keskeyttää? | Ei | Kyllä (keskeytyspuhe) |
+| Testaa `azd ai agent invoke` | Kyllä | **Ei.** Se ei ole puheasiakasohjelma. Käytä leikkikenttää tai Voice Live -asiakasohjelmaa, kuten tämän oppitunnin |
+| vuorovaikutustila | Muutettavissa | **Kiinteä luotaessa.** Vaihtaaksesi luo toinen agentti |
 
-Kaksi **arkkitehtuuria** on olemassa. Palvelu valitsee niistä käyttämäsi mallin perusteella:
+Kaksi **arkkitehtuuria** on olemassa. Palvelu valitsee niistä yhden valitsemasi mallin perusteella:
 
 | Arkkitehtuuri | Kulku | Valitse tämä, kun |
 |---|---|---|
 | **Natiivi puheesta puheeksi** (reaaliaikainen malli) | ääni sisään, malli, ääni ulos | Haluat luonnollisimman ja pienimmän viiveen keskustelun. Tässä oppitunnissa käytetään tätä |
-| **Ketjutettu** | puheentunnistus, tekstimalli, puhesynteesi | Tarvitset tekstimallin ja täyden hallinnan litteroinnista tai Azure-äänistä ja hyväksyt suuremman viiveen |
+| **Ketjutettu** | puheentunnistus, tekstimalli, puhesynteesi | Tarvitset tekstimallin, täyden hallinnan litterointiin tai Azure-ääniin ja hyväksyt suuremman viiveen |
 
-## 2. Hallittu agentti vai isännöity kääre?
+## 2. Hallittu vai isännöity kääre?
 
 | Vaihtoehto | Missä logiikkasi suoritetaan | Tila | Käytä, kun |
 |---|---|---|---|
-| **Hallittu ääniagentti** (`kind: prompt-voice`, `modelType: managed`) | Foundryssa. Ei koodia eikä säilöä, **eikä omaa mallin käyttöönottoa** | GA | Ohjeet ja työkalut riittävät. **Tämä oppitunti** |
-| Hallittu ääniagentti omalla mallillasi (`modelType: self_deployed`) | Foundryssa luomassasi käyttöönotossa | GA | Sinun on käytettävä omaa käyttöönottoasi (kiintiö, vaatimustenmukaisuus tai ketjutettu tekstimalli) |
-| **Isännöity äänenkääre** (`conversationEngine: { type: hosted_agent }`) | Isännöity agenttisi ([Oppitunti 4](../lesson-4-agentdeployment/README.md)) tuottaa vastaustekstin; äänenkääre lisää puheen | Tarkista Learn-artikkeli: osa siitä on merkitty esikatseluksi | Logiikkasi tarvitsee mukautettua koodia, kuten kehystä tai yksityisten tietojen käyttöä |
+| **Hallittu puheagentti** (`kind: prompt-voice`, `modelType: managed`) | Foundryssa. Ei koodia eikä säilöä, **eikä omaa mallin käyttöönottoa** | GA | Ohjeet ja työkalut riittävät. **Tämä oppitunti** |
+| Hallittu puheagentti omalla mallillasi (`modelType: self_deployed`) | Foundryssa itse luomassasi käyttöönotossa | GA | Sinun on käytettävä omaa käyttöönottoasi (kiintiö, vaatimustenmukaisuus, ketjutettu tekstimalli) |
+| **Isännöity puhekääre** (`conversationEngine: { type: hosted_agent }`) | Isännöity agenttisi ([Oppitunti 4](../lesson-4-agentdeployment/README.md)) tuottaa vastaustekstin; puhekääre lisää puheen | Tarkista Learn-artikkeli: jotkin sen osat on merkitty esiversioksi | Logiikkasi tarvitsee mukautettua koodia, kuten kehyksen tai pääsyn yksityisiin tietoihin |
 
 Molemmat hallitut vaihtoehdot tarjoavat saman asiakaskokemuksen. Isännöity kääre lisää kaksi palvelua yhteen
-`azure.yaml` (isännöidyn kohteen ja siihen osoittavan äänenkääreen, jossa käytetään `conversationEngine`). Tässä oppitunnissa
+`azure.yaml` (isännöidyn kohteen ja siihen osoittavan puhekääreen, jossa käytetään `conversationEngine`). Tässä oppitunnissa
 sitä ei oteta käyttöön; aloita
 [Learn-oppaasta](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-voice-agent-cli).
 
-## 3. Keskustelua muokkaavat asetukset
+## 3. Keskustelua muovaavat asetukset
 
 | Asetus | Mitä se tekee | Tässä oppitunnissa |
 |---|---|---|
-| **Malli** (`model.id`) | Reaaliaikainen puhemalli. Kun käytetään `modelType: managed`, **palvelu** isännöi sitä | `gpt-realtime-2.1` |
-| **Ääni** (`voice`tai `audio.output.voice`) | Miltä agentti kuulostaa. Azure-standardäänet, kuten `en-US-AvaNeural` | `en-US-AvaNeural` |
-| **Vuorontunnistus** (`audio.input.turnDetection`) | Milloin soittaja on lopettanut puhumisen. Käytössä oletusarvoisesti. Tyyppeihin kuuluvat `server_vad` (hiljaisuuteen perustuva), `semantic_vad` ja Azure-semanttiset tyypit | Oletus |
-| **Litterointi** (`audio.input.transcription`) | Soittajan puheen teksti lokeja ja näyttöä varten. Mallin *nimi* kuten `azure-speech`, ei käyttöönotto | Oletus |
+| **Malli** (`model.id`) | Reaaliaikainen puhemalli. Kun käytössä on `modelType: managed`, **palvelu** isännöi sitä | `gpt-realtime-2.1` |
+| **Ääni** (`voice`, tai `audio.output.voice`) | Miltä agentti kuulostaa. Azure-standard äänet, kuten `en-US-AvaNeural` | `en-US-AvaNeural` |
+| **Vuoron tunnistus** (`audio.input.turnDetection`) | Milloin soittaja on lopettanut puhumisen. Oletusarvoisesti käytössä. Tyyppeihin kuuluvat `server_vad` (hiljaisuuteen perustuva), `semantic_vad` sekä Azuren semanttiset tyypit | Oletus |
+| **Litterointi** (`audio.input.transcription`) | Soittajan puheen teksti lokitusta ja näyttöä varten. Mallin *nimi* kuten `azure-speech`, ei käyttöönotto | Oletus |
 | **Tervehdys** (`greeting`) | Mitä agentti sanoo istunnon alkaessa | Mallipohja |
-| **Ohjeet** | Äänikehotteet ovat lyhyitä: persoonallisuus, ympäristö (”puhelussa”), sävy, tavoite, suojakaiteet | Katso `azure.yaml` |
+| **Ohjeet** | Puhekehotteet ovat lyhyitä: persoonallisuus, ympäristö (”puhelussa”), sävy, tavoite ja suojakaiteet | Katso `azure.yaml` |
 | **Työkalut** (`tools`) | Funktiot, joita agentti voi kutsua. Asiakasohjelmasi suorittaa `function` työkalun ja palauttaa tuloksen | `get_onboarding_checklist` |
 | **Äänimuoto** | Oletuksena 24 kHz, 16-bittinen mono PCM | Sama |
 
-Avaa `azure.yaml` tässä kansiossa. Kaikki yllä määrittämäsi sisältyy yhteen palvelulohkoon ilman koodia.
+Avaa `azure.yaml` tässä kansiossa. Kaikki edellä määrittämäsi on yhdessä palvelulohkossa ilman koodia.
 Learnissa on täydellinen luettelo lisäkentistä
-[Ääniagentin määrittäminen](https://learn.microsoft.com/azure/foundry/agents/how-to/configure-voice-agent).
+[Puheagentin määrittäminen](https://learn.microsoft.com/azure/foundry/agents/how-to/configure-voice-agent).
 
-> **Valitse malli, kun elinkaaren päättymisaikataulu on avoinna.** Reaaliaikaisten mallien käytöstä poistamiselle on julkaistu
-> aikataulu. Learnissä ilmoitettiin 10. joulukuuta 2026, että `gpt-realtime` (2025-08-28) poistuu käytöstä 2. maaliskuuta 2027 (korvaava malli
+> **Valitse malli niin, että käytöstäpoistoaikataulu on avoinna.** Reaaliaikaiset mallit poistuvat käytöstä julkaistun
+> aikataulun mukaisesti. 10. joulukuuta 2026 Learnissä lueteltiin `gpt-realtime` (2025-08-28) poistuvaksi käytöstä 2. maaliskuuta 2027 (korvaava malli
 > `gpt-realtime-2.1`), `gpt-realtime-mini` 15. kesäkuuta 2027 (korvaava malli `gpt-realtime-2.1-mini`) ja
-> `gpt-live-1` 10. syyskuuta 2027 (korvaava malli `gpt-live-1.1`). `azd` ohjeessa näkyy edelleen
-> `gpt-realtime` oletuksena, joten tässä oppitunnissa määritetään `gpt-realtime-2.1` nimenomaisesti. Tarkista
-> [mallien käytöstäpoiston aikataulu](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)
-> ennen rakentamista. Kurssin käytäntö `gpt-5.1` tekstipohjaisten agenttien osalta ei koske reaaliaikaisia malleja. Ne
+> `gpt-live-1` 10. syyskuuta 2027 (korvaava malli `gpt-live-1.1`). Ohjeissa `azd` näkyy edelleen
+> `gpt-realtime` oletusarvona, joten tässä oppitunnissa asetetaan `gpt-realtime-2.1` nimenomaisesti. Tarkista
+> [mallien käytöstäpoistoaikataulu](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)
+> ennen rakentamista. Kurssin käytäntö, jonka mukaan `gpt-5.1` tekstipohjaisille agenteille, ei koske reaaliaikaisia malleja. Ne
 > ovat erillisiä malliperheitä, joilla on omat päivämääränsä.
 
-## 4. Luo ja ota käyttöön ääniagentti
+## 4. Luo puheagentti ja ota se käyttöön
 
 `azd ai agent init --kind prompt-voice` luo manifestin puolestasi. Tämä tietovarasto sisältää jo
-tuloksen, jossa on Dev Buddyn ohjeet, tervehdys ja työkalu, joten voit ohittaa `init` sen ja käyttää `azure.yaml` sellaisenaan.
-Nähdäksesi, mitä `init` luo, suorita se tyhjässä väliaikaiskansiossa:
+tuloksen Dev Buddyn ohjeineen, tervehdyksineen ja työkaluineen, joten voit ohittaa `init` ja käyttää `azure.yaml` sellaisenaan.
+Jos haluat nähdä, mitä `init` luo, suorita se tyhjässä väliaikaisessa kansiossa:
 
 ```powershell
 azd ai agent init --kind prompt-voice --agent-name dev-onboarding-voice --model gpt-realtime-2.1 --voice en-US-AvaNeural
@@ -137,14 +137,14 @@ azd ai agent init --kind prompt-voice --agent-name dev-onboarding-voice --model 
 azd ai agent init --kind prompt-voice --agent-name dev-onboarding-voice --model gpt-realtime-2.1 --voice en-US-AvaNeural
 ```
 
-Komento kirjoittaa tiedostot `kind: prompt-voice`, `modelType: managed`, `model.id` ja `voice`. `--voice`
--lippu koskee vain **uusia** ääniagentteja: jos haluat vaihtaa ääntä myöhemmin, muokkaa `azure.yaml`. Huomaa, että `init` olemassa olevaa
-projektia vasten suoritettaessa projektin päätepiste kirjoitetaan myös tiedostoon `azure.yaml`. Älä toimita tätä tiedostoa, jos siinä on oikea
+Komento kirjoittaa tiedostot `kind: prompt-voice`, `modelType: managed`, `model.id` ja `voice`. Valitsin `--voice`
+on tarkoitettu vain **uusille** puheagenteille: jos haluat vaihtaa äänen myöhemmin, muokkaa tiedostoa `azure.yaml`. Huomaa, että `init` olemassa olevaa
+projektia vasten suoritettuna se kirjoittaa myös projektin päätepisteen tiedostoon `azure.yaml`. Älä tallenna tätä tiedostoa versionhallintaan, jos siinä on oikea
 päätepisteesi.
 
 Ota tämän oppitunnin agentti käyttöön kopioimalla `azure.yaml` tyhjään kansioon ja suorittamalla sitten `azd ai agent init`
-ja valitsemalla projektisi tai osoittamalla olemassa olevaa projektia. Alla olevissa vaiheissa oletetaan, että olet kansiossa
-kansio, jonka `azure.yaml` määrittää `dev-onboarding-voice` palvelun ja azd-ympäristön:
+ja valitsemalla projektisi, tai määrittämällä olemassa olevan projektin. Alla olevissa vaiheissa oletetaan, että olet
+kansiossa, jonka `azure.yaml` määrittää `dev-onboarding-voice` palvelun ja azd-ympäristön:
 
 ```powershell
 azd provision
@@ -161,13 +161,13 @@ azd ai agent endpoint show dev-onboarding-voice --output json
 ```
 
 `azd provision` tarvitaan vain, jos projektia ei vielä ole; jos käytät olemassa olevaa projektia,
-ohita se. Etsi päätepistetulosteesta `endpoints.voice` joka päättyy merkkijonoon `/endpoint/protocols/voice?api-version=v1`.
-Se on ääniyhteyskäytännön WebSocket-osoite.
+ohita se. Etsi päätepistetulosteesta osoite, joka päättyy merkkiin `endpoints.voice` päättyen merkkijonoon `/endpoint/protocols/voice?api-version=v1`.
+Se on puheprotokollan WebSocket-osoite.
 
-## 5. Yhdistä Pythonista ilman mikrofonia
+## 5. Muodosta yhteys Pythonista ilman mikrofonia
 
-`voice_client.py` avaa Voice Live WebSocketin agenttiisi Foundry SDK:n avulla
-(`azure-ai-projects` 2.11.0, `project.voice_agents.realtime.connect`) ja omilla kirjautumistiedoillasi
+`voice_client.py` avaa Voice Live -WebSocket-yhteyden agenttiisi Foundry SDK:n avulla
+(`azure-ai-projects` 2.11.0, `project.voice_agents.realtime.connect`) ja omalla kirjautumisellasi
 (`DefaultAzureCredential`). Se tarvitsee vain projektin päätepisteen ja agentin nimen:
 
 ```powershell
@@ -182,33 +182,33 @@ export VOICE_AGENT_NAME="dev-onboarding-voice"
 python voice_client.py --text "What should I do on day two?" --save-audio reply.wav
 ```
 
-Asiakas tulostaa tervehdyksen, suorittaa kysymyksesi, vastaa työkalukutsuun paikallisesti ja tulostaa litteraatin,
-palautuneen äänen määrän, ajan ensimmäiseen ääneen ja vastaanotettujen tapahtumien tyypit. Jotta se kuulisi nauhoitetun
-kysymyksen ikään kuin mikrofonista, anna 24 kHz:n, 16-bittinen mono-WAV-tiedosto parametrilla `--wav question.wav`; asiakas
-suoratoistaa sen reaaliaikaisella nopeudella ja lisää perään sekunnin hiljaisuutta, jotta vuorontunnistus havaitsee puhumisen päättyneen.
+Asiakasohjelma tulostaa tervehdyksen, esittää kysymyksesi, käsittelee mahdolliset työkalukutsut paikallisesti ja tulostaa litteroinnin,
+palautetun äänen määrän, ajan ensimmäiseen ääneen ja vastaanotettujen tapahtumien tyypit. Jos haluat lähettää tallennetun
+kysymyksen ikään kuin se tulisi mikrofonista, anna 24 kHz:n, 16-bittinen mono-WAV-tiedosto käyttäen `--wav question.wav`; asiakasohjelma
+suoratoistaa sen reaaliaikaisella nopeudella ja lähettää perään sekunnin hiljaisuutta, jotta vuorontunnistus havaitsee puhumisen lopettamisen.
 
 ### Tapahtumien kulku
 
-Yhteyskäytäntöä ei tarvitse opetella ulkoa, mutta järjestyksen tunteminen auttaa vianmäärityksessä:
+Protokollaa ei tarvitse opetella ulkoa, mutta tapahtumien järjestyksen tunteminen auttaa virheiden selvittämisessä:
 
 | Vaihe | Tapahtuma (palvelimelta asiakkaalle, ellei toisin mainita) | Merkitys |
 |---|---|---|
-| 1 | `session.created`, `session.updated` | Istunto avattiin agenttisi asetuksilla |
+| 1 | `session.created`, `session.updated` | Istunto avautui agentin asetuksilla |
 | 2 | `response.created`, sitten `response.output_audio.delta` ja `response.output_audio_transcript.*` | Tervehdys toistetaan |
-| 3 | `conversation.item.create` ja `response.create` (asiakkaalta palvelimelle) | Lähetät kirjoitetun vuoron. Äänen kanssa lähetät `input_audio_buffer.append` sen sijaan |
-| 4 | `input_audio_buffer.speech_started` / `speech_stopped` | Vuorontunnistus havaitsi puhumisen alkavan ja loppuvan (vain äänessä) |
-| 5 | `conversation.item.input_audio_transcription.completed` | Puheesi teksti |
-| 6 | `response.function_call_arguments.done` | Agentti haluaa käyttää työkalua. Vastaat `function_call_output` kohteella ja `response.create` |
-| 7 | `response.output_audio.delta` (usealla), `response.output_audio_transcript.done` | Puhuttu vastaus pieninä osina, jotka toistat niiden saapuessa |
+| 3 | `conversation.item.create` ja `response.create` (asiakkaalta palvelimelle) | Lähetät kirjoitetun vuoron. Äänen kanssa lähetät sen sijaan `input_audio_buffer.append` sen sijaan |
+| 4 | `input_audio_buffer.speech_started` / `speech_stopped` | Vuorontunnistus havaitsi, kun aloitit ja lopetit puhumisen (vain ääni) |
+| 5 | `conversation.item.input_audio_transcription.completed` | Puheesi tekstimuoto |
+| 6 | `response.function_call_arguments.done` | Agentti haluaa käyttää työkalua. Vastaat `function_call_output` -kohdalla ja `response.create` |
+| 7 | `response.output_audio.delta` (useita), `response.output_audio_transcript.done` | Puhuttu vastaus pieninä osina niiden saapuessa |
 | 8 | `response.done` | Vuoro päättyi. `status` on `completed`, tai kertoo, miksi ei |
 
-Kaikki on JSON-tekstiä yhdessä WebSocket-yhteydessä; ääni on base64-muodossa `delta`sisällä
-Samat tapahtumat ovat käytössä myös selaimessa, minkä vuoksi SDK tarjoaa ne tyypitettyinä objekteina.
+Kaikki on JSON-tekstiä yhdessä WebSocket-yhteydessä; ääni on base64-muodossa `delta`. Selaimessa käyttäisit
+samoja tapahtumia, minkä vuoksi SDK tarjoaa ne tyypitettyinä objekteina.
 
 ## 6. Valinnainen: käytä mikrofonia
 
-`voice_mic.py` lähettää mikrofonisi agentille ja toistaa vastauksen, ja puheen keskeyttäminen onnistuu (kun puhut,
-jonossa oleva ääni hylätään). Käytä kuulokkeita, jotta agentti ei kuule itseään.
+`voice_mic.py` suoratoistaa mikrofonisi agentille ja toistaa vastauksen; puheenvuoron keskeytys toimii (kun puhut,
+jonossa oleva ääni hylätään). Käytä kuulokemikrofonia, jotta agentti ei kuule itseään.
 
 ```powershell
 pip install -r requirements-mic.txt
@@ -220,26 +220,26 @@ pip install -r requirements-mic.txt
 python voice_mic.py
 ```
 
-> Tämä vaihe on **valinnainen eikä sitä ole validoitu** tällä kurssilla: testikoneessa ei ollut äänilaitteistoa. Jos
-> se toimii virheellisesti, testaa samaa agenttia Foundry-portaalin leikkikentässä (**Luo > agentteja >** agenttisi **> Avaa
+> Tämä vaihe on **valinnainen, eikä sitä ole vahvistettu** tällä kurssilla: testikoneessa ei ollut äänilaitteistoa. Jos
+> se toimii virheellisesti, testaa samaa agenttia Foundry-portaalin leikkikentässä (**Rakenna > agentit >** agenttisi **> Avaa
 > leikkikentässä**) jotta voit selvittää, johtuuko ongelma asiakkaasta vai agentista.
 
 ## 7. Viive, kustannukset, alueet ja tietoturva
 
 - **Viive.** Luonteva keskustelu edellyttää, että ensimmäinen ääni saadaan selvästi alle sekunnissa. Asiakas tulostaa
-  *ajan ensimmäiseen ääneen*. Työkalukutsut lisäävät viivettä, joten pidä työkalut nopeina ja käytä välivastausta (lyhyttä
-  ”hetki vain”) hitaissa tapauksissa. Ketjutettu arkkitehtuuri lisää yhden välietapin kussakin vaiheessa.
-- **Kustannukset.** Maksut määräytyvät äänitunnusten ja puhepalvelujen käytön mukaan, joten pitkäkin hiljainen istunto
-  maksaa. Sulje istunnot, joita et enää tarvitse. Tapahtuma `response.done` voi sisältää arvioidun kustannuksen, jonka
+  *ajan ensimmäiseen ääneen*. Työkalukutsut lisäävät viivettä, joten pidä työkalut nopeina ja käytä hitaiden työkalujen yhteydessä alustavaa vastausta (lyhyttä
+  "hetkinen"-vastausta) . Ketjutettu arkkitehtuuri lisää yhden vaiheen jokaista osaa kohden.
+- **Kustannukset.** Maksut määräytyvät äänitokenien ja puhepalveluiden mukaan, joten pitkä, hiljainenkin istunto
+  maksaa. Tapahtuma `response.done` voi sisältää arvioidun hinnan, jonka
   asiakas tulostaa. Pidä sitä arviona, älä laskuna.
 - **Alueet ja mallit.** Saatavuus riippuu projektin alueesta, mallista, äänestä ja tilauksesta.
   Tarkista portaalin **Mallit** sivu, älä pelkästään tätä oppituntia.
-- **Tietoturva.** Älä koskaan sijoita avaimia tai tunnuksia verkkosivulle tai mobiilisovellukseen. Python-asiakasohjelma kirjautuu sisään
-  Microsoft Entra ID -tunnuksellasi. Selainkäyttöisen sovelluksen pitäisi hankkia lyhytikäinen tunnistetieto **omasta
-  taustajärjestelmästäsi**, , joka hallitsee tunnistetta ja Foundry User -roolia. Älä kirjaa koko äänitallennetta tai litterointeja:
+- **Tietoturva.** Älä koskaan lisää avaimia tai tunnuksia verkkosivulle tai mobiilisovellukseen. Python-asiakasohjelma kirjautuu sisään
+  Microsoft Entra ID -identiteetilläsi. Selainohjelman tulee hankkia lyhytikäinen tunnistetieto **omasta
+  taustapalvelustasi**, , jossa identiteetti ja Foundry User -rooli ovat. Älä kirjaa koko ääntä tai litterointeja:
   ääni voi paljastaa henkilön, minkä vuoksi `.gitignore` sulkee pois `*.wav`.
-- **Suojaukset.** Kirjoita ohjeisiin, ettei agentti saa pyytää salasanoja tai tunnuksia, kuten tämän
-  oppitunnin ohjeissa tehdään, ja lisää sisältöturvakäytäntö kuten [oppitunnissa 5](../lesson-5-hosted-agents-production/README.md).
+- **Suojakaiteet.** Kerro ohjeissa, ettei agentti saa pyytää salasanoja tai tunnuksia, kuten tämän
+  oppitunnin ohjeissa, ja lisää sisältöturvakäytäntö oppitunnin 5 tapaan [Oppitunti 5](../lesson-5-hosted-agents-production/README.md).
 
 ## 8. Siivoaminen
 
@@ -251,64 +251,64 @@ azd ai agent delete dev-onboarding-voice --force
 azd ai agent delete dev-onboarding-voice --force
 ```
 
-Lisää `--force` sillä aktiivisia tai äskettäisiä istuntoja sisältävää agenttia ei muuten poisteta. Poista paikalliset
-`reply.wav` tiedostot. Jos `azd` loit sinulle oman projektin, `azd down` poistaa **koko resurssi
-ryhmän**: älä koskaan suorita sitä projektissa, jonka jaat muiden kanssa.
+Lisää `--force` sillä agenttia ei muuten poisteta, jos sillä on käynnissä olevia tai äskettäisiä istuntoja. Poista paikalliset
+`reply.wav` tiedostot. Jos `azd` loit sinua varten erillisen projektin, `azd down` poistaa koko **resurssiryhmän
+kokonaan**: älä koskaan suorita sitä projektissa, jonka jaat muiden kanssa.
 
 ## Vianmääritys
 
 | Oire | Syy | Korjaus |
 |---|---|---|
-| `azd ai agent invoke` ilmoittaa, ettei äänikeskustelua voi aloittaa | Ääniagentit eivät ole tekstipohjaisia agentteja | Käytä `voice_client.py` tai leikkikenttää |
-| `Setup problem: Set FOUNDRY_PROJECT_ENDPOINT` | Muuttuja puuttuu | Aseta arvoksi projektin päätepiste (tunnuksella `/api/projects/<project>`) |
-| `Could not get an access token` | Ei kirjautuneena | Suorita `az login` |
-| `403` tai yhteyden muodostamisessa ilmenee käyttöoikeusvirhe | Rooli puuttuu | Pyydä projektiin rooli **Foundry User** projektissa |
+| `azd ai agent invoke` ilmoittaa, ettei se voi aloittaa puhekeskustelua | Puheagentit eivät ole tekstipohjaisia agentteja | Käytä `voice_client.py` tai leikkikenttää |
+| `Setup problem: Set FOUNDRY_PROJECT_ENDPOINT` | Muuttuja puuttuu | Aseta siihen projektin päätepiste (avulla `/api/projects/<project>`) |
+| `Could not get an access token` | Ei kirjautunut sisään | Suorita `az login` |
+| `403` tai yhteyden muodostaminen epäonnistuu käyttöoikeusvirheen vuoksi | Rooli puuttuu | Pyydä **Foundry User -rooli** projektille |
 | Malli tai ääni hylätään käyttöönoton yhteydessä | Ei saatavilla alueellasi | Valitse toinen malli tai ääni portaalin **Mallit** sivulta tai valitse toinen alue |
 | `needs 24 kHz, 16-bit, mono PCM` | Väärä WAV-muoto | `ffmpeg -i input.wav -ar 24000 -ac 1 -sample_fmt s16 question.wav` |
-| Agentti päättyy ilman ääntä | Äänitulostustila poistettu | Pidä `outputModalities` oletuksena tai sisällytä `audio` |
+| Agentti suorittaa tehtävän loppuun ilman ääntä | Äänilähtömodaliteetti poistettu | Pidä `outputModalities` oletusarvona tai sisällytä `audio` |
 | Puheestasi ei ole litterointia | Litterointi ei ole käytössä | Aseta `audio.input.transcription.model` arvoksi `azure-speech` |
-| Agentti vastaa jatkuvasti itselleen | Kaiuttimet syöttävät äänen mikrofoniin | Käytä kuulokkeita |
-| `Timed out waiting for the agent` | Hidas työkalu tai kapasiteetin puute | Nosta `--timeout`, tarkista työkalu |
+| Agentti vastaa jatkuvasti itselleen | Kaiuttimien ääni kulkeutuu mikrofoniin | Käytä kuulokemikrofonia |
+| `Timed out waiting for the agent` | Hidas työkalu tai kapasiteettiongelma | Kasvata `--timeout`, tarkista työkalu |
 
-## Mitä testattiin
+## Mitä vahvistettiin
 
-Tarkistettu käytännössä versiolla `azure-ai-projects` 2.11.0 ja hallitulla mallilla `gpt-realtime-2.1` (ilman mallin
-oma käyttöönotto ei ollut tarpeen):
+Testattu käytännössä versiolla `azure-ai-projects` 2.11.0 ja hallitulla mallilla `gpt-realtime-2.1` (mallin
+omaa käyttöönottoa ei tarvittu):
 
-- **`azd ai agent init`** komennolla `--kind prompt-voice --model gpt-realtime-2.1 --voice en-US-AvaNeural`
+- **`azd ai agent init`** kanssa `--kind prompt-voice --model gpt-realtime-2.1 --voice en-US-AvaNeural`
   tuotti tässä käytetyn manifestin rakenteen (`modelType: managed`, `model.id`, ylimmän tason `voice`). Se kirjoittaa
-  todellisen projektisi päätepisteen luotuun `azure.yaml`tiedostoon, joten älä lisää tätä tiedostoa versionhallintaan.
-- **`azd deploy`** hyväksyi manifestin ja pääsi tilaan ”Deploying voice agent”, mutta testikoneessa se
-  epäonnistui kolmesti virheellä `AzureDeveloperCLICredential: exit status 1`: hidas `az` tunnuspyyntö ylitti
-  azd:n lyhyen kirjautumisen aikakatkaisun. Loimme sen sijaan saman agenttiversion Python SDK:lla
-  (`agents.create_version` käyttäen samaa mallia, ohjeita, tervehdystä ja työkalua). Jos näet tämän virheen,
-  esilämmitä komennolla `az account get-access-token`ja yritä sitten uudelleen. Tällä kurssilla ei vahvistettu azd-käyttöönoton onnistumista.
-- **`--text "What should I do on day two?"`**: tervehdys saapui äänenä (noin 9 sekunnin kuluttua), agentti kutsui
-  `get_onboarding_checklist` komennolla `{"day": 2}`, luki kolme kohtaa takaisin ja suoratoisti noin 14 sekuntia ääntä
-  litteroinnin kanssa. Aika ensimmäiseen ääneen oli 0,78 s työkalukutsu mukaan lukien. Tapahtumia oli noin 120, enimmäkseen
+  todellisen projektisi päätepisteen luotuun `azure.yaml`tiedostoon, joten älä lisää sitä versionhallintaan.
+- **`azd deploy`** hyväksyi manifestin ja siirtyi vaiheeseen "Deploying voice agent", mutta testikoneessa se
+  epäonnistui kolme kertaa virheellä `AzureDeveloperCLICredential: exit status 1`: hidas `az` tunnuspyyntö ylitti
+  azd:n lyhyen kirjautumisajan. Loimme saman agenttiversion sen sijaan Python SDK:lla
+  (`agents.create_version` käyttäen samaa mallia, ohjeita, tervehdystä ja työkalua). Jos saat tämän virheen,
+  lämmitä ensin `az account get-access-token`, ja yritä sitten uudelleen. Tällä kurssilla azd-käyttöönottoa ei saatu vahvistettua onnistuneesti.
+- **`--text "What should I do on day two?"`**: tervehdys saapui äänenä (noin 9 sekunnissa)agentti kutsui työkalua
+  `get_onboarding_checklist` käyttäen `{"day": 2}`, luki kolme kohdetta takaisin ja suoratoisti noin 14 sekuntia ääntä
+  litteroinnin kera. Aika ensimmäiseen ääneen oli 0,78 sekuntia työkalukutsu mukaan lukien. Tapahtumia oli noin 120, pääasiassa
   `response.output_audio_transcript.delta`, `response.output_audio.delta`,
-  `response.function_call_arguments.delta` ja `response.output_item.added`. Palvelu ilmoitti kustannukseksi noin
-  0,013 USD tältä vuorolta (arvion).
-- **`--wav`** reaaliaikaisesti suoratoistetulla 24 kHz:n monoäänitiedostolla: agentti vastasi ja kutsui työkalua
-  (ensimmäinen ääni saapui 1,5 sekunnissa), mutta asiakas tulosti `Heard: (nothing)`, joten syötteen litterointia ei palautunut
-  kyseisellä ajolla. Oman puheesi litterointia ei ole vahvistettu.
-- Siivous: agentti poistettiin pakotetusti, eikä myöhempi luettelo näyttänyt jäljelle jääneitä agentteja.
+  `response.function_call_arguments.delta` ja `response.output_item.added`. Palvelu ilmoitti hinnaksi noin
+  0,013 USD vuorolta (arviona).
+- **`--wav`** kun 24 kHz:n monoäänitiedostoa suoratoistettiin reaaliajassa: agentti vastasi ja kutsui työkalua
+  (ensimmäinen ääni saapui 1,5 sekunnissa), mutta asiakas tulosti `Heard: (nothing)`, joten saapuvaa litterointia ei saatu
+  tässä ajossa. Älä pidä oman puheesi litterointia vahvistettuna.
+- Siivous: agentti poistettiin force-valitsimella, eikä jälkikäteen tehdyssä luettelossa näkynyt yhtään agenttia.
 
 ## Lähteet
 
-- [Pika-aloitus: Luo äänipohjainen kehoteagentti](https://learn.microsoft.com/azure/foundry/agents/quickstarts/prompt-voice-agent)
-- [Ääniagentin määrittäminen](https://learn.microsoft.com/azure/foundry/agents/how-to/configure-voice-agent)
-- [Agentit Microsoft Foundryssa (ääniagentit, yleisesti saatavilla olevat ja esiversion ominaisuudet)](https://learn.microsoft.com/azure/foundry/agents/overview)
-- [Isännöidyn ääniagentin käyttöönotto](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-voice-agent-cli)
-- [Äänipohjaisten agenttien hinnoittelu](https://learn.microsoft.com/azure/foundry/agents/concepts/voice-agent-pricing)
+- [Pika-aloitus: Luo puhepohjainen kehotteisiin perustuva agentti](https://learn.microsoft.com/azure/foundry/agents/quickstarts/prompt-voice-agent)
+- [Puheagentin määrittäminen](https://learn.microsoft.com/azure/foundry/agents/how-to/configure-voice-agent)
+- [Agentit Microsoft Foundryssa (puheagentit, yleisesti saatavilla olevat ja esiversion ominaisuudet)](https://learn.microsoft.com/azure/foundry/agents/overview)
+- [Isännöidyn puheagentin käyttöönotto](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-voice-agent-cli)
+- [Puhepohjaisten agenttien hinnoittelu](https://learn.microsoft.com/azure/foundry/agents/concepts/voice-agent-pricing)
 - [Tuetut alueet ja rajoitukset](https://learn.microsoft.com/azure/foundry/agents/concepts/limits-quotas-regions)
-- [Mallien elinkaaren päättymisaikataulu](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)
+- [Mallien käytöstä poistamisen aikataulu](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)
 
 ## Seuraavat vaiheet
 
-- Takaisin oppituntiin [Oppitunti 2: agenttien rakentaminen](../lesson-2-agent-development/README.md).
-- Seuraavaksi, [Oppitunti 12: agenttien valvonta tuotannossa](../lesson-12-production-monitoring/README.md). Ääni
-  Kaaviot, kuten yhteyden viive, edellyttävät Application Insightsia.
+- Takaisin: [Oppitunti 2: agenttien rakentaminen](../lesson-2-agent-development/README.md).
+- Seuraavaksi, [Oppitunti 12: agenttien seuranta tuotannossa](../lesson-12-production-monitoring/README.md). Puheen
+  kaaviot, kuten yhteyden viive, edellyttävät Application Insightsia.
 
 ---
 

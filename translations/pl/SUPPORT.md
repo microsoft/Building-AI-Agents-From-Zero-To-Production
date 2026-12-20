@@ -1,19 +1,19 @@
-# Wsparcie
+# Pomoc techniczna
 
-## Jak zgłaszać problemy i uzyskać pomoc  
+## Jak zgłaszać problemy i uzyskać pomoc
 
-Ten projekt używa GitHub Issues do śledzenia błędów i próśb o nowe funkcje. Prosimy przeszukać istniejące
-zgłoszenia przed zgłoszeniem nowych, aby uniknąć duplikatów. W przypadku nowych zgłoszeń zgłoś błąd lub
-prośbę o nową funkcję jako nowe zgłoszenie.
+Ten projekt korzysta z GitHub Issues do śledzenia błędów i propozycji nowych funkcji. Przed zgłoszeniem nowych
+problemów wyszukaj istniejące zgłoszenia, aby uniknąć duplikatów. W przypadku nowych zgłoszeń opisz błąd lub
+propozycję funkcji jako nowe zgłoszenie.
 
 W przypadku pytań dotyczących nauki zobacz [Uzyskiwanie pomocy](./README.md#getting-help).
-Zgłaszając błąd w przykładzie, podaj lekcję, polecenie, wersje pakietów oraz zanonimizowany
-komunikat o błędzie. Nie publikuj `.env` plików, tokenów ani danych uwierzytelniających. Zgłaszaj problemy związane z bezpieczeństwem zgodnie z
-tą [polityką bezpieczeństwa](./SECURITY.md), a nie w publicznym zgłoszeniu.
+Zgłaszając niepowodzenie przykładu, podaj lekcję, polecenie, wersje pakietów oraz zanonimizowany
+komunikat o błędzie. Nie publikuj `.env` plików, tokenów ani danych uwierzytelniających. Problemy z bezpieczeństwem zgłaszaj
+zgodnie z [polityką bezpieczeństwa](./SECURITY.md), a nie w publicznym zgłoszeniu.
 
-## Polityka wsparcia Microsoft  
+## Zasady pomocy technicznej firmy Microsoft
 
-Wsparcie w ramach tego kursu jest ograniczone do zasobów wymienionych powyżej.
+Pomoc dotycząca tego kursu ogranicza się do zasobów wymienionych powyżej.
 
 ---
 

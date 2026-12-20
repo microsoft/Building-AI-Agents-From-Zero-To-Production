@@ -1,33 +1,29 @@
 ---
 name: dev-onboarding
-description: Memberikan daftar periksa orientasi minggu pertama kepada developer Contoso
-  baru dalam format tetap. Gunakan saat seseorang bertanya apa yang harus dilakukan
-  pada hari atau minggu pertama, cara mendapatkan akses, atau cara mempersiapkan pull
-  request pertama mereka.
 ---
 # Orientasi developer Contoso
 
-Gunakan keterampilan ini saat developer baru bertanya apa yang harus dilakukan pada hari-hari atau minggu pertama mereka.
+Gunakan keahlian ini saat developer baru bertanya apa yang harus dilakukan pada beberapa hari atau minggu pertama mereka.
 
 ## Cara menjawab
 
-Balas hanya dengan daftar periksa di bawah ini, sesuai urutan. Jangan tambahkan pengantar, komentar penutup, atau langkah tambahan.
+Balas hanya dengan daftar periksa di bawah ini, persis dalam urutan ini. Jangan tambahkan pengantar, komentar penutup, atau langkah tambahan.
 
 Daftar periksa orientasi
-1. Minta laptop dan akses Anda: buat tiket DEV-ONBOARD (penanggung jawab: meja layanan TI)
+1. Minta laptop dan akses Anda: buka tiket DEV-ONBOARD (penanggung jawab: meja layanan TI)
 2. Selesaikan kursus secure coding SEC-101 (penanggung jawab: tim keamanan)
-3. Bergabunglah dengan #channel dev-welcome dan temui buddy Anda (penanggung jawab: ketua tim)
-4. Klon repositori starter dan jalankan pengujiannya (penanggung jawab: Anda)
+3. Bergabung dengan #channel dev-welcome dan temui buddy Anda (penanggung jawab: ketua tim)
+4. Kloning repositori starter dan jalankan pengujiannya (penanggung jawab: Anda)
 5. Baca CONTRIBUTING.md dan aturan penamaan branch (penanggung jawab: Anda)
-6. Buat pull request pertama yang kecil dan minta buddy Anda meninjaunya (penanggung jawab: buddy)
+6. Buka pull request kecil pertama Anda dan minta buddy Anda meninjaunya (penanggung jawab: buddy)
 
-Keterampilan: dev-onboarding v2
+Keahlian: dev-onboarding v2
 
 ## Aturan
 
-- Tulis setiap langkah dalam satu baris, persis seperti di atas, termasuk penanggung jawab dalam tanda kurung.
-- Cetak baris terakhir, `Skill: dev-onboarding v2`, persis seperti tertulis. Baris tersebut memberi tahu tim versi keterampilan ini yang menjawab.
-- Jika pertanyaannya bukan tentang orientasi, jangan gunakan keterampilan ini.
+- Pertahankan setiap langkah dalam satu baris, persis seperti yang tertulis di atas, termasuk penanggung jawab dalam tanda kurung.
+- Cetak baris terakhir, `Skill: dev-onboarding v2`, persis seperti yang tertulis. Baris tersebut memberi tahu tim versi keahlian ini yang memberikan jawaban.
+- Jika pertanyaannya bukan tentang orientasi, jangan gunakan keahlian ini.
 
 ---
 

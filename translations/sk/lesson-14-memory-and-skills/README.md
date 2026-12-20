@@ -1,56 +1,56 @@
 # Lekcia 14: Dlhodobá pamäť a opakovane použiteľné zručnosti pre agentov Foundry (ukážka)
 
-> **Stav: ukážka. Informácie overené 10. decembra 2026.** Úložiská pamäte, nástroj na vyhľadávanie v pamäti, zručnosti Foundry
-> a prostredie Microsoft Copilot sú všetko funkcie vo verzii Preview. Názvy, limity a oblasti sa môžu
-> zmeniť. Pozrite si [Doplnkové podmienky používania pre ukážkové verzie služby Microsoft Azure](https://azure.microsoft.com/support/legal/preview-supplemental-terms/).
+> **Stav: ukážka. Overené podľa Learn 10. decembra 2026.** Úložiská pamäte, nástroj na vyhľadávanie v pamäti, zručnosti Foundry
+> a prostredie Microsoft Copilot sú všetko funkcie vo verzii preview. Názvy, limity a oblasti sa môžu
+> zmeniť. Pozrite si [Doplnkové podmienky používania pre ukážky služby Microsoft Azure](https://azure.microsoft.com/support/legal/preview-supplemental-terms/).
 
 ## Čo sa naučíte
 
 - Ako **úložisko pamäte** uchováva fakty o používateľovi naprieč konverzáciami a čím sa líši od
   ukladania konverzácií v [lekcii 5](../lesson-5-hosted-agents-production/README.md).
 - Ako nastaviť rozsah pamäte pre jednotlivých používateľov, pripojiť ju k agentovi pomocou nástroja na vyhľadávanie v pamäti a odstrániť
-  spomienky používateľa.
+  pamäte používateľa.
 - Ako vytvoriť **zručnosť** (verziovaný `SKILL.md` balík), publikovať verziu 2 a pripojiť pripnutú
   verziu k agentovi.
-- Ako sa zručnosti líšia od nástrojov a serverov MCP, ktorých správu ste riešili v [lekcii 6](../lesson-6-toolbox/README.md).
+- Ako sa zručnosti líšia od nástrojov a serverov MCP, ktorých správu ste nastavili v [lekcii 6](../lesson-6-toolbox/README.md).
 
-## Predpoklady
+## Požiadavky
 
 | Požiadavka | Podrobnosti |
 |------|--------|
-| Projekt Foundry | Projekt Microsoft Foundry v oblasti, ktorá podporuje pamäť (a prostredie Copilot pri pripájaní zručnosti). Skontrolujte stránky Learn v časti [Zdroje](#sources). |
+| Projekt Foundry | Projekt Microsoft Foundry v oblasti, ktorá podporuje pamäť (a prostredie Copilot pre krok pripojenia zručnosti). Pozrite si stránky Learn v časti [Zdroje](#sources). |
 | Rola | Používateľ Foundry v projekte |
 | Model chatu | Nasadenie `gpt-5.1` modelu (`FOUNDRY_MODEL`) |
-| Model vkladania | Nasadenie modelu vkladania v tom istom projekte (`MEMORY_EMBEDDING_MODEL`). Príklad v Learn používa `text-embedding-3-small`. Pred výberom skontrolujte plán vyraďovania modelov. |
-| Nástroje | Python 3.12+, prihlásený Azure CLI (`az login`), `azd` 1.40.2 alebo novší s rozšírením `azure.ai.skills` 1.0.1 |
+| Model vkladania | Nasadenie modelu vkladania v tom istom projekte (`MEMORY_EMBEDDING_MODEL`). Príklad v Learn používa `text-embedding-3-small`. Pred výberom skontrolujte plán vyradenia modelov. |
+| Nástroje | Python 3.12+, prihlásenie do Azure CLI (`az login`), `azd` 1.40.2 alebo novšia verzia s rozšírením `azure.ai.skills` 1.0.1 |
 | Balíky | `pip install -r requirements.txt` (používa `azure-ai-projects` 2.11.0) |
-| Náklady | Nasadenie modelu vkladania, volania modelu a extrakcia pamäte sú spoplatnené. Udržujte kapacitu nízku a po dokončení zdroje odstráňte. |
+| Náklady | Nasadenie modelu vkladania, volania modelu a extrakcia pamäte sú spoplatnené. Udržujte kapacitu nízku a po skončení všetko vyčistite. |
 
-## 1. Koncepty
+## 1. Pojmy
 
-### Pamäť a história konverzácií
+### Pamäť verzus história konverzácií
 
 | | Ukladanie konverzácií (lekcia 5) | Úložisko pamäte (táto lekcia, ukážka) | História, ktorú ukladáte sami |
 |---|---|---|---|
-| Obsahuje | Každé kolo jednej konverzácie | Zhrnuté fakty o používateľovi, súhrny a naučené pokyny | Čokoľvek, čo navrhnete |
-| Životnosť | Jedna konverzácia | Naprieč konverzáciami, s kľúčom `scope` | Až do odstránenia |
-| Extrakcia | Žiadna (opätovné prehratie) | Vykoná ju za vás model chatu a potom sa údaje vložia do vektorovej reprezentácie na vyhľadávanie | Napíšete ju vy |
-| Vyžaduje | ID konverzácie | Model chatu, model vkladania, rozsah pre každého používateľa | Databázu a kód na vyhľadávanie |
+| Ukladá | Každé kolo jednej konverzácie | Zhrnuté fakty o používateľovi, súhrny a naučené pokyny | Čokoľvek navrhnete |
+| Trvanie | Jedna konverzácia | Naprieč konverzáciami, s kľúčom `scope` | Kým ju neodstránite |
+| Extrakcia | Žiadna (opätovné prehratie) | Vykoná ju za vás chatovací model a potom sa údaje vložia do vektorovej podoby na vyhľadávanie | Napíšete ju vy |
+| Vyžaduje | ID konverzácie | Chatovací model, model vkladania, rozsah pre každého používateľa | Databázu a kód na načítanie |
 | Odstránenie | Odstráňte konverzáciu | `delete_scope` pre jedného používateľa alebo odstráňte úložisko | Váš kód |
 
-Pamäť použite na fakty, ktoré sa agent *naučil* o osobe. Na spravované
+Pamäť používajte na fakty, ktoré sa agent *naučil* o osobe. Na spravované
 firemné znalosti použite Foundry IQ alebo AI Search a na vlastné dokumenty používateľa vyhľadávanie v súboroch.
 
-### Zručnosti, nástroje a MCP
+### Zručnosti verzus nástroje verzus MCP
 
 | | Nástroj alebo server MCP ([lekcia 6](../lesson-6-toolbox/README.md)) | Zručnosť (táto lekcia, ukážka) |
 |---|---|---|
-| Čo to je | Volateľný koncový bod, ktorý *vykonáva* nejakú činnosť | Priečinok so súborom `SKILL.md` ktorý modelu hovorí *ako* niečo urobiť |
-| Správa verzií | Verzie nástrojov | Nemenné verzie zručností a predvolené nastavenie, ktoré možno meniť |
+| Čo to je | Volateľný koncový bod, ktorý *vykonáva* niečo | Priečinok so súborom `SKILL.md` ktorý modelu hovorí *ako* niečo vykonať |
+| Verziovanie | Verzie súborov nástrojov | Nemenné verzie zručnosti a predvolená verzia, ktorú možno zmeniť |
 | Spúšťa kód | Áno, na serveri | Nie, ide o pokyny (a prípadné referenčné súbory) |
 
-Zručnosť možno pripnúť k agentovi promptu, ktorý používa prostredie Microsoft Copilot (ukážka), pripojiť k
-súprave nástrojov alebo stiahnuť do projektu agenta.
+Zručnosť možno pripnúť v agentovi s promptom, ktorý používa prostredie Microsoft Copilot (vo verzii preview), pripojiť k
+súboru nástrojov alebo stiahnuť do projektu agenta.
 
 ## 2. Pamäť
 
@@ -102,7 +102,7 @@ export MEMORY_STORE_NAME="lesson14-memory"
 export MEMORY_AGENT_NAME="lesson14-memory-agent"
 ```
 
-### Vytvorte úložisko a agenta a potom spustite ukážku
+### Vytvorenie úložiska a agenta a spustenie ukážky
 
 ```text
 python memory_agent.py setup
@@ -110,16 +110,16 @@ python memory_agent.py demo
 ```
 
 `setup` vytvorí úložisko pamäte (`MemoryStoreDefaultDefinition` s vašimi modelmi chatu a vkladania,
-so zapnutým používateľským profilom a súhrnom chatu) a prompt agenta s `MemorySearchPreviewTool`. Rozsah nástroja
-je `{{$userId}}`, ktorý Foundry vyplní z `x-memory-user-id` hlavičky odosielanej pri každom volaní.
+so zapnutým používateľským profilom a súhrnom chatu) a agenta s promptom, ktorý má `MemorySearchPreviewTool`. Rozsah nástroja
+je `{{$userId}}`, a Foundry ho dopĺňa z `x-memory-user-id` hlavičky odosielanej pri každom volaní.
 
 `demo` spustí tri konverzácie:
 
 1. Alice povie, že je vegetariánka, má rada tmavo praženú kávu a pracuje v jazyku Python.
-2. Skript počká **raz** (predvolene 70 s) pretože extrakcia prebieha asynchrónne a jej spustenie sa odkladá pomocou
+2. Skript počká **raz** (predvolených 70 s) pretože extrakcia prebieha asynchrónne a jej spustenie sa odkladá podľa
    `update_delay`.
 3. Úplne nová konverzácia s Alice sa pýta, čo si má objednať. Agent si spomenie na jej fakty.
-4. Nová konverzácia s Bobom kladie rovnakú otázku. Agent o ňom nič nevie.
+4. Nová konverzácia s Bobom položí rovnakú otázku. Agent o ňom nič nevie.
 
 Pozorovaný výstup (skrátený):
 
@@ -130,7 +130,7 @@ Session 3 (bob, new conversation):
 I don't actually know anything about your diet yet ...
 ```
 
-### Skontrolujte a odstráňte spomienky používateľa
+### Kontrola a odstránenie pamätí používateľa
 
 ```text
 python memory_agent.py show alice
@@ -144,28 +144,28 @@ Deleted all memories for alice
 0 memories for alice
 ```
 
-Päť položiek zahŕňalo profilové fakty, súhrn chatu a dve *procedurálne* položky (naučené
+Päť položiek zahŕňalo fakty z profilu, súhrn chatu a dve *procedurálne* položky (naučené
 pokyny). Procedurálna pamäť je predvolene zapnutá, preto očakávajte viac než len zadané fakty.
 
 ### Ochrana súkromia a bezpečnosť
 
-- Úložiská pamäte obsahujú osobné údaje. Informujte používateľov o tom, čo sa ukladá, a umožnite im údaje odstrániť
-  (`delete_scope` pre jednotlivých používateľov; odstránenie úložiska je nevratné).
+- Úložiská pamäte obsahujú osobné údaje. Informujte používateľov o tom, čo sa uchováva, a umožnite im údaje odstrániť
+  (`delete_scope` pre každého používateľa; odstránenie úložiska je nezvratné).
 - Použite `user_profile_details` na vylúčenie citlivých údajov a `default_ttl_seconds` (nastavené pri vytváraní)
   pre automatické uplynutie platnosti.
-- Pamäť môže byť otrávená prostredníctvom injekcie promptu. Používajte Content Safety a testujte ju aj proti útočným vstupom.
-- Limity: 100 rozsahov na úložisko a 10 000 spomienok na rozsah. Nepodporuje sa s VNet.
+- Pamäť môže byť otrávená injekciou promptu. Používajte Content Safety a testujte ju aj proti útočným vstupom.
+- Limity: 100 rozsahov na úložisko a 10 000 pamätí na rozsah. Nie je podporované s VNet.
 
 ## 3. Zručnosti
 
 Dve verzie zručnosti v tomto priečinku sú `skills/dev-onboarding/v1` a `v2`. Verzia 2 pridáva
-povinný krok bezpečnostného školenia. Každý priečinok obsahuje súbor `SKILL.md` s `name` a `description` front
-matter (bez úvodzoviek v oboch prípadoch; názov tvorí najviac 64 malých písmen, číslic a spojovníkov).
+povinný krok bezpečnostného školenia. Každý priečinok obsahuje súbor `SKILL.md` s `name` a `description` prednou
+časťou (bez úvodzoviek; názov tvoria malé písmená, číslice a pomlčky, najviac 64 znakov).
 
 ### Pomocou azd
 
-Skupina príkazov je v `azd ai skill` (jednotnom čísle). Hodnota front matter `name` sa musí zhodovať s názvom zručnosti,
-preto použite kópiu priečinka, ktorej `name` sa zhoduje s vytváranou zručnosťou.
+Skupina príkazov je `azd ai skill` (v jednotnom čísle). Predná časť `name` sa musí zhodovať s názvom zručnosti,
+preto použite kópiu priečinka, ktorej `name` názov sa zhoduje s vytváranou zručnosťou.
 
 **PowerShell**
 
@@ -191,13 +191,13 @@ azd ai skill download dev-onboarding --version 2 --output-dir ./downloaded --no-
 azd ai skill delete dev-onboarding --force --no-prompt
 ```
 
-`update` nikdy nemení existujúcu verziu; vytvorí ďalšiu. `--set-default-version` nastaví
-predvolenú verziu na účely návratu k predchádzajúcej verzii.
+`update` nikdy nemení existujúcu verziu; vytvorí nasledujúcu. `--set-default-version` presunie
+predvolenú verziu na účely vrátenia zmien.
 
-### Pomocou SDK
+### Pomocou súpravy SDK
 
-`manage_skill.py` používa `project.beta.skills`. Zazipuje priečinok (so súborom `SKILL.md` v koreňovom priečinku archívu
-koreňovom priečinku), skontroluje názov a nahrá ho.
+`manage_skill.py` používa `project.beta.skills`. Zazipuje priečinok (s `SKILL.md` v koreňovom
+adresári archívu), skontroluje názov a nahrá ho.
 
 ```text
 python manage_skill.py create dev-onboarding skills/dev-onboarding/v1
@@ -214,11 +214,11 @@ default version is now 1
 dev-onboarding  default=1  latest=2
 ```
 
-Nahratie verzie ju zároveň nastavilo ako predvolenú, preto na návrat k predchádzajúcej verzii spustite `default` .
+Nahratie verzie ju zároveň nastaví ako predvolenú, preto spustite `default` ak sa chcete vrátiť späť.
 
 ### Pripojenie k agentovi a položenie otázky
 
-Pripojenie vyžaduje oblasť a projekt, ktoré podporujú prostredie Microsoft Copilot (ukážka). Pripnite
+Pripojenie vyžaduje oblasť a projekt, ktoré podporujú prostredie Microsoft Copilot (vo verzii preview). Pripnite
 verziu, aby sa agent nezmenil pri zmene predvolenej verzie:
 
 ```text
@@ -226,8 +226,8 @@ python manage_skill.py attach dev-onboarding 2 --agent-name lesson14-skill-agent
 python manage_skill.py ask lesson14-skill-agent "I start on the team Monday. What should I do on day one?"
 ```
 
-Odpoveď sa riadila kontrolným zoznamom zručnosti vrátane bezpečnostného kroku vo verzii 2. K agentom v prostredí sa
-dá pristupovať iba cez ich vlastný koncový bod agenta a pri každom volaní potrebujú konverzáciu, čo
+Odpoveď sa riadila kontrolným zoznamom zručnosti vrátane bezpečnostného kroku z verzie 2. Agenti Harness sú
+dostupní iba prostredníctvom vlastného koncového bodu agenta a pri každom volaní potrebujú konverzáciu, čo
 `ask` zabezpečuje.
 
 ## 4. Vyčistenie
@@ -238,7 +238,7 @@ python memory_agent.py cleanup
 python manage_skill.py delete dev-onboarding
 ```
 
-Odstráňte agenta zručnosti pomocou rozhrania API agentov (`force`), potom odstráňte nasadenie modelu vkladania:
+Odstráňte agenta zručnosti pomocou rozhrania API agentov (`force`)a potom odstráňte nasadenie modelu vkladania:
 
 **PowerShell**
 
@@ -261,40 +261,40 @@ az cognitiveservices account deployment delete \
 | Príznak | Riešenie |
 |---------|-----|
 | `SKU 'Standard' ... not supported in this region` | Použite `--sku-name GlobalStandard`. |
-| Druhá relácia Alice si nič nepamätá | Extrakcia je asynchrónna. Počkajte dlhšie než `MEMORY_UPDATE_DELAY`alebo zvýšte `MEMORY_WAIT_SECONDS`. |
-| `azd ai skill` zlyhá s chybou overenia | azd používa vlastné prihlásenie: spustite `azd auth login`. Skript SDK používa `az login`. |
-| `Managed harness agents can only be called through the agent endpoint route` | Použite `get_openai_client(agent_name=...)` ako `manage_skill.py ask` pomôcku. |
-| `conversation parameter is required` | Najskôr vytvorte konverzáciu a odovzdajte jej ID. |
-| Nahratie zručnosti bolo odmietnuté | bez úvodzoviek `name` a `description`, názov sa zhoduje s názvom zručnosti, najviac 512 súborov. |
+| Druhá relácia Alice si nespomenie | Extrakcia prebieha asynchrónne. Počkajte dlhšie než `MEMORY_UPDATE_DELAY`alebo zvýšte `MEMORY_WAIT_SECONDS`. |
+| `azd ai skill` zlyhá s chybou overenia | azd používa vlastné prihlásenie: spustite `azd auth login`Skript SDK používa `az login`. |
+| `Managed harness agents can only be called through the agent endpoint route` | Použite `get_openai_client(agent_name=...)` ako `manage_skill.py ask` to robí. |
+| `conversation parameter is required` | Najprv vytvorte konverzáciu a odovzdajte jej ID. |
+| Nahratie zručnosti bolo odmietnuté | Bez úvodzoviek `name` a `description`, názov sa zhoduje s názvom zručnosti, najviac 512 súborov. |
 
-## Čo bolo overené
+## Čo sa overilo
 
-**Aktuálne (10. decembra 2026, jednorazový projekt, North Central US):** vytvorenie nasadenia modelu vkladania,
-úložiska pamäte a agenta; vybavenie otázok naprieč konverzáciami pre jedného používateľa a izolácia údajov iného používateľa;
-`search_memories`, `delete_scope`, odstránenie úložiska a agenta; vytvorenie zručnosti pomocou SDK, druhá verzia, výpis
-verzií, zmena predvolenej verzie, pripojenie k agentovi prostredia Copilot, jedno `ask`a odstránenie nasadenia modelu vkladania
+**Overené naživo (10. decembra 2026, jednorazový projekt, oblasť North Central US):** vytvorenie nasadenia modelu vkladania,
+úložiska pamäte a agenta; vybavenie si informácií z predchádzajúcich konverzácií pre jedného používateľa a izolácia údajov pre druhého;
+`search_memories`, `delete_scope`, odstránenie úložiska a agenta; vytvorenie zručnosti pomocou SDK, druhej verzie, výpis verzií,
+prepnutie predvolenej verzie, pripojenie k agentovi Harness Copilot, jedna `ask`a odstránenie; odstránenie nasadenia modelu vkladania
 .
 
-**Neoverené v živom prostredí:** príkazy `azd ai skill` príkazy (overenie azd v testovacom
-prostredí zlyhalo, preto sa kontrolovali iba offline podľa pomocníka CLI), `azd ai skill download`, a
-pripojenie zručnosti k súprave nástrojov.
+**Neoverené naživo:** príkazy `azd ai skill` príkazy (overenie azd v testovacom
+prostredí zlyhalo, preto boli skontrolované offline iba podľa pomocníka CLI), `azd ai skill download`a
+pripojenie zručnosti k súboru nástrojov.
 
-**Offline:** `tests/test_memory_and_skills.py` kontroluje front matter a verzie zručnosti, príkazy v súbore README
-a pomocné funkcie ukážky bez pripojenia k sieti.
+**Offline:** `tests/test_memory_and_skills.py` kontroluje prednú časť súboru zručnosti a verzie, príkazy v súbore README
+a pomocné ukážkové funkcie bez pripojenia k sieti.
 
 ## Zdroje
 
-- [Pamäť v službe Foundry Agent Service](https://learn.microsoft.com/azure/foundry/agents/concepts/what-is-memory)
+- [Pamäť v Foundry Agent Service](https://learn.microsoft.com/azure/foundry/agents/concepts/what-is-memory)
 - [Vytvorenie a používanie pamäte](https://learn.microsoft.com/azure/foundry/agents/how-to/memory-usage)
 - [Zručnosti](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/skills)
 - [Používanie nástrojov a zručností s prostredím Copilot](https://learn.microsoft.com/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
-- [Plán vyraďovania modelov](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)
+- [Plán vyradenia modelov](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)
 - [Formát Agent Skills](https://agentskills.io)
 
 ## Ďalšie kroky
 
-Vráťte sa na [lekciu 5](../lesson-5-hosted-agents-production/README.md) kvôli ukladaniu konverzácií alebo prejdite
-na [lekciu 6](../lesson-6-toolbox/README.md) kvôli správe nástrojov a pripájaniu zručností k súprave nástrojov.
+Vráťte sa na [lekciu 5](../lesson-5-hosted-agents-production/README.md) pre ukladanie konverzácií alebo
+prejdite na [lekciu 6](../lesson-6-toolbox/README.md) na správu nástrojov a pripojenie zručností k súboru nástrojov.
 
 ---
 

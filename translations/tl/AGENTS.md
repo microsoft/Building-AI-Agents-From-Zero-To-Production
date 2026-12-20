@@ -31,25 +31,25 @@ Mga root docs: `README.md` (simulan dito), `MIGRATION-GUIDE.md` (detalye sa SDK 
 
 ## Mga gintong patakaran
 
-1. **Huwag kailanman mag-commit ng mga lihim.** Tanging `*.env.example` na file lang ang sinusubaybayan; ang mga aktuwal na `.env` file ay
-   hindi isinasama sa Git. Huwag mag-hardcode ng mga endpoint, key, token, o connection string sa mga sample o dokumentasyon.
-2. **Huwag galawin ang `translations/` o `translated_images/`.** Awtomatikong ginagawa ang mga ito ng isang
-   GitHub Action para sa pagsasalin. Huwag kailanman i-edit nang mano-mano ang mga ito; sa mga lesson
-   file lamang sa pinakamataas na antas gumawa ng mga pagbabago sa source.
-3. **Walang mga hindi na ginagamit na modelo.** Gamitin ang **`gpt-5.1`** para sa chat/eval at **`gpt-5-codex`** para sa coding.
-   Huwag **na** magpakilala ng `gpt-4o`, `gpt-4.1`, o anumang hindi na ginagamit na modelo, at huwag gamitin ang *GitHub Models*
-   (na itinigil noong Hulyo 30, 2026) — inihahatid ang lahat ng modelo sa pamamagitan ng Microsoft Foundry. Itinatakda ang pagreretiro ng mga modelo ayon sa
+1. **Huwag kailanman mag-commit ng mga lihim.** Tanging `*.env.example` mga file ang sinusubaybayan; ang mga tunay na `.env` file ay
+   binabalewala ng git. Huwag mag-hardcode ng mga endpoint, key, token, o connection string sa mga sample o dokumentasyon.
+2. **Huwag galawin `translations/` o `translated_images/`.** Awtomatikong binubuo ang mga ito ng isang
+   translation GitHub Action. Huwag kailanman i-edit ang mga ito nang manu-mano; sa mga file ng aralin sa pinakamataas na antas lamang gumawa ng mga pagbabago sa source
+   na mga file.
+3. **Walang mga deprecated na modelo.** Gamitin ang **`gpt-5.1`** para sa chat/eval at **`gpt-5-codex`** para sa coding.
+   Huwag **mag** pakilala ng `gpt-4o`, `gpt-4.1`, o anumang retiradong modelo, at huwag gamitin ang *GitHub Models*
+   (na itinigil noong 30 Hulyo 2026) — inihahatid ang lahat ng modelo sa pamamagitan ng Microsoft Foundry. Nagreretiro ang mga modelo ayon sa
    [iskedyul na inilathala ng Learn](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule):
-   batay sa petsang Disyembre 10, 2026, `gpt-5-codex` ay magre-retire sa Marso 17, 2027 at `gpt-5.1` sa Hulyo 13, 2027. Ang lingguhang
-   `check_model_lifecycle.py` takbo ay nagbibigay ng babala 180 araw bago ito at nabibigo 60 araw bago ito. Kapag nangyari iyon, i-deploy ang
-   kapalit, baguhin nang sabay ang mga default, `.env.example` file, `azure.yaml` at dokumentasyon, at ulitin ang
-   mga live na pagsusuri ng mga lesson bago mag-merge.
-4. **Gamitin ang kasalukuyang SDK surface.** Itinatakda ng mga sample bilang target ang mga component package ng Agent Framework na naka-pin sa `requirements.txt`
-   kasama ang `FoundryChatClient` at ang **Responses API**. Huwag ibalik ang mas lumang
+   noong 10 Disyembre 2026, `gpt-5-codex` ay magreretiro sa 17 Marso 2027 at `gpt-5.1` sa 13 Hulyo 2027. Nagbibigay ng babala ang lingguhang
+   `check_model_lifecycle.py` pagpapatakbo 180 araw bago ito at pumapalya 60 araw bago ito. Kapag nangyari iyon, i-deploy ang
+   kapalit, baguhin nang sabay-sabay ang mga default, `.env.example` file, `azure.yaml` at dokumentasyon, at ulitin ang
+   mga live check ng mga aralin bago pagsamahin.
+4. **Gamitin ang kasalukuyang surface ng SDK.** Itinatarget ng mga sample ang mga package ng component ng Agent Framework na naka-pin sa `requirements.txt`
+   na may `FoundryChatClient` at ang **Responses API**. Huwag ibalik ang mas lumang
    `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` mga pattern.
-5. **Panatilihing napapanahon ang mga termino**: *Microsoft Foundry* (hindi "Azure AI Foundry"), *Microsoft Agent
+5. **Panatilihing napapanahon ang mga termino**: *Microsoft Foundry* (hindi “Azure AI Foundry”), *Microsoft Agent
    Framework*, *Hosted Agents*, *Capability Hosts*, *Microsoft Toolbox*, *MCP / Hosted MCP*, *A2A*,
-   *hosted agent sa sarili mong AKS cluster (BYO AKS, preview)*.
+   *naka-host na ahente sa sarili mong AKS cluster (BYO AKS, preview)*.
 
 ## Setup
 
@@ -76,9 +76,9 @@ at port. Dahil ang mga sample ay tumatawag sa mga live Foundry endpoints, kailan
 ## Pagpapatunay ng mga pagbabago
 
 Gamitin ang [mga validation command sa README](./README.md#validate-the-samples).
-Patakbuhin ang bawat Python contract suite sa environment para sa sarili nitong `requirements.txt`.
+Patakbuhin ang bawat Python contract suite sa environment na nakalaan para sa sarili nitong `requirements.txt`.
 
-- **Static na pagsusuri (dapat pumasa bago mag-commit):** i-byte-compile ang bawat sample.
+- **Static na pagsusuri (kailangang pumasa bago mag-commit):** i-byte-compile ang bawat sample.
   ```bash
   python -m py_compile $(git ls-files '*.py')
   ```
@@ -88,32 +88,32 @@ Patakbuhin ang bawat Python contract suite sa environment para sa sarili nitong 
   ```
 - **Mga link sa Markdown:** Sinusuri ng CI ang lahat ng source Markdown gamit ang lychee. Suriin offline ang mga lokal na anchor
   at mga pampublikong link gamit ang `.github/lychee.toml`.
-- **Mga offline contract test:** `tests/test_repository_contracts.py` nagpapabagsak sa build kapag ang isang azd
-  `azure.yaml` ay tumutukoy sa nawawalang proyekto, entry point o Dockerfile, nagbabasa ng variable na hindi nakatala sa README o
-  `.env.example` mga dokumento, o kapag nawawala ang test suite sa CI matrix. Sinusuri rin nito ang mga source para sa
-  mga retiradong modelo, legacy client, endpoint ng GitHub Models at mga live identifier o secret. Ang mga
-  mensahe nito ay tumutukoy sa file at tuntunin, hindi kailanman sa tumugmang value.
-- **Mga definition ng azd at mga dokumentadong command:** ang `manifests` ini-install ng CI job ang mga extension ng azd na nakalista
+- **Mga offline na contract test:** `tests/test_repository_contracts.py` nabibigo ang build kapag ang isang azd
+  `azure.yaml` ay tumuturo sa nawawalang proyekto, entry point o Dockerfile, nagbabasa ng variable na hindi nakatala sa README o
+  `.env.example` mga dokumento, o kapag nawawala ang isang test suite sa CI matrix. Ini-scan din nito ang mga source para sa
+  mga retiradong modelo, legacy client, endpoint ng GitHub Models, at live na identifier o secret. Tinutukoy ng mga
+  mensahe nito ang file at tuntunin, hindi ang katugmang value.
+- **Mga kahulugan ng azd at dokumentadong command:** ang `manifests` ini-install ng CI job ang mga azd extension na nakalista
   sa `.github/azd-extensions.txt`, pinapatakbo ang `azd ai agent doctor --local-only` sa bawat `azure.yaml` na
-  matagpuan nito, at pinapatakbo ang `python .github/scripts/check_azd_docs.py`na sumusuri sa mga halimbawa ng Markdown at
-  GitHub Actions `run:` mga block para sa `azd` mga command, subcommand at flag na wala sa naka-install na
+  matuklasan nito, at pinapatakbo ang `python .github/scripts/check_azd_docs.py`, na sumusuri sa mga halimbawa ng Markdown at
+  GitHub Actions `run:` na block para sa `azd` mga command, subcommand at flag na wala sa naka-install na
   CLI. Ginagamit ng mga pull request ang naka-pin na azd at
   mga bersyon ng extension; pinapatakbo rin ng lingguhang iskedyul ang pinakabagong release (`azd ext install
   microsoft.foundry`), kaya lumilitaw doon ang pagbabago mula sa upstream bago ito makarating sa mga mag-aaral. Ilagay ang
-  `docs-check: skip` sa linya bago ang code block para hindi isama ang sinadyang halimbawa ng retiradong command.
-  Sa lokal na environment, i-install ang parehong extension, pagkatapos ay patakbuhin ang script mula sa root ng repository.
-- **Siklo ng buhay ng modelo:** sa lingguhang iskedyul at mga manual na run (hindi sa mga pull request, dahil binabasa nito ang
-  Microsoft Learn), `python .github/scripts/check_model_lifecycle.py` hinahanap ang bawat pangalan ng modelo na ginagamit sa mga
-  source at inihahambing ito sa iskedyul ng pagreretiro sa Learn. Nagbibigay ito ng babala 180 araw bago ang pagreretiro at nagpapabagsak
-  60 araw bago nito, o kapag nagretiro na ang modelo. Hindi isinasama ang mga modelong ipinagbabawal ng kurso.
-- **Smoke test:** `.github/workflows/smoke-test-hosted-agent.yml` maaaring tumawag sa isang umiiral na naka-host na,
-  default na prompt, o managed harness deployment (`workflow_dispatch` sa `main`, OIDC).
-  Hindi kailangan ng mga kredensyal o deployment sa Azure para sa mga pagsusuri ng PR. Ang aralin tungkol sa pagho-host ng AKS
-  (Aralin 8) ay saklaw lamang offline: mga unit test at `azd ai agent doctor --local-only`.
+  `docs-check: skip` sa linya bago ang code block upang hindi isama ang sinadyang halimbawa ng retiradong command.
+  Sa lokal na kapaligiran, i-install ang parehong mga extension, pagkatapos ay patakbuhin ang script mula sa root ng repository.
+- **Siklo ng buhay ng modelo:** sa lingguhang iskedyul at sa mga manu-manong pagpapatakbo (hindi sa mga pull request, dahil binabasa nito ang
+  Microsoft Learn), `python .github/scripts/check_model_lifecycle.py` hinahanap nito ang bawat pangalan ng modelong ginagamit sa mga
+  source at inihahambing ang mga ito sa iskedyul ng pagreretiro ng Learn. Nagbibigay ito ng babala 180 araw bago ang pagreretiro at nabibigo
+  60 araw bago ito, o kapag nagretiro na ang isang modelo. Hindi isinasama ang mga modelong ipinagbabawal ng kurso.
+- **Smoke test:** `.github/workflows/smoke-test-hosted-agent.yml` maaaring mag-invoke ng umiiral na naka-host na,
+  default na prompt, o pinamamahalaang deployment ng harness (`workflow_dispatch` sa `main`, OIDC).
+  Hindi kailangan ng mga kredensyal o deployment sa Azure para sa mga pagsusuri ng pull request. Ang aralin tungkol sa AKS hosting
+  (Aralin 8) ay saklaw offline lamang: mga unit test at `azd ai agent doctor --local-only`.
 
-Awtomatikong natutuklasan ng CI `.py` mga file at `azure.yaml` mga depinisyon, kaya nasasaklaw ang mga bagong sample nang hindi ine-edit
-ang workflow. Isang bagong test suite (isang `tests/` folder na katabi ng isang `requirements.txt`) ay nangangailangan ng isang entry sa
-`python-samples` matrix; mabibigo ang contract test hangga't hindi ito naidaragdag. Huwag mag-commit ng code na pumapalya
+Awtomatikong natutuklasan ng CI ang `.py` mga file at `azure.yaml` mga kahulugan, kaya nasasaklaw ang mga bagong sample nang hindi ine-edit ang
+workflow. Ang bagong test suite (isang `tests/` folder sa tabi ng isang `requirements.txt`) ay nangangailangan ng isang entry sa
+`python-samples` matrix; hindi papasa ang contract test hangga't hindi ito naidaragdag. Huwag mag-commit ng code na hindi pumapasa
 `py_compile`.
 
 ## Mga konbensiyon sa pag-commit
@@ -129,11 +129,11 @@ ang workflow. Isang bagong test suite (isang `tests/` folder na katabi ng isang 
 
 | Pagbabago | Lokasyon |
 |--------|----------|
-| salaysay ng kurso / teksto ng aralin | `lesson-*/README.md` (sa source lamang—huwag kailanman `translations/`) |
-| Maisasagawang code | `lesson-*/**.py`, `setup_vector_store.py` |
-| Mga dependency | `requirements.txt` mga file (panatilihing naka-pin ang mga bersyon). Nagbubukas ang Dependabot ng mga pinagsama-samang lingguhang update; pagsamahin lang ang mga ito kapag pumasa ang workflow ng pagpapatunay ng kurso |
-| Dokumentasyon ng mga environment variable | `.env.example`, sa antas ng aralin `.env.example` |
-| CI / static na pagsusuri | `.github/workflows/` |
+| Salaysay ng kurso / teksto ng aralin | `lesson-*/README.md` (sa source lang—huwag kailanman `translations/`) |
+| Code na maaaring patakbuhin | `lesson-*/**.py`, `setup_vector_store.py` |
+| Mga dependency | `requirements.txt` file (panatilihing naka-pin ang mga bersyon). Nagbubukas ang Dependabot ng mga pinagsama-samang lingguhang update; pagsamahin lang ang mga ito kapag pumasa ang workflow ng validation ng kurso |
+| Dokumentasyon ng env var | `.env.example`, sa antas ng aralin `.env.example` |
+| CI / static na gate | `.github/workflows/` |
 | Mga kasanayan sa kurso para sa mga AI assistant | `.github/skills/` |
 
 ---

@@ -1,73 +1,75 @@
 # Oppitunti 5: Tuotantokäyttöön tarkoitetut isännöidyt agentit — tallennus, muisti ja hallinta
 
 Oppitunnilla [Oppitunnilla 4](../lesson-4-agentdeployment/README.md) otit käyttöön Developer Onboarding
--agentin **Microsoft Foundry -isännöitynä agenttina** ja rakensit sen eteen ChatKit-käyttöliittymän. Tuolla
-oppitunnilla vastattiin kysymykseen *"miten agentti otetaan käyttöön?"*. Tällä oppitunnilla vastataan seuraaviin kysymyksiin
-yrityskäytössä: **Missä agenttini tiedot tallennetaan? Kuka hallitsee niitä? Miten täytän vaatimukset, jotka koskevat
-verkotusta ja hallintaa??**
+-agentin **Microsoft Foundry -isännöitynä agenttina** ja rakensit sen eteen ChatKit-käyttöliittymän. Tällä
+oppitunnilla vastattiin kysymykseen *"miten agentti julkaistaan?"*. Tällä oppitunnilla käsitellään seuraavaksi esiin tulevia kysymyksiä
+yritysympäristössä: **Mihin agenttini tiedot tallennetaan? Kuka niitä hallitsee? Miten täytän vaatimukset, jotka koskevat vaatimustenmukaisuutta,
+verkottumista ja hallintaa?**
 
-Tämän oppitunnin tärkein yksittäinen asia on ero seuraavien välillä: **Isännöity agentti** ja
-**Capability Host** — kaksi helposti sekoitettavaa käsitettä, jotka ratkaisevat täysin erilaisia
+Tämän oppitunnin tärkein asia on ero seuraavien välillä: **Hosted Agent** ja
+**Capability Host** — nämä käsitteet on helppo sekoittaa keskenään, vaikka ne ratkaisevat täysin eri
 ongelmia.
 
 ## Oppimistavoitteet
 
-Oppitunnin lopussa osaat:
+Oppitunnin jälkeen osaat:
 
-- Selittää, mitä **isännöity agentti** tarjoaa (Microsoftin hallinnoiman suoritusympäristön) ja mitä se **ei**.
-- Valita, kuka hallitsee orkestrointia: kehoteagentti, Microsoft Copilot -hallintakerros **(esiversio)** Foundryssa vai isännöidyn agentin koodi.
-  Foundryssa vai isännöidyn agentin koodi.
-- Selittää, mikä **Capability Host** on ja milloin sitä todella tarvitaan.
-- Valita **perusagenttiasetusten** (Microsoftin hallinnoiman tallennustilan) ja **vakioagenttiasetusten**
-  (omien Azure-resurssien käyttämisen).
-- Ymmärtää, miten **keskusteluhistoria, tiedostojen lataukset ja vektorivarastot** tallennetaan ja miten
-  ne ohjataan omiin Azure Cosmos DB-, Azure Storage- ja Azure AI Search -resursseihin.
-- Soveltaa hallintakeinoja: tietojen suvereniteetti, yksityinen verkkoyhteys ja **isännöityjen MCP-työkalujen hyväksyntä**.
+- selittää, mitä **Hosted Agent** tarjoaa (Microsoftin hallinnoiman suoritusympäristön) ja mitä se **ei**.
+- valita orkestroinnin omistajan: prompt-agentti, Microsoft Copilot -esikatselun **(esikatselu)** Foundryn
+  käsittelykehys tai isännöidyn agentin koodi.
+- selittää, mikä **Capability Host** on ja milloin sitä tarkalleen tarvitaan.
+- valita vaihtoehdoista **agentin perustason määritys** (Microsoftin hallinnoima tallennus) ja **agentin vakiomääritys**
+  (omat Azure-resurssit).
+- ymmärtää, miten **keskusteluhistoria, tiedostojen lataukset ja vektorivarastot** tallennetaan ja miten ne
+  ohjataan käyttämään omaa Azure Cosmos DB:tä, Azure Storagea ja Azure AI Searchia.
+- ottaa käyttöön hallintakontrollit: tietojen sijainti, yksityinen verkottuminen ja **isännöityjen MCP-työkalujen hyväksyntä**.
 
 ---
 
 ## Edellytykset
 
-1. Suoritettu [Oppitunti 4](../lesson-4-agentdeployment/README.md) — olet ottanut isännöidyn agentin käyttöön.
-2. Microsoft Foundry - **projekti** ja Azure-tili, jolla on oikeus luoda resursseja
-   (Cosmos DB, Storage ja Azure AI Search) sekä määrittää rooleja tilauksessa/ja resurssiryhmässä.
-3. **Azure CLI** todennettu: `az login` (ja `az account set --subscription <id>` jos sinulla on
+1. Suoritettu [oppitunti 4](../lesson-4-agentdeployment/README.md) — isännöity agentti on otettu käyttöön.
+2. Microsoft Foundry **-projekti** ja Azure-tili, jolla on oikeus luoda resursseja
+   (Cosmos DB:hen, Storageen ja Azure AI Searchiin) sekä määrittää rooleja tilauksessa/ja resurssiryhmässä.
+3. **Azure CLI** on todennettu: `az login` (ja `az account set --subscription <id>` jos sinulla on
    useampi kuin yksi tilaus).
-4. Jos noudatat valinnaista resurssien käyttöönotto-ohjetta, tarvitset **Azure CLI:n ja Bicepin** sekä kiintiön
-   valitsemallesi mallille, SKU:lle ja alueelle. Tällä oppitunnilla ei tarvitse asentaa Python-paketteja.
+4. Jos noudatat valinnaista resurssien valmistelutoimenpidettä, **Azure CLI ja Bicep** sekä valitun
+   mallin, SKU:n ja alueen kiintiö. Tällä oppitunnilla ei tarvitse asentaa Python-paketteja.
 
-> Tämä oppitunti käsittelee pääasiassa käsitteitä ja hallintatasoa. Voit lukea sen alusta loppuun ilman, että
-> otat mitään käyttöön, ja tehdä käytännön harjoitukset sitten, kun olet valmis määrittämään
-> vakioasetukset.
+> Tämä oppitunti käsittelee pääasiassa käsitteitä ja hallintatasoa. Voit lukea sen kokonaan läpi ilman, että
+> valmistelet mitään resursseja, ja tehdä käytännön harjoitukset, kun olet valmis määrittämään
+> vakiomäärityksen.
 
 ---
 
 ## 1. Isännöidyt agentit: mitä Foundry hallinnoi puolestasi
 
-An **isännöity agentti** on agentti, jonka *suoritusympäristöä* Microsoft hallinnoi kokonaan
-Foundry Agent Servicessä. Kun otat isännöidyn agentin käyttöön (kuten teit oppitunnilla 4), Foundry tarjoaa:
+A **Hosted Agent** on agentti, jonka *suoritusympäristöä* Microsoft hallinnoi kokonaan
+Foundry Agent Servicessä. Kun otat isännöidyn agentin käyttöön (kuten teit oppitunnilla 4), Foundry tarjoaa seuraavat:
 
-- **Laskenta** — suoritusympäristön, jossa agenttisi koodi ja työkalut suoritetaan.
-- **Laskennan mitoitus** — Foundry hallinnoi hiekkalaatikoiden varaamista; oppitunnin 4 `azure.yaml` pyynnöissä
-  määritetään kunkin hiekkalaatikon suoritin ja muisti.
-- **Tunnistetiedot** — agentin hallittu identiteetti, jonka avulla se todentaa itsensä Azureen ilman salaisuuksia.
-- **Havainnoitavuus** — jäljitys ja telemetria (katso oppitunnin 3 havainnoitavuutta käsittelevä osio).
+- **Laskenta** — suoritusympäristö, jossa agentin koodi ja työkalut suoritetaan.
+- **Laskentakapasiteetin mitoitus** — Foundry hallinnoi eristettyjen ympäristöjen varaamista; oppitunnin 4 `azure.yaml` pyynnöt
+  määrittävät kunkin eristetyn ympäristön suorittimen ja muistin.
+- **Tunnistetiedot** — agentille annetaan hallittu identiteetti, jonka avulla se todentaa Azureen ilman salaisuuksia.
+- **Havainnoitavuus** — jäljitys ja telemetria (katso oppitunnin 3 havainnoitavuusosio).
 - **Istunnonhallinta** — alusta hallinnoi isännöityjä istuntoja. Kutsujien on silti yksilöitävä
   keskustelu, ketjutettava vastaukset tai lähetettävä seuraavalla vuorolla tarvittava historia.
 
-> **Keskeinen huomio:** Sinun **ei** tarvitse määrittää Capability Hostia vain voidaksesi *suorittaa* isännitetyn
-> agentin. Isännöity agentti toimii heti Microsoftin hallinnoimassa infrastruktuurissa.
+> **Tärkeä huomio:** Sinun **ei** tarvitse määrittää Capability Hostia vain siksi, että haluat *suorittaa* Hosted
+> Agentin. Isännöity agentti toimii heti Microsoftin hallinnoimassa infrastruktuurissa.
 
-> **Isännöintivaihtoehto (esiversio).** Oletusarvoisesti Foundry hallinnoi myös laskentaa. Jos organisaatiosi
-> on suoritettava agenttikuormia omassa Kubernetes-ympäristössään, Foundry voi isännöidä
-> samaa säilöagenttia omassa **AKS-klusterissasi**. Tällöin klusterin operointi siirtyy sinulle,
-> ja ominaisuuksissa on eroja. Katso [Oppitunti 8](../lesson-8-hosted-agents-on-aks/README.md).
+> **Isännöintivaihtoehto (esikatselu).** Oletusarvoisesti Foundry hallinnoi myös laskentaa. Jos
+> organisaatiosi on suoritettava agenttityökuormia omassa Kubernetes-ympäristössään, Foundry voi isännöidä
+> samaa säilöagenttia omassa **AKS-klusterissasi**. Tällöin klusterin ylläpito siirtyy sinulle
+> ja ominaisuuksissa on eroja. Katso [oppitunti 8](../lesson-8-hosted-agents-on-aks/README.md).
+
+<a id="operate-a-deployed-hosted-agent"></a>
 
 ### Käyttöönotetun isännöidyn agentin käyttäminen
 
-Oppitunnilla 4 käytetystä **alustetusta käyttöönottohakemistosta** voit tarkastella versiota ja sen kutsuttavaa
-päätepistettä. `show` kertoo, onko versio aktiivinen; `endpoint show` kertoo, miten asiakkaat voivat
-käyttää sitä. Kumpikaan komento ei lähetä mallipyyntöä.
+Tarkista oppitunnilla 4 **alustetusta käyttöönottohakemistosta** versio ja sen kutsuttava
+päätepiste. `show` ilmoittaa, onko versio aktiivinen; `endpoint show` ilmoittaa, miten asiakkaat voivat
+ottaa siihen yhteyden. Kumpikaan komento ei lähetä mallipyyntöä.
 
 ```bash
 azd ai agent show --output json
@@ -76,9 +78,9 @@ azd ai agent sessions create
 azd ai agent sessions list
 ```
 
-Käytä komennon `agent_session_id` palauttamaa tunnistetta `create` alla olevan `SESSION_ID` komennon (Bash)kanssa. Tämä istunto on
-virtuaalikone-eristetty hiekkalaatikko, **ei** litteraatio. Tavallisesti ensimmäinen kutsu luo istunnon puolestasi;
-luo istunto nimenomaisesti, kun sinun on siirrettävä sinne tiedosto ennen ensimmäistä pyyntöä.
+Käytä alla `agent_session_id` palautettua arvoa komennossa `create` seuraavassa `SESSION_ID` esimerkissä (Bash). Tämä istunto on
+virtuaalikoneesta eristetty hiekkalaatikko, **ei** litteraatio. Tavallisesti ensimmäinen kutsu luo sellaisen automaattisesti;
+luo istunto erikseen, kun haluat valmistella tiedoston ennen ensimmäistä pyyntöä.
 
 ```bash
 SESSION_ID="<agent_session_id>"
@@ -89,54 +91,56 @@ azd ai agent sessions stop "$SESSION_ID"
 azd ai agent sessions delete "$SESSION_ID"
 ```
 
-`stop` vapauttaa käytössä olevan laskentakapasiteetin ja säilyttää tavallisen istunnon tiedostot; `delete` poistaa istunnon
-pysyvästi tiedostoineen. Kumpikaan ei korvaa Responses-keskustelun poistamista.
-Foundry skaalautuu **istuntoa kohden,**, ei replikaa kohden: oppitunnilla 4 määritetystä suoritin- ja RAM-kapasiteetista veloitetaan
-jokaisen aktiivisen hiekkalaatikon osalta, myös joutoajalta keskeytykseen saakka. Tarkista [isännöityjen agenttien alueellinen
+`stop` vapauttaa käytössä olevan laskentakapasiteetin ja säilyttää tavallisen istunnon tiedostot; `delete` poistaa
+istunnon ja sen tiedostot pysyvästi. Kumpikaan ei korvaa Responses-keskustelun poistamista.
+Foundry skaalautuu **istuntoa kohden,**, ei replikaa kohden: oppitunnin 4 suoritin- ja RAM-varauksesta laskutetaan
+jokaisesta aktiivisesta eristetystä ympäristöstä, myös sen joutoajalta keskeytykseen asti. Tarkista [isännöityjen agenttien alueellinen
 saatavuus ja hinnoittelu](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agents#limits-pricing-and-availability)
-ennen käyttöönottalueen valitsemista. Tätä harjoitusta varten ei tarvita esiversion valitsimia.
-Jos haluat kutsua agentin automaattisesti ajastimella tai tapahtumalla, katso [Oppitunti 10: rutiinit](../lesson-10-routines/README.md) (esiversio).
-Jos haluat käyttää pull-pyyntöjen arviointiportteja, savutestejä, vaiheistettua käyttöönottoa ja ylennystä, katso
-[Oppitunti 13: agenttien/CI/CD](../lesson-13-agent-cicd/README.md).
+ennen käyttöönottopaikan valitsemista. Tätä harjoitusta varten ei tarvitse ottaa käyttöön esikatseluasetuksia.
+Jos haluat kutsua agentin automaattisesti ajastimen tai tapahtuman perusteella, katso [oppitunti 10: rutiinit](../lesson-10-routines/README.md) (esikatselu).
+Jos haluat arvioida pull-pyyntöjä, suorittaa savutestejä sekä vaiheistaa käyttöönoton ja ylentää sen, katso
+[oppitunti 13: CI/ja agenttien CD](../lesson-13-agent-cicd/README.md).
 
 ---
 
-## 2. Isännöity agentti, kehoteagentti vai Copilot-hallintakerros?
+<a id="2-hosted-agent-prompt-agent-or-copilot-harness"></a>
+
+## 2. Isännöity agentti, prompt-agentti vai Copilot-käsittelykehys?
 
 Oppitunnilla [1](../lesson-1-agent-design/README.md#choosing-an-agent-type)valitsit agenttityypin
-ennen käyttöönoton yksityiskohtien valitsemista. Isännöity **agentti** määrittää *missä agenttisi suoritetaan,*, mutta
-tyypin ja suoritusympäristön valinta määrittävät myös, **kuka hallitsee orkestrointia**. Foundry-isännöinti
-ei tarkoita, että Foundry määrittäisi koodisi ohjausvirran.
+ennen käyttöönoton yksityiskohtien valitsemista. Käsite **Hosted Agent** liittyy siihen, *missä agentti suoritetaan,*, mutta
+tyyppi- ja suoritusympäristövalinta määrittävät myös, **kuka omistaa orkestroinnin**. Foundryn isännöinti
+ei tarkoita, että Foundry määrittelisi koodisi ohjausvirran.
 
-| Valinta Foundryssa | Kuka hallitsee orkestrointia? | Mitä ylläpidät | Valitse, kun |
+| Valinta Foundryssa | Kuka omistaa orkestroinnin? | Mitä ylläpidät | Valitse tämä, kun |
 |---|---|---|---|
-| **Kehoteagentti** | Foundry koordinoi määritettyä mallia ja tuettuja työkaluja | Versioitu määritys: malli, ohjeet ja työkalut | Määritys kattaa tehtävän |
-| **Kehoteagentti Microsoft Copilot -hallintakerroksella (esiversio)** | Microsoft käyttää hallittua suoritusketjua, työkaluja, taitoja, hiekkalaatikkotyötilaa ja sisäänrakennettua aliagenttien delegointia | Kehoteagentin määritys sekä tarkistetut työkalut ja taidot | Tarvitset monivaiheista työskentelyä työkaluilla, taidoilla, tiedostoilla tai komennoilla suoritusympäristöä ylläpitämättä |
-| **Isännöity agentti** | Sinä hallitset viitekehyksen ja sovelluksen ohjausvirtaa; Foundry hallinnoi isännöintiä | Koodi, säilö, riippuvuudet, väliohjelmistot ja palautumiskäyttäytyminen | Tarvitset mukautettua tilaa, haarautumista, ihmisen hyväksyntää, siirtoja tai usean agentin orkestrointia |
+| **Prompt-agentti** | Foundry koordinoi määritettyä mallia ja tuettuja työkaluja | Versioitu määritelmä: malli, ohjeet ja työkalut | Määritys kattaa tehtävän |
+| **Prompt-agentti ja Microsoft Copilot -käsittelykehys (esikatselu)** | Microsoft käyttää hallinnoitua silmukkaa, työkaluja, taitoja, hiekkalaatikkotyötilaa ja sisäistä aliagenttien delegointia | Prompt-agentin määritelmä sekä tarkistetut työkalut ja taidot | Tarvitset monivaiheista työkalujen, taitojen, tiedostojen tai komentojen käyttöä ilman suoritusympäristön ylläpitoa |
+| **Hosted Agent** | Omistat kehystyksen ja sovelluksen ohjausvirran; Foundry hallinnoi isännöintiä | Koodi, säilö, riippuvuudet, väliohjelmistot ja palautumiskäyttäytyminen | Tarvitset mukautettua tilaa, haarautumista, ihmisen hyväksyntöjä, siirtoja tai usean agentin orkestrointia |
 
-Hallintakerros on **kehoteagentin suoritusympäristön valinta,**, ei toinen agenttityyppi. Kehoteagentteja
-kutsutaan hallintakerroksen kanssa tai ilman sitä Responses API:n kautta. Valitse isännöity agentti, jos
-sinun on muutettava viitekehystä, riippuvuuksia tai prosessimallia sen sijaan, että määrittäisit
-hallittua suoritusketjua. Isännöityjen agenttien pitkään jatkuvan suorituksen häiriönsieto tuli yleisesti saataville
-**28. lokakuuta 2026**; sovelluksesi tarvitsee silti tarkistuspisteitä ja suojauksen päällekkäisiltä toimilta.
-Ominaisuus ei ole käytössä vain sillä perusteella, että keskustelu säilytetään.
+Käsittelykehys on **prompt-agentin suoritusympäristövalinta,**, ei uusi agenttityyppi. Prompt-agentteja
+käsittelykehyksen kanssa tai ilman sitä kutsutaan Responses API:n kautta. Valitse isännöity agentti, jos
+sinun on muutettava kehystä, riippuvuuksia tai prosessimallia sen sijaan, että määrittäisit
+hallinnoidun silmukan. Isännöityjen agenttien pitkäkestoinen häiriönsietokyky tuli yleisesti saataville
+**28. lokakuuta 2026**; Sovelluksesi tarvitsee silti tarkistuspisteitä ja suojauksen toimintojen kaksoissuorituksia vastaan.
+Ominaisuus ei tule käyttöön pelkästään keskustelun säilyttämisellä.
 
-> **Keskeinen huomio:** Microsoft Copilot -hallintakerros Foundryssa on **(esiversio)**. Valitse se vain
-> agenttia luotaessa; olemassa olevan agentin vaihtaminen ei ole tuettua. Oman mallin tuominen ei ole
-> tuettua, eikä Microsoft suosittele tätä esiversion suoritusympäristöä tuotantokuormille.
+> **Tärkeä huomio:** Foundryn Microsoft Copilot -käsittelykehys on **(esikatselussa)**. Valitse se vain
+> agenttia luotaessa; olemassa olevan agentin vaihtaminen ei ole tuettua. Oman mallin käyttö ei ole
+> tuettua, eikä Microsoft suosittele tämän esikatselusuoritusympäristön käyttöä tuotantotyökuormissa.
 
-Pidä datapäätös erillään. **Capability Hostit** määrittävät edelleen, missä Agent Servicen tukemat
-tiedot sijaitsevat, valitsemastasi agenttityypistä riippumatta; ne eivät valitse orkestrointimoottoria.
-Hallintakerroksen keskustelutyötila ei korvaa pysyvää tulostallennusta, eikä
-Capability Host ole valitsin, jolla ohjataan kaikkien hiekkalaatikkotiedostojen tai ulkoisten työkalujen tietoja.
+Pidä datapäätös erillään. **Capability Hostit** määrittävät edelleen, mihin tuetut Agent Service -palvelun
+tiedot tallennetaan valitsemastasi agenttityypistä riippumatta; ne eivät valitse orkestrointimoottoria.
+Käsittelykehyksen keskustelutyötila ei korvaa pysyvää tulostallennusta, eikä
+Capability Host ole kytkin, jolla kaikkien hiekkalaatikon tiedostojen tai ulkoisten työkalujen tiedot ohjataan muualle.
 Tarkista kunkin yhdistetyn palvelun tallennus- ja hyväksyntärajat.
 
-Copilot Studio tarjoaa myös Microsoft Copilot -hallintakerroksen vakiomuotoisen hallintakerroksensa rinnalla.
-Sen luonnollisen kielen työkalut **(esiversio)**, taidot, koukut, natiivi Code Interpreter ja muisti
-**(esiversio)** noudattavat omia tuki- ja käyttöperusteisia Copilot Credits -laskutuskäytäntöjään.
-Studion päivitystoiminto **(esiversio)** luo vakiomuotoisesta agentista uuden hallintakerrojan sisältävän agentin sen sijaan, että
-vaihtaisi olemassa olevan agentin paikan päällä.
-Älä siirrä Foundryn esiversion rajoituksia tai laskutusoletuksia toiselle alustalle.
+Copilot Studio tarjoaa Microsoft Copilot -käsittelykehyksen vakiokäsittelykehyksensä rinnalla.
+Sen luonnollisen kielen avulla tehtävä määritys **(esikatselussa)**, sekä taidot, koukut, sisäinen Code Interpreter ja muisti
+**(esikatselussa)** noudattavat omia tukiehtojaan ja niistä laskutetaan käytön mukaan Copilot Credits -yksiköissä.
+Studion päivitysesikatselu **(esikatselussa)** luo vakiomuotoisesta agentista uuden käsittelykehystä käyttävän agentin sen sijaan, että
+vaihtaisi olemassa olevan agentin käsittelykehystä paikallaan.
+Älä siirrä Foundryn esikatselurajoituksia tai laskutusoletuksia toiselle alustalle.
 
 ---
 
@@ -144,42 +148,42 @@ vaihtaisi olemassa olevan agentin paikan päällä.
 
 **Isännöidyt agentit ja Capability Hostit ratkaisevat eri ongelmia.**
 
-**Isännöidyt agentit** tarjoavat Microsoftin hallinnoiman suoritusympäristön, johon kuuluvat laskenta, skaalaus,
-identiteetti, havainnoitavuus ja istunnonhallinta. Et **tarvitse** Capability Hosteja vain voidaksesi suorittaa
-isännitetyn agentin.
+**Isännöidyt agentit** tarjoavat Microsoftin hallinnoiman suoritusympäristön, johon kuuluvat laskenta, skaalautuminen,
+identiteetti, havainnoitavuus ja istunnonhallinta. Et **tarvitse** Capability Hostia pelkästään
+Hosted Agentin suorittamiseen.
 
-**Capability Hostit** ovat tarpeen vain, jos haluat Agent Servicen käyttävän **asiakkaan omia
-resursseja** Microsoftin hallinnoiman tallennustilan sijaan. Jos olet tyytyväinen oletusarvoiseen
-Microsoftin hallinnoimaan tallennustilaan, vektorihakuun ja keskustelujen pysyvään tallennukseen, **Capability Hostin
+**Capability Hostit** tarvitaan vain, kun haluat Agent Servicen käyttävän **asiakkaan omistamia
+resursseja** Microsoftin hallinnoiman tallennuksen sijaan. Jos olet tyytyväinen oletusarvoiseen
+Microsoftin hallinnoimaan tallennukseen, vektorihakuun ja keskustelujen pysyvään tallennukseen, **Capability Hostin
 määritystä ei tarvita.**
 
-Jos organisaatiosi edellyttää **tietojen suvereniteettia, vaatimustenmukaisuuden hallintaa tai tallennusta omiin
-Azure Cosmos DB-, Azure Storage Account- ja Azure AI Search -resursseihin,**, sinun
-on määritettävä Capability Hostit yhdistämään Agent Service näihin resursseihin.
-Valitse verkkoratkaisu erikseen: yksityistä verkkoyhteyttä tuetaan perus- ja vakioasetuksissa,
-soveltuvien [verkotusvaatimusten mukaisesti](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/networking-options).
+Jos organisaatiosi edellyttää **tietojen sijaintia, vaatimustenmukaisuuden hallintaa tai tallennusta omiin
+Azure Cosmos DB-, Azure Storage Account- ja Azure AI Search -resursseihisi,**, sinun on
+määritettävä Capability Hostit yhdistämään Agent Service näihin resursseihin.
+Valitse verkottuminen erikseen: yksityinen verkottuminen on tuettu perustason ja vakiomäärityksessä,
+verkottumisvaatimusten [mukaisesti](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/networking-options).
 
-Yhdellä virkkeellä:
+Yhdellä lauseella:
 
-> Isännöity **agentti** määrittää *missä agenttisi suoritetaan.*. Capability **Host** määrittää *missä agenttisi
-> tiedot sijaitsevat.*.
+> Hosted Agent **tarkoittaa** sitä, *missä agentti suoritetaan.*. Capability Host **tarkoittaa** sitä, *mihin
+> agentin tiedot tallennetaan.*.
 
-| Huolenaihe | Isännöity agentti | Capability Host |
+| Huolenaihe | Hosted Agent | Capability Host |
 |---------|--------------|-----------------|
-| Laskenta / skaalaus / identiteetti | ✅ Sisältyy | — |
+| Laskenta / skaalautuminen / identiteetti | ✅ Sisältyy | — |
 | Havainnoitavuus / jäljitys | ✅ Sisältyy | — |
-| Keskustelujen ja säikeiden istuntojen hallinta | ✅ Sisältyy | Ohjaa uudelleen *tallennuspaikan* |
+| Keskustelujen ja säikeiden istunnonhallinta | ✅ Sisältyy | Tallennuspaikan *uudelleenohjaus* |
 | Keskusteluhistorian tallennuspaikka | Oletusarvoisesti Microsoftin hallinnoima | Oma Azure Cosmos DB |
 | Ladattujen tiedostojen tallennuspaikka | Oletusarvoisesti Microsoftin hallinnoima | Oma Azure Storage Account |
 | Vektoriupotusten tallennuspaikka | Oletusarvoisesti Microsoftin hallinnoima | Oma Azure AI Search |
 | Tarvitaanko agentin suorittamiseen? | Vain, jos valitset isännöidyn agentin tyypin | ❌ Ei — valinnainen |
-| Tarvitaanko tietojen suvereniteettia varten? / Oma tallennustila? | ❌ Ei yksinään riittävä | ✅ Kyllä |
+| Tarvitaanko tietojen sijainnin hallintaan? / Oma tallennus? | ❌ Ei yksinään riittävä | ✅ Kyllä |
 
 ---
 
-## 4. Perus- ja vakioagenttiasetukset
+## 4. Agentin perustason ja vakiomääritys
 
-Foundry kutsuu näitä kahta datamääritystä **perus-** ja **vakio** agenttiasetuksiksi.
+Foundry kutsuu näitä kahta tietomääritystä **perustason** ja **vakiomuotoiseksi** agentin määritykseksi.
 
 ```mermaid
 flowchart TD
@@ -202,70 +206,70 @@ flowchart TD
     end
 ```
 
-### Milloin perusasetukset riittävät (ei Capability Hostia)
+### Milloin kannattaa pysyä perustason määrityksessä (ei Capability Hostia)
 
 - Kehitys, prototypointi ja testaus.
-- Sisäiset työkalut, joissa Microsoftin hallinnoima tallennustila täyttää tietojenkäsittelykäytäntösi vaatimukset.
+- Sisäiset työkalut, joissa Microsoftin hallinnoima tallennus täyttää tietojenkäsittelykäytäntösi vaatimukset.
 - Haluat saada toimivan agentin käyttöön mahdollisimman nopeasti ja vähäisellä infrastruktuurilla.
 
-### Milloin tarvitset vakioasetukset (Capability Hostit)
+### Milloin tarvitset vakiomäärityksen (Capability Hostit)
 
-- **Tietojen suvereniteetti** — Agent Servicen tuettujen tietojen on pysyttävä Azure-tilauksessasi ja/alueellasi.
+- **Tietojen sijainnin hallinta** — tuettujen Agent Service -palvelun tietojen on pysyttävä Azure-tilauksesi/alueella.
 - **Tietoturvan hallinta** — sinun on käytettävä omia tallennustilejä, tietokantoja ja hakupalveluja.
-- **Vaatimustenmukaisuus** — sääntelyyn tai organisaatioon liittyvät vaatimukset määrittävät, missä tiedot sijaitsevat.
+- **Vaatimustenmukaisuus** — tietojen sijainnille on viranomaismääräyksiin tai organisaation vaatimuksiin liittyviä ehtoja.
 
-Yksityinen verkkoyhteys ei yksinään edellytä vakioasetuksia. Sekä perus- että vakioasetukset tukevat
-omien virtuaaliverkkojen käyttöä; vakioasetukset sijoittavat lisäksi agentin tuetut tiedot omiin resursseihisi.
+Pelkkä yksityinen verkottuminen ei edellytä vakiomääritystä. Sekä perustason että vakiomääritys tukevat
+omien virtuaaliverkkojen käyttöä; vakiomäärityksessä tuetut agenttitiedot tallennetaan lisäksi omiin resursseihisi.
 
-> **Microsoftin suositus:** käytä *erillisiä* Foundry-tilejä ja/projekteja vakio- ja perusasetuksille. Olemassa olevia agenttimäärityksiä, tiedostoja, keskusteluja ja vektorivarastoja
-> ei **siirretä
-> tallennustilaa vaihdettaessa.** Älä kokeile toimivassa oppitunnin 4 projektissasi.
+> **Microsoftin suositus:** käytä *erillisiä* Foundry-tilejä ja/projekteja vakiomääritykselle ja
+> perustason määritykselle. Olemassa olevia agenttimäärityksiä, tiedostoja, keskusteluja ja vektorivarastoja **ei
+> siirretä** tallennustapaa vaihdettaessa. Älä kokeile tätä toimivassa oppitunnin 4 projektissasi.
 
 ---
 
 ## 5. Capability Hostien toiminta
 
-A **Capability Host** on aliresurssi, jonka määrität **kahdessa laajuudessa:**: Foundry- **tilillä**
-ja Foundry- **projektissa.**. Se kertoo Agent Servicelle, missä agentin tiedot tallennetaan ja käsitellään:
-keskusteluhistoria, tiedostojen lataukset ja vektorivarastot.
+Capability Host **on aliresurssi, jonka määrität kahdessa** laajuudessa: **Foundry-**: tilillä **ja Foundry-**
+projektissa. **Se kertoo Agent Servicelle, mihin agenttitiedot tallennetaan ja missä niitä käsitellään:**. keskusteluhistoria, tiedostojen lataukset ja vektorivarastot.
+Kaksi sääntöä on erityisen tärkeitä:
 
-Kaksi sääntöä ovat tärkeimmät:
+Tilitaso ennen projektitasoa
 
-1. **Tili ennen projektia.** Et voi luoda projektitason Capability Hostia, ellei
-   tilitason Capability Hostia ole jo olemassa.
-2. **Määritykset eivät periydy.** Agent Servicen lukema **projektin** Capability Host määrää, mitä tallennus- ja
-   keskustelu- sekä/vektoriresursseja käytetään. Tilitason/yhteyksiä
-   ei *käytetä automaattisesti projektissa — projektin Capability Hostin on* viitattava niihin nimenomaisesti.
-   Vakioasetusten tarvitsemat yhteydet
+1. **Et voi luoda projektitason Capability Hostia, ellei.** tilitasolla
+   ole jo Capability Hostia.
+2. **Määrityksiä ei peritä.** Projektitason **Capability Host** on se, jota Agent Service
+   todellisuudessa lukee määrittääkseen, mitä tallennus-,/keskustelu- ja/vektoriresursseja käytetään. Tilitason
+   yhteyksiä *ei* käytetä projektissa automaattisesti — projektitason Capability Hostin on
+   viitattava niihin nimenomaisesti.
 
-### Capability Hostit viittaavat
+### Vakiomäärityksessä tarvittavat yhteydet
 
-yhteyksiin, jotka on luotu Foundry-tililläsi tai **projektissasi** (ja jotka osoittavat/Azure-resursseihisi:) Azure-resursseihisi:
+Capability Hostit viittaavat **Foundry-tilillä ja -** (projektissa luotuihin/yhteyksiin,) jotka osoittavat
 Azure-resursseihisi:
 
-| Capability Hostin ominaisuus | Tallennettava tieto | Azure-resurssisi |
+| Capability Hostin ominaisuus | Tallennettava | Azure-resurssisi |
 |--------------------------|--------|---------------------|
 | `threadStorageConnections` | Agenttimääritykset ja keskusteluhistoria | Azure Cosmos DB |
-| `storageConnections` | Tiedostojen lataukset / Blob-tallennus | Azure Storage Account |
-| `vectorStoreConnections` | Noudon vektoriupotukset/haku | Azure AI Search |
-| `aiServicesConnections` *(valinnainen)* | Omat mallikäyttöönotot | Azure OpenAI |
+| `storageConnections` | Tiedostojen lataukset / blob-tallennus | Azure Storage Account |
+| `vectorStoreConnections` | Haun vektoriupotukset/haku | Azure AI Search |
+| `aiServicesConnections` *(valinnainen)* | Omat mallin käyttöönotot | Azure OpenAI |
 
-Jokaisessa yhteydessä on oltava `authType`, `category`, `target` (palvelun **päätepisteen URL-osoite,**, ei
-resurssitunnus,)ja `metadata.ResourceId` (koko Azure-resurssitunnus) määritettynä, tai Agent Service
-ei pysty löytämään resurssia suorituksen aikana.
+Jokaisessa yhteydessä on oltava palvelun `authType`, `category`, `target` (päätepisteen **URL-osoite,**, ei
+resurssitunnus,)ja `metadata.ResourceId` (Azure-resurssin täydellinen tunnus) määritettynä, tai Agent Service
+ei pysty ratkaisemaan resurssia suorituksen aikana.
 
 ### Capability Hostien määrittäminen (hallintatasossa)
 
-Käytä uutta testiympäristöä varten Microsoftin [vakioasetusten Bicep-mallia](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/41-standard-agent-setup).
-Se ottaa tallennuspalvelut käyttöön tai yhdistää niihin, määrittää yhteydet ja roolimääritykset
-ja luo Capability Hostit vaaditussa järjestyksessä. Lue mallin parametrit **ennen**
-käyttöönottoa: valitse alueellesi tuettu `gpt-5.1` malliversio ja kapasiteetti oletusmallin hyväksymisen sijaan,
-ja tarkista valinnaiset telemetriaresurssit. Niistä voi aiheutua maksuja
-vaikka kukaan ei kutsuisi agenttia. Käytä tarvittaessa [yksityisen verkon asetuksia](https://learn.microsoft.com/azure/foundry/agents/how-to/virtual-networks)
-julkisen verkon mallin sijaan.
+Käytä uutta testiympäristöä varten Microsoftin [vakiomäärityksen Bicep-mallia](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/41-standard-agent-setup).
+Se valmistelee tallennuspalvelut tai muodostaa niihin yhteydet, määrittää yhteydet ja roolimäärittelyt
+sekä luo Capability Hostit vaaditussa järjestyksessä. Tarkista mallin parametrit **ennen**
+käyttöönottoa: valitse alueellasi tuettu `gpt-5.1` malliversio ja kapasiteetti sen sijaan, että hyväksyisit oletusmallin, ja tarkista valinnaiset telemetriaresurssit. Näistä voi aiheutua kuluja
+vaikka kukaan ei kutsuisi agenttia. Käytä
+yksityisen verkon määritystä [julkisen verkon mallin](https://learn.microsoft.com/azure/foundry/agents/how-to/virtual-networks)
+sijaan, kun sitä edellytetään.
 
 Seuraavat **Azure Resource Manager** pyynnöt havainnollistavat vain kahta capability host -resurssia
-resurssit; ne eivät **luo** taustapalveluita, käyttöoikeuksia tai yhteyksiä. Luo ensin
+resurssit; ne eivät **luo** taustapalveluja, käyttöoikeuksia tai yhteyksiä. Luo ensin
 luo **account** capability host ja odota, että käyttöönotto onnistuu:
 
 ```http
@@ -291,72 +295,72 @@ PUT https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{
 }
 ```
 
-> **Muista nämä rajoitukset:**
-> - **Yksi capability host laajuutta kohden.** Toinen samassa laajuudessa palauttaa virheen `409 Conflict`.
-> - **Ei päivityksiä.** Kokoonpanon muuttamiseksi sinun on **poistettava ja luotava uudelleen** capability host.
-> - **Poistaminen on peruuttamatonta.** Capability hostin poistaminen poistaa agenteilta pääsyn tiedostoihin,
->   keskusteluihin ja vektorivarastoihin, joihin se viittasi.
+> **Muistettavat rajoitukset:**
+> - **Yksi capability host laajuutta kohti.** Toinen samalla laajuudella palauttaa virheen `409 Conflict`.
+> - **Ei päivityksiä.** Määrityksen muuttaminen edellyttää, että **poistat ja luot uudelleen** capability hostin.
+> - **Poistaminen on tuhoisaa.** Capability hostin poistaminen poistaa agenteilta pääsyn tiedostoihin,
+>   keskusteluihin ja vektoritietovarastoihin, joihin se osoitti.
 
 ### Varmista toimivuus
 
-Suorita määrityksen jälkeen testikeskustelu ja varmista, että:
+Kun määritys on valmis, käy testikeskustelu ja varmista, että:
 
-- Keskustelut näkyvät palvelussa **Azure Cosmos DB**.
-- Ladatut tiedostot näkyvät palvelussa **Azure Storage -tilissäsi**.
-- Vektoridata näkyy palvelussa **Azure AI Search -indeksissäsi**.
+- Keskustelut näkyvät **Azure Cosmos DB:ssäsi**.
+- Ladatut tiedostot näkyvät **Azure Storage -tililläsi**.
+- Vektoritiedot näkyvät **Azure AI Search -indeksissäsi**.
 
 ---
 
 ## 6. Muistin ja kontekstin hallinta
 
-”Istunnonhallinta” (Hosted Agent -ominaisuus) ja ”missä ketjut tallennetaan” (Capability Host
-koskevat asiat) yhdessä tarjoavat agentillesi **muistin**:
+Istunnonhallinta (on Hosted Agent -ominaisuus) ja missä keskusteluketjut tallennetaan (on Capability Hostin
+tehtävä) yhdistyvät ja tarjoavat agentillesi **muistin**:
 
-- Foundry **keskustelu** sisältää järjestetyt keskustelukohteet. Vaihtoehtoisesti Responses API voi
+- Foundry- **keskustelu** sisältää järjestetyt keskustelukohteet. Vaihtoehtoisesti Responses API voi
   ketjuttaa kutsuja käyttämällä `previous_response_id`, kuten oppitunnin 4 savutesteissä. Tämä ei ole
   sama asia kuin mielivaltaisen prosessitilan tallentaminen tai kaikkien aiempien keskustelujen muistaminen.
-- Perusmäärityksessä **perusmääritys**, ketjun/keskustelutila tallennetaan Microsoftin hallinnoimaan tallennustilaan.
-- Vakioasetuksissa **vakioasetukset**, sama tila tallennetaan pysyvästi palveluun **Azure Cosmos DB -tietokantaasi** palvelun kautta
-  `threadStorageConnections` — näin saat pysyvän, kyseltävän ja omassa hallinnassasi olevan keskusteluhistorian.
+- Perus- **määrityksessä**, keskusteluketjun/keskustelutila sijaitsee Microsoftin hallinnoimassa tallennustilassa.
+- Standardi- **määrityksessä**, sama tila tallennetaan pysyvästi **Azure Cosmos DB:hen** käyttäen
+  `threadStorageConnections` — jolloin saat pysyvän, kyseltävän ja suvereenin keskusteluhistorian.
 
-Oppitunnin 4 **ChatKit-ketju** on erillinen tietue taustajärjestelmän SQLite-tietokannassa. Sen
+Oppitunnin 4 **ChatKit-keskusteluketju** on erillinen tietue taustajärjestelmän SQLite-tietokannassa. Sen
 viimeisimmät kohteet toistetaan seuraavassa pyynnössä. Capability Host ei **siirrä** tietokantaa, jäljitystietoja, MCP-liikennettä tai ulkoisten työkalujen tietoja Cosmos DB:hen. Ota nämä kopiot
-huomioon erikseen säilytys-, käyttöoikeus- ja poistokäytäntöjä suunnitellessasi.
-Suunnittele ne erikseen säilytys-, käyttöoikeus- ja poistokäytäntöjä varten.
+erikseen huomioon säilytys-, käyttöoikeus- ja poistokäytäntöjä suunnitellessasi.
+Pitkäaikainen muisti
 
-**Pitkäaikaismuisti (esiversio).** Keskustelu muistaa yhden keskustelun. Jos haluat muistaa käyttäjän tietoja
-eri keskustelujen välillä, käytä Foundry-muistivarastoa, jota käsitellään oppitunnilla
-[14](../lesson-14-memory-and-skills/README.md).
+**esikatselu (Keskustelu muistaa yhden keskustelun. Jos haluat muistaa käyttäjän tietoja).** eri keskustelujen välillä, käytä Foundry-muistivarastoa, jota käsitellään oppitunnilla
+14
+[Oppitunti 14](../lesson-14-memory-and-skills/README.md).
 
 ---
 
-## 7. Hallinnan ja tietoturvan tarkistuslista
+## 7. Hallinnon ja tietoturvan tarkistuslista
 
-Käytä tätä tarkistuslistaa, kun siirrät isännöidyn agentin prototyypistä tuotantoon:
+Käytä tätä tarkistuslistaa, kun viet isännöidyn agentin prototyypistä tuotantoon:
 
-- [ ] **Dokumentoi agentin tyyppi ja ajonaikaisen ympäristön valinta;** älä ota tuotannossa käyttöön esiversion ajonaikaisia ympäristöjä, kuten
-      Microsoft Copilot -kehystä **(Foundryn esiversiossa)** Foundryssa.
-- [ ] **Valitse perus- tai vakioasetukset** käyttämällä kohdan §4 kysymyksiä ja dokumentoi päätös.
-- [ ] **Tietosuvereniteetti:** määritä tarvittaessa Capability Hosts siten, että keskusteluhistoria
-      (Cosmos DB)tiedostot (Storage)ja vektorit (AI Search) pysyvät tilauksessasi/alueella.
-- [ ] **Yksityinen verkkoyhteys:** valitse tuettu oman virtuaaliverkon määritys perus- tai
-      vakioasetuksille ja tarkista lähtevät riippuvuudet sen sijaan, että olettaisit kaiken työkaluliikenteen pysyvän
+- [ ] **Dokumentoi agentin tyyppi ja suoritusympäristön valinta;** älä ota Foundryssa tuotantokäyttöön esikatseluvaiheen suoritusympäristöjä, kuten
+      Microsoft Copilot -kehikkoa **(esikatselu)** -versiota.
+- [ ] **Valitse perus- tai standardimääritys** käyttämällä kohdan §4 kysymyksiä ja dokumentoi päätös.
+- [ ] **Tietojen suvereniteetti:** jos sitä vaaditaan, määritä Capability Hosts -isännät niin, että keskusteluhistoria
+      (Cosmos DB)tiedostot (Storage)ja vektorit (AI Search) pysyvät tilauksesi/alueella.
+- [ ] **Yksityinen verkotus:** valitse tuettu BYO-virtuaaliverkkomääritys perus- tai
+      standardimääritykselle ja tarkista ulospäin suuntautuvat riippuvuudet sen sijaan, että olettaisit kaiken työkaluliikenteen pysyvän
       verkkosi sisällä.
-- [ ] **RBAC:** myönnä vähimmät tarvittavat käyttöoikeudet. Capability hostien luominen edellyttää **Contributor-roolia** Foundry-tilillä; Azure-resurssien käyttöoikeuksien määrittäminen edellyttää
-      Foundry-tilillä; Azure-resurssien käyttöoikeuksien määrittäminen edellyttää **User Access Administrator -roolia**
-      tai **Owner-roolia**.
-- [ ] **Isännöityjen MCP-työkalujen hallinta:** tarkista kaikki MCP-palvelimet, joita agenttisi voi kutsua, ja määritä
-      **hyväksyntätila** (katso §8). Älä koskaan anna tuotantoagentille pääsyä tarkistamattomaan ulkoiseen työkaluun.
-- [ ] **Havainnoitavuus:** varmista, että jäljitys/telemetria on käytössä (oppitunnilla 3) jotta voit auditoida työkalukutsut.
+- [ ] **RBAC:** myönnä vähimmät tarvittavat käyttöoikeudet. Capability Hostien luomiseen tarvitaan **Contributor** Foundry-tilillä; Azure-resurssien käyttöoikeuksien määrittämiseen tarvitaan
+      User Access Administrator **tai**
+      Owner **-rooli**.
+- [ ] **Isännöityjen MCP-työkalujen hallinta:** tarkista jokainen MCP-palvelin, jota agenttisi voi kutsua, ja määritä sille
+      **hyväksyntätila** (katso kohta §8). Älä koskaan anna tuotantoagentin käyttöön tarkistamatonta ulkoista työkalua.
+- [ ] **Havainnoitavuus:** varmista, että jäljitys/ja telemetria ovat käytössä (oppitunti 3) jotta voit tarkastaa työkalukutsut.
 - [ ] **Kustannukset:** Omat resurssit (Cosmos DB, AI Search ja Storage) laskutetaan *tilauksestasi* —
-      määritä niiden koko ja valvo niitä. Perusasetuksissa tallennustila sisältyy hallinnoituun palveluun.
+      mitoita ja valvo niitä. Perusmäärityksessä tallennus sisältyy hallinnoituun palveluun.
 
 ---
 
 ## 8. Isännöidyt MCP-työkalut ja hyväksyntätyönkulut
 
-Oppitunnin 4 Developer Onboarding Agent käyttää jo **isännöityä MCP-työkalua** —
-[Microsoft Learn MCP -palvelinta](https://learn.microsoft.com/en-us/training/support/mcp) — joka lisättiin näin:
+Oppitunnin 4 kehittäjien perehdytysagentti käyttää jo **isännöityä MCP-työkalua** —
+[Microsoft Learn MCP -palvelinta](https://learn.microsoft.com/en-us/training/support/mcp) — joka lisättiin komennolla:
 
 ```python
 client.get_mcp_tool(
@@ -366,35 +370,35 @@ client.get_mcp_tool(
 )
 ```
 
-Model Context Protocol **Model Context Protocol (MCP)** on avoin standardi, jonka avulla agentti voi löytää ja kutsua
-ulkoisia työkaluja yhdenmukaisen käyttöliittymän kautta. **Isännöityjen MCP-työkalujen** avulla Foundry voi kutsua MCP-palvelinta
-agentin puolesta. Tuotannossa merkityksellisiä hallintakeinoja on kaksi:
+Model Context Protocol eli **Model Context Protocol (MCP)** on avoin standardi, jonka avulla agentti voi löytää ja kutsua
+ulkoisia työkaluja yhdenmukaisen rajapinnan kautta. **Isännöidyt MCP-työkalut** antavat Foundryn kutsua MCP-palvelinta
+agentin puolesta. Tuotantokäytössä kaksi hallintakeinoa ovat tärkeitä:
 
-- **`approval_mode`** — määrittää, onko ihmiskäyttäjän/hyväksyttävä jokainen työkalun kutsu.
-  - `never_require` sopii luotetulle, vain luku -oikeuksilla toimivalle palvelimelle, kuten Microsoft Learnille.
-  - Palvelimille, jotka voivat **kirjoittaa** tai käyttää arkaluonteisia järjestelmiä, vaadi hyväksyntä, jotta kutsu
+- **`approval_mode`** — määrittää, onko ihmiskäyttäjän/hyväksyttävä jokainen työkalukutsu.
+  - `never_require` on kätevä luotetulle, vain luku -käyttöön tarkoitetulle palvelimelle, kuten Microsoft Learnille.
+  - Jos palvelimet voivat **kirjoittaa tietoja** tai käyttää arkaluonteisia järjestelmiä, vaadi hyväksyntä, jotta kutsu
     tarkistetaan ennen sen suorittamista. Tämä on **hyväksyntätyönkulkusi**.
-- **Palvelinten sallittujen luettelo** — yhdistä vain tarkistamiisi ja luotettaviin MCP-palvelimiin. Käsittele MCP-
-  URL-osoitetta kuten mitä tahansa muutakin tuotannon riippuvuutta.
+- **Palvelinten sallittujen luettelo** — yhdistä vain tarkistamiisi ja luottamiisi MCP-palvelimiin. Käsittele MCP
+  URL-osoitetta kuten mitä tahansa muuta tuotantoriippuvuutta.
 
-> **Suunnitteluharjoitus:** muuta käytäntöä paperilla muotoon `always_require`. Missä näyttäisit
+> **Suunnittelutehtävä:** muuta käytäntö paperilla muotoon `always_require`. Missä näyttäisit
 > työkalun nimen ja argumentit, tunnistaisit hyväksyjän ja välittäisit hänen hyväksyntänsä tai hylkäyksensä
-> takaisin agentille? Oppitunnin 4 tekstipohjainen ChatKit-sovitin ei **toteuta** tätä edestakaista kulkua;
-> pelkkä asetuksen muuttaminen ei luo vahvistuskäyttöliittymää.
+> takaisin agentille? Oppitunnin 4 pelkkään tekstiin perustuva ChatKit-sovitin ei **toteuta** tätä edestakaista viestintää;
+> pelkkä lipun vaihtaminen ei luo vahvistuskäyttöliittymää.
 
 ---
 
-## Mitä on validoitu
+## Vahvistettu
 
-Tarkistettu 10. joulukuuta 2026 käyttäen versioita `azd` 1.40.2 ja `azure.ai.agents` 1.3.1 kertakäyttöisessä
-Microsoft Foundry -projektissa oppitunnin 4 agentilla.
+Tarkistettu 10. joulukuuta 2026 käyttäen versiota `azd` 1.40.2 ja versiota `azure.ai.agents` 1.3.1 tilapäistä
+Microsoft Foundry -projektia ja oppitunnin 4 agenttia vasten.
 
 - **Suoritettu käytännössä:** `azd ai agent endpoint show`, `files list`, `monitor`, `sessions stop`, `sessions delete` ja `delete --force`.
-- **Suoritettu käytännössä SDK:n kautta, ei CLI:llä:** luomalla, luettelemalla ja näyttämällä istunnon. Testikoneen sisäänkirjautumisen viive sai vastaavat
+- **Suoritettu käytännössä SDK:n kautta, ei CLI:llä:** istunnon luonti, luetteloiminen ja näyttäminen. Testikoneen kirjautumisviiveet saivat vastaavat
   komennot `azd ai agent sessions create`, `list` ja `show` epäonnistumaan ajoittain, joten
-  tarkkoja komentoja kohdassa [Ota käyttöön isännöity agentti](#operate-a-deployed-hosted-agent) ei
-  ole varmennettu käytännössä näiden kolmen alikomennon osalta (ne ovat kuitenkin CLI-ohjeessa).
-- **Ei suoritettu:** vakioasetuksia Capability Hostien kanssa (kohdissa 3–5), omia tallennusresursseja ja
+  kohdassa [Käyttöönotetun isännöidyn agentin operointi](#operate-a-deployed-hosted-agent) ei ole
+  näiden kolmen alikomennon osalta testattu käytännössä (vaikka ne löytyvät CLI-ohjeesta).
+- **Ei suoritettu:** standardimääritystä Capability Hostien kanssa (kohdissa 3–5), omia tallennusresursseja eikä
   hallinnan tarkistuslistaa. Käsittele näitä osioita suunnitteluohjeina ja tarkista jokainen komento linkitetystä
   Learn-sivusta ennen sen suorittamista omassa ympäristössäsi.
 
@@ -402,50 +406,50 @@ Microsoft Foundry -projektissa oppitunnin 4 agentilla.
 
 ## Käytännön harjoitukset
 
-1. **Luokittele tilanne.** Päätä kunkin seuraavan tilanteen kohdalla, onko kyseessä *perus-* vai *vakio-* asetus, ja perustele valintasi:
+1. **Luokittele tilanne.** Päätä kunkin seuraavan tilanteen kohdalla, onko kyseessä *perus-* vai *standardimääritys* ja perustele päätöksesi:
    (a) hackathon-esittely, (b) terveydenhuollon perehdytysavustaja, joka käsittelee henkilötietoja, (c) sisäinen
-   UKK-botti, (d) pankin agentti, jonka on säilytettävä kaikki tiedot alueen sisällä.
+   UKK-botti, (d) pankin agentti, jonka kaikkien tietojen on pysyttävä alueella.
 2. **Kartoita tallennus.** Luettele oppitunnin 4 agentin kohdalla, mikä capability host -ominaisuus tallentaisi
    sen (a) keskusteluhistorian, (b) ladatut työntekijätiedostot, (c) vektoriupotukset.
-3. **Suunnittele hyväksyntätyönkulku.** Lisää agentille hypoteettinen ”luo Jira-tukipyyntö” -MCP-työkalu.
+3. **Suunnittele hyväksyntätyönkulku.** Lisää agenttiin hypoteettinen Jira-lipun luontiin tarkoitettu MCP-työkalu.
    Mitä `approval_mode` käyttäisit ja miksi?
-4. **Kustannusten välinen kompromissi.** Kirjoita kaksi tai kolme virkettä kustannusvaikutuksista, joita perusasetuksista siirtyminen
-   vakioasetuksiin aiheuttaa paljon liikennettä käsittelevälle agentille.
-5. **Luokittele tilanne: kehoteagentti, kehoteagentti ja Copilot-kehys vai isännöity agentti.**
-   Valitse sopiva vaihtoehto seuraaviin tilanteisiin: (a) UKK, jossa käytetään tuettuja hakutyökaluja, (b) vain esiversiona oleva kokeilu, joka tutkii
-   tiedostoja taitojen ja komentotulkin komentojen avulla, sekä (c) tuotantokäyttöön tarkoitettu perehdytysprosessi, jossa on mukautettu
+4. **Kustannusten ja hyötyjen välinen kompromissi.** Kirjoita kaksi tai kolme virkettä siitä, miten kustannukset muuttuvat, kun siirrytään perusmäärityksestä
+   standardimääritykseen paljon liikennettä käsittelevän agentin kohdalla.
+5. **Luokittele tilanne: kehoteagentti, kehoteagentti + Copilot-kehikko vai isännöity agentti.**
+   Valitse sopiva vaihtoehto tilanteeseen (a) UKK, jossa käytetään tuettuja hakutyökaluja, (b) vain esikatselussa toimiva kokeilu, joka tutkii
+   tiedostoja taitojen ja komentotulkin komentojen avulla, ja (c) tuotantokäyttöön tarkoitettu perehdytyksen työnkulku, jossa on mukautettu
    väliohjelmisto, hyväksynnät ja asiantuntijoille siirrot. Selitä, kuka vastaa orkestroinnista ja miksi
-   Microsoft Copilot -kehys **(Foundryn esiversiossa)** ei sovellu tuotantokäyttöön.
+   Microsoft Copilot -kehikon **(esikatseluversio)** Foundryssa ei sovellu tuotantokäyttöön.
 
 ---
 
 ## Resurssit
 
-- [Vakioasetusten Bicep-malli ja edellytykset](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/41-standard-agent-setup)
-- [Capability Hosts — Microsoft Foundry](https://learn.microsoft.com/azure/foundry/agents/concepts/capability-hosts)
-- [Agentin vakioasetukset (sisäänrakennettu valmius yrityskäyttöön)](https://learn.microsoft.com/azure/foundry/agents/concepts/standard-agent-setup)
+- [Standardimäärityksen Bicep-malli ja edellytykset](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/41-standard-agent-setup)
+- [Capability hostit — Microsoft Foundry](https://learn.microsoft.com/azure/foundry/agents/concepts/capability-hosts)
+- [Agentin standardimääritys (sisäänrakennettu valmius yrityskäyttöön)](https://learn.microsoft.com/azure/foundry/agents/concepts/standard-agent-setup)
 - [Käytä omia resurssejasi](https://learn.microsoft.com/azure/foundry/agents/how-to/use-your-own-resources)
-- [Määritä agenttiympäristösi (perus- ja vakioasetukset)](https://learn.microsoft.com/azure/foundry/agents/environment-setup)
-- [Määritä Foundry Agent Servicen yksityinen verkkoyhteys](https://learn.microsoft.com/azure/foundry/agents/how-to/virtual-networks)
-- [Lisää yhteys projektiisi](https://learn.microsoft.com/azure/foundry/how-to/connections-add)
+- [Agenttiympäristön määrittäminen (perus- vai standardimääritys)](https://learn.microsoft.com/azure/foundry/agents/environment-setup)
+- [Yksityisen verkon määrittäminen Foundry Agent Servicelle](https://learn.microsoft.com/azure/foundry/agents/how-to/virtual-networks)
+- [Yhteyden lisääminen projektiin](https://learn.microsoft.com/azure/foundry/how-to/connections-add)
 - [Microsoft Learn MCP -palvelin](https://learn.microsoft.com/training/support/mcp)
 - [Model Context Protocol](https://modelcontextprotocol.io/)
 - [Foundry Agent Servicen yleiskatsaus](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
 - [Kehoteagentit Foundry Agent Servicessä](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
-- [Käytä Microsoft Copilot -kehystä kehoteagenttien kanssa (esiversio)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
-- [Microsoft Copilot -kehyksen julkistus ja isännöityjen agenttien vikasietoisuus](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
-- [Microsoft Copilot -kehyksen pohjalta toimivat agentit Copilot Studiossa](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
-- [Vertaile Microsoft 365 Copilotin deklaratiivisia ja mukautetun moottorin agentteja](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Microsoft Copilot -kehikon käyttäminen kehoteagenttien kanssa (esikatselu)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Microsoft Copilot -kehikkoa ja isännöityjen agenttien vikasietoisuutta koskeva ilmoitus](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Microsoft Copilot -kehikon avulla toimivat agentit Copilot Studiossa](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Microsoft 365 Copilotin deklaratiivisten ja mukautetun moottorin agenttien vertailu](https://learn.microsoft.com/en-us/plugins/agents-overview)
 - [Microsoft Agent Frameworkin integrointi Foundry Agent Serviceen](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 - [Pitkäkestoisten isännöityjen agenttien vikasietoisuus](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/long-running-agent-resilience)
 - [Foundry Agent Servicen verkkovaihtoehdot](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/networking-options)
-- [Isännöity agentti omassa AKS-klusterissasi (esiversio)](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-own-aks) — katso [oppitunti 8](../lesson-8-hosted-agents-on-aks/README.md)
-- [Kehykset Copilot Studiossa](https://learn.microsoft.com/en-us/microsoft-copilot-studio/harnesses-overview)
-- [Päivitä Microsoft Copilot -kehykseen Copilot Studiossa (esiversio)](https://learn.microsoft.com/en-us/microsoft-copilot-studio/upgrade-to-microsoft-copilot-from-standard-harness)
+- [Isännöity agentti omassa AKS-klusterissasi (esikatselu)](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-own-aks) — katso [Oppitunti 8](../lesson-8-hosted-agents-on-aks/README.md)
+- [Copilot Studion kehikot](https://learn.microsoft.com/en-us/microsoft-copilot-studio/harnesses-overview)
+- [Päivittäminen Microsoft Copilot -kehikkoon Copilot Studiossa (esikatselu)](https://learn.microsoft.com/en-us/microsoft-copilot-studio/upgrade-to-microsoft-copilot-from-standard-harness)
 
 ---
 
-**Siivous:** Jos otit käyttöön erillisen laboratorioympäristön, tarkista sen resurssit ja poista laboratorion
+**Siivous:** Jos otit käyttöön erillisen harjoitusympäristön, tarkista sen resurssit ja poista harjoitusympäristön
 resurssiryhmä, kun olet valmis. Pelkän agentin poistaminen ei lopeta sen omien
 haku-, tietokanta-, tallennus- tai valvontaresurssien laskutusta. Älä poista jaettuja resursseja.
 

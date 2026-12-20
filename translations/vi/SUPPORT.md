@@ -1,17 +1,17 @@
 # Hỗ trợ
 
-## Cách gửi vấn đề và nhận trợ giúp  
+## Cách báo cáo sự cố và nhận trợ giúp
 
 Dự án này sử dụng GitHub Issues để theo dõi lỗi và yêu cầu tính năng. Vui lòng tìm kiếm các
-issue hiện có trước khi tạo issue mới để tránh trùng lặp. Đối với issue mới, hãy gửi lỗi hoặc
-yêu cầu tính năng của bạn dưới dạng Issue mới.
+sự cố hiện có trước khi tạo sự cố mới để tránh trùng lặp. Đối với sự cố mới, hãy gửi lỗi hoặc
+yêu cầu tính năng của bạn dưới dạng một Issue mới.
 
-Để tìm câu trả lời cho các câu hỏi học tập, hãy xem [Nhận trợ giúp](./README.md#getting-help).
-Khi báo cáo lỗi trong mẫu, hãy nêu bài học, lệnh, phiên bản gói và bản đã lược bỏ thông tin nhạy cảm của
-thông báo lỗi. Đừng đăng `.env` tệp, mã thông báo hoặc thông tin xác thực. Hãy báo cáo các vấn đề bảo mật theo
-đúng [chính sách bảo mật](./SECURITY.md), chứ không phải qua một kênh công khai.
+Nếu có câu hỏi về việc học, hãy xem [Nhận trợ giúp](./README.md#getting-help).
+Khi báo cáo lỗi trong ví dụ, hãy cung cấp bài học, lệnh, phiên bản gói và nội dung đã xóa thông tin nhạy cảm của
+thông báo lỗi. Không đăng `.env` tệp, token hoặc thông tin xác thực. Báo cáo các vấn đề bảo mật bằng cách sử dụng
+chính sách [bảo mật](./SECURITY.md), không phải Issue công khai.
 
-## Chính sách Hỗ trợ của Microsoft  
+## Chính sách hỗ trợ của Microsoft
 
 Hỗ trợ cho khóa học này chỉ giới hạn ở các tài nguyên được liệt kê ở trên.
 

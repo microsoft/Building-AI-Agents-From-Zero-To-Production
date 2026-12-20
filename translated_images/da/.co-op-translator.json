@@ -1,32 +1,37 @@
 {
   "agent-architecture.4fd5efa371e77a3c.webp": {
-    "original_hash": "65d19b632542162ac7176db1a2f73fa0",
-    "translation_date": "2026-01-16T09:12:01+00:00",
+    "original_hash": "42128f6eaf8d00ce95b30d4892d2a3cc9893df16c80558b62174f370d4c239d3",
+    "translation_date": "2026-12-20T12:12:36+00:00",
     "source_file": "lesson-1-agent-design/images/agent-architecture.png",
-    "language_code": "da"
+    "language_code": "da",
+    "status": "succeeded"
   },
   "agent-design.07edb7ae37f47803.webp": {
-    "original_hash": "1edd28ea30f0783abd05b0d47416df17",
-    "translation_date": "2026-01-16T09:12:20+00:00",
+    "original_hash": "1ed363c98da84380df8f458aa947897ff0c741273d7d0b4584f29fa97de2f75f",
+    "translation_date": "2026-12-20T12:12:20+00:00",
     "source_file": "lesson-1-agent-design/images/agent-design.png",
-    "language_code": "da"
+    "language_code": "da",
+    "status": "succeeded"
   },
   "repo-thumbnail.083b24afed61b6dd.webp": {
-    "original_hash": "85f3ed57ac6387e2a6eebed0cb45c165",
-    "translation_date": "2026-01-16T09:11:51+00:00",
+    "original_hash": "18fe56a20398dc491782bbe7b9ba3338b1e7e2f0f7749b0ba0e2ab3eca77cbc1",
+    "translation_date": "2026-12-20T12:12:09+00:00",
     "source_file": "images/repo-thumbnail.png",
-    "language_code": "da"
+    "language_code": "da",
+    "status": "succeeded"
   },
   "what-are-ai-agents.47a544a1d03481ab.webp": {
-    "original_hash": "102deca274b5fd082400fc2b59f67c06",
-    "translation_date": "2026-01-16T09:12:12+00:00",
+    "original_hash": "7ffa745811364d2f6e51fdf303235374c0f3a919ed47e0df4b9bf8823d98a887",
+    "translation_date": "2026-12-20T12:12:55+00:00",
     "source_file": "lesson-1-agent-design/images/what-are-ai-agents.png",
-    "language_code": "da"
+    "language_code": "da",
+    "status": "succeeded"
   },
   "what-are-we-building.1ff3b9a752eb8570.webp": {
-    "original_hash": "5da95f9d0d9d160ed49b829013791a77",
-    "translation_date": "2026-01-16T09:12:31+00:00",
+    "original_hash": "f7a130a365e405f9ed84e8495fff1effb24872d08395d90a6f14619f5ae3b00e",
+    "translation_date": "2026-12-20T12:12:45+00:00",
     "source_file": "lesson-1-agent-design/images/what-are-we-building.png",
-    "language_code": "da"
+    "language_code": "da",
+    "status": "succeeded"
   }
 }

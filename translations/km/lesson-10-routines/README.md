@@ -1,74 +1,74 @@
-# មេរៀនទី 10៖ ដំណើរការ agent តាមកាលវិភាគ ឬព្រឹត្តិការណ៍ដោយប្រើ routines (ការមើលជាមុន)
+# មេរៀនទី 10៖ ដំណើរការ agents តាមកាលវិភាគ ឬព្រឹត្តិការណ៍ដោយប្រើ routines (ការមើលជាមុន)
 
-> **ការមើលជាមុន.** Routines និងផ្នែកបន្ថែម `azd ai routine` ស្ថិតក្នុងការមើលជាមុន ហើយអាចមានការផ្លាស់ប្តូរ។ មេរៀននេះត្រូវបានផ្ទៀងផ្ទាត់ធៀបនឹង Microsoft Learn និងសេវាកម្មផ្ទាល់នៅថ្ងៃទី 10 ខែធ្នូ ឆ្នាំ 2026 (`azure.ai.routines` 1.0.0, `azure-ai-projects` 2.11.0).
+> **ការមើលជាមុន.** Routines និងផ្នែកបន្ថែម `azd ai routine` ស្ថិតក្នុងការមើលជាមុន ហើយអាចផ្លាស់ប្តូរបាន។ មេរៀននេះត្រូវបានផ្ទៀងផ្ទាត់ជាមួយ Microsoft Learn និងសេវាកម្មផ្ទាល់នៅថ្ងៃទី 10 ខែធ្នូ ឆ្នាំ 2026 (`azure.ai.routines` 1.0.0, `azure-ai-projects` 2.11.0).
 
-មកដល់ពេលនេះ អ្នកបានចាប់ផ្តើមដំណើរការ agent ទាំងអស់ដោយខ្លួនឯង។ **routine** ប្រាប់ Microsoft Foundry ឱ្យហៅ agent ជំនួសអ្នក នៅពេល trigger មួយដំណើរការ៖ តាមពេលវេលា តាមកាលវិភាគ cron ឬនៅពេលមានព្រឹត្តិការណ៍មកដល់។ ក្នុងមេរៀននេះ អ្នកនឹងបង្កើត agent «សេចក្តីសង្ខេបប្រជុំប្រចាំថ្ងៃ» តូចមួយ ដំណើរការវាតាម routine ម្តងតែមួយ និង routine cron មួយ ពិនិត្យមើលការដំណើរការ ហើយលុបអ្វីៗទាំងអស់ចោល។
+រហូតមកដល់ពេលនេះ អ្នកបានចាប់ផ្តើមការដំណើរការ agent នីមួយៗដោយខ្លួនឯង។ **routine** ប្រាប់ Microsoft Foundry ឱ្យហៅ agent ឱ្យអ្នក នៅពេល trigger ត្រូវបានបាញ់៖ តាមពេលវេលាកំណត់ តាមកាលវិភាគ cron ឬពេលមានព្រឹត្តិការណ៍មកដល់។ ក្នុងមេរៀននេះ អ្នកនឹងបង្កើត agent «សេចក្តីសង្ខេប standup» តូចមួយ ដំណើរការវាតាម routine ម្តងតែមួយ និង routine cron ពិនិត្យមើលការដំណើរការ ហើយលុបអ្វីៗទាំងអស់ចោល។
 
 ## អ្វីដែលបានផ្ទៀងផ្ទាត់
 
 | ផ្នែក | ស្ថានភាព |
 |------|--------|
-| ការធ្វើតេស្តក្រៅបណ្តាញ (`tests/test_routines.py`)៖ ស្គីម៉ា YAML, កម្រិតអប្បបរមារបស់ cron, តក្កវិជ្ជាជំនួយ, ពាក្យបញ្ជា README, គ្មាន identifier | ឆ្លងកាត់ក្នុងមូលដ្ឋាន; CI ដំណើរការតេស្តទាំងនេះលើរាល់ pull request |
-| ការបង្កើត agent និង routines ដោយប្រើ Python SDK; routine ម្តងតែមួយ និង routine `*/5` cron បានដំណើរការ ហើយបញ្ចប់ទាំងពីរ; `enable`, `disable`, `dispatch`, `list`, `delete` | ដំណើរការផ្ទាល់នៅថ្ងៃទី 10 ខែធ្នូ ឆ្នាំ 2026 |
-| `azd ai routine create --file`, `show`, `delete` | ដំណើរការផ្ទាល់។ `list` បានត្រឡប់ «រកមិនឃើញ routines» ទោះបីមាន routines ក៏ដោយ; ប្រើ SDK ដើម្បី `list` (មើល [ការដោះស្រាយបញ្ហា](#troubleshooting)) |
-| ការអានចម្លើយរបស់ agent សម្រាប់ការដំណើរការ routine | **មិនបានផ្ទៀងផ្ទាត់.** កំណត់ត្រាការដំណើរការផ្តល់ `response_id`មួយ ប៉ុន្តែការទាញយកវាពី Responses API បានត្រឡប់ 404 ក្នុងការធ្វើតេស្តរបស់យើង |
-| Trigger ព្រឹត្តិការណ៍ (`github_issue`Teams `custom`) | **មិនបានដំណើរការ.** វាទាមទារការតភ្ជាប់ GitHub ឬ Teams; ពិពណ៌នាដោយយោងតែពី Learn ប៉ុណ្ណោះ |
-| `azd ai routine update`និង `create` ជាមួយ `--trigger/--at/--time-zone` flags | **មិនបានដំណើរការផ្ទាល់** |
+| ការធ្វើតេស្តក្រៅបណ្តាញ (`tests/test_routines.py`): គ្រោងការណ៍ YAML, កម្រិតអប្បបរមា cron, តក្កវិជ្ជាជំនួយ, ពាក្យបញ្ជា README, គ្មាន identifiers | ឆ្លងកាត់នៅលើម៉ាស៊ីនក្នុងតំបន់; CI ដំណើរការការធ្វើតេស្តទាំងនេះរាល់ពេលបង្កើត pull request |
+| ការបង្កើត agent និង routines ដោយប្រើ Python SDK; routine ម្តងតែមួយ និង `*/5` routine cron បានដំណើរការ ហើយបញ្ចប់ទាំងពីរ; `enable`, `disable`, `dispatch`, `list`, `delete` | ដំណើរការផ្ទាល់នៅថ្ងៃទី 10 ខែធ្នូ ឆ្នាំ 2026 |
+| `azd ai routine create --file`, `show`, `delete` | ដំណើរការផ្ទាល់។ `list` បានត្រឡប់ «រកមិនឃើញ routines» ខណៈដែល routines មានស្រាប់; ប្រើ SDK `list` (មើល [ការដោះស្រាយបញ្ហា](#troubleshooting)) |
+| ការអានចម្លើយរបស់ agent សម្រាប់ការដំណើរការ routine | **មិនបានផ្ទៀងផ្ទាត់.** កំណត់ត្រាការដំណើរការផ្តល់ `response_id`, ប៉ុន្តែការទាញយកវាពី Responses API បានត្រឡប់ 404 ក្នុងការធ្វើតេស្តរបស់យើង |
+| Triggers ព្រឹត្តិការណ៍ (`github_issue`, Teams `custom`) | **មិនបានដំណើរការ.** វាត្រូវការការតភ្ជាប់ GitHub ឬ Teams; ពន្យល់អំពីវាដោយផ្អែកតែលើ Learn ប៉ុណ្ណោះ |
+| `azd ai routine update`, និង `create` ជាមួយ `--trigger/--at/--time-zone` flags | **មិនបានដំណើរការផ្ទាល់** |
 
 ## គោលបំណងសិក្សា
 
 - ពន្យល់ថា routine ជាអ្វី និងមិនមែនជាអ្វី។
-- ជ្រើសរើស trigger (ម្តងតែមួយ កើតឡើងវិញ ព្រឹត្តិការណ៍) ហើយគោរពដែនកំណត់របស់វា។
+- ជ្រើសរើស trigger (ម្តងតែមួយ, កើតឡើងដដែលៗ, ព្រឹត្តិការណ៍) ហើយគោរពដែនកំណត់របស់វា។
 - សរសេរ routine ជាឯកសារ YAML ឬបង្កើតវាពីបន្ទាត់ពាក្យបញ្ជា ឬ Python។
-- អានប្រវត្តិការដំណើរការ ផ្អាក routine និង **លុបវា** ដើម្បីឱ្យវាឈប់ចំណាយ tokens។
+- អានប្រវត្តិការដំណើរការ ផ្អាក routine និង **លុបវា** ដើម្បីបញ្ឈប់ការចំណាយ tokens។
 
 ## តម្រូវការជាមុន
 
-- មេរៀនទី 1-2 (prompt agent) ហើយ សម្រាប់ករណីដែលបង្ហោះលើសេវាកម្ម [មេរៀនទី 4](../lesson-4-agentdeployment/README.md) និង [មេរៀនទី 5](../lesson-5-hosted-agents-production/README.md).
+- មេរៀន 1-2 (agent ដែលមាន prompt) ហើយសម្រាប់ករណីដែលបង្ហោះលើ cloud [មេរៀនទី 4](../lesson-4-agentdeployment/README.md) និង [មេរៀនទី 5](../lesson-5-hosted-agents-production/README.md).
 - គម្រោង Microsoft Foundry ដែលមាន `gpt-5.1` deployment នៅក្នុង [តំបន់ដែលគាំទ្រ](https://learn.microsoft.com/azure/foundry/agents/how-to/use-routines) (មិនមែន UK West, Switzerland West, Japan West, UAE North ឬ Norway East).
-- តួនាទី **Foundry User** ឬខ្ពស់ជាងនេះ (នៅក្នុងគម្រោង។) លើគម្រោង។
+- តួនាទី **Foundry User** ឬខ្ពស់ជាងនេះ (ឬខ្ពស់ជាងនេះ) លើគម្រោង។
 - Python 3.12+, Azure CLI (`az login`) និង Azure Developer CLI (`azd`) ដែលមានផ្នែកបន្ថែម routines៖ `azd ext install azure.ai.routines`.
 
-> **ថ្លៃដើម.** routine បន្តដំណើរការម្តងហើយម្តងទៀត ហើយរាល់ការដំណើរការហៅ model រហូតដល់អ្នកលុបវាចោល។ លុប routine ទាំងអស់ដែលអ្នកបានបង្កើត។ ផ្នែក [សម្អាត](#clean-up) គួរតែស្ថិតក្នុងគំនិតអ្នកតាំងពីដំបូង មិនមែនចាំដល់ចុងក្រោយទេ។
+> **ការចំណាយ.** Routine នឹងបន្តដំណើរការរាល់ពេល ហើយការដំណើរការម្តងៗនឹងប្រើ model រហូតដល់អ្នកលុបវា។ សូមលុប routine ទាំងអស់ដែលអ្នកបង្កើត។ ផ្នែក [ការសម្អាត](#clean-up) គួរតែគិតទុកជាមុន មិនមែនចាំដល់ចុងក្រោយទេ។
 
 ## 1. អ្វីទៅជា routine
 
-routine គឺជាច្បាប់ដែលបានរក្សាទុក៖ **trigger មួយ** បូកនឹង **សកម្មភាពមួយ**. នៅពេល trigger ដំណើរការ Foundry ហៅ agent របស់អ្នកជាមួយធាតុបញ្ចូលដែលអ្នកបានរក្សាទុក។ routine មិនមែនជា៖
+Routine គឺជាច្បាប់ដែលបានរក្សាទុក៖ **trigger មួយ** បូកនឹង **សកម្មភាពមួយ**. នៅពេល trigger ដំណើរការ Foundry នឹងហៅ agent របស់អ្នកដោយប្រើ input ដែលអ្នកបានរក្សាទុក។ Routine មិនមែនជា៖
 
 | វាមិនមែនជា | មូលហេតុ |
 |-----------|-----|
-| ការ [A2A](../lesson-7-multi-agent-a2a/README.md) ហៅ | A2A គឺជា agent មួយហៅ agent មួយទៀត ខណៈពេលអ្នករង់ចាំ។ routine មិនមានអ្នកហៅទេ៖ ក្រោយមក វេទិកាជាអ្នកហៅ។ |
-| ការងារ CI ឬ cron នៅលើម៉ាស៊ីនរបស់អ្នក | វាដំណើរការនៅក្នុង Foundry ដោយប្រើអត្តសញ្ញាណរបស់ agent ទោះបីកុំព្យូទ័រយួរដៃរបស់អ្នកបិទក៏ដោយ។ |
-| រង្វិលជុំផ្ទាល់របស់ agent ដែលបានបង្ហោះ | agent ដែលបានបង្ហោះដំណើរការកូដរបស់អ្នកនៅពេលត្រូវបានហៅ។ routine ជាអ្នកសម្រេច *ពេលណា* ត្រូវហៅវា។ ឧបករណ៍រំលឹកដែលមានតែសម្រាប់ hosted agent អនុញ្ញាតឱ្យ agent កំណត់ពេលឱ្យខ្លួនឯងជំនួសវិញ។ |
+| ការហៅ [A2A](../lesson-7-multi-agent-a2a/README.md) ទេ | A2A គឺជា agent មួយហៅ agent មួយទៀត ខណៈពេលអ្នករង់ចាំ។ Routine គ្មានអ្នកហៅទេ៖ ក្រោយមក platform គឺជាអ្នកហៅ។ |
+| ការងារ CI ឬ cron នៅលើម៉ាស៊ីនរបស់អ្នក | វាដំណើរការនៅក្នុង Foundry ដោយប្រើអត្តសញ្ញាណរបស់ agent ទោះបីជាកុំព្យូទ័រយួរដៃរបស់អ្នកបិទក៏ដោយ។ |
+| លូបរបស់ agent ដែលបង្ហោះលើ cloud | Agent ដែលបង្ហោះលើ cloud ដំណើរការកូដរបស់អ្នកនៅពេលមានការហៅ។ Routine សម្រេចថា *ពេលណា* ត្រូវហៅវា។ ឧបករណ៍រំលឹកដែលប្រើបានតែជាមួយ agent ដែលបង្ហោះលើ cloud អនុញ្ញាតឱ្យ agent កំណត់ពេលដោយខ្លួនឯងវិញ។ |
 
-### ប្រភេទ Trigger
+### Triggers
 
-| Trigger `type` | ដំណើរការ | ដែនកំណត់ |
+| Trigger `type` | ពេលដំណើរការ | ដែនកំណត់ |
 |----------------|-------|--------|
-| `schedule` | តាមកន្សោម cron 5 វាល | ចន្លោះពេលដំណើរការយ៉ាងតិច 5 នាទី (សេវាកម្មបដិសេធ `*/2 * * * *`); `time_zone` ត្រូវការ (ឈ្មោះ IANA ឬ Windows) |
-| `timer` | ម្តង នៅពេល ISO 8601 ដែលមាន UTC offset | ដំណើរការម្តង; វាមិនកើតឡើងវិញទេ |
-| `github_issue` | នៅពេល issue ត្រូវបានបើក ឬបិទ | ត្រូវការការតភ្ជាប់ GitHub, ម្ចាស់, ឃ្លាំង និង `issue_event` |
-| `custom` (Teams) | នៅពេលមានសារថ្មីក្នុង channel | ត្រូវការការតភ្ជាប់ Teams និងព័ត៌មានលម្អិត channel |
+| `schedule` | តាមកន្សោម cron 5 វាល | ចន្លោះពេលរត់យ៉ាងតិច 5 នាទី (សេវាកម្មបដិសេធ `*/2 * * * *`); `time_zone` ទាមទារ (ឈ្មោះ IANA ឬ Windows) |
+| `timer` | ម្តង នៅពេលវេលា ISO 8601 ដែលមាន UTC offset | ដំណើរការតែម្តង; វាមិនកើតឡើងដដែលៗទេ |
+| `github_issue` | នៅពេល issue ត្រូវបានបើក ឬបិទ | ត្រូវការការតភ្ជាប់ GitHub, owner, repository និង `issue_event` |
+| `custom` (Teams) | នៅពេលមានសារថ្មីនៅក្នុង channel | ត្រូវការការតភ្ជាប់ Teams និងព័ត៌មានលម្អិតរបស់ channel |
 
-### សកម្មភាព ធាតុបញ្ចូល និងអត្តសញ្ញាណ
+### សកម្មភាព, input និងអត្តសញ្ញាណ
 
-- សកម្មភាពគឺ `invoke_agent_responses_api` (ពិធីការ Responses) ឬ `invoke_agent_invocations_api`. ដាក់ឈ្មោះគោលដៅដោយប្រើតែមួយក្នុងចំណោម `agent_name` ឬ `agent_endpoint_id`. Prompt agent និង hosted agent ដំណើរការបាន; workflow agent មិនដំណើរការទេ។
-- `input` គឺជាអ្វីដែល agent ទទួលបាន។ សម្រាប់ trigger ព្រឹត្តិការណ៍ ទិន្នន័យ payload របស់ព្រឹត្តិការណ៍នឹងជំនួសវា។
-- តាមលំនាំដើម routine ដំណើរការដោយប្រើ **អត្តសញ្ញាណរបស់ agent**. `authorization.identity: creator` ដំណើរការវាជាអ្នក ប៉ុន្តែអ្នកអាចកំណត់វាបានតែនៅពេលបង្កើត routine ប៉ុណ្ណោះ។
-- ការបញ្ជូនដែលបរាជ័យ នឹងត្រូវបានព្យាយាមម្តងទៀត (រហូតដល់ 5 ដង). ការដំណើរការត្រូវបានសម្គាល់ថាបានបញ្ចប់ នៅពេល endpoint របស់ agent ទទួលការហៅដោយស្ថានភាព 2xx មិនមែននៅពេល agent បញ្ចប់ការងាររបស់វាទេ។
+- សកម្មភាពគឺ `invoke_agent_responses_api` (ពិធីការ Responses) ឬ `invoke_agent_invocations_api`. ដាក់ឈ្មោះគោលដៅដោយប្រើតែមួយគត់ក្នុងចំណោម `agent_name` ឬ `agent_endpoint_id`. Agent ប្រភេទ prompt និង hosted ដំណើរការបាន; workflow agents មិនដំណើរការទេ។
+- `input` គឺជាអ្វីដែល agent ទទួលបាន។ សម្រាប់ triggers ព្រឹត្តិការណ៍ payload របស់ព្រឹត្តិការណ៍នឹងជំនួសវា។
+- តាមលំនាំដើម routine ដំណើរការជា **អត្តសញ្ញាណរបស់ agent**. `authorization.identity: creator` ដំណើរការវាជាអ្នក ប៉ុន្តែអ្នកអាចកំណត់វាបានតែនៅពេលបង្កើត routine ប៉ុណ្ណោះ។
+- ការបញ្ជូនដែលបរាជ័យនឹងត្រូវបានព្យាយាមឡើងវិញ (រហូតដល់ 5 ដង). ការដំណើរការមួយត្រូវបានសម្គាល់ថាបានបញ្ចប់ នៅពេល endpoint របស់ agent ទទួលការហៅជាមួយស្ថានភាព 2xx មិនមែននៅពេល agent បញ្ចប់ការងាររបស់វាទេ។
 
 ### ឯកសារ YAML ឬបន្ទាត់ពាក្យបញ្ជា?
 
 | ប្រើ | នៅពេល |
 |-----|------|
-| ឯកសារ YAML (`--file`ឬ `manage_routines.py create FILE`) | អាចពិនិត្យឡើងវិញបាន អាចធ្វើម្តងទៀតបាន និងអាចដាក់ក្នុង source control |
+| ឯកសារ YAML (`--file`, ឬ `manage_routines.py create FILE`) | ងាយពិនិត្យឡើងវិញ ប្រើឡើងវិញបាន និងអាចដាក់ក្នុង source control |
 | Flags (`azd ai routine create --trigger ...`) | ការសាកល្បងរហ័ស |
 
-**ឈ្មោះវាលខុសគ្នាតាមឧបករណ៍.** ឯកសារនៅក្នុង [`routines/`](../../../lesson-10-routines/routines) ប្រើឈ្មោះ camelCase `azd` រំពឹងថានឹងប្រើ (`cronExpression`, `timeZone`, `agentName`). `azd` ត្រូវបានបដិសេធ snake_case នៅក្នុង `--file` ក្នុងការធ្វើតេស្តរបស់យើង។ REST API និង Python SDK ប្រើ snake_case (`cron_expression`)ដូច្នេះ `manage_routines.py` បម្លែងជំនួសអ្នក។
+**ឈ្មោះវាលខុសគ្នាតាមឧបករណ៍.** ឯកសារនៅក្នុង [`routines/`](../../../lesson-10-routines/routines) ប្រើឈ្មោះ camelCase `azd` រំពឹងថានឹងប្រើ (`cronExpression`, `timeZone`, `agentName`). `azd` ត្រូវបានបដិសេធ snake_case នៅក្នុង `--file` ក្នុងការធ្វើតេស្តរបស់យើង។ REST API និង Python SDK ប្រើ snake_case (`cron_expression`), ដូច្នេះ `manage_routines.py` បម្លែងឱ្យអ្នក។
 
 ## 2. បង្កើត agent គោលដៅ
 
-agent គំរូនេះមានតែ instructions ប៉ុណ្ណោះ៖ វាបម្លែងកំណត់ចំណាំមួយចំនួនទៅជាសេចក្តីសង្ខេបប្រជុំប្រចាំថ្ងៃចំនួនបីចំណុច។ កំណត់ endpoint រួចបង្កើតវា។
+Agent គំរូមានតែ instructions ប៉ុណ្ណោះ៖ វាបម្លែងកំណត់ចំណាំពីរបីទៅជាសេចក្តីសង្ខេប standup ដែលមានបីចំណុច។ កំណត់ endpoint រួចបង្កើតវា។
 
 ```powershell
 cd lesson-10-routines
@@ -94,9 +94,9 @@ python standup_agent.py create
 python standup_agent.py ask
 ```
 
-## 3. មើល routine ជាមុនដោយមិនបញ្ជូនវា
+## 3. មើលជាមុននូវ routine ដោយមិនបញ្ជូនវា
 
-`--dry-run` ផ្ទៀងផ្ទាត់ឯកសារ (កម្រិតអប្បបរមារបស់ cron, តំបន់ពេលវេលា, trigger មួយ, វាល agent មួយ) ហើយបង្ហាញ SDK body។ គ្មានអ្វីត្រូវបានបង្កើតទេ។
+`--dry-run` ផ្ទៀងផ្ទាត់ឯកសារ (កម្រិតអប្បបរមា cron, តំបន់ពេលវេលា, trigger មួយ, វាល agent មួយ) ហើយបង្ហាញ SDK body។ គ្មានអ្វីត្រូវបានបង្កើតទេ។
 
 ```powershell
 python manage_routines.py create routines/weekday-digest.yaml --name standup-weekday --dry-run
@@ -106,9 +106,9 @@ python manage_routines.py create routines/weekday-digest.yaml --name standup-wee
 python manage_routines.py create routines/weekday-digest.yaml --name standup-weekday --dry-run
 ```
 
-## 4. ដំណើរការម្តង ក្នុងរយៈពេលប្រាំនាទីពីនេះ
+## 4. ដំណើរការម្តង នៅពេលប្រាំនាទីពីឥឡូវ
 
-`--run-in-minutes` ជំនួសកាលបរិច្ឆេទ placeholder ក្នុងឯកសារដោយ «ឥឡូវនេះបូក N នាទី» ជា UTC។
+`--run-in-minutes` ជំនួសកាលបរិច្ឆេទ placeholder នៅក្នុងឯកសារដោយ «ឥឡូវនេះបូក N នាទី» តាម UTC។
 
 ```powershell
 python manage_routines.py create routines/one-time-digest.yaml --name standup-once --run-in-minutes 5
@@ -122,9 +122,9 @@ python manage_routines.py show standup-once
 python manage_routines.py runs standup-once
 ```
 
-ភ្លាមៗបន្ទាប់ពីបង្កើតរួច `runs` បង្ហាញការដំណើរការមួយរួចហើយ `Running` ក្នុងដំណាក់កាល `queued`. ដំណើរការវាម្តងទៀតបន្ទាប់ពីពេលវេលាកន្លងផុត៖ វាក្លាយជា `Finished` / `completed`ដោយមាន `attempt_source` `timer_delivery`និង `response_id` ព្រមទាំង `task_id`. ក្នុងការធ្វើតេស្តរបស់យើង ការដំណើរការបានបញ្ចប់ប្រហែលមួយវិនាទីបន្ទាប់ពីពេល trigger របស់វា។
+ភ្លាមៗបន្ទាប់ពីបង្កើត `runs` បង្ហាញការដំណើរការមួយរួចហើយ `Running` ក្នុងដំណាក់កាល `queued`. ដំណើរការម្តងទៀតបន្ទាប់ពីដល់ពេល៖ វានឹងក្លាយជា `Finished` / `completed`ដែលមាន `attempt_source` `timer_delivery`, មាន `response_id` និងមាន `task_id`. ក្នុងការធ្វើតេស្តរបស់យើង ការដំណើរការបានបញ្ចប់ប្រហែលមួយវិនាទីបន្ទាប់ពីម៉ោង trigger។
 
-បញ្ជាឱ្យ routine ដំណើរការតាមតម្រូវការដោយប្រើ `dispatch`; ធាតុបញ្ចូលមានសុពលភាពសម្រាប់ការដំណើរការនេះតែមួយប៉ុណ្ណោះ៖
+បាញ់ routine តាមតម្រូវការដោយប្រើ `dispatch`; input អនុវត្តតែចំពោះការដំណើរការនេះប៉ុណ្ណោះ៖
 
 ```powershell
 python manage_routines.py dispatch standup-once --input "Yesterday: tests. Today: docs. Blockers: none."
@@ -136,7 +136,7 @@ python manage_routines.py dispatch standup-once --input "Yesterday: tests. Today
 
 ## 5. ដំណើរការតាមកាលវិភាគ រួចផ្អាកវា
 
-បង្កើត routine សម្រាប់ថ្ងៃធ្វើការ រាយបញ្ជីវា រួចបិទ និងបើកវាឡើងវិញ។ routine ដែលបានបិទ នឹងមិនដំណើរការឡើយ។
+បង្កើត routine សម្រាប់ថ្ងៃធ្វើការ រាយបញ្ជីវា រួចបិទ និងបើកវាវិញ។ Routine ដែលបានបិទមិនដំណើរការទេ។
 
 ```powershell
 python manage_routines.py create routines/weekday-digest.yaml --name standup-weekday
@@ -152,11 +152,11 @@ python manage_routines.py disable standup-weekday
 python manage_routines.py enable standup-weekday
 ```
 
-ឯកសារ `*.disabled.yaml` ទាំងពីរបង្ហាញ routines ដែលបានបង្កើតដោយប្រើ `enabled: false`៖ សេចក្តីសង្ខេបចុងសប្តាហ៍ថ្ងៃសុក្រ និងមួយទៀតដែលប្រើ `authorization.identity: creator`. បង្កើតវាក្នុងស្ថានភាពបិទ អានវាដោយប្រើ `show`ហើយបើកវាតែនៅពេលអ្នកមានបំណងប៉ុណ្ណោះ។
+ឯកសារ `*.disabled.yaml` ទាំងពីរបង្ហាញ routines ដែលបានបង្កើតដោយប្រើ `enabled: false`: សេចក្តីសង្ខេបចុងសប្តាហ៍ថ្ងៃសុក្រ និងមួយទៀតដែលប្រើ `authorization.identity: creator`. បង្កើតវាដោយស្ថានភាពបិទ អានវាដោយប្រើ `show`, ហើយបើកវាតែនៅពេលអ្នកមានបំណងប៉ុណ្ណោះ។
 
-## 6. ធ្វើដូចគ្នាដោយប្រើ `azd`
+## 6. ដំណើរការដូចគ្នាជាមួយ `azd`
 
-`azd` អានឯកសារដូចគ្នា។ ពាក្យបញ្ជាត្រូវការ project endpoint (`-p`ឬ `azd ai project set`) និង session ដែលបានចូលគណនី `az` . នៅលើម៉ាស៊ីនយឺត ការហៅលើកដំបូងអាចបរាជ័យដោយសារកំហុសចូលគណនី រហូតដល់ token របស់ Azure CLI ត្រូវបានរក្សាទុកក្នុង cache; ដំណើរការ `az account get-access-token` ម្តង រួចសាកល្បងម្តងទៀត។
+`azd` អានឯកសារដូចគ្នា។ ពាក្យបញ្ជាត្រូវការគម្រោង endpoint (`-p`, ឬ `azd ai project set`) និង session ដែលបានចូលគណនី `az` . នៅលើម៉ាស៊ីនយឺត ការហៅលើកដំបូងអាចបរាជ័យដោយសារកំហុសចូលគណនី រហូតដល់ Azure CLI token ត្រូវបានរក្សាទុកក្នុង cache; ដំណើរការ `az account get-access-token` ម្តង ហើយព្យាយាមម្តងទៀត។
 
 ```powershell
 azd ai routine create standup-azd --file routines/friday-wrap-up.disabled.yaml
@@ -176,11 +176,11 @@ azd ai routine run list standup-azd --top 5
 azd ai routine dispatch standup-azd --input "Yesterday: demo. Today: retro. Blockers: none."
 ```
 
-Flags សម្រាប់ការសាកល្បងរហ័ស ឧទាហរណ៍ `azd ai routine create NAME --trigger recurring --cron "0 9 * * 1-5" --time-zone UTC --action agent-response --agent-name standup-digest --enabled=false`. ប្រភេទ trigger, ប្រភេទសកម្មភាព និងអត្តសញ្ញាណសម្រាប់ការបញ្ជូន អាចកំណត់បានតែនៅពេលបង្កើតប៉ុណ្ណោះ; `update` ផ្លាស់ប្តូរអ្វីៗដែលនៅសល់។ ដំណើរការ `azd ai routine create --help` ដើម្បីមើលបញ្ជីទាំងមូល។
+Flags សម្រាប់ការសាកល្បងរហ័ស ឧទាហរណ៍ `azd ai routine create NAME --trigger recurring --cron "0 9 * * 1-5" --time-zone UTC --action agent-response --agent-name standup-digest --enabled=false`. ប្រភេទ trigger, ប្រភេទ action និងអត្តសញ្ញាណ dispatch អាចកំណត់បានតែពេលបង្កើតប៉ុណ្ណោះ; `update` ផ្លាស់ប្តូរចំណុចផ្សេងទៀត។ ដំណើរការ `azd ai routine create --help` ដើម្បីមើលបញ្ជីពេញលេញ។
 
 ## សម្អាត
 
-លុប **routines ជាមុន រួចទើបលុប agent**. routine ដែលទុកចោល នឹងបន្តហៅ agent ដែលលែងមាន ឬបន្តចំណាយ tokens ប្រសិនបើវានៅមាន។ ឈ្មោះដែលមិនធ្លាប់ត្រូវបានបង្កើត នឹងរាយការណ៍ថា «រកមិនឃើញ»។
+លុប **routines ជាមុនសិន បន្ទាប់មកលុប agent**. Routine ដែលទុកចោលនឹងបន្តដំណើរការទៅកាន់ agent ដែលលែងមានទៀត ឬបន្តចំណាយ tokens ប្រសិនបើវានៅមាន។ ឈ្មោះដែលមិនធ្លាប់ត្រូវបានបង្កើត នឹងរាយការណ៍ថា «រកមិនឃើញ» ប៉ុណ្ណោះ។
 
 ```powershell
 python manage_routines.py delete standup-once
@@ -198,33 +198,33 @@ python manage_routines.py list
 python standup_agent.py delete
 ```
 
-`list` គួរតែមិនបង្ហាញអ្វីដែលជារបស់អ្នកឡើយ មុនពេលអ្នកលុប agent។
+`list` គួរតែបង្ហាញថាគ្មានអ្វីរបស់អ្នកនៅសល់ មុនពេលអ្នកលុប agent។
 
 ## សាកល្បងផ្នែកក្រៅបណ្តាញ
 
-ពីថត root របស់ repository៖ `python -m unittest discover -v -s tests -p test_routines.py`. វាមិនត្រូវការការចូលប្រើ Azure ទេ។
+ពីថត root របស់ repository៖ `python -m unittest discover -v -s tests -p test_routines.py`. វាមិនត្រូវការសិទ្ធិចូលប្រើ Azure ទេ។
 
 ## ការដោះស្រាយបញ្ហា
 
 | រោគសញ្ញា | មូលហេតុ និងដំណោះស្រាយ |
 |---------|---------------|
 | `must not run more frequently than once every 5 minutes` | ចន្លោះពេល cron តិចជាង 5 នាទី។ ប្រើ `*/5` ឬយូរជាងនេះ។ |
-| `routine property "...cron_expression" is not supported; use "cronExpression"` | អ្នកបានផ្តល់ឱ្យ `azd` ពាក្យបញ្ជា create នូវឯកសារ snake_case . ប្រើ camelCase ឬបង្កើតវាដោយប្រើ `manage_routines.py`. |
-| `azd` បរាជ័យដោយមាន `AzureDeveloperCLICredential: exit status 1` | ការទាញយក token យឺត។ ដំណើរការ `az` ម្តង រួចព្យាយាមម្តងទៀត។ `az account get-access-token` សារថា «រកមិនឃើញ routines» |
-| `azd ai routine list` បានឃើញនៅក្នុង 1.0.0 ខណៈសេវាកម្មមាន routines។ ប្រើ | routine ម្តងតែមួយមិនដំណើរការ `python manage_routines.py list`. |
-| ស្ថិតនៅក្នុងអតីតកាល គ្មាន UTC offset ឬ routine ត្រូវបានបិទ។ | `at` 404 នៅពេលទាញយក |
-| របស់ការដំណើរការ `response_id` | បានឃើញក្នុងការធ្វើតេស្តរបស់យើង; អានកំណត់ត្រាការដំណើរការពី `runs` ជំនួសវិញ។ |
-| កំហុសសិទ្ធិ | អ្នកត្រូវការតួនាទី Foundry User ឬខ្ពស់ជាងនេះនៅក្នុងគម្រោង។ |
+| `routine property "...cron_expression" is not supported; use "cronExpression"` | អ្នកបានផ្តល់ឱ្យពាក្យបញ្ជា `azd` create នូវ snake_case ឯកសារ។ ប្រើ camelCase ឬបង្កើតវាដោយប្រើ `manage_routines.py`. |
+| `azd` បរាជ័យដោយមាន `AzureDeveloperCLICredential: exit status 1` | ការទាញយក token យឺត។ ដំណើរការ `az` ម្តង រួចព្យាយាមម្តងទៀត។ `az account get-access-token` ម្តង រួចព្យាយាមម្តងទៀត។ |
+| `azd ai routine list` បង្ហាញថា «រកមិនឃើញ routines» | បានឃើញនៅក្នុង 1.0.0 ខណៈពេលសេវាកម្មមាន routines។ ប្រើ `python manage_routines.py list`. |
+| Routine ម្តងតែមួយមិនដំណើរការ | `at` ស្ថិតនៅក្នុងអតីតកាល គ្មាន UTC offset ឬ routine ត្រូវបានបិទ។ |
+| 404 នៅពេលទាញយក `response_id` | របស់ការដំណើរការ។ បានឃើញក្នុងការធ្វើតេស្តរបស់យើង; អានកំណត់ត្រាការដំណើរការពី `runs` ជំនួសវិញ។ |
+| កំហុសសិទ្ធិ | អ្នកត្រូវការតួនាទី Foundry User ឬខ្ពស់ជាងនេះលើគម្រោង។ |
 
 ## ជំហានបន្ទាប់
 
-- តាមដានការដំណើរការ routine, ថ្លៃដើម និងការបរាជ័យនៅក្នុង [មេរៀនទី 12៖ ការត្រួតពិនិត្យផលិតកម្ម](../lesson-12-production-monitoring/README.md).
-- ប្រៀបធៀបជាមួយការហៅ agent ទៅ agent នៅក្នុង [មេរៀនទី 7៖ A2A](../lesson-7-multi-agent-a2a/README.md).
+- មើលការដំណើរការ routines ការចំណាយ និងការបរាជ័យក្នុង [មេរៀនទី 12៖ ការតាមដានប្រព័ន្ធសម្រាប់បរិស្ថានផលិតកម្ម](../lesson-12-production-monitoring/README.md).
+- ប្រៀបធៀបជាមួយការហៅពី agent ទៅ agent ក្នុង [មេរៀនទី 7៖ A2A](../lesson-7-multi-agent-a2a/README.md).
 
 ## ប្រភព
 
-- [ដំណើរការ agent ដោយប្រើ routines (Microsoft Learn)](https://learn.microsoft.com/azure/foundry/agents/how-to/use-routines)
-- [ឧបករណ៍រំលឹកសម្រាប់ hosted agent (Microsoft Learn)](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/reminder-tool)
+- [ដំណើរការ agents ដោយប្រើ routines (Microsoft Learn)](https://learn.microsoft.com/azure/foundry/agents/how-to/use-routines)
+- [ឧបករណ៍រំលឹកសម្រាប់ agents ដែលបង្ហោះលើ cloud (Microsoft Learn)](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/reminder-tool)
 
 ---
 

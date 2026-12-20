@@ -1,39 +1,39 @@
 # Lektion 12: Agents in der Produktion überwachen (Tracing, KQL, kontinuierliche Auswertung)
 
 > **Status:** geprüft am 10. Dezember 2026. Serverseitiges Tracing ist allgemein verfügbar; clientseitiges
-> Tracing, kontinuierliche Auswertung und Evaluation Alerts sind **(Vorschau)**. Ausgeführte Schritte
-> für ein aktives Microsoft-Foundry-Projekt sind unter **Validiert**.
+> Tracing, kontinuierliche Auswertung und Evaluation Alerts sind **(Vorschau)**. Die ausgeführten Schritte
+> für **Live-Microsoft-Foundry-Projekt validiert**.
 
-[Lektion 3](../lesson-3-agent-evals/README.md) hat dir beigebracht, einen Agenten vor dem Start auszuwerten und
-die Beobachtbarkeit eingeführt. In dieser Lektion geht es darum, **nach dem Start**: findest du heraus, was echte Benutzer
-erleben, wie schnell und wie teuer das ist und ob die Qualität nachlässt, ohne Protokolle manuell zu lesen.
+[In Lektion 3](../lesson-3-agent-evals/README.md) haben Sie gelernt, einen Agent vor dem Start auszuwerten, und
+die Observability kennengelernt. In dieser Lektion geht es darum, was **nach dem Start**: Sie erfahren, was echte Benutzer
+erleben, wie schnell und kostspielig es ist und ob die Qualität nachlässt – ohne Protokolle manuell lesen zu müssen.
 
-## Das lernst du
+## Das lernen Sie
 
-- Verbinde eine arbeitsbereichsbasierte **Application-Insights** Ressource mit einem Foundry-Projekt, damit bei jedem Agentenlauf Traces erstellt werden.
-- Füge **clientseitiges Tracing** (in der Vorschau) hinzu, damit dein eigener Code und der Agentenlauf dieselbe Trace-ID verwenden.
-- Frage die Telemetriedaten mit **KQL**: ab: aktuelle Ausführungen, Latenzperzentile, Fehlerrate, Tokenverbrauch und Kosten.
-- Füge eine Regel zur **kontinuierlichen Auswertung** (in der Vorschau) hinzu, damit eine Stichprobe aktiver Antworten automatisch bewertet wird, und lies anschließend die Ergebnisse aus.
-- Wisse, was `azd ai agent monitor` bewirkt (nur bei gehosteten Agents) und welche Rolle Warnungen spielen.
+- Eine workspacebasierte **Application Insights** Ressource mit einem Foundry-Projekt verbinden, damit jeder Agentlauf Traces erzeugt.
+- Fügen Sie **clientseitiges Tracing** (Vorschau) hinzu, damit Ihr eigener Code und der Agentlauf dieselbe Trace-ID verwenden.
+- Fragen Sie die Telemetriedaten mit **KQL**: ab: aktuelle Läufe, Latenzperzentile, Fehlerrate, Tokenverbrauch und Kosten.
+- Eine Regel für die **kontinuierliche Auswertung** (Vorschau) anhängen, damit ein Teil der Live-Antworten automatisch bewertet wird, und anschließend die Bewertungen lesen.
+- Wissen, was `azd ai agent monitor` bewirkt (nur für gehostete Agents) gilt und wo Warnungen ins Spiel kommen.
 
 ## Voraussetzungen
 
-- Lektionen 1–3 abgeschlossen; ein Microsoft-Foundry-Projekt mit einer `gpt-5.1` Bereitstellung; `az login` abgeschlossen.
+- Lektion 1 bis 3 abgeschlossen; ein Microsoft-Foundry-Projekt mit einer `gpt-5.1` Bereitstellung; `az login` abgeschlossen.
 - Python 3.12+ und `pip install -r requirements.txt` im Stammverzeichnis des Repositorys sowie
   `pip install -r lesson-12-production-monitoring/requirements.txt`.
 - Berechtigungen zum Erstellen einer Application-Insights-Ressource und eines Log-Analytics-Arbeitsbereichs, **Log Analytics Reader**
-  für diese Ressourcen zum Ausführen von Abfragen und **Foundry User** für die verwaltete Identität des Projekts (erforderlich für Auswertungsregeln).
-- `cp lesson-12-production-monitoring/.env.example lesson-12-production-monitoring/.env` und fülle die Platzhalter aus.
+  dafür zum Ausführen von Abfragen und **Foundry User** für die verwaltete Identität des Projekts (erforderlich für Auswertungsregeln).
+- `cp lesson-12-production-monitoring/.env.example lesson-12-production-monitoring/.env` und die Platzhalter ausfüllen.
 
 ## 1. Application Insights mit dem Projekt verbinden
 
-Erstelle einen Log-Analytics-Arbeitsbereich und eine arbeitsbereichsbasierte Application-Insights-Ressource und verbinde sie anschließend:
-Wähle im Foundry-Portal **Betrieb > Verwaltung** (oder **Erstellen > Agents > Traces**) und **Verbinden** eine
-Application-Insights-Ressource. Serverseitige Traces für Prompt- und gehostete Agents fließen dann automatisch ein;
-du musst keinen Code hinzufügen.
+Erstellen Sie einen Log-Analytics-Arbeitsbereich und eine workspacebasierte Application-Insights-Ressource und verbinden Sie sie anschließend:
+Wählen Sie im Foundry-Portal **Operate > Admin** (oder **Build > Agents > Traces**) und **Connect** eine
+Application-Insights-Ressource aus. Serverseitige Traces für Prompt- und gehostete Agents werden dann automatisch weitergeleitet;
+Sie müssen keinen Code hinzufügen.
 
-Das Portal erledigt dies mit einem Klick. Um es per Skript auszuführen, erstelle die Ressourcen mit `az`und füge dann eine Projekt
-verbindung der Kategorie `AppInsights` (die Verbindung ist in ARM ein untergeordnetes Element des Projekts):
+Im Portal geschieht dies mit einem Klick. Für die Skripterstellung erstellen Sie die Ressourcen mit `az`, und fügen dann eine Projekt
+Verbindung der Kategorie `AppInsights` (hinzu; die Verbindung ist im ARM eine untergeordnete Ressource des Projekts):
 
 ```powershell
 az monitor log-analytics workspace create -g <rg> -n <workspace>
@@ -47,11 +47,11 @@ az monitor app-insights component create -g <rg> -a <app-insights> -l <region> -
 az monitor app-insights component show -g <rg> -a <app-insights> --query connectionString -o tsv
 ```
 
-Lege die Verbindungszeichenfolge in `.env` als `APPLICATIONINSIGHTS_CONNECTION_STRING` und die ARM-ID der Komponente als
-`APPINSIGHTS_RESOURCE_ID`fest. Beim Erstellen der App-Insights-Ressource wird außerdem eine Warnungsregel für *Failure Anomalies* als Smart Detector
-in deiner Ressourcengruppe erstellt; denk daran, sie unter [Bereinigen](#clean-up).
+Legen Sie die Verbindungszeichenfolge in `.env` als `APPLICATIONINSIGHTS_CONNECTION_STRING` und die ARM-ID der Komponente als
+`APPINSIGHTS_RESOURCE_ID`fest. Beim Erstellen der App-Insights-Ressource wird außerdem eine Warnungsregel für den intelligenten Detektor *Failure Anomalies* erstellt
+in Ihrer Ressourcengruppe; denken Sie daran, sie unter [Bereinigen](#clean-up).
 
-## 2. Agent erstellen und Traces ausgeben
+## 2. Den Agent erstellen und Traces ausgeben
 
 ```powershell
 python lesson-12-production-monitoring/demo_agent.py create
@@ -63,16 +63,16 @@ python lesson-12-production-monitoring/demo_agent.py create
 python lesson-12-production-monitoring/enable_tracing.py
 ```
 
-`enable_tracing.py` (clientseitiges Tracing **in der Vorschau**) konfiguriert den Azure-Monitor-Exporter, stellt drei
-Fragen über den Responses-Endpunkt des Projekts und gibt eine **Trace-ID**. Anfragen müssen über den
-Projektendpunkt mit einem `agent_reference`gesendet werden, andernfalls kann die kontinuierliche Auswertung sie nicht sehen.
-Prompts und Antworten werden **nicht** aufgezeichnet, es sei denn, du übergibst `--record-content`; verwende dies nur während der Entwicklung.
-`--entra-auth` exportiert mit deiner Entra-Identität statt mit dem Schlüssel der Verbindungszeichenfolge (nicht live überprüft).
+`enable_tracing.py` (Clientseitiges Tracing, **Vorschau**) konfiguriert den Azure-Monitor-Exporter, stellt drei
+Fragen über den Responses-Endpunkt des Projekts und gibt eine **Trace-ID**. aus. Anfragen müssen über den
+Projektendpunkt mit einem `agent_reference`gesendet werden, andernfalls kann die kontinuierliche Auswertung sie nicht erkennen.
+Prompts und Antworten werden **nicht** aufgezeichnet, sofern Sie nicht `--record-content`übergeben; verwenden Sie das nur in der Entwicklung.
+`--entra-auth` exportiert mit Ihrer Entra-Identität statt mit dem Schlüssel der Verbindungszeichenfolge (nicht live überprüft).
 
-Es dauert einige Minuten, bis die Telemetriedaten in Application Insights angezeigt werden. Warte einmal und führe dann die Abfrage aus. Unmittelbar nach dem
-Verbinden von Application Insights kann es einige Minuten dauern, bis der Dienst beginnt, serverseitige Spans dorthin weiterzuleiten:
-Bei der Live-Prüfung erzeugten die ersten drei direkt nach dem Verbinden gesendeten Ausführungen nur clientseitige Spans, während
-später gesendete Ausführungen beide erzeugten. Wenn die serverseitigen Spans fehlen, sende nach kurzer Wartezeit weitere Fragen.
+Es dauert einige Minuten, bis Telemetriedaten in Application Insights erscheinen. Warten Sie einmal und führen Sie dann die Abfrage aus. Unmittelbar nach dem
+Verbinden von Application Insights kann es einige Minuten dauern, bis der Dienst serverseitige Spans dorthin weiterleitet:
+Bei der Live-Prüfung erzeugten die ersten drei direkt nach dem Verbinden gesendeten Läufe nur clientseitige Spans, während
+später gesendete Läufe beide Arten erzeugten. Wenn die serverseitigen Spans fehlen, senden Sie nach kurzer Wartezeit weitere Fragen.
 
 ## 3. Telemetriedaten mit KQL abfragen
 
@@ -94,27 +94,27 @@ python lesson-12-production-monitoring/query_traces.py tokens --hours 168 --inpu
 python lesson-12-production-monitoring/query_traces.py volume --hours 168
 ```
 
-Die oben genannten Preise sind Platzhalter; verwende die aktuellen Angaben auf der Foundry-Preisseite.
+Die oben genannten Preise sind Platzhalter; verwenden Sie die aktuellen Angaben auf der Foundry-Preisseite.
 Agent-Spans werden in der Tabelle `dependencies` gespeichert. Die von den Abfragen verwendeten Felder wurden alle in einem Live-Lauf beobachtet:
 
 | Feld in `customDimensions` | Bedeutung |
 |---|---|
 | `gen_ai.operation.name` | `invoke_agent`, `chat`, `execute_tool`, `create_conversation` |
 | `gen_ai.agent.name`, `gen_ai.agent.version` | Welcher Agent und welche Version den Span erzeugt haben |
-| `gen_ai.request.model`, `gen_ai.response.model` | Angefordertes und antwortendes Modell (die Antwort enthält ein Datumsuffix) |
-| `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` | Token pro Modellaufruf, bei `chat` Spans |
-| `gen_ai.conversation.id`, `gen_ai.response.id` | Eine Trace mit einer Unterhaltung oder einer Antwort verknüpfen |
+| `gen_ai.request.model`, `gen_ai.response.model` | Angefordertes und tatsächlich antwortendes Modell (die Antwort enthält ein Datumssuffix) |
+| `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` | Tokens pro Modellaufruf, in `chat` Spans |
+| `gen_ai.conversation.id`, `gen_ai.response.id` | Einen Trace einer Unterhaltung oder Antwort zuordnen |
 
-Zwei Dinge überraschen viele:
+Zwei Dinge überraschen oft:
 
-- **Jeder Lauf erscheint zweimal.** Der Dienst gibt `invoke_agent <name>:<version>` aus, und beim clientseitigen Tracing gibt
-  dein Prozess `invoke_agent <name>`aus. Der Dienst-Span hat `gen_ai.agent.version`; die Abfragen zu Ausführungen, Volumen und
-  Fehlern behalten nur diesen Span bei, damit jeder Lauf nur einmal gezählt wird.
-- **Modellnamen enthalten ein Datumsuffix** (zum Beispiel `gpt-5.1-2025-11-13`), gruppiere also nach Modell und nicht nach Bereitstellungsname.
+- **Jeder Lauf erscheint zweimal..** Der Dienst gibt `invoke_agent <name>:<version>` aus und bei clientseitigem Tracing gibt
+  Ihr Prozess `invoke_agent <name>`aus. Der Dienst-Span hat `gen_ai.agent.version`; in den Abfragen zu Läufen, Volumen und
+  Fehlern wird nur dieser berücksichtigt, damit jeder Lauf einmal gezählt wird.
+- **Modellnamen enthalten ein Datumssuffix** (zum Beispiel `gpt-5.1-2025-11-13`), gruppieren Sie also nach Modell und nicht nach Bereitstellungsnamen.
 
-Im Live-Lauf beobachtet (3 Fragen): `chat` p50 etwa 1,7 s, Dienst `invoke_agent` p50 etwa 2,5 s und
-266 Eingabe- plus 505 Ausgabetoken. Die Fehlerabfrage lieferte keine Zeilen, weil nichts fehlgeschlagen ist. Abfragen zu Tool-Aufruf-
-fehlern (`execute_tool`) werden auf dieselbe Weise erstellt, wurden aber **nicht live überprüft**: der Demo-Agent hat keine Tools.
+Im Live-Lauf beobachtet: (3 Fragen): `chat` p50 etwa 1,7 s, Dienst `invoke_agent` p50 etwa 2,5 s und
+266 Eingabe- plus 505 Ausgabetokens. Die Fehlerabfrage lieferte keine Zeilen, da nichts fehlgeschlagen ist. Abfragen zu Tool-Aufruf
+fehlern (`execute_tool`) werden auf dieselbe Weise geschrieben, waren aber **nicht live überprüft**: der Demo-Agent hat keine Tools.
 
 ## 4. Live-Traffic mit kontinuierlicher Auswertung bewerten (Vorschau)
 
@@ -138,24 +138,24 @@ python lesson-12-production-monitoring/create_evaluation_rule.py pause continuou
 python lesson-12-production-monitoring/create_evaluation_rule.py resume continuous
 ```
 
-Die Regel wird für `responseCompleted`ausgelöst, entnimmt einen Prozentsatz der Antworten als Stichprobe (`--sampling-rate`) und begrenzt die Kosten mit
-`--max-hourly-runs` (der Dienststandardwert beträgt 100 Ausführungen pro Stunde). Jede Antwort in der Stichprobe wird zu einem Auswertungs
-lauf, der von den Auswertern bewertet wird (Standard: Relevanz, Aufgabenerfüllung, Gewalt). Verwende im echten
-Datenverkehr eine niedrige Stichprobenrate. Eine `scheduled` Variante (`--interval-hours`, `--max-traces`) bewertet aktuelle Traces nach einem Zeitplan; sie ist
-**in der Vorschau** und wurde **nicht live überprüft**.
+Die Regel wird ausgelöst für `responseCompleted`, beprobt einen Prozentsatz der Antworten (`--sampling-rate`) und begrenzt die Kosten mit
+`--max-hourly-runs` (der Servicestandardwert beträgt 100 Läufe pro Stunde). Jede beprobte Antwort wird zu einem Auswertungs
+lauf, der von den Auswertern bewertet wird (Standard: Relevanz, Aufgabenbefolgung, Gewalt). Verwenden Sie im echten
+Traffic eine niedrige Stichprobenrate. Eine `scheduled` Variante (`--interval-hours`, `--max-traces`) bewertet aktuelle Traces nach Zeitplan; sie ist
+**eine Vorschau** und wurde **nicht live überprüft**.
 
-Live-Ergebnis: Drei Antworten führten zu drei abgeschlossenen Ausführungen. Die themenfremde Anfrage, die der Agent richtigerweise
-ablehnte, erhielt für Relevanz die Bewertung 1,0 und unterschritt diesen Schwellenwert. Das erinnert daran, Fehler erst zu prüfen, bevor du
-darauf reagierst: Eine Ablehnung kann das richtige Verhalten sein.
+Live-Ergebnis: Drei Antworten ergaben drei abgeschlossene Läufe. Die themenfremde Anfrage, die der Agent korrekt
+ablehnte, erhielt bei der Relevanz eine Bewertung von 1,0 und unterschritt diesen Schwellenwert. Das erinnert daran, Fehler zu lesen, bevor Sie
+darauf reagieren: Eine Ablehnung kann das richtige Verhalten sein.
 
-**Welche API?** Der Kurs verwendet `openai_client.evals.create` plus `project_client.evaluation_rules.create_or_update`
-weil dies derzeit auf der Learn-Seite zur kontinuierlichen Auswertung dokumentiert ist. Das OpenAI SDK gibt eine Meldung aus,
-`DeprecationWarning` dass die Evals API veraltet ist; Learn erwähnt sie jedoch nicht. Prüfe die Seite erneut,
-bevor du darauf aufbaust; diese Lektion rät nicht über einen Ersatz.
+**Welche API??** Der Kurs verwendet `openai_client.evals.create` plus `project_client.evaluation_rules.create_or_update`
+, denn das wird derzeit auf der Learn-Seite zur kontinuierlichen Auswertung dokumentiert. Das OpenAI SDK gibt eine Meldung aus,
+`DeprecationWarning` dass die Evals API veraltet ist, und Learn erwähnt sie nicht. Prüfen Sie die Seite erneut,
+bevor Sie darauf aufbauen; diese Lektion spekuliert nicht über einen Ersatz.
 
 ## 5. Live-Protokolle mit `azd ai agent monitor`
 
-Für einen **gehosteten** Agenten (in den Lektionen 4, 5 und 8) kannst du Containerprotokolle streamen:
+Für einen **gehosteten** Agenten (aus Lektion 4, 5 und 8) können Sie Containerprotokolle streamen:
 
 ```powershell
 azd ai agent monitor --follow --tail 100 --type console
@@ -167,32 +167,32 @@ azd ai agent monitor --follow --tail 100 --type console
 azd ai agent monitor --session-id <session-id> --utc --raw
 ```
 
-Das funktioniert nicht für den Prompt-Agenten in dieser Lektion. Die Flags wurden mit `azd ai agent monitor
+Für den Prompt-Agenten in dieser Lektion funktioniert es nicht. Die Flags wurden mit `azd ai agent monitor
 --help` (azd agents 1.3.1) überprüft, aber der Befehl wurde **nicht live überprüft**.
 
 ## 6. Warnungen und Dashboard (Wie geht es weiter?)
 
-Nicht live überprüft, außer dass beim Erstellen von Application Insights auch eine Warnungsregel für *Failure Anomalies* erstellt wird.
-Die Registerkarte **Erstellen > Agents > Überwachen** in Foundry zeigt wiederkehrende Auswertungen und geplantes Red Teaming (in der Vorschau)
-sowie Evaluation Alerts (in der Vorschau). Azure-Monitor-Warnungsregeln auf Basis eigener KQL-Abfragen, (zum Beispiel eine Fehlerrate über
-einem Schwellenwert,) sind der nächste Schritt; erstelle sie anhand der Abfragen unter `kql_queries.py`.
+Nicht live überprüft, außer dass beim Erstellen von Application Insights auch eine Warnungsregel *Failure Anomalies* erstellt wird.
+Die Registerkarte **Build > Agents > Monitor** in Foundry zeigt wiederkehrende Auswertungen und geplantes Red Teaming (Vorschau)
+sowie Evaluation Alerts (Vorschau). Azure-Monitor-Warnungsregeln auf Basis eigener KQL-Abfragen, (zum Beispiel eine Fehlerrate über
+einem Schwellenwert,) sind der nächste Schritt; erstellen Sie sie anhand der Abfragen unter `kql_queries.py`.
 
-## Validiert
+## Was wurde validiert?
 
 Validiert am 10. Dezember 2026 mit azd agents 1.3.1, azure-ai-projects 2.11.0,
-azure-monitor-opentelemetry 1.8.12, azure-monitor-query 2.0.0 und openai 3.63.0 für ein aktives Projekt:
-Erstellen der Ressourcen, der Projektverbindung, `demo_agent.py create`, `enable_tracing.py`,
-`query_traces.py` (`runs`, `volume` und `errors` mit dem abschließenden Filter auf `gen_ai.agent.version`, geprüft
-anhand einer Rohzählung beider Span-Arten; `trace`, `latency` und `tokens` bei einem früheren Lauf),
-`create_evaluation_rule.py` (Auswerter, continuous, list, results, pause, resume, delete) und Bereinigung.
+azure-monitor-opentelemetry 1.8.12, azure-monitor-query 2.0.0 und openai 3.63.0 anhand eines Live-Projekts:
+Erstellung der Ressourcen, der Projektverbindung, `demo_agent.py create`, `enable_tracing.py`,
+`query_traces.py` (`runs`, `volume` und `errors` mit dem abschließenden Filter auf `gen_ai.agent.version`, überprüft
+anhand einer Rohzählung beider Span-Arten; `trace`, `latency` und `tokens` in einem früheren Lauf),
+`create_evaluation_rule.py` (evaluators, continuous, list, results, pause, resume, delete) sowie Bereinigung.
 Die `errors` Abfrage lieferte keine Zeilen, da nichts fehlgeschlagen ist; der Fehlerpfad wurde daher nicht live getestet.
-**Nicht live überprüft:** die geplante Regel, `--entra-auth`, `--record-content`, `azd ai agent monitor`,
-Abfragen zu Fehlern bei Tool-Aufrufen, Warnungsregeln und Portalansichten. Die Offline-Tests in
+**Nicht live überprüft::** die geplante Regel, `--entra-auth`, `--record-content`, `azd ai agent monitor`,
+Abfragen zu Tool-Aufruffehlern, Warnungsregeln und Portalansichten. Die Offline-Tests in
 `tests/test_production_monitoring.py` benötigen keine Netzwerkverbindung.
 
 ## Bereinigen
 
-Lösche die Elemente in dieser Reihenfolge. Zuerst geplante Regeln, damit sie keine Kosten mehr verursachen:
+Löschen Sie in dieser Reihenfolge. Zuerst die geplanten Regeln, damit keine weiteren Kosten anfallen:
 
 ```powershell
 python lesson-12-production-monitoring/create_evaluation_rule.py delete continuous
@@ -216,13 +216,13 @@ az monitor log-analytics workspace delete -g <rg> -n <workspace> --yes --force t
 
 | Symptom | Lösung |
 |---|---|
-| Abfragen liefern keine Zeilen | Warte nach dem Lauf einige Minuten; überprüfe das Zeitfenster und `MONITORED_AGENT_NAME`. |
-| `Failed to invoke the Azure CLI` | Langsamer Rechner; setze `AZURE_CLI_TOKEN_TIMEOUT=600`. |
-| Auswertungen enden mit Fehlerstatus | Rufe den Agenten über den Responses-Endpunkt des Projekts mit einem `agent_reference`. |
-| Auswertungsregel wird verweigert | Weise der verwalteten Identität des Projekts die Rolle **Foundry User** für die Foundry-Ressource zu. |
-| Abfrage ist unzulässig | Füge **Log Analytics Reader** (und Privileged Monitoring Data Reader für geschützte Tabellen hinzu). |
-| HTTP 429 von der Abfrage-API | Der Hilfsmechanismus wartet und versucht es erneut; verkleinere das Zeitfenster. |
-| Anzahlen scheinen verdoppelt | Du zählst client- und serverseitige Spans; filtere nach `gen_ai.agent.version`. |
+| Abfragen liefern keine Zeilen | Warten Sie nach dem Lauf einige Minuten; prüfen Sie den Zeitraum und `MONITORED_AGENT_NAME`. |
+| `Failed to invoke the Azure CLI` | Auf langsamem Rechner: festlegen `AZURE_CLI_TOKEN_TIMEOUT=600`. |
+| Auswertungsläufe enden mit Fehler | Rufen Sie den Agenten über den Responses-Endpunkt des Projekts mit einem `agent_reference`. |
+| Auswertungsregel wird verweigert | Weisen Sie der verwalteten Identität des Projekts die Rolle **Foundry User** für die Foundry-Ressource zu. |
+| Abfrage ist unzulässig | Fügen Sie **Log Analytics Reader** (und Privileged Monitoring Data Reader für geschützte Tabellen hinzu). |
+| HTTP 429 von der Abfrage-API | Der Helfer wartet mit exponentiellem Backoff und versucht es erneut; verkleinern Sie den Zeitraum. |
+| Zählwerte sind doppelt so hoch | Sie zählen client- und serverseitige Spans; filtern Sie nach `gen_ai.agent.version`. |
 
 ## Quellen
 
@@ -233,9 +233,9 @@ az monitor log-analytics workspace delete -g <rg> -n <workspace> --yes --force t
 
 ## Nächste Schritte
 
-- Verwende diese Signale, um den Agenten in [Lektion 9](../../../lesson-9-agent-optimizer).
-- zu verbessern. Mache Auswertungen zur Freigabevoraussetzung und veröffentliche sicher in [Lektion 13](../../../lesson-13-agent-cicd).
-- Plane wiederkehrende oder ereignisgesteuerte Ausführungen mit [Lektion 10: Routinen](../lesson-10-routines/README.md) (Vorschau).
+- Verwenden Sie diese Signale, um den Agenten in [Lektion 9](../../../lesson-9-agent-optimizer).
+- zu verbessern. Machen Sie Releases von Auswertungen abhängig und stellen Sie sie sicher mit [Lektion 13](../../../lesson-13-agent-cicd).
+- Planen Sie wiederkehrende oder ereignisgesteuerte Läufe mit [Lektion 10: Routinen](../lesson-10-routines/README.md) (Vorschau).
 
 ---
 

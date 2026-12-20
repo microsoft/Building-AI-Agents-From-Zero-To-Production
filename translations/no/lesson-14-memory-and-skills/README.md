@@ -1,30 +1,30 @@
 # Leksjon 14: Langtidsminne og gjenbrukbare ferdigheter for Foundry-agenter (forhåndsversjon)
 
-> **Status: forhåndsversjon. Learn kontrollert 10. desember 2026.** Minnelagre, minnesøkeverktøyet, Foundry
-> ferdigheter og Microsoft Copilot-harnessen er alle funksjoner i forhåndsversjon. Navn, grenser og regioner kan
+> **Status: forhåndsversjon. Learn sist kontrollert 10. desember 2026.** Minnelagre, minnesøkeverktøyet, Foundry
+> ferdigheter og Microsoft Copilot-harnessen er alle forhåndsversjonsfunksjoner. Navn, grenser og regioner kan
 > endres. Se [Tilleggsvilkår for bruk av Microsoft Azure-forhåndsversjoner](https://azure.microsoft.com/support/legal/preview-supplemental-terms/).
 
-## Dette lærer du
+## Dette skal du lære
 
 - Hvordan et **minnelager** bevarer fakta om en bruker på tvers av samtaler, og hvordan dette skiller seg fra
   samtalelagringen i [leksjon 5](../lesson-5-hosted-agents-production/README.md).
-- Hvordan du avgrenser minne per bruker, knytter det til en agent med minnesøkeverktøyet og sletter en
+- Hvordan avgrense minne per bruker, knytte det til en agent med minnesøkeverktøyet og slette en
   brukers minner.
-- Hvordan du oppretter en **ferdighet** (en versjonert `SKILL.md` pakke), publiserer versjon 2 og knytter en låst
+- Hvordan opprette en **ferdighet** (en versjonert `SKILL.md` pakke), publisere versjon 2 og knytte en fastlåst
   versjon til en agent.
 - Hvordan ferdigheter skiller seg fra verktøyene og MCP-serverne du styrte i [leksjon 6](../lesson-6-toolbox/README.md).
 
 ## Forutsetninger
 
-| Krav | Detalj |
+| Krav | Detaljer |
 |------|--------|
-| Foundry-prosjekt | Microsoft Foundry-prosjekt i en region som støtter minne (og Copilot-harnessen for trinnet der ferdigheten knyttes til). Se Learn-sidene i [Kilder](#sources). |
+| Foundry-prosjekt | Microsoft Foundry-prosjekt i en region som støtter minne (og Copilot-harnessen for trinnet der ferdigheten knyttes til). Sjekk Learn-sidene under [Kilder](#sources). |
 | Rolle | Foundry User på prosjektet |
 | Chatmodell | En `gpt-5.1` distribusjon (`FOUNDRY_MODEL`) |
-| Innebyggingsmodell | En innebyggingsdistribusjon i samme prosjekt (`MEMORY_EMBEDDING_MODEL`). Learn-eksemplet bruker `text-embedding-3-small`. Sjekk modellens avviklingsplan før du velger. |
-| Verktøy | Python 3.12+, Azure CLI er logget på (`az login`), `azd` 1.40.2 eller nyere med utvidelsen `azure.ai.skills` 1.0.1 |
+| Innebyggingsmodell | En innebyggingsdistribusjon i samme prosjekt (`MEMORY_EMBEDDING_MODEL`). Learn-eksemplet bruker `text-embedding-3-small`. Sjekk modellens pensjoneringsplan før du velger. |
+| Verktøy | Python 3.12+, Azure CLI innlogget (`az login`), `azd` 1.40.2 eller nyere med utvidelsen `azure.ai.skills` 1.0.1 |
 | Pakker | `pip install -r requirements.txt` (bruker `azure-ai-projects` 2.11.0) |
-| Kostnad | Innebyggingsdistribusjonen, modellkallene og minneuttrekket faktureres. Hold kapasiteten lav, og rydd opp til slutt. |
+| Kostnader | Innebyggingsdistribusjonen, modellkall og minneuttrekk faktureres. Hold kapasiteten liten, og rydd opp til slutt. |
 
 ## 1. Begreper
 
@@ -32,24 +32,24 @@
 
 | | Samtalelagring (leksjon 5) | Minnelager (denne leksjonen, forhåndsversjon) | Historikk du lagrer selv |
 |---|---|---|---|
-| Inneholder | Hver tur i én samtale | Utdragne brukerfakta, sammendrag og innlærte instruksjoner | Det du utformer |
-| Levetid | Én samtale | På tvers av samtaler, nøkkel etter en `scope` | Til du sletter det |
+| Inneholder | Hver tur i én samtale | Utledede brukerfakta, sammendrag og innlærte instruksjoner | Det du selv utformer |
+| Levetid | Én samtale | På tvers av samtaler, identifisert med en `scope` | Til du sletter det |
 | Uttrekk | Ingen (avspilling) | Utføres automatisk av en chatmodell, og bygges deretter inn for søk | Du skriver det |
-| Krever | En samtale-ID | Chatmodell, innebyggingsmodell, et omfang per bruker | En database og hentekode |
+| Krever | En samtale-ID | Chatmodell, innebyggingsmodell og et omfang per bruker | En database og hentekode |
 | Sletting | Slett samtalen | `delete_scope` for én bruker, eller slett lageret | Koden din |
 
-Bruk minne til fakta agenten *har lært* om en person. Bruk Foundry IQ eller AI Search for utvalgt
-bedriftskunnskap, og filsøk for brukerens egne dokumenter.
+Bruk minne til fakta agenten *har lært* om en person. Bruk Foundry IQ eller AI Search for kuratert
+bedriftskunnskap og filsøk for brukerens egne dokumenter.
 
 ### Ferdigheter kontra verktøy kontra MCP
 
 | | Verktøy eller MCP-server ([leksjon 6](../lesson-6-toolbox/README.md)) | Ferdighet (denne leksjonen, forhåndsversjon) |
 |---|---|---|
-| Hva det er | Et kallbart endepunkt som *utfører* noe | En mappe med en `SKILL.md` som forteller modellen *hvordan* den skal gjøre noe |
+| Hva det er | Et kallbart endepunkt som *utfører* noe | En mappe med en `SKILL.md` som forteller modellen *hvordan* den skal utføre noe |
 | Versjonering | Verktøykasseversjoner | Uforanderlige ferdighetsversjoner pluss en flyttbar standardversjon |
 | Kjører kode | Ja, på serveren | Nei, det er instruksjoner (pluss valgfrie referansefiler) |
 
-En ferdighet kan låses til en promptagent som bruker Microsoft Copilot-harnessen (forhåndsversjon), knyttes til
+En ferdighet kan festes til en prompagent som bruker Microsoft Copilot-harnessen (forhåndsversjon), knyttes til
 en verktøykasse eller lastes ned til et agentprosjekt.
 
 ## 2. Minne
@@ -58,7 +58,7 @@ en verktøykasse eller lastes ned til et agentprosjekt.
 
 Et minnelager trenger en innebyggingsdistribusjon. Opprett en i Foundry-kontoen din (distribusjoner finnes på
 kontoen, ikke abonnementet). Kapasitet 1 er nok for denne leksjonen. Hvis `Standard` ikke tilbys
-i regionen din, bruker du `GlobalStandard`.
+i regionen din, bruk `GlobalStandard`.
 
 **PowerShell**
 
@@ -80,7 +80,7 @@ az cognitiveservices account deployment create \
 
 ### Angi miljøet
 
-Kopier `.env.example`, fyll inn verdiene og eksporter dem. Eksempel for én økt:
+Kopier `.env.example`, fyll det ut og eksporter det. Eksempel for én økt:
 
 **PowerShell**
 
@@ -102,7 +102,7 @@ export MEMORY_STORE_NAME="lesson14-memory"
 export MEMORY_AGENT_NAME="lesson14-memory-agent"
 ```
 
-### Opprett lageret og agenten, og kjør deretter demoen
+### Opprett lageret og agenten, og kjør deretter demonstrasjonen
 
 ```text
 python memory_agent.py setup
@@ -110,18 +110,18 @@ python memory_agent.py demo
 ```
 
 `setup` oppretter minnelageret (`MemoryStoreDefaultDefinition` med chat- og innebyggingsmodellene dine,
-med brukerprofil og chattsammendrag aktivert) og en promptagent med `MemorySearchPreviewTool`. Verktøyets
-omfang er `{{$userId}}`, som Foundry fyller ut fra `x-memory-user-id` overskriften du sender med hvert kall.
+med brukerprofil og chatsammendrag aktivert) og en prompagent med `MemorySearchPreviewTool`. Verktøyets
+omfang er `{{$userId}}`, som Foundry fyller ut fra `x-memory-user-id` -headeren du sender med hvert kall.
 
 `demo` kjører tre samtaler:
 
 1. Alice sier at hun er vegetarianer, liker mørkbrent kaffe og jobber med Python.
-2. Skriptet venter **én gang** (standard 70 s) fordi uttrekket er asynkront og forsinkes av
+2. Skriptet venter **én gang** (70 sekunder som standard) fordi uttrekket er asynkront og forsinkes ved hjelp av
    `update_delay`.
 3. En helt ny samtale for Alice spør hva hun bør bestille. Agenten husker faktaene hennes.
 4. En ny samtale for Bob stiller det samme spørsmålet. Agenten vet ingenting om ham.
 
-Observert utdata (forkortet):
+Observerte resultater (forkortet):
 
 ```text
 Session 2 (alice, new conversation):
@@ -144,27 +144,27 @@ Deleted all memories for alice
 0 memories for alice
 ```
 
-De fem elementene omfattet profilfakta, et samtalesammendrag og to *prosedyrerelaterte* elementer (innlærte
+De fem elementene inkluderte profilfakta, et chatsammendrag og to *prosedyrerelaterte* elementer (innlærte
 instruksjoner). Prosedyreminne er aktivert som standard, så forvent mer enn faktaene du skrev inn.
 
 ### Personvern og sikkerhet
 
-- Minnelagrene inneholder personopplysninger. Fortell brukerne hva som lagres, og gi dem en måte å slette det på
+- Minnelagre inneholder personopplysninger. Fortell brukerne hva som lagres, og gi dem en måte å slette det på
   (`delete_scope` per bruker; sletting av lageret kan ikke angres).
-- Bruk `user_profile_details` for å utelate sensitive data, og `default_ttl_seconds` (angitt ved opprettelse)
+- Bruk `user_profile_details` for å utelate sensitive data, og `default_ttl_seconds` (angis ved opprettelse)
   for automatisk utløp.
-- Minne kan forgiftes gjennom promptinjeksjon. Bruk Content Safety, og test med motstridende forespørsler.
+- Minne kan forgiftes gjennom prompt-injeksjon. Bruk Content Safety, og test med motstridende inndata.
 - Grenser: 100 omfang per lager og 10 000 minner per omfang. Støttes ikke med et VNet.
 
 ## 3. Ferdigheter
 
 De to ferdighetsversjonene i denne mappen er `skills/dev-onboarding/v1` og `v2`. Versjon 2 legger til et
 obligatorisk trinn for sikkerhetsopplæring. Hver mappe har en `SKILL.md` med `name` og `description` front
-matter (begge uten anførselstegn; navnet består av små bokstaver, sifre og bindestreker og kan være på høyst 64 tegn).
+matter (begge uten anførselstegn; navnet består av små bokstaver, sifre og bindestreker og kan ha maksimalt 64 tegn).
 
 ### Med azd
 
-Kommandoen er `azd ai skill` (i entall). Frontmatter-verdien `name` må være lik ferdighetsnavnet,
+Kommando-gruppen er `azd ai skill` (entall). Front matter-feltet `name` må være likt ferdighetsnavnet,
 så bruk en kopi av mappen der `name` samsvarer med ferdigheten du oppretter.
 
 **PowerShell**
@@ -191,12 +191,12 @@ azd ai skill download dev-onboarding --version 2 --output-dir ./downloaded --no-
 azd ai skill delete dev-onboarding --force --no-prompt
 ```
 
-`update` endrer aldri en eksisterende versjon; den oppretter den neste. `--set-default-version` flytter
+`update` endrer aldri en eksisterende versjon; den oppretter den neste versjonen. `--set-default-version` flytter
 standardversjonen for tilbakerulling.
 
-### Med SDK-en
+### Med SDK
 
-`manage_skill.py` bruker `project.beta.skills`. Den pakker mappen som en zip-fil (med `SKILL.md` ved arkivets
+`manage_skill.py` bruker `project.beta.skills`. Den zippes mappen (med `SKILL.md` ved arkivets
 rot), kontrollerer navnet og laster den opp.
 
 ```text
@@ -214,11 +214,11 @@ default version is now 1
 dev-onboarding  default=1  latest=2
 ```
 
-Opplasting av en versjon gjorde den også til standardversjon, så kjør `default` når du vil rulle tilbake.
+Opplasting av en versjon gjorde den også til standardversjonen, så kjør `default` når du vil rulle tilbake.
 
 ### Knytt til en agent og still et spørsmål
 
-Tilknytning krever en region og et prosjekt som støtter Microsoft Copilot-harnessen (forhåndsversjon). Lås en
+Tilknytning krever en region og et prosjekt som støtter Microsoft Copilot-harnessen (forhåndsversjon). Fest en
 versjon slik at agenten ikke endres når standardversjonen gjør det:
 
 ```text
@@ -227,7 +227,7 @@ python manage_skill.py ask lesson14-skill-agent "I start on the team Monday. Wha
 ```
 
 Svaret fulgte sjekklisten i ferdigheten, inkludert sikkerhetstrinnet i versjon 2. Harness-agenter er
-bare tilgjengelige via sitt eget agentendepunkt og trenger en samtale ved hvert kall, noe
+bare tilgjengelige via sitt eget agentendepunkt og trenger en samtale ved hvert kall, noe som
 `ask` håndterer.
 
 ## 4. Rydd opp
@@ -261,26 +261,28 @@ az cognitiveservices account deployment delete \
 | Symptom | Løsning |
 |---------|-----|
 | `SKU 'Standard' ... not supported in this region` | Bruk `--sku-name GlobalStandard`. |
-| Alices andre økt husker ikke | Uttrekket er asynkront. Vent lenger enn `MEMORY_UPDATE_DELAY`, eller øk `MEMORY_WAIT_SECONDS`. |
-| `azd ai skill` mislykkes med en autentiseringsfeil | azd bruker sin egen pålogging: kjør `azd auth login`. SDK-skriptet bruker `az login`. |
+| Alice husker ikke i den andre økten | Uttrekk skjer asynkront. Vent lenger enn `MEMORY_UPDATE_DELAY`, eller øk `MEMORY_WAIT_SECONDS`. |
+| `azd ai skill` mislykkes med en autentiseringsfeil | azd har egen innlogging: kjør `azd auth login`. SDK-skriptet bruker `az login`. |
 | `Managed harness agents can only be called through the agent endpoint route` | Bruk `get_openai_client(agent_name=...)` som `manage_skill.py ask` gjør. |
 | `conversation parameter is required` | Opprett en samtale først, og send ID-en for den. |
-| Opplasting av ferdighet avvist | Uten anførselstegn `name` og `description`, navnet er lik ferdighetsnavnet, maksimalt 512 filer. |
+| Opplasting av ferdigheten avvist | Uten anførselstegn `name` og `description`, navnet samsvarer med ferdighetsnavnet, maksimalt 512 filer. |
 
-## Hva som er validert
+## Hva som er verifisert
 
-**Direkte (10. desember 2026, midlertidig prosjekt, North Central US):** oppretting av innebyggingsdistribusjonen,
+**Direkte (10. desember 2026, midlertidig prosjekt, North Central US):** oppretting av innebyggingsdistribusjon,
 minnelager og agent; gjenkalling på tvers av samtaler for én bruker og isolering for en annen;
-`search_memories`, `delete_scope`, sletting av lager og agent; oppretting av ferdighet med SDK, andre versjon, liste over
-versjoner, bytte av standardversjon, tilknytning til en Copilot-harness-agent, én `ask`, og sletting av innebyggings
-distribusjonen.
+`search_memories`, `delete_scope`, sletting av lager og agent; oppretting av SDK-ferdighet, versjon nummer to, liste over
+versjoner, bytte av standardversjon, tilknytning til en Copilot-harness-agent, én `ask`og sletting; sletting av innebyggings
+distribusjon.
 
-**Ikke verifisert direkte:** kommandoene `azd ai skill` azd (autentisering mislyktes i test
+**Ikke verifisert direkte:** kommandoene `azd ai skill` kommandoene (azd-autentisering mislyktes i test
 miljøet, så de er bare kontrollert offline mot CLI-hjelpen), `azd ai skill download`, og
 tilknytning av en ferdighet til en verktøykasse.
 
-**Offline:** `tests/test_memory_and_skills.py` kontrollerer ferdighetens frontmatter og versjoner, README-
-kommandoene og hjelpefunksjonene i eksemplet, uten nettverk.
+**Offline:** `tests/test_memory_and_skills.py` kontrollerer ferdighetens front matter og versjoner, README
+-kommandoene og eksempelhjelperne, uten nettverk.
+
+<a id="sources"></a>
 
 ## Kilder
 
@@ -288,8 +290,8 @@ kommandoene og hjelpefunksjonene i eksemplet, uten nettverk.
 - [Opprett og bruk minne](https://learn.microsoft.com/azure/foundry/agents/how-to/memory-usage)
 - [Ferdigheter](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/skills)
 - [Bruk verktøy og ferdigheter med Copilot-harnessen](https://learn.microsoft.com/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
-- [Modellens avviklingsplan](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)
-- [Agent Skills-formatet](https://agentskills.io)
+- [Modellens pensjoneringsplan](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)
+- [Agent Skills-format](https://agentskills.io)
 
 ## Neste trinn
 

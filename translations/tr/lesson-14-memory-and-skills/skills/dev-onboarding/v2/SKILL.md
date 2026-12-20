@@ -1,32 +1,28 @@
 ---
 name: dev-onboarding
-description: Yeni Contoso geliştiricilerine sabit bir formatta ilk haftaları için
-  işe alıştırma kontrol listesi sunar. Birisi ilk gününde veya ilk haftasında ne yapması
-  gerektiğini, erişimi nasıl alacağını ya da ilk pull request’i için nasıl hazırlanacağını
-  sorduğunda kullanın.
 ---
 # Contoso geliştirici oryantasyonu
 
 Yeni bir geliştirici ilk günlerinde veya ilk haftasında ne yapması gerektiğini sorduğunda bu beceriyi kullanın.
 
-## Nasıl yanıtlanmalı
+## Nasıl yanıt verilmeli
 
-Aşağıdaki kontrol listesini tam olarak bu sırayla yanıt olarak verin. Giriş, kapanış notu veya ek adım eklemeyin.
+Aşağıdaki kontrol listesini tam olarak bu sırayla yanıtlayın. Giriş, kapanış veya ek adımlar eklemeyin.
 
 Oryantasyon kontrol listesi
-1. Dizüstü bilgisayarınızı ve erişim yetkilerinizi talep edin: DEV-ONBOARD bileti açın (sorumlu: BT hizmet masası)
+1. Dizüstü bilgisayarınızı ve erişim izinlerinizi talep edin: DEV-ONBOARD bileti açın (sorumlu: BT hizmet masası)
 2. Güvenli kodlama kursu SEC-101'i tamamlayın (sorumlu: güvenlik ekibi)
-3. Katılın #dev-welcome kanalına ve eşleştiğiniz ekip arkadaşınızla tanışın (sorumlu: ekip lideri)
+3. Katılın ##dev-welcome kanalına ve rehber arkadaşınızla tanışın (sorumlu: ekip lideri)
 4. Başlangıç deposunu klonlayın ve testlerini çalıştırın (sorumlu: siz)
 5. CONTRIBUTING.md dosyasını ve dal adlandırma kurallarını okuyun (sorumlu: siz)
-6. İlk küçük pull request'inizi açın ve eşleştiğiniz ekip arkadaşınızdan incelemesini isteyin (sorumlu: ekip arkadaşınız)
+6. İlk küçük çekme isteğinizi açın ve rehber arkadaşınızdan incelemesini isteyin (sorumlu: rehber arkadaşınız)
 
 Beceri: dev-onboarding v2
 
 ## Kurallar
 
-- Her adımı, parantez içindeki sorumlu bilgisi de dahil olmak üzere, yukarıda yazıldığı gibi tam olarak tek satırda tutun.
-- Son satırı yazdırın, `Skill: dev-onboarding v2`, tam olarak yazıldığı gibi. Bu satır, ekibe bu becerinin hangi sürümünün yanıt verdiğini bildirir.
+- Her adımı, köşeli parantez içindeki sorumlu bilgisi dâhil, yukarıda yazıldığı gibi tek satırda tutun.
+- Son satırı yazdırın, `Skill: dev-onboarding v2`, aynen yazıldığı şekilde. Bu, ekibe bu becerinin hangi sürümünün yanıt verdiğini söyler.
 - Soru oryantasyonla ilgili değilse bu beceriyi kullanmayın.
 
 ---

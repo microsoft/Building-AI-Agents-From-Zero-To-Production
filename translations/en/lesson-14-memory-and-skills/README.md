@@ -295,10 +295,3 @@ commands and the sample helpers, with no network.
 
 Go back to [Lesson 5](../lesson-5-hosted-agents-production/README.md) for conversation storage, or
 to [Lesson 6](../lesson-6-toolbox/README.md) to govern tools and attach skills to a toolbox.
-
----
-
-<!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Disclaimer**:
-This document has been translated using AI translation service [Co-op Translator](https://github.com/Azure/co-op-translator). While we strive for accuracy, please be aware that automated translations may contain errors or inaccuracies. The original document in its native language should be considered the authoritative source. For critical information, professional human translation is recommended. We are not liable for any misunderstandings or misinterpretations arising from the use of this translation.
-<!-- CO-OP TRANSLATOR DISCLAIMER END -->

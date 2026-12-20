@@ -1,34 +1,34 @@
-# Migreringsvejledning — Microsoft Foundry Agent Framework (Juli 2026)
+# Migreringsvejledning — Microsoft Foundry Agent Framework (juli 2026)
 
-Denne vejledning knytter SDK-overfladen, som kursuseksemplerne oprindeligt blev skrevet til,
+Denne vejledning kortlægger SDK-overfladen, som kursuseksemplerne oprindeligt blev skrevet til
 til Microsoft Agent Framework-pakkerne, der bruges til **migreringen i juli 2026**. Alle tilknytninger og
-signaturer nedenfor blev på det tidspunkt verificeret ved introspektion af de installerede pakker
+signaturer nedenfor blev på det tidspunkt verificeret ved at inspicere de installerede pakker
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
 > **SDK-snapshot, ikke en aktuel API-reference.** Rodprojektet `requirements.txt` vælger nu nyere
-> pakkeversioner end dem, der blev brugt i denne dokumenterede migrering. Brug det til kursusmiljøet, og se
-> i [den aktuelle reference til Foundry-integrationen](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
-> og [referencen til modeludbydere](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
-> før du opdaterer SDK-kald. Før-/efter-eksemplerne nedenfor er historiske migreringseksempler.
+> pakkeversioner end denne dokumenterede migrering. Brug det til kursusmiljøet, og se
+> den [aktuelle Foundry-integrationsreference](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> og [modeludbyderreferencen](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
+> før SDK-kald opdateres. Før- og/efter-kodestykkerne nedenfor er historiske migrationseksempler.
 
-Til det aktuelle kursus skal du installere komponentpakkerne i [requirements.txt](../../requirements.txt).
-Du skal især ikke overføre det gamle `client.get_toolbox()` kald fra tabellen nedenfor:
-brug den [kørbare Toolbox-forbruger](../../lesson-6-toolbox/toolbox_agent.py).
-Hvis du vil bruge versionsstyrede agentressourcer i stedet for lokale framework-agenter, kan du sammenligne
+Til det aktuelle kursus skal komponentpakkerne installeres i [requirements.txt](../../requirements.txt).
+Overfør især ikke det gamle `client.get_toolbox()` kald fra tabellen nedenfor:
+brug [den kørbare Toolbox-forbruger](../../lesson-6-toolbox/toolbox_agent.py).
+For versionerede agentressourcer i stedet for lokale framework-agenter kan du sammenligne
 [eksemplerne med gemte prompts og administrerede harnesses](./lesson-2-agent-development/saved-agents/README.md)
 med [det hostede runtime-miljø](./lesson-4-agentdeployment/README.md).
 
-> **Hvorfor det er vigtigt:** med omprofileringen til **Microsoft Foundry**, blev klientgrænsefladen flyttet
+> **Derfor er det vigtigt:** med omdøbningen til **Microsoft Foundry**, flyttede klientoverfladen sig
 > fra `agent_framework.azure` (de gamle `AzureAI*` klasser) til **`agent_framework.foundry`**
-> (`FoundryChatClient`, `FoundryAgent`). De gamle hosted-tool-klasser på øverste niveau
+> (`FoundryChatClient`, `FoundryAgent`). De gamle topniveauklasser til hostede værktøjer
 > (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) blev fjernet; hostede
-> værktøjer oprettes nu **fra klienten** via `get_*_tool(...)` fabrikmetoder.
+> værktøjer oprettes nu **fra klienten** via `get_*_tool(...)` factory-metoder.
 
 ---
 
-## 1. Tilknytning af imports og klienter
+## 1. Kortlægning af imports og klienter
 
-| Gammelt (kursuseksempler) | Nyt (Microsoft Foundry) |
+| Gammel (kursusprøver) | Ny (Microsoft Foundry) |
 |----------------------|-------------------------|
 | `from agent_framework.azure import AzureAIClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureAIAgentClient` | `from agent_framework.foundry import FoundryChatClient` |
@@ -37,10 +37,10 @@ med [det hostede runtime-miljø](./lesson-4-agentdeployment/README.md).
 | `from agent_framework import HostedMCPTool` | `client.get_mcp_tool(...)` |
 | `from agent_framework import HostedFileSearchTool, HostedVectorStoreContent` | `client.get_file_search_tool(vector_store_ids=[...])` |
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
-| `MCPStreamableHTTPTool` (MCP på klientsiden) | uændret — stadig `from agent_framework import MCPStreamableHTTPTool` |
+| `MCPStreamableHTTPTool` (klientbaseret MCP) | uændret — stadig `from agent_framework import MCPStreamableHTTPTool` |
 
-**Omdøbning af legitimationsparameter:** de gamle klienter tog `async_credential=...`;
-`FoundryChatClient` tager `credential=...`.
+**Omdøbt legitimationsparameter:** de gamle klienter tog imod `async_credential=...`;
+`FoundryChatClient` tager imod `credential=...`.
 
 ---
 
@@ -70,7 +70,7 @@ client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observabi
 
 ---
 
-## 3. Før / efter — én agent med et hostet MCP-værktøj
+## 3. Før / efter — en enkelt agent med et hostet MCP-værktøj
 
 **Før** (`azure-learning-agent.py`):
 
@@ -143,7 +143,7 @@ agent = client.as_agent(
 
 ---
 
-## 5. Udfaset asynkront mønster
+## 5. Forældet asynkront mønster
 
 **Før** (`learning-recommendation-agent.py`):
 
@@ -151,13 +151,13 @@ agent = client.as_agent(
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` er udfaset. Brug helst den hostede `client.get_mcp_tool(...)`
-(uden manuel forbindelse), eller pak det ind, hvis du er nødt til at bruge MCP på klientsiden `MCPStreamableHTTPTool`i
-en `asyncio.run(...)` eller en `async with` kontekst.
+`asyncio.get_event_loop()` er forældet. Foretræk det hostede `client.get_mcp_tool(...)`
+(ingen manuel tilslutning), eller hvis du skal bruge den klientbaserede `MCPStreamableHTTPTool`, så pak den ind
+i `asyncio.run(...)` eller en `async with` kontekst.
 
 ---
 
-## 6. Avancerede funktioner på tidspunktet for migreringen
+## 6. Avancerede funktioner på migreringstidspunktet
 
 | Funktion | Import |
 |-----------|--------|
@@ -166,10 +166,10 @@ en `asyncio.run(...)` eller en `async with` kontekst.
 | **Observerbarhed / evaluering** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
 | **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
-| **Hostet agent-runtime** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
+| **Runtime-miljø for hostede agenter** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **Bemærk.** Disse eksempler blev verificeret for imports og signaturer mod pakkerne fra juli 2026, der er nævnt ovenfor.
-> End-to-end-kørsel kræver desuden et Microsoft Foundry-projekt, en udrullet chat
+> **Bemærk.** Disse kodestykker blev verificeret med hensyn til imports og signaturer mod pakkerne fra juli 2026, der er nævnt ovenfor.
+> Udførelse fra start til slut kræver desuden et Microsoft Foundry-projekt, en udrullet chat
 > model samt (til filsøgning) et udfyldt vektorlager.
 
 ---

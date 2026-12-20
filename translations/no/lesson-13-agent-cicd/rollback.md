@@ -1,18 +1,18 @@
 # Rull tilbake en vertsbasert agent
 
-En vertsbasert agentversjon er uforanderlig, og versjonsnumre brukes aldri på nytt. En tilbakerulling er derfor en **endring av rutingen**: peke agentens endepunkt mot den sist fungerende versjonen. Ingenting bygges eller distribueres på nytt, og den dårlige versjonen forblir tilgjengelig for feilsøking.
+En versjon av en vertsbasert agent er uforanderlig, og versjonsnumre brukes aldri på nytt. En tilbakerulling er derfor en **rutingsendring**: som peker agentens endepunkt til den sist fungerende versjonen. Ingenting bygges eller distribueres på nytt, og den dårlige versjonen forblir tilgjengelig for feilsøking.
 
-> **Status:** kontrollert 10. desember 2026 med azd 1.40.2 og `azure.ai.agents` utvidelse 1.3.1. Deler av Learn-veiledningen for CI/CD for vertsbaserte agenter/er merket **(forhåndsversjon)**, så kommandoer og utdata kan endres. Denne fremgangsmåten er en del av [leksjon 13](README.md).
+> **Status:** kontrollert 10. desember 2026 med azd 1.40.2 og `azure.ai.agents` utvidelse 1.3.1. Deler av veiledningen for vertsbasert agent-CI/CD er merket som **(forhåndsversjon)**, så kommandoer og utdata kan endres. Denne kjøreveiledningen er en del av [Leksjon 13](README.md).
 
 ## Før du begynner
 
 Du trenger tre ting:
 
-- Agentens **navn** (den `name` for tjenesten i `azure.yaml`) og **tjenestenavn** (nøkkelen under `services:`). I leksjonen er de `dev-onboarding` for begge. Kommandoene `azd ai agent` bruker tjenestenavnet. azd stopper med `no azure.ai.agent service named '<agent-name>' found in azure.yaml` når du oppgir et agentnavn som er forskjellig fra tjenestenavnet. URL-ene til forespørslene nedenfor bruker agentnavnet.
-- Det **sist fungerende versjonsnummeret**. Sammendraget for jobben i den mislykkede kjøringen viser det som `Previous version`. Du kan også lese det i Foundry-portalen.
-- azd-miljøet for fasen du retter, opprettet med `azd env new` eller valgt med `azd env select <environment>`, samt påloggingsinformasjon for prosjektet.
+- Agentens **navn** (det `name` for tjenesten i `azure.yaml`) og **tjenestenavnet** (nøkkelen under `services:`). I leksjonen er de `dev-onboarding` for begge. Kommandoene `azd ai agent` tar tjenestenavnet. azd stopper med `no azure.ai.agent service named '<agent-name>' found in azure.yaml` når du oppgir et agentnavn som er forskjellig fra tjenestenavnet. URL-ene for forespørslene nedenfor bruker agentnavnet.
+- Det **sist fungerende versjonsnummeret**. står oppført i jobbsammendraget for den mislykkede kjøringen som `Previous version`. Du kan også finne det i Foundry-portalen.
+- azd-miljøet for stadiet du retter, opprettet med `azd env new` eller valgt med `azd env select <environment>`, og påloggingsinformasjonen for prosjektet.
 
-## 1. Fest endepunktet til den fungerende versjonen
+## 1. Lås endepunktet til den fungerende versjonen
 
 Endepunktet betjener den nyeste versjonen med mindre en versjonsvelger angir noe annet. Legg til en velger for tjenesten i `azure.yaml`. Bruk et bokstavelig versjonsnummer, én enkelt regel og 100 prosent av trafikken. azd utvider ikke `${VAR}` referanser i denne blokken.
 
@@ -27,13 +27,13 @@ services:
             trafficPercentage: 100
 ```
 
-Bruk endringen. Dette oppretter ikke en ny versjon:
+Bruk den. Dette oppretter ikke en ny versjon:
 
 ```bash
 azd ai agent endpoint update dev-onboarding --force --no-prompt
 ```
 
-Pipeline-trinnet **Sett tilbake forrige versjon** gjør det samme automatisk hvis et trinn etter promoteringen mislykkes, og viser en advarsel. Dette trinnet gjenoppretter bare den forrige versjonen. Det sletter aldri kandidatversjonen.
+Pipelinerens **Gjenopprett forrige versjon** trinn gjør det samme automatisk når et trinn etter promoteringen mislykkes, og det rapporterer en advarsel. Dette trinnet gjenoppretter bare den forrige versjonen. Det sletter aldri kandidaten.
 
 ## 2. Kontroller hva endepunktet betjener
 
@@ -43,7 +43,7 @@ Les velgeren tilbake. Utdataene må vise én regel for den fungerende versjonen,
 azd ai agent endpoint show dev-onboarding -o json
 ```
 
-Bekreft deretter med en faktisk forespørsel. Send én **uten** en økt, fordi en økt som er festet til en versjon, fortsetter å bruke den versjonen så lenge beregningsressursene kjører. Svaret angir versjonen som svarte, i `agent_reference.version`:
+Bekreft deretter med en faktisk forespørsel. Send én **uten** en økt, fordi en økt som er låst til en versjon, fortsetter å bruke den versjonen mens databehandlingen kjører. Svaret angir versjonen som svarte i `agent_reference.version`:
 
 **bash**
 
@@ -66,40 +66,40 @@ $reply = Invoke-RestMethod -Method Post -Uri $uri -Headers @{ Authorization = "B
 $reply.agent_reference.version
 ```
 
-Til slutt kjører du røyketestene på nytt på samme måte som pipelinen ([trinn 2 i leksjonen](README.md#step-2-replay-the-smoke-cases)). De sender ikke med noen versjon, så de tester ruten klientene dine bruker.
+Til slutt kjører du røykprøvene på nytt på samme måte som pipelinen gjør i ([trinn 2 i leksjonen](README.md#step-2-replay-the-smoke-cases)). De sender ingen versjon, så de tester ruten klientene dine bruker.
 
-## 3. Forstå hvem som fortsatt bruker den dårlige versjonen
+## 3. Finn ut hvem som fortsatt bruker den dårlige versjonen
 
 - **Nye forespørsler** følger endepunktet, så de når den fungerende versjonen så snart oppdateringen er fullført.
-- **Økter som er festet til en versjon** fortsetter å kjøre på den. Etter tidsavbruddet for inaktivitet (15 minutter som standard) fortsetter en slik økt på versjonen som endepunktet peker på.
+- **Økter som er låst til en versjon** fortsetter å kjøre på den. Etter tidsavbruddet for inaktivitet (15 minutter som standard) fortsetter en slik økt på versjonen som endepunktet peker til.
 
 ## 4. Rett problemet permanent
 
-Å feste på nytt er en midlertidig løsning. Når du vet årsaken, leverer du rettelsen gjennom pipelinen:
+Å låse på nytt er en midlertidig løsning. Når du kjenner årsaken, sender du rettelsen gjennom pipelinen:
 
-1. Tilbakestill eller rett opp endringen på `main`. Pipelinen distribuerer deretter en **ny** versjon, fester produksjon til den versjonen som er aktiv nå, kjører røyketester av kandidaten og promoterer den etter godkjenning.
-2. Ikke kjør arbeidsflytkjøringen for en eldre commit på nytt. Det første trinnet stopper med hensikt når `main` har en nyere commit, slik at en utdatert kjøring aldri kan overskrive en nyere utgivelse.
-3. Skriv versjonsnummeret og årsaken i utgivelsesloggen (pull-forespørselen eller en sak). En manuell ny festing lagres ikke i git, fordi pipelinen redigerer `azure.yaml` bare i runnerens kopi.
+1. Tilbakestill eller rett endringen på `main`. Pipelinen distribuerer deretter en **ny** versjon, låser produksjon til den versjonen som er aktiv nå, kjører røykprøver på kandidaten og promoterer den etter godkjenning.
+2. Ikke kjør arbeidsflytkjøringen for en eldre commit på nytt. Det første trinnet stopper med vilje når `main` har en nyere commit, slik at en foreldet kjøring aldri kan overskrive en nyere utgivelse.
+3. Skriv versjonsnummeret og årsaken i utgivelsesposten (pull-forespørselen eller et problem). En manuell ny låsing lagres ikke i git, fordi pipelinen redigerer `azure.yaml` bare i runnerens kopi.
 
 ## Slett en dårlig versjon bare som opprydding
 
-Å slette en versjon er ikke en tilbakerulling, fordi det ikke endrer hva endepunktet betjener. Når endepunktet er trygt festet til riktig versjon og versjonen ikke lenger trengs, sletter du bare den versjonen:
+Å slette en versjon er ikke en tilbakerulling, fordi det ikke endrer hva endepunktet betjener. Når endepunktet er trygt låst til en versjon, og versjonen ikke lenger trengs, sletter du bare den versjonen:
 
 ```bash
 azd ai agent delete dev-onboarding --version 4 --force --no-prompt
 ```
 
-Uten `--version`sletter kommandoen hele agenten og alle versjonene dens. `--force` avslutter aktive økter og kreves som samtykke når du kjører med `--no-prompt`.
+Uten `--version`sletter kommandoen hele agenten og alle versjonene dens. `--force` avslutter aktive økter og er nødvendig som samtykke når du kjører med `--no-prompt`.
 
-## Når rutingen ikke endres
+## Når ruten ikke endres
 
 | Symptom | Sannsynlig årsak | Hva du skal gjøre |
 | --- | --- | --- |
-| `endpoint update` ber deg bekrefte en endring | azd ber om samtykke til en inkompatibel endring. `--force` hopper over bekreftelsen. | Les meldingen, og angi deretter `--force` hvis endringen er den du har tenkt å gjøre. |
+| `endpoint update` ber deg bekrefte en endring | azd ber om samtykke til en brytende endring. `--force` hopper over bekreftelsen. | Les meldingen, og oppgi deretter `--force` hvis dette er endringen du ønsker. |
 | `endpoint show` viser fortsatt den dårlige versjonen | Regelen ble ikke lagret i `azure.yaml` som azd leste. | Kontroller at du er i agentmappen og at tjenestenavnet stemmer, og oppdater deretter på nytt. |
-| Forespørsler kommer fortsatt fra den dårlige versjonen | Kalleren bruker en økt som er festet til den versjonen. | Start en ny økt, eller vent til tidsavbruddet for inaktivitet. |
+| Forespørsler kommer fortsatt fra den dårlige versjonen | Klienten bruker en økt som er låst til denne versjonen. | Start en ny økt, eller vent til tidsavbruddet for inaktivitet. |
 | `azd ai agent show` mislykkes | Den leser verdier som `azd deploy` skriver til azd-miljøet, og dette miljøet har ingen ennå. | Bruk `azd ai agent endpoint show`. Det fungerer i et nytt miljø. |
-| Pipelinen gjenopprettet ikke versjonen | Feilen oppsto før promoteringen, så produksjonen ble aldri flyttet. | Du trenger ikke å gjøre noe. Kontroller endepunktet for å være sikker. |
+| Pipelinen gjenopprettet ikke versjonen | Feilen oppsto før promoteringen, så produksjonen ble aldri flyttet. | Ingenting å gjøre. Kontroller endepunktet for å være sikker. |
 
 ## Se også
 

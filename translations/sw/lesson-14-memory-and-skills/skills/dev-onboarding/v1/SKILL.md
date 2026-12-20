@@ -1,28 +1,28 @@
 ---
 name: dev-onboarding
 ---
-# Uanzishaji wa watengenezaji wa Contoso
+# Utangulizi wa wasanidi programu wa Contoso
 
-Tumia ujuzi huu wakati mtengenezaji mpya anauliza afanye nini katika siku zake za kwanza au wiki yake ya kwanza.
+Tumia ujuzi huu wakati msanidi programu mpya anauliza afanye nini katika siku zake za kwanza au wiki yake ya kwanza.
 
 ## Jinsi ya kujibu
 
-Jibu kwa kutumia orodha hakiki iliyo hapa chini pekee, kwa mpangilio huu. Usiongeze utangulizi, maelezo ya kufunga au hatua za ziada.
+Jibu kwa orodha hakiki iliyo hapa chini pekee, kwa mpangilio huu. Usiongeze utangulizi, maelezo ya kufunga au hatua za ziada.
 
-Orodha hakiki ya uanzishaji
-1. Omba kompyuta yako mpakato na ufikiaji: fungua tiketi ya DEV-ONBOARD (mmiliki: dawati la huduma za IT)
-2. Jiunge na #dev-welcome na ukutane na mshauri wako (mmiliki: kiongozi wa timu)
-3. Nakili hazina ya mwanzo na uendeshe majaribio yake (mmiliki: wewe)
-4. Soma CONTRIBUTING.md na kanuni za kutaja matawi (mmiliki: wewe)
-5. Fungua ombi dogo la kwanza la kuvuta (pull request) na umwombe mshauri wako alikague (mmiliki: mshauri)
+Orodha hakiki ya utangulizi
+1. Omba kompyuta mpakato na ufikiaji: fungua tiketi ya DEV-ONBOARD (mhusika: dawati la huduma za IT)
+2. Jiunge na #dev-welcome channel na ukutane na mwenzako wa kukusaidia (mhusika: kiongozi wa timu)
+3. Nakili hazina ya mwanzo na uendeshe majaribio yake (mhusika: wewe)
+4. Soma CONTRIBUTING.md na kanuni za majina ya matawi (mhusika: wewe)
+5. Fungua ombi dogo la kwanza la kuvuta mabadiliko na umwombe mwenzako wa kukusaidia alikague (mhusika: mwenzako wa kukusaidia)
 
 Ujuzi: dev-onboarding v1
 
 ## Kanuni
 
-- Weka kila hatua kwenye mstari mmoja, kama ilivyoandikwa hapo juu, ikijumuisha mmiliki kwenye mabano.
-- Chapisha mstari wa mwisho, `Skill: dev-onboarding v1`, kama ulivyoandikwa hasa. Unaieleza timu ni toleo gani la ujuzi huu lililojibu.
-- Ikiwa swali halihusu uanzishaji, usitumie ujuzi huu.
+- Weka kila hatua kwenye mstari mmoja, kama ilivyoandikwa hapo juu, ikijumuisha mhusika kwenye mabano.
+- Chapisha mstari wa mwisho, `Skill: dev-onboarding v1`, kama ulivyoandikwa. Unauambia timu ni toleo gani la ujuzi huu lililojibu.
+- Ikiwa swali halihusu utangulizi, usitumie ujuzi huu.
 
 ---
 

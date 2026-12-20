@@ -1,191 +1,191 @@
-# Lekce 1: Návrh agentů AI
+# Lekce 1: Návrh AI agenta
 
-V této lekci navrhnete asistenta pro první týden vývojáře v práci. Vyberete typ agenta, rozhodnete, kdo bude řídit směrování mezi specialisty, a přiřadíte každý úkol při zapracování nástrojům a datům, které potřebuje.
+V této lekci navrhnete asistenta pro první týden vývojáře v práci. Vyberete typ agenta, rozhodnete, kdo řídí předávání úkolů mezi specialisty, a každému úkolu souvisejícímu se zapracováním přiřadíte potřebné nástroje a data.
 
-> **Než začnete kurz.** Tato první lekce je koncepční — není třeba spouštět žádný kód.
-> Od [Lekce 2](../lesson-2-agent-development/README.md) budete potřebovat: **předplatné Azure
+> **Než začnete s kurzem.** Tato první lekce je koncepční – neobsahuje žádný kód ke spuštění.
+> Od [lekce 2](../lesson-2-agent-development/README.md) budete potřebovat: **Azure
 > předplatné** s přístupem k **Microsoft Foundry**, nasazený **`gpt-5.1` model**
-> (`gpt-5-codex` pro programátorské úkoly), **Python 3.12+**, a **Azure CLI**
-> (`az login`). Úplný [seznam potřebných věcí](../README.md#what-you-need) a odkazy najdete v souboru README kurzu.
-> seznam a odkazy.
+> (`gpt-5-codex` pro úkoly související s kódem), **Python 3.12+**, a **Azure CLI**
+> (`az login`). Úplný [seznam požadavků](../README.md#what-you-need) a odkazy najdete v souboru README
+> kurzu.
 
-## Co jsou agenti AI?
+## Co jsou AI agenti?
 
-![Co jsou agenti AI?](../../../translated_images/cs/what-are-ai-agents.47a544a1d03481ab.webp)
+![Co jsou AI agenti?](../../../translated_images/cs/what-are-ai-agents.47a544a1d03481ab.webp)
 
-Agent pomocí modelu a pokynů rozhoduje, jak úkol provést. Když se například nový zaměstnanec zeptá „Kdo vede můj tým?“, agent pro zaměstnance by měl odpověď vyhledat, nikoli hádat.
+Agent používá model a instrukce k rozhodování, jak provést úkol. Když se například nový zaměstnanec zeptá „Kdo vede můj tým?“, zaměstnanecký agent by měl odpověď vyhledat, nikoli hádat.
 
-- **Model a pokyny:** Model interpretuje požadavek; jeho pokyny vysvětlují, jaká je jeho práce a kdy má nahlédnout do adresáře.
-- **Nástroje:** Nástroj umožňuje agentovi provádět činnosti mimo model, například vyhledávat v souboru nebo se prostřednictvím rozhraní API dotázat na otevřené problémy.
-- **Stav konverzace:** Stav uchovává kontext mezi jednotlivými replikami. Zapamatování informací napříč samostatnými konverzacemi vyžaduje explicitní návrh ukládání a načítání; neprobíhá automaticky.
+- **Model a instrukce:** Model interpretuje požadavek; instrukce vysvětlují jeho úlohu a určují, kdy má nahlédnout do adresáře.
+- **Nástroje:** Nástroj umožňuje agentovi provádět činnosti mimo model, například prohledat soubor nebo požádat API o otevřené úkoly.
+- **Stav konverzace:** Stav přenáší kontext mezi jednotlivými tahy. Zapamatování informací napříč samostatnými konverzacemi vyžaduje výslovně navržené ukládání a načítání; neděje se automaticky.
 
 ## Výběr typu agenta
 
-Než vyberete nástroje, rozhodněte, jakou část agenta potřebujete vlastnit. Microsoft popisuje
-typy agentů v rámci jednotlivých platforem, takže prompt agent ve Foundry a deklarativní agent Microsoft 365
-nejsou zaměnitelné názvy. Začněte touto otázkou z pohledu produkčního nasazení: **kdo vlastní orchestraci
-a běhové prostředí — Microsoft, nebo vy?** Orchestrace je logika, která vybírá další volání modelu,
-nástroj, specialistu nebo krok schválení. Spravované hostování nutně neznamená, že Microsoft vlastní tuto
-logiku: hostovaný agent spouští váš kód v infrastruktuře spravované službou Foundry.
+Než vyberete nástroje, rozhodněte, za jakou část agenta chcete odpovídat. Microsoft popisuje typy
+agentů v rámci jednotlivých platforem, takže prompt agent ve Foundry a deklarativní agent v Microsoft 365
+nejsou zaměnitelné pojmy. Začněte touto otázkou pro produkční nasazení: **kdo odpovídá za orchestraci
+a běhové prostředí – Microsoft, nebo vy?** Orchestrace je logika, která vybírá další volání modelu,
+nástroj, specialistu nebo schvalovací krok. Spravovaný hosting nutně neznamená, že za tuto
+logiku odpovídá Microsoft: hostovaný agent spouští váš kód na infrastruktuře spravované Foundry.
 
-### Začněte platformou a hranicí odpovědnosti
+### Začněte platformou a rozdělením odpovědnosti
 
-Pomocí tohoto přehledu přiřaďte míru kontroly svému scénáři zapracování, místo abyste
-ve výchozím nastavení volili nejflexibilnější možnost.
+Pomocí tohoto přehledu vyberte míru kontroly odpovídající vašemu scénáři zapracování,
+místo abyste automaticky zvolili nejflexibilnější možnost.
 
-| Platforma a možnost | Co poskytujete | Kdo vlastní orchestraci a provádění? | Vyberte, pokud |
+| Platforma a možnost | Co poskytujete vy | Kdo odpovídá za orchestraci a provádění? | Kdy ji zvolit |
 |---|---|---|---|
-| **Foundry Agent Service: prompt agent** | Model, pokyny a podporované nástroje uložené jako verzovaná konfigurace | Foundry spouští agenta a koordinuje jeho model a nástroje; voláte ho prostřednictvím Responses API | Pokyny a podporované nástroje stačí k provedení úkolu; není potřeba vlastní kód běhového prostředí |
-| **Foundry Agent Service: hlasový prompt agent** | Konfiguraci hlasového agenta | Orchestraci spravuje Foundry; klienti se připojují prostřednictvím Voice Live | Potřebujete hlasovou interakci v reálném čase, aniž byste sami hostovali její orchestraci |
-| **Foundry Agent Service: hostovaný agent** | Váš kód a framework zabalené jako kontejner | Vlastníte logiku aplikace; Foundry poskytuje koncový bod, identitu, škálování, relace a pozorovatelnost | Potřebujete vlastní orchestraci, middleware, stav, větvení, schvalování člověkem nebo postupy s více agenty |
-| **Microsoft 365 Copilot: deklarativní agent** | Pokyny, znalosti a akce | Copilot poskytuje orchestrátor a modely bez nutnosti hostovat další spouštěcí prostředí | Chcete rozšířit Copilot v rámci jeho stávající orchestrace a ovládacích prvků Microsoft 365 |
-| **Microsoft 365 Copilot: agent s vlastním modulem** | Vaše modely a orchestrace | Vlastníte modul a zajišťujete jeho hostování mimo Microsoft 365 | Potřebujete složité nebo autonomní pracovní postupy či spolupráci agentů mezi sebou |
+| **Foundry Agent Service: prompt agent** | Model, instrukce a podporované nástroje uložené jako verzovaná konfigurace | Foundry spouští agenta a koordinuje jeho model a nástroje; vy jej voláte prostřednictvím Responses API | Instrukce a podporované nástroje stačí k provedení úkolu bez vlastního kódu běhového prostředí |
+| **Foundry Agent Service: hlasový prompt agent** | Konfiguraci hlasového agenta | Foundry spravuje orchestraci; klienti se připojují přes Voice Live | Potřebujete hlasovou interakci v reálném čase bez hostování hlasové orchestrace |
+| **Foundry Agent Service: hostovaný agent** | Váš kód a framework zabalené do kontejneru | Odpovídáte za logiku aplikace; Foundry poskytuje koncový bod, identitu, škálování, relace a observabilitu | Potřebujete vlastní orchestraci, middleware, stav, větvení, schvalování člověkem nebo postupy s více agenty |
+| **Microsoft 365 Copilot: deklarativní agent** | Instrukce, znalosti a akce | Copilot poskytuje vlastní orchestrátor a modely bez dalšího hostování enginu | Chcete rozšířit Copilot v rámci jeho stávající orchestrace a kontrolních mechanismů Microsoft 365 |
+| **Microsoft 365 Copilot: agent s vlastním enginem** | Vaše modely a orchestraci | Odpovídáte za engine a zajišťujete hosting mimo Microsoft 365 | Potřebujete složité nebo autonomní pracovní postupy či spolupráci mezi agenty |
 
-Tento kurz využívá **Microsoft Foundry**. Hostovaný agent může používat Microsoft Agent Framework,
-LangGraph, OpenAI Agents SDK nebo jiný framework; kontejner je hranicí nasazení,
-nikoli požadavkem na použití konkrétní knihovny pro orchestraci. Odolnost hostovaných agentů při dlouhodobém
-běhu se stala obecně dostupnou dne **28. října 2026**. Tato dostupnost však neznamená, že každá
-aplikace bude automaticky odolná: zahrňte do návrhu obnovu a zpracování duplicitních akcí.
+Tento kurz používá **Microsoft Foundry**. Hostovaný agent může používat Microsoft Agent Framework,
+LangGraph, OpenAI Agents SDK nebo jiný framework; kontejner vymezuje hranici nasazení,
+nikoli požadavek na použití konkrétní knihovny pro orchestraci. Odolnost dlouho běžících
+hostovaných agentů je obecně dostupná od **28. října 2026**. Tato dostupnost však automaticky nezajišťuje
+odolnost každé aplikace: při návrhu počítejte s obnovou a řešením duplicitních akcí.
 
-Přímé volání **Responses API** je další možnost, pokud vaše aplikace sama vlastní
-definici a nepotřebuje uložený prostředek agenta. Nezaměňujte tento vzor s nasazením
-verzovaného prompt agenta nebo hostované aplikace. Deklarativní pracovní postupy Foundry ve verzi (Preview) byly vyřazeny
-k **1. prosinci 2026**; ; pro nové vlastní pracovní postupy používejte orchestraci založenou na kódu s frameworkem Microsoft
+Další možností je **přímé volání Responses API** když vaše aplikace spravuje
+definici a nepotřebuje uložený prostředek agenta. Nezaměňujte tento způsob s nasazením
+verzovaného prompt agenta nebo hostované aplikace. Deklarativní pracovní postupy Foundry (předběžná verze) byly vyřazeny
+dne **1. prosince 2026**; pro nové vlastní pracovní postupy používejte orchestraci založenou na kódu s Microsoft
 Agent Framework v hostovaném agentovi.
 
-### Považujte prostředí Microsoft Copilot harness za volbu běhového prostředí
+### Microsoft Copilot harness jako volba běhového prostředí
 
-Prostředí **Microsoft Copilot harness** poskytuje smyčku agenta spravovanou Microsoftem. Vybírá další kroky podle
-průběhu práce, volá nástroje, používá opakovaně využitelné dovednosti, pracuje se soubory v izolovaném prostředí a
-deleguje omezené úkoly na předdefinované dílčí agenty. Nejde o čtvrtý typ agenta Foundry.
+Systém **Microsoft Copilot harness** poskytuje smyčku agenta spravovanou Microsoftem. Podle průběhu
+práce vybírá kroky, volá nástroje, používá opakovaně použitelné dovednosti, pracuje se soubory v sandboxu a
+předává vymezené úkoly vestavěným podřízeným agentům. Nejde o čtvrtý typ agenta Foundry.
 
-Ve Foundry vstoupil harness do **veřejné verze Preview 28. října 2026**. Vyberte ho pro
-**prompt agenta** který potřebuje provádět vícekrokovou práci s nástroji, dovednostmi, soubory nebo příkazy, aniž by váš
-tým musel provozovat smyčku. Prostředek zůstává prompt agentem, který se volá prostřednictvím svého koncového bodu
-Responses API specifického pro daného agenta. Mezi jeho možnosti patří nástroje pro práci se souborovým systémem, shellem, načítání z webu a dílčími agenty,
-dovednosti zabalené do složek `SKILL.md` a kompatibilní nástroje MCP. Každá konverzace má
-samostatný izolovaný pracovní prostor.
+Ve Foundry vstoupil tento systém do **veřejné předběžné verze 28. října 2026**. Vyberte jej pro
+**prompt agenta** který potřebuje více kroků s nástroji, dovednostmi, soubory nebo příkazy, aniž by váš
+tým musel provozovat samotnou smyčku. Prostředek zůstává prompt agentem, který se volá přes jeho vlastní
+koncový bod Responses API. Mezi jeho možnosti patří práce se souborovým systémem, shellem, načítáním z webu a podřízenými agenty
+prostřednictvím nástrojů, dovednosti zabalené ve složkách `SKILL.md` a kompatibilní nástroje MCP. Každá konverzace má
+samostatný pracovní prostor v sandboxu.
 
-> **Klíčový bod:** Ve Foundry vyberte Microsoft Copilot harness **(ve verzi Preview)** pouze při
-> vytváření agenta; přepnutí stávajícího agenta není podporováno. Použití vlastního modelu není
-> v tomto běhovém prostředí podporováno. Microsoft nedoporučuje tuto verzi Preview pro produkční úlohy.
+> **Důležité:** Ve Foundry vyberte Microsoft Copilot harness **(předběžná verze)** pouze při
+> vytváření agenta; přepnutí existujícího agenta není podporováno. Použití vlastního modelu není
+> v tomto běhovém prostředí podporováno. Microsoft nedoporučuje předběžnou verzi pro produkční úlohy.
 
-Porovnejte obě běhová prostředí v [laboratorním cvičení s uloženým agentem](../lesson-2-agent-development/saved-agents/README.md):
-nejprve požádejte výchozí prompt agent o kontrolní seznam, potom harness, aby ho uložil a při dalším tahu přečetl.
+Porovnejte obě běhová prostředí v [praktickém cvičení s uloženým agentem](../lesson-2-agent-development/saved-agents/README.md):
+nejprve požádejte výchozího prompt agenta o kontrolní seznam, poté požádejte harness, aby seznam uložil a v dalším tahu jej přečetl.
 
-Copilot Studio nabízí Microsoft Copilot harness také vedle svého standardního harnessu.
-Tvorba pomocí přirozeného jazyka **(ve verzi Preview)** nahrazuje explicitní tvorbu témat; dovednosti nahrazují
-nástroje promptů a háčky nahrazují témata pro chování v průběhu životního cyklu. Obsahuje nativní Code
-Interpreter a paměť **(ve verzi Preview)**, s účtováním podle využití v rámci **Copilot Credits**.
-Aktualizace ve Studiu **(ve verzi Preview)** může vytvořit nového agenta s harness z běžného agenta; nepředpokládejte, že
-omezení výběru ve Foundry platí stejně i na jiných platformách.
+Copilot Studio nabízí Microsoft Copilot harness vedle svého standardního systému.
+Tvorba v přirozeném jazyce **(předběžná verze)** nahrazuje explicitní vytváření témat; dovednosti nahrazují
+promptové nástroje a hooky nahrazují témata pro chování v průběhu životního cyklu. Součástí je nativní Code
+Interpreter a paměť **(předběžná verze)**, s účtováním podle spotřeby v **Copilot Credits**.
+Upgrade ve Studiu **(předběžná verze)** dokáže vytvořit nového agenta využívajícího harness ze standardního agenta;
+nepředpokládejte, že omezení výběru ve Foundry platí na všech platformách stejně.
 
-### Oddělujte produkční rozhodnutí
+### Rozhodnutí pro produkční nasazení posuzujte zvlášť
 
-Zvolte smyčku spravovanou Microsoftem, pokud vám její podporované chování stačí. Zvolte hostovaného agenta,
-pokud potřebujete vlastnit framework, orchestraci, middleware, závislosti nebo model procesu.
-V obou případech před nasazením zkontrolujte identity, oprávnění nástrojů, hranice schvalování, trasování a náklady.
-Spravované běhové prostředí vás nezbavuje odpovědnosti za činnost vašich nástrojů.
+Zvolte smyčku spravovanou Microsoftem, pokud podporované chování postačuje. Hostovaného agenta zvolte,
+pokud potřebujete odpovídat za framework, orchestraci, middleware, závislosti nebo procesní model.
+V obou případech před nasazením prověřte identity, oprávnění nástrojů, hranice schvalování, trasování
+a náklady. Spravované běhové prostředí vás nezbavuje odpovědnosti za činnost vašich nástrojů.
 
-Deklarativní agenti pro uživatele Microsoft 365 přebírají bezpečnostní a compliance ovládací prvky Microsoft 365 a ovládací prvky odpovědné AI.
-Agenti s vlastním modulem vám poskytují kontrolu, ale odpovědnost za zabezpečení
-a dodržování předpisů vašeho modulu zůstává na vás. Agenty Foundry lze také publikovat do Microsoft
-Teams a Microsoft 365 Copilot: místo, kde uživatelé pracují s agentem, neurčuje, kdo vlastní jeho modul.
+Uživatelům Microsoft 365 deklarativní agenti přebírají bezpečnostní, regulatorní a
+Responsible AI kontrolní mechanismy Microsoft 365. Agenti s vlastním enginem vám dávají kontrolu, ale
+odpovědnost za zabezpečení a soulad vašeho enginu zůstává na vás. Agenty Foundry lze také publikovat do
+Microsoft Teams a Microsoft 365 Copilot: místo, kde uživatelé s agentem pracují, neurčuje, kdo odpovídá za jeho engine.
 
-> **Klíčový bod:** Chcete, aby rozhodovací smyčku provozoval Microsoft? Zvolte deklarativního agenta nebo prompt
-> agenta Foundry; zvažte Copilot harness **(ve verzi Preview)** ve Foundry až poté, co přijmete podmínky
-> verze Preview. Potřebujete vlastnit tuto smyčku? Zvolte agenta s vlastním modulem nebo hostovaného agenta Foundry.
+> **Důležité:** Chcete, aby rozhodovací smyčku provozoval Microsoft? Zvolte deklarativního agenta nebo
+> prompt agenta Foundry; Copilot harness **(předběžná verze)** ve Foundry zvažte až po přijetí jeho
+> podmínek pro předběžnou verzi. Potřebujete za smyčku odpovídat sami? Zvolte agenta s vlastním enginem nebo hostovaného agenta Foundry.
 
 ### Proč tento kurz používá hostovaného agenta
 
-Váš agent pro zapracování vývojářů zahrnuje odpovědnosti za **vyhledávání zaměstnanců**, **doporučování úkolů** a
-**kódového asistenta** Microsoft Agent Framework vám umožňuje vlastnit jejich směrování,
-předávání a orchestraci více agentů namísto závislosti na pevně dané spravované smyčce. **Proto
-Lekce 4 nasazuje hostovaného agenta.** Toto nasazení záměrně začíná jedním agentem využívajícím nástroje, který zajišťuje vyhledávání zaměstnanců, učení a programování, nikoli úplným pracovním postupem se specialisty; lekce 2–3
-učí předávání úkolů a lekce 7 přidává síťové protějšky. Hostovaný agent zachovává cestu k vlastní
-orchestrace, aniž byste museli sami spravovat hostovací infrastrukturu.
-bez nutnosti, abyste sami spravovali hostovací infrastrukturu.
+Váš Developer Onboarding Agent zahrnuje oblasti **Employee Search**, **Task Recommendation** a
+**Code Assistant** Microsoft Agent Framework vám umožňuje řídit směrování,
+předávání úkolů a orchestraci více agentů, místo abyste spoléhali na pevně danou spravovanou smyčku. **Proto se
+v lekci 4 nasazuje hostovaný agent.** Toto nasazení záměrně začíná jedním agentem používajícím nástroje,
+který pokrývá vyhledávání zaměstnanců, vzdělávání a práci s kódem, nikoli úplným postupem se specialisty; lekce 2–3
+vysvětlují předávání úkolů a lekce 7 přidává síťově propojené agenty. Hostovaný agent zachovává možnost vlastní
+orchestrace, aniž byste museli sami spravovat hostingovou infrastrukturu.
 
-## Náš případ použití agenta AI
+## Náš případ použití AI agentů
 
-![Co vytváříme?](../../../translated_images/cs/what-are-we-building.1ff3b9a752eb8570.webp)
+![Co budujeme?](../../../translated_images/cs/what-are-we-building.1ff3b9a752eb8570.webp)
 
-V tomto kurzu vytvoříme aplikaci agenta AI, která pomáhá novým vývojářům zapracovat do našeho týmu vývoje agentů AI!
+V tomto kurzu vytvoříme aplikaci s AI agenty, která pomáhá novým vývojářům se zapracováním v našem týmu pro vývoj AI agentů!
 
-Než začneme s vývojem, prvním krokem k vytvoření úspěšné aplikace agenta AI je jasně definovat scénáře, v nichž budou uživatelé s našimi agenty AI pracovat.
+Než začneme s vývojem, je prvním krokem k vytvoření úspěšné aplikace s AI agenty definovat jasné scénáře, jak očekáváme, že uživatelé budou s našimi AI agenty pracovat.
 
-Pro tuto aplikaci budeme pracovat s těmito scénáři:
+Pro tuto aplikaci budeme pracovat s následujícími scénáři:
 
-**Scénář 1**:  Do naší organizace nastoupí nový zaměstnanec a chce se dozvědět více o týmu, do kterého nastoupil, a o tom, jak se s jeho členy spojit.
+**Scénář 1**:  Nový zaměstnanec nastoupí do naší organizace a chce se dozvědět více o týmu, do kterého nastoupil, a o tom, jak se s ním spojit.
 
-**Scénář 2:** Nový zaměstnanec chce vědět, jaký první úkol by pro něj byl nejvhodnější.
+**Scénář 2:** Nový zaměstnanec chce vědět, který první úkol by pro něj byl nejvhodnější.
 
-**Scénář 3:** Nový zaměstnanec chce získat studijní zdroje a ukázky kódu, které mu pomohou začít s plněním tohoto úkolu.
+**Scénář 3:** Nový zaměstnanec chce získat vzdělávací materiály a ukázky kódu, které mu pomohou začít s plněním tohoto úkolu.
 
 ## Určení nástrojů a služeb
 
-Teď, když jsme vytvořili tyto scénáře, je dalším krokem jejich přiřazení k nástrojům a službám, které budou naši agenti AI potřebovat k dokončení těchto úkolů.
+Nyní, když máme scénáře vytvořené, je dalším krokem přiřadit jim nástroje a služby, které naši AI agenti budou k plnění těchto úkolů potřebovat.
 
-Tento proces spadá do oblasti inženýrství kontextu, protože se zaměříme na to, aby naši agenti AI měli ve správný čas správný kontext pro dokončení úkolů.
+Tento proces spadá do oblasti kontextového inženýrství, protože se zaměříme na to, aby naši AI agenti měli ve správný čas správný kontext pro plnění úkolů.
 
-Projděme scénáře jeden po druhém a navrhněme agenty tak, že uvedeme úkol, nástroje a požadované výsledky každého agenta.
+Projděme jednotlivé scénáře a navrhněme agenty tak, že uvedeme úkol, nástroje a požadované výsledky každého z nich.
 
 ![Návrh agentů](../../../translated_images/cs/agent-design.07edb7ae37f47803.webp)
 
 ### Scénář 1 – Agent pro vyhledávání zaměstnanců
 
-**Úkol** - Odpovídat na otázky o zaměstnancích organizace, například na datum nástupu, aktuální tým, místo působení a poslední pozici.
+**Úkol** – Odpovídat na otázky o zaměstnancích organizace, například o datu nástupu, současném týmu, lokalitě a poslední pozici.
 
-**Nástroje** - Datové úložiště aktuálního seznamu zaměstnanců a organizačního diagramu
+**Nástroje** – Datové úložiště s aktuálním seznamem zaměstnanců a organizační strukturou
 
-**Výsledky** - Načítat informace z datového úložiště a odpovídat na obecné otázky o organizaci i konkrétní otázky o zaměstnancích.
+**Výsledky** – Schopnost získávat informace z datového úložiště a odpovídat na obecné otázky o organizaci i konkrétní otázky o zaměstnancích.
 
 ### Scénář 2 – Agent pro doporučování úkolů
 
-**Úkol** - Na základě zkušeností nového zaměstnance s vývojem navrhnout 1–3 problémy, na kterých by mohl pracovat.
+**Úkol** – Na základě vývojářských zkušeností nového zaměstnance navrhnout 1–3 úkoly, na kterých může pracovat.
 
-**Nástroje** - Server GitHub MCP pro získávání otevřených problémů a sestavení profilu vývojáře
+**Nástroje** – GitHub MCP Server pro získání otevřených úkolů a sestavení profilu vývojáře
 
-**Výsledky** - Porovnat nedávné veřejně dostupné commity vývojáře s otevřenými problémy v jím určeném úložišti. Pokud je dostupná historie příliš krátká na vytvoření doporučení, vysvětlit, co chybí.
+**Výsledky** – Přiřadit nedávné viditelné commity vývojáře k otevřeným úkolům v jím určeném repozitáři. Pokud je dostupná historie příliš krátká pro vytvoření doporučení, vysvětlit, co chybí.
 
 ### Scénář 3 – Agent pro asistenci s kódem
 
-**Úkol** - Na základě otevřených problémů doporučených agentem „Doporučování úkolů“ vyhledat a poskytnout zdroje a vytvořit úryvky kódu, které zaměstnanci pomohou.
+**Úkol** – Na základě otevřených úkolů doporučených agentem „Task Recommendation“ vyhledat a poskytnout zdroje a vygenerovat ukázky kódu, které zaměstnanci pomohou.
 
-**Nástroje** - Microsoft Learn MCP pro vyhledávání zdrojů; model pro programování k vytváření vlastních úryvků kódu.
+**Nástroje** – Microsoft Learn MCP pro vyhledávání zdrojů; model pro programování k vytváření vlastních ukázek kódu.
 
-**Výsledky** - Pokud požádáte o další pomoc s programováním, pracovní postup použije Microsoft Learn MCP k
-vyhledání zdrojů a poté předá úkol agentovi pro programování, který vytvoří úryvky s vysvětlením.
-Dodávaná ukázka programování vytváří kód pomocí modelu; nespouští ho v Code
+**Výsledky** – Pokud požádáte o další pomoc s kódem, pracovní postup použije Microsoft Learn MCP k
+vyhledání zdrojů a poté předá úkol agentovi Coding Agent, který vygeneruje ukázky s vysvětlením.
+Dodávaná ukázka pro programování generuje kód pomocí modelu; tento kód nespouští v Code
 Interpreter.
 
-## Návrh architektury naší aplikace agentů
+## Návrh architektury naší aplikace s agenty
 
-Teď, když jsme definovali jednotlivé agenty, vytvořme diagram architektury, který nám pomůže pochopit, jak budou jednotliví agenti spolupracovat i fungovat samostatně podle daného úkolu:
+Nyní, když jsme definovali jednotlivé agenty, vytvořme diagram architektury, který nám pomůže pochopit, jak budou agenti podle úkolu spolupracovat a pracovat samostatně:
 
 ![Architektura agentů](../../../translated_images/cs/agent-architecture.4fd5efa371e77a3c.webp)
 
-V lekci 2 běží doporučovací agent pro úkoly na GitHubu samostatně. Pokud chcete pomoc s průzkumem nebo programováním, zkopírujte doporučený problém do pracovního postupu zapracování. Samotný pracovní postup směruje úkoly mezi specialisty na zaměstnance, učení a programování.
+V lekci 2 běží agent doporučující úkoly z GitHubu samostatně. Pokud chcete pomoci s průzkumem nebo programováním doporučeného úkolu, zkopírujte jej do pracovního postupu pro zapracování. Samotný postup směruje úkoly mezi specialisty na zaměstnance, vzdělávání a programování.
 
 ## Další kroky
 
-Teď, když jsme navrhli každého agenta i náš systém agentů, přejděme k další lekci, ve které tyto agenty vyvineme!
+Nyní, když jsme navrhli jednotlivé agenty a náš systém agentů, přejděme k další lekci, ve které tyto agenty vyvineme!
 
 ## Zdroje
 
 - [Přehled Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
 - [Prompt agenti ve Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
-- [Použití Microsoft Copilot harness s prompt agenty (verze Preview)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Použití Microsoft Copilot harness s prompt agenty (předběžná verze)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
 - [Oznámení Microsoft Copilot harness a odolnost hostovaných agentů](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
 - [Agenti využívající Microsoft Copilot harness v Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
-- [Porovnání deklarativních agentů a agentů s vlastním modulem pro Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
-- [Integrace Microsoft Agent Framework se službou Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Porovnání deklarativních agentů a agentů s vlastním enginem pro Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Integrace Microsoft Agent Framework s Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 - [Vyřazení deklarativních pracovních postupů Foundry a migrace](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/workflow#migration-guide)
-- [Odolnost hostovaných agentů při dlouhodobém běhu](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/long-running-agent-resilience)
+- [Odolnost dlouho běžících hostovaných agentů](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/long-running-agent-resilience)
 
 ---
 
-**Další:** [Lekce 2 — Vývoj agentů](../lesson-2-agent-development/README.md)
+**Další:** [Lekce 2 – Vývoj agentů](../lesson-2-agent-development/README.md)
 
 ---
 

@@ -1,54 +1,54 @@
-# Oppitunti 6&#58; Microsoft Toolbox — hallitut työkalut agenteille
+# Oppitunti 6: Microsoft Toolbox — hallinnoidut työkalut agenteille
 
-Tekijä [Oppitunti 5](../lesson-5-hosted-agents-production/README.md) isännöity agenttisi toimii
-tuotannossa tarvitsemallasi tallennus&#45; ja hallintakäytännöllä&#46; Mutta kun tarkastelet
-Oppitunnin 4 agenttia&#58; jokainen työkalu oli **kovakoodattu** sisään `main.py` — Microsoft Learn MCP &#45;URL&#45;osoite,
-tiedostohaku&#45;vektorivarasto ja niin edelleen&#46; Tämä toimii yhdelle agentille&#46; Se ei **kuitenkaan** skaalaudu
-organisaatiolle, jossa on kymmeniä agentteja ja tiimejä&#46;
+Viimeistään [oppitunnilla 5](../lesson-5-hosted-agents-production/README.md) isännöity agenttisi toimii
+tuotannossa organisaatiosi tarvitsemien tallennus- ja hallintakäytäntöjen mukaisesti. Mutta katsotaanpa uudelleen
+oppitunnin 4 agenttia: jokainen työkalu oli **kovakoodattu** tiedostoon `main.py` — Microsoft Learnin MCP-URL, tiedostohaun vektorisäilö ja niin edelleen. Tämä toimii yhdelle agentille. Se
+ei kuitenkaan **skaalaudu** organisaatioon, jossa on
+kymmeniä agentteja ja tiimejä.
 
-Tässä oppitunnissa esitellään **Microsoft Toolbox**: tapa, jolla Foundryssa määritetään kuratoitu joukko
-työkaluja **kerran**, hallitaan niitä **keskitetysti**, ja tuodaan ne minkä tahansa agentin käyttöön yhden **yhteisen
-hallinnoidun päätepisteen kautta**. Toolbox&#45;palvelu on yleisesti saatavilla [Toolbox&#45;palvelun yleiskatsaus](https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-july-august-2026/);
-Yksittäisillä työkaluilla ja asiakasintegraatioilla voi olla eri julkaisutilanne&#46;
+Tällä oppitunnilla esitellään **Microsoft Toolbox**: Foundryn tapa määrittää kuratoitu joukko
+työkaluja **kerran**, hallita niitä **keskitetysti**, ja tarjota ne kaikille agenteille **yhden
+hallinnoidun päätepisteen kautta**. Lisätietoa: [Toolbox-palvelu on yleisesti saatavilla](https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-july-august-2026/);
+yksittäisten työkalujen ja asiakasintegraatioiden julkaisutila voi olla eri.
 
 ## Oppimistavoitteet
 
-Tämän oppitunnin jälkeen osaat&#58;
+Tämän oppitunnin jälkeen osaat:
 
-- Selittää työkalujen hallitsemattoman lisääntymisen ongelman, jonka Toolbox ratkaisee&#46;
-- Kuvailla, miten Toolbox&#45;työkaluja luodaan, etsitään, käytetään ja hallitaan&#46;
-- **Luoda** toolbox&#45;version Foundry SDK&#58;lla&#46;
-- **Käyttää** toolboxia paikallisesta Microsoft Agent Framework &#45;agentista yhden MCP&#45;päätepisteen kautta&#46;
-- Hyödyntää **versiointia** työkalumuutosten julkaisemiseen ilman agenttikoodin muutoksia tai uudelleenkäyttöönottoja&#46;
-- Soveltaa **hallintaa**: RBAC&#58;ta, tunnistetietojen lisäämistä ja suojakaiteiden (RAI) käytäntöjä&#46;
+- Selittää, millaisen työkalujen hallitsemattoman lisääntymisen ongelman Toolbox ratkaisee.
+- Kuvata, miten Toolbox-työkaluja rakennetaan, löydetään, käytetään ja hallitaan.
+- **Rakentaa** Toolbox-version Foundry SDK:n avulla.
+- **Käyttää** Toolboxia paikallisesta Microsoft Agent Framework -agentista yhden MCP-päätepisteen kautta.
+- Käyttää **versiointia** työkalumuutosten julkaisemiseen muuttamatta agentin koodia tai ottamatta agenttia uudelleen käyttöön.
+- Soveltaa **hallintakäytäntöjä**: RBAC:tä, tunnistetietojen injektointia ja vastuullisen tekoälyn (RAI) suojauskäytäntöjä.
 
 ---
 
-## Edellytykset
+## Esitiedot
 
-1. Suoritettu [Oppitunti 4](../lesson-4-agentdeployment/README.md) ja mieluiten myös
-   [Oppitunti 5](../lesson-5-hosted-agents-production/README.md).
-2. Microsoft Foundry **Microsoft Foundry** projekti, jossa sinulla on oikeus luoda ja hallita toolbox&#45;resursseja&#46;
-3. **Azure CLI** kirjautuneena sisään&#58; `az login`&#46; Esimerkki pyytää tunnisteita
-   `https://ai.azure.com/.default` käyttäen kehittäjäidentiteettiäsi&#46;
+1. Suoritettu [oppitunti 4](../lesson-4-agentdeployment/README.md) ja mieluiten myös
+   [oppitunti 5](../lesson-5-hosted-agents-production/README.md).
+2. Tarvitset **Microsoft Foundry** -projektin, jossa sinulla on oikeus luoda ja hallita Toolbox-resursseja.
+3. **Azure CLI** todennettuna: `az login`. Esimerkki pyytää tokeneita resurssille
+   `https://ai.azure.com/.default` käyttäen kehittäjäidentiteettiäsi.
 4. **Python 3.12+** ja kurssin riippuvuudet asennettuina (`python -m pip install -r requirements.txt`
-   arkiston juurihakemistosta).
-5. Mallin käyttöönotto (esimerkiksi `gpt-5.1`)&#46; Aseta juuressa `.env`arvoksi `FOUNDRY_PROJECT_ENDPOINT`
-   projektisi päätepiste ja `FOUNDRY_MODEL` arvoksi **käyttöönoton nimi**.
+   tietovaraston juuresta).
+5. Mallin käyttöönotto (esimerkiksi `gpt-5.1`). Aseta juuritason `.env`-tiedostossa `FOUNDRY_PROJECT_ENDPOINT`
+   arvoksi projektisi päätepiste ja `FOUNDRY_MODEL` arvoksi **käyttöönoton nimi**.
 
 ---
 
-## 1&#46; Ongelma&#58; työkalujen hallitsematon lisääntyminen
+## 1. Ongelma: työkalujen hallitsematon lisääntyminen
 
-Yksittäinen agentti voi olla riippuvainen monista työkaluista — REST&#45;rajapinnoista, MCP&#45;palvelimista, liittimistä ja työnkuluista — joista jokaisella
-on oma todennusmallinsa ja omistava tiiminsä&#46; Kun käyttö laajenee organisaatiossa&#58;
+Yksi agentti voi olla riippuvainen monista työkaluista — REST-rajapinnoista, MCP-palvelimista, yhdistimistä ja työnkuluista — joista jokaisella
+on oma todennusmallinsa ja omistajatiiminsä. Kun toimintaa laajennetaan organisaatiossa:
 
-- Tiimit **toteuttavat samat työkalut uudelleen** itsenäisesti&#46;
-- **Tunnistetiedot monistuvat** agenttien ja repositorioiden välillä&#46;
-- **Hallintakäytännöt muuttuvat epäyhtenäisiksi** — jokainen agentti joko valvoo (tai unohtaa) käytännöt omalla tavallaan&#46;
-- Lisäksi **näkyvyys on vähäistä** siihen, mitä työkaluja on olemassa tai kuka niitä käyttää&#46;
+- Tiimit **toteuttavat samat työkalut uudelleen** toisistaan riippumatta.
+- **Tunnistetietoja monistetaan** agentteihin ja tietovarastoihin.
+- **Hallinnasta tulee epäyhtenäistä** — jokainen agentti valvoo (tai unohtaa) käytäntöjä itsenäisesti.
+- On **vaikea nähdä** mitä työkaluja on olemassa tai kuka niitä käyttää.
 
-Kehittäjät juuttuvat — eivät siksi, etteivät mallit olisi kyvykkäitä, vaan koska **työkalujen integroinnista tulee
+Kehittäjien työ pysähtyy — ei siksi, etteivätkö mallit olisi riittävän kyvykkäitä, vaan siksi, että **työkalujen integroinnista tulee
 pullonkaula**.
 
 ```mermaid
@@ -72,60 +72,60 @@ flowchart LR
     end
 ```
 
-Yrityksillä on jo infrastruktuuri — yhdyskäytävät, tunnistetietojen holvit, käytännöt ja havainnointi&#46;
-Puuttui kehittäjäkokemus, joka kokoaa sen uudelleenkäytettävään **löydettävään
-ja oletusarvoisesti hallinnoituun muotoon**. Tämä on Toolbox&#46;
+Yrityksillä on jo infrastruktuuri: yhdyskäytävät, tunnistetietosäilöt, käytännöt ja havainnoitavuus.
+Puuttui kehittäjäkokemus, joka paketoi sen kokonaisuudeksi, joka on **uudelleenkäytettävä,
+löydettävissä ja oletusarvoisesti hallinnoitu**. Tämä on Toolbox.
 
 ---
 
-## 2&#46; Mikä Toolbox on
+## 2. Mikä Toolbox on
 
-Toolbox **Toolbox** on **hallittu Foundry&#45;resurssi**. Määrität kuratoidun työkalujoukon kerran ja hallitset
-sitä keskitetysti Foundryssa sekä tuot työkalut käyttöön **yhdestä MCP&#45;yhteensopivasta päätepisteestä** jota mikä tahansa
-agentti voi käyttää&#46; Ajoympäristössä alusta huolehtii **tunnistetietojen lisäämisestä, tunnisteiden uusimisesta ja
-yrityskäytäntöjen valvonnasta**.
+Yksi **Toolbox** on **hallinnoitu Foundry-resurssi**. Määrität kuratoidun joukon työkaluja kerran ja hallitset niitä
+ne keskitetysti Foundryssa ja tarjoa ne **yhden MCP-yhteensopivan päätepisteen kautta** jota mikä tahansa
+agentti voi käyttää. Suorituksen aikana alusta huolehtii **tunnistetietojen lisäämisestä, tunnusten uusimisesta ja
+yrityksen käytäntöjen valvonnasta**.
 
-Koska toolbox on hallittu resurssi, voit lisätä, poistaa tai määrittää työkalut uudelleen **ilman
-agentin koodin muuttamista** — agentti muodostaa aina yhteyden samaan päätepisteeseen&#46;
+Koska toolbox on hallittu resurssi, voit lisätä, poistaa tai määrittää työkaluja uudelleen **muuttamatta
+agenttisi koodia** – agentti muodostaa aina yhteyden samaan päätepisteeseen.
 
-Toolboxin [yleiskatsaus](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/toolbox-overview)
-kuvaa neljä tapaa työskennellä työkalujen kanssa&#58;
+Oppaassa [Toolboxin yleiskatsaus](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/toolbox-overview)
+kuvataan neljä tapaa käyttää työkaluja:
 
-| Osa&#45;alue | Mitä se mahdollistaa |
+| Osa-alue | Mitä se mahdollistaa |
 |--------|-----------------|
-| **Luominen** | Valitse työkalut, määritä niiden yhteydet ja julkaise versio&#46; |
-| **Löytäminen** | Etsi sopivia työkaluja työkaluhakua käyttäen, ilman että jokaisen työkalun määritelmä luetellaan kunkin mallipyynnön yhteydessä&#46; |
-| **Käyttö** | Yhdistä agentti yhteen MCP&#45;yhteensopivaan päätepisteeseen työkalujen etsimistä ja kutsumista varten&#46; |
-| **Hallinta** | Hallitse käyttöoikeuksia, käytäntöjä ja versioiden ylennystä keskitetysti&#46; |
+| **Rakentaminen** | Valitse työkalut, määritä niiden yhteydet ja julkaise versio. |
+| **Löytäminen** | Etsi sopivia työkaluja työkaluhakua käyttämällä ilman, että kaikkia määritelmiä tarvitsee luetella jokaisessa mallipyynnössä. |
+| **Käyttö** | Yhdistä agentti yhteen MCP-yhteensopivaan päätepisteeseen työkalujen löytämiseksi ja kutsumiseksi. |
+| **Hallinta** | Hallitse käyttöoikeuksia, käytäntöjä ja versioiden edistämistä keskitetysti. |
 
-Käyttörajapinta on **avoin**: Mikä tahansa MCP&#45;yhteensopiva ajoympäristö tai asiakas voi käyttää toolboxia —
+Käyttörajapinta on **avoin**: mikä tahansa MCP-yhteensopiva suoritusympäristö tai asiakas voi käyttää toolboxia –
 Microsoft Agent Framework, LangGraph, GitHub Copilot, Claude Code, Microsoft Copilot Studio tai
-mukautettu koodi&#46;
+oma koodi.
 
-Toolboxit ovat agenttityypeille yhteisiä, eikä niitä ole varattu isännöidyille agenteille&#46;
-Microsoft Copilot &#45;harnessia käyttävä kehoteagentti **(esikatselu)** voi kutsua toolboxia, mutta sen oma
-instanssin identiteetti tarvitsee projektissa **Foundry User** &#45;roolin erillään käyttäjäroolistasi&#46;
-Määritä tämä rooli vasta agentin luomisen jälkeen; katso
-[harness&#45;identiteetin edellytykset](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness#prerequisites).
+Toolboxit ovat yhteiskäytössä eri agenttityyppien kesken, eikä niitä ole varattu vain isännöidyille agenteille.
+Microsoft Copilot -harnessia käyttävä kehoteagentti **(esiversio)** voi kutsua toolboxia, mutta sen omalla
+instanssi-identiteetillä on oltava **Foundry User** -rooli projektissa erillään omasta käyttäjäroolistasi.
+Määritä kyseinen rooli vasta agentin luomisen jälkeen. Katso
+[harnessin identiteetin edellytykset](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness#prerequisites).
 
 ### Toolboxiin sisällytettävät työkalutyypit
 
-Verkkohaku · MCP · Azure AI Search · Code Interpreter · File Search · OpenAPI · **agenttien välinen viestintä
-(A2A)** · Fabric IQ · työkaluhaku · Work IQ · selainautomaatio · taitoviitteet (esikatselu), sekä
-**suojakaide (RAI) &#45;käytäntö** sovellettuna toolbox&#45;tasolla&#46;
+Web Search · MCP · Azure AI Search · Code Interpreter · File Search · OpenAPI · **Agent-to-Agent
+(A2A)** · Fabric IQ · Tool Search · Work IQ · Browser Automation · Skill references (esiversio), sekä
+**Guardrail (RAI) -käytäntö** jota sovelletaan toolbox-tasolla.
 
-> **Vinkki:** Käytä erottuvia nimiä ja selkeitä kuvauksia, jotta malli osaa erottaa samankaltaiset työkalut toisistaan&#46;
-> Katso [toolbox&#45;oppaasta](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/toolbox)
-> työkalujen, alueiden, mallien ja asiakkaiden tuki&#46;
+> **Vinkki:** Käytä toisistaan erottuvia nimiä ja selkeitä kuvauksia, jotta malli pystyy erottamaan samankaltaiset työkalut toisistaan.
+> Katso [toolbox-oppaasta](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/toolbox)
+> työkalu-, alue-, malli- ja asiakaskohtaiset tukitiedot.
 
 ---
 
-## 3&#46; Toolboxin luominen
+## 3. Rakenna toolbox
 
-Kurssin `azure-ai-projects` paketin avulla käytä `project.toolboxes.create_version` ja toolbox&#45;kohtaista työkaluluokkaa&#46; Seuraava esimerkki julkaisee version, joka sisältää vain lukuun tarkoitetun
-Microsoft Learn &#45;dokumentaatiohaun&#46;
-Suorittaminen kirjoittaa Foundry&#45;projektiisi **Jos sinulla jo**. on toolbox, ohita tämä vaihe ja käytä sen kuluttajan päätepistettä&#46;
-Julkinen Learn MCP &#45;palvelin ei tarvitse jatkopalvelun tunnistetietoja&#46; Jos käytät suojattua palvelinta,
+Käytä kurssin `azure-ai-projects` -paketin avulla `project.toolboxes.create_version` ja
+toolboxille tarkoitettua työkaluluokkaa. Seuraava esimerkki julkaisee version, joka sisältää vain luku -oikeudella toimivan
+Microsoft Learn -dokumentaatiohaun. **Sen suorittaminen kirjoittaa tietoja Foundry-projektiisi**. Jos sinulla on jo
+toolbox, ohita tämä vaihe ja käytä sen kuluttajapäätepistettä.
 
 ```python
 import os
@@ -153,30 +153,30 @@ with AzureCliCredential() as credential, AIProjectClient(
     print(version.name, version.version)
 ```
 
-määritä Foundry&#45;
-yhteys **ja viittaa sen** arvoon; älä lisää API&#45; `project_connection_id`avainta agenttiisi&#46; Voit hallita toolboxeja myös REST API&#58;lla,
-tai Foundry Toolkitilla&#46; `azd`4&#46; Toolboxin käyttäminen agentissa
+Julkinen Learn MCP -palvelin ei tarvitse jatkoyhteyden tunnistetietoja. Suojattua palvelinta varten
+määritä Foundry- **yhteys** ja viittaa sen `project_connection_id`; älä sijoita API-
+avainta agenttiisi. Voit hallita toolboxeja myös käyttämällä REST API:a, `azd`-työkalua tai Foundry Toolkitia.
 
 ---
 
-## Toolbox tarjoaa
+## 4. Käytä toolboxia agentistasi
 
-MCP&#45;päätepisteen **MCP&#45;päätepiste**. Käyttötapoja on kaksi&#58;
+Toolbox tarjoaa **MCP-päätepisteen**. Käyttötapoja on kaksi:
 
 | Rooli | Päätepiste | Milloin käytetään |
 |------|----------|-------------|
-| **Toolbox&#45;kuluttaja** | `{project_endpoint}/toolboxes/{name}/mcp?api-version=v1` | Yhdistä agentteja&#46; Tarjoaa aina **oletusversion**. |
-| **Toolbox&#45;kehittäjä** | `{project_endpoint}/toolboxes/{name}/versions/{version}/mcp?api-version=v1` | Testaa tiettyä versiota ennen sen ylentämistä&#46; |
+| **Toolboxin kuluttaja** | `{project_endpoint}/toolboxes/{name}/mcp?api-version=v1` | Yhdistä agentteja. Tarjoaa aina **oletusversion**. |
+| **Toolboxin kehittäjä** | `{project_endpoint}/toolboxes/{name}/versions/{version}/mcp?api-version=v1` | Testaa tiettyä versiota ennen sen edistämistä. |
 
 > **Yhdistä agentit *kuluttajan* päätepisteeseen.** Koska se tarjoaa aina oletusversion, voit
-> ylentää uusia versioita **muuttamatta agenttikoodia tai ottamatta agenttia uudelleen käyttöön**.
+> ylentää uusia versioita **muuttamatta agentin koodia tai ottamatta sitä uudelleen käyttöön**.
 
-### Paikallisen agentin yhdistäminen
+### Yhdistä paikallinen agentti
 
-[`toolbox_agent.py`](../../../lesson-6-toolbox/toolbox_agent.py) käyttää `FoundryToolbox`&#45;arvoa, jonka tarjoaa
-esijulkaisuversio `agent-framework-foundry-hosting` &#45;paketti&#46; Toisin kuin mallipalvelun kutsuma isännöity MCP&#45;työkalu,
-tämä sovitin toimii agenttiprosessissasi&#46; Se todentaa **sekä** työkalujen etsimisen että työkalukutsut
-ja muuntaa toolboxin työkalukohtaiset hyväksyntäasetukset Agent Frameworkin hyväksyntäpyynnöiksi&#46;
+[`toolbox_agent.py`](../../../lesson-6-toolbox/toolbox_agent.py) käyttää `FoundryToolbox`, joka toimitetaan
+ennakkojulkaisuna saatavan `agent-framework-foundry-hosting` paketin mukana. Toisin kuin mallipalvelun kutsuma isännöity MCP-työkalu,
+tämä sovitin suoritetaan agentin prosessissa. Se todentaa **sekä** työkalujen löytämisen että niiden kutsut
+ja muuntaa työkalukokoelman työkalukohtaiset hyväksyntäasetukset Agent Frameworkin hyväksyntäpyynnöiksi.
 
 ```python
 from agent_framework.foundry import FoundryChatClient, FoundryToolbox
@@ -186,8 +186,8 @@ toolbox = FoundryToolbox(credential, url=endpoint)
 agent = FoundryChatClient(credential=credential).as_agent(name="ToolboxAgent", tools=[toolbox])
 ```
 
-Aseta nämä muuttujat juuressasi olevaan `.env`&#45;tiedostoon&#46; Käytä oman toolboxisi luotettua HTTPS&#45;päätepistettä&#58;
-sovitin lähettää Foundry bearer &#45;tunnisteen kyseiseen URL&#45;osoitteeseen&#46;
+Määritä nämä muuttujat juurihakemiston tiedostossa `.env`. Käytä oman työkalukokoelmasi luotettua HTTPS-päätepistettä:
+sovitin lähettää Foundryn bearer-tokenin kyseiseen URL-osoitteeseen.
 
 ```env
 FOUNDRY_PROJECT_ENDPOINT=https://<account>.services.ai.azure.com/api/projects/<project>
@@ -195,111 +195,111 @@ TOOLBOX_ENDPOINT=https://<account>.services.ai.azure.com/api/projects/<project>/
 FOUNDRY_MODEL=gpt-5.1
 ```
 
-> **Varmista ensin.** Tarkastele työkalujen nimiä todennetulla MCP&#45;asiakasohjelmalla, joka käyttää **versiokohtaista** päätepistettä ja
-> `tools/list` &#45;arvoa&#46; Luettelo todistaa työkalujen löytymisen, ei jatkopalvelun käyttöoikeutta&#58; testaa vain lukuun tarkoitettu työkalukutsu ennen version ylentämistä&#46;
-> Suorita kulutusesimerkki
+> **Tarkista ensin.** Käytä todennettua MCP-asiakasta, **versiokohtaista** päätepistettä ja
+> `tools/list` työkalujen nimien tarkistamiseen. Listaus osoittaa, että työkalut löytyvät, mutta ei sitä, että jatkopalveluja voi käyttää: testaa
+> vain luku -työkalukutsu ennen version ylentämistä.
 
-### Suorita arkiston juurihakemistosta&#58;
+### Suorita käyttöesimerkki
 
-Avaa paikallinen DevUI&#45;URL&#45;osoite, joka tulostetaan portille
+Suorita repositorion juurihakemistossa:
 
 ```bash
 python lesson-6-toolbox/toolbox_agent.py
 ```
 
-Jos sitä pyydetään, käytä DevUI&#45;tunnistetta, joka tulostettiin **8096**. päätteeseesi; se koskee vain tätä paikallista istuntoa&#46; Kysy yllä olevassa esimerkissä&#58; ”Etsi Microsoft
-Learnistä Foundry&#45;toolboxin edellytykset&#46;” Tarkista työkalun nimi ja argumentit ennen haun
-hyväksymistä&#46; Jos työkalun etsintä tai kutsu palauttaa
-&#45; tai `401` &#45;arvon, tarkista, mikä identiteetti `403`käyttää toolboxia ja erikseen, mikä yhteys käyttää sen jatkopalvelua&#46;
-Esimerkin asetusten tarkistaminen
+Avaa paikallinen DevUI-URL, joka tulostetaan portille **8096**. Käytä pyydettäessä DevUI-tokenia, joka tulostettiin
+päätteeseen. Se on tarkoitettu vain tähän paikalliseen istuntoon. Kysy yllä olevassa esimerkissä: ”Hae Microsoft
+Learnista Foundry-työkalukokoelman edellytykset.” Tarkista työkalun nimi ja argumentit ennen
+haun hyväksymistä. Jos työkalujen löytäminen tai kutsu palauttaa `401` tai `403`, tarkista, mikä identiteetti
+käyttää työkalukokoelmaa ja erikseen, mikä yhteys käyttää sen jatkopalvelua.
 
-ilman Azurea **suorita**, Se käyttää paikallista MCP&#45;palvelinta ja synteettistä tunnistetta, ei Foundry&#45;projektia&#46; `python -m unittest discover -s tests -p test_toolbox_a2a.py`.
-5&#46; Versiointi&#58; julkaise työkalumuutokset turvallisesti
-
----
-
-## Toolboxin versiointi antaa sinulle täsmällisen hallinnan muutosten voimaantuloon&#58;
-
-Luo
-
-1. **uusi toolbox&#45;versio päivitetyllä työkalujoukolla&#46;** Testaa
-2. **sitä versiokohtaisessa** kehittäjän (päätepisteessä&#46;) Ylenna
-3. **se** &#45;päätepisteeseen, kun olet valmis&#46; `default_version` Jokainen
-
-kuluttajan **päätepisteeseen osoittava agentti ottaa ylennetyn version automaattisesti käyttöön —** ei **koodimuutoksia eikä uudelleenkäyttöönottoa
-&#40;Ensimmäinen luomasi versio ylennetään automaattisesti oletusversioksi&#46;&#41;**. (Tämä vastaa työkalujen hallinnassa sinisen ja)
-
-vihreän käyttöönoton mallia&#58; validoit muutoksen erillään,/ja vaihdat sitten oletusversion kerralla kaikkien kuluttajien käyttöön&#46;
-6&#46; Hallinta&#58; miten Toolbox parantaa ohjausta
+Jos haluat tarkistaa esimerkin kytkennät **ilman Azurea**, suorita `python -m unittest discover -s tests -p test_toolbox_a2a.py`.
+Se käyttää paikallista MCP-palvelinta ja synteettistä tokenia, ei Foundry-projektia.
 
 ---
 
-## Toolbox on
+## 5. Versiointi: julkaise työkalumuutokset turvallisesti
 
-oletusarvoisesti hallinnoitu **Sinun kannattaa tuntea seuraavat hallintakeinot&#58;**. RBAC
+Työkalukokoelman versioinnin avulla voit hallita tarkasti, milloin muutokset tulevat voimaan:
 
-- **Myönnä toolboxin projektissa.** Foundry User **&#45;rooli** kehittäjälle, joka **hallitsee versioita ja OAuth&#45;virroissa kullekin** loppukäyttäjälle
-  jonka identiteettiä käytetään välityspalvelimena&#46; **Kehoteagentit tarvitsevat roolin myös omalle instanssi&#45;identiteetilleen&#46; Isännöityjen agenttien kohdalla** tarkista kutsuvan identiteetin ja yhteyden todennusvaatimukset sen sijaan, että olettaisit
-  kehittäjän käyttöoikeuksien siirtyvän suoritusaikaan&#46;
-  Keskitetyt tunnistetiedot
-  Työkalujen tunnistetiedot tallennetaan Foundry&#45;
-- **yhteyksiin.** ei agenttikoodiin **tai**, tiedostoihin&#46; Alusta lisää ne ja uusii tunnisteet ajonaikaisesti&#46;
-  Suojakaiteet `.env` RAI&#45;käytäntö
-- **Liitä nimetty vastuullisen tekoälyn käytäntö toolbox&#45;versioon käyttämällä (&#45;arvoa&#46; Se toimii).** toolbox&#45;tasolla
-  `policies.rai_config.rai_policy_name`riippumatta mistä tahansa **mallitason sisältösuodattimesta ja tarkistaa työkalujen syötteet ja tulosteet&#46;**, MCP&#45;hyväksyntä
-  ilmoittaa työkalukohtaisesta käytännöstä&#46; Toolbox&#45;päätepiste
-- **ei.** `tools/list` estä **&#45;arvon perusteella&#58;**
-  agentin ajoympäristön `tools/call` on pysähdyttävä ja odotettava `require_approval="always"`käyttäjän päätöstä ennen jokaista kutsua&#46; Älä korvaa sovittimen metatietokäytäntöä yleisellä ”älä koskaan vaadi” &#45;asetuksella&#46; Katso **Työkalujen hyväksynnän valvonta** Yksityinen verkkoyhteys
-  Toolbox tukee virtuaaliverkon määrityksiä yrityksille, jotka
-  haluavat pitää liikenteen oman verkkonsa sisällä&#46; [Näkyvyys](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/use-toolbox-hosted-agent#enforce-tool-approval).
-- **Koska työkalut luetteloidaan keskitetysti, saat viimein inventaarion siitä, mitä.** on olemassa ja kuka käyttää sitä&#46;
-  Käytännön harjoitukset
-- **Rakenna Oppitunnin 4 ratkaisu uudelleen.** Oppitunnin 4 agentti kovakoodaa Microsoft Learn MCP &#45;työkalun&#46; Luonnostele, miten
-  siirtäisit työkalun
+1. **Luo** uusi työkalukokoelman versio, jossa on päivitetty työkalujoukko.
+2. **Testaa** sitä versiokohtaisessa (kehittäjän) päätepisteessä.
+3. **Ylennä** se kohteeseen `default_version` kun olet valmis.
+
+Jokainen agentti, joka on kytketty **kuluttajan** päätepisteeseen, ottaa ylennetyn version automaattisesti käyttöön — **ei
+koodimuutoksia eikä uudelleenkäyttöönottoa**. (Ensimmäinen luomasi versio ylennetään automaattisesti oletusversioksi.)
+
+Tämä vastaa työkalujen hallinnassa blue/green-käyttöönottoa: vahvistat muutoksen erillään
+ja vaihdat sitten oletusversion kaikille kuluttajille kerralla.
 
 ---
 
-## toolboxiin ja määrittäisit uudelleen
+## 6. Hallinta: miten Toolbox parantaa hallittavuutta
 
-1. **toolbox&#45;kuluttajan.** päätepisteeseen&#46; Mikä muuttuu
-   &#45;tiedostossa? Mitä ei enää ole siellä? `agent-tools` Suunnittele version päivitys `main.py` Sinun on lisättävä Verkkohaku&#45;työkalu viiden agentin käyttämään aktiiviseen toolboxiin&#46; Kuvaile luonti → testaus → ylennys &#45;järjestys ja selitä, miksi yhtäkään viidestä agentista ei tarvitse ottaa uudelleen käyttöön&#46;
-   Valitse todennuksen identiteetit `main.py`Luettele isännöidylle agentille, joka kutsuu OAuth&#45;pohjaista MCP&#45;työkalua
-2. **toolboxin kautta, mitkä identiteetit tarvitsevat.** Foundry User
-   &#45;roolin ja miksi&#46;
-   Suojakaiteen sijoittelu
-3. **Selitä mallitason sisältösuodattimen ja.** toolboxin suojakaiteen ero ja anna yksi esimerkki tilanteesta, jossa tarvitset nimenomaan toolboxin suojakaidetta&#46;
-   Aiheeseen liittyvää&#58; taidot **Toolbox jakaa** työkaluja
-4. **asioita, joita agentti voi kutsua.** &#46;
-   Taito
+Toolboxia **hallitaan oletusarvoisesti**. Tärkeimmät hallintakeinot:
+
+- **RBAC.** Myönnä **Foundry User** -rooli työkalukokoelman projektissa **kehittäjälle** joka
+  hallinnoi versioita, sekä OAuth-virroissa jokaiselle **loppukäyttäjälle** jonka identiteetti välitetään eteenpäin.
+  Myös prompt-agentit tarvitsevat roolimäärityksen oman instanssinsa identiteetille. Tarkista isännöityjen agenttien kohdalla
+  kutsuva identiteetti ja yhteyden todennusvaatimukset sen sijaan, että olettaisit
+  kehittäjäoikeuksiesi siirtyvän ajonaikaiseen ympäristöön.
+- **Keskitetyt tunnistetiedot.** Työkalujen tunnistetiedot sijaitsevat Foundryn **yhteyksissä**, eivät agentin koodissa
+  tai `.env` tiedostoissa. Alusta lisää ne ja päivittää tunnukset ajon aikana.
+- **Suojaukset (vastuullisen tekoälyn käytäntö).** Liitä nimetty vastuullisen tekoälyn käytäntö työkalupakin versioon asetuksella
+  `policies.rai_config.rai_policy_name`. Käytäntö toimii **työkalupakin tasolla**, mallitason sisältösuodattimista
+  riippumatta ja tarkistaa työkalujen syötteet ja tulosteet.
+- **MCP-hyväksyntä.** `tools/list` ilmoittaa työkalukohtaisen käytännön. Työkalupakin päätepiste **ei**
+  estä `tools/call` käytännöllä `require_approval="always"`: **agentin suoritusympäristön** on keskeytettävä toiminta ja odotettava
+  käyttäjän päätöstä ennen jokaista kutsua. Älä ohita sovittimen metatietokäytäntöä
+  yleisellä asetuksella ”ei koskaan vaadita”. Katso [Työkalujen hyväksynnän pakottaminen](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/use-toolbox-hosted-agent#enforce-tool-approval).
+- **Yksityinen verkottuminen.** Työkalupakki tukee virtuaaliverkkomäärityksiä yrityksille, jotka
+  pitävät liikenteen verkkonsa sisällä.
+- **Näkyvyys.** Koska työkalut luetteloidaan keskitetysti, saat vihdoin luettelon siitä, mitä
+  on olemassa ja kuka niitä käyttää.
 
 ---
 
-## jakaa
+## Käytännön harjoitukset
 
-ohjeita **versionhallittua tietopakettia, jota agentti noudattaa** (Oppitunti 14)esikatselu **vertailee näitä kahta ja näyttää, miten taito luodaan ja versioidaan&#46;** Resurssit **Toolboxin luominen, testaaminen ja käyttöönotto Foundryssa** (Työkaluluettelo — Foundry Agent Service). [Microsoft Agent Framework — Microsoft Foundry &#45;palveluntarjoaja](../lesson-14-memory-and-skills/README.md) (työkalut) Suojakaiteiden yleiskatsaus
+1. **Muokkaa oppitunnin 4 toteutusta.** Oppitunnin 4 agentissa Microsoft Learn MCP -työkalu on määritetty kiinteästi. Hahmottele, miten
+   siirtäisit kyseisen työkalun `agent-tools` työkalupakkiin ja ohjaisit `main.py` työkalupakin kuluttajille tarkoitettuun
+   päätepisteeseen. Mitä muuttuu tiedostossa `main.py`? Mitä siellä ei enää ole?
+2. **Suunnittele versiopäivitys.** Sinun on lisättävä Web Search -työkalu käytössä olevaan työkalupakkiin, jota käyttää viisi
+   agenttia. Kuvaile luonti → testaus → tuotantoon siirto -vaiheet ja selitä, miksi yhtäkään viidestä agentista
+   ei tarvitse ottaa uudelleen käyttöön.
+3. **Valitse todennusidentiteetit.** Luettele isännöidyn agentin tapauksessa, jossa agentti kutsuu OAuth-pohjaista MCP-työkalua
+   työkalupakin kautta, mitkä identiteetit tarvitsevat **Foundry User** -roolin ja miksi.
+4. **Suojauksen sijoittaminen.** Selitä mallitason sisältösuodattimen ja
+   työkalupakin suojauksen ero ja anna esimerkki tilanteesta, jossa tarvitaan nimenomaan työkalupakin suojausta.
 
 ---
 
-## Aloita Foundryn käyttö VS Codessa
+## Aiheeseen liittyen: osaamiset
 
-- [Foundry Toolkit](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/toolbox)
-- [Model Context Protocol](https://learn.microsoft.com/azure/foundry/agents/concepts/tool-catalog)
-- [Foundry Agent Service &#45;yleiskatsaus (Kehoteagentit Foundry Agent Servicessä)](https://learn.microsoft.com/agent-framework/agents/providers/microsoft-foundry)
-- [Microsoft Copilot &#45;harnessin käyttäminen keoteagenttien kanssa](https://learn.microsoft.com/azure/foundry/guardrails/guardrails-overview)
-- [esikatselu (Microsoft Copilot &#45;harnessin julkistus ja isännöityjen agenttien vikasietoisuus)](https://learn.microsoft.com/azure/ai-foundry/how-to/develop/get-started-projects-vs-code)
-- [Microsoft Copilot &#45;harnessin käyttämät agentit Copilot Studiossa](https://modelcontextprotocol.io/)
-- [MCP&#45;päätepisteen](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
-- [kuluttajan](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
-- [kehittäjän (toolbox&#45;versioon)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
-- [&#45;arvo](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
-- [&#45;arvo](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
-- [Vertaa Microsoft 365 Copilotin deklaratiivisia ja mukautetun moottorin agentteja](https://learn.microsoft.com/en-us/plugins/agents-overview)
+Työkalupakki jakaa **työkaluja** (asioita, joita agentti voi kutsua). Yksittäinen **osaaminen** jakaa **ohjeita** (versioitu tietotaitopaketti, jota agentti noudattaa). [Oppitunti 14](../lesson-14-memory-and-skills/README.md) (esiversio) vertaa näitä kahta ja näyttää, miten osaaminen luodaan ja versioidaan.
+
+---
+
+## Resurssit
+
+- [Työkalupakin luominen, testaaminen ja käyttöönotto Foundryssa](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/toolbox)
+- [Työkaluluettelo — Foundry Agent Service](https://learn.microsoft.com/azure/foundry/agents/concepts/tool-catalog)
+- [Microsoft Agent Framework — Microsoft Foundry -palveluntarjoaja (työkalut)](https://learn.microsoft.com/agent-framework/agents/providers/microsoft-foundry)
+- [Suojausten yleiskatsaus](https://learn.microsoft.com/azure/foundry/guardrails/guardrails-overview)
+- [Foundryn käytön aloittaminen VS Codessa (Foundry Toolkit)](https://learn.microsoft.com/azure/ai-foundry/how-to/develop/get-started-projects-vs-code)
+- [Model Context Protocol](https://modelcontextprotocol.io/)
+- [Foundry Agent Service -yleiskatsaus](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Foundry Agent Servicen kehoteagentit](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Microsoft Copilot -suoritusympäristön käyttö kehoteagenttien kanssa (esiversio)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Microsoft Copilot -ohjauskehyksen julkistus ja isännöityjen agenttien toimintavarmuus](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Microsoft Copilot -ohjauskehykseen perustuvat agentit Copilot Studiossa](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Microsoft 365 Copilotin deklaratiivisten ja mukautettua moottoria käyttävien agenttien vertailu](https://learn.microsoft.com/en-us/plugins/agents-overview)
 - [Microsoft Agent Frameworkin integrointi Foundry Agent Serviceen](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 
 ---
 
-**Edellinen:** [Oppitunti 5 — tuotantokäyttöön isännöidyt agentit](../lesson-5-hosted-agents-production/README.md)
-&nbsp;·&nbsp; **Seuraava:** [Oppitunti 7 — moniagenttisuus ja A2A](../lesson-7-multi-agent-a2a/README.md)
+**Edellinen:** [Oppitunti 5 — Isännöidyt agentit tuotannossa](../lesson-5-hosted-agents-production/README.md)
+&nbsp;·&nbsp; **Seuraava:** [Oppitunti 7 — Moniagenttijärjestelmät ja A2A](../lesson-7-multi-agent-a2a/README.md)
 
 ---
 

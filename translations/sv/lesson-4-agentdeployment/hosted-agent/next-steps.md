@@ -1,16 +1,16 @@
-# Efter driftsättning
+# Efter driftsättningen
 
-Kontrollera att agentversionen är **aktiv** i Foundry-portalen innan du startar
+Kontrollera att din agentversion är **aktiv** i Foundry-portalen innan du startar
 [Lektion 4 ChatKit-backend](../README.md#3-start-the-chatkit-backend). När du skapar en version startar
 provisioneringen; det finns inget separat `start` kommando.
 
-Den rekommenderade `azd` sökvägen distribuerar kod till ett **befintligt** projekt. De valfria `infra/`
-Bicep-filerna skapar endast ett register och en resursgrupp; de har **inte** skapat ett Foundry
-projekt, tilldelat registerbehörigheter eller distribuerat agentkod. De används inte av `azure.yaml`.
+Den rekommenderade `azd` metoden distribuerar kod till ett **befintligt** projekt. De valfria `infra/`
+Bicep-filerna etablerar endast ett register och en resursgrupp; de **inte** skapar ett Foundry-
+projekt, tilldelar registerbehörigheter eller distribuerar agentkod. De används inte av `azure.yaml`.
 
-När du är klar tar du bort träningsagentversionerna och eventuella avbildningar som du har skapat. Ta bort en resurs
-grupp endast om den var avsedd enbart för den här övningen. Ta inte bort ett delat Foundry-projekt, en modell-
-distribution eller en vektorlagring för anställda.
+När du är klar tar du bort träningsagentversionerna och eventuella avbildningar som du har skapat. Ta bara bort en resurs
+grupp om den var avsedd enbart för den här övningen. Ta inte bort ett delat Foundry-projekt, en modelldistribution
+eller en vektorbutik för anställda.
 
 ---
 

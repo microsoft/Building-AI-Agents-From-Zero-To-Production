@@ -1,16 +1,16 @@
 # Baada ya kusambaza
 
-Hakikisha kwamba toleo la wakala wako ni **amilifu** katika tovuti ya Foundry kabla ya kuanza
-[backend ya ChatKit ya Somo la 4](../README.md#3-start-the-chatkit-backend). Kuunda toleo huanza
-utoaji wa rasilimali; hakuna amri nyingine isipokuwa `start` amri.
+Hakikisha kuwa toleo la wakala wako **linatumika** kwenye tovuti ya Foundry kabla ya kuanza
+[Somo la 4: backendi ya ChatKit](../README.md#3-start-the-chatkit-backend). Kuunda toleo huanzisha
+utoaji wa rasilimali; hakuna `start` amri tofauti.
 
-Inayopendekezwa `azd` huelekeza msimbo kwenye **uliopo** . Hiari `infra/`
-Faili za Bicep huandaa tu rejista na kikundi cha rasilimali; jukumu lake ni **si** kuunda
-mradi wa Foundry, kugawa ruhusa za rejista au kupeleka msimbo wa wakala. Hazitumiki na `azure.yaml`.
+Njia inayopendekezwa `azd` husambaza msimbo kwenye **uliopo** mradi. Kwa hiari, `infra/`
+Faili za Bicep huandaa sajili na kikundi cha rasilimali pekee; hazina uwezo **wa** kuunda mradi wa Foundry
+, kugawa ruhusa za sajili au kusambaza msimbo wa wakala. Hazitumiwi na `azure.yaml`.
 
-Ukimaliza, ondoa matoleo ya wakala wa mafunzo na picha zozote ulizounda. Futa kikundi cha rasilimali
-ikiwa tu kilikuwa kimetengwa kwa ajili ya zoezi hili. Usifute mradi wa Foundry wa pamoja, modeli
-ya usambazaji au hifadhi ya vekta ya wafanyakazi.
+Ukimaliza, ondoa matoleo ya wakala wa mafunzo na picha zozote ulizounda. Futa kikundi cha
+rasilimali ikiwa tu kilitengwa kwa zoezi hili. Usifute mradi wa Foundry unaotumiwa kwa pamoja, usambazaji wa modeli
+au hifadhi ya vekta ya wafanyakazi.
 
 ---
 

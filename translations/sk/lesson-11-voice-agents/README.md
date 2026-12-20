@@ -1,49 +1,49 @@
 # Lekcia 11: Dajte svojmu agentovi hlas pomocou hlasových agentov Foundry
 
-> **Stav (overené podľa Microsoft Learn 10. decembra 2026).** Hlasoví agenti Microsoft Foundry **sú
-> všeobecne dostupní (GA)**. Niekoľko súvisiacich funkcií je stále v stave **ukážky**: hlasoví agenti GPT-Live
+> **Stav (overené podľa Microsoft Learn 10. decembra 2026).** Microsoft Foundry **hlasoví agenti sú
+> všeobecne dostupní (GA)**. Niekoľko súvisiacich častí je stále vo verzii **preview**: hlasoví agenti GPT-Live
 > (`sub_protocol: live`), `microsoft-realtime-flash-1` model, väzby SIP, telefonické kampane,
-> doručovanie po hovore, vložené podriadené agenty a WebRTC. Táto lekcia používa iba všeobecne dostupnú cestu a označuje každú funkciu v stave
-> ukážky. *Ukážka* znamená, že sa na funkciu nevzťahuje zmluva o úrovni služieb, môže sa zmeniť a Microsoft ju
+> doručovanie po hovore, vnorení subagenti a WebRTC. Táto lekcia používa iba všeobecne dostupnú možnosť a označuje každú
+> funkciu vo verzii *Preview* znamená, že sa na ňu nevzťahuje zmluva o úrovni služieb, funkcie sa môžu zmeniť a Microsoft ju
 > neodporúča používať v produkčnom prostredí.
 
-> **Čo je overené.** Spustené naživo 10. decembra 2026 voči jednorazovému projektu Foundry:
+> **Čo je overené.** Spustenie naživo 10. decembra 2026 oproti dočasnému projektu Foundry:
 > `azd ai agent init --kind prompt-voice` (azd 1.40.2, `azure.ai.agents` 1.3.1), vytvorenie spravovaného
 > hlasového agenta a `voice_client.py` s `--text` a `--wav` (pozdravom, volaním nástroja, prepisom a zvukom
-> späť). **Nespustené:** `azd deploy` až do konca (pozrite si poslednú časť), klient mikrofónu, cesta cez
-> hostovaný obal a ihrisko. Offline testy sa spúšťajú v CI bez účtu Azure.
+> späť). **Nespustené:** `azd deploy` do konca (pozri poslednú časť), klient mikrofónu, cesta cez
+> hostovaný obal a ihrisko. Offline testy sa spúšťajú v CI bez konta Azure.
 
-V [lekcii 2](../lesson-2-agent-development/README.md) ste vytvorili textových agentov. Mnohí skutoční používatelia nechcú
+V [Lekcii 2](../lesson-2-agent-development/README.md) ste vytvorili textových agentov. Mnohí skutoční používatelia nechcú
 písať: chcú hovoriť bez použitia rúk a počuť odpoveď za menej než sekundu. Hlasový **agent**
-robí presne to. V tejto lekcii ho vytvoríte jediným `azd` príkazom, nasadíte a budete s ním viesť
-konverzáciu v jazyku Python **bez mikrofónu**.
+robí presne toto. V tejto lekcii ho vytvoríte jediným `azd` príkazom, nasadíte ho a budete s ním viesť
+rozhovor z Pythonu **bez mikrofónu**.
 
 ## Čo sa naučíte
 
 - V čom sa hlasový agent líši od textových agentov, ktorých ste vytvorili predtým.
-- Dva spôsoby jeho spustenia: **spravovaný** (Foundry hostuje všetko) alebo **hostovaný obal** (váš kód
+- Dva spôsoby jeho spustenia: **spravovaný** (Foundry hosťuje všetko) alebo **hostovaný obal** (váš kód
   generuje odpovede).
-- Čo robia nastavenia modelu v reálnom čase, hlasu, detekcie ťahu a prepisu.
-- Ako sa klient pripája cez WebSocket a v akom poradí sa počas konverzácie zobrazujú udalosti.
-- Ako testovať zadaným textom alebo nahraným zvukovým súborom a (prípadne) pomocou mikrofónu.
+- Na čo slúžia nastavenia modelu v reálnom čase, hlasu, detekcie ťahu a prepisu.
+- Ako sa klient pripája cez WebSocket a v akom poradí sa zobrazujú udalosti počas rozhovoru.
+- Ako testovať pomocou napísaného textu alebo nahraného zvukového súboru a (prípadne) pomocou mikrofónu.
 - Základy latencie, nákladov, oblastí a zabezpečenia.
 
 ## Požiadavky
 
-1. [Lekcia 2](../lesson-2-agent-development/README.md) (viete, čo je agent, pokyn a nástroj).
-2. Projekt Microsoft Foundry v oblasti, kde sú dostupní hlasoví agenti (pozrite si
+1. [Lekcia 2](../lesson-2-agent-development/README.md) (viete, čo je agent, pokyny a nástroj).
+2. Projekt Microsoft Foundry v oblasti, kde sú dostupní hlasoví agenti (pozri
    [podporované oblasti](https://learn.microsoft.com/azure/foundry/agents/concepts/limits-quotas-regions#supported-regions)
    a stránku **Modely** vášho projektu).
 3. Rola **Používateľ Foundry** v projekte (umožňuje vytvárať agentov a volať ich).
-4. Prihlásené rozhranie Azure CLI (`az login`), **Azure Developer CLI (`azd`) verzia 1.37.0 alebo novšia** s rozšírením
-   `azure.ai.agents` rozšírenie **verzia 1.0.0 alebo novšia** (lekcia bola spustená s azd 1.40.2 a rozšírením 1.3.1), a
+4. Prihlásenie v Azure CLI (`az login`), **Azure Developer CLI (`azd`) 1.37.0 alebo novšia** s rozšírením
+   `azure.ai.agents` rozšírenie **1.0.0 alebo novšie** (lekcia bola spustená s azd 1.40.2 a rozšírením 1.3.1)a
    **Python 3.12 alebo novší**.
-5. **Poznámka o nákladoch.** Hlasové agenty sa účtujú podľa vstupných a výstupných tokenov modelu v reálnom čase (zvuku), rozpoznávanie
-   reči pre prepis a všetky pridané telefónne alebo avatarové funkcie. Krátka testovacia konverzácia
-   stojí niekoľko centov; ponechanie relácie otvorenej nie. Pozrite si
-   [Cenník hlasových agentov](https://learn.microsoft.com/azure/foundry/agents/concepts/voice-agent-pricing).
+5. **Poznámka k nákladom.** Používanie hlasových agentov sa účtuje podľa vstupných a výstupných tokenov modelu v reálnom čase (zvukové tokeny), rozpoznávanie reči
+   pre prepis a všetky telefónne či avatarové funkcie, ktoré pridáte. Krátky testovací rozhovor
+   stojí pár centov; ponechanie relácie otvorenej nie. Pozrite si
+   [Cenník agentov založených na hlase](https://learn.microsoft.com/azure/foundry/agents/concepts/voice-agent-pricing).
 
-Nastavte Python v priečinku lekcie:
+Nastavte Python z priečinka lekcie:
 
 ```powershell
 cd lesson-11-voice-agents
@@ -63,71 +63,71 @@ pip install -r requirements.txt
 
 ## 1. Hlasový agent alebo textový agent?
 
-Hlasový **agent** je agent Foundry, ktorého modul runtime používa živú reláciu **reč–reč** namiesto
-požiadavky a odpovede. Zvuk prúdi oboma smermi cez jedno otvorené pripojenie. Foundry spracúva
-reláciu prostredníctvom **Voice Live**, služby, ktorá zabezpečuje rozpoznávanie reči, **striedanie replík** (teda rozpoznanie,
-kedy ste prestali hovoriť), model a syntézu reči.
+Hlasový **agent** je agent Foundry, ktorého behové prostredie používa živú reláciu **reč-na-reč** namiesto požiadavky a odpovede. Zvuk prúdi oboma smermi cez jedno otvorené spojenie. Foundry vedie
+reláciu cez
+Voice Live **službu, ktorá spracúva rozpoznávanie reči,**, striedanie ťahov **zistenie** (kedy ste prestali hovoriť
+model a syntézu reči).
 
 | | Textový agent (Lekcia 2) | Hlasový agent |
 |---|---|---|
-| Vstup a výstup | Text, jedna požiadavka a jedna odpoveď | Obojsmerné streamovanie zvuku (funguje aj text) |
-| Pripojenie | HTTPS (Responses API) | Jeden WebSocket pre každú konverzáciu |
-| Kto rozhoduje o ukončení ťahu | Vy (odošlete správu) | Služba (detekcia ťahu) |
-| Môže používateľ prerušiť? | Nie | Áno (vstup do reči počas hovorenia) |
-| Testovať pomocou `azd ai agent invoke` | Áno | **Nie.** Nie je to hlasový klient. Použite ihrisko alebo klienta Voice Live, napríklad toho z tejto lekcie |
+| Vstup a výstup | Text, jedna požiadavka a jedna odpoveď | Streamovanie zvuku oboma smermi (funguje aj text) |
+| Pripojenie | HTTPS (Responses API) | Jeden WebSocket pre každý rozhovor |
+| Kto rozhoduje o ukončení ťahu | Vy (odosielate správu) | Služba (detekcia ťahu) |
+| Môže používateľ prerušiť? | Nie | Áno (vstup do reči počas hovoru) |
+| Testovanie pomocou `azd ai agent invoke` | Áno | **Nie.** Nie je to hlasový klient. Použite ihrisko alebo klienta Voice Live, napríklad klienta z tejto lekcie |
 | Režim interakcie | Možno zmeniť | **Nastaví sa pri vytvorení.** Ak ho chcete zmeniť, vytvorte ďalšieho agenta |
 
 Existujú dve **architektúry** . Služba vyberie jednu podľa zvoleného modelu:
 
-| Architektúra | Tok | Vyberte ju, keď |
+| Architektúra | Priebeh | Vyberte ju, keď |
 |---|---|---|
-| **Natívny model reč–reč** (model v reálnom čase) | zvukový vstup, model, zvukový výstup | Chcete čo najprirodzenejšiu konverzáciu s najnižšou latenciou. Táto lekcia ju používa |
-| **Kaskádový** | rozpoznávanie reči, textový model, syntéza reči | Potrebujete textový model, úplnú kontrolu nad prepisom alebo hlasmi Azure a akceptujete vyššiu latenciu |
+| **Natívna reč-na-reč** (model v reálnom čase) | zvukový vstup, model, zvukový výstup | Chcete čo najprirodzenejší rozhovor s najnižšou latenciou. Táto lekcia používa túto možnosť |
+| **Kaskádová** | rozpoznávanie reči, textový model, syntéza reči | Potrebujete textový model a plnú kontrolu nad prepisom alebo hlasmi Azure a akceptujete vyššiu latenciu |
 
-## 2. Spravovaný agent alebo hostovaný obal?
+## 2. Spravované riešenie alebo hostovaný obal?
 
-| Možnosť | Kde beží vaša logika | Stav | Použite, keď |
+| Možnosť | Kde sa spúšťa vaša logika | Stav | Použite, keď |
 |---|---|---|---|
 | **Spravovaný hlasový agent** (`kind: prompt-voice`, `modelType: managed`) | Foundry. Bez kódu, bez kontajnera, **bez vlastného nasadenia modelu** | GA | Stačia pokyny a nástroje. **Táto lekcia** |
-| Spravovaný hlasový agent s vlastným modelom (`modelType: self_deployed`) | Foundry, v nasadení, ktoré ste vytvorili | GA | Musíte použiť vlastné nasadenie (kvóty, súladu alebo kaskádového textového modelu) |
-| **Hostovaný hlasový obal** (`conversationEngine: { type: hosted_agent }`) | Váš hostovaný agent ([Lekcia 4](../lesson-4-agentdeployment/README.md)) generuje text odpovede; hlasový obal pridáva reč | Pozrite si článok v Learn: niektoré jeho časti sú označené ako ukážka | Vaša logika potrebuje vlastný kód, napríklad rámec alebo prístup k súkromným údajom |
+| Spravovaný hlasový agent s vlastným modelom (`modelType: self_deployed`) | Foundry nad nasadením, ktoré ste vytvorili | GA | Musíte použiť vlastné nasadenie (kvóta, súlad s predpismi, kaskádový textový model) |
+| **Hostovaný hlasový obal** (`conversationEngine: { type: hosted_agent }`) | Váš hostovaný agent ([Lekcia 4](../lesson-4-agentdeployment/README.md)) generuje text odpovede; hlasový obal pridáva reč | Pozrite si článok Learn: niektoré jeho časti sú označené ako preview | Vaša logika potrebuje vlastný kód, napríklad framework alebo prístup k súkromným údajom |
 
-Obe spravované možnosti poskytujú rovnaké prostredie klienta. Hostovaný obal spája dve služby do jedného
-`azure.yaml` (hostovaného cieľa a hlasového obalu, ktorý naň odkazuje pomocou `conversationEngine`). Táto lekcia
+Obe spravované možnosti poskytujú rovnaké prostredie klienta. Hostovaný obal pridáva dve služby v jednom
+`azure.yaml` (hostovaný cieľ a hlasový obal, ktorý naň odkazuje pomocou `conversationEngine`). Táto lekcia
 ho nenasadzuje; začnite podľa
-[postupu v Learn](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-voice-agent-cli).
+[návodu Learn](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-voice-agent-cli).
 
-## 3. Nastavenia, ktoré formujú konverzáciu
+## 3. Nastavenia, ktoré formujú rozhovor
 
 | Nastavenie | Čo robí | V tejto lekcii |
 |---|---|---|
-| **Model** (`model.id`) | Model reči v reálnom čase. Pri použití `modelType: managed`, **služba** ho hostuje | `gpt-realtime-2.1` |
+| **Model** (`model.id`) | Model reči v reálnom čase. Pri použití `modelType: managed`, **služba** ho hosťuje | `gpt-realtime-2.1` |
 | **Hlas** (`voice`alebo `audio.output.voice`) | Ako agent znie. Štandardné hlasy Azure, napríklad `en-US-AvaNeural` | `en-US-AvaNeural` |
-| **Detekcia ťahu** (`audio.input.turnDetection`) | Kedy volajúci dokončil hovorenie. Predvolene zapnutá. Typy zahŕňajú `server_vad` (detekciu založenú na tichu), `semantic_vad` a sémantické typy Azure | Predvolené |
-| **Prepis** (`audio.input.transcription`) | Text toho, čo povedal volajúci, na zaznamenávanie a zobrazenie. Názov modelu *napríklad* taký ako `azure-speech`, nie nasadenie | Predvolené |
-| **Pozdrav** (`greeting`) | Čo agent povie pri začiatku relácie | Šablóna |
-| **Pokyny** | Hlasové pokyny sú stručné: osobnosť, prostredie („počas hovoru“), tón, cieľ, obmedzenia | Pozrite si `azure.yaml` |
-| **Nástroje** (`tools`) | Funkcie, ktoré môže agent volať. Váš klient spustí `function` nástroj a vráti výsledok | `get_onboarding_checklist` |
+| **Detekcia ťahu** (`audio.input.turnDetection`) | Kedy volajúci dokončil hovorenie. Predvolene zapnuté. Typy zahŕňajú `server_vad` (na základe ticha), `semantic_vad` a sémantické typy Azure | Predvolené |
+| **Prepis** (`audio.input.transcription`) | Text toho, čo volajúci povedal, na zaznamenávanie a zobrazenie. Názov *modelu* napríklad `azure-speech`, nie nasadenie | Predvolené |
+| **Pozdrav** (`greeting`) | Čo agent povie pri začatí relácie | Šablóna |
+| **Pokyny** | Hlasové výzvy sú stručné: osobnosť, prostredie („počas hovoru“), tón, cieľ a ochranné pravidlá | Pozrite si `azure.yaml` |
+| **Nástroje** (`tools`) | Funkcie, ktoré môže agent volať. Klient spustí `function` nástroj a vráti výsledok | `get_onboarding_checklist` |
 | **Zvukový formát** | Predvolene 24 kHz, 16-bitové mono PCM | Rovnaké |
 
-Otvorte `azure.yaml` v tomto priečinku. Všetko vyššie, čo nastavujete, tvorí jeden blok služby bez kódu.
+Otvorte `azure.yaml` v tomto priečinku. Všetko vyššie, čo ste nastavili, tvorí jeden blok služby bez kódu.
 Learn uvádza úplný zoznam rozšírených polí
 [Konfigurácia hlasového agenta](https://learn.microsoft.com/azure/foundry/agents/how-to/configure-voice-agent).
 
-> **Model vyberajte so zobrazeným harmonogramom ukončenia podpory.** Podpora modelov v reálnom čase sa ukončuje podľa zverejneného
-> harmonogramu. 10. decembra 2026 Learn uvádzal, že `gpt-realtime` (2025-08-28) bude ukončený 2. marca 2027 (náhradný model
-> `gpt-realtime-2.1`), `gpt-realtime-mini` 15. júna 2027 (náhradný model `gpt-realtime-2.1-mini`) a
-> `gpt-live-1` 10. septembra 2027 (náhradný model `gpt-live-1.1`). `azd` Pomocník stále uvádza
-> `gpt-realtime` ako predvolený model, preto táto lekcia nastavuje `gpt-realtime-2.1` výslovne. Pred vytvorením si pozrite
-> [harmonogram ukončenia podpory modelov](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)
-> . Zásady kurzu týkajúce sa `gpt-5.1` textových agentov sa na modely v reálnom čase nevzťahujú. Ide o
-> samostatné rodiny modelov s vlastnými dátumami.
+> **Model vyberajte so zobrazeným harmonogramom ukončovania podpory.** Podpora modelov v reálnom čase sa ukončuje podľa zverejneného
+> harmonogramu. Dňa 10. decembra 2026 Learn uvádzal, že `gpt-realtime` (2025-08-28) sa prestane používať 2. marca 2027 (náhrada
+> `gpt-realtime-2.1`), `gpt-realtime-mini` 15. júna 2027 (náhrada `gpt-realtime-2.1-mini`) a
+> `gpt-live-1` 10. septembra 2027 (náhrada `gpt-live-1.1`). `azd` Pomocník stále uvádza
+> `gpt-realtime` ako predvolený, preto táto lekcia nastavuje `gpt-realtime-2.1` explicitne. Pred vytvorením si pozrite
+> [harmonogram ukončovania podpory modelov](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)
+> . Pravidlá kurzu pre `gpt-5.1` textových agentov sa na modely v reálnom čase nevzťahujú. Ide o
+> samostatné skupiny modelov s vlastnými dátumami.
 
 ## 4. Vytvorenie a nasadenie hlasového agenta
 
 `azd ai agent init --kind prompt-voice` vytvorí manifest za vás. Toto úložisko už obsahuje
-výsledok s pokynmi, pozdravom a nástrojom Dev Buddyho, takže môžete preskočiť `init` a použiť `azure.yaml` tak, ako je.
-Ak chcete vidieť, čo `init` vygeneruje, spustite ho v prázdnom dočasnom priečinku:
+výsledok s pokynmi, pozdravom a nástrojom Dev Buddy, takže môžete preskočiť `init` a použiť `azure.yaml` ho tak, ako je.
+Ak chcete vidieť, čo `init` generuje, spustite príkaz v prázdnom dočasnom priečinku:
 
 ```powershell
 azd ai agent init --kind prompt-voice --agent-name dev-onboarding-voice --model gpt-realtime-2.1 --voice en-US-AvaNeural
@@ -137,14 +137,14 @@ azd ai agent init --kind prompt-voice --agent-name dev-onboarding-voice --model 
 azd ai agent init --kind prompt-voice --agent-name dev-onboarding-voice --model gpt-realtime-2.1 --voice en-US-AvaNeural
 ```
 
-Príkaz zapíše `kind: prompt-voice`, `modelType: managed`, `model.id` a `voice`. Príznak `--voice`
-je určený iba pre **nové** hlasové agenty: ak chcete neskôr zmeniť hlas, upravte `azure.yaml`. Upozorňujeme, že `init` voči
-existujúcemu projektu zapíše koncový bod projektu aj do `azure.yaml`. Tento súbor so skutočným
-koncovým bodom v ňom neukladajte do systému správy verzií.
+Príkaz zapíše `kind: prompt-voice`, `modelType: managed`, `model.id` a `voice`. `--voice`
+Príznak **nové** hlasové agenty: ak chcete neskôr zmeniť hlas, upravte `azure.yaml`. Upozorňujeme, že `init` oproti
+existujúcemu projektu zapíše koncový bod projektu aj do `azure.yaml`. Tento súbor neukladajte do systému správy verzií, ak obsahuje váš skutočný
+koncový bod.
 
 Ak chcete nasadiť agenta z tejto lekcie, skopírujte `azure.yaml` do prázdneho priečinka a potom spustite `azd ai agent init`
 a vyberte svoj projekt alebo zadajte projekt, ktorý už máte. Nasledujúce kroky predpokladajú, že sa nachádzate v
-priečinku, ktorého súbor `azure.yaml` definuje `dev-onboarding-voice` službu a prostredie azd:
+priečinku, ktorého `azure.yaml` definuje `dev-onboarding-voice` službu a prostredie azd:
 
 ```powershell
 azd provision
@@ -160,14 +160,14 @@ azd ai agent show dev-onboarding-voice --output json
 azd ai agent endpoint show dev-onboarding-voice --output json
 ```
 
-`azd provision` je potrebný iba vtedy, ak projekt ešte neexistuje; pri opätovnom použití existujúceho projektu
-ho vynechajte. Vo výstupe koncového bodu hľadajte adresu `endpoints.voice` končiacu na `/endpoint/protocols/voice?api-version=v1`.
-. To je adresa WebSocketu hlasového protokolu.
+`azd provision` je potrebné iba vtedy, ak projekt ešte neexistuje; pri opätovnom použití existujúceho projektu
+ho preskočte. Vo výstupe koncového bodu vyhľadajte adresu `endpoints.voice` končiacu na `/endpoint/protocols/voice?api-version=v1`.
+. To je adresa WebSocketu pre hlasový protokol.
 
 ## 5. Pripojenie z Pythonu bez mikrofónu
 
 `voice_client.py` otvorí WebSocket Voice Live k vášmu agentovi pomocou súpravy SDK Foundry
-(`azure-ai-projects` 2.11.0, `project.voice_agents.realtime.connect`) a vlastného prihlásenia
+(`azure-ai-projects` 2.11.0, `project.voice_agents.realtime.connect`) a vášho vlastného prihlásenia
 (`DefaultAzureCredential`). Potrebuje iba koncový bod projektu a názov agenta:
 
 ```powershell
@@ -183,32 +183,32 @@ python voice_client.py --text "What should I do on day two?" --save-audio reply.
 ```
 
 Klient vypíše pozdrav, položí vašu otázku, lokálne odpovie na prípadné volanie nástroja a vypíše prepis,
-množstvo prijatého zvuku, čas do prvého zvuku a typy prijatých udalostí. Ak chcete, aby vypočul nahranú
-otázku tak, akoby prichádzala z mikrofónu, odovzdajte mu súbor WAV s parametrami 24 kHz, 16-bitové mono, pomocou `--wav question.wav`; klient ju
-streamuje v reálnom čase a potom pridá sekundu ticha, aby detekcia ťahu zaznamenala, že ste prestali hovoriť.
+množstvo prijatého zvuku, čas do prvého zvukového výstupu a typy prijatých udalostí. Ak chcete, aby klient počul nahranú
+otázku, akoby bola vyslovená do mikrofónu, odovzdajte mu súbor WAV s parametrami 24 kHz, 16 bitov, mono pomocou `--wav question.wav`; klient
+ho streamuje rýchlosťou v reálnom čase a potom pridá sekundu ticha, aby detekcia ťahu zaznamenala, že ste prestali hovoriť.
 
-### Tok udalostí
+### Priebeh udalostí
 
-Protokol si nemusíte zapamätať, no znalosť poradia vám pomôže pri ladení:
+Protokol si nemusíte zapamätať, no poznanie poradia vám pomôže pri ladení:
 
-| Krok | Udalosť (server → klient, ak nie je uvedené inak) | Význam |
+| Krok | Udalosť (server klientovi, ak nie je uvedené inak) | Význam |
 |---|---|---|
 | 1 | `session.created`, `session.updated` | Relácia sa otvorila s nastaveniami vášho agenta |
-| 2 | `response.created`, potom `response.output_audio.delta` a `response.output_audio_transcript.*` | Prehrá sa pozdrav |
-| 3 | `conversation.item.create` a `response.create` (klient → server) | Odošlete textový ťah. Pri zvuku namiesto toho odošlete `input_audio_buffer.append` namiesto toho |
-| 4 | `input_audio_buffer.speech_started` / `speech_stopped` | Detekcia ťahu zaznamenala, že ste začali a prestali hovoriť (iba zvuk) |
+| 2 | `response.created`a potom `response.output_audio.delta` a `response.output_audio_transcript.*` | Zaznie pozdrav |
+| 3 | `conversation.item.create` a `response.create` (klient serveru) | Odošlete textový ťah. Pri zvuku namiesto toho odošlete `input_audio_buffer.append` použite |
+| 4 | `input_audio_buffer.speech_started` / `speech_stopped` | Detekcia ťahu zaznamenala začiatok a koniec vášho hovorenia (iba zvuk) |
 | 5 | `conversation.item.input_audio_transcription.completed` | Text toho, čo ste povedali |
 | 6 | `response.function_call_arguments.done` | Agent chce použiť váš nástroj. Odpoviete položkou `function_call_output` a `response.create` |
-| 7 | `response.output_audio.delta` (viacerými), `response.output_audio_transcript.done` | Vyslovená odpoveď v krátkych úsekoch, ktoré prehrávate hneď po ich prijatí |
-| 8 | `response.done` | Ťah sa skončil. `status` je `completed`alebo vysvetľuje, prečo nie |
+| 7 | `response.output_audio.delta` (viacero), `response.output_audio_transcript.done` | Hovorená odpoveď v krátkych častiach, ktoré prehrávate hneď po ich prijatí |
+| 8 | `response.done` | Ťah sa skončil. `status` je `completed`alebo uvádza dôvod, prečo nie |
 
-Všetko je text JSON prenášaný cez jeden WebSocket; zvuk je zakódovaný v base64 vo vnútri `delta`. V prehliadači by ste použili
-rovnaké udalosti, preto ich SDK sprístupňuje ako typované objekty.
+Všetko je text JSON na jednom WebSocket-e; zvuk je zakódovaný ako base64 vnútri `delta`.
+V prehliadači by ste použili tie isté udalosti, preto ich SDK sprístupňuje ako typované objekty.
 
 ## 6. Voliteľné: použitie mikrofónu
 
 `voice_mic.py` prenáša zvuk z mikrofónu agentovi a prehráva odpoveď, pričom umožňuje prerušenie (keď začnete hovoriť,
-zaradený zvuk sa zahodí). Používajte náhlavnú súpravu, aby agent nepočul sám seba.
+zvuk vo fronte sa zahodí). Použite náhlavnú súpravu, aby agent nepočul sám seba.
 
 ```powershell
 pip install -r requirements-mic.txt
@@ -220,26 +220,26 @@ pip install -r requirements-mic.txt
 python voice_mic.py
 ```
 
-> Tento krok je **voliteľný a v tomto kurze sa neoveroval** : testovací počítač nemal zvukové zariadenie. Ak
-> nefunguje správne, otestujte toho istého agenta v testovacom prostredí portálu Foundry (**Vytvorte > agentov >** svojho agenta **> Otvorte
-> v testovacom prostredí**) a odlíšte tak problém klienta od problému agenta.
+> Tento krok je **voliteľný a v tomto kurze sa neoveroval** : testovací počítač nemal zvukový hardvér. Ak
+> sa správa nesprávne, otestujte toho istého agenta v testovacom prostredí portálu Foundry (**Vytvoriť > Agenti >** váš agent **> Otvoriť
+> v testovacom prostredí**) , aby ste odlíšili problém klienta od problému agenta.
 
 ## 7. Latencia, náklady, oblasti a zabezpečenie
 
 - **Latencia.** Pri prirodzenej konverzácii by mal prvý zvuk prísť výrazne skôr než za sekundu. Klient vypisuje
-  *čas do prvého zvuku*. Volania nástrojov tento čas predlžujú, preto dbajte na ich rýchlosť a použite priebežnú odpoveď (krátke
-  „chvíľku počkajte“) pri pomalých nástrojoch. Kaskádová architektúra pridáva jeden krok pri každej fáze.
-- **Náklady.** Poplatky sa odvíjajú od zvukových tokenov a hlasových služieb, takže aj dlhá tichá relácia stále
-  niečo stojí. Zatvárajte relácie, ktoré už nepotrebujete. Udalosť `response.done` môže obsahovať odhadované náklady, ktoré
-  klient vypisuje. Považujte ich za odhad, nie za faktúru.
+  *čas do prvého zvuku*. Volania nástrojov ho predlžujú, preto dbajte na ich rýchlosť a použite priebežnú odpoveď (krátke
+  „hneď to bude“) pri pomalých volaniach. Kaskádová architektúra pridáva jeden krok navyše v každej fáze.
+- **Náklady.** Poplatky sa účtujú podľa zvukových tokenov a hlasových služieb, takže aj dlhá neaktívna relácia
+  niečo stojí. Zatvorte relácie, ktoré už nepotrebujete. Udalosť `response.done` môže obsahovať odhad nákladov, ktorý
+  klient vypisuje. Považujte ho za odhad, nie za faktúru.
 - **Oblasti a modely.** Dostupnosť závisí od oblasti projektu, modelu, hlasu a predplatného.
   Pozrite si stránku **Modely** na portáli, nielen túto lekciu.
-- **Zabezpečenie.** Nikdy nevkladajte kľúče ani tokeny do webovej stránky alebo mobilnej aplikácie. Klient Pythonu sa prihlasuje pomocou
-  vašej identity Microsoft Entra ID. Webová aplikácia by mala získať krátkodobé poverenie z **vlastného
-  back-endu,**, v ktorom je uložená identita a rola Foundry User. Nezaznamenávajte celé zvukové záznamy ani prepisy:
-  hlas môže identifikovať osobu, a preto `.gitignore` vylučuje `*.wav`.
-- **Ochranné mechanizmy.** V pokynoch uveďte, že agent nesmie žiadať heslá ani tokeny, ako je to uvedené v pokynoch tejto
-  lekcie, a pridajte zásady bezpečnosti obsahu, ako v [lekcii 5](../lesson-5-hosted-agents-production/README.md).
+- **Zabezpečenie.** Nikdy nevkladajte kľúče ani tokeny na webovú stránku alebo do mobilnej aplikácie. Klient v jazyku Python sa prihlasuje pomocou vašej identity
+  Microsoft Entra ID. Webová aplikácia by mala získať krátkodobé poverenie od **vlastného
+  back-endu**, , ktorý uchováva identitu a rolu Foundry User. Nezaznamenávajte celý zvuk ani prepisy:
+  hlas môže identifikovať osobu, preto `.gitignore` lekcia vylučuje `*.wav`.
+- **Ochranné mechanizmy.** V pokynoch uveďte, že agent nesmie žiadať heslá ani tokeny, ako je to uvedené aj v pokynoch tejto
+  lekcie, a pridajte zásady bezpečnosti obsahu, ako v [Lekcii 5](../lesson-5-hosted-agents-production/README.md).
 
 ## 8. Vyčistenie
 
@@ -251,64 +251,64 @@ azd ai agent delete dev-onboarding-voice --force
 azd ai agent delete dev-onboarding-voice --force
 ```
 
-Pridajte `--force` pretože agent s aktívnymi alebo nedávnymi reláciami sa inak neodstráni. Odstráňte miestne
-`reply.wav` súbory. Ak `azd` ste pre seba vytvorili vyhradený projekt, `azd down` odstráni celú **skupinu
-prostriedkov**: nikdy to nespúšťajte v projekte, ktorý zdieľate.
+Pridajte `--force` pretože agenta s aktívnymi alebo nedávnymi reláciami by inak nebolo možné odstrániť. Odstráňte miestne
+`reply.wav` súbory. Ak `azd` ste pre seba vytvorili vyhradený projekt, `azd down` odstráni **celú
+skupinu prostriedkov**: . Nikdy to nespúšťajte v projekte, ktorý zdieľate.
 
 ## Riešenie problémov
 
 | Príznak | Príčina | Riešenie |
 |---|---|---|
-| `azd ai agent invoke` hlási, že sa nedá spustiť hlasová konverzácia | Hlasoví agenti nie sú textoví agenti | Použite `voice_client.py` alebo testovacie prostredie |
+| `azd ai agent invoke` hlási, že nemožno spustiť hlasovú konverzáciu | Hlasoví agenti nie sú textoví agenti | Použite `voice_client.py` alebo testovacie prostredie |
 | `Setup problem: Set FOUNDRY_PROJECT_ENDPOINT` | Premenná chýba | Nastavte ju na koncový bod projektu (pomocou `/api/projects/<project>`) |
 | `Could not get an access token` | Nie ste prihlásení | Spustite `az login` |
-| `403` alebo pri pripájaní sa zobrazí chyba oprávnení | Chýba rola | Požiadajte o rolu **Foundry User** v projekte |
-| Model alebo hlas sa pri nasadzovaní odmietne | Nie je dostupný vo vašej oblasti | Na portáli vyberte iný model alebo hlas na stránke **Modely** alebo inú oblasť |
+| `403` alebo pri pripájaní sa zobrazí chyba povolení | Chýba rola | Požiadajte o rolu **Foundry User** v projekte |
+| Model alebo hlas sa pri nasadzovaní odmietne | Vo vašej oblasti nie je dostupný | Vyberte iný model alebo hlas na stránke portálu **Modely** alebo inú oblasť |
 | `needs 24 kHz, 16-bit, mono PCM` | Nesprávny formát WAV | `ffmpeg -i input.wav -ar 24000 -ac 1 -sample_fmt s16 question.wav` |
-| Agent skončí bez zvuku | Režim zvukového výstupu bol odstránený | Ponechajte `outputModalities` ako predvolený alebo zahrňte `audio` |
-| Žiadny prepis toho, čo ste povedali | Prepis je vypnutý | Nastavte `audio.input.transcription.model` na `azure-speech` |
-| Agent stále odpovedá sám sebe | Reproduktory privádzajú zvuk do mikrofónu | Používajte náhlavnú súpravu |
-| `Timed out waiting for the agent` | Pomalý nástroj alebo nedostatočná kapacita | Zvýšte hodnotu `--timeout`, skontrolujte nástroj |
+| Agent skončí bez zvuku | Modalita zvukového výstupu bola odstránená | Ponechajte `outputModalities` ako predvolenú alebo ju zahrňte `audio` |
+| Chýba prepis toho, čo ste povedali | Prepis je vypnutý | Nastavte `audio.input.transcription.model` na `azure-speech` |
+| Agent stále odpovedá sám sebe | Reproduktory privádzajú zvuk do mikrofónu | Použite náhlavnú súpravu |
+| `Timed out waiting for the agent` | Pomalý nástroj alebo nedostatočná kapacita | Zvýšte `--timeout`, skontrolujte nástroj |
 
 ## Čo sa overilo
 
-Overené naživo pomocou verzie `azure-ai-projects` 2.11.0 a spravovaného modelu `gpt-realtime-2.1` (nebolo potrebné nasadzovať vlastný model
-vlastný model nebolo potrebné nasadzovať):
+Overené naživo pomocou verzie `azure-ai-projects` 2.11.0 a spravovaného modelu `gpt-realtime-2.1` (bez modelu
+nebolo potrebné nasadiť vlastný model):
 
 - **`azd ai agent init`** pomocou `--kind prompt-voice --model gpt-realtime-2.1 --voice en-US-AvaNeural`
-  sa vytvoril tvar manifestu použitý v tomto príklade (`modelType: managed`, `model.id`, na najvyššej úrovni `voice`). Zapisuje
-  skutočný koncový bod vášho projektu do vygenerovaného súboru `azure.yaml`, preto tento súbor nezaraďujte do systému správy verzií.
-- **`azd deploy`** prijal manifest a dosiahol stav „Deploying voice agent“, ale na testovacom počítači
-  trikrát zlyhal s chybou `AzureDeveloperCLICredential: exit status 1`: pomalá požiadavka na token `az` predbehla
-  krátky časový limit prihlásenia azd. Namiesto toho sme vytvorili rovnakú verziu agenta pomocou súpravy SDK Python
-  (`agents.create_version` s rovnakým modelom, pokynmi, uvítacou správou a nástrojom). Ak sa zobrazí táto chyba,
-  najprv inicializujte `az account get-access-token`, potom to skúste znova. Tento kurz nepotvrdil úspešné nasadenie pomocou azd.
-- **`--text "What should I do on day two?"`**: uvítacia správa prišla ako zvuk (približne po 9 s), agent zavolal
-  `get_onboarding_checklist` s použitím `{"day": 2}`, prečítal tri položky a streamoval približne 14 s zvuku
-  spolu s prepisom. Čas do prvého zvuku bol 0,78 s vrátane volania nástroja. Približne 120 udalostí, prevažne
+  vytvoril tvar manifestu použitý tu (`modelType: managed`, `model.id`, na najvyššej úrovni `voice`). Zapíše
+  skutočný koncový bod vášho projektu do vygenerovaného `azure.yaml`, preto tento súbor nezaraďujte do systému správy verzií.
+- **`azd deploy`** prijal manifest a dosiahol stav „Nasadzuje sa hlasový agent“, ale na testovacom počítači
+  trikrát zlyhal s chybou `AzureDeveloperCLICredential: exit status 1`: pomalá `az` žiadosť o token predbehla
+  krátky časový limit prihlasovania v azd. Namiesto toho sme vytvorili rovnakú verziu agenta pomocou Python SDK
+  (`agents.create_version` s rovnakým modelom, pokynmi, pozdravom a nástrojom). Ak sa zobrazí táto chyba,
+  najprv inicializujte pomocou `az account get-access-token`, potom to skúste znova. Tento kurz nepotvrdil úspešné nasadenie pomocou azd.
+- **`--text "What should I do on day two?"`**: pozdrav zaznel ako zvuk (približne po 9 s), agent zavolal
+  `get_onboarding_checklist` pomocou `{"day": 2}`, prečítal tri položky a prenášal približne 14 s zvuku
+  s prepisom. Čas do prvého zvuku bol 0,78 s vrátane volania nástroja. Približne 120 udalostí, najmä
   `response.output_audio_transcript.delta`, `response.output_audio.delta`,
-  `response.function_call_arguments.delta` a `response.output_item.added`. Služba nahlásila približne
-  0,013 USD za túto interakciu (odhad).
-- **`--wav`** so súborom mono s frekvenciou 24 kHz streamovaným v reálnom čase: agent odpovedal a zavolal nástroj
-  (prvý zvuk sa ozval po 1,5 s), ale klient vypísal `Heard: (nothing)`, takže v tomto behu neprišiel prepis vstupu
-  v tomto behu. Prepis vlastnej reči považujte za nepotvrdený.
-- Vyčistenie: agent bol odstránený pomocou force a následný výpis neukázal žiadneho zostávajúceho agenta.
+  `response.function_call_arguments.delta` a `response.output_item.added`. Služba uviedla približne
+  0,013 USD za túto výmenu (odhad).
+- **`--wav`** so súborom s mono zvukom s frekvenciou 24 kHz, ktorý sa prenášal v reálnom čase: agent odpovedal a zavolal nástroj
+  (prvý zvuk po 1,5 s), ale klient vypísal `Heard: (nothing)`, takže sa nevrátil prepis vstupu
+  v tomto spustení. Prepis vlastnej reči považujte za nepotvrdený.
+- Vyčistenie: agent bol odstránený pomocou parametra force a následný výpis neukázal žiadne zostávajúce agenty.
 
 ## Zdroje
 
-- [Rýchly úvod: Vytvorenie agenta s hlasovými pokynmi](https://learn.microsoft.com/azure/foundry/agents/quickstarts/prompt-voice-agent)
+- [Stručný úvod: Vytvorenie promptového agenta založeného na hlase](https://learn.microsoft.com/azure/foundry/agents/quickstarts/prompt-voice-agent)
 - [Konfigurácia hlasového agenta](https://learn.microsoft.com/azure/foundry/agents/how-to/configure-voice-agent)
 - [Agenti v Microsoft Foundry (hlasoví agenti, všeobecná dostupnosť a funkcie vo verzii Preview)](https://learn.microsoft.com/azure/foundry/agents/overview)
 - [Nasadenie hostovaného hlasového agenta](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-voice-agent-cli)
 - [Ceny hlasových agentov](https://learn.microsoft.com/azure/foundry/agents/concepts/voice-agent-pricing)
 - [Podporované oblasti a limity](https://learn.microsoft.com/azure/foundry/agents/concepts/limits-quotas-regions)
-- [Plán ukončovania podpory modelov](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)
+- [Harmonogram ukončovania podpory modelov](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)
 
 ## Ďalšie kroky
 
-- Späť na [Lekcia 2: vytváranie agentov](../lesson-2-agent-development/README.md).
+- Späť na [Lekciu 2: vytváranie agentov](../lesson-2-agent-development/README.md).
 - Ďalej, [Lekcia 12: monitorovanie agentov v produkcii](../lesson-12-production-monitoring/README.md). Hlasové
-  grafy, napríklad latencia pripojenia, vyžadujú Application Insights.
+  grafy, ako napríklad latencia pripojenia, vyžadujú Application Insights.
 
 ---
 

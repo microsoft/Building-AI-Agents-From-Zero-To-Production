@@ -1,82 +1,82 @@
-# 3 pamoka: agentų vertinimas naudojant „Microsoft Foundry“
+# 3 pamoka: agentų vertinimas naudojant Microsoft Foundry
 
-Sveiki atvykę į trečiąją kurso **"Dirbtinio intelekto agentų kūrimas nuo nulio iki gamybos"** pamoką!
+Sveiki atvykę į trečiąją **"„Nuo nulio iki gamybinių AI agentų kūrimo“"** kurso pamoką!
 
-Per [2 pamoką](../lesson-2-agent-development/README.md) sukūrėte agentus. Šioje pamokoje
-sužinosite, kaip atsakyti į kur kas sudėtingesnį klausimą: **ar jie veikia gerai?** Sukurti veikiantį agentą
-nesunku; žinoti, ar jis tinkamai parenka maršrutą, remiasi jūsų duomenimis ir tinkamai naudoja savo
-įrankius – tai skiria demonstracinę versiją nuo gamybinės sistemos.
+2 [pamokoje](../lesson-2-agent-development/README.md) sukūrėte agentus. Šioje pamokoje
+sužinosite, kaip atsakyti į gerokai sudėtingesnį klausimą: **ar jie iš tiesų geri?** Paleisti veikiantį agentą
+nesunku; tačiau žinojimas, ar jis tinkamai parenka maršrutą, remiasi jūsų duomenimis ir tinkamai naudoja savo
+įrankius, skiria demonstracinę versiją nuo gamybinės sistemos.
 
 Šioje pamokoje aptarsime:
 
-- kodėl svarbu vertinti agentus ir kuo tai skiriasi nuo įprasto testavimo
-- skirtumą tarp **stebimumo**, **greitųjų testų**, ir **vertinimų**
-- daugelio agentų darbo eigą, kurią matuosime
-- „Microsoft Foundry“ įtaisytuosius **vertinimo įrankius** (aktualumą, pagrįstumą, įrankio iškvietimo tikslumą ir įrankio išvesties panaudojimą)
-- nuoseklią vertinimo grandinės apžvalgą, pateikiamą [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py)
-- kaip ją paleisti ir interpretuoti rezultatus
+- Kodėl svarbu vertinti agentus ir kuo vertinimas skiriasi nuo tradicinio testavimo
+- Skirtumą tarp **stebimumo**, **dūmų testų**, ir **vertinimų**
+- Daugelio agentų darbo eigą, kurią matuosime
+- Integruotus **Microsoft Foundry vertintuvus** (aktualumą, pagrįstumą, įrankių iškvietimų tikslumą ir įrankių išvesties panaudojimą)
+- Nuoseklią vertinimo konvejerio [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py)
+- vykdymo ir rezultatų skaitymo instrukciją
 
 ---
 
-## Kodėl vertinti agentus?
+## Kodėl verta vertinti agentus?
 
-Įprastas vienetinis testas tikrina, ar `add(2, 2) == 4`gaunama tai, ko tikimasi. Agentai taip neveikia – tas pats
-raginys kiekvieną kartą gali pateikti kitaip suformuluotą atsakymą, įrankiai gali būti iškviečiami skirtinga tvarka, o
-„teisingumas“ dažnai yra laipsniškas, o ne dvejetainis dalykas. Negalite tikrinti tikslių eilučių.
+Tradicinis vienetinis testas patikrina, ar `add(2, 2) == 4`. Agentai veikia kitaip — tas pats
+raginys kiekvieną kartą gali pateikti skirtingai suformuluotą atsakymą, įrankiai gali būti iškviečiami skirtinga tvarka, o
+„teisingumas“ dažnai yra laipsnio, o ne dvejetainis klausimas. Negalite tikrinti tikslių eilučių.
 
-Vietoj to agentus vertinate pagal **kokybės aspektus** naudodami modeliais pagrįstus *vertinimo įrankius* (dar
-vadinamus „LLM-as-a-judge“) ir deterministines įrankių naudojimo patikras. Taip sužinote, pavyzdžiui:
+Vietoj to agentus vertinate pagal **kokybės aspektus** naudodami modeliu pagrįstus *vertintuvus* (dar
+vadinamus „LLM-as-a-judge“) ir deterministines įrankių naudojimo patikras. Taip sužinosite, pavyzdžiui:
 
-- Ar atsakymas iš tikrųjų atitiko klausimą? (**aktualumas**)
+- Ar atsakymas iš tikrųjų atsakė į klausimą? (**aktualumas**)
 - Ar atsakymą pagrindžia gauti duomenys, ar agentas haliucinavo? (**pagrįstumas**)
-- Ar agentas iškvietė tinkamą įrankį su tinkamais argumentais? (**įrankio iškvietimo tikslumas**)
-- Ar agentas iš tikrųjų panaudojo tai, ką grąžino įrankis? (**įrankio išvesties panaudojimas**)
+- Ar agentas iškvietė tinkamą įrankį su tinkamais argumentais? (**įrankių iškvietimų tikslumas**)
+- Ar agentas iš tikrųjų panaudojo įrankio grąžintus duomenis? (**įrankio išvesties panaudojimas**)
 
-### Trys vienas kitą papildantys kokybės sluoksniai
+### Trys viena kitą papildančios kokybės vertinimo sritys
 
-Tai ne konkuruojantys metodai – gamybinis agentas naudoja visus tris:
+Tai ne konkuruojantys metodai — gamybinėje aplinkoje naudojami visi trys:
 
-| Sluoksnis | Į kokį klausimą atsako | Kaina | Kada vykdomas | Aptariama |
+| Sritis | Į kokį klausimą atsako | Kaina | Kada vykdoma | Aptariama |
 |-------|--------------------|------|--------------|------------|
-| **Stebimumas / ir sekimas** | *Ką agentas darė, žingsnis po žingsnio?* | Telemetrijos priėmimas ir saugojimas gali kainuoti | Nuolat, gamybinėje aplinkoje, atlikus konfigūraciją | Šioje pamokoje |
-| **Greitieji testai** | *Ar agentas pasiekiamas ir laikosi pagrindinio raginimo?* | Vienas ar daugiau realių modelio iškvietimų | Šiame kurse – rankiniu būdu, įdiegus | [4 pamoka](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
-| **Vertinimai** | *Ar **geri** yra atsakymai?* | Lėtesni, apmokestinami pagal modelio naudojimą | Pagal poreikį / naktimis / prieš išleidimą | Šioje pamokoje |
+| **Stebimumas / ir sekimas** | *Ką agentas darė, žingsnis po žingsnio?* | Už telemetrijos įtraukimą ir saugojimą gali būti taikomi mokesčiai | Nuolat gamybinėje aplinkoje, atlikus konfigūraciją | Šioje pamokoje |
+| **Dūmų testai** | *Ar agentas pasiekiamas ir laikosi pagrindinio raginimo?* | Vienas ar keli tiesioginiai modelio iškvietimai | Šiame kurse – rankiniu būdu, įdiegus | [4 pamoka](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
+| **Vertinimai** | *Kokie **geri** yra atsakymai?* | Lėtesni, apmokestinami pagal modelio naudojimą | Pagal poreikį / kasnakt / prieš išleidimą | Šioje pamokoje |
 
-Greitieji testai atsako į klausimą „ar sugedo?“, o vertinimai – „ar gerai veikia?“. Reikia abiejų.
+Dūmų testai atsako į klausimą „ar sugedo?“, o vertinimai – „ar gerai veikia?“. Reikia abiejų.
 
 ---
 
 ## Būtinosios sąlygos
 
-1. Užbaikite [2 pamoką](../lesson-2-agent-development/README.md) (ir sukurkite agentus bei vektorių saugyklą).
-2. „Microsoft Foundry“ **projektas** su „Foundry User“ **vaidmeniu** ir pokalbių modelio diegimu, kuris bus naudojamas kaip vertintojas. Peržiūrėkite [vertinimo debesyje būtinas sąlygas](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation#prerequisites).
-3. **„Azure CLI“** turi būti autentifikuota: `az login`.
-4. **Python 3.12+** ir aktyvinta 2 pamokos virtualioji aplinka. Iš saugyklos šakninio katalogo:
+1. Užbaigta [2 pamoka](../lesson-2-agent-development/README.md) (agentai ir vektorių saugykla).
+2. Reikalingas **Microsoft Foundry** projektas su **Foundry User** vaidmeniu ir pokalbių dieginiu vertintuvui. Peržiūrėkite [būtinas debesijos vertinimo sąlygas](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation#prerequisites).
+3. **Azure CLI** su autentifikuota sesija: `az login`.
+4. **Python 3.12+** ir aktyvinta 2 pamokos virtualiąja aplinka. Iš saugyklos šakninio katalogo:
 
    ```bash
    python -m pip install -r requirements.txt
    ```
 
-5. Pakartotinai naudokite saugyklos šakninio katalogo `.env`:
+5. Naudokite esamą saugyklos šakninio katalogo `.env`:
 
    | Kintamasis | Paskirtis |
    |----------|---------|
-   | `FOUNDRY_PROJECT_ENDPOINT` | „Foundry“ projekto galinis punktas (`https://<account>.services.ai.azure.com/api/projects/<project>`). Jį skaito agentų `FoundryChatClient` **ir** vertinimo pagalbinė priemonė. |
-   | `FOUNDRY_MODEL` | Modelio diegimas, kuriame veikia **agentai** (numatytoji reikšmė – (pvz. `gpt-5.1`). |
-   | `FOUNDRY_CODING_MODEL` | Diegimas kodo užklausoms (Numatytoji reikšmė yra `gpt-5-codex`). |
+   | `FOUNDRY_PROJECT_ENDPOINT` | Jūsų Foundry projekto galinis punktas (`https://<account>.services.ai.azure.com/api/projects/<project>`). Jį skaito agentų `FoundryChatClient` **ir** vertinimo pagalbinė programa. |
+   | `FOUNDRY_MODEL` | Modelio dieginys, kuriame veikia **agentai** ir (pvz. `gpt-5.1`). |
+   | `FOUNDRY_CODING_MODEL` | Dieginys kodavimo užklausoms (naudojamas pagal numatytuosius nustatymus `gpt-5-codex`). |
    | `VECTOR_STORE_ID` | 2 pamokoje sukurta darbuotojų katalogo vektorių saugykla |
-   | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | Vertintojų naudojamas modelio diegimas **naudojamas** (Numatytoji reikšmė yra `FOUNDRY_MODEL`, tada `gpt-5.1`) |
+   | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | Vertintuvų naudojamas modelio dieginys **vertinimams** (naudojamas pagal numatytuosius nustatymus `FOUNDRY_MODEL`, tada `gpt-5.1`) |
 
-> Patys vertinimo įrankiai veikia naudodami modelį, todėl `AZURE_AI_MODEL_DEPLOYMENT_NAME`
-> nustato, kuris diegimas atlieka vertinimą – tai nebūtinai turi būti tas pats modelis, kurį naudoja jūsų
+> Patys vertintuvai taip pat veikia naudodami modelį, todėl `AZURE_AI_MODEL_DEPLOYMENT_NAME`
+> nustato, kuris dieginys atliks vertinimą — tai nebūtinai turi būti tas pats modelis, kurį naudoja jūsų
 > agentai.
 
 ---
 
 ## Vertinama darbo eiga
 
-Norėdami ką nors įvertinti, pirmiausia turite tai paleisti. Šioje pamokoje vėl naudojama **Developer Onboarding**
-daugelio agentų darbo eiga: **užklausų paskirstymo** koordinatorius perduoda užduotis trims specialistams.
+Norėdami ką nors įvertinti, pirmiausia turite tai paleisti. Šioje pamokoje vėl naudojama **„Developer Onboarding“**
+daugelio agentų darbo eiga: **koordinavimo** agentas perduoda užduotį trims specializuotiems agentams.
 
 ```mermaid
 flowchart TD
@@ -91,61 +91,61 @@ flowchart TD
     Triage -. captured responses .-> Evals
 ```
 
-Darbo eiga sukurta naudojant „Microsoft Agent Framework“ **perdavimo** orkestravimą. Pagrindinė
-vertinimo **idėja ta, kad kiekvieno agento ėjimas išsaugomas serverio pusėje** ir identifikuojamas pagal
-`response_id`ID. Šiuos ID perduodame vertinimo tarnybai.
+Darbo eiga sukurta naudojant Microsoft Agent Framework **perdavimo** orkestravimą. Vertinimui svarbu tai,
+kad **kiekvieno agento ėjimas išsaugomas serverio pusėje** ir identifikuojamas pagal
+`response_id`. Šiuos ID perduodame vertinimo tarnybai.
 
 ---
 
-## Vertinimo grandinė, žingsnis po žingsnio
+## Vertinimo konvejeris žingsnis po žingsnio
 
-[`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py) įgyvendina šešių žingsnių grandinę. Štai ką atlieka kiekvienas žingsnis
+[`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py) įgyvendina šešių žingsnių konvejerį. Toliau aprašyta, ką daro kiekvienas žingsnis
 ir kodėl.
 
-### 1 žingsnis – paleiskite darbo eigą ir stebėkite atsakymų ID
+### 1 žingsnis — paleiskite darbo eigą ir sekite atsakymų ID
 
-Pavyzdyje perduodama `store=True` kiekvieno agento numatytosioms parinktims ir paleidžiama darbo eiga `workflow.run(query, stream=True)`. Kiekvienam agentui įrašomas kiekvienas atskiras `AgentResponseUpdate.response_id`. Atsakymo ID identifikuoja vieną išsaugotą modelio atsakymą, o ne visą pokalbį. Išsaugoti atsakymai yra pirminė
-vertinimo medžiaga – vertinate *tikrus* gamybinėmis sąlygomis gautus atsakymus, o ne iš naujo sugeneruotus
+Pavyzdyje perduodamas `store=True` kiekvieno agento numatytosioms parinktims ir paleidžiama `workflow.run(query, stream=True)`. Kiekvienam agentui įrašomas kiekvienas unikalus `AgentResponseUpdate.response_id`. Atsakymo ID nurodo vieną išsaugotą modelio atsakymą, o ne visą pokalbį. Išsaugoti atsakymai yra pirminė
+medžiaga vertinimui — vertinate *tikrus* gamybinėmis sąlygomis sugeneruotus atsakymus, o ne iš naujo sugeneruotus
 atsakymus.
 
-### 2 žingsnis – apibendrinkite užfiksuotus duomenis
+### 2 žingsnis — apibendrinkite užfiksuotus duomenis
 
-Trumpai parodoma, kiek atsakymų pateikė kiekvienas agentas, kad galėtumėte patikrinti, ar darbo eiga
-iš tikrųjų panaudojo agentus, kuriuos norite vertinti.
+Greitoje suvestinėje parodomas kiekvieno agento sugeneruotų atsakymų skaičius, kad galėtumėte patikrinti, ar darbo eiga
+iš tikrųjų išbandė agentus, kuriuos ketinate vertinti.
 
-### 3 žingsnis – gaukite galutinius atsakymus
+### 3 žingsnis — gaukite galutinius atsakymus
 
-Kiekvieno agento paskutinis `response_id` atsakymas gaunamas per projektui skirtą su „OpenAI“ suderinamą
-klientą (`project_client.get_openai_client().responses.retrieve(...)`) ir taip galite peržiūrėti
+paskutinis kiekvieno agento `response_id` atsakymas gaunamas per projektui skirtą su OpenAI suderinamą
+klientą (`project_client.get_openai_client().responses.retrieve(...)`) ir galite peržiūrėti
 tekstą, kuris bus vertinamas.
 
-### 4 žingsnis – sukurkite vertinimą
+### 4 žingsnis — sukurkite vertinimą
 
-Vertinimas atliekamas naudojant keturis **įtaisytuosius „Foundry“ vertinimo įrankius**:
+Vertinimas atliekamas naudojant keturis **integruotus Foundry vertintuvus**:
 
-| Vertinimo įrankis | `evaluator_name` | Ką jis matuoja |
+| Vertintuvas | `evaluator_name` | Ką vertina |
 |-----------|------------------|------------------|
 | Aktualumas | `builtin.relevance` | Ar atsakymas atitinka naudotojo užklausą? |
-| Pagrįstumas | `builtin.groundedness` | Ar atsakymą pagrindžia gauti/įrankių duomenys (ir ar jame nėra haliucinacijų)? |
-| Įrankio iškvietimo tikslumas | `builtin.tool_call_accuracy` | Ar iškviesti tinkami įrankiai su tinkamais argumentais? |
-| Įrankio išvesties panaudojimas | `builtin.tool_output_utilization` | Ar agentas iš tikrųjų panaudojo įrankių rezultatus atsakyme? |
+| Pagrįstumas | `builtin.groundedness` | Ar atsakymą pagrindžia gauti/įrankių duomenys (ir ar jame nėra haliucinacijų?)? |
+| Įrankių iškvietimų tikslumas | `builtin.tool_call_accuracy` | Ar iškviesti tinkami įrankiai su tinkamais argumentais? |
+| Įrankio išvesties panaudojimas | `builtin.tool_output_utilization` | Ar agentas iš tikrųjų panaudojo įrankių rezultatus savo atsakyme? |
 
-Kiekvienas vertinimo įrankis inicijuojamas naudojant diegimą, nurodytą `AZURE_AI_MODEL_DEPLOYMENT_NAME`.
+Kiekvienas vertintuvas inicijuojamas naudojant kintamajame nurodytą dieginį `AZURE_AI_MODEL_DEPLOYMENT_NAME`.
 
-> **Kodėl pasirinkti būtent šie keturi??** Aktualumas ir pagrįstumas vertina *atsakymo kokybę*; du įrankių naudojimo
-> vertinimo įrankiai vertina *agentų elgseną* – aspektą, kurio tradicinėms NLP metrikoms visiškai nepavyksta užfiksuoti. Sistemoje, kurioje
-> naudojami įrankiai ir keli agentai, tikrosios regresijos dažnai slypi būtent įrankių metrikose.
+> **Kodėl pasirinkti šie keturi vertintuvai?** Aktualumas ir pagrįstumas matuoja *atsakymo kokybę*; du įrankių naudojimo
+> vertintuvai matuoja *agentų elgseną* — aspektą, kurio tradiciniai NLP rodikliai visiškai neaprėpia. Naudojant
+> įrankius naudojančią daugelio agentų sistemą, būtent įrankių rodikliai dažnai padeda aptikti paslėptus regresijos atvejus.
 
-### 5 žingsnis – vykdykite vertinimą
+### 5 žingsnis — vykdykite vertinimą
 
-Užfiksuoti `response_id`atsakymai perduodami įrankiui `evals.runs.create(...)` kaip duomenų šaltinis. Tada
-tarnyba iš naujo pateikia kiekvieną išsaugotą atsakymą visiems vertinimo įrankiams.
+Užfiksuoti `response_id`atsakymai perduodami `evals.runs.create(...)` kaip duomenų šaltinis. Tada
+tarnyba pakartotinai įvertina kiekvieną išsaugotą atsakymą su visais vertintuvais.
 
-### 6 žingsnis – stebėkite ir peržiūrėkite rezultatus
+### 6 žingsnis — stebėkite ir peržiūrėkite rezultatus
 
-Baigus vykdyti, pavyzdyje parodomas rezultatų skaičius ir
-**`report_url`** – tiesioginė nuoroda į „Foundry“ portalą, kuriame galite peržiūrėti kiekvienos metrikos įverčius,
-sėkmių/ir nesėkmių skaičių bei atskirus vertintus atsakymus. Nepavykus arba atšaukus vykdymą, pateikiama klaida. Pavyzdyje tikrinimas nutraukiamas po 15 minučių; tai **ne** atšaukia vykdymo debesyje. Norėdami patikrinti portalą, naudokite parodytą ID.
+Baigus vykdyti, pavyzdyje atspausdinami rezultatų skaičiai ir
+**`report_url`** — tiesioginė nuoroda į Foundry portalą, kurioje galite peržiūrėti kiekvieno rodiklio balus,
+išlaikytų/ir neįvykdytų patikrų skaičių bei atskirus įvertintus atsakymus. Jei vykdymas nepavyksta arba atšaukiamas, pateikiama klaida. Pavyzdys nustoja tikrinti būseną po 15 minučių; tai **ne** atšaukia debesijos vykdymo. Pasinaudokite atspausdintu ID ir patikrinkite būseną portale.
 
 ---
 
@@ -156,9 +156,9 @@ python lesson-3-agent-evals/agent-evals.py
 ```
 
 Pagal numatytuosius nustatymus vertinama pirmoji pavyzdinė užklausa
-(`"I'm new here! Has anyone worked at Microsoft here?"`). Dar dvi mokymosi ir programavimo pavyzdinės užklausos
-įtrauktos į `run_evaluation_workflow()` – pakeiskite `query` kintamąjį, kad išbandytumėte maršrutizavimo scenarijus
-ir vienu vykdymu išbandytumėte daugiau agentų.
+(`"I'm new here! Has anyone worked at Microsoft here?"`). Dar dvi mokymosi ir kodavimo pavyzdinės užklausos
+pateiktos faile `run_evaluation_workflow()` — pakeiskite `query` kintamąjį, kad išbandytumėte maršrutizavimo scenarijus
+kurie per vieną vykdymą pasitelkia daugiau agentų.
 
 Numatoma konsolės eiga:
 
@@ -178,8 +178,8 @@ Step 6: Monitoring Evaluation
 
 ## Stebimumas ir sekimas
 
-Vertinimai parodo, *kaip gerai* buvo atsakyta, o **stebimumas** parodo, *kas įvyko*
-iki atsakymų pateikimo. Vertinimo scenarijuje naudojami išsaugotų atsakymų ID, sekimas neįjungiamas ir „Application Insights“ išteklius nebūtinas. Norėdami jį įjungti, prijunkite „Application Insights“ prie projekto, įdiekite pasirenkamą eksportavimo komponentą virtualiojoje aplinkoje ir vieną kartą jį įjunkite faile `create_agents`, iškart po sukūrimo `triage_client`:
+Vertinimai parodo, *kokie geri* buvo atsakymai, o **stebimumas** parodo, *kas įvyko*
+juos generuojant. Vertinimo scenarijus naudoja išsaugotų atsakymų ID, neįjungia sekimo ir nereikalauja Application Insights ištekliaus. Jei norite tai naudoti, prijunkite Application Insights prie projekto, įdiekite pasirenkamą eksportavimo komponentą virtualiojoje aplinkoje ir įjunkite jį vieną kartą faile `create_agents`, iškart po sukūrimo `triage_client`:
 
 ```bash
 python -m pip install "azure-monitor-opentelemetry>=1.8.10,<2"
@@ -189,50 +189,50 @@ python -m pip install "azure-monitor-opentelemetry>=1.8.10,<2"
 await triage_client.configure_azure_monitor(enable_sensitive_data=False)
 ```
 
-Naudokite sekimą, kad ištirtumėte prastą įvertį: pavyzdžiui, ar darbuotojų agentas apskritai iškvietė failų paiešką? Dirbant su tikrais darbuotojų duomenimis, neįrašinėkite slapto turinio. Telemetrijos priėmimas ir saugojimas gali kainuoti.
+Naudokite sekimą, kad išsiaiškintumėte prasto įvertinimo priežastį: pavyzdžiui, ar darbuotojų agentas apskritai iškvietė failų paiešką? Naudodami tikrus darbuotojų duomenis, išjunkite jautraus turinio įrašymą. Už telemetrijos įtraukimą ir saugojimą gali būti taikomi mokesčiai.
 
 ---
 
-## Nuo „veikia“ iki „gerai“: kaip tai taikyti praktikoje
+## Nuo „veikia“ iki „gerai“: kaip tai pritaikyti praktiškai
 
-- **Išleidimo patikra.** Prieš
-  išleisdami naują raginimą ar modelį, įvertinkite jį naudodami fiksuotą reprezentatyvių užklausų rinkinį. Palyginkite įverčius su ankstesne versija – jų sumažėjimą laikykite
+- **Prieš išleidimą atliekama patikra.** Prieš
+  išleisdami naują raginimą ar modelį, įvertinkite jį naudodami nekintantį reprezentatyvių užklausų rinkinį. Palyginkite rezultatus su ankstesne versija — pablogėjimą laikykite
   regresija.
-- **Naktinis kokybės stebėjimas.** Suplanuokite vertinimą, kad aptiktumėte duomenų ar priklausomybių nulemtą
-  pokyčių poveikį.
-- **Derinkite su greitaisiais testais.** Paleiskite [4 pamokos greitąjį testą](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
-  įdiegtame galiniame punkte. Gilesniam kokybės patikrinimui naudokite suplanuotus vertinimus arba atlikite juos prieš išleidimą; šiame kurse nė vienas tiesioginis patikrinimas nevykdomas automatiškai kiekvieno sujungimo metu.
+- **Kasnaktis kokybės signalas.** Suplanuokite vertinimą, kad aptiktumėte duomenų ar priklausomybių
+  pokyčių sukeltą nukrypimą.
+- **Naudokite kartu su dūmų testais.** Paleiskite [4 pamokos dūmų testą](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
+  diegimo galiniame punkte. Gilesniam kokybės patikrinimui naudokite vertinimus pagal tvarkaraštį arba prieš išleidimą; šiame kurse nė viena tiesioginė patikra automatiškai nevykdoma po kiekvieno sujungimo.
 
 ---
 
 ## Pastaba apie SDK suderinamumą
 
-Pavyzdyje naudojamas projektui skirtas „OpenAI“ klientas ir [išsaugotų atsakymų vertinimo sutartis](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation-deployed-interactions). Atlikdami šią apžvalgą, palikite kurse nurodytas priklausomybių versijas. Jei konkrečios įrankio metrikos įverčio nėra, patikrinkite, ar atsakyme iš tikrųjų buvo iškviestas įrankis arba panaudota jo išvestis; vien perdavimo atsakymas nėra išsamus atsakymas.
+Pavyzdyje naudojamas projektui skirtas OpenAI klientas ir [išsaugotų atsakymų vertinimo sutartis](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation-deployed-interactions). Vadovaudamiesi instrukcijomis, naudokite kurse nurodytas priklausomybių versijas. Jei konkretaus įrankio rodiklis neturi balo, patikrinkite, ar atsakyme iš tikrųjų buvo iškviestas įrankis arba panaudota jo išvestis; vien užduoties perdavimas nėra išsamus atsakymas.
 
-„OpenAI“ klientų biblioteka gali pateikti įspėjimą apie nebenaudojamą „OpenAI Evals“ API. Šiame pavyzdyje iškviečiamas **jūsų „Foundry“ projekto galinis punktas,**, o ne `api.openai.com`; „Azure“ tarnybos sutartį rasite anksčiau pateiktame „Microsoft Foundry“ vadove.
+OpenAI kliento biblioteka gali pateikti pasenusios OpenAI Evals API įspėjimą. Šiame pavyzdyje naudojamas **jūsų Foundry projekto galinis punktas,**, o ne `api.openai.com`; Azure tarnybos sutarties ieškokite pirmiau pateiktame Microsoft Foundry vadove.
 
 ---
 
-## Kas toliau?
+## Kas toliau
 
-Vertinimas nesibaigia paleidus sistemą. [12 pamokoje](../lesson-12-production-monitoring/README.md) nuolat vertinant įvertinamas veikiančios sistemos srautas, [9 pamokoje](../lesson-9-agent-optimizer/README.md) naudojamas vertinimo duomenų rinkinys agentui automatiškai tobulinti (peržiūros versijoje), o [13 pamokoje](../lesson-13-agent-cicd/README.md) vertinimai ir greitieji testai paverčiami užklausų sujungimo patikromis.
+Vertinimas nesibaigia paleidus sistemą. [12 pamokoje](../lesson-12-production-monitoring/README.md) tiesioginis srautas vertinamas nuolatiniu vertinimu, [9 pamokoje](../lesson-9-agent-optimizer/README.md) naudojamas vertinimo duomenų rinkinys, kad agentas būtų automatiškai tobulinamas (peržiūros versijoje), o [13 pamokoje](../lesson-13-agent-cicd/README.md) vertinimai ir dūmų testai tampa ištraukimo užklausų patikros sąlygomis.
 
 ---
 
 ## Ištekliai
 
-- [Generatyvinio DI modelių ir programų vertinimas („Microsoft Learn“)](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-approach-gen-ai)
-- [Įtaisyti generatyvinio DI vertinimo įrankiai](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-evaluators/agent-evaluators)
-- [Stebimumas „Microsoft Foundry“](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/observability)
-- [„Microsoft Agent Framework“](https://github.com/microsoft/agent-framework)
-- [Agentų perdavimo orkestravimas](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff)
-- [„Foundry Agent Service“ apžvalga](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
-- [Raginimais pagrįsti agentai „Foundry Agent Service“](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
-- [„Microsoft Copilot“ karkaso naudojimas su raginimais pagrįstais agentais (peržiūros versija)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
-- [„Microsoft Copilot“ karkaso ir priglobtų agentų atsparumo pristatymas](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
-- [Agentai, veikiantys naudojant „Microsoft Copilot“ karkasą „Copilot Studio“](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
-- [Deklaratyviųjų ir pasirinktinio modulio agentų palyginimas „Microsoft 365 Copilot“](https://learn.microsoft.com/en-us/plugins/agents-overview)
-- [„Microsoft Agent Framework“ integravimas su „Foundry Agent Service“](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Generatyvinio DI modelių ir programų vertinimas (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-approach-gen-ai)
+- [Integruoti generatyvinio DI vertintuvai](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-evaluators/agent-evaluators)
+- [Stebimumas Microsoft Foundry aplinkoje](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/observability)
+- [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
+- [Agentų užduočių perdavimo orkestravimas](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff)
+- [Foundry Agent Service apžvalga](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Raginimais valdomi agentai Foundry Agent Service aplinkoje](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Microsoft Copilot harness naudojimas su raginimais valdomais agentais (peržiūros versija)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Microsoft Copilot harness pristatymas ir nuomojamų agentų atsparumas](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Microsoft Copilot harness valdomi agentai Copilot Studio aplinkoje](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Microsoft 365 Copilot deklaratyviųjų ir tinkinto variklio agentų palyginimas](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Microsoft Agent Framework integravimas su Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 - [Agentų sekimo apžvalga ir išlaidų aspektai](https://learn.microsoft.com/en-us/azure/foundry/observability/concepts/trace-agent-concept)
 
 ---

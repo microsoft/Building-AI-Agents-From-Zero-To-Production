@@ -1,19 +1,19 @@
-# Support
+# Help
 
-## How to file issues and get help  
+## How to report issues and get help
 
-Dis project dey use GitHub Issues to track bugs and feature requests. Abeg search di ones wey don already dey
-issues before you open new ones, so dem no go duplicate. For new issues, report your bug or
-feature request as one new Issue.
+Dis project dey use GitHub Issues to track bugs and requests for new features. Abeg search the existing
+issues before you report new ones, so dem no go repeat. To report new issues, report your bug or
+request for new feature as new Issue.
 
-If na question about learning, check [Get Help](./README.md#getting-help).
-When you dey report say sample fail, include the lesson, command, package versions and redacted
-error message. No post `.env` files, tokens or credentials. Report security issues by using
-di [security policy](./SECURITY.md), no be public issue.
+For questions about how to learn, see [Get Help](./README.md#getting-help).
+When you dey report say sample no work, include the lesson, command, package versions and redacted
+error message. No post `.env` files, tokens or credentials. Report security issues through
+the [security policy](./SECURITY.md), no be public issue.
 
-## Microsoft Support Policy  
+## Microsoft Support Policy
 
-Support for dis course dey limited to di resources wey dem list above.
+Support for this course na only the resources we list above.
 
 ---
 

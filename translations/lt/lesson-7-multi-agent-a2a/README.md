@@ -1,39 +1,39 @@
-# 7 pamoka: kelių agentų orkestravimas ir agentų tarpusavio ryšys (A2A)
+# 7 pamoka: kelių agentų orkestravimas ir agentų tarpusavio sąveika (A2A)
 
-Parengta pagal [6 pamoką](../lesson-6-toolbox/README.md) galite kurti valdomus įrankius ir priglobtus agentus.
-Tačiau realiose sistemose retai naudojamas **vienas** agentas. Didėjant mastui, kuriate sistemas iš **daugelio** agentų — vieni priklauso
-jums, kiti – kitoms komandoms, o dar kiti veikia visai kitose organizacijose. Šioje pamokoje aptarsime,
+Autorius [6 pamokoje](../lesson-6-toolbox/README.md) galite kurti valdomus įrankius ir priglobtus agentus.
+Tačiau realiose sistemose retai naudojamas **vienas** agentas. Didėjant mastui, kuriate sistemas iš **daugelio** agentų — vieni iš jų
+priklauso jums, kiti – kitoms komandoms, dar kiti veikia visai kitose organizacijose. Šioje pamokoje aptariama,
 kaip agentai veikia **kartu**.
 
-Vieną kelių agentų architektūros variantą jau matėte
-[2 pamokoje `agent-orchestration.py`](../lesson-2-agent-development/README.md): tai **perdavimo**
-šablonas, kai rūšiavimo agentas nukreipia užklausas specialistams **viename procese**. Šioje pamokoje pakilsime
-vienu lygmeniu aukščiau — prie **agentų tarpusavio ryšio (A2A)**, atvirojo protokolo agentams, veikiantiems kaip nepriklausomos
-**tinklo paslaugos** ir bendraujantiems tarpusavyje per procesų, komandų ir organizacijų ribas.
+Vieną kelių agentų projektavimo būdą jau matėte
+[2 pamokos `agent-orchestration.py`](../lesson-2-agent-development/README.md): **perdavimo**
+šabloną, pagal kurį pirminio rūšiavimo agentas nukreipia užklausas specialistams **viename procese**. Šioje pamokoje žengiame
+vienu lygmeniu aukščiau — prie **agentų tarpusavio sąveikos (A2A)**, atvirojo protokolo, skirto agentams, veikiantiems kaip nepriklausomos
+**tinklo paslaugos** ir bendraujantiems vieniems su kitais per procesų, komandų ir organizacijų ribas.
 
 ## Mokymosi tikslai
 
 Baigę šią pamoką galėsite:
 
-- Paaiškinti skirtumą tarp **orkestravimo procese** (perdavimo/darbo eigų) ir
-  **agentų tarpusavio ryšio (A2A)** komunikacijos bei pasirinkti tinkamą variantą.
-- Apibūdinti pagrindinius A2A elementus: **agento kortelę**, **įgūdžius**, **užduotis**, ir **aptikimą**.
-- **Pateikti** „Microsoft Agent Framework“ agentą kaip A2A paslaugą naudojant `A2AExecutor`.
-- **Naudoti** nuotolinį agentą kaip tinklo mazgą naudojant `A2AAgent`.
-- Taikyti A2A įmonių aplinkos principus: **saugą, tapatybę, valdymą, stebimumą ir sąnaudas**.
+- Paaiškinti, kuo skiriasi **orkestravimas procese** (perdavimo/darbo eigos) ir
+  **agentų tarpusavio sąveika (A2A)** bei pasirinkti tinkamą būdą.
+- Apibūdinti A2A pagrindinius elementus: **agento kortelę**, **įgūdžius**, **užduotis**, ir **aptikimą**.
+- **Atverti** Microsoft Agent Framework agentą kaip A2A paslaugą naudojant `A2AExecutor`.
+- **Naudoti** nuotolinį agentą kaip tinklo lygiavertį mazgą naudojant `A2AAgent`.
+- Taikyti A2A įmonėms aktualius aspektus: **saugą, tapatybę, valdymą, stebimumą ir sąnaudas**.
 
 ---
 
-## Būtinos žinios
+## Būtinosios sąlygos
 
 1. Baigta [2 pamoka](../lesson-2-agent-development/README.md) (agentų kūrimas ir orkestravimas).
-2. Serveriui **serverio**, „Microsoft Foundry“ **projektas su** diegimu ir `gpt-5-codex` Azure CLI
-   **autentifikuota naudojant** . Vietiniam klientui Azure kredencialų nereikia. `az login`Python 3.12
+2. Serveriui **serverio**, Microsoft Foundry **projekto su** diegimu, taip pat `gpt-5-codex` Azure CLI
+   **autentifikuota naudojant** . Vietiniam klientui nereikia Azure kredencialų. `az login`Python 3.12
 3. **su įdiegtomis kurso priklausomybėmis+** iš saugyklos šakninio katalogo (`python -m pip install -r requirements.txt`
-   .)Adapteris `agent-framework-a2a` **yra išankstinės versijos; pavyzdyje naudojamas** 1.x A2A Python SDK su jo
-   priedu ir „Uvicorn“ HTTP užklausoms aptarnauti. `http-server` Nustatykite
-4. šakniniame kataloge `FOUNDRY_PROJECT_ENDPOINT` . Jei jūsų kodo diegimas turi pasirinktinį `.env`pavadinimą, nustatykite
-   į tą pavadinimą; numatytoji reikšmė yra `FOUNDRY_CODING_MODEL` 1. Du agentų bendradarbiavimo būdai `gpt-5-codex`.
+   .)Adapteris `agent-framework-a2a` **yra išankstinės versijos; pavyzdyje naudojamas** A2A Python SDK 1.x su jo
+   papildiniu ir Uvicorn, skirtu HTTP užklausoms aptarnauti. `http-server` Nustatykite
+4. šakniniame kataloge `FOUNDRY_PROJECT_ENDPOINT` . Jei jūsų kodavimo diegimas turi pasirinktinį `.env`pavadinimą, nustatykite
+   į tą pavadinimą; numatytoji reikšmė yra `FOUNDRY_CODING_MODEL` 1. Du būdai, kaip agentai veikia kartu `gpt-5-codex`.
 
 ---
 
@@ -43,21 +43,21 @@ ribas **Šablonas**:
 
 | Kur veikia agentai | Kaip jie sujungiami | Kada naudoti | Perdavimas |
 |---------|------------------|------------------|----------|
-| **Darbo eiga / 2 pamoka** (Vienas procesas, viena kodų bazė) | Atmintyje esantis grafas | Jums priklauso visi agentai ir diegiate juos kartu. (`HandoffBuilder`, `WorkflowBuilder`) | Agentų tarpusavio ryšys |
-| **A2A (ši pamoka)** (Atskiri paslaugų komponentai, atskiri gyvavimo ciklai) | Atvirasis | A2A protokolas **per HTTP, aptinkamas naudojant** agento korteles **Agentai priklauso skirtingoms komandoms** | arba organizacijoms, plečiami nepriklausomai ar sukurti naudojant skirtingas sistemas./Perdavimas reiškia |
+| **Darbo eiga / 2 pamoka** (Vienas procesas, viena kodų bazė) | Atmintyje laikomas grafas | Jūs valdote visus agentus ir diegiate juos kartu. (`HandoffBuilder`, `WorkflowBuilder`) | Agentų tarpusavio sąveika |
+| **A2A (ši pamoka)** (Atskiros paslaugos, atskiri gyvavimo ciklai) | Atvirasis | A2A protokolas **per HTTP, aptinkamas naudojant** agento korteles **Agentai priklauso skirtingoms komandoms** | ir organizacijoms, plečiami nepriklausomai arba sukurti naudojant skirtingas sistemas./Perdavimas – tai |
 
-nukreipimą programos viduje **A2A reiškia**. agentų komponavimą kaip **nepriklausomas paslaugas
-— agentams tai tas pats, kas perėjimas nuo funkcijų iškvietimų prie mikropaslaugų.** Čia kuriama pasirinktinė kelių agentų orkestracija ir tinkliniai A2A mazgai atitinka
+maršrutizavimas programoje **A2A – tai**. agentų komponavimas kaip **nepriklausomų paslaugų
+— agentams pritaikytas perėjimo nuo funkcijų iškvietimų prie mikropaslaugų atitikmuo.** Čia kuriamas pasirinktinis kelių agentų orkestravimas ir A2A lygiaverčiai tinklo mazgai dera su Foundry
 
 priglobto agento
-**kelią „Foundry“; „Microsoft 365 Copilot“** pasirinktinio modulio agentai **taip pat palaiko** agentų tarpusavio ryšio scenarijus.
-„Microsoft Copilot“ aplinka
-peržiūros versija **(„Foundry“ gali deleguoti užduotis integruotiems poagentams, tačiau)** tai nėra tas pats, kas nepriklausomai diegiami tinkliniai A2A mazgai.
-„Foundry“
-valdomas A2A įrankis [yra atskiras būdas](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/agent-to-agent)
-iškviesti **nuotolinius agentus:** 1.0 protokolui jau visuotinai prieinama; `a2a` 0.3 protokolo versija tebėra peržiūros. Čia patys paleisite
-`a2a_preview` serverį ir klientą **— pavyzdyje jie nediegiami.**;
-Jūsų kuriama orkestracija
+**keliu; Microsoft 365 Copilot** pasirinktinio variklio agentai **taip pat palaiko** agentų tarpusavio sąveikos scenarijus.
+Microsoft Copilot aplinka
+peržiūros **(versijoje)** Foundry gali deleguoti užduotis įtaisytiesiems pavaldiesiems agentams, tačiau
+tai nėra ta pati riba kaip nepriklausomai diegiami tinklo A2A lygiaverčiai mazgai.
+Foundry [valdoma A2A priemonė](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/agent-to-agent)
+yra atskiras būdas **iškviesti** nuotolinius agentus: `a2a` protokolo 1.0 versija yra visuotinai prieinama;
+`a2a_preview` protokolo 0.3 versija tebėra peržiūros stadijos. Čia serverį ir klientą paleidžiate **patys**;
+pavyzdyje nė vienas jų nediegiamas.
 
 ```mermaid
 flowchart LR
@@ -75,34 +75,34 @@ flowchart LR
     end
 ```
 
-> **Naudojant.** sukurta orkestravimo sistema gali turėti `HandoffBuilder` nuotolinius A2A agentus **kaip dalyvius — nukreipti užklausas procese į paslaugas, kurios gali veikti bet kur.**
-> 2. Pagrindiniai A2A elementai
+> **Jie gali būti komponuojami.** Jūsų sukurtas orkestratorius, naudojantis `HandoffBuilder` gali turėti **nuotolinius A2A agentus**
+> kaip dalyvius — maršrutizavimas procese nukreipiamas į paslaugas, kurios pačios gali veikti bet kur.
 
 ---
 
-## A2A yra
+## 2. A2A pagrindiniai elementai
 
-atvirasis protokolas **nepriklausantis tik „Microsoft“** (, todėl A2A agentą gali naudoti „Microsoft)Agent Framework“, „LangGraph“, pasirinktinė programinė įranga ar kitos bendrovės platforma. Svarbios keturios sąvokos:
-Agento kortelė
+A2A yra **atvirasis protokolas** (nepriklausantis vien Microsoft), todėl A2A agentą gali naudoti Microsoft
+Agent Framework, LangGraph, pasirinktinis kodas ar kitos įmonės sistema. Svarbios keturios sąvokos:
 
-- **— nedidelis JSON dokumentas, paskelbtas adresu** , kuriame pateikiamas agento
-  `/.well-known/agent-card.json`pavadinimas, aprašas, URL, versija, **įgūdžiai ir galimybės
-  . Taip klientas**. sužino **ką gali atlikti nuotolinis agentas.** Įgūdžiai
-- **— deklaruoti agento gebėjimai** . Klientai (`id`, `name`, `description`, `tags`,
-  `examples`)ir modeliai (pagal juos nusprendžia, ar iškviesti agentą.) Užduotys
-- **— paslauga gali iškart grąžinti pranešimą arba stebėti užklausą kaip** užduotį **pateikta →** (vykdoma → užbaigta
-  nepavyko/. Šis serveris užduotis saugo atmintyje ir paskelbia agento)srautiniu būdu gautą tekstą kaip
-  artefaktą **— išvestį, kurią klientas nuskaito iš užbaigtos užduoties.**: Aptikimas
-- **— klientui tereikia URL: jis gauna agento kortelę ir sužino, kaip iškviesti agentą.** 3. Pateikite agentą kaip A2A paslaugą —
+- **Agento kortelė** — nedidelis JSON dokumentas, skelbiamas adresu
+  `/.well-known/agent-card.json`, kuriame pateikiami agento **pavadinimas, aprašas, URL, versija,
+  įgūdžiai ir galimybės**. Taip klientas **sužino** ką gali atlikti nuotolinis agentas.
+- **Įgūdžiai** — deklaruojami veiksmai, kuriuos gali atlikti agentas (`id`, `name`, `description`, `tags`,
+  `examples`). Klientai (ir modeliai) remdamiesi jais nusprendžia, ar iškviesti agentą.
+- **Užduotys** — paslauga gali iškart grąžinti pranešimą arba sekti užklausą kaip **užduotį** (pateiktą →
+  vykdomą → užbaigtą/nesėkmingą). Šis serveris užduotis seka atmintyje ir agento
+  srautu perduodamą tekstą paskelbia kaip **artefaktą**: užbaigtos užduoties išvestį, kurią nuskaito klientas.
+- **Aptikimas** — klientui užtenka URL, kad jis gautų agento kortelę ir sužinotų, kaip iškviesti agentą.
 
 ---
 
-## Pusėje, skirtoje `a2a_server.py`
+## 3. Agento pateikimas kaip A2A paslaugos — `a2a_server.py`
 
-kurti ir **aptarnauti/esanti dalis apgaubia kodavimo asistentą naudodama** . Funkcija `A2AExecutor`atlieka du veiksmus. Pirma, agento kortelėje
-[`a2a_server.py`](../../../lesson-7-multi-agent-a2a/a2a_server.py), `create_app(agent, url)` deklaruojama
-: klientas `AgentInterface(url=url, protocol_binding="JSONRPC", protocol_version="1.0")`sužino, kur siųsti pranešimą ir kaip jį užkoduoti. Antra, serveryje sukuriami du maršrutai:
-Atkreipkite dėmesį, kad agento kodas
+Pateikimo **kūrimo/pusė apgaubia kodavimo asistentą naudodama** . `A2AExecutor`Agentas
+[`a2a_server.py`](../../../lesson-7-multi-agent-a2a/a2a_server.py), `create_app(agent, url)` atlieka du dalykus. Pirma, jo agento kortelė
+deklaruoja `AgentInterface(url=url, protocol_binding="JSONRPC", protocol_version="1.0")`: klientas
+sužino ir kur siųsti pranešimą, ir kaip jį užkoduoti. Antra, serveryje įdiegiami du maršrutai:
 
 ```python
 from a2a.server.request_handlers import DefaultRequestHandler
@@ -119,17 +119,17 @@ handler = DefaultRequestHandler(
 app = Starlette(routes=[*create_agent_card_routes(card), *create_jsonrpc_routes(handler, "/")])
 ```
 
-nepakeistas **pritaiko esamą agentą protokolui.** — `A2AExecutor` Pavyzdyje
-išsaugota viena „Responses“ srauto ypatybė: galutinė `FoundryTextExecutor` teksto momentinė kopija
-pakeičia **srautu perduotus fragmentus, o ne prideda atsakymą dar kartą.** Agento kortelė leidžia jį
-aptikti **bet kuriam A2A klientui.** 4. Naudokite nuotolinį agentą —
+Atkreipkite dėmesį, kad agento kodas **nepakeistas** — `A2AExecutor` pritaiko jūsų esamą agentą protokolui.
+Pavyzdys `FoundryTextExecutor` išsaugo vieną Responses srauto detalę: galutinė
+teksto kopija **pakeičia** srautu perduotus fragmentus, užuot atsakymą pridėjusi antrą kartą.
+Agento kortelė leidžia jį **aptikti** bet kuriam A2A klientui.
 
 ---
 
-## Dalis, skirta `a2a_client.py`
+## 4. Nuotolinio agento naudojimas — `a2a_client.py`
 
-naudoti **nuotolinį agentą, prisijungia prie jo** pagal URL **, gauna agento kortelę ir jį iškviečia**, lygiai taip pat kaip vietinį agentą. Žr.
-Čia [`a2a_client.py`](../../../lesson-7-multi-agent-a2a/a2a_client.py):
+Naudojimo **naudojimo** pusė prisijungia prie nuotolinio agento **pagal URL**, , gauna jo agento kortelę ir iškviečia jį
+lygiai taip pat kaip vietinį agentą. Žr. [`a2a_client.py`](../../../lesson-7-multi-agent-a2a/a2a_client.py):
 
 ```python
 import httpx
@@ -143,16 +143,16 @@ async with httpx.AsyncClient(timeout=60) as http:
         print(result.text)
 ```
 
-pateikiamas patikimo serverio bazinis URL. Nurodžius tik `url` būtų sukurta `url` minimali kortelė, o ne gauta paskelbta kortelė. `A2AAgent` Tokia ir yra A2A esmė: skambinančiojo pusėje nuotolinis agentas veikia kaip bet kuris kitas
-agentas, todėl galite jį įtraukti į darbo eigą arba perduoti jam užduotį — nors jis veikia
+Čia `url` nurodomas patikimo serverio bazinis URL. Nurodžius tik `url` parametrą `A2AAgent` būtų sukurta
+minimali kortelė, o ne gauta paskelbtoji.
 
-kitame procese, kitame kompiuteryje ir priklauso kitai komandai.
-`agent_framework` Paleiskite visą sprendimą
-Šias komandas vykdykite iš
+Tokia ir yra A2A esmė: iškviečiančiojo požiūriu nuotolinis agentas veikia kaip bet kuris kitas
+`agent_framework` agentas, todėl galite įtraukti jį į darbo eigą arba perduoti jam užduotį — nors jis veikia
+kitame procese ir kitame kompiuteryje, o jį valdo kita komanda.
 
-### saugyklos šakninio katalogo
+### Paleiskite nuo pradžios iki pabaigos
 
-naudodami kurso aplinką abiejuose terminaluose. **Pamatysite, kaip kodavimo asistento atsakymas gaunamas A2A protokolu. Naršyklėje atidarykite**, ir peržiūrėkite paskelbtą agento kortelę.
+Šias komandas vykdykite iš **saugyklos šakninio katalogo**, abiejuose terminaluose naudodami kurso aplinką.
 
 ```bash
 # Terminal 1 — leave the server running
@@ -162,77 +162,77 @@ python lesson-7-multi-agent-a2a/a2a_server.py
 python lesson-7-multi-agent-a2a/a2a_client.py "Write a Python function that reverses a string."
 ```
 
-Jei 9000 prievadas užimtas, pakeiskite abu
-`http://localhost:9000/.well-known/agent-card.json` ir
-įrašus faile `A2A_PORT` . Palikite `A2A_SERVER_URL` loopback sąsajoje: demonstracijoje `.env`nėra autentifikavimo `A2A_HOST`
-Sustabdykite serverį paspausdami Ctrl+C. **Be Azure**. paleiskite
+Pamatysite, kaip kodavimo asistento atsakymas perduodamas A2A protokolu. Atidarykite
+`http://localhost:9000/.well-known/agent-card.json` naršyklėje, kad pamatytumėte paskelbtą agento kortelę.
+Jei 9000 prievadas užimtas, pakeiskite ir `A2A_PORT` ir `A2A_SERVER_URL` parametrus faile `.env`. Palikite `A2A_HOST`
+pririštą prie ciklinio adreso: demonstracinėje versijoje **nėra autentifikavimo**. Sustabdykite serverį paspausdami Ctrl+C.
 
-**. A2A:** testas paleidžia serverį pasiekiamame loopback prievade, aptinka agento kortelę ir siunčia tikrą `python -m unittest discover -s tests -p test_toolbox_a2a.py`JSON-RPC užklausą per
-. Modeliu pagrįstą agentą pakeičia deterministinis agentas.
-5. Įmonių aplinkos aspektai `A2AAgent`Pavertus agentus tinklo paslaugomis iškyla tos pačios problemos kaip ir bet kurioje paskirstytoje sistemoje —
-
----
-
-## taip pat ir kelios konkrečiai su DI susijusios problemos:
-
-Tapatybė ir autentifikavimas
-Agento kortelės laukai
-
-- **ir.** aprašo autentifikavimą, `security_schemes` bet jo neužtikrina. Prieš diegdami įgyvendinkite autentifikavimą ir `security_requirements`
-  **kiekvienam skambinančiajam autorizuokite užduoties ir konteksto ID. Klientai gali pridėti kredencialus naudodami**, ; naudokite HTTPS ir patikimus agentų URL tinklo mazgams.
-  Valdymas
-  `auth_interceptor`Derinkite A2A su
-- **6 pamokos „Toolbox“.** : nuotolinį [agentą galima paskelbti kaip](../lesson-6-toolbox/README.md)A2A įrankį
-  valdomame įrankių rinkinyje, kad RBAC, kredencialų įterpimas **ir apsaugos taisyklės būtų taikomos centralizuotai.** Stebimumas
-  Užklausa dabar kerta procesų ribas, todėl perduokite sekimo duomenis per visą iškvietimą.
-- **Įjunkite.** „Foundry Observability“
-  ir „OpenTelemetry“ [abiem / —](../lesson-3-agent-evals/README.md) orkestratoriui ir kiekvienam nuotoliniam agentui — kad gautumėte vieną galinį sekimo įrašą. **Versijavimas** Agento kortelėje yra
-  . Laikykite ją API: papildomi pakeitimai yra saugūs;
-- **įgūdžio sutarties pakeitimui reikia naujos versijos ir migravimo laikotarpio naudotojams..** Patikimumas `version`Nuotoliniai agentai gali sugesti nepriklausomai. Nustatykite skirtąsias trukmes
-  ir
-- **tinkamai apdorokite dalinius gedimus..** Perkrovus prarandamos užduotys; gamybinėms kopijoms reikia (`A2AAgent(timeout=...)`) bendros, patvarios saugyklos su nuosavybės patikromis.
-  Sąnaudos `InMemoryTaskStore` Nuotolinis agentas gali atlikti nulį, vieną arba kelis modelio iškvietimus. Užklausų išplatinimas gali padidinti žetonų
-  sąnaudas; verčiau nukreipkite užklausą į
-- **vieną.** tinkamą agentą, o ne siųskite ją daugeliui.
-  Jei agentą norite paleisti vėliau pagal tvarkaraštį arba įvykį, o ne iškart iškviesti kitą agentą, žr. **10 pamoka: procedūros** peržiūros versija
-
-Praktinės užduotys
-[Pridėkite antrą paslaugą](../lesson-10-routines/README.md) (Nukopijuokite).
+**Be Azure:** vykdykite `python -m unittest discover -s tests -p test_toolbox_a2a.py`. A2A
+testas paleidžia serverį prieinamame ciklinio adreso prievade, aptinka agento kortelę ir išsiunčia tikrą
+JSON-RPC užklausą per `A2AAgent`. Tik modeliu paremtas agentas pakeičiamas deterministiniu agentu.
 
 ---
 
-## ir pateikite
+## 5. Įmonėms aktualūs aspektai
 
-1. **darbuotojų paieškos.** agentą 9001 prievade su atskira agento kortele ir įgūdžiais. Paleiskite abu agentus ir nurodykite klientui iškviesti kiekvieną. `a2a_server.py` Orkestruokite nuotolinius mazgus **Sukurkite nedidelį** arba paprastą maršrutizatorių,
-   kurio dalyviai
-2. **apima du.** objektus, nurodančius į jūsų dvi paslaugas. Nukreipkite užklausą tinkamam agentui. `HandoffBuilder` (Apsaugokite sistemą) Pridėkite klientui
-   ir reikalaukite, kad serveris pateiktų atpažinimo žetoną. `A2AAgent`Kas sugenda, jei žetono trūksta? Kur saugotumėte žetoną gamybinėje aplinkoje?
-3. **Perdavimas ar A2A.** Parašykite dvi trumpas pastraipas: kada paliktumėte 2 pamokos perdavimą procese, `auth_interceptor` o kada verta rinktis sudėtingesnį A2A? Pateikite konkretų kiekvieno varianto pavyzdį.
+Pavertus agentus tinklo paslaugomis, kyla tie patys rūpesčiai kaip ir bet kurioje paskirstytoje sistemoje —
+taip pat keletas specifinių dirbtinio intelekto aspektų:
+
+- **Tapatybė ir autentifikavimas.** Agento kortelės laukai `security_schemes` ir `security_requirements`
+  **aprašo**, autentifikavimą, bet jo neužtikrina. Prieš diegdami užtikrinkite autentifikavimą ir
+  įgaliokite kiekvieną skambinantįjį vykdyti užduotį bei naudoti konteksto ID. Klientai gali pridėti kredencialus naudodami
+  `auth_interceptor`; tinklo lygiaverčiams mazgams naudokite HTTPS ir patikimus agentų URL.
+- **Valdymas.** Derinkite A2A su [6 pamokos įrankių dėže](../lesson-6-toolbox/README.md): nuotolinį
+  agentą galima paskelbti kaip **A2A įrankį** valdomoje įrankių dėžėje, kad RBAC, kredencialų įterpimas
+  ir apsaugos strategijos būtų taikomos centralizuotai.
+- **Stebimumas.** Užklausa dabar kerta procesų ribas, todėl perduokite sekimo duomenis per visą iškvietimo grandinę.
+  Įjunkite [Foundry stebimumą / OpenTelemetry](../lesson-3-agent-evals/README.md) naudodami **ir** orkestratoriui, ir
+  kiekvienam nuotoliniam agentui, kad gautumėte vieną vientisą seką nuo pradžios iki pabaigos.
+- **Versijavimas.** Agento kortelėje yra `version`laukas. Laikykite ją API: papildomi pakeitimai yra saugūs;
+  pakeitus įgūdžio sutartį, reikia naujos versijos ir migravimo laikotarpio vartotojams.
+- **Patikimumas.** Nuotoliniai agentai gali sugesti nepriklausomai vienas nuo kito. Nustatykite skirtąsias laiko trukmes (`A2AAgent(timeout=...)`) ir
+  tvarkykite dalinius gedimus. `InMemoryTaskStore` Paleidus iš naujo, prarandamos užduotys; gamybinėms kopijoms reikia
+  bendros patvarios saugyklos su nuosavybės patikromis.
+- **Sąnaudos.** Nuotolinis agentas gali atlikti nulį, vieną ar kelis modelio iškvietimus. Lygiagretus iškvietimas gali padauginti žetonų
+  sąnaudas; verčiau nukreipkite užklausą tinkamam **vienam** agentui, o ne siųskite ją daugeliui.
+
+Jei agentas turėtų veikti vėliau pagal tvarkaraštį ar įvykį, o ne iškart iškviesti kitą agentą, žr.
+[10 pamoką: procedūros](../lesson-10-routines/README.md) (peržiūros).
+
+---
+
+## Praktinės užduotys
+
+1. **Pridėkite antrą paslaugą.** Nukopijuokite `a2a_server.py` ir pateikite **darbuotojų paieškos** agentą 9001 prievade su atskira agento kortele ir įgūdžiais. Paleiskite abu agentus ir nurodykite klientui iškviesti kiekvieną iš jų.
+   Nuotolinių lygiaverčių mazgų orkestravimas
+2. **Sukurkite nedidelį.** arba paprastą maršrutizatorių `HandoffBuilder` (, kurio dalyviai) apima du
+   objektus, nurodančius į jūsų dvi paslaugas. Nukreipkite užklausą tinkamam agentui. `A2AAgent`Apsaugokite sistemą
+3. **Pridėkite.** klientui ir reikalaukite, kad serveris pateiktų prieigos raktą. `auth_interceptor` Kas neveikia, jei rakto trūksta? Kur saugotumėte jį gamybinėje aplinkoje?
+   Perdavimas ar A2A
+4. **Parašykite dvi trumpas pastraipas: kada naudotumėte 2 pamokos perdavimą.** procese, o kada pateisinamas papildomas A2A sudėtingumas? Pateikite konkretų kiekvieno atvejo pavyzdį.
    Ištekliai
-4. **Savarankiškai talpinami A2A agentai — „Microsoft Agent Framework“.** Darbo eigos galimybės ir kelių agentų orkestravimas — „Microsoft Agent Framework“
-   A2A protokolo specifikacija
 
 ---
 
-## A2A Python SDK
+## Savarankiškai priglobti A2A agentai — Microsoft Agent Framework
 
-- [Prisijungimas prie A2A galinio punkto iš „Foundry Agent Service“](https://learn.microsoft.com/en-us/agent-framework/hosting/self-hosting/a2a/)
-- [„Foundry Agent Service“ apžvalga](https://learn.microsoft.com/en-us/agent-framework/workflows/)
-- [Raginimų agentai „Foundry Agent Service“](https://a2a-protocol.org/)
-- [„Microsoft Copilot“ aplinkos naudojimas su raginimų agentais (`a2a-sdk`)](https://github.com/a2aproject/a2a-python)
-- [peržiūros versija](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/agent-to-agent)
-- [„Microsoft Copilot“ aplinkos pristatymas ir priglobtų agentų atsparumas](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
-- [„Microsoft Copilot“ aplinka pagrįsti agentai „Copilot Studio“](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
-- [Deklaratyviųjų ir pasirinktinio modulio agentų palyginimas „Microsoft 365 Copilot“ („Microsoft Agent Framework“ integracija su „Foundry Agent Service“)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
-- [Prisijungimas prie nuotolinių A2A agentų naudojant „Microsoft Agent Framework“](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
-- [Ankstesnė](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
-- [6 pamoka — „Microsoft Toolbox“](https://learn.microsoft.com/en-us/plugins/agents-overview)
-- [Ankstesnė](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Darbo eigos galimybės ir kelių agentų orkestravimas — Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/hosting/self-hosting/a2a/)
+- [A2A protokolo specifikacija](https://learn.microsoft.com/en-us/agent-framework/workflows/)
+- [A2A Python SDK](https://a2a-protocol.org/)
+- [Prisijungimas prie A2A galinio punkto iš Foundry Agent Service (`a2a-sdk`)](https://github.com/a2aproject/a2a-python)
+- [Foundry Agent Service apžvalga](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/agent-to-agent)
+- [Raginimų agentai Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Microsoft Copilot aplinkos naudojimas su raginimų agentais](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [peržiūra (Microsoft Copilot aplinkos pranešimas ir priglobtų agentų atsparumas)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Microsoft Copilot aplinkos teikiami agentai Copilot Studio](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Deklaratyviųjų ir pasirinktinio variklio agentų palyginimas Microsoft 365 Copilot](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Microsoft Agent Framework integracija su Foundry Agent Service](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Prisijungimas prie nuotolinių A2A agentų naudojant Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 - [Ankstesnė](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/a2a)
 
 ---
 
-**Ankstesnė:** [6 pamoka — „Microsoft Toolbox“](../lesson-6-toolbox/README.md)
+**6 pamoka — Microsoft įrankių dėžė:** [6 pamoka — Microsoft įrankių dėžė](../lesson-6-toolbox/README.md)
 
 ---
 

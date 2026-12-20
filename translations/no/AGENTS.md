@@ -1,12 +1,12 @@
 # AGENTS.md
 
-Veiledning for AI-kodeagenter (og menneskelige bidragsytere) som arbeider
-Hvis du er en automatisert agent som gjør endringer her, les denne filen først og følg den.
+Veiledning for AI-kodeagenter (og menneskelige bidragsytere) som arbeider i dette repositoriet. Hvis du er en
+automatisert agent som gjør endringer her, les denne filen først og følg den.
 
 ## Hva dette repositoriet inneholder
 
 **Building AI Agents from Zero to Production** er et Microsoft-læringskurs. Det lærer utviklere
-å utforme, bygge, evaluere, distribuere og drifte AI-agenter på **Microsoft Foundry** ved hjelp av
+å utforme, bygge, evaluere, distribuere og drifte AI-agenter på **Microsoft Foundry** med
 **Microsoft Agent Framework (MAF)**. Innholdet er organisert som en serie leksjoner, hver med en
 `README.md` og kjørbare Python-eksempler.
 
@@ -27,29 +27,29 @@ lesson-13-agent-cicd/             Evaluation and smoke-test gates for agents in 
 lesson-14-memory-and-skills/      Long-term memory and reusable skills (preview)
 ```
 
-Dokumentasjon i roten: `README.md` (start her), `MIGRATION-GUIDE.md` (detaljer om SDK-migrering), `CHANGELOG.md`.
+Rotdokumentasjon: `README.md` (start her), `MIGRATION-GUIDE.md` (detaljer om SDK-migrering), `CHANGELOG.md`.
 
 ## Grunnregler
 
-1. **Aldri sjekk inn hemmeligheter.** Bare `*.env.example` filer spores; faktiske `.env` filer ignoreres av
-   git. Ikke hardkod endepunkter, nøkler, tokener eller tilkoblingsstrenger i eksempler eller dokumentasjon.
-2. **Ikke endre `translations/` eller `translated_images/`.** Disse genereres automatisk av en
-   oversettelseshandling i GitHub. Ikke rediger dem manuelt; gjør bare kildeendringer i leksjonsfilene på øverste nivå.
+1. **Aldri sjekk inn hemmeligheter.** Bare `*.env.example` filer spores; ekte `.env` filer er
+   ignorert av git. Ikke hardkod endepunkter, nøkler, tokener eller tilkoblingsstrenger i eksempler eller dokumentasjon.
+2. **Ikke rør `translations/` eller `translated_images/`.** Disse genereres automatisk av en
+   GitHub Action for oversettelse. Ikke rediger dem manuelt; gjør bare kildeendringer i leksjonsfilene på toppnivå
    filer.
-3. **Ingen utdaterte modeller.** Bruk **`gpt-5.1`** til chat/evaluering og **`gpt-5-codex`** til koding.
-   Ikke **noen** introduser `gpt-4o`, `gpt-4.1`, eller noen utgått modell, og ikke bruk *GitHub Models*
-   (ble utfaset 30. juli 2026) — alle modeller leveres gjennom Microsoft Foundry. Modeller fases ut i henhold til
-   [den publiserte tidsplanen på Learn](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule):
-   per 10. desember 2026, `gpt-5-codex` går ut 17. mars 2027 og `gpt-5.1` 13. juli 2027. Den ukentlige
+3. **Ingen foreldede modeller.** Bruk **`gpt-5.1`** for chat/evaluering og **`gpt-5-codex`** for kode.
+   Gjør **ikke** introduser `gpt-4o`, `gpt-4.1`, eller noen utrangert modell, og ikke bruk *GitHub Models*
+   (avviklet 30. juli 2026) — alle modeller leveres via Microsoft Foundry. Modeller avvikles i henhold til
+   [Learn sin publiserte tidsplan](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule):
+   per 10. desember 2026, `gpt-5-codex` avvikles 17. mars 2027 og `gpt-5.1` 13. juli 2027. Den ukentlige
    `check_model_lifecycle.py` kjøringen varsler 180 dager i forveien og feiler 60 dager i forveien. Når det skjer, distribuer
    erstatningen, endre standardverdiene, `.env.example` filene `azure.yaml` og dokumentasjonen samlet, og gjenta
-   de aktive kontrollene i leksjonene før sammenslåing.
-4. **Bruk det gjeldende SDK-grensesnittet.** Eksemplene er rettet mot Agent Framework-komponentpakkene som er låst til versjoner i `requirements.txt`
+   leksjonenes live-sjekker før sammenslåing.
+4. **Bruk det gjeldende SDK-grensesnittet.** Eksemplene bruker Agent Framework-komponentpakkene som er låst i `requirements.txt`
    med `FoundryChatClient` og **Responses API**. Ikke gjeninnfør de eldre
    `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` mønstrene.
-5. **Bruk oppdatert terminologi**: *Microsoft Foundry* (ikke «Azure AI Foundry»), *Microsoft Agent
+5. **Hold terminologien oppdatert**: *Microsoft Foundry* (ikke «Azure AI Foundry»), *Microsoft Agent
    Framework*, *Hosted Agents*, *Capability Hosts*, *Microsoft Toolbox*, *MCP / Hosted MCP*, *A2A*,
-   *vertsbasert agent i din egen AKS-klynge (BYO AKS, forhåndsversjon)*.
+   *driftet agent på din egen AKS-klynge (BYO AKS, forhåndsversjon)*.
 
 ## Oppsett
 
@@ -63,22 +63,22 @@ az login                     # samples authenticate with your developer identity
 cp .env.example .env         # then fill in your Foundry project endpoint + model
 ```
 
-Krav: **Python 3.12+**, Azure CLI **Azure CLI**, og tilgang til et **Microsoft Foundry** prosjekt
-med en distribuert modell i GPT-5-serien. README-filen for hver leksjon viser egne forutsetninger og miljøvariablene
+Krav: **Python 3.12+**, den **Azure CLI**, og tilgang til et **Microsoft Foundry** prosjekt
+med en distribuert GPT-5-seriemodell. README-filen for hver leksjon oppgir egne forutsetninger og miljøvariablene
 den trenger (se leksjonsnivåets `.env.example` der det finnes).
 
 ## Kjøre eksempler
 
-De fleste eksemplene i leksjon 2 starter en lokal **DevUI** på en egen port (for eksempel 8090–8096); A2A
-serveren i leksjon 7 lytter på port 9000. Sjekk docstringen i hvert eksempel/og README-filen for nøyaktig kommando
+De fleste eksemplene i leksjon 2 starter en lokal **DevUI** på en egen port (for eksempel 8090–8096); A2A-
+serveren i leksjon 7 lytter på port 9000. Sjekk docstringen for hvert eksempel/README for nøyaktig kommando
 og port. Siden eksemplene kaller aktive Foundry-endepunkter, trenger de en gyldig `.env` og `az login`.
 
 ## Validere endringer
 
 Bruk [valideringskommandoene i README-filen](./README.md#validate-the-samples).
-Kjør hver Python-kontrakttestserie i miljøet for dens egen `requirements.txt`.
+Kjør hver Python-kontrakttestpakke i det tilhørende miljøet for `requirements.txt`.
 
-- **Statisk kontroll (må bestås før innsjekking):** bytekompiler hvert eksempel.
+- **Statisk kontroll (må bestås før innsjekking):** kompiler hvert eksempel med bytecode.
   ```bash
   python -m py_compile $(git ls-files '*.py')
   ```
@@ -86,52 +86,52 @@ Kjør hver Python-kontrakttestserie i miljøet for dens egen `requirements.txt`.
   ```powershell
   git ls-files '*.py' | ForEach-Object { python -m py_compile $_ }
   ```
-- **Markdown-koblinger:** CI kontrollerer all kildemarkdown ved hjelp av lychee. Kontroller lokale ankere uten nett
+- **Markdown-koblinger:** CI kontrollerer all kilde-Markdown med lychee. Kontroller lokale ankre offline
   og offentlige koblinger med `.github/lychee.toml`.
-- **Kontrakttester uten nett:** `tests/test_repository_contracts.py` bygget hvis en azd
-  `azure.yaml` peker på et manglende prosjekt, startpunkt eller Dockerfile, leser en variabel som ingen README-fil eller
-  `.env.example` dokumenterer, eller hvis en testserie mangler fra CI-matrisen. Den søker også i kildene etter
-  utgåtte modeller, eldre klienter, GitHub Models-endepunkter og aktive identifikatorer eller hemmeligheter. Meldingene
-  viser filen og regelen, aldri den samsvarende verdien.
-- **azd-definisjoner og dokumenterte kommandoer:** CI-jobben `manifests` installerer azd-utvidelsene som er oppført
-  i `.github/azd-extensions.txt`kjører `azd ai agent doctor --local-only` for hver `azure.yaml` den
+- **Offline-kontrakttester:** `tests/test_repository_contracts.py` feiler byggingen når en azd
+  `azure.yaml` peker på et manglende prosjekt, inngangspunkt eller Dockerfile, leser en variabel som ingen README eller
+  `.env.example` dokumenterer, eller når en testpakke mangler i CI-matrisen. Den skanner også kildene etter
+  utrangerte modeller, eldre klienter, GitHub Models-endepunkter og aktive identifikatorer eller hemmeligheter. Meldingene
+  angir filen og regelen, aldri den samsvarende verdien.
+- **azd-definisjoner og dokumenterte kommandoer:** den `manifests` CI-jobben installerer azd-utvidelsene som er oppført
+  i `.github/azd-extensions.txt`, kjører `azd ai agent doctor --local-only` på hver `azure.yaml` den
   finner, og kjører `python .github/scripts/check_azd_docs.py`, som kontrollerer Markdown-eksempler og
-  GitHub Actions `run:` blokker for `azd` kommandoer, underkommandoer og flagg som mangler i den installerte
-  CLI-en. Pull-forespørsler bruker de låste versjonene av azd og
-  utvidelsene; den ukentlige tidsplanen kjører også den nyeste versjonen (`azd ext install
-  microsoft.foundry`), slik at en endring oppstrøms oppdages der før den når kursdeltakerne. Sett
-  `docs-check: skip` på linjen før en kodeblokk for å unnta et tilsiktet eksempel på en utgått kommando.
+  GitHub Actions `run:` -blokker for `azd` kommandoer, underkommandoer og flagg som mangler i den installerte
+  CLI-en. Pull-forespørsler bruker de låste azd- og
+  utvidelsesversjonene; den ukentlige planen kjører også den nyeste utgaven (`azd ext install
+  microsoft.foundry`), slik at en endring oppstrøms fanges opp der før den når kursdeltakerne. Sett
+  `docs-check: skip` på linjen før en kodeblokk for å unnta et tilsiktet eksempel på en foreldet kommando.
   Installer de samme utvidelsene lokalt, og kjør deretter skriptet fra repositoriets rot.
-- **Modellens livssyklus:** på den ukentlige tidsplanen og ved manuelle kjøringer (ikke på pull-forespørsler, fordi den leser
+- **Modellens livssyklus:** på den ukentlige planen og ved manuelle kjøringer (ikke ved pull-forespørsler, fordi den leser
   Microsoft Learn), `python .github/scripts/check_model_lifecycle.py` finner hvert modellnavn som brukes i
-  kildene og sammenligner det med Learn sin utfasingstidsplan. Den varsler 180 dager før utfasing og feiler
-  60 dager før, eller når en modell er utgått. Modeller som kurset forbyr, ignoreres.
-- **Røyktest:** `.github/workflows/smoke-test-hosted-agent.yml` kan starte en eksisterende driftet,
-  standardprompt eller administrert harness-distribusjon (`workflow_dispatch` på `main`, OIDC).
-  PR-kontrollene krever ingen Azure-legitimasjon eller distribusjoner. Leksjonen om AKS-vertsdrift
-  (Leksjon 8) dekkes bare uten nett: med enhetstester og `azd ai agent doctor --local-only`.
+  kildene og sammenligner det med Learn sin avviklingsplan. Den varsler 180 dager før avvikling og feiler
+  60 dager før, eller når en modell er avviklet. Modeller som kurset forbyr, ignoreres.
+- **Røyketest:** `.github/workflows/smoke-test-hosted-agent.yml` kan starte en eksisterende driftet,
+  standardforespørsel eller administrert harness-distribusjon (`workflow_dispatch` på `main`, OIDC).
+  Ingen Azure-legitimasjon eller distribusjoner kreves for PR-kontrollene. AKS-hostingleksjonen
+  (Leksjon 8) dekkes bare offline: enhetstester og `azd ai agent doctor --local-only`.
 
-CI finner automatisk `.py` filer og `azure.yaml` definisjoner, slik at nye eksempler dekkes uten å redigere
-arbeidsflyten. En ny testserie (en `tests/` mappe ved siden av en `requirements.txt`) trenger én oppføring i
-`python-samples` matrisen; kontrakttesten feiler til den er lagt til. Ikke sjekk inn kode som ikke består
+CI oppdager automatisk `.py` filer og `azure.yaml` definisjoner, så nye eksempler dekkes uten å redigere
+arbeidsflyten. En ny testpakke (en `tests/` mappe ved siden av en `requirements.txt`) trenger én oppføring i
+`python-samples` matrisen; kontrakttesten feiler til den er lagt til. Ikke sjekk inn kode som feiler
 `py_compile`.
 
-## Retningslinjer for innsjekkinger
+## Konvensjoner for innsjekking
 
-- Lag fokuserte innsjekkinger med tydelige, handlingsorienterte meldinger.
-- Ta med medforfatterlinjen i agentassisterte innsjekkinger:
+- Skriv fokuserte innsjekkinger med tydelige, imperativformulerte meldinger.
+- Ta med co-author-traileren ved agentassisterte innsjekkinger:
   ```
   Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
   ```
-- Ikke sjekk inn genererte hurtigbuffere, virtuelle miljøer eller `.env` filer (alle ignoreres av git).
+- Ikke sjekk inn genererte cacher, virtuelle miljøer eller `.env` filer (alle ignorert av git).
 
 ## Hvor du gjør bestemte endringer
 
 | Endring | Plassering |
 |--------|----------|
-| Kursfortelling / leksjonstekst | `lesson-*/README.md` (bare kilder — aldri `translations/`) |
+| Kursfortelling / leksjonstekst | `lesson-*/README.md` (bare kilden – aldri `translations/`) |
 | Kjørbar kode | `lesson-*/**.py`, `setup_vector_store.py` |
-| Avhengigheter | `requirements.txt` filer (hold versjonene låst). Dependabot oppretter grupperte ukentlige oppdateringer; slå dem bare sammen når kursvalideringsarbeidsflyten består |
+| Avhengigheter | `requirements.txt` filer (hold versjonene låst). Dependabot oppretter grupperte ukentlige oppdateringer; slå dem sammen bare når kursets valideringsarbeidsflyt består |
 | Dokumentasjon av miljøvariabler | `.env.example`, på leksjonsnivå `.env.example` |
 | CI / statisk kontroll | `.github/workflows/` |
 | Kursferdigheter for AI-assistenter | `.github/skills/` |

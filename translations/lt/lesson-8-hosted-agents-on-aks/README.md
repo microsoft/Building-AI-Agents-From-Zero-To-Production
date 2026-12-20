@@ -1,61 +1,61 @@
-# 8 pamoka: priglobti agentai jūsų AKS klasteryje (Peržiūros versija)
+# 8 pamoka. Jūsų AKS klasteryje talpinami agentai (Peržiūra)
 
-4 pamokoje [4 pamokoje](../lesson-4-agentdeployment/README.md) įdiegėte priglobtą agentą, o Microsoft
-Foundry jį paleido už jus. 5 pamokoje [5 pamokoje](../lesson-5-hosted-agents-production/README.md) sužinojote, kaip jį valdyti. Daugeliui komandų čia ir reikėtų sustoti.
-Kai kurioms organizacijoms keliama dar viena sąlyga:
+Baigę [4 pamoką](../lesson-4-agentdeployment/README.md) įdiegėte talpinamą agentą, o Microsoft
+o [5 pamokoje](../lesson-5-hosted-agents-production/README.md) išmokote jį valdyti. Daugeliui komandų tai yra tinkama vieta sustoti.
+Kai kurioms organizacijoms keliami papildomi reikalavimai:
 
-Kai kurioms organizacijoms keliama dar viena sąlyga: **agentų darbo krūviai turi veikti jų jau valdomoje
+Kai kurioms organizacijoms keliami papildomi reikalavimai: **agentų apkrovos turi veikti jų pačių valdomoje
 Kubernetes aplinkoje**, su jų tinklais, strategijomis, stebėsena ir
-pajėgumų planavimu. Foundry funkcija **priglobtas agentas jūsų AKS klasteryje** dar vadinama
-**atsineškite savo AKS (BYO AKS)**, skirta būtent tokiam atvejui. Jūsų agentas veikia jums priklausančiame Azure
-Kubernetes Service (AKS) klasteryje, o **Foundry Agent Service lieka vieta, kurioje
-jį įdiegiate, nustatote versijas ir iškviečiate**.
+pajėgumų planavimu. Foundry funkcija **Foundry agentas jūsų AKS klasteryje** dar vadinama
+**savo AKS naudojimu (BYO AKS)**, skirta būtent tokiam atvejui. Jūsų agentas veikia jums priklausančiame Azure
+Kubernetes Service (AKS) klasteryje, o **Foundry Agent Service išlieka vieta, kurioje
+jį diegiate, versijuojate ir iškviečiate**.
 
-> **Peržiūros versija.** Priglobtas agentas jūsų AKS klasteryje yra **viešosios peržiūros versijoje**. Taikomos
-> [Papildomos „Microsoft Azure“ peržiūrų naudojimo sąlygos](https://azure.microsoft.com/support/legal/preview-supplemental-terms/)
-> ši funkcija gali keistis, o pačiame Microsoft pavyzdyje ji apibūdinama kaip *ne* paruoštas
-> produkcinis šablonas. Be to, jai reikia prenumeratos ir regiono, kuriuose įgalinta
-> peržiūros versija. Už AKS mazgus, modelio diegimą, konteinerių registrą, saugyklą ir telemetriją
-> **reikia mokėti Azure mokesčius**.
+> **Peržiūra.** Funkcija „Foundry agentas jūsų AKS klasteryje“ yra **viešosios peržiūros**. Taikomos
+> [„Microsoft Azure“ peržiūrų papildomos naudojimo sąlygos](https://azure.microsoft.com/support/legal/preview-supplemental-terms/)
+> ; funkcijų rinkinys gali keistis, o pačiame Microsoft pavyzdyje nurodoma, kad tai *nėra* paruoštas naudoti
+> gamyboje skirtas šablonas. Be to, reikia peržiūros funkciją palaikančios
+> peržiūros. AKS mazgai, modelio diegimas, konteinerių registras, saugykla ir telemetrija – visa tai
+> **apmokestinama pagal Azure kainas**.
 
-> **Kas patikrinta šioje saugykloje.** Išankstinio patikrinimo įrankis, pavyzdinis agentas,
-> manifestas ir šios pamokos testai aprėpti neprisijungus vykdomais CI patikrinimais, kuriems nereikia Azure paskyros.
-> Konteinerio atvaizdas sukurtas vietoje: `/readiness` grąžino HTTP 200, o Docker veikimo
-> patikra sėkmingai praėjo. GitHub priglobta darbo eiga dar nevykdyta. Toliau aprašyti
-> išteklių parengimo, diegimo ir klasterio patikros veiksmai paremti Microsoft Learn ir
+> **Kas patikrinta šioje saugykloje.** Šioje pamokoje aprašytas išankstinės patikros įrankis, agento pavyzdys,
+> manifestas ir testai tikrinami neprisijungus veikiančios CI patikros metu, nenaudojant Azure paskyros.
+> Konteinerio atvaizdas buvo sukurtas vietoje: `/readiness` grąžino HTTP 200, o Docker sveikatos
+> patikra buvo sėkminga. GitHub priglobta darbo eiga dar nebuvo paleista. Toliau aprašyti
+> aprūpinimo, diegimo ir klasterio patikros veiksmai paremti Microsoft Learn ir
 > oficialiu pavyzdžiu, tačiau šiame kurse jie **nebuvo atlikti nuo pradžios iki galo**: jiems reikia peržiūrai įgalintos
-> prenumeratos ir mokamų AKS mazgų. Visų pirma, `gpt-5.1` diegimas naudojant
+> prenumeratos ir apmokestinamų AKS mazgų. Visų pirma, `gpt-5.1` diegimas naudojant
 > `FoundryChatClient` yra šio kurso pasirinkimas; oficialiame pavyzdyje naudojama `gpt-oss-120b`. Prieš planuodami naudoti šią funkciją, patikrinkite
 > [funkcijų pasiekiamumo straipsnį](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-own-aks-feature-availability)
-> ir sužinokite dabartinę jos būseną.
+> ir sužinokite naujausią informaciją.
 
 ## Mokymosi tikslai
 
 Baigę šią pamoką galėsite:
 
-- nuspręsti, kada agentą priglobti **savo AKS klasteryje** vietoj Foundry valdomos priglobimo aplinkos.
+- Nuspręsti, kada agentą talpinti **savo AKS klasteryje** vietoj Foundry valdomos aplinkos.
 - Paaiškinti, **kas ką valdo** (Foundry, jūs ir Azure) ir kokios **tapatybės** dalyvauja.
-- Išvardyti peržiūros versijos **apribojimus** į kuriuos reikia atsižvelgti kuriant sprendimą.
-- **Patikrinti, ar AKS klasteris** atitinka dokumentuotus reikalavimus, naudojant paleidžiamą išankstinio patikrinimo įrankį.
-- Perskaityti `azure.yaml` kuris susieja Foundry projektą su klasteriu ir įdiegia **konteinerį**
-  su priglobtu agentu.
-- Įdiegti agentą, jį iškviesti ir stebėti, taip pat žinoti, kuriuos komponentus turite stebėti patys.
+- Išvardyti peržiūros **apribojimus** į kuriuos reikia atsižvelgti projektuojant sprendimą.
+- **Patikrinti AKS klasterį** pagal dokumentuotus reikalavimus naudojant paleidžiamą išankstinės patikros įrankį.
+- Perskaityti `azure.yaml` failą, kuriuo Foundry projektas susiejamas su klasteriu ir į jį įdiegiamas **konteineriu**
+  talpinamas agentas.
+- Įdiegti, iškviesti ir stebėti agentą bei žinoti, kurias dalis reikia stebėti patiems.
 
 ---
 
 ## Būtinosios sąlygos
 
-1. Užbaigėte [4 pamoką](../lesson-4-agentdeployment/README.md) (ir žinote, kas yra priglobtas agentas)
-   ir perskaitėte [5 pamoką](../lesson-5-hosted-agents-production/README.md).
-2. Azure prenumerata ir regionas, **kuriuose įgalinta BYO AKS peržiūros versija**. Kad Foundry galėtų sukurti
-   reikiamas tapatybes ir vaidmenų priskyrimus, jūsų paskyrai prenumeratoje reikia vaidmens **Owner**, arba
-   **Contributor** ir **Role Based Access Control Administrator**, .
-   Vietoj to administratorius gali iš anksto parengti šiuos išteklius; žr.
-   [išteklių parengimą rankiniu būdu](https://learn.microsoft.com/azure/foundry/agents/how-to/manually-prepare-hosted-agent-own-aks-resources).
-3. Kvota `gpt-5.1` Global Standard diegimui ir AKS agento mazgų telkiniui.
+1. Baigėte [4 pamoką](../lesson-4-agentdeployment/README.md) (ir žinote, kas yra talpinamas agentas)
+   bei perskaitėte [5 pamoką](../lesson-5-hosted-agents-production/README.md).
+2. Azure prenumerata ir regionas **kuriuose įgalinta BYO AKS peržiūra**. Kad Foundry galėtų sukurti
+   pagalbines tapatybes ir vaidmenų priskyrimus, jūsų paskyrai prenumeratoje reikia vaidmens **Owner**, arba
+   **Contributor** ir vaidmens **Role Based Access Control Administrator**, .
+   Vietoj to administratorius gali iš anksto aprūpinti šiuos išteklius; žr.
+   [rankinį išteklių paruošimą](https://learn.microsoft.com/azure/foundry/agents/how-to/manually-prepare-hosted-agent-own-aks-resources).
+3. Kvota `gpt-5.1` Global Standard diegimui ir AKS agentų mazgų telkiniui.
 4. Vietiniai įrankiai: Azure CLI, **Azure Developer CLI (`azd`) 1.27.1 arba naujesnė versija**, Python 3.13,
    `kubectl` ir Azure `kubelogin`.
-5. Peržiūros versijai reikalingi plėtiniai:
+5. Peržiūroje naudojami plėtiniai:
 
    ```bash
    az extension add --name aks-preview --upgrade
@@ -63,40 +63,40 @@ Baigę šią pamoką galėsite:
    azd extension install microsoft.foundry --source azd
    ```
 
-Šios pamokos dalims, kurias atliekate neprisijungę, (išankstinio patikrinimo įrankiui ir testams,) jums reikia tik kurso
+Šios pamokos dalims, kurias galima atlikti neprisijungus (išankstinės patikros įrankiui ir testams) reikia tik kurso
 priklausomybių iš saugyklos šakninio katalogo (`python -m pip install -r requirements.txt`).
 
 ---
 
-## 1. Kodėl verta priglobti agentus savo AKS klasteryje?
+## 1. Kodėl agentus talpinti savo AKS klasteryje?
 
-Tai galima laikyti pasirinkimu, **kur veikia skaičiavimo ištekliai**. Agento kodas, Responses protokolas ir
-agento iškvietimo būdas lieka tokie patys. Pasikeičia tik tai, kam priklauso pagrindinės mašinos.
+Tai galima suprasti kaip pasirinkimą, **kur veiks skaičiavimo ištekliai**. Agento kodas, Responses protokolas ir
+agento iškvietimo būdas nesikeičia. Pasikeičia tik tai, kam priklauso pagrindinės mašinos.
 
-| Pasirinkite... | Kada |
+| Rinkitės... | Kada |
 |---|---|
-| **Foundry valdoma priglobimo aplinka** (4 ir 5 pamokos) | Norite kuo mažiau operacinio darbo. Microsoft valdo priglobimo infrastruktūrą. Tai numatytasis variantas, turintis daugiausia funkcijų. |
-| **Jūsų AKS klasteris** (ši pamoka) | Strategija reikalauja, kad darbo krūviai veiktų jūsų Kubernetes aplinkoje; jau turite AKS valdymo, tinklo, stebėsenos ir pajėgumų užtikrinimo praktiką; arba agento skaičiavimo ištekliams reikia jūsų valdomų tinklo, tapatybių, saugyklos ir registro. |
+| **Foundry valdoma aplinka** (4 ir 5 pamokos) | Norite kuo mažiau operacinio darbo. Microsoft valdo talpinimo infrastruktūrą. Tai numatytasis pasirinkimas, turintis daugiausia funkcijų. |
+| **Jūsų AKS klasteris** (ši pamoka) | Strategija reikalauja, kad apkrovos veiktų jūsų Kubernetes aplinkoje; jau turite AKS valdymo, tinklų, stebėsenos ir pajėgumų planavimo praktiką; arba agento skaičiavimo ištekliams reikia kliento valdomų tinklų, tapatybių, saugyklos ir registro. |
 
-Atsakomybė yra **bendra**:
+Atsakomybė yra **bendroji**:
 
 | Microsoft valdo | Jūs valdote |
 |---|---|
 | Foundry Agent Service ir jo API | AKS klasterį, mazgų telkinius, Kubernetes versijas ir mazgų atvaizdus |
-| Jūsų klasteryje įdiegtų Foundry komponentų diegimą ir naujinimą | Virtualiuosius tinklus, DNS, maršrutus, užkardas ir privačius galinius taškus |
-| Agento orkestravimą ir autentifikuotą iškvietimų maršrutizavimą | Valdomas tapatybes, vaidmenų priskyrimus, saugyklą ir Azure Container Registry |
-| Foundry paslaugos veikimą | Agento kodą, konteinerių atvaizdus, klasterio pajėgumą ir jūsų stebėseną |
+| Klasteryje įdiegtų Foundry komponentų diegimą ir atnaujinimą | Virtualiuosius tinklus, DNS, maršrutus, užkardas ir privačius galinius punktus |
+| Agento orkestravimą ir autentifikuotų iškvietimų maršrutizavimą | Valdomąsias tapatybes, vaidmenų priskyrimus, saugyklą ir Azure Container Registry |
+| Foundry tarnybos būklę | Agento kodą, konteinerių atvaizdus, klasterio pajėgumą ir savo stebėseną |
 
-> **Svarbiausia:** Naudojant BYO AKS, **valdymas** perduodamas jums. Jei komandoje niekas nenori naujinti mazgų
-> atvaizdų ir parinkti mazgų telkinių dydžio, rinkitės Foundry valdomą priglobimo aplinką.
+> **Svarbu:** Naudojant BYO AKS, **valdymo darbai** tenka jums. Jei niekas iš jūsų komandos nenori taisyti mazgų
+> atvaizdų ir keisti mazgų telkinių dydžio, rinkitės Foundry valdomą aplinką.
 
 ---
 
 ## 2. Kaip tai veikia
 
-Foundry lieka **paslaugos prieigos tašku**. Agentas veikia kaip Kubernetes darbo krūvis
-jūsų klasteryje esančiame atskirame smėlio dėžės mazgų telkinyje. Foundry įdiegti komponentai (AKS plėtinys)
-agentų diegimus paverčia Kubernetes ištekliais ir nukreipia į juos užklausas.
+Foundry išlieka **paslaugos prieigos tašku**. Agentas veikia kaip Kubernetes apkrova
+atskirame smėlio dėžės mazgų telkinyje jūsų klasteryje. Foundry įdiegti komponentai (AKS plėtinys)
+agento diegimus paverčia Kubernetes ištekliais ir nukreipia į juos užklausas.
 
 ```mermaid
 flowchart LR
@@ -116,89 +116,89 @@ flowchart LR
     ACR -->|kubelet pulls image| Pool
 ```
 
-Atsakomybės atskiriamos naudojant penkias tapatybes. Žinodami, kuri yra kuri, sutaupysite daug
-derinimo laiko:
+Penkios tapatybės padeda atskirti atsakomybes. Žinodami, kuri yra kuri, sutaupysite daug laiko
+derindami triktis:
 
 | Tapatybė | Paskirtis |
 |---|---|
-| **Jūs (operatorius)** | Sukuria priglobimo konfigūraciją ir įdiegia agentus. Veikiantis agentas jos nenaudoja. |
-| **Priglobimo valdoma tapatybė** | Foundry ją naudoja klasteryje esantiems Foundry komponentams įdiegti ir valdyti. |
-| **Darbo krūvio valdoma tapatybė** | Agentų darbo krūviai ją naudoja seanso momentinių kopijų saugyklai pasiekti. |
-| **AKS kubelet tapatybė** | Autentifikuoja mazgą, kai šis iš Azure Container Registry gauna jūsų agento atvaizdą. Agento konteineris pats savo atvaizdo neatsisiunčia. |
+| **Jūs (operatorius)** | Sukuria talpinimo konfigūraciją ir įdiegia agentus. Veikiantis agentas jos nenaudoja. |
+| **Talpinimo valdoma tapatybė** | Foundry naudoja ją Foundry komponentams klasteryje įdiegti ir valdyti. |
+| **Apkrovos valdoma tapatybė** | Agentų apkrovos naudoja ją seanso momentinių kopijų saugyklai pasiekti. |
+| **AKS kubelet tapatybė** | Autentifikuoja mazgą, kai šis iš Azure Container Registry paima jūsų agento atvaizdą. Agento konteineris pats savo atvaizdo neima. |
 | **Agento egzemplioriaus tapatybė** | Tai įdiegto agento tapatybė. Jai reikia prieigos prie jūsų **modelio**. |
 
-Agento seansai sustabdomi ir pratęsiami archyvuojant kiekvieno seanso namų katalogą į
-saugyklos paskyrą **kuri priklauso jums**. Microsoft valdo šios saugyklos turinį, kuris gali būti pakeistas arba ištrintas
+Agento seansai pristabdomi ir pratęsiami kiekvieno seanso namų katalogą archyvuojant į
+saugyklos paskyrą **kuri priklauso jums**. Microsoft tvarko jos turinį, kuris gali būti pakeistas arba ištrintas
 be įspėjimo. Laikykite jį platformos būsena, o ne savo duomenų saugojimo vieta.
 
-Visą informaciją apie [architektūrą](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-own-aks-architecture-resources)
-ir tinklo srautus, vidinį TLS bei sertifikatų tvarkymą rasite straipsnyje.
+Perskaitykite visą [architektūros straipsnį](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-own-aks-architecture-resources)
+apie tinklo srautus, vidinį TLS ir sertifikatų tvarkymą.
 
 ---
 
 ## 3. Prieš kurdami sprendimą patikrinkite apribojimus
 
-Daugelis priglobtų agentų funkcijų abiejose priglobimo parinktyse veikia vienodai, tačiau ne visos. Atsižvelkite į
-šiuos skirtumus (būseną 2026 m. gruodžio mėn. peržiūros versijoje; visada iš naujo patikrinkite
+Daugelis talpinamų agentų funkcijų abiejose talpinimo parinktyse veikia vienodai, tačiau ne visos. Planuokite atsižvelgdami
+į šiuos skirtumus (būsena pagal 2026 m. gruodžio mėn. peržiūrą; visada iš naujo patikrinkite
 [funkcijų pasiekiamumo straipsnį](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-own-aks-feature-availability)).
 
-**Peržiūros versijoje nepalaikoma:**
+**Peržiūroje nepalaikoma:**
 
-- **Diegimas iš pirminio kodo.** 4 pamokoje naudojamas `azure.yaml` naudoja `codeConfiguration`. AKS aplinkoje
-  vietoj to turite pateikti **konteinerio atvaizdą** , todėl šioje pamokoje yra atskiras
+- **Diegimas iš pradinio kodo.** 4 pamokoje naudojamas `azure.yaml` naudoja `codeConfiguration`. AKS aplinkoje
+  turite pateikti **konteinerio atvaizdą** vietoj to, todėl šioje pamokoje yra atskiras
   [`Dockerfile`](../../../lesson-8-hosted-agents-on-aks/agent/Dockerfile).
 - Tiesioginis publikavimas į Microsoft 365 Copilot ir Teams.
-- Seanso skaičiavimo komandos ir atskleidžiami seanso prievadai.
-- Azure Policy valdymas, skirtas išeinančiam srautui, paleisties atminties momentinėms kopijoms ir privačiam įgūdžių katalogui.
-- Funkcija **Microsoft Copilot vykdymo aplinka**. Tai yra prompt agentų vykdymo aplinka; (žr.
+- Seanso skaičiavimo komandos ir atviri seanso prievadai.
+- Azure Policy valdymas, skirtas išsiunčiamam srautui, paleisties atminties momentinės kopijos ir privatus įgūdžių katalogas.
+- „Microsoft Copilot“ **aplinka**. Tai raginimais valdomų agentų vykdymo aplinka (žr.
   [5 pamoką](../lesson-5-hosted-agents-production/README.md#2-hosted-agent-prompt-agent-or-copilot-harness)),
-  todėl čia ji netaikoma.
+  todėl šiuo atveju ji netaikoma.
 
-**Pasiekiama, bet su skirtumais:**
+**Prieinama, tačiau yra skirtumų:**
 
-- Vienalaikių seansų skaičius priklauso nuo **jūsų mazgų telkinio pajėgumo,**, o ne nuo nekintamos platformos ribos.
-- Išeinančio tinklo srauto strategija pasiekiama, išskyrus antraštes, kuriose naudojamos paslaptys.
-- Terraform veikia kaip **atskira** Terraform, bet ne per `azd`.
+- Vienalaikių seansų skaičius priklauso nuo **jūsų mazgų telkinio pajėgumo**, o ne nuo fiksuoto platformos apribojimo.
+- Išeinančio tinklo srauto strategija galima, išskyrus antraštes, pagrįstas slaptažodžiais.
+- Terraform galima naudoti kaip **atskirą** Terraform, bet ne per `azd`.
 - Trečiųjų šalių registrai (JFrog, Harbor) veikia naudojant Kubernetes kredencialų teikėją, kurį
   įdiegiate mazguose.
 
 **Žinoma problema:** Japan West, Poland Central, Switzerland West, UK West ir West Central US regionuose
-srautas iš Foundry į jūsų klasterį keliauja viešuoju **tinklu,** net jei naudojamas pasirinktinis virtualusis
-tinklas.
+srautas iš Foundry į jūsų klasterį naudoja **viešąjį** tinklą, net ir naudojant pasirinktinį virtualųjį
+tinklą.
 
 ---
 
-## 4. 1 veiksmas: patikrinkite klasterį
+## 4. 1 žingsnis: patikrinkite klasterį
 
-Klasteris, kuris beveik atitinka reikalavimus, gali vėluodamas sutrikti. Peržiūros versijai reikia konkrečių parametrų, todėl
-pirmiausia juos patikrinkite. Šioje pamokoje pateikiamas [`aks_preflight.py`](../../../lesson-8-hosted-agents-on-aks/aks_preflight.py)nedidelis įrankis, kuris
-nuskaito komandos `az aks show` išvestį ir kiekvieną dokumentuotą reikalavimą pažymi kaip **PASS**, **FAIL**
+Klasteris, kuris beveik atitinka reikalavimus, sugenda vėlai ir ilgai. Peržiūrai reikia konkrečių nustatymų, todėl
+pirmiausia juos patikrinkite. Šioje pamokoje pateikiamas [`aks_preflight.py`](../../../lesson-8-hosted-agents-on-aks/aks_preflight.py), nedidelis įrankis, kuris
+nuskaito išvestį iš `az aks show` ir pateikia kiekvieno dokumentuoto reikalavimo būseną: **PASS**, **FAIL**
 arba **WARN**.
 
 | Sritis | Reikalavimas |
 |---|---|
 | Klasteris | AKS **Standard** (ne Automatic), Kubernetes **1.31 arba naujesnė versija**, valdoma tapatybė (ne paslaugos pagrindinė tapatybė) |
-| Tinklas | **Azure CNI Overlay** arba **Azure CNI Pod Subnet**, su įgalinta **tinklo strategija** įjungta (kubenet ir Azure CNI Node Subnet netinka) |
-| Tapatybė | **OIDC išdavėjas** ir **Workload Identity** įgalinta |
-| Agento telkinys | Atskiras **User** telkinys su **Azure Linux** ir **`KataVmIsolation`**, bent vienu mazgu, mazgo atvaizdo versija `AKSAzureLinux-V3katagen2-202608.14.0` ar naujesnė ir žyma `agents.ai.azure.com/sandbox-node=true` |
-| Būsena | Klasteris **ir** agento telkinys abu nurodo `Succeeded` |
+| Tinklai | **Azure CNI Overlay** arba **Azure CNI Pod Subnet**, su įgalinta **tinklo strategija** kubenet ir Azure CNI Node Subnet netinka (kubenet ir Azure CNI Node Subnet netinka) |
+| Tapatybė | **OIDC išdavėjas** ir **Workload Identity** įgalinti |
+| Agentų telkinys | Atskiras **User** telkinys su **Azure Linux** ir **`KataVmIsolation`**, bent vienu mazgu; mazgo atvaizdas `AKSAzureLinux-V3katagen2-202608.14.0` arba naujesnis, ir žyma `agents.ai.azure.com/sandbox-node=true` |
+| Būsena | Klasteris **ir** agentų telkinys abu nurodo `Succeeded` |
 | Regionas | Klasteris yra **tame pačiame regione** kaip Foundry paskyra ir toje pačioje prenumeratoje |
 
-Paleiskite įrankį savo klasteryje (tik skaitymo režimu, jis tik iškviečia `az aks show`):
+Paleiskite jį savo klasteryje (tik skaitymo režimu, jis tik iškviečia `az aks show`):
 
 ```bash
 python lesson-8-hosted-agents-on-aks/aks_preflight.py \
   --resource-group <aks-resource-group> --name <aks-name> --foundry-location <region>
 ```
 
-Arba paleiskite jį su išsaugota išvestimi, visiškai neprisijungdami prie Azure:
+Arba paleiskite jį pagal išsaugotą išvestį, visai neprisijungdami prie Azure:
 
 ```bash
 az aks show --resource-group <aks-resource-group> --name <aks-name> --output json > cluster.json
 python lesson-8-hosted-agents-on-aks/aks_preflight.py --cluster-json cluster.json
 ```
 
-Štai kaip atrodo klasteris su keliomis klaidomis (tai sintetinis pavyzdys):
+Štai kaip atrodo klasteris, kuriame yra keletas klaidų (tai sintetinis pavyzdys):
 
 ```text
 AKS preflight for cluster 'aks-demo'
@@ -220,55 +220,55 @@ AKS preflight for cluster 'aks-demo'
 11 passed, 4 failed, 0 warning(s)
 ```
 
-Išeities kodas yra `0` kai nėra klaidų, `1` kai reikalavimas neįvykdytas, o `2` kai klasterio
-nepavyksta nuskaityti, todėl įrankį galite naudoti konvejeryje. Jis niekada neišveda prenumeratos ar išteklių ID.
+Išėjimo kodas yra `0` kai nėra klaidų, `1` kai reikalavimas neįvykdytas, o `2` kai klasterio
+nepavyksta nuskaityti, todėl įrankį galima naudoti konvejeryje. Jis niekada nespausdina prenumeratos ar išteklių ID.
 
-> **Sėkmingas patikrinimas būtinas, bet jo nepakanka.** Įrankis netikrina tinklo ir
-> užkardos taisyklių, teisių, kvotos ar peržiūros versijos įgalinimo.
+> **Sėkmingas patikros rezultatas būtinas, bet jo nepakanka.** Įrankis netikrina tinklo ir
+> užkardos taisyklių, teisių, kvotos ar peržiūros įgalinimo.
 
 Neturite suderinamo klasterio? Oficialioje pavyzdžių saugykloje
 [`Azure-Samples/foundry-hosted-agents-on-your-aks`](https://github.com/Azure-Samples/foundry-hosted-agents-on-your-aks),
-yra `provision_aks` klasterį sukuriantis scenarijus (Azure CNI Overlay, OIDC, Workload Identity
-ir Kata smėlio dėžės telkinys). Pirmiausia paleiskite jį be `-Apply` ir peržiūrėkite planą, tada paleiskite
-išankstinį patikrinimą sukurtam klasteriui.
+yra `provision_aks` scenarijus, kuris jį sukuria (Azure CNI Overlay, OIDC, Workload Identity
+ir Kata smėlio dėžės telkinys). Paleiskite jį vieną kartą be `-Apply` kad pirmiausia peržiūrėtumėte planą, tada paleiskite
+išankstinę patikrą gautam rezultatui.
 
 ---
 
-## 5. 2 veiksmas: suplanuokite tinklą ir teises
+## 5. 2 žingsnis: suplanuokite tinklus ir teises
 
-Foundry turi pasiekti jūsų klasterį, o agentai – savo priklausomybes. Peržiūrėkite
+Foundry turi pasiekti jūsų klasterį, o jūsų agentai – savo priklausomybes. Peržiūrėkite
 [tinklo ir užkardos taisykles](https://learn.microsoft.com/azure/foundry/agents/how-to/byo-aks-network-and-firewall-rules)
-**prieš** parengdami išteklius. Dažniausiai svarbūs šie aspektai:
+**prieš** aprūpindami išteklius. Dažniausiai svarbu atsižvelgti į šiuos dalykus:
 
-- **Įeinantis srautas.** Foundry pasiekia klasteryje esančią `foundry-router` paslaugą. Naudojant privatų
-  tinklą, leiskite TCP 443 srautą iš Foundry deleguoto potinklio (/ `/27` arba didesnio potinklio,
+- **Įeinantis srautas.** Foundry pasiekia klasteryje veikiančią `foundry-router` tarnybą. Naudojant privatų
+  tinklą, leiskite TCP 443 srautą iš Foundry deleguoto potinklio (– `/27` arba didesnio potinklio,
   deleguoto `Microsoft.App/environments`) vidiniam apkrovos balansavimo įrenginiui. Jei jūsų Foundry
-  paskyroje nenaudojamas privataus virtualiojo tinklo įterpimas (arba jei naudojamas vienas iš toliau nurodytų žinomų problemų regionų,),
+  paskyroje nenaudojamas privataus virtualiojo tinklo įterpimas (arba jei esate toliau nurodytuose žinomos problemos regionuose,),
   Foundry naudoja **viešąjį** apkrovos balansavimo įrenginį: leiskite TCP 443 srautą į jo IP adresą iš
-  `AzureMachineLearning` paslaugos žymos (`AzureCloud` East US 2 ir Sweden Central regionuose), taip pat nedėkite
+  `AzureMachineLearning` paslaugos žymos (`AzureCloud` East US 2 ir Sweden Central regionuose); nedėkite
   prieš jį tarpinio serverio ar žiniatinklio programų užkardos, kuri nutraukia TLS.
 - **Išeinantis srautas.** Leiskite srautą AKS plėtiniui, Microsoft Container Registry, Microsoft Entra ID,
-  jūsų registrui, seanso momentinių kopijų saugyklai, telemetrijai ir Foundry galiniams taškams. Netaikykite
-  TLS tikrinimo AKS valdymo plokštumai, Microsoft Container Registry ar Entra prisijungimo srautui.
-- **Užblokavus šiuos galinius taškus, išteklių parengimas arba plėtinio naujinimas gali baigtis skirtojo laiko viršijimu,**, todėl
-  užstrigęs `azd provision` procesas dažnai reiškia užkardos problemą.
+  jūsų registrui, seansų momentinių kopijų saugyklai, telemetrijai ir Foundry galiniams punktams. Netaikykite
+  TLS tikrinimo AKS valdymo plokštumai, Microsoft Container Registry ar Entra prisijungimo paslaugai.
+- **Užblokavus šiuos galinius punktus, aprūpinimas ištekliais arba plėtinio atnaujinimai gali baigtis skirtajam laikui pasibaigus,**, todėl
+  užstrigęs `azd provision` procesas dažnai rodo užkardos problemą.
 
 ---
 
-## 6. 3 veiksmas: perskaitykite agento kodą ir manifestą
+## 6. 3 žingsnis: perskaitykite agento kodą ir manifestą
 
-Pavyzdys sąmoningai nedidelis, kad **priglobimas** būtų pamokos tema, o ne agentas.
+Pavyzdys sąmoningai paprastas, kad **talpinimas** būtų pamokos tema, o ne agentas.
 
-**[`agent/main.py`](../../../lesson-8-hosted-agents-on-aks/agent/main.py)** yra įprastas Microsoft Agent Framework agentas, pateikiamas per
-`ResponsesHostServer`, kaip ir 4 pamokoje. Vienintelis papildymas – įrankis
-`describe_runtime`, kuris pateikia informaciją apie procesą, atsakantį į (pagrindinio kompiuterio pavadinimą, Python versiją
-ir tai, ar yra Kubernetes paslaugos kintamųjų). Instrukcijose modeliui nurodoma pateikti ataskaitą
-tik tai, ką grąžina įrankis, todėl agentas niekada *netvirtina* kad veikia AKS aplinkoje, neturėdamas įrodymų.
+**[`agent/main.py`](../../../lesson-8-hosted-agents-on-aks/agent/main.py)** yra įprastas Microsoft Agent Framework agentas, aptarnaujamas naudojant
+`ResponsesHostServer`, kaip ir 4 pamokoje. Vienintelis papildymas – įrankis,
+`describe_runtime`, kuris pateikia faktus apie procesą, atsakantį į (pagrindinio kompiuterio pavadinimą, Python versiją
+ir informaciją, ar yra Kubernetes tarnybos kintamųjų). Instrukcijose modeliui nurodoma pateikti
+tik tai, ką grąžina įrankis, todėl agentas niekada *netvirtina* veikiantis AKS be įrodymų.
 
-**[`agent/Dockerfile`](../../../lesson-8-hosted-agents-on-aks/agent/Dockerfile)** sukuria atvaizdą. Prieglobos agento atvaizdas turi klausytis
-prievado **8088** ir atsakyti `/readiness`, kaip tai daro 4 pamokos atveju.
+**[`agent/Dockerfile`](../../../lesson-8-hosted-agents-on-aks/agent/Dockerfile)** sukuria atvaizdą. Priglobto agento atvaizdas turi klausytis
+prievado **8088** ir atsakyti `/readiness`, kaip tai daro 4 pamokos agentas.
 
-**[`azure.yaml`](../../../lesson-8-hosted-agents-on-aks/azure.yaml)** yra vieta, kur atsiranda BYO AKS. Svarbios trys dalys:
+**[`azure.yaml`](../../../lesson-8-hosted-agents-on-aks/azure.yaml)** atsiranda jūsų pačių AKS. Svarbios trys dalys:
 
 ```yaml
 services:
@@ -289,13 +289,13 @@ services:
 ```
 
 - `agentHosting.clusterResourceId` nurodo `azd` su kuriuo klasteriu susieti Foundry projektą.
-  Be jo, `azd` nesukuria šio ryšio. (Jei Foundry išteklių sukuriate
-  Azure portale ir pasirenkate **Connected AKS cluster**, portalas sukuria ryšį, o jūs
+  Be jo `azd` nesukuria šio ryšio. (Jei Foundry išteklių kuriate
+  Azure portale ir pasirenkate **Connected AKS cluster**, portalas užmezga ryšį, o jūs
   pašalinate šį bloką.)
 - `docker` su `remoteBuild: true` įdiegia **konteinerį**. Nėra `codeConfiguration`,
   nes AKS nepalaiko diegimo iš šaltinio kodo.
-- Modelio diegimas yra `gpt-5.1`, kaip įprasta šiame kurse. Oficialiajame Microsoft pavyzdyje naudojama
-  `gpt-oss-120b` ir vietoj jos naudojamos kitos kliento bibliotekos; šiame pavyzdyje paliekama ta pati
+- Modelio diegimas yra `gpt-5.1`, kurį naudoja kursas. Oficialiajame „Microsoft“ pavyzdyje naudojamas
+  `gpt-oss-120b` ir tam skirtos kitos klientų bibliotekos; šiame pavyzdyje naudojamas tas pats
   `FoundryChatClient` kaip ir likusioje kurso dalyje.
 
 > **Pastaba.** Foundry paskyra ir AKS klasteris turi būti tame pačiame **regione** ir toje pačioje
@@ -306,8 +306,8 @@ services:
 ## 7. 4 veiksmas: paruošimas ir diegimas
 
 Vykdykite šias komandas iš `lesson-8-hosted-agents-on-aks`. Jos sukuria mokamus išteklius. Pakeiskite
-vietos rezervavimo žymeklius savo reikšmėmis ir **niekada jų neįrašykite į saugyklą**; `azd` aplinkos reikšmes saugo
-Git ignoruojamame `.azure/` aplanke.
+vietos rezervavimo žymenis savo reikšmėmis ir **niekada jų neįtraukite į „Git“**; `azd` aplinkos reikšmes saugo
+„Git“ ignoruojamame `.azure/` aplanke.
 
 **1. Įjunkite peržiūros funkciją apvalkale, kuriame vykdoma `azd provision`:**
 
@@ -339,8 +339,8 @@ Tęskite, kai JSON bus `instance_identity.principal_id`. Tai yra **agento egzemp
 tapatybė** iš 2 veiksmo.
 
 **4. Suteikite agentui prieigą prie modelio.** Plėtinys šio vaidmens jums nepriskiria. Naudokite
-agento **egzemplioriaus** pagrindinę tapatybę, o ne prieglobos ar darbo krūvio tapatybę, ir priskirkite ją
-Foundry paskyrai, kurioje priglobtas modelio diegimas:
+agento **egzemplioriaus** pagrindinę tapatybę, o ne priglobimo ar darbo krūvio tapatybę, ir apribokite jos aprėptį iki
+Foundry paskyros, kurioje priglobtas modelio diegimas:
 
 ```bash
 az role assignment create \
@@ -359,22 +359,22 @@ azd ai agent invoke "What test word did I ask you to remember?"
 azd ai agent invoke "Where are you running?"
 ```
 
-Antrame atsakyme turėtų būti `ORCHID`, tai rodo, kad Foundry seansas išsaugojo
+Antrajame atsakyme turėtų būti `ORCHID`, tai rodo, kad Foundry seansas išsaugojo
 pokalbį. `azd ai agent doctor` netikrina modelio iškvietimų, todėl tikrasis bandymas yra iškvietimas.
 Vaidmenų priskyrimai gali būti pritaikomi kelias minutes; jei pirmasis iškvietimas nepavyksta dėl
 autorizavimo klaidos, palaukite ir bandykite dar kartą.
 
 ---
 
-## 8. 5 veiksmas: patikra ir valdymas
+## 8. 5 veiksmas: patikra ir eksploatavimas
 
 Naudokite **tik skaitymo** komandas, kad pamatytumėte, kaip Foundry įdiegė agentą. Šiuos išteklius valdo Foundry,
-todėl juos tik peržiūrėkite, nekeiskite.
+todėl juos tik apžiūrėkite, bet nekeiskite.
 
 Visi trys Kubernetes įrankiai (`az aks get-credentials`, `kubelogin` ir `kubectl`) turi naudoti
-tą **patį kubeconfig failą.**. Šioje pamokoje naudojamas atskiras failas, kad komandomis nebūtų galima keisti jūsų
-kitų klasterių kontekstų, taip pat nustatoma `KUBECONFIG` kad kiekvienas įrankis jį rastų. Aplinkos kintamasis
-galioja tik dabartiniame apvalkale, todėl visas šias komandas vykdykite vieno seanso metu.
+tą patį **kubeconfig failą.**. Šioje pamokoje naudojamas atskiras failas, kad komandos negalėtų pakeisti kitų jūsų klasterio kontekstų, o nustatoma
+taip `KUBECONFIG` kad visi įrankiai jį rastų. Aplinkos kintamasis
+galioja tik dabartiniame apvalkale, todėl visas šias komandas vykdykite viename seanse.
 
 ```powershell
 New-Item -ItemType Directory -Path .azure -Force | Out-Null
@@ -396,49 +396,49 @@ kubectl -n foundry-system get svc foundry-router
 kubectl -n foundry-system get pods -l app.kubernetes.io/component=router
 ```
 
-vardų sričių sąraše ieškokite `foundry-system` ir savo projekto vardų srities. Paslauga
-`foundry-router` turėtų turėti apkrovos balansavimo IP adresą, (o ne `<pending>`) ir jos podas turėtų būti
-būsenos `Ready`. `.azure/` Aplankas ignoruojamas Git, todėl kubeconfig niekada nepateks į įrašą.
+Vardų sričių sąraše ieškokite `foundry-system` ir savo projekto vardų srities. Tarnyba
+`foundry-router` turėtų turėti apkrovos balansavimo įrenginio IP adresą, (o ne `<pending>`) ir jos podas turėtų būti
+būsenos `Ready`. `.azure/` Aplankas ignoruojamas „Git“, todėl kubeconfig niekada nepateks į įrašą.
 
-Perskaitykite paties agento žurnalus per Foundry, naudodami seanso ID, kurį išveda `invoke`:
+Skaitykite paties agento žurnalus per Foundry, naudodami išspausdintą seanso ID `invoke`:
 
 ```bash
 azd ai agent monitor --session-id "<session-id>" --type system --tail 100
 azd ai agent monitor --session-id "<session-id>" --type console --tail 100
 ```
 
-AKS aplinkoje stebimumas turi du sluoksnius. Foundry įrašo **paslaugos pusės iškvietimų pėdsakus** į
-su projektu susietą Application Insights išteklių. **Jūs** esate atsakingi už mazgų,
-Kubernetes, tinklo, registro ir saugyklos būklę, taip pat už visus jūsų naudojamus OpenTelemetry rinkiklius.
+AKS stebimumas turi du sluoksnius. Foundry registruoja **tarnybos pusės iškvietimų sekimo duomenis** į su projektu susietą
+Application Insights išteklių. **Jūs** atsakote už mazgų,
+Kubernetes, tinklo, registro ir saugyklos būklę, taip pat už jūsų naudojamą „OpenTelemetry“ rinktuvą.
 
 **Trikčių šalinimas**
 
 | Požymis | Ką patikrinti |
 |---|---|
-| `azd provision` arba plėtinio diegimas baigiasi skirtojo laiko limitu | AKS plėtinio ir Microsoft Container Registry galinių punktų išeinančiojo srauto taisykles |
-| `azd provision` nepavyksta dėl teisių klaidos | Jums reikia Owner arba Contributor ir Role Based Access Control Administrator vaidmenų. Kitu atveju paprašykite administratoriaus [paruošti išteklius rankiniu būdu](https://learn.microsoft.com/azure/foundry/agents/how-to/manually-prepare-hosted-agent-own-aks-resources) |
-| Iškvietimas nepavyksta dėl modelio autorizavimo klaidos | Vaidmuo priskirtas **agento egzemplioriaus** pagrindinei tapatybei ir apibrėžtas **modelį priglobiančiai paskyrai**; palaukite, kol pakeitimai įsigalios |
-| Dar nėra `instance_identity.principal_id` ? | Diegimas dar nebaigtas. Palaukite, tada vėl vykdykite `azd ai agent show --output json` ir `azd ai agent doctor` |
-| Foundry negali pasiekti klasterio | `foundry-router` turi apkrovos balansavimo IP adresą, įeinančiojo srauto taisyklė jį atitinka, o regiono nėra žinomų problemų sąraše |
-| AKS nustatymo neatpažįsta `azd` | Nustatėte `AZD_ALPHA_ENABLE_AGENTS_BYO_AKS=true` šiame **apvalkale ir jūsų** plėtinys palaiko BYO AKS `microsoft.foundry` oficialiajame pavyzdyje nurodoma, kad standartiniame pakete peržiūros funkcijos dar gali nebūti (?) |
-| `kubectl` rodo netinkamą klasterį arba prašo prisijungti | `KUBECONFIG` nurodo į pamokos failą **šiame apvalkale**. Vykdykite `kubectl config current-context`, tada dar kartą vykdykite `kubelogin convert-kubeconfig -l azurecli` komandą |
+| `azd provision` arba plėtinio diegimas baigiasi skirtojo laiko klaida | AKS plėtinio ir Microsoft Container Registry galinių punktų išeinančiojo srauto taisykles |
+| `azd provision` nepavyksta dėl teisių klaidos | Jums reikia Owner vaidmens arba Contributor ir Role Based Access Control Administrator vaidmenų. Kitu atveju paprašykite administratoriaus [paruošti išteklius rankiniu būdu](https://learn.microsoft.com/azure/foundry/agents/how-to/manually-prepare-hosted-agent-own-aks-resources) |
+| Iškvietimas nepavyksta dėl modelio autorizavimo klaidos | Vaidmuo priskirtas **agento egzemplioriaus** pagrindinei tapatybei ir jo aprėptis nustatyta **modelį priglobiančiai paskyrai**; palaukite, kol pakeitimai bus pritaikyti |
+| Kol kas nėra `instance_identity.principal_id` ? | Diegimas dar nebaigtas. Palaukite, tada paleiskite dar kartą `azd ai agent show --output json` ir `azd ai agent doctor` |
+| Foundry negali pasiekti klasterio | `foundry-router` turi apkrovos balansavimo įrenginio IP adresą, įeinančiojo srauto taisyklė atitinka jį, o regionas nėra žinomų problemų sąraše |
+| AKS nustatymo neatpažįsta `azd` | Nustatėte `AZD_ALPHA_ENABLE_AGENTS_BYO_AKS=true` šiame **apvalkale, o jūsų** plėtinys palaiko jūsų pačių AKS naudojimą `microsoft.foundry` oficialiame pavyzdyje pažymima, kad standartiniame rinkinyje peržiūros funkcijos gali dar nebūti (– oficialiame pavyzdyje pažymima, kad standartiniame rinkinyje peržiūros funkcijos gali dar nebūti) |
+| `kubectl` rodomas netinkamas klasteris arba prašoma prisijungti | `KUBECONFIG` nurodo į pamokos failą **šiame apvalkale**. Paleiskite `kubectl config current-context`, tada paleiskite `kubelogin convert-kubeconfig -l azurecli` dar kartą |
 
 Išsamesnės diagnostikos ieškokite oficialiame
 [trikčių šalinimo vadove](https://learn.microsoft.com/azure/foundry/agents/how-to/troubleshoot-hosted-agent-own-aks)
 .
 
-Jei norite sužinoti apie ištraukimo užklausų vertinimo vartus, dūmų testus ir laipsnišką agentų versijų diegimą, žr.
-[13 pamoka: CI/ir agentų CD](../lesson-13-agent-cicd/README.md).
+Informacijos apie „pull request“ vertinimo vartus, veikimo patikras ir etapais atliekamą agentų versijų diegimą ieškokite
+[13 pamokoje: CI// CD agentams](../lesson-13-agent-cicd/README.md).
 
-Jei norite sužinoti apie ištraukimo užklausų vertinimo vartus, dūmų testus ir laipsnišką agentų versijų diegimą, žr.
-[13 pamoka: CI/ir agentų CD](../lesson-13-agent-cicd/README.md).
+Informacijos apie „pull request“ vertinimo vartus, veikimo patikras ir etapais atliekamą agentų versijų diegimą ieškokite
+[13 pamokoje: CI// CD agentams](../lesson-13-agent-cicd/README.md).
 
 ---
 
-## 9. Išvalymas
+## 9. Išteklių išvalymas
 
-AKS mazgai, registras, saugykla ir modelio diegimas toliau kainuoja, kol jų neištrinsite.
-Baigę darbą, laikykitės organizacijos patvirtintos tvarkos, pavyzdžiui, ištrinkite
+AKS mazgai, registras, saugykla ir modelio diegimas toliau kainuos, kol jų
+neištrinsite. Baigę vadovaukitės savo organizacijos patvirtinta tvarka, pavyzdžiui, ištrinkite
 išteklių grupę, kurioje yra Foundry ištekliai:
 
 ```bash
@@ -446,7 +446,7 @@ az group delete --name <foundry-resource-group-name> --yes --no-wait
 ```
 
 Jei AKS klasterį sukūrėte šiai pamokai, ištrinkite jį atskirai ir pašalinkite vietinį
-kubeconfig, kad neliktų klasterio kredencialų. Netryninkite jums nepriklausančių išteklių.
+kubeconfig, kad neliktų klasterio kredencialų. Neištrinkite jums nepriklausančių išteklių.
 
 ```powershell
 Remove-Item .azure/lesson-kubeconfig -ErrorAction SilentlyContinue
@@ -460,49 +460,49 @@ unset KUBECONFIG
 
 ---
 
-## Išbandykite neprisijungus veikiančias dalis
+## Neprisijungus veikiančių dalių testavimas
 
-Iš saugyklos šakninio aplanko:
+Iš saugyklos šakninio katalogo:
 
 ```bash
 python -m unittest -v tests.test_aks_hosting
 ```
 
-Testai tikrina visus išankstinius reikalavimus (ir tai, ar kiekvienas iš jų gali nepavykti), tiek Azure CLI, tiek
-ARM REST ypatybių rašybą, tai, ar ataskaitoje niekada neišvedami išteklių ID, aprašo invariantiškumą,
-(susieja AKS, įdiegia konteinerį, nėra `codeConfiguration`), taip pat tai, ar agentas paleidžiamas ir atsako
-`/readiness` to paties proceso metu. CI taip pat vykdo `azd ai agent doctor --local-only` su aprašu.
+Testais patikrinami visi išankstiniai reikalavimai (ir tai, ar kiekvienas jų gali būti neįvykdytas), tiek Azure CLI, tiek
+ARM REST ypatybių rašyba, ataskaitoje niekada nespausdinami išteklių ID, aprašo invariantai
+(AKS prijungimas, konteinerio diegimas, jokių `codeConfiguration`), taip pat tai, ar agentas paleidžiamas ir atsako
+`/readiness` procese. CI taip pat vykdo `azd ai agent doctor --local-only` su aprašu.
 
 ---
 
 ## Praktinės užduotys
 
-1. **Suraskite klaidą.** Išsaugokite `az aks show` išvestį bandomajam klasteriui ir atlikite išankstinę patikrą.
+1. **Pastebėkite klaidą.** Išsaugokite komandos `az aks show` testinio klasterio išvestį ir paleiskite išankstinę patikrą.
    Ištaisykite kiekvieną nepavykusią patikrą arba paaiškinkite, kodėl negalite pakeisti esamo klasterio.
-2. **Pasirinkite prieglobos būdą.** Jei tai (a) hakatono demonstracija, (b) bankas, kurio politika reikalauja, kad visi skaičiavimo ištekliai būtų jo
-   prenumeratos Kubernetes klasteryje, ir (c) komanda, neturinti Kubernetes patirties, nuspręskite, ar rinktis
-   Foundry valdomą prieglobą, ar savo AKS klasterį, ir pagrįskite pasirinkimą.
-3. **Perskaitykite aprašą.** Faile `azure.yaml`suraskite eilutę, nurodančią, kur vykdomas agentas. Kas
-   nutinka tam pačiam `azure.yaml` elementui, jei jį ištrinate?
-4. **Susiekite tapatybes.** Kiekvienam veiksmui (atvaizdo ištraukimui, seanso momentinei kopijai, modelio iškvietimui, Foundry plėtinio
-   diegimui)įvardykite jį atliekantį tapatybės objektą.
+2. **Pasirinkite priglobimo variantą.** Jei tai (a) programavimo maratono demonstracija, (b) bankas, kurio politika reikalauja, kad visi skaičiavimo ištekliai būtų jo
+   paties prenumeratos Kubernetes aplinkoje, arba (c) komanda, neturinti Kubernetes patirties, nuspręskite, ar rinktis
+   Foundry valdomą priglobimą, ar savo AKS klasterį, ir pagrįskite pasirinkimą.
+3. **Perskaitykite aprašą.** Faile `azure.yaml`raskite eilutę, nurodančią, kur veikia agentas. Kas
+   nutinka tam pačiam `azure.yaml` jei ją ištrinate?
+4. **Susiekite tapatybes.** Kiekvienam veiksmui (atvaizdo paėmimui, seanso momentinės kopijos kūrimui, modelio iškvietimui,
+   Foundry plėtinio įdiegimui)nurodykite, kuri tapatybė jį atlieka.
 5. **Konvertuokite 4 pamokos agentą.** Ką reikia pakeisti 4 pamokos `azure.yaml` faile, kad būtų įdiegtas
-   jo agentas AKS aplinkoje, ir kokių 4 pamokos funkcijų netektumėte?
+   agentas AKS aplinkoje, ir kokių 4 pamokos funkcijų netektumėte?
 
 ---
 
 ## Ištekliai
 
-- [Priglobtas agentas nuosavame AKS klasteryje (peržiūra)](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-own-aks)
+- [Priglobtas agentas jūsų AKS klasteryje (peržiūra)](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-own-aks)
 - [Trumpasis vadovas: priglobto agento diegimas AKS aplinkoje (peržiūra)](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-hosted-agent-own-aks)
 - [Būtinosios sąlygos ir AKS reikalavimai (peržiūra)](https://learn.microsoft.com/azure/foundry/agents/how-to/hosted-agent-own-aks-prerequisites)
 - [Architektūra ir ištekliai (peržiūra)](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-own-aks-architecture-resources)
 - [Funkcijų prieinamumas ir apribojimai (peržiūra)](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-own-aks-feature-availability)
-- [BYO-AKS tinklo ir užkardos taisyklių konfigūravimas (peržiūra)](https://learn.microsoft.com/azure/foundry/agents/how-to/byo-aks-network-and-firewall-rules)
-- [Neautomatinis išteklių paruošimas priglobtiems agentams jūsų AKS klasteryje](https://learn.microsoft.com/azure/foundry/agents/how-to/manually-prepare-hosted-agent-own-aks-resources)
-- [Priglobtų agentų nuosavame AKS klasteryje trikčių šalinimas](https://learn.microsoft.com/azure/foundry/agents/how-to/troubleshoot-hosted-agent-own-aks)
+- [Tinklo ir užkardos taisyklių konfigūravimas naudojant savo AKS (peržiūra)](https://learn.microsoft.com/azure/foundry/agents/how-to/byo-aks-network-and-firewall-rules)
+- [Išteklių paruošimas rankiniu būdu priglobtiems agentams jūsų AKS klasteryje](https://learn.microsoft.com/azure/foundry/agents/how-to/manually-prepare-hosted-agent-own-aks-resources)
+- [Priglobtų agentų jūsų AKS klasteryje trikčių šalinimas](https://learn.microsoft.com/azure/foundry/agents/how-to/troubleshoot-hosted-agent-own-aks)
 - [Oficialus pavyzdys: foundry-hosted-agents-on-your-aks](https://github.com/Azure-Samples/foundry-hosted-agents-on-your-aks)
-- [Priglobti agentai Foundry Agent Service](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agents)
+- [Priglobti agentai Foundry Agent Service aplinkoje](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agents)
 - [Azure Kubernetes Service dokumentacija](https://learn.microsoft.com/azure/aks/)
 
 ---

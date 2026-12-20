@@ -1,28 +1,28 @@
-# 移轉指南 — Microsoft Foundry Agent Framework (2026 年 7 月)
+# 遷移指南 — Microsoft Foundry Agent Framework (2026 年 7 月)
 
-本指南將課程範例最初撰寫時所依據的 SDK 介面對應
-至用於 **2026 年 7 月移轉**. 每項對應與
-下方的簽章均已在當時透過檢視已安裝的套件加以驗證
+本指南將課程範例最初所依據的 SDK 介面對應至
+遷移至 **2026 年 7 月遷移中使用的 Microsoft Agent Framework 套件**. 每項對應關係及
+下方的簽章均於當時透過檢視已安裝的套件進行驗證
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **SDK 快照，而非目前的 API 參考資料.** 根目錄中的 `requirements.txt` 現在選取了較新的
-> 套件版本。請將其用於課程環境，並在更新 SDK 呼叫前參閱
-> 目前的 [Foundry 整合參考資料](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
-> 以及 [模型提供者參考資料](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
-> 再更新 SDK 呼叫。以下前/後程式碼片段是歷史移轉範例。
+> **SDK 快照，而非目前的 API 參考資料.** 根目錄 `requirements.txt` 現在會選取較新的
+> 套件版本，而非這次記錄的遷移版本。請將其用於課程環境，並參閱
+> 以及 [目前的 Foundry 整合參考資料](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> 和 [模型提供者參考資料](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
+> 在更新 SDK 呼叫前。以下的遷移前/後程式碼片段是歷史遷移範例。
 
-目前的課程請安裝 [requirements.txt](../../requirements.txt).
-特別是，不要移植下表中的舊版 `client.get_toolbox()` 呼叫：
+對於目前的課程，請安裝 [requirements.txt](../../requirements.txt).
+特別是，不要移植下表中的舊 `client.get_toolbox()` 呼叫：
 請改用 [可執行的 Toolbox 使用者端](../../lesson-6-toolbox/toolbox_agent.py).
-若要使用版本化的代理程式資源，而非本機架構代理程式，請比較
-[已儲存的提示與受管理的協調器範例](./lesson-2-agent-development/saved-agents/README.md)
+若要使用已版本化的代理程式資源，而非本機 framework agents，請將
+[已儲存提示與受管理的 harness 範例](./lesson-2-agent-development/saved-agents/README.md)
 與 [託管執行階段](./lesson-4-agentdeployment/README.md).
 
-> **原因:** 隨著重新品牌為 **Microsoft Foundry**, 用戶端介面已從
-> 從 `agent_framework.azure` (舊版 `AzureAI*` 類別) 改為 **`agent_framework.foundry`**
-> (`FoundryChatClient`, `FoundryAgent`)。舊版頂層託管工具類別
-> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) 已移除；託管
-> 工具現在會 <strong>透過用戶端</strong> 使用 `get_*_tool(...)` 工廠方法建立。
+> **為何重要:** 隨著品牌重塑為 **Microsoft Foundry**, 用戶端介面也隨之變更
+> 從 `agent_framework.azure` (舊有的 `AzureAI*` 類別) 改為 **`agent_framework.foundry`**
+> (`FoundryChatClient`, `FoundryAgent`)。舊有的頂層託管工具類別
+> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) 已遭移除；託管
+> 工具現在會透過用戶端 <strong>建立</strong> 使用 `get_*_tool(...)` 工廠方法。
 
 ---
 
@@ -37,10 +37,10 @@
 | `from agent_framework import HostedMCPTool` | `client.get_mcp_tool(...)` |
 | `from agent_framework import HostedFileSearchTool, HostedVectorStoreContent` | `client.get_file_search_tool(vector_store_ids=[...])` |
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
-| `MCPStreamableHTTPTool` (用戶端 MCP) | 未變更 — 仍然 `from agent_framework import MCPStreamableHTTPTool` |
+| `MCPStreamableHTTPTool` (用戶端 MCP) | 維持不變 — 仍然是 `from agent_framework import MCPStreamableHTTPTool` |
 
-**認證參數已重新命名:** 舊版用戶端接受 `async_credential=...`;
-`FoundryChatClient` 接受 `credential=...`.
+**認證參數已重新命名:** 舊版用戶端採用 `async_credential=...`;
+`FoundryChatClient` 採用 `credential=...`.
 
 ---
 
@@ -70,9 +70,9 @@ client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observabi
 
 ---
 
-## 3. 前 / 後 — 使用託管 MCP 工具的單一代理程式
+## 3. 遷移前 / 遷移後 — 含託管 MCP 工具的單一代理程式
 
-<strong>移轉前</strong> (`azure-learning-agent.py`):
+<strong>遷移前</strong> (`azure-learning-agent.py`):
 
 ```python
 from azure.identity.aio import AzureCliCredential
@@ -91,7 +91,7 @@ agent = client.create_agent(
 )
 ```
 
-<strong>移轉後</strong> (Microsoft Foundry):
+<strong>遷移後</strong> (Microsoft Foundry):
 
 ```python
 from azure.identity.aio import AzureCliCredential
@@ -111,9 +111,9 @@ agent = client.as_agent(
 
 ---
 
-## 4. 前 / 後 — 託管檔案搜尋 (向量存放區)
+## 4. 遷移前 / 遷移後 — 託管檔案搜尋 (向量儲存區)
 
-<strong>移轉前</strong> (`employee-search-agent.py`):
+<strong>遷移前</strong> (`employee-search-agent.py`):
 
 ```python
 from agent_framework import ChatAgent, HostedFileSearchTool, HostedVectorStoreContent
@@ -129,7 +129,7 @@ agent = ChatAgent(
 )
 ```
 
-<strong>移轉後</strong>:
+<strong>遷移後</strong>:
 
 ```python
 from agent_framework.foundry import FoundryChatClient
@@ -145,32 +145,32 @@ agent = client.as_agent(
 
 ## 5. 已棄用的非同步模式
 
-<strong>移轉前</strong> (`learning-recommendation-agent.py`):
+<strong>遷移前</strong> (`learning-recommendation-agent.py`):
 
 ```python
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` 已棄用。請優先使用託管式 `client.get_mcp_tool(...)`
-(無須手動連線)；若必須使用用戶端端的 `MCPStreamableHTTPTool`，請將其包裝在
-中 `asyncio.run(...)` 或 `async with` 內容中。
+`asyncio.get_event_loop()` 已棄用。建議改用託管 `client.get_mcp_tool(...)`
+(（無須手動連線）)，或者若必須使用用戶端端的 `MCPStreamableHTTPTool`，請將其包裝
+於 `asyncio.run(...)` 或 `async with` 內容中。
 
 ---
 
-## 6. 移轉當時的進階介面
+## 6. 遷移當時的進階介面
 
 | 功能 | 匯入項目 |
 |-----------|--------|
 | **Microsoft Toolbox** | `client.get_toolbox("<name>")`, `from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
-| **Foundry 記憶體** | `from agent_framework.foundry import FoundryMemoryProvider` |
+| **Foundry Memory** | `from agent_framework.foundry import FoundryMemoryProvider` |
 | **可觀測性 / 評估** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
 | **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
 | <strong>託管代理程式執行階段</strong> | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **注意.** 以上程式碼片段已針對 2026 年 7 月的套件驗證匯入項目與簽章。
+> **注意.** 上述程式碼片段已針對 2026 年 7 月的套件完成匯入與簽章驗證。
 > 端對端執行還需要 Microsoft Foundry 專案、已部署的聊天
-> 模型，以及 (用於檔案搜尋的) 已填入資料的向量存放區。
+> 模型，以及 (用於檔案搜尋的) 已填入資料的向量儲存區。
 
 ---
 

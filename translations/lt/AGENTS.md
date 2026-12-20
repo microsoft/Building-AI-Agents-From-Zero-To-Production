@@ -31,25 +31,25 @@ lesson-14-memory-and-skills/      Long-term memory and reusable skills (preview)
 
 ## Aukso taisyklės
 
-1. **Niekada neįtraukite paslapčių į Git.** Tik `*.env.example` failai įtraukiami į versijų kontrolę; tikrieji `.env` failai ignoruojami Git.
-   Niekada nerašykite galinių taškų, raktų, prieigos žetonų ar prisijungimo eilučių pavyzdžiuose ar dokumentuose.
+1. **Niekada neįkelkite paslapčių į Git.** Tik `*.env.example` failai sekami; tikrieji `.env` failai yra
+   ignoruojami Git. Pavyzdžiuose ar dokumentacijoje nerašykite tiesiogiai galinių taškų, raktų, prieigos žetonų ar prisijungimo eilučių.
 2. **Nelieskite `translations/` arba `translated_images/`.** Juos automatiškai sugeneruoja
-   vertimo „GitHub Action“. Niekada jų neredaguokite rankiniu būdu; šaltinio pakeitimus atlikite tik aukščiausio lygio pamokų
-   failuose.
-3. **Nenaudokite pasenusių modelių.** Naudokite **`gpt-5.1`** pokalbių/vertinimui, o **`gpt-5-codex`** kodavimui.
-   Prašome **ne** įtraukti `gpt-4o`, `gpt-4.1`, taip pat nenaudokite jokių nebenaudojamų modelių ir nesinaudokite *GitHub Models*
-   (kurių veikimas nutrauktas 2026 m. liepos 30 d.) — visi modeliai teikiami per Microsoft Foundry. Modelių naudojimas nutraukiamas pagal
-   [„Learn“ paskelbtą tvarkaraštį](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule):
-   2026 m. gruodžio 10 d. duomenimis, `gpt-5-codex` nustos veikti 2027 m. kovo 17 d., o `gpt-5.1` — 2027 m. liepos 13 d. Savaitinis
-   `check_model_lifecycle.py` paleidimas įspėja prieš 180 dienų ir nepavyksta likus 60 dienų. Kai taip nutinka, įdiekite
-   pakaitinį modelį, pakeiskite numatytąsias reikšmes, `.env.example` failus, `azure.yaml` taip pat dokumentus, ir prieš sujungdami pakeitimus pakartokite
-   pamokų veikiančios versijos patikras.
-4. **Naudokite dabartinę SDK sąsają.** Pavyzdžiuose naudojami Agent Framework komponentų paketai, kurių versijos faile nurodytos `requirements.txt`
-   kartu su `FoundryChatClient` ir **Responses API**. Negrąžinkite senesnių
+   vertimo GitHub Action. Niekada neredaguokite jų rankiniu būdu; keiskite tik aukščiausio lygio pamokų
+   failus.
+3. **Nenaudokite pasenusių modelių.** Naudokite **`gpt-5.1`** pokalbių/vertinimui ir **`gpt-5-codex`** kodavimui.
+   Jokiu **būdu ne** įtraukite `gpt-4o`, `gpt-4.1`, taip pat nenaudokite jokių nebenaudojamų modelių ir nenaudokite *GitHub Models*
+   (kurios veikla nutraukta 2026 m. liepos 30 d.) — visi modeliai teikiami per Microsoft Foundry. Modelių teikimas nutraukiamas pagal
+   [Learn paskelbtą tvarkaraštį](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule):
+   2026 m. gruodžio 10 d. duomenimis, `gpt-5-codex` nebebus teikiamas nuo 2027 m. kovo 17 d., o `gpt-5.1` — nuo 2027 m. liepos 13 d. Kas savaitę vykdomas
+   `check_model_lifecycle.py` vykdymas įspėja prieš 180 dienų ir nepavyksta, kai lieka 60 dienų. Kai taip nutinka, įdiekite
+   pakaitinį modelį, pakeiskite numatytąsias reikšmes, `.env.example` failus `azure.yaml` ir dokumentaciją kartu, o prieš sujungdami pakeitimus pakartokite
+   gyvąsias pamokų patikras.
+4. **Naudokite dabartinę SDK sąsają.** Pavyzdžiuose naudojami Agent Framework komponentų paketai, kurių versijos nurodytos faile `requirements.txt`
+   su `FoundryChatClient` ir **Responses API**. Negrąžinkite senesnių
    `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` šablonų.
 5. **Vartokite aktualią terminiją**: *Microsoft Foundry* (ne „Azure AI Foundry“), *Microsoft Agent
    Framework*, *Hosted Agents*, *Capability Hosts*, *Microsoft Toolbox*, *MCP / Hosted MCP*, *A2A*,
-   *jūsų pačių AKS klasteryje priglobtas agentas (BYO AKS, peržiūros versija)*.
+   *jūsų AKS klasteryje talpinamas agentas (BYO AKS, peržiūros versija)*.
 
 ## Diegimas
 
@@ -75,10 +75,10 @@ komandos ir prievado. Kadangi pavyzdžiai kreipiasi į gyvus Foundry galutinius 
 
 ## Pakeitimų tikrinimas
 
-Naudokite [README pateiktas tikrinimo komandas](./README.md#validate-the-samples).
-Paleiskite kiekvieną Python kontraktų testų rinkinį jam skirtoje aplinkoje `requirements.txt`.
+Naudokite [README faile pateiktas validavimo komandas](./README.md#validate-the-samples).
+Paleiskite kiekvieną Python kontraktų rinkinį jam skirtoje aplinkoje `requirements.txt`.
 
-- **Statinis patikrinimas (turi būti sėkmingai atliktas prieš patvirtinant pakeitimus):** sukompiliuoti baitiniu kodu kiekvieną pavyzdį.
+- **Statinis patikrinimas (turi būti sėkmingas prieš commit):** baitų kompiliavimu patikrinkite kiekvieną pavyzdį.
   ```bash
   python -m py_compile $(git ls-files '*.py')
   ```
@@ -86,34 +86,34 @@ Paleiskite kiekvieną Python kontraktų testų rinkinį jam skirtoje aplinkoje `
   ```powershell
   git ls-files '*.py' | ForEach-Object { python -m py_compile $_ }
   ```
-- **Markdown nuorodos:** CI tikrina visą šaltinio Markdown naudodama lychee. Vietines nuorodas tikrinkite neprisijungę
-  ir viešąsias nuorodas naudodami `.github/lychee.toml`.
-- **Neprisijungus vykdomi sutarties testai:** `tests/test_repository_contracts.py` sukelia komponavimo nesėkmę, kai azd
-  `azure.yaml` nurodo neegzistuojantį projektą, įvesties tašką arba Dockerfile, nuskaito kintamąjį, kurio neaprašo nei README, nei
-  `.env.example` dokumentacija
-  pasenusius modelius, pasenusius klientus, GitHub Models galinius taškus ir tikrus identifikatorius ar slaptus duomenis. Pranešimuose
-  nurodomas failas ir taisyklė, bet niekada neatskleidžiama atitikusi reikšmė.
-- **azd apibrėžtys ir dokumentuotos komandos:** Ši `manifests` CI užduotis įdiegia azd plėtinius, nurodytus
-  faile `.github/azd-extensions.txt`paleidžia `azd ai agent doctor --local-only` kiekvienam `azure.yaml` jo
-  randa, ir paleidžia `python .github/scripts/check_azd_docs.py`kuris tikrina Markdown pavyzdžius ir
-  GitHub Actions `run:` blokus, ieškodamas `azd` komandų, papildomų komandų ir vėliavėlių, kurių nėra įdiegtoje
-  CLI. Pull requestuose naudojamos užfiksuotos azd ir
+- **Markdown nuorodos:** CI tikrina visus šaltinio Markdown failus naudodama lychee. Vietines inkarines nuorodas tikrinkite neprisijungę
+  o viešąsias nuorodas – naudodami `.github/lychee.toml`.
+- **Neprisijungus vykdomi kontraktų testai:** `tests/test_repository_contracts.py` sustabdo kūrimo procesą, kai azd
+  `azure.yaml` nurodo į neegzistuojantį projektą, įvesties tašką ar Dockerfile, nuskaito kintamąjį, kurio README arba
+  `.env.example` dokumentuose nėra, arba kai testų rinkinio nėra CI matricoje. Taip pat ji ieško šaltinio failuose
+  pasenusių modelių, senųjų klientų, GitHub Models galinių punktų ir veikiančių identifikatorių ar slaptų duomenų. Jos
+  pranešimuose nurodomas failas ir taisyklė, bet niekada – aptikta reikšmė.
+- **azd apibrėžtys ir dokumentuotos komandos:** CI užduotis `manifests` įdiegia azd plėtinius, išvardytus
+  faile `.github/azd-extensions.txt`ir vykdo `azd ai agent doctor --local-only` su kiekvienu `azure.yaml` kurį
+  randa, ir vykdo `python .github/scripts/check_azd_docs.py`, kuri tikrina Markdown pavyzdžiuose ir
+  GitHub Actions `run:` blokuose esančias `azd` komandas, subkomandas ir vėliavas, kurių nėra įdiegtoje
+  CLI. Pull request'uose naudojamos fiksuotos azd ir
   plėtinių versijos; pagal savaitinį tvarkaraštį taip pat naudojamas naujausias leidimas (`azd ext install
-  microsoft.foundry`)todėl pakeitimas iš ankstesnės versijos aptinkamas dar prieš pasiekiant besimokančiuosius. Prieš kodo bloką esančioje eilutėje įrašykite
-  `docs-check: skip` kad būtų leista pateikti sąmoningai naudojamą pasenusios komandos pavyzdį.
+  microsoft.foundry`), todėl ankstesnės versijos pakeitimas pastebimas dar prieš jam pasiekiant besimokančiuosius. Įrašykite
+  `docs-check: skip` eilutėje prieš kodo bloką, kad būtų galima netikrinti tyčinio pasenusios komandos pavyzdžio.
   Vietoje įdiekite tuos pačius plėtinius, tada paleiskite scenarijų iš saugyklos šakninio katalogo.
-- **Modelio gyvavimo ciklas:** pagal savaitinį tvarkaraštį ir paleidžiant rankiniu būdu (nevykdomas pull requestuose, nes nuskaito
-  Microsoft Learn), `python .github/scripts/check_model_lifecycle.py` suranda visus šaltiniuose naudojamus modelių pavadinimus
-  ir palygina juos su Learn numatytu pašalinimo tvarkaraščiu. Apie pašalinimą įspėjama prieš 180 dienų, o patikra nepavyksta likus
-  60 dienų arba modeliui jau pašalinus. Kursui draudžiami modeliai ignoruojami.
-- **Dūmų testas:** `.github/workflows/smoke-test-hosted-agent.yml` gali iškviesti esamą priglobtą
-  numatytosios užklausos arba valdomos testavimo aplinkos diegimą (`workflow_dispatch` naudodamas `main`OIDC).
-  PR patikroms nereikia Azure kredencialų ar diegimų. AKS prieglobos pamoka
-  (8-oji pamoka) apimama tik neprisijungus: vienetų testais ir `azd ai agent doctor --local-only`.
+- **Modelio gyvavimo ciklas:** pagal savaitinį tvarkaraštį ir paleidus rankiniu būdu (nevykdomas pull request'uose, nes nuskaito
+  Microsoft Learn), `python .github/scripts/check_model_lifecycle.py` suranda kiekvieną modelio pavadinimą, naudojamą
+  šaltinio failuose, ir palygina jį su Learn modelių pašalinimo tvarkaraščiu. Įspėja likus 180 dienų iki pašalinimo, o patikra nepraeina likus
+  60 dienų iki pašalinimo arba kai modelis jau pašalintas. Kurso draudžiami modeliai ignoruojami.
+- **Dūmų testas:** `.github/workflows/smoke-test-hosted-agent.yml` gali iškviesti esamą talpinamą,
+  numatytąjį promptą arba valdomą harness diegimą (`workflow_dispatch` naudojant `main`, OIDC).
+  PR patikroms nereikia Azure kredencialų ar diegimų. AKS talpinimo pamoka
+  (8 pamoka) tikrinama tik neprisijungus: vienetų testais ir `azd ai agent doctor --local-only`.
 
-CI automatiškai aptinka `.py` failus ir `azure.yaml` apibrėžimus, todėl nauji pavyzdžiai įtraukiami nekeičiant
-darbo eigos. Naujam testų rinkiniui (vienas `tests/` aplankas šalia `requirements.txt`) reikia vieno įrašo
-`python-samples` matricoje; kontrakto testas nepraeina, kol įrašas neįtrauktas. Neįtraukite kodo, kuris neišlaiko
+CI automatiškai aptinka `.py` failus ir `azure.yaml` apibrėžtis, todėl nauji pavyzdžiai įtraukiami nekeičiant
+darbo eigos. Naujas testų rinkinys (vienas `tests/` aplankas šalia `requirements.txt`) turi turėti vieną įrašą
+`python-samples` matricoje; sutarties testas nepraeina, kol jis neįtrauktas. Neįtraukite į versijų valdymą kodo, kuris nepraeina
 `py_compile`.
 
 ## Commit'o konvencijos
@@ -129,12 +129,12 @@ darbo eigos. Naujam testų rinkiniui (vienas `tests/` aplankas šalia `requireme
 
 | Pakeitimas | Vieta |
 |--------|----------|
-| Kurso pasakojimas / pamokos tekstas | `lesson-*/README.md` (tik šaltinyje — niekada `translations/`) |
-| Vykdomas kodas | `lesson-*/**.py`, `setup_vector_store.py` |
-| Priklausomybės | `requirements.txt` failai (versijas palikite fiksuotas). Dependabot atidaro grupuotus savaitinius atnaujinimus; sujunkite juos tik tada, kai kurso tikrinimo darbo eiga sėkmingai baigiasi |
+| Kurso tekstas / pamokos tekstas | `lesson-*/README.md` (tik šaltinyje – niekada `translations/`) |
+| Paleidžiamas kodas | `lesson-*/**.py`, `setup_vector_store.py` |
+| Priklausomybės | `requirements.txt` failai (versijas palikti fiksuotas). Dependabot kas savaitę atidaro sugrupuotus naujinimus; sujunkite juos tik tada, kai kurso validavimo darbo eiga sėkmingai įvykdoma |
 | Aplinkos kintamųjų dokumentacija | `.env.example`, pamokos lygmens `.env.example` |
-| CI / statinis patikros barjeras | `.github/workflows/` |
-| Kurso įgūdžiai AI asistentams | `.github/skills/` |
+| CI / statinis patikros etapas | `.github/workflows/` |
+| Kurso įgūdžiai DI asistentams | `.github/skills/` |
 
 ---
 

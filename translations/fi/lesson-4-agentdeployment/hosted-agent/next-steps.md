@@ -1,15 +1,15 @@
 # Käyttöönoton jälkeen
 
-Varmista, että agenttiversiosi on **aktiivinen** Foundry-portaalissa ennen kuin käynnistät
+Tarkista, että agenttisi versio on **aktiivinen** Foundry-portaalissa ennen kuin käynnistät
 [Oppitunnin 4 ChatKit-taustajärjestelmän](../README.md#3-start-the-chatkit-backend). Version luominen käynnistää
-käyttöönoton; erillistä `start` komentoa.
+resurssien valmistelun; erillistä `start` -komentoa.
 
-Suositeltu `azd` polku ottaa koodin käyttöön **olemassa olevaan** projektiin. Valinnaiset `infra/`
-Bicep-tiedostot luovat vain rekisterin ja resurssiryhmän; ne eivät **luo** Foundry-projektia, määritä rekisterin käyttöoikeuksia tai ota agenttikoodia käyttöön. Niitä ei käytetä
-työkalussa `azure.yaml`.
+Suositeltu `azd` polku ottaa koodin käyttöön **olemassa olevaan** projektiin. Valinnainen `infra/`
+Bicep-tiedostot luovat vain rekisterin ja resurssiryhmän; ne **eivät** luo Foundry
+projektia, määritä rekisterin käyttöoikeuksia eivätkä ota agenttikoodia käyttöön. Niitä ei käytetä `azure.yaml`.
 
-Kun olet valmis, poista koulutusagentin versiot ja kaikki luomasi kuvat. Poista resurssi
-ryhmä vain, jos se oli tarkoitettu yksinomaan tähän harjoitukseen. Älä poista jaettua Foundry-projektia, mallin
+Kun olet valmis, poista koulutusagentin versiot ja kaikki luomasi levykuvat. Poista resurssi-
+ryhmä vain, jos se oli varattu yksinomaan tätä harjoitusta varten. Älä poista jaettua Foundry-projektia, mallin
 käyttöönottoa tai työntekijöiden vektorivarastoa.
 
 ---

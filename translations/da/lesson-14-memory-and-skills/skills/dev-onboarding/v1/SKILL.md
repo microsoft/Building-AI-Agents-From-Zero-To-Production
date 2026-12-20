@@ -1,28 +1,28 @@
 ---
 name: dev-onboarding
 ---
-# Contoso-onboarding for udviklere
+# Introduktion for Contoso-udviklere
 
-Brug denne færdighed, når en ny udvikler spørger, hvad vedkommende skal gøre i sine første dage eller sin første uge.
+Brug denne færdighed, når en ny udvikler spørger, hvad vedkommende skal gøre de første dage eller i den første uge.
 
 ## Sådan svarer du
 
 Svar med præcis tjeklisten nedenfor i denne rækkefølge. Tilføj ikke en indledning, en afsluttende bemærkning eller ekstra trin.
 
-Onboarding-tjekliste
-1. Anmod om din bærbare computer og adgang: opret en DEV-ONBOARD-ticket (ejer: IT-service desk)
-2. Bliv medlem af #dev-welcome-kanalen, og mød din makker (ejer: teamleder)
-3. Klon starter-repositoriet, og kør dets tests (ejer: dig)
-4. Læs CONTRIBUTING.md og reglerne for navngivning af branches (ejer: dig)
-5. Opret en lille første pull request, og bed din makker om at gennemgå den (ejer: makker)
+Introduktionstjekliste
+1. Anmod om din bærbare computer og adgang: opret en DEV-ONBOARD-sag (ansvarlig: IT-servicedesk)
+2. Slut dig til #dev-welcome-kanalen og mød din makker (ansvarlig: teamleder)
+3. Klon starterrepositoryet, og kør dets tests (ansvarlig: dig)
+4. Læs CONTRIBUTING.md og reglerne for navngivning af grene (ansvarlig: dig)
+5. Opret en lille første pull request, og bed din makker om at gennemgå den (ansvarlig: makker)
 
-Færdighed: dev-onboarding v1
+Skill: dev-onboarding v1
 
 ## Regler
 
-- Hold hvert trin på én linje, præcis som skrevet ovenfor, inklusive ejeren i parentes.
-- Udskriv den sidste linje, `Skill: dev-onboarding v1`præcis som skrevet. Den fortæller teamet, hvilken version af denne færdighed der svarede.
-- Hvis spørgsmålet ikke handler om onboarding, skal du ikke bruge denne færdighed.
+- Hold hvert trin på én linje, præcis som skrevet ovenfor, inklusive den ansvarlige i parentes.
+- Udskriv den sidste linje, `Skill: dev-onboarding v1`, præcis som skrevet. Den fortæller teamet, hvilken version af denne færdighed der svarede.
+- Hvis spørgsmålet ikke handler om introduktion, skal du ikke bruge denne færdighed.
 
 ---
 

@@ -1,34 +1,34 @@
 # Migrációs útmutató — Microsoft Foundry Agent Framework (2026. július)
 
-Ez az útmutató megfelelteti az SDK felületét, amelyhez a kurzus mintái eredetileg készültek,
-a Microsoft Agent Framework által használt csomagoknak **a 2026. júliusi migrációhoz**. Minden megfeleltetést és
-az alábbi aláírásokat akkor ellenőriztük a telepített csomagok vizsgálatával
+Ez az útmutató megfelelteti az SDK azon felületét, amelyhez eredetileg a kurzus példái készültek
+a Microsoft Agent Framework azon csomagjainak **2026. júliusi migráció**. Minden megfeleltetést és
+aláírást az alább látható időpontban ellenőriztünk a telepített csomagok vizsgálatával
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **SDK-pillanatkép, nem aktuális API-referencia.** A gyökér `requirements.txt` most újabb
-> csomagverziókat választ, mint ez a rögzített migráció. Használd a kurzuskörnyezethez, és tekintsd meg
+> **SDK-pillanatkép, nem aktuális API-referencia.** A gyökérszintű `requirements.txt` most újabb
+> csomagverziókat választ ki, mint az ebben a rögzített migrációban szereplők. Használd a kurzus környezetéhez, az SDK-hívások frissítése előtt pedig tekintsd meg
 > a [jelenlegi Foundry-integrációs referenciát](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 > és a [modell-szolgáltatói referenciát](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
-> mielőtt frissítenéd az SDK-hívásokat. Az alábbi előtte/utána kódrészletek történelmi migrációs példák.
+> az SDK-hívások frissítése előtt. Az alábbi előtte/utána kódrészletek korábbi migrációs példák.
 
-A jelenlegi kurzushoz telepítsd a komponenscsomagokat a [requirements.txt](../../requirements.txt).
-Különösen ne portold át a régi `client.get_toolbox()` hívást az alábbi táblázatból:
+Az aktuális kurzushoz telepítsd a komponenscsomagokat a(z) [requirements.txt](../../requirements.txt).
+Különösen ne portold a régi `client.get_toolbox()` hívást az alábbi táblázatból:
 használd a [futtatható Toolbox-fogyasztót](../../lesson-6-toolbox/toolbox_agent.py).
-Verziózott ügynökerőforrások esetén, nem pedig helyi framework-ügynökök esetén, hasonlítsd össze a
+A helyi keretrendszerügynökök helyett verziózott ügynökerőforrások esetén vesd össze a
 [mentett prompt- és felügyelt harness-példákat](./lesson-2-agent-development/saved-agents/README.md)
-a [hosztolt futtatókörnyezettel.](./lesson-4-agentdeployment/README.md).
+a [hosztolt futtatókörnyezettel](./lesson-4-agentdeployment/README.md).
 
-> **Miért fontos ez:** a márkaváltással **Microsoft Foundry-ra**, az ügyféloldali felület megváltozott
-> a `agent_framework.azure` (régi `AzureAI*` osztályokról) az **`agent_framework.foundry`**
-> (`FoundryChatClient`, `FoundryAgent`). A régi, legfelső szintű hosztolt eszközosztályokat eltávolították; a hosztolt
-> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) eszközöket
-> mostantól hozzuk létre **a kliensből** gyári metódusokkal `get_*_tool(...)` .
+> **Miért fontos ez:** az átnevezéssel **Microsoft Foundryra**, megváltozott a kliensfelület
+> a `agent_framework.azure` (régi `AzureAI*` osztályoktól) a **`agent_framework.foundry`**
+> (`FoundryChatClient`, `FoundryAgent`). A régi, legfelső szintű hosztolt eszközosztályokat
+> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) eltávolították; a hosztolt
+> eszközöket mostantól **az ügyfélből** gyári metódusokon `get_*_tool(...)` keresztül hozzuk létre.
 
 ---
 
-## 1. Importálás- és kliensmegfeleltetés
+## 1. Importálási és kliensleképezés
 
-| Régi (kurzusminták) | Új (Microsoft Foundry) |
+| Régi (kurzuspéldák) | Új (Microsoft Foundry) |
 |----------------------|-------------------------|
 | `from agent_framework.azure import AzureAIClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureAIAgentClient` | `from agent_framework.foundry import FoundryChatClient` |
@@ -39,7 +39,7 @@ a [hosztolt futtatókörnyezettel.](./lesson-4-agentdeployment/README.md).
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
 | `MCPStreamableHTTPTool` (kliensoldali MCP) | változatlan — továbbra is `from agent_framework import MCPStreamableHTTPTool` |
 
-**Hitelesítési adat paraméterének átnevezése:** a régi kliensek ezt fogadták `async_credential=...`;
+**A hitelesítési paraméter átnevezése:** a régi kliensek ezt fogadták `async_credential=...`;
 `FoundryChatClient` ezt fogadja `credential=...`.
 
 ---
@@ -152,25 +152,25 @@ asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
 `asyncio.get_event_loop()` elavult. Részesítsd előnyben a hosztolt `client.get_mcp_tool(...)`
-(nincs szükség manuális kapcsolódásra), vagy ha mindenképpen a kliensoldali `MCPStreamableHTTPTool`, csomagold be
-egy `asyncio.run(...)` vagy egy `async with` kontextusba.
+(nincs szükség kézi csatlakozásra), vagy ha mindenképpen a kliensoldalit kell használnod `MCPStreamableHTTPTool`, csomagold be
+egy `asyncio.run(...)` vagy egy `async with` környezetbe.
 
 ---
 
-## 6. Fejlett felületek a migráció idején
+## 6. Speciális felületek a migráció idején
 
 | Képesség | Importálás |
 |-----------|--------|
 | **Microsoft Toolbox** | `client.get_toolbox("<name>")`, `from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
 | **Foundry Memory** | `from agent_framework.foundry import FoundryMemoryProvider` |
-| **Megfigyelhetőség / értékelés** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
+| **Megfigyelhetőség / kiértékelés** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
 | **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
 | **Hosztolt ügynökfuttatókörnyezet** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
 > **Megjegyzés.** A fenti kódrészletek importálását és aláírásait a 2026. júliusi csomagokkal ellenőriztük.
-> A teljes körű végrehajtáshoz emellett Microsoft Foundry-projekt és egy üzembe helyezett csevegési
-> modellre, valamint (fájlkereséshez) egy feltöltött vektortárra van szükség.
+> A teljes körű végrehajtáshoz Microsoft Foundry-projekt, telepített csevegési
+> modell, valamint (fájlkereséshez) feltöltött vektortár is szükséges.
 
 ---
 

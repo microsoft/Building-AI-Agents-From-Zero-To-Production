@@ -1,32 +1,32 @@
-# मायग्रेशन मार्गदर्शक — Microsoft Foundry Agent Framework (जुलै २०२६)
+# स्थलांतर मार्गदर्शक — Microsoft Foundry Agent Framework (जुलै २०२६)
 
-हा मार्गदर्शक अभ्यासक्रमातील नमुने मूळतः ज्या SDK इंटरफेसच्या आधारे लिहिले होते, त्याचे मॅपिंग करतो
-जुलै २०२६च्या मायग्रेशनसाठी वापरल्या जाणाऱ्या Microsoft Agent Framework पॅकेजेसवर **जुलै २०२६चे मायग्रेशन**. खालील प्रत्येक मॅपिंग आणि
-स्वाक्षरीची त्या वेळी इन्स्टॉल केलेल्या पॅकेजेसची तपासणी करून पडताळणी केली होती
+हा मार्गदर्शक अभ्यासक्रमातील नमुने मूलतः ज्या SDK इंटरफेससाठी लिहिले होते, त्याचे मॅपिंग करतो
+जुलै २०२६ च्या स्थलांतरासाठी वापरल्या जाणाऱ्या Microsoft Agent Framework पॅकेजेसशी **स्थलांतर**. प्रत्येक मॅपिंग आणि
+खालील सिग्नेचरची त्या वेळी स्थापित पॅकेजेसची तपासणी करून पडताळणी केली होती
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **SDK स्नॅपशॉट; सध्याचा API संदर्भ नाही.** रूट `requirements.txt` आता अधिक नवीन
-> या नोंदवलेल्या मायग्रेशनपेक्षा पॅकेज आवृत्त्या निवडतो. अभ्यासक्रमाच्या वातावरणासाठी याचा वापर करा आणि सल्ल्यासाठी पाहा
-> हा [सध्याचा Foundry एकत्रीकरण संदर्भ](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> **SDK स्नॅपशॉट, सध्याचा API संदर्भ नव्हे.** रूट `requirements.txt` आता अधिक नवीन आवृत्त्यांची निवड करतो
+> पॅकेजेस. अभ्यासक्रमाच्या वातावरणासाठी याचा वापर करा आणि
+> SDK कॉल अद्ययावत करण्यापूर्वी [सध्याचा Foundry इंटिग्रेशन संदर्भ](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 > आणि [मॉडेल-प्रदाता संदर्भ](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
-> SDK कॉल अपडेट करण्यापूर्वी. खालील आधीचे/आणि नंतरचे स्निपेट्स ही ऐतिहासिक मायग्रेशन उदाहरणे आहेत.
+> पहा. खालील आधीचे/नंतरचे स्निपेट्स ही ऐतिहासिक स्थलांतराची उदाहरणे आहेत.
 
-सध्याच्या अभ्यासक्रमासाठी, घटक पॅकेजेस इन्स्टॉल करा [requirements.txt](../../requirements.txt).
-विशेषतः, खालील तक्त्यातील जुना `client.get_toolbox()` कॉल पोर्ट करू नका:
-याऐवजी वापरा [चालवता येणारा Toolbox consumer](../../lesson-6-toolbox/toolbox_agent.py).
-स्थानिक framework agents ऐवजी आवृत्ती-नियंत्रित agent resources साठी, यांची तुलना करा
-[जतन केलेल्या prompt आणि व्यवस्थापित harness ची उदाहरणे](./lesson-2-agent-development/saved-agents/README.md)
+सध्याच्या अभ्यासक्रमासाठी, घटक पॅकेजेस येथे स्थापित करा: [requirements.txt](../../requirements.txt).
+विशेषतः, खालील तक्त्यातील जुना `client.get_toolbox()` कॉल नव्या स्वरूपात आणू नका:
+याऐवजी [चालवता येणारा Toolbox ग्राहक](../../lesson-6-toolbox/toolbox_agent.py).
+स्थानिक फ्रेमवर्क एजंटऐवजी आवृत्तीनुसार व्यवस्थापित एजंट संसाधनांसाठी, यांची तुलना करा:
+[जतन केलेले prompt आणि व्यवस्थापित harness उदाहरणे](./lesson-2-agent-development/saved-agents/README.md)
 यांच्याशी [होस्ट केलेले runtime](./lesson-4-agentdeployment/README.md).
 
-> **हे महत्त्वाचे का आहे:** नाव बदलून **Microsoft Foundry**, क्लायंट इंटरफेस बदलला
-> यापासून `agent_framework.azure` (जुन्या `AzureAI*` वर्गांपासून) याकडे **`agent_framework.foundry`**
-> (`FoundryChatClient`, `FoundryAgent`). जुन्या टॉप-लेव्हल hosted-tool वर्गांना
+> **हे महत्त्वाचे का आहे:** नावबदलामुळे **Microsoft Foundry**, क्लायंटचा इंटरफेस बदलला
+> पासून `agent_framework.azure` (जुन्या `AzureAI*` वर्गांकडे) कडे **`agent_framework.foundry`**
+> (`FoundryChatClient`, `FoundryAgent`). जुन्या उच्च-स्तरीय होस्टेड-टूल वर्गांना
 > (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) काढून टाकण्यात आले; होस्ट केलेली
-> साधने आता तयार केली जातात **क्लायंटकडून** याद्वारे `get_*_tool(...)` फॅक्टरी पद्धती.
+> टूल्स आता तयार केली जातात **क्लायंटकडून** द्वारे `get_*_tool(...)` फॅक्टरी पद्धती.
 
 ---
 
-## १. इम्पोर्ट आणि क्लायंट मॅपिंग
+## 1. इम्पोर्ट आणि क्लायंट मॅपिंग
 
 | जुने (अभ्यासक्रमातील नमुने) | नवे (Microsoft Foundry) |
 |----------------------|-------------------------|
@@ -40,11 +40,11 @@
 | `MCPStreamableHTTPTool` (क्लायंट-साइड MCP) | अपरिवर्तित — अजूनही `from agent_framework import MCPStreamableHTTPTool` |
 
 **क्रेडेन्शियल पॅरामीटरचे नाव बदलले:** जुन्या क्लायंटमध्ये होते `async_credential=...`;
-`FoundryChatClient` यात आहे `credential=...`.
+`FoundryChatClient` मध्ये आहे `credential=...`.
 
 ---
 
-## २. पडताळलेल्या स्वाक्षऱ्या
+## 2. पडताळलेले सिग्नेचर
 
 ```python
 FoundryChatClient(
@@ -70,7 +70,7 @@ client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observabi
 
 ---
 
-## ३. आधीचे / आणि नंतरचे — hosted MCP tool असलेला एकच agent
+## 3. आधीचे / नंतरचे — होस्टेड MCP टूल असलेला एक एजंट
 
 **आधी** (`azure-learning-agent.py`):
 
@@ -111,7 +111,7 @@ agent = client.as_agent(
 
 ---
 
-## ४. आधीचे / आणि नंतरचे — होस्ट केलेला file search (vector store)
+## 4. आधीचे / नंतरचे — होस्टेड फाइल शोध (व्हेक्टर स्टोअर)
 
 **आधी** (`employee-search-agent.py`):
 
@@ -143,7 +143,7 @@ agent = client.as_agent(
 
 ---
 
-## ५. नापसंत async पद्धत
+## 5. कालबाह्य async पद्धत
 
 **आधी** (`learning-recommendation-agent.py`):
 
@@ -151,26 +151,26 @@ agent = client.as_agent(
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` नापसंत केले आहे. होस्ट केलेले वापरणे पसंत करा `client.get_mcp_tool(...)`
-(मॅन्युअल कनेक्शन नाही), किंवा क्लायंट-साइड वापरणे भाग असल्यास `MCPStreamableHTTPTool`, त्याला यामध्ये गुंडाळा
-यामध्ये `asyncio.run(...)` किंवा `async with` कॉन्टेक्स्ट.
+`asyncio.get_event_loop()` कालबाह्य आहे. होस्ट केलेले वापरण्यास प्राधान्य द्या `client.get_mcp_tool(...)`
+(मॅन्युअल कनेक्ट न करता), किंवा क्लायंट-साइड वापरणे आवश्यक असल्यास `MCPStreamableHTTPTool`, ते गुंडाळा
+मध्ये `asyncio.run(...)` किंवा एखाद्या `async with` कॉन्टेक्स्टमध्ये.
 
 ---
 
-## ६. मायग्रेशनच्या वेळी उपलब्ध प्रगत इंटरफेस
+## 6. स्थलांतराच्या वेळी उपलब्ध असलेले प्रगत इंटरफेस
 
 | क्षमता | इम्पोर्ट |
 |-----------|--------|
 | **Microsoft Toolbox** | `client.get_toolbox("<name>")`, `from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
 | **Foundry Memory** | `from agent_framework.foundry import FoundryMemoryProvider` |
-| **ऑब्झर्व्हेबिलिटी / मूल्यमापन** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
+| **निरीक्षणक्षमता / मूल्यमापन** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
 | **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
-| **होस्ट केलेले agent runtime** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
+| **होस्टेड-एजंट रनटाइम** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **टीप.** वरील जुलै २०२६च्या पॅकेजेससाठी या स्निपेट्सचे इम्पोर्ट आणि स्वाक्षरी पडताळले होते.
-> सुरुवातीपासून शेवटपर्यंत कार्यान्वित करण्यासाठी Microsoft Foundry प्रोजेक्ट, तैनात केलेले chat
-> मॉडेल आणि (file search साठी) भरलेला vector store आवश्यक आहे.
+> **टीप.** वरील स्निपेट्सची जुलै २०२६ मधील पॅकेजेसच्या आधारे इम्पोर्ट आणि सिग्नेचर स्तरावर पडताळणी केली होती.
+> एंड-टू-एंड अंमलबजावणीसाठी Microsoft Foundry प्रोजेक्ट, तैनात केलेले चॅट
+> मॉडेल आणि (फाइल शोधासाठी) भरलेले व्हेक्टर स्टोअर आवश्यक आहे.
 
 ---
 

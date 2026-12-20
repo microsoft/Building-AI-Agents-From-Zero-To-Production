@@ -3,26 +3,26 @@ name: dev-onboarding
 ---
 # Contoson kehittäjien perehdytys
 
-Käytä tätä taitoa, kun uusi kehittäjä kysyy, mitä hänen pitäisi tehdä ensimmäisinä päivinään tai ensimmäisellä viikollaan.
+Käytä tätä ohjetta, kun uusi kehittäjä kysyy, mitä hänen pitäisi tehdä ensimmäisinä päivinään tai ensimmäisen viikon aikana.
 
-## Näin vastaat
+## Vastaaminen
 
 Vastaa täsmälleen alla olevalla tarkistuslistalla tässä järjestyksessä. Älä lisää johdantoa, loppuhuomautusta tai ylimääräisiä vaiheita.
 
 Perehdytyksen tarkistuslista
-1. Pyydä kannettava tietokone ja käyttöoikeudet: avaa DEV-ONBOARD-tiketti (vastuuhenkilö: IT-palvelupiste)
-2. Liity #dev-welcome-kanavaan ja tutustu työpariisi (vastuuhenkilö: tiiminvetäjä)
-3. Kloonaa aloitusrepositorio ja suorita sen testit (vastuuhenkilö: sinä)
-4. Lue CONTRIBUTING.md ja haarojen nimeämissäännöt (vastuuhenkilö: sinä)
-5. Avaa pieni ensimmäinen pull request ja pyydä työpariasi tarkistamaan se (vastuuhenkilö: työpari)
+1. Pyydä kannettava tietokone ja käyttöoikeudet: avaa DEV-ONBOARD-pyyntö (omistaja: IT-palvelupiste)
+2. Liity #dev-welcome-kanavaan ja tapaa perehdytyskaverisi (omistaja: tiiminvetäjä)
+3. Kloonaa aloitusrepositorio ja suorita sen testit (omistaja: sinä)
+4. Lue CONTRIBUTING.md ja haarojen nimeämissäännöt (omistaja: sinä)
+5. Avaa ensimmäinen pieni pull request ja pyydä perehdytyskaveriasi tarkistamaan se (omistaja: perehdytyskaveri)
 
-Taito: dev-onboarding v1
+Skill: dev-onboarding v1
 
 ## Säännöt
 
-- Pidä kukin vaihe yhdellä rivillä täsmälleen yllä esitetyssä muodossa, myös omistaja sulkeissa.
-- Tulosta viimeinen rivi, `Skill: dev-onboarding v1`, täsmälleen sellaisena kuin se on kirjoitettu. Se kertoo tiimille, mikä tämän taidon versio vastasi.
-- Jos kysymys ei koske perehdytystä, älä käytä tätä taitoa.
+- Pidä kukin vaihe yhdellä rivillä täsmälleen yllä esitetyssä muodossa, mukaan lukien hakasulkeissa oleva omistaja.
+- Tulosta viimeinen rivi, `Skill: dev-onboarding v1`, täsmälleen sellaisenaan. Se kertoo tiimille, mikä tämän ohjeen versio vastasi.
+- Jos kysymys ei koske perehdytystä, älä käytä tätä ohjetta.
 
 ---
 

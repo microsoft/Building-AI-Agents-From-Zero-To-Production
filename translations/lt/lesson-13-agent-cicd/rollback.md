@@ -1,20 +1,20 @@
-# Prieglobos agento versijos grąžinimas
+# Grąžinti priglobtą agentą į ankstesnę versiją
 
-Prieglobos agento versija yra nekintama, o versijų numeriai niekada nenaudojami pakartotinai. Todėl grąžinimas yra **maršruto pakeitimas**: nukreipiant agento galinį punktą į paskutinę veikiančią versiją. Niekas neatkuriama ir neįdiegiama iš naujo, o netinkama versija lieka pasiekiama diagnostikai.
+Priglobto agento versija yra nekintama, o versijų numeriai niekada nenaudojami pakartotinai. Todėl grąžinimas yra **maršruto pakeitimas**: nukreipti agento galinį punktą į paskutinę veikusią versiją. Niekas neatkuriama ir neįdiegiama iš naujo, o netinkama versija lieka pasiekiama diagnostikai.
 
-> **Būsena:** patikrinta 2026 m. gruodžio 10 d. su azd 1.40.2 ir `azure.ai.agents` plėtiniu 1.3.1. Dalis Learn gairių apie prieglobos agentų CI/CD pažymėta kaip **(peržiūros versija)**, todėl komandos ir išvestis gali keistis. Ši instrukcija yra [13 pamokos dalis](README.md).
+> **Būsena:** patikrinta 2026 m. gruodžio 10 d. naudojant azd 1.40.2 ir `azure.ai.agents` plėtinį 1.3.1. Dalis Learn gairių apie priglobtų agentų CI/CD pažymėta kaip **(peržiūros)**, todėl komandos ir išvestis gali keistis. Ši instrukcija yra [13 pamoka](README.md).
 
 ## Prieš pradedant
 
-Jums reikia trijų dalykų:
+Jums reikės trijų dalykų:
 
-- Agent **pavadinimo** (paslaugos `name` pavadinimas `azure.yaml`) ir **paslaugos pavadinimas** (raktas po `services:`). Pamokoje abiem atvejais naudojami `dev-onboarding` . Komandoms reikia paslaugos pavadinimo. Jei nurodysite agento pavadinimą, azd sustos su `azd ai agent` klaida `no azure.ai.agent service named '<agent-name>' found in azure.yaml` . Toliau pateiktuose užklausų URL naudojamas agento pavadinimas.
-- Paskutinės veikiančios **versijos numeris**. Nepavykusio vykdymo darbų suvestinėje jis nurodytas kaip `Previous version`. Jį taip pat galite rasti Foundry portale.
-- azd aplinka etape, kurį taisote, sukurta naudojant `azd env new` arba pasirinkta naudojant `azd env select <environment>`, ir prisijungimo prie projekto kredencialai.
+- Agento **pavadinimas** (paslaugos `name` laukas faile `azure.yaml`) ir **paslaugos** (raktas po `services:`). Pamokoje jie yra `dev-onboarding` abiem atvejais. `azd ai agent` komandos priima paslaugos pavadinimą. azd sustoja ir pateikia `no azure.ai.agent service named '<agent-name>' found in azure.yaml` klaidą, jei nurodote agento pavadinimą, kuris skiriasi nuo paslaugos pavadinimo. Toliau pateiktuose užklausų URL naudojamas agento pavadinimas.
+- Paskutinis **veikusios versijos numeris**. Nesėkmingo paleidimo darbo suvestinėje jis nurodytas kaip `Previous version`. Jį taip pat galite rasti Foundry portale.
+- azd aplinka etapui, kurį taisote, sukurta naudojant `azd env new` arba pasirinkta naudojant `azd env select <environment>`, ir prisijungimo duomenys projektui.
 
 ## 1. Prisekite galinį punktą prie veikiančios versijos
 
-Galinio punkto atsakas pateikiamas iš naujausios versijos, nebent nurodyta versijos parinktis. Pridėkite parinktį prie paslaugos faile `azure.yaml`. Naudokite konkretų versijos numerį, vieną taisyklę ir 100 procentų srauto. azd neišplečia `${VAR}` nuorodų šiame bloke.
+Galinis punktas pateikia naujausią versiją, nebent versijos parinkiklis nurodo kitaip. Pridėkite parinkiklį prie paslaugos faile `azure.yaml`. Naudokite konkretų versijos numerį, vieną taisyklę ir 100 procentų srauto. azd neišplečia `${VAR}` nuorodų šiame bloke.
 
 ```yaml
 services:
@@ -27,23 +27,23 @@ services:
             trafficPercentage: 100
 ```
 
-Pritaikykite pakeitimą. Nauja versija nebus sukurta:
+Pritaikykite tai. Nauja versija nebus sukurta:
 
 ```bash
 azd ai agent endpoint update dev-onboarding --force --no-prompt
 ```
 
-Diegimo grandinės veiksmas **Grąžinti ankstesnę versiją** atlieka tą patį automatiškai, jei po iškėlimo nepavyksta vėlesnis veiksmas, ir pateikia įspėjimą. Šis veiksmas tik atkuria ankstesnę versiją. Kandidatinės versijos jis niekada neištrina.
+Vykdymo srauto **Grąžinti ankstesnę versiją** veiksmas daro tą patį automatiškai, jei kuris nors veiksmas po pakėlimo nepavyksta, ir pateikia įspėjimą. Šis veiksmas tik atkuria ankstesnę versiją. Jis niekada neištrina kandidato.
 
-## 2. Patikrinkite, kokią versiją pateikia galinis punktas
+## 2. Patikrinkite, ką pateikia galinis punktas
 
-Dar kartą patikrinkite parinktį. Išvestyje turi būti rodoma viena taisyklė, skirta veikiančiai versijai, ir 100 procentų srauto:
+Perskaitykite parinkiklį. Išvestyje turi būti parodyta viena taisyklė, skirta veikiančiai versijai, su 100 procentų srauto:
 
 ```bash
 azd ai agent endpoint show dev-onboarding -o json
 ```
 
-Tada patvirtinkite tikra užklausa. Siųskite vieną užklausą **be** seanso, nes prie versijos pririštas seansas lieka toje versijoje, kol veikia jo skaičiavimo ištekliai. Atsakyme nurodoma atsakiusi versija `agent_reference.version`:
+Tada patvirtinkite tikra užklausa. Siųskite vieną **be** sesijos, nes sesija, prisegta prie versijos, lieka joje, kol veikia jos skaičiavimo ištekliai. Atsakyme nurodoma atsakiusi versija `agent_reference.version`:
 
 **bash**
 
@@ -66,46 +66,46 @@ $reply = Invoke-RestMethod -Method Post -Uri $uri -Headers @{ Authorization = "B
 $reply.agent_reference.version
 ```
 
-Galiausiai taip pat pakartokite dūmų testų atvejus, kaip tai daro diegimo grandinė ([2 pamokos veiksmas](README.md#step-2-replay-the-smoke-cases)). Juose nenurodoma versija, todėl jie tikrina maršrutą, kurį naudoja jūsų klientai.
+Galiausiai pakartokite dūmų testų atvejus taip pat, kaip tai daro vykdymo srautas ([2 pamokos žingsnis](README.md#step-2-replay-the-smoke-cases)). Juose nenurodoma versija, todėl tikrinamas maršrutas, kurį naudoja jūsų klientai.
 
 ## 3. Supraskite, kas vis dar naudoja netinkamą versiją
 
-- **Naujos užklausos** nukreipiamos pagal galinį punktą, todėl sėkmingai pritaikius naujinimą jos pasiekia veikiančią versiją.
-- **Prie versijos pririšti seansai** ir toliau veikia joje. Pasibaigus neveiklumo skirtajam laikui (pagal numatytuosius nustatymus – 15 minučių) toks seansas tęsiamas naudojant galinio punkto versiją.
+- **Naujos užklausos** nukreipiamos pagal galinį punktą, todėl atnaujinimui pavykus pasiekia veikiančią versiją.
+- **Sesijos, prisegtos prie versijos** toliau joje veikia. Pasibaigus neveiklumo skirtajam laikui (pagal numatytuosius nustatymus – 15 minučių) tokia sesija tęsiama naudojant galinio punkto versiją.
 
-## 4. Ištaisykite problemą visam laikui
+## 4. Ištaisykite visam laikui
 
-Pakartotinis pririšimas – tik laikinas sprendimas. Nustatę priežastį, pateikite pataisą per diegimo grandinę:
+Prisegimas prie kitos versijos yra laikinas sprendimas. Išsiaiškinę priežastį, pateikite pataisą per vykdymo srautą:
 
-1. Atšaukite arba ištaisykite pakeitimą šakoje `main`. Tada diegimo grandinė įdiegia **naują** versiją, pririša gamybinę aplinką prie tuo metu veikiančios versijos, atlieka kandidatinės versijos dūmų testus ir, gavusi patvirtinimą, ją iškelia.
-2. Pakartotinai nevykdykite senesnio įrašo darbo eigos. Pirmasis jos veiksmas tyčia sustabdomas, kai `main` yra naujesnis įrašas, todėl pasenęs vykdymas niekada negali perrašyti naujesnio leidimo.
-3. Įrašykite versijos numerį ir priežastį leidimo įraše (prašyme įtraukti pakeitimus arba užduotyje). Rankinis pririšimas iš naujo neišsaugomas git, nes diegimo grandinė redaguoja `azure.yaml` tik vykdyklės kopijoje.
+1. Atšaukite arba pataisykite pakeitimą šakoje `main`. Tada vykdymo srautas įdiegia **naują** versiją, prisega gamybinę aplinką prie tuo metu veikiančios versijos, atlieka kandidato dūmų testus ir, gavęs patvirtinimą, jį išleidžia.
+2. Pakartotinai nepaleiskite senesnio įrašo darbo eigos. Pirmasis jos veiksmas tyčia sustoja, kai `main` yra naujesnis įrašas, todėl pasenęs paleidimas niekada negali perrašyti naujesnio leidimo.
+3. Įrašykite versijos numerį ir priežastį leidimo įraše (prašyme įtraukti pakeitimus arba užduotyje). Rankinis prisegimas prie kitos versijos neįrašomas į git, nes vykdymo srautas redaguoja `azure.yaml` tik vykdytojo kopijoje.
 
 ## Netinkamą versiją ištrinkite tik kaip valymo veiksmą
 
-Versijos ištrynimas nėra grąžinimas, nes jis nepakeičia galinio punkto pateikiamos versijos. Kai galinis punktas saugiai pririštas prie reikiamos versijos ir nebereikia kitos versijos, ištrinkite tik ją:
+Versijos ištrynimas nėra grąžinimas į ankstesnę, nes tai nekeičia, ką pateikia galinis punktas. Kai galinis punktas saugiai prisegtas prie reikiamos versijos ir versijos nebereikia, ištrinkite tik tą versiją:
 
 ```bash
 azd ai agent delete dev-onboarding --version 4 --force --no-prompt
 ```
 
-Be `--version`, komanda ištrina visą agentą ir visas jo versijas. `--force` užbaigia aktyvius seansus ir reikalingas kaip sutikimas, kai vykdote su `--no-prompt`.
+Be `--version`, komanda ištrina visą agentą ir visas jo versijas. `--force` užbaigia aktyvias sesijas ir yra būtinas sutikimas, kai vykdote su `--no-prompt`.
 
-## Kai maršrutas nepasikeičia
+## Kai maršrutas nesikeičia
 
 | Požymis | Tikėtina priežastis | Ką daryti |
 | --- | --- | --- |
-| `endpoint update` prašo patvirtinti pakeitimą | azd prašo sutikimo dėl nesuderinamo pakeitimo. `--force` praleidžia patvirtinimą. | Perskaitykite pranešimą, tada perduokite `--force` , jei pakeitimas yra tas, kurį ketinate atlikti. |
-| `endpoint show` vis dar pateikia netinkamą versiją | Taisyklė nebuvo išsaugota faile `azure.yaml` , kurį perskaitė azd. | Patikrinkite, ar esate agento aplanke ir ar sutampa paslaugos pavadinimas, tada atnaujinkite dar kartą. |
-| Užklausos vis dar pateikiamos iš netinkamos versijos | Skambinantysis naudoja seansą, pririštą prie tos versijos. | Pradėkite naują seansą arba palaukite, kol baigsis neveiklumo skirtasis laikas. |
-| `azd ai agent show` nepavyksta | Jis nuskaito reikšmes, kurias `azd deploy` įrašo į azd aplinką, o šioje aplinkoje jų dar nėra. | Naudokite `azd ai agent endpoint show`. Tai veikia ir naujoje aplinkoje. |
-| Diegimo grandinė neatkūrė versijos | Klaida įvyko prieš iškėlimą, todėl gamybinė aplinka nebuvo pakeista. | Nieko daryti nereikia. Kad įsitikintumėte, patikrinkite galinį punktą. |
+| `endpoint update` prašo patvirtinti pakeitimą | azd prašo sutikimo su atgalinio suderinamumo neatitinkančiu pakeitimu. `--force` praleidžia patvirtinimą. | Perskaitykite pranešimą, tada nurodykite `--force` jei tai pakeitimas, kurį ketinate atlikti. |
+| `endpoint show` vis dar pateikia netinkamą versiją | Taisyklė nebuvo įrašyta į `azure.yaml` kurį nuskaityti nurodė azd. | Patikrinkite, ar esate agento aplanke ir ar sutampa paslaugos pavadinimas, tada atnaujinkite dar kartą. |
+| Užklausos vis dar gaunamos iš netinkamos versijos | Skambinantysis naudoja sesiją, prisegtą prie tos versijos. | Pradėkite naują sesiją arba palaukite, kol baigsis neveiklumo skirtasis laikas. |
+| `azd ai agent show` nepavyksta | Jis nuskaito reikšmes, kurias `azd deploy` įrašo į azd aplinką, o šioje aplinkoje jų dar nėra. | Naudokite `azd ai agent endpoint show`. Tai veikia naujai sukurtoje aplinkoje. |
+| Vykdymo srautas neatkūrė versijos | Nesėkmė įvyko prieš pakėlimą, todėl gamybinė aplinka nebuvo perjungta. | Nieko daryti nereikia. Kad įsitikintumėte, patikrinkite galinį punktą. |
 
 ## Taip pat žr.
 
-- [13 pamoka: agentų pateikimas naudojant CI/CD](README.md)
-- [Prieglobos agentų valdymas](https://learn.microsoft.com/azure/foundry/agents/how-to/manage-hosted-agent)
-- [Prieglobos agentų iškėlimas į gamybinę aplinką naudojant Azure Developer CLI](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent-production)
+- [13 pamoka: agentų išleidimas naudojant CI/CD](README.md)
+- [Priglobtų agentų valdymas](https://learn.microsoft.com/azure/foundry/agents/how-to/manage-hosted-agent)
+- [Priglobtų agentų perkėlimas į gamybinę aplinką naudojant Azure Developer CLI](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent-production)
 
 ---
 

@@ -1,17 +1,17 @@
 # Támogatás
 
-## Hogyan lehet hibákat bejelenteni és segítséget kapni  
+## Hogyan küldhet be hibajegyeket és kaphat segítséget
 
-Ez a projekt a GitHub Issues szolgáltatást használja a hibák és funkciókérések nyomon követésére. Kérjük, keressen rá a meglévő
-hibajegyekre, mielőtt új hibajegyet küldene be, hogy elkerülje az ismétlődéseket. Új hibajegyek esetén jelentse be a hibát vagy
-funkciókérését új hibajegyként.
+A projekt a GitHub Issues szolgáltatást használja a hibák és funkciókérések nyomon követésére. Kérjük, keressen rá a meglévő
+hibajegyekre, mielőtt újat küldene be, hogy elkerülje az ismétlődéseket. Új hibajegy esetén jelentse a hibát vagy
+a funkciókérést új hibajegyként.
 
-Tanulással kapcsolatos kérdések esetén lásd [Segítség kérése](./README.md#getting-help).
-Minta hibájának jelentésekor add meg a leckét, a parancsot, a csomagverziókat és a kitakart
-hibaüzenetet. Ne tegyél közzé `.env` fájlokat, tokeneket vagy hitelesítő adatokat. A biztonsági problémákat jelentsd
-a [biztonsági szabályzat](./SECURITY.md)alapján, ne nyilvános hibajegyként.
+Tanulási kérdések esetén tekintse meg a [Segítség kérése](./README.md#getting-help).
+Hibás mintapélda jelentésekor adja meg a leckét, a parancsot, a csomagverziókat és a kitakart
+hibaüzenetet. Ne tegyen közzé `.env` fájlokat, tokeneket vagy hitelesítő adatokat. A biztonsági problémák jelentéséhez használja
+a [biztonsági szabályzatot](./SECURITY.md), ne pedig nyilvános hibajegyet.
 
-## Microsoft támogatási irányelvek  
+## A Microsoft támogatási szabályzata
 
 A kurzus támogatása a fent felsorolt forrásokra korlátozódik.
 

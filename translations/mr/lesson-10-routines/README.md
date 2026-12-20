@@ -1,74 +1,74 @@
-# धडा 10: routines वापरून एजंटना ठरलेल्या वेळेवर किंवा एखादी घटना घडल्यावर चालवा (पूर्वावलोकन)
+# धडा 10&#58; रूटीन किंवा इव्हेंटनुसार एजंट चालवा (पूर्वावलोकन)
 
-> **पूर्वावलोकन.** Routines आणि `azd ai routine` extension पूर्वावलोकनात आहेत आणि त्यात बदल होऊ शकतात. हा धडा 10 डिसेंबर 2026 रोजी Microsoft Learn आणि लाइव्ह सेवेशी पडताळला होता (`azure.ai.routines` 1.0.0, `azure-ai-projects` 2.11.0).
+> **पूर्वावलोकन.** रूटीन आणि `azd ai routine` extension पूर्वावलोकनात आहेत आणि बदलू शकतात&#46; हा धडा 10 डिसेंबर 2026 रोजी Microsoft Learn आणि लाइव्ह सेवेशी पडताळला होता (`azure.ai.routines` 1.0.0, `azure-ai-projects` 2.11.0).
 
-आतापर्यंत तुम्ही प्रत्येक एजंट रन स्वतः सुरू केला. एक **रूटीन** ट्रिगर सक्रिय झाल्यावर Microsoft Foundry ला तुमच्यासाठी एजंट सुरू करण्यास सांगते: ठरावीक वेळी, cron वेळापत्रकानुसार किंवा एखादी घटना आल्यावर. या धड्यात तुम्ही एक छोटा “standup digest” एजंट तयार कराल, तो एकदाच चालणाऱ्या रूटीनमधून आणि cron रूटीनमधून चालवाल, रन तपासाल आणि सर्वकाही हटवाल.
+आतापर्यंत तुम्ही प्रत्येक एजंट रन स्वतः सुरू केला&#46; एक **रूटीन** ट्रिगर सक्रिय झाल्यावर Microsoft Foundry ला तुमच्यासाठी एजंट सुरू करण्यास सांगते&#58; ठरावीक वेळी, cron शेड्यूलनुसार किंवा इव्हेंट आल्यावर&#46; या धड्यात तुम्ही एक छोटा “स्टँडअप डाइजेस्ट” एजंट तयार कराल, तो एकदाच चालणाऱ्या रूटीनमधून आणि cron रूटीनमधून चालवाल, रन तपासाल आणि सर्व काही हटवाल&#46;
 
 ## काय पडताळले आहे
 
 | भाग | स्थिती |
 |------|--------|
-| ऑफलाइन चाचण्या (`tests/test_routines.py`): YAML schema, cron ची किमान मर्यादा, सहाय्यक लॉजिक, README मधील कमांड, कोणतेही identifiers नाहीत | स्थानिक पातळीवर पास; CI प्रत्येक pull request वर या चाचण्या चालवते |
-| Python SDK वापरून एजंट आणि routines तयार करणे; एकदाच चालणारे रूटीन आणि एक `*/5` cron रूटीन, दोन्ही सुरू झाले आणि पूर्ण झाले; `enable`, `disable`, `dispatch`, `list`, `delete` | 10 डिसेंबर 2026 रोजी लाइव्ह रन |
-| `azd ai routine create --file`, `show`, `delete` | लाइव्ह रनमध्ये `list` routines अस्तित्वात असतानाही “No routines found” परत आले; SDK वापरा `list` (पहा [समस्यानिवारण](#troubleshooting)) |
-| रूटीन रनसाठी एजंटचे उत्तर वाचणे | **पडताळलेले नाही.** रन रेकॉर्डमध्ये `response_id`मिळते, पण आमच्या चाचणीत Responses API मधून ते मिळवताना 404 परत आले |
-| इव्हेंट ट्रिगर्स (`github_issue`Teams `custom`) | **चालवले नाही.** यांसाठी GitHub किंवा Teams कनेक्शन आवश्यक आहे; त्यांचे वर्णन फक्त Learn वरून घेतले आहे |
-| `azd ai routine update`आणि `create` यासह `--trigger/--at/--time-zone` फ्लॅग्ज | **लाइव्ह चालवले नाही** |
+| ऑफलाइन चाचण्या (`tests/test_routines.py`)&#58; YAML स्कीमा, cron ची किमान मर्यादा, हेल्पर लॉजिक, README कमांड्स, कोणतेही आयडेंटिफायर नाहीत | स्थानिक पातळीवर उत्तीर्ण; प्रत्येक pull request वर CI या चाचण्या चालवते |
+| Python SDK वापरून एजंट आणि रूटीन तयार करणे; एकदाच चालणारे रूटीन आणि `*/5` cron रूटीन प्रत्येकी सक्रिय झाले आणि पूर्ण झाले; `enable`, `disable`, `dispatch`, `list`, `delete` | 10 डिसेंबर 2026 रोजी लाइव्ह चालवले |
+| `azd ai routine create --file`, `show`, `delete` | लाइव्ह रन&#46; `list` रूटीन अस्तित्वात असतानाही “No routines found” परत केले; SDK वापरा `list` (पहा [समस्या निवारण](#troubleshooting)) |
+| रूटीन रनसाठी एजंटचे उत्तर वाचणे | **पडताळलेले नाही.** रन रेकॉर्डमध्ये `response_id`, पण आमच्या चाचणीत Responses API मधून ते मिळवताना 404 आले |
+| इव्हेंट ट्रिगर्स (`github_issue`, Teams `custom`) | **चालवलेले नाही.** त्यांना GitHub किंवा Teams कनेक्शन आवश्यक आहे; त्यांचे वर्णन फक्त Learn वरून केले आहे |
+| `azd ai routine update`, आणि `create` सह `--trigger/--at/--time-zone` फ्लॅग्स | **लाइव्ह चालवलेले नाही** |
 
-## अध्ययन उद्दिष्टे
+## अध्ययनाची उद्दिष्टे
 
-- रूटीन म्हणजे काय आणि काय नाही, हे स्पष्ट करा.
-- ट्रिगर निवडा (एकदाच चालणारा, आवर्ती, इव्हेंट) आणि त्याच्या मर्यादांचे पालन करा.
-- YAML फाइल म्हणून रूटीन लिहा किंवा कमांड लाइन अथवा Python मधून तयार करा.
-- रन इतिहास वाचा, रूटीनला विराम द्या आणि **ते हटवा** म्हणजे टोकन्स खर्च होणे थांबेल.
+- रूटीन म्हणजे काय आणि काय नाही ते स्पष्ट करा&#46;
+- ट्रिगर निवडा (एकदाच चालणारा, आवर्ती, इव्हेंट) आणि त्याच्या मर्यादांचे पालन करा&#46;
+- रूटीन YAML फाइल म्हणून लिहा किंवा कमांड लाइन अथवा Python मधून तयार करा&#46;
+- रन इतिहास वाचा, रूटीन थांबवा आणि **ते हटवा** म्हणजे टोकन्सचा खर्च थांबेल&#46;
 
 ## पूर्वतयारी
 
-- धडे 1–2 (प्रॉम्प्ट एजंट) आणि होस्ट केलेल्या वापरासाठी, [धडा 4](../lesson-4-agentdeployment/README.md) आणि [धडा 5](../lesson-5-hosted-agents-production/README.md).
-- Microsoft Foundry प्रोजेक्ट, ज्यामध्ये `gpt-5.1` डिप्लॉयमेंट असेल आणि तो [समर्थित प्रदेशात असेल](https://learn.microsoft.com/azure/foundry/agents/how-to/use-routines) (UK West, Switzerland West, Japan West, UAE North किंवा Norway East नाही).
-- प्रोजेक्टवर **Foundry User** भूमिका (किंवा त्याहून उच्च) पातळीची भूमिका.
-- Python 3.12+, Azure CLI (`az login`) आणि Azure Developer CLI (`azd`) routines extension सह: `azd ext install azure.ai.routines`.
+- धडे 1&#45;2 (प्रॉम्प्ट एजंट) आणि, होस्ट केलेल्या परिस्थितीसाठी, [धडा 4](../lesson-4-agentdeployment/README.md) आणि [धडा 5](../lesson-5-hosted-agents-production/README.md).
+- Microsoft Foundry प्रोजेक्ट आणि `gpt-5.1` डिप्लॉयमेंट, एका [समर्थित प्रदेशात](https://learn.microsoft.com/azure/foundry/agents/how-to/use-routines) (UK West, Switzerland West, Japan West, UAE North किंवा Norway East नव्हे).
+- प्रोजेक्टवरील **Foundry User** भूमिका (किंवा त्याहून उच्च) &#46;
+- Python 3&#46;12&#43;, Azure CLI (`az login`) आणि Azure Developer CLI (`azd`) routines extension सह&#58; `azd ext install azure.ai.routines`.
 
-> **खर्च.** तुम्ही रूटीन हटवेपर्यंत ते वारंवार सुरू होत राहते आणि प्रत्येक वेळी मॉडेल चालते. तुम्ही तयार केलेले प्रत्येक रूटीन हटवा. तुमच्या मनात सर्वप्रथम [साफसफाई](#clean-up) हा विभाग यायला हवा, शेवटी नव्हे.
+> **खर्च.** तुम्ही रूटीन हटवेपर्यंत ते सक्रिय होत राहते आणि प्रत्येक सक्रियतेत मॉडेल चालते&#46; तुम्ही तयार केलेले प्रत्येक रूटीन हटवा&#46; &#42;&#42;स्वच्छता&#42;&#42; [स्वच्छता](#clean-up) विभाग शेवटी नव्हे, तर सुरुवातीपासूनच लक्षात ठेवा&#46;
 
-## 1. रूटीन म्हणजे काय
+## 1&#46; रूटीन म्हणजे काय
 
-रूटीन म्हणजे साठवलेला एक नियम: **एक ट्रिगर** आणि **एक कृती**. ट्रिगर सक्रिय झाल्यावर Foundry तुम्ही साठवलेल्या इनपुटसह एजंटला कॉल करते. रूटीन म्हणजे हे नाही:
+रूटीन हा साठवलेला नियम आहे&#58; **एक ट्रिगर** आणि **एक कृती**. ट्रिगर सक्रिय झाल्यावर Foundry तुम्ही साठवलेल्या इनपुटसह तुमच्या एजंटला कॉल करते&#46; रूटीन म्हणजे हे नाही&#58;
 
 | हे नाही | का |
 |-----------|-----|
-| एक [A2A](../lesson-7-multi-agent-a2a/README.md) कॉल | A2A मध्ये तुम्ही वाट पाहत असताना एक एजंट दुसऱ्या एजंटला कॉल करतो. रूटीनमध्ये कॉल करणारा कोणी नसतो: नंतर प्लॅटफॉर्म कॉल करतो. |
-| तुमच्या मशीनवरील CI जॉब किंवा cron | तुमचा लॅपटॉप बंद असतानाही, एजंटची ओळख वापरून ते Foundry मध्ये चालते. |
-| होस्ट केलेल्या एजंटचे स्वतःचे लूप | होस्ट केलेला एजंट कॉल केल्यावर तुमचा कोड चालवतो. रूटीन ठरवते *कधी* त्याला कॉल करायचे. फक्त होस्ट केलेल्या एजंटसाठी असलेले reminder tool एजंटला स्वतःसाठी वेळापत्रक ठरवू देते. |
+| एक [A2A](../lesson-7-multi-agent-a2a/README.md) कॉल | A2A म्हणजे तुम्ही वाट पाहत असताना एका एजंटने दुसऱ्याला कॉल करणे&#46; रूटीनमध्ये कॉलर नसतो&#58; प्लॅटफॉर्म नंतर कॉलर बनतो&#46; |
+| तुमच्या मशीनवरील CI जॉब किंवा cron | तुमचा लॅपटॉप बंद असतानाही ते एजंटच्या ओळखीसह Foundry मध्ये चालते&#46; |
+| होस्ट केलेल्या एजंटचे स्वतःचे लूप | होस्ट केलेला एजंट कॉल केल्यावर तुमचा कोड चालवतो&#46; रूटीन ठरवते *केव्हा* त्याला कॉल करायचे&#46; फक्त होस्ट केलेल्या एजंटसाठीचे reminder tool एजंटला स्वतःचे वेळापत्रक ठरवू देते&#46; |
 
 ### ट्रिगर्स
 
-| ट्रिगर `type` | सक्रिय होतो | मर्यादा |
+| ट्रिगर `type` | केव्हा सक्रिय होते | मर्यादा |
 |----------------|-------|--------|
-| `schedule` | 5-फील्ड cron expression वर | रनदरम्यान किमान 5 मिनिटांचे अंतर (सेवा नाकारते `*/2 * * * *`); `time_zone` आवश्यक (IANA किंवा Windows नाव) |
+| `schedule` | 5&#45;फील्ड cron एक्सप्रेशनवर | रनमध्ये किमान 5 मिनिटांचे अंतर (सेवा नाकारते `*/2 * * * *`); `time_zone` आवश्यक (IANA किंवा Windows नाव) |
 | `timer` | ISO 8601 वेळेनुसार एकदा, UTC ऑफसेटसह | एकदाच; पुन्हा चालत नाही |
-| `github_issue` | एखादा issue उघडल्यावर किंवा बंद केल्यावर | GitHub कनेक्शन, owner, repository आणि `issue_event` |
-| `custom` (Teams) | नवीन channel संदेश आल्यावर | Teams कनेक्शन आणि channel तपशील आवश्यक |
+| `github_issue` | इश्यू उघडल्यावर किंवा बंद केल्यावर | GitHub कनेक्शन, मालक, रिपॉझिटरी आणि `issue_event` |
+| `custom` (Teams) | नवीन चॅनेल संदेशावर | Teams कनेक्शन आणि चॅनेल तपशील आवश्यक |
 
 ### कृती, इनपुट आणि ओळख
 
-- कृती म्हणजे `invoke_agent_responses_api` (Responses protocol) किंवा `invoke_agent_invocations_api`. लक्ष्याचे नाव यांपैकी नेमके एक वापरून द्या: `agent_name` किंवा `agent_endpoint_id`. Prompt आणि hosted एजंट चालतात; workflow एजंट चालत नाहीत.
-- `input` एजंटला मिळणारा इनपुट आहे. इव्हेंट ट्रिगर्ससाठी इव्हेंट payload त्याची जागा घेतो.
-- मुळात रूटीन **एजंटची ओळख**. `authorization.identity: creator` वापरून चालते; पण रूटीन तयार करतानाच तुम्ही ते तुमच्या ओळखीने चालवण्यासाठी सेट करू शकता.
-- अयशस्वी dispatch पुन्हा प्रयत्न केले जातात (कमाल 5 प्रयत्न). एजंट endpoint ने 2xx स्थितीसह कॉल स्वीकारल्यावर रन पूर्ण म्हणून नोंदवला जातो; एजंटचे काम पूर्ण झाल्यावर नव्हे.
+- कृती म्हणजे `invoke_agent_responses_api` (Responses प्रोटोकॉल) किंवा `invoke_agent_invocations_api`&#46; लक्ष्याचे नाव यापैकी अगदी एक वापरून द्या `agent_name` किंवा `agent_endpoint_id`&#46; प्रॉम्प्ट आणि होस्ट केलेले एजंट चालतात; वर्कफ्लो एजंट चालत नाहीत&#46;
+- `input` हे एजंटला मिळते&#46; इव्हेंट ट्रिगर्ससाठी इव्हेंट पेलोड त्याची जागा घेतो&#46;
+- डीफॉल्टनुसार रूटीन **एजंटची ओळख**. `authorization.identity: creator` तुमच्या ओळखीने चालवते, पण रूटीन तयार करतानाच तुम्ही ते सेट करू शकता&#46;
+- अयशस्वी डिस्पॅच पुन्हा प्रयत्न केले जातात (जास्तीत जास्त 5 प्रयत्न)&#46; एजंट एंडपॉइंटने 2xx स्थितीसह कॉल स्वीकारल्यावर रन पूर्ण म्हणून नोंदवला जातो; एजंटने त्याचे काम पूर्ण केल्यावर नव्हे&#46;
 
 ### YAML फाइल की कमांड लाइन?
 
-| वापरा | केव्हा |
+| वापरा | कधी |
 |-----|------|
-| YAML फाइल (`--file`किंवा `manage_routines.py create FILE`) | पुनरावलोकन करता येते, पुन्हा वापरता येते, source control मध्ये ठेवता येते |
-| फ्लॅग्ज (`azd ai routine create --trigger ...`) | जलद प्रयोग |
+| YAML फाइल (`--file`, किंवा `manage_routines.py create FILE`) | पुनरावलोकन करता येते, पुन्हा वापरता येते, सोर्स कंट्रोलमध्ये ठेवता येते |
+| फ्लॅग्स (`azd ai routine create --trigger ...`) | एक झटपट प्रयोग |
 
-**टूलनुसार फील्डची नावे वेगळी असतात.** मधील फाइल्स [`routines/`](../../../lesson-10-routines/routines) camelCase नावे वापरतात `azd` अपेक्षित आहे (`cronExpression`, `timeZone`, `agentName`). `azd` नाकारले गेले snake_case मध्ये `--file` आमच्या चाचणीत snake_case. REST API आणि Python SDK वापरतात snake_case (`cron_expression`), त्यामुळे `manage_routines.py` तुमच्यासाठी रूपांतर करते.
+**फील्डची नावे टूलनुसार वेगळी असतात.** येथील फाइल्स [`routines/`](../../../lesson-10-routines/routines) camelCase नावे वापरतात `azd` अपेक्षित आहे (`cronExpression`, `timeZone`, `agentName`). `azd` नाकारले snake_case मध्ये `--file` आमच्या चाचणीत&#46; REST API आणि Python SDK वापरतात snake_case (`cron_expression`), त्यामुळे `manage_routines.py` तुमच्यासाठी रूपांतरित करते&#46;
 
-## 2. लक्ष्य एजंट तयार करा
+## 2&#46; लक्ष्य एजंट तयार करा
 
-नमुना एजंटमध्ये फक्त सूचना आहेत: तो काही नोंदींचे तीन बुलेट असलेल्या standup digest मध्ये रूपांतर करतो. endpoint सेट करा, मग एजंट तयार करा.
+नमुना एजंटमध्ये फक्त सूचना आहेत&#58; तो काही नोंदींचे तीन बुलेटमधील स्टँडअप डाइजेस्टमध्ये रूपांतर करतो&#46; एंडपॉइंट सेट करा, मग एजंट तयार करा&#46;
 
 ```powershell
 cd lesson-10-routines
@@ -94,9 +94,9 @@ python standup_agent.py create
 python standup_agent.py ask
 ```
 
-## 3. न पाठवता रूटीनचे पूर्वावलोकन करा
+## 3&#46; न पाठवता रूटीनचे पूर्वावलोकन करा
 
-`--dry-run` फाइलची पडताळणी करते (cron ची किमान मर्यादा, time zone, एक ट्रिगर, एक agent फील्ड) आणि SDK body छापते. काहीही तयार होत नाही.
+`--dry-run` फाइलची पडताळणी करते (cron ची किमान मर्यादा, टाइम झोन, एक ट्रिगर, एक एजंट फील्ड) आणि SDK बॉडी दाखवते&#46; काहीही तयार होत नाही&#46;
 
 ```powershell
 python manage_routines.py create routines/weekday-digest.yaml --name standup-weekday --dry-run
@@ -106,9 +106,9 @@ python manage_routines.py create routines/weekday-digest.yaml --name standup-wee
 python manage_routines.py create routines/weekday-digest.yaml --name standup-weekday --dry-run
 ```
 
-## 4. आतापासून पाच मिनिटांनी एकदा चालवा
+## 4&#46; आतापासून पाच मिनिटांनी एकदा चालवा
 
-`--run-in-minutes` फाइलमधील placeholder तारीख UTC मधील “आतापासून N मिनिटांनी” या वेळेने बदलते.
+`--run-in-minutes` फाइलमधील प्लेसहोल्डर तारीख UTC मध्ये “आताची वेळ अधिक N मिनिटे” अशी बदलते&#46;
 
 ```powershell
 python manage_routines.py create routines/one-time-digest.yaml --name standup-once --run-in-minutes 5
@@ -122,9 +122,9 @@ python manage_routines.py show standup-once
 python manage_routines.py runs standup-once
 ```
 
-तयार केल्यानंतर लगेच, `runs` आधीच एक रन दाखवते, `Running` या टप्प्यात `queued`. वेळ झाल्यानंतर पुन्हा चालवा: ते `Finished` / `completed`होते, ज्यामध्ये `attempt_source` `timer_delivery`एक `response_id` आणि एक `task_id`असते. आमच्या चाचणीत रन ट्रिगर वेळेनंतर सुमारे एक सेकंदात संपला.
+तयार केल्यानंतर लगेच, `runs` आधीपासूनच एक रन दाखवते, `Running` या स्थितीत `queued`&#46; वेळ झाल्यानंतर पुन्हा तपासा&#58; ते `Finished` / `completed`होते, त्यात `attempt_source` `timer_delivery`, एक `response_id` आणि एक `task_id`असते&#46; आमच्या चाचणीत रन ट्रिगर वेळेनंतर सुमारे एक सेकंदात संपला&#46;
 
-मागणीनुसार रूटीन सुरू करा `dispatch`; इनपुट फक्त या रनसाठी लागू होतो:
+मागणीनुसार रूटीन सक्रिय करा `dispatch`; इनपुट फक्त या रनसाठी लागू होते&#58;
 
 ```powershell
 python manage_routines.py dispatch standup-once --input "Yesterday: tests. Today: docs. Blockers: none."
@@ -134,9 +134,9 @@ python manage_routines.py dispatch standup-once --input "Yesterday: tests. Today
 python manage_routines.py dispatch standup-once --input "Yesterday: tests. Today: docs. Blockers: none."
 ```
 
-## 5. वेळापत्रकानुसार चालवा, मग विराम द्या
+## 5&#46; शेड्यूलनुसार चालवा, मग थांबवा
 
-आठवड्याच्या दिवसांसाठीचे रूटीन तयार करा, त्याची यादी पहा, मग ते अक्षम आणि पुन्हा सक्षम करा. अक्षम केलेले रूटीन कधीही सुरू होत नाही.
+आठवड्याच्या दिवसांसाठीचे रूटीन तयार करा, त्याची यादी पाहा, मग ते बंद करून पुन्हा सुरू करा&#46; बंद केलेले रूटीन कधीही सक्रिय होत नाही&#46;
 
 ```powershell
 python manage_routines.py create routines/weekday-digest.yaml --name standup-weekday
@@ -152,11 +152,11 @@ python manage_routines.py disable standup-weekday
 python manage_routines.py enable standup-weekday
 ```
 
-या दोन `*.disabled.yaml` फाइल्समध्ये वापरून तयार केलेली routines दिसतात `enabled: false`: शुक्रवारचा आठवडाअखेरचा सारांश आणि `authorization.identity: creator`वापरणारे एक रूटीन. ती अक्षम स्थितीत तयार करा, त्यांची सामग्री वाचा `show`, आणि हेतू असेल तेव्हाच सक्षम करा.
+दोन `*.disabled.yaml` फाइल्समध्ये तयार केलेली रूटीन दिसतात `enabled: false`&#58; शुक्रवारचा सारांश आणि एक वापरणारे `authorization.identity: creator`&#46; ती बंद स्थितीत तयार करा, `show`ने वाचा आणि तुम्हाला खरोखर हवे असेल तेव्हाच सुरू करा&#46;
 
-## 6. तेच `azd`
+## 6&#46; हेच `azd`
 
-`azd` त्याच फाइल्स वाचते. या कमांडसाठी project endpoint आवश्यक आहे (`-p`, किंवा `azd ai project set`) आणि साइन-इन केलेले `az` सत्र. धीम्या मशीनवर Azure CLI टोकन कॅश होईपर्यंत पहिला कॉल साइन-इन त्रुटीसह अयशस्वी होऊ शकतो; `az account get-access-token` एकदा चालवा आणि पुन्हा प्रयत्न करा.
+`azd` त्याच फाइल्स वाचते&#46; कमांड्सना प्रोजेक्ट एंडपॉइंट आवश्यक आहे (`-p`, किंवा `azd ai project set`) आणि साइन&#45;इन केलेले `az` सेशन&#46; संथ मशीनवर Azure CLI टोकन कॅश होईपर्यंत पहिला कॉल साइन&#45;इन त्रुटीसह अयशस्वी होऊ शकतो; एकदा चालवा `az account get-access-token` आणि पुन्हा प्रयत्न करा&#46;
 
 ```powershell
 azd ai routine create standup-azd --file routines/friday-wrap-up.disabled.yaml
@@ -176,11 +176,11 @@ azd ai routine run list standup-azd --top 5
 azd ai routine dispatch standup-azd --input "Yesterday: demo. Today: retro. Blockers: none."
 ```
 
-फ्लॅग्ज जलद प्रयोगांसाठी आहेत, उदाहरणार्थ `azd ai routine create NAME --trigger recurring --cron "0 9 * * 1-5" --time-zone UTC --action agent-response --agent-name standup-digest --enabled=false`. ट्रिगर प्रकार, कृती प्रकार आणि dispatch ओळख फक्त तयार करतानाच सेट करता येतात; `update` उरलेल्या सेटिंग्ज बदलते. संपूर्ण यादीसाठी चालवा `azd ai routine create --help` .
+फ्लॅग्स झटपट प्रयोगांसाठी आहेत, उदाहरणार्थ `azd ai routine create NAME --trigger recurring --cron "0 9 * * 1-5" --time-zone UTC --action agent-response --agent-name standup-digest --enabled=false`&#46; ट्रिगर प्रकार, कृती प्रकार आणि डिस्पॅच ओळख फक्त तयार करतानाच सेट करता येते; `update` उरलेले बदलते&#46; पूर्ण यादीसाठी चालवा `azd ai routine create --help` &#46;
 
-## साफसफाई
+## स्वच्छता
 
-प्रथम **routines, मग एजंट**. मागे राहिलेले रूटीन अस्तित्वात नसलेल्या एजंटला कॉल करत राहते किंवा एजंट अस्तित्वात असल्यास टोकन्स खर्च करत राहते. कधीही तयार न झालेल्या नावांसाठी फक्त “not found” असा संदेश येतो.
+हटवा **आधी रूटीन, मग एजंट**. मागे ठेवलेले रूटीन अस्तित्वात नसलेल्या एजंटला कॉल करत राहते किंवा एजंट अस्तित्वात असल्यास टोकन्सचा खर्च करत राहते&#46; कधीही तयार न झालेल्या नावांसाठी फक्त “not found” असा संदेश दिसतो&#46;
 
 ```powershell
 python manage_routines.py delete standup-once
@@ -198,32 +198,32 @@ python manage_routines.py list
 python standup_agent.py delete
 ```
 
-`list` एजंट हटवण्यापूर्वी तुमचे काहीही दिसत नाही, हे दाखवायला हवे.
+`list` एजंट हटवण्यापूर्वी तुमची कोणतीही गोष्ट दिसू नये&#46;
 
 ## ऑफलाइन भागांची चाचणी करा
 
-repository च्या root मधून: `python -m unittest discover -v -s tests -p test_routines.py`. यासाठी Azure प्रवेशाची गरज नाही.
+रिपॉझिटरीच्या रूटमधून&#58; `python -m unittest discover -v -s tests -p test_routines.py`&#46; यासाठी Azure प्रवेशाची आवश्यकता नाही&#46;
 
-## समस्यानिवारण
+## समस्या निवारण
 
 | लक्षण | कारण आणि उपाय |
 |---------|---------------|
-| `must not run more frequently than once every 5 minutes` | Cron interval 5 मिनिटांपेक्षा कमी आहे. वापरा `*/5` किंवा त्यापेक्षा मोठा interval. |
-| `routine property "...cron_expression" is not supported; use "cronExpression"` | तुम्ही `azd` तयार करण्याच्या कमांडला एक snake_case फाइल दिली. camelCase वापरा किंवा ती तयार करण्यासाठी वापरा `manage_routines.py`. |
-| `azd` यासह अयशस्वी होते `AzureDeveloperCLICredential: exit status 1` | मंद `az` टोकन मिळवणे. चालवा `az account get-access-token` एकदा, मग पुन्हा प्रयत्न करा. |
-| `azd ai routine list` “No routines found” असे सांगते | सेवेत routines असतानाही आवृत्ती 1.0.0 मध्ये असे दिसले. वापरा `python manage_routines.py list`. |
-| एकदाच चालणारे रूटीन कधीही सुरू होत नाही | `at` भूतकाळातील वेळ आहे, UTC ऑफसेट नाही किंवा रूटीन अक्षम आहे. |
-| रनचे `response_id` | मिळवताना 404. आमच्या चाचणीत असे दिसले; रन रेकॉर्ड येथून वाचा `runs` त्याऐवजी. |
-| परवानगी त्रुटी | प्रोजेक्टवर Foundry User किंवा त्याहून उच्च भूमिका आवश्यक आहे. |
+| `must not run more frequently than once every 5 minutes` | Cron अंतर 5 मिनिटांपेक्षा कमी आहे&#46; वापरा `*/5` किंवा त्याहून अधिक&#46; |
+| `routine property "...cron_expression" is not supported; use "cronExpression"` | तुम्ही `azd` create कमांडला एक snake_case फाइल दिली&#46; camelCase वापरा किंवा याने तयार करा `manage_routines.py`. |
+| `azd` अयशस्वी होते `AzureDeveloperCLICredential: exit status 1` | संथ `az` टोकन मिळवणे&#46; एकदा चालवा `az account get-access-token` मग पुन्हा प्रयत्न करा&#46; |
+| `azd ai routine list` “No routines found” असे सांगते | सेवेकडे रूटीन असतानाही 1&#46;0&#46;0 मध्ये असे दिसले&#46; वापरा `python manage_routines.py list`. |
+| एकदाच चालणारे रूटीन कधीही सक्रिय होत नाही | `at` भूतकाळातील वेळ आहे, UTC ऑफसेट नाही किंवा रूटीन बंद आहे&#46; |
+| रनचे `response_id` | मिळवताना 404 `runs` आमच्या चाचणीत दिसले; त्याऐवजी येथून रन रेकॉर्ड वाचा&#46; |
+| परवानगी त्रुटी | तुम्हाला प्रोजेक्टवर Foundry User किंवा त्याहून उच्च भूमिका आवश्यक आहे&#46; |
 
 ## पुढील पायऱ्या
 
-- यामध्ये रूटीन रन, खर्च आणि अयशस्वी रनवर लक्ष ठेवा [धडा 12: उत्पादन निरीक्षण](../lesson-12-production-monitoring/README.md).
-- एजंट-टू-एजंट कॉलशी तुलना करा [धडा 7: A2A](../lesson-7-multi-agent-a2a/README.md).
+- रूटीन रन, खर्च आणि अयशस्वी रन यांचे निरीक्षण करा [धडा 12&#58; उत्पादन निरीक्षण](../lesson-12-production-monitoring/README.md).
+- एजंट&#45;टू&#45;एजंट कॉलशी तुलना करा [धडा 7&#58; A2A](../lesson-7-multi-agent-a2a/README.md).
 
 ## स्रोत
 
-- [routines वापरून एजंट चालवा (Microsoft Learn)](https://learn.microsoft.com/azure/foundry/agents/how-to/use-routines)
+- [रूटीन वापरून एजंट चालवा (Microsoft Learn)](https://learn.microsoft.com/azure/foundry/agents/how-to/use-routines)
 - [होस्ट केलेल्या एजंटसाठी Reminder tool (Microsoft Learn)](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/reminder-tool)
 
 ---

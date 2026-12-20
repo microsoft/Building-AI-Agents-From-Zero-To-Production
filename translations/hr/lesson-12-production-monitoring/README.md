@@ -1,39 +1,39 @@
-# Lekcija 12: Praćenje agenata u produkciji (praćenje, KQL, kontinuirano vrednovanje)
+# Lekcija 12: Praćenje agenata u produkciji (praćenje, KQL, kontinuirana evaluacija)
 
 > **Status:** provjereno 10. prosinca 2026. Praćenje na strani poslužitelja općenito je dostupno; praćenje na strani klijenta
-> praćenje, kontinuirano vrednovanje i upozorenja za vrednovanje su u **(pretpregledu)**. Koraci koji su izvršeni
-> u projektu Microsoft Foundry uživo navedeni su u odjeljku **Što je potvrđeno**.
+> praćenje, kontinuirana evaluacija i Evaluation Alerts dostupni su u **(pretpregledu)**. Koraci izvedeni
+> na aktivnom projektu Microsoft Foundry navedeni su u odjeljku **Što je provjereno**.
 
-[Lekcija 3](../lesson-3-agent-evals/README.md) naučila vas je vrednovati agenta prije pokretanja i
-upoznala s mogućnostima praćenja. Ova je lekcija posvećena razdoblju **nakon pokretanja**: saznat ćete što stvarni korisnici
-doživljavaju, koliko je to brzo i skupo te opada li kvaliteta, bez ručnog pregledavanja zapisnika.
+[Lekcija 3](../lesson-3-agent-evals/README.md) naučila vas je kako evaluirati agenta prije pokretanja i
+predstavila mogućnosti nadzora. Ova je lekcija posvećena razdoblju **nakon pokretanja**: saznat ćete što stvarni korisnici
+doživljavaju, koliko je to brzo i skupo te opada li kvaliteta, bez ručnog čitanja zapisnika.
 
 ## Što ćete naučiti
 
-- Povezati resurs **Application Insights** koji se temelji na radnom prostoru s projektom Foundry kako bi svako pokretanje agenta generiralo praćenja.
-- Dodati **praćenje na strani klijenta** (pretpregled) kako bi vaš kod i pokretanje agenta dijelili isti ID praćenja.
-- Postavljati upite telemetrijskim podacima pomoću jezika **KQL**: za nedavna pokretanja, percentile latencije, stopu pogrešaka, korištenje tokena i troškove.
-- Pridružiti **pravilo kontinuiranog vrednovanja** (pretpregled) kako bi se uzorak odgovora uživo automatski ocjenjivao, a zatim pregledati rezultate.
-- Znati što `azd ai agent monitor` radi (samo za hostirane agente) i koja je uloga upozorenja.
+- Povezati resurs **Application Insights** koji se temelji na radnom prostoru s projektom Foundry kako bi svako pokretanje agenta generiralo tragove.
+- Dodati **praćenje na strani klijenta** (pretpregled) kako bi vaš vlastiti kod i pokretanje agenta dijelili isti ID traga.
+- Upitati telemetriju pomoću jezika **KQL**: za nedavna pokretanja, percentile latencije, stopu pogrešaka, upotrebu tokena i troškove.
+- Pridružiti pravilo **kontinuirane evaluacije** (pretpregled) kako bi se uzorak odgovora uživo automatski ocjenjivao, a zatim pregledati rezultate.
+- Znati što `azd ai agent monitor` radi (samo za hostirane agente) i gdje se uklapaju upozorenja.
 
 ## Preduvjeti
 
 - Dovršene lekcije 1–3; projekt Microsoft Foundry s `gpt-5.1` implementacijom; `az login` dovršeno.
-- Python 3.12+ i `pip install -r requirements.txt` u korijenskom direktoriju spremišta te
+- Python 3.12+ i `pip install -r requirements.txt` u korijenu repozitorija te
   `pip install -r lesson-12-production-monitoring/requirements.txt`.
-- Dozvole za stvaranje resursa Application Insights i radnog prostora Log Analytics, **čitač Log Analytics**
-  za pokretanje upita te **korisnik Foundryja** za upravljani identitet projekta (potreban pravilima vrednovanja).
-- `cp lesson-12-production-monitoring/.env.example lesson-12-production-monitoring/.env` i popunite rezervirana mjesta.
+- Dozvole za stvaranje resursa Application Insights i radnog prostora Log Analytics, **Log Analytics Reader**
+  za njih da biste pokretali upite te **Foundry User** za upravljani identitet projekta (potreban za pravila evaluacije).
+- `cp lesson-12-production-monitoring/.env.example lesson-12-production-monitoring/.env` i popunjavanje rezerviranih mjesta.
 
-## 1. Povežite Application Insights s projektom
+## 1. Povezivanje Application Insightsa s projektom
 
 Stvorite radni prostor Log Analytics i resurs Application Insights koji se temelji na radnom prostoru, a zatim ih povežite:
-na portalu Foundry odaberite **Rad > Administracija** (ili **Sastavljanje > Agenti > Praćenja**) i **Poveži** resurs
-Application Insights. Praćenja na strani poslužitelja za agente s upitima i hostirane agente zatim se automatski prenose;
+na portalu Foundry odaberite **Operate > Admin** (ili **Build > Agents > Traces**) i **Connect** resurs
+Application Insights. Tragovi na strani poslužitelja za agente s promptovima i hostirane agente zatim se automatski šalju;
 ne morate dodavati kod.
 
-Portal to obavlja jednim klikom. Da biste to skriptirali, stvorite resurse pomoću `az`, a zatim dodajte vezu projekta
-kategorije `AppInsights` (veza je podređeni resurs projekta u ARM-u):
+Portal to obavlja jednim klikom. Da biste to skriptirali, stvorite resurse pomoću `az`, a zatim dodajte vezu
+kategorije `AppInsights` (veza je podređena stavka projekta u ARM-u):
 
 ```powershell
 az monitor log-analytics workspace create -g <rg> -n <workspace>
@@ -47,11 +47,11 @@ az monitor app-insights component create -g <rg> -a <app-insights> -l <region> -
 az monitor app-insights component show -g <rg> -a <app-insights> --query connectionString -o tsv
 ```
 
-Stavite niz za povezivanje u `.env` kao `APPLICATIONINSIGHTS_CONNECTION_STRING` a ID ARM-a komponente kao
+Postavite niz za povezivanje u `.env` kao `APPLICATIONINSIGHTS_CONNECTION_STRING` i ID resursa ARM komponente kao
 `APPINSIGHTS_RESOURCE_ID`. Stvaranjem resursa App Insights stvara se i pravilo upozorenja *Failure Anomalies* pametnog detektora
-u vašoj grupi resursa; ne zaboravite ga prilikom [čišćenja](#clean-up).
+u vašoj grupi resursa; sjetite se toga pri [čišćenju](#clean-up).
 
-## 2. Stvorite agenta i emitujte praćenja
+## 2. Stvaranje agenta i generiranje tragova
 
 ```powershell
 python lesson-12-production-monitoring/demo_agent.py create
@@ -64,17 +64,17 @@ python lesson-12-production-monitoring/enable_tracing.py
 ```
 
 `enable_tracing.py` (praćenje na strani klijenta, **pretpregled**) konfigurira izvoznik Azure Monitor, postavlja tri
-pitanja putem krajnje točke Responses projekta i ispisuje **ID praćenja**. Zahtjevi moraju prolaziti kroz
-krajnju točku projekta s parametrom `agent_reference`, inače ih kontinuirano vrednovanje neće moći vidjeti.
-Upute i odgovori **ne** bilježe se osim ako ne proslijedite `--record-content`; koristite to samo u razvojnom okruženju.
-`--entra-auth` izvozi pomoću vašeg identiteta Entra umjesto ključa niza za povezivanje (nije potvrđeno uživo).
+pitanja putem krajnje točke Responses projekta i ispisuje **ID traga**. Zahtjevi moraju prolaziti kroz
+krajnju točku projekta s `agent_reference`, inače ih kontinuirana evaluacija ne može vidjeti.
+Upiti i odgovori se **ne** bilježe, osim ako proslijedite `--record-content`; koristite to samo tijekom razvoja.
+`--entra-auth` izvozi pomoću vašeg identiteta Entra umjesto ključa niza za povezivanje (nije provjereno uživo).
 
-Telemetrijskim podacima treba nekoliko minuta da se pojave u Application Insights. Pričekajte jednom, a zatim pokrenite upit. Odmah nakon što
-povežete Application Insights, servisu može trebati nekoliko minuta da počne usmjeravati raspone na strani poslužitelja u njega:
-u provjeri uživo prva tri pokretanja neposredno nakon povezivanja proizvela su samo raspone na strani klijenta, dok su
-kasnija pokretanja proizvela oboje. Ako nedostaju rasponi na strani poslužitelja, nakon kratkog čekanja pošaljite još pitanja.
+Potrebno je nekoliko minuta da se telemetrija pojavi u Application Insightsu. Pričekajte jednom, a zatim pokrenite upit. Odmah nakon što
+povežete Application Insights, usluzi može trebati nekoliko minuta da počne usmjeravati raspone na strani poslužitelja u njega:
+u provjeri uživo prva tri pokretanja, poslana odmah nakon povezivanja, proizvela su samo raspone na strani klijenta, a
+kasnije poslana pokretanja proizvela su oboje. Ako nedostaju rasponi na strani poslužitelja, nakon kratkog čekanja pošaljite još pitanja.
 
-## 3. Postavljajte upite telemetrijskim podacima pomoću jezika KQL
+## 3. Upiti telemetrije pomoću jezika KQL
 
 ```powershell
 python lesson-12-production-monitoring/query_traces.py runs --limit 10
@@ -94,29 +94,29 @@ python lesson-12-production-monitoring/query_traces.py tokens --hours 168 --inpu
 python lesson-12-production-monitoring/query_traces.py volume --hours 168
 ```
 
-Gornje cijene samo su rezervirana mjesta; upotrijebite aktualne iznose sa stranice s cijenama Foundryja.
-Rasponi agenta pohranjuju se u tablicu `dependencies` . Polja koja koriste upiti, a sva su uočena u pokretanju uživo:
+Gore navedene cijene služe kao rezervirane vrijednosti; upotrijebite trenutačne iznose s cjenovne stranice Foundryja.
+Rasponi agenta pohranjuju se u tablicu `dependencies` . Polja koja upiti koriste, a sva su uočena u pokretanju uživo:
 
 | Polje u `customDimensions` | Značenje |
 |---|---|
 | `gen_ai.operation.name` | `invoke_agent`, `chat`, `execute_tool`, `create_conversation` |
-| `gen_ai.agent.name`, `gen_ai.agent.version` | Koji je agent i verzija proizvela raspon |
-| `gen_ai.request.model`, `gen_ai.response.model` | Zatraženi model i model koji je odgovorio (odgovor sadrži sufiks datuma) |
+| `gen_ai.agent.name`, `gen_ai.agent.version` | Koji su agent i verzija proizveli raspon |
+| `gen_ai.request.model`, `gen_ai.response.model` | Model čije se korištenje zatražilo i model koji je odgovorio (odgovor sadrži datumsku oznaku sufiksa) |
 | `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` | Tokeni po pozivu modela, na `chat` rasponima |
-| `gen_ai.conversation.id`, `gen_ai.response.id` | Povezivanje praćenja s razgovorom ili odgovorom |
+| `gen_ai.conversation.id`, `gen_ai.response.id` | Povežite trag s razgovorom ili odgovorom |
 
-Dvije stvari koje mogu iznenaditi:
+Dvije stvari koje ljude iznenade:
 
-- **Svako se pokretanje pojavljuje dvaput..** Usluga emitira `invoke_agent <name>:<version>` i, uz praćenje na strani klijenta,
-  vaš proces emitira `invoke_agent <name>`. Raspon usluge ima `gen_ai.agent.version`; upiti za pokretanja, volumen i
-  pogreške zadržavaju samo taj raspon kako bi se svako pokretanje brojilo jednom.
-- **Nazivi modela sadrže sufiks datuma** (na primjer `gpt-5.1-2025-11-13`), stoga grupirajte po modelu, a ne po nazivu implementacije.
+- **Svako se pokretanje pojavljuje dvaput.** Usluga emitira `invoke_agent <name>:<version>` a uz praćenje na strani klijenta,
+  vaš proces emitira `invoke_agent <name>`. Raspon usluge ima `gen_ai.agent.version`; upiti za pokretanja, količinu i
+  pogreške zadržavaju samo taj zapis kako bi se svako pokretanje brojilo jednom.
+- **Nazivi modela sadrže datumsku oznaku sufiksa** (na primjer `gpt-5.1-2025-11-13`), stoga grupirajte po modelu, a ne po nazivu implementacije.
 
 Uočeno u pokretanju uživo (3 pitanja): `chat` p50 oko 1,7 s, usluga `invoke_agent` p50 oko 2,5 s i
-266 ulaznih i 505 izlaznih tokena. Upit za pogreške nije vratio retke jer nije bilo neuspjeha. Upiti za neuspjehe poziva alata
-za neuspjehe (`execute_tool`) napisani su na isti način, ali **nisu potvrđeni uživo**: demonstracijski agent nema alate.
+266 ulaznih i 505 izlaznih tokena. Upit za pogreške nije vratio nijedan redak jer nije bilo pogrešaka. Upiti za neuspjehe poziva alata
+za neuspjehe (`execute_tool`) napisani su na isti način, no **nisu provjereni uživo**: demo-agent nema alate.
 
-## 4. Ocjenjujte promet uživo uz kontinuirano vrednovanje (pretpregled)
+## 4. Ocjenjivanje prometa uživo kontinuiranom evaluacijom (pretpregled)
 
 ```powershell
 python lesson-12-production-monitoring/create_evaluation_rule.py evaluators
@@ -138,22 +138,22 @@ python lesson-12-production-monitoring/create_evaluation_rule.py pause continuou
 python lesson-12-production-monitoring/create_evaluation_rule.py resume continuous
 ```
 
-Pravilo se pokreće pri `responseCompleted`, uzorkuje postotak odgovora (`--sampling-rate`) i ograničava trošak pomoću
-`--max-hourly-runs` (zadana vrijednost usluge je 100 pokretanja na sat). Svaki uzorkovani odgovor postaje jedno vrednovanje
-pokretanje koje ocjenjuju evaluatori (zadano: relevantnost, pridržavanje zadatka, nasilje). U stvarnom prometu koristite nisku stopu uzorkovanja.
-Varijanta `scheduled` varijante (`--interval-hours`, `--max-traces`) ocjenjuje nedavna praćenja prema rasporedu; ona je
-**u pretpregledu** i **nije potvrđena uživo**.
+Pravilo se aktivira za `responseCompleted`, uzorkuje određeni postotak odgovora (`--sampling-rate`) i ograničava troškove pomoću
+`--max-hourly-runs` (zadana vrijednost usluge jest 100 pokretanja na sat). Svaki uzorkovani odgovor postaje jedno evaluacijsko
+pokretanje koje ocjenjuju evaluatori (zadano: relevantnost, pridržavanje zadatka, nasilje). U stvarnom prometu koristite nisku stopu uzorkovanja. Varijanta
+evaluacije `scheduled` ocjenjuje nedavne tragove prema rasporedu; ona je (`--interval-hours`, `--max-traces`) u pretpregledu.
+**U pretpregledu** je i **nije provjerena uživo**.
 
-Rezultat uživo: tri odgovora proizvela su tri dovršena pokretanja. Zahtjev izvan teme koji je agent ispravno
-odbio dobio je ocjenu relevantnosti 1,0 i nije zadovoljio taj prag. To je podsjetnik da pregledate neuspjehe prije nego što
+Rezultat uživo: tri odgovora proizvela su tri dovršena pokretanja. Zahtjev koji nije bio povezan s temom, a koji je agent ispravno
+odbio, dobio je ocjenu 1,0 za relevantnost i nije zadovoljio taj prag. To je podsjetnik da pregledate neuspjehe prije nego što
 poduzmete nešto na temelju njih: odbijanje može biti ispravno ponašanje.
 
 **Koji API?** Tečaj koristi `openai_client.evals.create` uz `project_client.evaluation_rules.create_or_update`
-jer je to ono što je trenutačno dokumentirano na stranici Learn o kontinuiranom vrednovanju. OpenAI SDK ispisuje
-`DeprecationWarning` da je API Evals zastario, a Learn ga ne spominje. Ponovno provjerite stranicu
-prije nego što ovo upotrijebite; ova lekcija ne nagađa zamjenu.
+jer je to ono što današnja stranica Learn o kontinuiranoj evaluaciji dokumentira. OpenAI SDK ispisuje
+`DeprecationWarning` da je Evals API zastario, a Learn ga ne spominje. Ponovno provjerite stranicu
+prije nego što počnete graditi na tome; ova lekcija ne nagađa o zamjeni.
 
-## 5. Pratite zapisnike uživo pomoću `azd ai agent monitor`
+## 5. Praćenje zapisnika uživo pomoću `azd ai agent monitor`
 
 Za **hostiranog** agenta (lekcije 4, 5 i 8) možete strujati zapisnike spremnika:
 
@@ -167,32 +167,32 @@ azd ai agent monitor --follow --tail 100 --type console
 azd ai agent monitor --session-id <session-id> --utc --raw
 ```
 
-To ne funkcionira za agenta s upitima u ovoj lekciji. Zastavice su provjerene u odnosu na `azd ai agent monitor
---help` (azd agents 1.3.1) ali naredba **nije potvrđena uživo**.
+To ne funkcionira za agenta s promptom u ovoj lekciji. Zastavice su provjerene za `azd ai agent monitor
+--help` (azd agents 1.3.1) no naredba nije **provjerena uživo**.
 
 ## 6. Upozorenja i nadzorna ploča (što dalje)
 
-Nije potvrđeno uživo, osim činjenice da se stvaranjem Application Insightsa stvara i pravilo upozorenja *Failure Anomalies* .
-Kartica Foundry **Sastavljanje > Agenti > Nadzor** prikazuje ponavljajuća vrednovanja, zakazano testiranje otpornosti na napade (pretpregled)
-i upozorenja za vrednovanje (pretpregled). Pravila upozorenja Azure Monitora na temelju vlastitog jezika KQL (primjerice, stopa pogrešaka veća od
-praga) sljedeći su korak; izradite ih na temelju upita u odjeljku `kql_queries.py`.
+Nije provjereno uživo, osim što se stvaranjem Application Insightsa stvara i pravilo upozorenja *Failure Anomalies* .
+Kartica **Build > Agents > Monitor** u Foundryju prikazuje ponavljajuće evaluacije, zakazano testiranje tima za crvenu provjeru (pretpregled)
+i Evaluation Alerts (pretpregled). Pravila upozorenja Azure Monitora na vlastitom KQL-u, (primjerice stopa pogrešaka iznad
+praga,) sljedeći su korak; izradite ih na temelju upita u odjeljku `kql_queries.py`.
 
-## Što je potvrđeno
+## Što je provjereno
 
-Potvrđeno 10. prosinca 2026. pomoću azd agents 1.3.1, azure-ai-projects 2.11.0,
-azure-monitor-opentelemetry 1.8.12, azure-monitor-query 2.0.0 i openai 3.63.0 u odnosu na projekt uživo:
-stvaranje resursa, veza projekta, `demo_agent.py create`, `enable_tracing.py`,
-`query_traces.py` (`runs`, `volume` i `errors` s konačnim filtrom na `gen_ai.agent.version`, uspoređeno
-sa sirovim brojem obiju vrsta raspona; `trace`, `latency` i `tokens` u ranijem pokretanju),
-`create_evaluation_rule.py` (evaluators, continuous, list, results, pause, resume, delete) i čišćenje.
-Upit `errors` nije vratio retke jer nije bilo neuspjeha, pa putanja pogreške nije ispitana uživo.
-**Nije potvrđeno uživo:** zakazano pravilo, `--entra-auth`, `--record-content`, `azd ai agent monitor`,
+Provjereno 10. prosinca 2026. pomoću azd agents 1.3.1, azure-ai-projects 2.11.0,
+azure-monitor-opentelemetry 1.8.12, azure-monitor-query 2.0.0 i openai 3.63.0, na aktivnom projektu:
+stvaranje resursa, veze projekta, `demo_agent.py create`, `enable_tracing.py`,
+`query_traces.py` (`runs`, `volume` te `errors` s konačnim filtrom na `gen_ai.agent.version`, provjereno
+u odnosu na sirovi broj obiju vrsta raspona; `trace`, `latency` i `tokens` u ranijem pokretanju),
+`create_evaluation_rule.py` (evaluatori, continuous, list, results, pause, resume, delete) i čišćenje.
+Upit `errors` nije vratio nijedan redak jer nije bilo pogrešaka, pa put neuspjeha nije provjeren uživo.
+**Nije provjereno uživo:** zakazano pravilo, `--entra-auth`, `--record-content`, `azd ai agent monitor`,
 upiti za neuspjehe poziva alata, pravila upozorenja i prikazi portala. Izvanmrežni testovi u
 `tests/test_production_monitoring.py` ne zahtijevaju mrežu.
 
 ## Čišćenje
 
-Brišite ovim redoslijedom. Najprije zakazana pravila kako biste zaustavili naplatu:
+Izbrišite sljedećim redoslijedom. Najprije zakazana pravila kako biste zaustavili naplatu:
 
 ```powershell
 python lesson-12-production-monitoring/create_evaluation_rule.py delete continuous
@@ -218,24 +218,24 @@ az monitor log-analytics workspace delete -g <rg> -n <workspace> --yes --force t
 |---|---|
 | Upiti ne vraćaju retke | Pričekajte nekoliko minuta nakon pokretanja; provjerite vremenski raspon i `MONITORED_AGENT_NAME`. |
 | `Failed to invoke the Azure CLI` | Sporo računalo; postavite `AZURE_CLI_TOKEN_TIMEOUT=600`. |
-| Pokretanja vrednovanja završavaju neuspjehom | Pozovite agenta putem krajnje točke Responses projekta s parametrom `agent_reference`. |
-| Pristup pravilu vrednovanja odbijen | Dodijelite upravljanom identitetu projekta ulogu **Korisnik Foundryja** za resurs Foundry. |
-| Upit je zabranjen | Dodajte ulogu **Čitač Log Analytics** (i Čitač zaštićenih podataka za nadzor za zaštićene tablice). |
-| HTTP 429 iz API-ja za upite | Pomoćna funkcija čeka pa ponovno pokušava; smanjite vremenski raspon. |
-| Brojevi izgledaju udvostručeno | Brojite raspone na strani klijenta i poslužitelja; filtrirajte prema `gen_ai.agent.version`. |
+| Evaluacijska pokretanja završavaju neuspjehom | Pozovite agenta putem krajnje točke Responses projekta s `agent_reference`. |
+| Pristup evaluacijskom pravilu odbijen je | Dodijelite upravljanom identitetu projekta ulogu **Foundry User** na resursu Foundry. |
+| Upit je zabranjen | Dodajte **Log Analytics Reader** (i Privileged Monitoring Data Reader za zaštićene tablice). |
+| HTTP 429 iz API-ja za upite | Pomoćna funkcija čeka i ponavlja pokušaj; smanjite vremenski raspon. |
+| Brojevi su udvostručeni | Brojite raspone klijenta i usluge; filtrirajte po `gen_ai.agent.version`. |
 
 ## Izvori
 
-- [Postavljanje praćenja za agente Foundryja](https://learn.microsoft.com/azure/foundry/observability/how-to/trace-agent-setup)
+- [Postavljanje praćenja za agente Foundry](https://learn.microsoft.com/azure/foundry/observability/how-to/trace-agent-setup)
 - [Praćenje na strani klijenta (pretpregled)](https://learn.microsoft.com/azure/foundry/observability/how-to/trace-agent-client-side)
-- [Kontinuirano i zakazano vrednovanje (pretpregled)](https://learn.microsoft.com/azure/foundry/observability/how-to/continuous-scheduled-evaluation)
+- [Kontinuirana i zakazana evaluacija (pretpregled)](https://learn.microsoft.com/azure/foundry/observability/how-to/continuous-scheduled-evaluation)
 - [Nadzorna ploča za praćenje agenata](https://learn.microsoft.com/azure/foundry/observability/how-to/how-to-monitor-agents-dashboard)
 
 ## Sljedeći koraci
 
 - Upotrijebite ove signale za poboljšanje agenta u [Lekciji 9](../../../lesson-9-agent-optimizer).
-- Ograničite izdavanja rezultatima vrednovanja i sigurno ih isporučite u [Lekciji 13](../../../lesson-13-agent-cicd).
-- Zakažite ponavljajuća pokretanja ili pokretanja potaknuta događajima pomoću [Lekcije 10: rutine](../lesson-10-routines/README.md) (pretpregled).
+- Uvjetujte izdanja evaluacijama i sigurno ih objavite u [Lekciji 13](../../../lesson-13-agent-cicd).
+- Zakažite ponavljajuća pokretanja ili pokretanja na temelju događaja uz [Lekcija 10: rutine](../lesson-10-routines/README.md) (pretpregled).
 
 ---
 

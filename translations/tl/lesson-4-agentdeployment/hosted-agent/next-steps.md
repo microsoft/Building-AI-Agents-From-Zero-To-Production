@@ -1,15 +1,15 @@
 # Pagkatapos ng deployment
 
-Tiyaking ang bersyon ng iyong agent ay **aktibo** sa portal ng Foundry bago simulan ang
-[backend ng Lesson 4 ChatKit](../README.md#3-start-the-chatkit-backend). Kapag gumawa ng bersyon, magsisimula ang
-proseso ng pagpo-provision; walang hiwalay na `start` command.
+Tiyaking **aktibo** sa Foundry portal bago simulan ang
+[Backend ng ChatKit Aralin 4](../README.md#3-start-the-chatkit-backend). Magsisimula ang paggawa ng bersyon sa
+paglalaan ng mga resource; walang hiwalay na `start` command.
 
-Ang inirerekomendang `azd` landas ay nagde-deploy ng code sa isang **umiiral na** proyekto. Ang opsyonal na `infra/`
-Ang mga Bicep file ay naglalaan lamang ng registry at resource group; ang mga ito ay talagang **hindi** lumilikha ng isang Foundry
-proyekto, nagtatalaga ng mga pahintulot sa registry o nagde-deploy ng agent code. Hindi ginagamit ang mga ito ng `azure.yaml`.
+Ang inirerekomendang `azd` landas ay nagde-deploy ng code sa isang **umiiral na** project. Opsyonal ang `infra/`
+Ang mga Bicep file ay naglalaan lamang ng registry at resource group; hindi sila **hindi** lumilikha ng Foundry
+project, nagtatalaga ng mga pahintulot sa registry o nagde-deploy ng agent code. Hindi ginagamit ang mga ito ng `azure.yaml`.
 
-Kapag natapos na, alisin ang mga bersyon ng training agent at anumang larawang ginawa mo. Magtanggal lamang ng resource
-group kung nakalaan lamang ito para sa pagsasanay na ito. Huwag magtanggal ng pinagsasaluhang Foundry project, model
+Kapag tapos na, alisin ang mga bersyon ng training agent at anumang image na ginawa mo. Mag-delete lamang ng resource
+group kung nakalaan ito para lamang sa pagsasanay na ito. Huwag mag-delete ng nakabahaging Foundry project, model
 deployment o vector store ng empleyado.
 
 ---

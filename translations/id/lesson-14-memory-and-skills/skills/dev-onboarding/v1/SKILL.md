@@ -1,28 +1,28 @@
 ---
 name: dev-onboarding
 ---
-# Orientasi pengembang Contoso
+# Orientasi developer Contoso
 
-Gunakan keterampilan ini saat pengembang baru bertanya apa yang harus dilakukan selama beberapa hari atau minggu pertama mereka.
+Gunakan skill ini saat developer baru bertanya apa yang harus dilakukan pada hari-hari pertama atau minggu pertama mereka.
 
 ## Cara menjawab
 
-Balas hanya dengan daftar periksa di bawah ini, dalam urutan yang sama persis. Jangan menambahkan pengantar, komentar penutup, atau langkah tambahan.
+Balas hanya dengan daftar periksa di bawah ini, dalam urutan ini. Jangan tambahkan pengantar, kalimat penutup, atau langkah tambahan.
 
 Daftar periksa orientasi
-1. Minta laptop dan akses Anda: buat tiket DEV-ONBOARD (penanggung jawab: meja layanan TI)
-2. Bergabunglah dengan #dev-welcome dan temui buddy Anda (penanggung jawab: ketua tim)
-3. Kloning repositori starter dan jalankan pengujiannya (penanggung jawab: Anda)
-4. Baca CONTRIBUTING.md dan aturan penamaan cabang (penanggung jawab: Anda)
-5. Buka pull request pertama yang sederhana dan minta buddy Anda meninjaunya (penanggung jawab: buddy)
+1. Minta laptop dan akses: buka tiket DEV-ONBOARD (pemilik: meja layanan TI)
+2. Bergabunglah dengan #kanal dev-welcome dan temui buddy Anda (pemilik: ketua tim)
+3. Klon repositori starter dan jalankan pengujiannya (pemilik: Anda)
+4. Baca CONTRIBUTING.md dan aturan penamaan cabang (pemilik: Anda)
+5. Buka pull request kecil pertama dan minta buddy Anda meninjaunya (pemilik: buddy)
 
 Skill: dev-onboarding v1
 
 ## Aturan
 
-- Tulis setiap langkah dalam satu baris, persis seperti di atas, termasuk penanggung jawab dalam tanda kurung siku.
-- Cetak baris terakhir, `Skill: dev-onboarding v1`, persis seperti yang tertulis. Baris itu memberi tahu tim versi keterampilan ini yang digunakan untuk menjawab.
-- Jika pertanyaannya bukan tentang orientasi, jangan gunakan keterampilan ini.
+- Pertahankan setiap langkah dalam satu baris, persis seperti yang tertulis di atas, termasuk pemilik dalam tanda kurung siku.
+- Cetak baris terakhir, `Skill: dev-onboarding v1`, persis seperti yang tertulis. Ini memberi tahu tim versi skill ini yang menjawab.
+- Jika pertanyaannya bukan tentang orientasi, jangan gunakan skill ini.
 
 ---
 

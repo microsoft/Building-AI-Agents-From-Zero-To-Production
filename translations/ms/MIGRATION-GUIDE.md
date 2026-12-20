@@ -1,28 +1,28 @@
 # Panduan Migrasi — Microsoft Foundry Agent Framework (Julai 2026)
 
-Panduan ini memetakan permukaan SDK yang pada asalnya digunakan oleh sampel kursus
+Panduan ini memetakan permukaan SDK yang pada asalnya digunakan untuk menulis sampel kursus
 kepada pakej Microsoft Agent Framework yang digunakan untuk **migrasi Julai 2026**. Setiap pemetaan dan
-tandatangan di bawah telah disahkan pada masa itu dengan memeriksa pakej yang dipasang
+tandatangan di bawah disahkan pada masa itu dengan memeriksa pakej yang dipasang
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **Syot kilat SDK, bukan rujukan API semasa.** Fail akar `requirements.txt` kini memilih versi pakej yang lebih baharu daripada
-> migrasi yang direkodkan ini. Gunakannya untuk persekitaran kursus, dan rujuk
-> rujukan [integrasi Foundry semasa](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
-> serta [rujukan penyedia model](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
-> sebelum mengemas kini panggilan SDK. Petikan sebelum/selepas di bawah ialah contoh migrasi sejarah.
+> **snapshot SDK, bukan rujukan API semasa.** Fail akar `requirements.txt` kini memilih versi pakej yang lebih baharu
+> berbanding migrasi yang direkodkan ini. Gunakannya untuk persekitaran kursus, dan rujuk
+> kepada [rujukan integrasi Foundry semasa](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> dan [rujukan penyedia model](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
+> sebelum mengemas kini panggilan SDK. Contoh sebelum/dan selepas di bawah ialah contoh migrasi sejarah.
 
 Untuk kursus semasa, pasang pakej komponen dalam [requirements.txt](../../requirements.txt).
-Khususnya, jangan alihkan yang lama `client.get_toolbox()` panggilan daripada jadual di bawah:
+Khususnya, jangan alihkan panggilan lama `client.get_toolbox()` daripada jadual di bawah:
 gunakan [pengguna Toolbox yang boleh dijalankan](../../lesson-6-toolbox/toolbox_agent.py).
 Untuk sumber ejen berversi dan bukannya ejen rangka kerja setempat, bandingkan
 [contoh prompt tersimpan dan harness terurus](./lesson-2-agent-development/saved-agents/README.md)
 dengan [runtime dihoskan](./lesson-4-agentdeployment/README.md).
 
-> **Mengapa perkara ini penting:** dengan penjenamaan semula kepada **Microsoft Foundry**, permukaan klien telah berubah
-> daripada `agent_framework.azure` (kelas lama `AzureAI*` kelas) kepada **`agent_framework.foundry`**
+> **Mengapa perkara ini penting:** dengan penjenamaan semula kepada **Microsoft Foundry**, permukaan klien berubah
+> daripada `agent_framework.azure` (kelas `AzureAI*` lama) kepada **`agent_framework.foundry`**
 > (`FoundryChatClient`, `FoundryAgent`). Kelas alat dihoskan peringkat atas yang lama
 > (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) telah dialih keluar; alat dihoskan
-> kini dicipta **daripada klien** melalui `get_*_tool(...)` kaedah kilang.
+> kini dicipta **daripada klien** melalui `get_*_tool(...)` kaedah factory.
 
 ---
 
@@ -151,9 +151,9 @@ agent = client.as_agent(
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` sudah tidak digunakan lagi. Utamakan yang dihoskan `client.get_mcp_tool(...)`
-(tiada sambungan manual), atau jika anda mesti menggunakan sisi klien `MCPStreamableHTTPTool`, bungkusnya
-dalam `asyncio.run(...)` atau `async with` konteks.
+`asyncio.get_event_loop()` tidak digunakan lagi. Utamakan yang dihoskan `client.get_mcp_tool(...)`
+((tiada sambungan manual)), atau jika anda mesti menggunakan klien sisi `MCPStreamableHTTPTool`, bungkusnya
+dalam `asyncio.run(...)` atau suatu `async with` konteks.
 
 ---
 
@@ -162,15 +162,15 @@ dalam `asyncio.run(...)` atau `async with` konteks.
 | Keupayaan | Import |
 |-----------|--------|
 | **Microsoft Toolbox** | `client.get_toolbox("<name>")`, `from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
-| **Foundry Memory** | `from agent_framework.foundry import FoundryMemoryProvider` |
+| **Memori Foundry** | `from agent_framework.foundry import FoundryMemoryProvider` |
 | **Kebolehcerapan / penilaian** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
 | **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
 | **Runtime ejen dihoskan** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **Nota.** Petikan ini telah disahkan dari segi import dan tandatangan terhadap pakej Julai 2026 di atas.
-> Pelaksanaan hujung ke hujung juga memerlukan projek Microsoft Foundry, model sembang yang digunakan
-> dan (untuk carian fail) stor vektor yang telah diisi.
+> **Nota.** Coretan ini disahkan dari segi import dan tandatangan terhadap pakej Julai 2026 di atas.
+> Pelaksanaan hujung ke hujung turut memerlukan projek Microsoft Foundry, model sembang yang telah digunakan
+> , dan (untuk carian fail) stor vektor yang telah diisi.
 
 ---
 

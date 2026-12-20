@@ -1,229 +1,229 @@
-# Zava - Työntekijäluettelo
+# Zava – työntekijähakemisto
 
-## Yrityksen yleiskuvaus
-Zava on ohjelmistokehitysyhtiö, joka on erikoistunut tekoälypohjaisiin tuottavuustyökaluihin ja kehittäjäalustoihin.
+## Yrityksen yleiskatsaus
+Zava on ohjelmistokehitysyritys, joka on erikoistunut tekoälypohjaisiin tuottavuustyökaluihin ja kehittäjäalustoihin.
 
 ---
 
 ## Organisaatiorakenne
 
 ### Johtoryhmä
-- **Toimitusjohtaja (CEO)**: Raportoi hallitukselle
-- **Teknologiajohtaja (CTO)**: Raportoi toimitusjohtajalle
+- **Toimitusjohtaja**: Raportoi hallitukselle
+- **Teknologiajohtaja**: Raportoi toimitusjohtajalle
 
-### Teknologia-tiimit
-- **Tekoälytiimi**: Rakentaa tekoäly- ja koneoppimismalleja sekä älykkäitä ominaisuuksia
-- **Alustatiimi**: Ydininfra ja backend-palvelut
+### Tekniikkatiimit
+- **Tekoälyn kehitystiimi**: Kehittää tekoäly-/ja koneoppimismalleja sekä älykkäitä ominaisuuksia
+- **Alustatiimi**: Keskeinen infrastruktuuri ja taustapalvelut
 - **Mobiilitiimi**: iOS- ja Android-sovellukset
-- **DevOps-tiimi**: CI/CD, infrastruktuuri ja luotettavuus
+- **DevOps-tiimi**: Jatkuva integrointi/jatkuva toimitus, infrastruktuuri ja luotettavuus
 
 ---
 
 ## Työntekijätiedot
 
 ### 1. Sarah Chen
-- **Rooli**: Teknologiajohtaja (CTO)
-- **Tiimi**: Johtoryhmä
-- **Raportoi**: Michael Torres (toimitusjohtaja)
-- **Alaiset**: David Kim, Elena Rodriguez, James Wilson, Priya Sharma
+- **Tehtävä**: Teknologiajohtaja (CTO)
+- **Tiimi**: Johto
+- **Esihenkilö**: Michael Torres (Toimitusjohtaja)
+- **Suorat alaiset**: David Kim, Elena Rodriguez, James Wilson, Priya Sharma
 - **Aloituspäivä**: 15. tammikuuta 2020
-- **Tuote**: Kokonaisvaltainen teknologiastrategia
-- **Entinen yritys**: Microsoft
-- **Aiempi rooli entisessä yrityksessä**: Pääohjelmistosuunnittelija
+- **Tuote**: Teknologian kokonaisstrategia
+- **Entinen työnantaja**: Microsoft
+- **Aiempi tehtävä entisellä työnantajalla**: Ohjelmistokehityksen johtava asiantuntija
 - **Sähköposti**: sarah.chen@zava.com
 
 ---
 
 ### 2. David Kim
-- **Rooli**: Teknologiajohtaja
-- **Tiimi**: Tekoälytiimi
-- **Raportoi**: Sarah Chen (CTO)
-- **Alaiset**: Alex Thompson, Maya Patel, Ryan O'Brien
+- **Tehtävä**: Tekniikkapäällikkö
+- **Tiimi**: Tekoälyn kehitystiimi
+- **Esihenkilö**: Sarah Chen (CTO)
+- **Suorat alaiset**: Alex Thompson, Maya Patel, Ryan O'Brien
 - **Aloituspäivä**: 1. maaliskuuta 2021
-- **Tuote**: Zava AI Assistant
-- **Entinen yritys**: LinkedIn
-- **Aiempi rooli entisessä yrityksessä**: Vanhempi koneoppimisinsinööri
+- **Tuote**: Zava-tekoälyavustaja
+- **Entinen työnantaja**: LinkedIn
+- **Aiempi tehtävä entisellä työnantajalla**: Koneoppimisen vanhempi insinööri
 - **Sähköposti**: david.kim@zava.com
 
 ---
 
 ### 3. Elena Rodriguez
-- **Rooli**: Teknologiajohtaja
+- **Tehtävä**: Tekniikkapäällikkö
 - **Tiimi**: Alustatiimi
-- **Raportoi**: Sarah Chen (CTO)
-- **Alaiset**: Chris Anderson, Nina Kowalski
+- **Esihenkilö**: Sarah Chen (CTO)
+- **Suorat alaiset**: Chris Anderson, Nina Kowalski
 - **Aloituspäivä**: 10. kesäkuuta 2021
-- **Tuote**: Zava Core Platform
-- **Entinen yritys**: GitHub
-- **Aiempi rooli entisessä yrityksessä**: Pääinsinööri
+- **Tuote**: Zavan ydinalusta
+- **Entinen työnantaja**: GitHub
+- **Aiempi tehtävä entisellä työnantajalla**: Johtava insinööri
 - **Sähköposti**: elena.rodriguez@zava.com
 
 ---
 
 ### 4. James Wilson
-- **Rooli**: Teknologiajohtaja
+- **Tehtävä**: Tekniikkapäällikkö
 - **Tiimi**: Mobiilitiimi
-- **Raportoi**: Sarah Chen (CTO)
-- **Alaiset**: Sophie Martinez
+- **Esihenkilö**: Sarah Chen (CTO)
+- **Suorat alaiset**: Sophie Martinez
 - **Aloituspäivä**: 5. syyskuuta 2022
-- **Tuote**: Zava Mobile App
-- **Entinen yritys**: Activision
-- **Aiempi rooli entisessä yrityksessä**: Johtava mobiilikehittäjä
+- **Tuote**: Zavan mobiilisovellus
+- **Entinen työnantaja**: Activision
+- **Aiempi tehtävä entisellä työnantajalla**: Mobiilikehityksen johtaja
 - **Sähköposti**: james.wilson@zava.com
 
 ---
 
 ### 5. Priya Sharma
-- **Rooli**: Teknologiajohtaja
+- **Tehtävä**: Tekniikkapäällikkö
 - **Tiimi**: DevOps-tiimi
-- **Raportoi**: Sarah Chen (CTO)
-- **Alaiset**: Tom Jenkins
+- **Esihenkilö**: Sarah Chen (CTO)
+- **Suorat alaiset**: Tom Jenkins
 - **Aloituspäivä**: 20. helmikuuta 2023
-- **Tuote**: Zava Infrastructure
-- **Entinen yritys**: Microsoft
-- **Aiempi rooli entisessä yrityksessä**: Vanhempi DevOps-insinööri
+- **Tuote**: Zavan infrastruktuuri
+- **Entinen työnantaja**: Microsoft
+- **Aiempi tehtävä entisellä työnantajalla**: DevOpsin vanhempi insinööri
 - **Sähköposti**: priya.sharma@zava.com
 
 ---
 
 ### 6. Alex Thompson
-- **Rooli**: Vanhempi tekoälyinsinööri
-- **Tiimi**: Tekoälytiimi
-- **Raportoi**: David Kim (teknologiajohtaja)
-- **Alaisia**: Ei alaisia
+- **Tehtävä**: Vanhempi tekoälyinsinööri
+- **Tiimi**: Tekoälyn kehitystiimi
+- **Esihenkilö**: David Kim (Tekniikkapäällikkö)
+- **Suorat alaiset**: Ei ketään
 - **Aloituspäivä**: 15. elokuuta 2021
-- **Tuote**: Zava AI Assistant - Luonnollisen kielen käsittely
-- **Entinen yritys**: LinkedIn
-- **Aiempi rooli entisessä yrityksessä**: Koneoppimisinsinööri
+- **Tuote**: Zava-tekoälyavustaja – luonnollisen kielen käsittely
+- **Entinen työnantaja**: LinkedIn
+- **Aiempi tehtävä entisellä työnantajalla**: Koneoppimisinsinööri
 - **Sähköposti**: alex.thompson@zava.com
 
 ---
 
 ### 7. Maya Patel
-- **Rooli**: Tekoälyinsinööri
-- **Tiimi**: Tekoälytiimi
-- **Raportoi**: David Kim (teknologiajohtaja)
-- **Alaisia**: Ei alaisia
+- **Tehtävä**: Tekoälyinsinööri
+- **Tiimi**: Tekoälyn kehitystiimi
+- **Esihenkilö**: David Kim (Tekniikkapäällikkö)
+- **Suorat alaiset**: Ei ketään
 - **Aloituspäivä**: 10. tammikuuta 2024
-- **Tuote**: Zava AI Assistant - Suositusmoottori
-- **Entinen yritys**: GitHub
-- **Aiempi rooli entisessä yrityksessä**: Ohjelmistosuunnittelija
+- **Tuote**: Zava-tekoälyavustaja – suosittelumoottori
+- **Entinen työnantaja**: GitHub
+- **Aiempi tehtävä entisellä työnantajalla**: Ohjelmistosuunnittelija
 - **Sähköposti**: maya.patel@zava.com
 
 ---
 
 ### 8. Ryan O'Brien
-- **Rooli**: Junior tekoälyinsinööri
-- **Tiimi**: Tekoälytiimi
-- **Raportoi**: David Kim (teknologiajohtaja)
-- **Alaisia**: Ei alaisia
+- **Tehtävä**: Nuorempi tekoälyinsinööri
+- **Tiimi**: Tekoälyn kehitystiimi
+- **Esihenkilö**: David Kim (Tekniikkapäällikkö)
+- **Suorat alaiset**: Ei ketään
 - **Aloituspäivä**: 1. heinäkuuta 2024
-- **Tuote**: Zava AI Assistant - Mallin koulutus
-- **Entinen yritys**: Microsoft
-- **Aiempi rooli entisessä yrityksessä**: Ohjelmistotekniikan harjoittelija
+- **Tuote**: Zava-tekoälyavustaja – mallien koulutus
+- **Entinen työnantaja**: Microsoft
+- **Aiempi tehtävä entisellä työnantajalla**: Ohjelmistokehityksen harjoittelija
 - **Sähköposti**: ryan.obrien@zava.com
 
 ---
 
 ### 9. Chris Anderson
-- **Rooli**: Vanhempi backend-insinööri
+- **Tehtävä**: Vanhempi taustajärjestelmäinsinööri
 - **Tiimi**: Alustatiimi
-- **Raportoi**: Elena Rodriguez (teknologiajohtaja)
-- **Alaisia**: Ei alaisia
+- **Esihenkilö**: Elena Rodriguez (Tekniikkapäällikkö)
+- **Suorat alaiset**: Ei ketään
 - **Aloituspäivä**: 3. marraskuuta 2021
-- **Tuote**: Zava Core Platform - API-palvelut
-- **Entinen yritys**: Activision
-- **Aiempi rooli entisessä yrityksessä**: Backend-kehittäjä
+- **Tuote**: Zavan ydinalusta – API-palvelut
+- **Entinen työnantaja**: Activision
+- **Aiempi tehtävä entisellä työnantajalla**: Taustajärjestelmäkehittäjä
 - **Sähköposti**: chris.anderson@zava.com
 
 ---
 
 ### 10. Nina Kowalski
-- **Rooli**: Backend-kehittäjä
+- **Tehtävä**: Taustajärjestelmäinsinööri
 - **Tiimi**: Alustatiimi
-- **Raportoi**: Elena Rodriguez (teknologiajohtaja)
-- **Alaisia**: Ei alaisia
+- **Esihenkilö**: Elena Rodriguez (Tekniikkapäällikkö)
+- **Suorat alaiset**: Ei ketään
 - **Aloituspäivä**: 18. huhtikuuta 2023
-- **Tuote**: Zava Core Platform - Tietopalvelut
-- **Entinen yritys**: LinkedIn
-- **Aiempi rooli entisessä yrityksessä**: Ohjelmistosuunnittelija
+- **Tuote**: Zavan ydinalusta – datapalvelut
+- **Entinen työnantaja**: LinkedIn
+- **Aiempi tehtävä entisellä työnantajalla**: Ohjelmistosuunnittelija
 - **Sähköposti**: nina.kowalski@zava.com
 
 ---
 
 ### 11. Sophie Martinez
-- **Rooli**: Mobiilikehittäjä
+- **Tehtävä**: Mobiilikehittäjä
 - **Tiimi**: Mobiilitiimi
-- **Raportoi**: James Wilson (teknologiajohtaja)
-- **Alaisia**: Ei alaisia
+- **Esihenkilö**: James Wilson (Tekniikkapäällikkö)
+- **Suorat alaiset**: Ei ketään
 - **Aloituspäivä**: 25. maaliskuuta 2024
-- **Tuote**: Zava Mobile App - iOS
-- **Entinen yritys**: Activision
-- **Aiempi rooli entisessä yrityksessä**: Pelikehittäjä
+- **Tuote**: Zavan mobiilisovellus – iOS
+- **Entinen työnantaja**: Activision
+- **Aiempi tehtävä entisellä työnantajalla**: Pelikehittäjä
 - **Sähköposti**: sophie.martinez@zava.com
 
 ---
 
 ### 12. Tom Jenkins
-- **Rooli**: DevOps-insinööri
+- **Tehtävä**: DevOps-insinööri
 - **Tiimi**: DevOps-tiimi
-- **Raportoi**: Priya Sharma (teknologiajohtaja)
-- **Alaisia**: Ei alaisia
+- **Esihenkilö**: Priya Sharma (Tekniikkapäällikkö)
+- **Suorat alaiset**: Ei ketään
 - **Aloituspäivä**: 1. lokakuuta 2024
-- **Tuote**: Zava Infrastructure - Kubernetes & Cloud
-- **Entinen yritys**: GitHub
-- **Aiempi rooli entisessä yrityksessä**: Sivuston luotettavuusinsinööri
+- **Tuote**: Zavan infrastruktuuri – Kubernetes ja pilvi
+- **Entinen työnantaja**: GitHub
+- **Aiempi tehtävä entisellä työnantajalla**: Sivuston luotettavuusinsinööri
 - **Sähköposti**: tom.jenkins@zava.com
 
 ---
 
 ### 13. Uusi työntekijä (Sinä)
-- **Rooli**: Ohjelmistosuunnittelija
-- **Tiimi**: Tekoälytiimi
-- **Raportoi**: David Kim (teknologiajohtaja)
-- **Alaisia**: Ei alaisia
+- **Tehtävä**: Ohjelmistosuunnittelija
+- **Tiimi**: Tekoälyn kehitystiimi
+- **Esihenkilö**: David Kim (Tekniikkapäällikkö)
+- **Suorat alaiset**: Ei ketään
 - **Aloituspäivä**: 15. marraskuuta 2025
-- **Tuote**: Zava AI Assistant
-- **Entinen yritys**: LinkedIn
-- **Aiempi rooli entisessä yrityksessä**: Ohjelmistosuunnittelija
+- **Tuote**: Zava-tekoälyavustaja
+- **Entinen työnantaja**: LinkedIn
+- **Aiempi tehtävä entisellä työnantajalla**: Ohjelmistosuunnittelija
 - **Sähköposti**: new.employee@zava.com
 
 ---
 
 ## Yhteenvetotaulukot
 
-### Työntekijät entisen yrityksen mukaan
+### Työntekijät entisen työnantajan mukaan
 
-| Entinen yritys | Työntekijät |
-|----------------|-------------|
+| Entinen työnantaja | Työntekijät |
+|----------------|-----------|
 | Microsoft | Sarah Chen, Priya Sharma, Ryan O'Brien |
-| LinkedIn | David Kim, Alex Thompson, Nina Kowalski, Uusi työntekijä |
+| LinkedIn | David Kim, Alex Thompson, Nina Kowalski, uusi työntekijä |
 | GitHub | Elena Rodriguez, Maya Patel, Tom Jenkins |
 | Activision | James Wilson, Chris Anderson, Sophie Martinez |
 
-### Työntekijät liittymispäivän mukaan (kronologinen)
+### Työntekijät aloituspäivän mukaan (Aikajärjestyksessä)
 
-| Liittymispäivä | Työntekijä | Tiimi |
-|----------------|------------|-------|
-| 15. tammikuuta 2020 | Sarah Chen | Johtoryhmä |
-| 1. maaliskuuta 2021 | David Kim | Tekoälytiimi |
+| Aloituspäivä | Työntekijä | Tiimi |
+|-----------|----------|------|
+| 15. tammikuuta 2020 | Sarah Chen | Johto |
+| 1. maaliskuuta 2021 | David Kim | Tekoälyn kehitystiimi |
 | 10. kesäkuuta 2021 | Elena Rodriguez | Alustatiimi |
-| 15. elokuuta 2021 | Alex Thompson | Tekoälytiimi |
+| 15. elokuuta 2021 | Alex Thompson | Tekoälyn kehitystiimi |
 | 3. marraskuuta 2021 | Chris Anderson | Alustatiimi |
 | 5. syyskuuta 2022 | James Wilson | Mobiilitiimi |
 | 20. helmikuuta 2023 | Priya Sharma | DevOps-tiimi |
 | 18. huhtikuuta 2023 | Nina Kowalski | Alustatiimi |
-| 10. tammikuuta 2024 | Maya Patel | Tekoälytiimi |
+| 10. tammikuuta 2024 | Maya Patel | Tekoälyn kehitystiimi |
 | 25. maaliskuuta 2024 | Sophie Martinez | Mobiilitiimi |
-| 1. heinäkuuta 2024 | Ryan O'Brien | Tekoälytiimi |
+| 1. heinäkuuta 2024 | Ryan O'Brien | Tekoälyn kehitystiimi |
 | 1. lokakuuta 2024 | Tom Jenkins | DevOps-tiimi |
-| 15. marraskuuta 2025 | Uusi työntekijä | Tekoälytiimi |
+| 15. marraskuuta 2025 | Uusi työntekijä | Tekoälyn kehitystiimi |
 
-### Tiimien johtajat
+### Tiimien esihenkilöt
 
-| Tiimi | Johtaja |
-|-------|---------|
-| Tekoälytiimi | David Kim |
+| Tiimi | Esihenkilö |
+|------|---------|
+| Tekoälyn kehitystiimi | David Kim |
 | Alustatiimi | Elena Rodriguez |
 | Mobiilitiimi | James Wilson |
 | DevOps-tiimi | Priya Sharma |
@@ -232,5 +232,5 @@ Zava on ohjelmistokehitysyhtiö, joka on erikoistunut tekoälypohjaisiin tuottav
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
 **Vastuuvapauslauseke**:
-Tämä asiakirja on käännetty käyttämällä tekoälypohjaista käännöspalvelua [Co-op Translator](https://github.com/Azure/co-op-translator). Vaikka pyrimme tarkkuuteen, otathan huomioon, että automaattikäännöksissä saattaa esiintyä virheitä tai epätarkkuuksia. Alkuperäistä asiakirjaa sen alkuperäiskielellä tulee pitää virallisena lähteenä. Tärkeissä asioissa suositellaan ammattimaista ihmiskäännöstä. Emme ole vastuussa tämän käännöksen käytöstä aiheutuvista väärinymmärryksistä tai tulkinnoista.
+Tämä asiakirja on käännetty käyttämällä tekoälypohjaista käännöspalvelua [Co-op Translator](https://github.com/Azure/co-op-translator). Vaikka pyrimme tarkkuuteen, otathan huomioon, että automaattiset käännökset saattavat sisältää virheitä tai epätarkkuuksia. Alkuperäinen asiakirja sen alkuperäiskielellä on virallinen lähde. Tärkeissä asioissa suositellaan ammattimaista ihmiskäännöstä. Emme ole vastuussa tämän käännöksen käytöstä aiheutuvista väärinymmärryksistä tai tulkinnoista.
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->

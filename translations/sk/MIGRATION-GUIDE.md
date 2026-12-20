@@ -1,24 +1,24 @@
-# Migračná príručka — Microsoft Foundry Agent Framework (júl 2026)
+# Sprievodca migráciou — Microsoft Foundry Agent Framework (júl 2026)
 
 Táto príručka mapuje rozhranie SDK, pre ktoré boli pôvodne napísané ukážky kurzu
-na balíky Microsoft Agent Framework používané pri **migrácii v júli 2026**. Každé mapovanie a
-podpis uvedený nižšie boli v tom čase overené introspekciou nainštalovaných balíkov
+na balíky Microsoft Agent Framework používané pri migrácii v **júli 2026**. Každé mapovanie a
+podpis uvedený nižšie bol v tom čase overený introspekciou nainštalovaných balíkov
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
 > **snímka SDK, nie aktuálna referencia API.** Koreňový súbor `requirements.txt` teraz vyberá novšie
-> verzie balíkov než táto zaznamenaná migrácia. Použite ho v prostredí kurzu a pozrite si
-> dokumentáciu k [aktuálnej integrácii Foundry](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
-> a [referenciu k poskytovateľom modelov](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
+> verzie balíkov, než aké boli použité pri tejto zaznamenanej migrácii. Použite ho pre prostredie kurzu a pozrite si
+> aj [aktuálnu referenciu integrácie Foundry](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> a [referenciu poskytovateľa modelu](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
 > pred aktualizáciou volaní SDK. Nasledujúce ukážky pred/a po migrácii sú historické príklady migrácie.
 
-V aktuálnom kurze nainštalujte komponentové balíky uvedené v súbore [requirements.txt](../../requirements.txt).
-Predovšetkým neprenášajte staré `client.get_toolbox()` volanie z tabuľky nižšie:
+Pre aktuálny kurz nainštalujte balíky komponentov uvedené v [requirements.txt](../../requirements.txt).
+Najmä neprevádzajte staré `client.get_toolbox()` volanie z tabuľky nižšie:
 použite [spustiteľného klienta Toolbox](../../lesson-6-toolbox/toolbox_agent.py).
-V prípade verzovaných agentových zdrojov namiesto lokálnych agentov frameworku porovnajte
+V prípade verzovaných prostriedkov agentov namiesto lokálnych agentov frameworku porovnajte
 [príklady uloženého promptu a spravovaného harnessu](./lesson-2-agent-development/saved-agents/README.md)
-s [hostovaným runtime](./lesson-4-agentdeployment/README.md).
+s [hostovaným runtime prostredím](./lesson-4-agentdeployment/README.md).
 
-> **Prečo je to dôležité:** po zmene značky na **Microsoft Foundry**, sa rozhranie klienta presunulo
+> **Prečo je to dôležité:** po premenovaní na **Microsoft Foundry**, sa zmenilo rozhranie klienta
 > z `agent_framework.azure` (starých `AzureAI*` tried) na **`agent_framework.foundry`**
 > (`FoundryChatClient`, `FoundryAgent`). Staré triedy hostovaných nástrojov najvyššej úrovne
 > (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) boli odstránené; hostované
@@ -39,8 +39,8 @@ s [hostovaným runtime](./lesson-4-agentdeployment/README.md).
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
 | `MCPStreamableHTTPTool` (MCP na strane klienta) | nezmenené — stále `from agent_framework import MCPStreamableHTTPTool` |
 
-**Premenovaný parameter poverení:** starí klienti používali `async_credential=...`;
-`FoundryChatClient` používa `credential=...`.
+**Premenovanie parametra poverení:** starí klienti prijímali `async_credential=...`;
+`FoundryChatClient` prijíma `credential=...`.
 
 ---
 
@@ -70,7 +70,7 @@ client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observabi
 
 ---
 
-## 3. Pred / po — jeden agent s hostovaným nástrojom MCP
+## 3. Pred / a po — jeden agent s hostovaným nástrojom MCP
 
 **Pred** (`azure-learning-agent.py`):
 
@@ -111,7 +111,7 @@ agent = client.as_agent(
 
 ---
 
-## 4. Pred / po — hostované vyhľadávanie súborov (úložisko vektorov)
+## 4. Pred / a po — hostované vyhľadávanie súborov (úložisko vektorov)
 
 **Pred** (`employee-search-agent.py`):
 
@@ -151,26 +151,26 @@ agent = client.as_agent(
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` je zastarané. Uprednostnite hostovaný `client.get_mcp_tool(...)`
-(bez manuálneho pripájania), alebo ak musíte použiť klientsky `MCPStreamableHTTPTool`, zabaľte ho
-do `asyncio.run(...)` alebo do `async with` kontextu.
+`asyncio.get_event_loop()` je zastaraný. Uprednostnite hostované `client.get_mcp_tool(...)`
+(bez manuálneho pripojenia), alebo ak musíte použiť klientsku stranu `MCPStreamableHTTPTool`, obaľte ho
+do `asyncio.run(...)` alebo do kontextu `async with` kontextu.
 
 ---
 
-## 6. Pokročilé rozhrania v čase migrácie
+## 6. Pokročilé možnosti v čase migrácie
 
 | Možnosť | Import |
 |-----------|--------|
 | **Microsoft Toolbox** | `client.get_toolbox("<name>")`, `from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
 | **Foundry Memory** | `from agent_framework.foundry import FoundryMemoryProvider` |
-| **Pozorovateľnosť / vyhodnocovanie** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
+| **Observability / eval** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
 | **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
 | **Runtime hostovaného agenta** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
 > **Poznámka.** Tieto ukážky boli overené z hľadiska importov a signatúr oproti vyššie uvedeným balíkom z júla 2026.
-> Na spustenie od začiatku do konca je navyše potrebný projekt Microsoft Foundry, nasadený chatovací
-> model a (na vyhľadávanie súborov) naplnené úložisko vektorov.
+> Na vykonanie od začiatku do konca je navyše potrebný projekt Microsoft Foundry, nasadený chatovací
+> model a (v prípade vyhľadávania súborov) naplnené úložisko vektorov.
 
 ---
 

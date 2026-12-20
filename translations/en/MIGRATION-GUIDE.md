@@ -171,10 +171,3 @@ in `asyncio.run(...)` or an `async with` context.
 > **Note.** These snippets were import- and signature-verified against the July 2026 packages above.
 > End-to-end execution additionally requires a Microsoft Foundry project, a deployed chat
 > model, and (for file search) a populated vector store.
-
----
-
-<!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Disclaimer**:
-This document has been translated using AI translation service [Co-op Translator](https://github.com/Azure/co-op-translator). While we strive for accuracy, please be aware that automated translations may contain errors or inaccuracies. The original document in its native language should be considered the authoritative source. For critical information, professional human translation is recommended. We are not liable for any misunderstandings or misinterpretations arising from the use of this translation.
-<!-- CO-OP TRANSLATOR DISCLAIMER END -->
