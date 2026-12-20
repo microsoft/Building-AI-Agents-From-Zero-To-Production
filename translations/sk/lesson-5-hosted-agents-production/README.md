@@ -1,71 +1,71 @@
-# Lekcia 5: Produkčné hostované agenty — úložisko, pamäť a správa
+# Lekcia 5: Hostovaní agenti v produkcii — úložisko, pamäť a správa
 
 V [Lekcii 4](../lesson-4-agentdeployment/README.md) ste nasadili agenta Developer Onboarding
 ako **hostovaného agenta Microsoft Foundry** a pred neho umiestnili frontend ChatKit. Táto
-lekcia odpovedala na otázku *"ako nasadiť agenta?"*. Táto lekcia odpovedá na ďalšie otázky
+lekcia odpovedala na otázku *"ako nasadím agenta?"*. Táto lekcia odpovedá na nasledujúce otázky
 v podnikovom prostredí: **Kde sa ukladajú údaje môjho agenta? Kto ich spravuje? Ako splním požiadavky na súlad,
 sieťové pripojenie a správu?**
 
-Najdôležitejším poznatkom tejto lekcie je rozdiel medzi **hostovaným agentom** a
-**hostiteľom schopností** — dvoma pojmami, ktoré si možno ľahko pomýliť, no riešia úplne odlišné
+Najdôležitejšou myšlienkou tejto lekcie je rozdiel medzi **hostovaným agentom** a
+**hostiteľom funkcií** — dvoma pojmami, ktoré sa dajú ľahko zameniť, ale riešia úplne odlišné
 problémy.
 
 ## Ciele vzdelávania
 
 Na konci tejto lekcie budete vedieť:
 
-- Vysvetliť, čo vám poskytuje **hostovaný agent** — (vykonávanie spravované spoločnosťou Microsoft) — a čo **neposkytuje**.
-- Vybrať, kto spravuje orchestráciu: promptový agent, ukážkový **(preview)** modul Microsoft Copilot
-  vo Foundry alebo váš kód hostovaného agenta.
-- Vysvetliť, čo je **hostiteľ schopností** a kedy ho presne potrebujete.
-- Vybrať si medzi **základným nastavením agenta** (s úložiskom spravovaným spoločnosťou Microsoft) a **štandardným nastavením agenta**
-  (s vlastnými prostriedkami Azure).
-- Porozumieť tomu, ako sa ukladajú **história konverzácií, nahraté súbory a vektorové úložiská** a ako ich
-  presmerovať do vlastných služieb Azure Cosmos DB, Azure Storage a Azure AI Search.
-- Používať riadiace mechanizmy: suverenitu údajov, súkromné sieťové pripojenie a **schvaľovanie nástrojov Hosted MCP**.
+- Vysvetliť, čo vám poskytuje **hostovaný agent** a čo (vykonávanie spravované spoločnosťou Microsoft) a čo **neposkytuje**.
+- Vybrať, kto spravuje orchestráciu: promptový agent, prostredie Microsoft Copilot **(vo verzii Preview)** vo
+  Foundry alebo váš kód hostovaného agenta.
+- Vysvetliť, čo je **hostiteľ funkcií** a kedy presne ho potrebujete.
+- Vybrať medzi **základným nastavením agenta** (úložisko spravované spoločnosťou Microsoft) a **štandardným nastavením agenta**
+  (vlastné prostriedky Azure).
+- Pochopiť, ako sa uchovávajú **história konverzácií, nahrané súbory a vektorové úložiská** a ako ich
+  presmerovať do vlastnej služby Azure Cosmos DB, Azure Storage a Azure AI Search.
+- Uplatňovať kontroly správy: suverenitu údajov, privátne siete a **schvaľovanie nástrojov Hosted MCP**.
 
 ---
 
 ## Požiadavky
 
-1. Dokončili ste [Lekciu 4](../lesson-4-agentdeployment/README.md) — máte nasadeného hostovaného agenta.
-2. Projekt **Microsoft Foundry** a konto Azure s povoleniami na vytváranie prostriedkov
-   (Cosmos DB, Storage, Azure AI Search) a priraďovanie rolí v predplatnom/a skupine prostriedkov.
+1. Dokončená [Lekcia 4](../lesson-4-agentdeployment/README.md) — máte nasadeného hostovaného agenta.
+2. Projekt **Microsoft Foundry** a účet Azure s povolením vytvárať prostriedky
+   (Cosmos DB, Storage, Azure AI Search) a priraďovať roly v predplatnom/a skupine prostriedkov.
 3. **Azure CLI** s overením: `az login` (a `az account set --subscription <id>` ak máte
    viac než jedno predplatné).
 4. Ak budete postupovať podľa voliteľného postupu zriaďovania, **Azure CLI s Bicep** a kvótu pre
-   vybratý model, SKU a oblasť. Na túto lekciu nie je potrebné inštalovať žiadne balíky Pythonu.
+   vybraný model, SKU a oblasť. Na túto lekciu nie je potrebné inštalovať žiadne balíky Pythonu.
 
-> Táto lekcia sa zameriava najmä na koncepty a riadiacu rovinu. Môžete si ju prečítať celú bez toho, aby ste
-> čokoľvek zriaďovali, a potom, keď budete pripravení nakonfigurovať
-> štandardné nastavenie, vyskúšať praktické cvičenia.
+> Táto lekcia sa zameriava najmä na koncepty a riadiacu rovinu. Môžete si ju prečítať celú bez toho, aby ste čokoľvek
+> zriaďovali, a potom vykonať praktické cvičenia, keď budete pripravení nakonfigurovať
+> štandardné nastavenie.
 
 ---
 
 ## 1. Hostovaní agenti: čo za vás spravuje Foundry
 
-A **hostovaný agent** je agent, ktorého *prostredie vykonávania* spravuje spoločnosť Microsoft
-prostredníctvom služby Foundry Agent Service. Keď nasadíte hostovaného agenta (tak, ako ste to urobili v Lekcii 4), Foundry poskytuje:
+A **hostovaný agent** je agent, ktorého *prostredie vykonávania* spravuje v plnom rozsahu spoločnosť Microsoft
+prostredníctvom Foundry Agent Service. Keď nasadíte hostovaného agenta (ako ste to urobili v Lekcii 4), Foundry poskytuje:
 
-- **Výpočtové prostriedky** — prostredie, v ktorom sa vykonáva kód a nástroje vášho agenta.
-- **Veľkosť výpočtových prostriedkov** — Foundry spravuje prideľovanie izolovaných prostredí; `azure.yaml` požiadavky
-  Lekcie 4 určujú procesor a pamäť pre každé izolované prostredie.
-- **Identita** — spravovanú identitu agenta, vďaka ktorej sa overuje v službe Azure bez tajných údajov.
-- **Pozorovateľnosť** — trasovanie a telemetriu (pozrite si časť o pozorovateľnosti v Lekcii 3).
-- **Správa relácií** — platforma spravuje relácie hostovaného agenta. Volajúci však stále musia identifikovať
-  konverzáciu, nadväzovať na odpovede alebo odoslať históriu potrebnú pre ďalší ťah.
+- **Výpočtové prostriedky** — prostredie, v ktorom sa vykonáva kód agenta a jeho nástroje.
+- **Veľkosť výpočtových prostriedkov** — Foundry spravuje prideľovanie izolovaných prostredí; požiadavky z Lekcie 4 určujú `azure.yaml` požiadavky
+  na procesor a pamäť pre každé izolované prostredie.
+- **Identita** — spravovanú identitu agenta, vďaka ktorej sa overuje v Azure bez tajných údajov.
+- **Pozorovateľnosť** — sledovanie a telemetriu (pozrite si časť o pozorovateľnosti v Lekcii 3).
+- **Správa relácií** — platforma spravuje relácie hostovaného agenta. Volajúci však musia naďalej identifikovať
+  konverzáciu, nadväzovať odpovede alebo odosielať históriu potrebnú pre ďalší ťah.
 
-> **Kľúčový bod:** Na **spustenie** hostovaného agenta nepotrebujete nakonfigurovať hostiteľa schopností len preto, aby ste *spustili* hostovaného
-> agenta. Hostovaný agent funguje hneď po vybalení v infraštruktúre spravovanej spoločnosťou Microsoft.
+> **Kľúčové upozornenie:** Na spustenie **nepotrebujete** konfigurovať hostiteľa funkcií len preto, aby ste *spustili* hostovaného
+> agenta. Hostovaný agent funguje bez ďalšej konfigurácie v infraštruktúre spravovanej spoločnosťou Microsoft.
 
-> **Možnosť hostovania (ukážková verzia).** Predvolene spravuje výpočtové prostredie aj Foundry. Ak vaša
-> organizácia musí prevádzkovať pracovné zaťaženia agentov vo vlastnej hranici Kubernetes, Foundry môže hostovať
-> rovnakého kontajnerového agenta v klastri **AKS, ktorý vlastníte**. Tým sa správa klastra prenáša na vás
-> a niektoré funkcie sa líšia. Pozrite si [Lekciu 8](../lesson-8-hosted-agents-on-aks/README.md).
+> **Možnosť hostovania (vo verzii Preview).** V predvolenom nastavení spravuje výpočtové prostriedky aj Foundry. Ak vaša
+> organizácia musí spúšťať úlohy agentov vo vlastnom prostredí Kubernetes, Foundry môže hostovať
+> rovnakého agenta v kontajneri v klastri **AKS, ktorý vlastníte**. Správa klastra tým prechádza na vás
+> a dostupné funkcie sa líšia. Pozrite si [Lekciu 8](../lesson-8-hosted-agents-on-aks/README.md).
 
 ### Prevádzka nasadeného hostovaného agenta
 
-V **adresári nasadenia, ktorý ste inicializovali** v Lekcii 4, skontrolujte verziu a jej volateľný
+V **adresári s inicializovaným nasadením** z Lekcie 4 skontrolujte verziu a jej volateľný
 koncový bod. `show` uvádza, či je verzia aktívna; `endpoint show` uvádza, ako sa k nej môžu klienti
 pripojiť. Ani jeden príkaz neodosiela požiadavku modelu.
 
@@ -76,9 +76,9 @@ azd ai agent sessions create
 azd ai agent sessions list
 ```
 
-Na nižšie uvedený `agent_session_id` použite hodnotu vrátenú príkazom `create` pre `SESSION_ID` nižšie (Bash). Táto relácia je
-izolované prostredie vo virtuálnom počítači, **nie** prepis. Zvyčajne sa vytvorí pri prvom vyvolaní;
-vytvorte ju explicitne, ak pred prvou požiadavkou potrebujete pripraviť súbor.
+Nižšie použite `agent_session_id` vrátený príkazom `create` pre `SESSION_ID` nižšie (Bash). Táto relácia je
+izolované prostredie VM, **nie** prepis konverzácie. Zvyčajne sa vytvorí pri prvom vyvolaní;
+vytvorte ju explicitne, ak potrebujete pripraviť súbor ešte pred prvou požiadavkou.
 
 ```bash
 SESSION_ID="<agent_session_id>"
@@ -90,96 +90,96 @@ azd ai agent sessions delete "$SESSION_ID"
 ```
 
 `stop` uvoľní spustené výpočtové prostriedky a zachová súbory bežnej relácie; `delete` natrvalo
-odstráni reláciu aj jej súbory. Ani jeden príkaz nenahrádza odstránenie konverzácie Responses.
-Foundry škáluje **podľa relácie,**, nie podľa repliky: alokácia procesora a pamäte z Lekcie 4 sa účtuje
-za každé aktívne izolované prostredie vrátane nečinnosti až do pozastavenia. Pred výberom oblasti nasadenia si overte [regionálnu dostupnosť hostovaných agentov
+odstráni reláciu aj jej súbory. Ani jedna možnosť nenahrádza odstránenie konverzácie Responses.
+Foundry škáluje **podľa relácie,**, nie podľa repliky: pridelené procesory a pamäť z Lekcie 4 sa účtujú
+za každé aktívne izolované prostredie vrátane nečinnosti až do pozastavenia. Pred výberom oblasti nasadenia skontrolujte [regionálnu dostupnosť hostovaných agentov
 a ceny](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agents#limits-pricing-and-availability)
-Nie sú potrebné žiadne prepínače ukážkových funkcií.
-Ak chcete agenta vyvolať automaticky podľa časovača alebo udalosti, pozrite si [Lekciu 10: rutiny](../lesson-10-routines/README.md) (ukážková verzia).
-Informácie o kontrolných bránach pri vyhodnocovaní požiadaviek na zlúčenie, testoch funkčnosti a fázovanom nasadení a propagácii nájdete v
-[Lekcii 13: CI/CD pre agentov](../lesson-13-agent-cicd/README.md).
+Nie sú potrebné žiadne prepínače verzie Preview.
+Ak chcete agenta vyvolávať automaticky podľa časovača alebo udalosti, pozrite si [Lekciu 10: rutiny](../lesson-10-routines/README.md) (vo verzii Preview).
+Informácie o kontrolných bránach pri vyhodnocovaní požiadaviek na zlúčenie, testoch funkčnosti, postupnom nasadzovaní a povyšovaní nájdete v
+[Lekcii 13: CI/a CD pre agentov](../lesson-13-agent-cicd/README.md).
 
 ---
 
-## 2. Hostovaný agent, promptový agent alebo modul Copilot?
+## 2. Hostovaný agent, promptový agent alebo prostredie Copilot?
 
-V [Lekcii 1](../lesson-1-agent-design/README.md#choosing-an-agent-type)ste si vybrali typ agenta
-ešte pred výberom podrobností nasadenia. O **hostovaného agenta** ide z hľadiska *miesta, kde sa agent vykonáva,*, no
-výber typu a prostredia vykonávania určuje aj **to, kto spravuje orchestráciu**. Hostovanie vo Foundry
-neznamená, že Foundry určuje riadiaci tok vášho kódu.
+V [Lekcii 1](../lesson-1-agent-design/README.md#choosing-an-agent-type)ste si pred výberom podrobností nasadenia zvolili typ agenta. Pri
+hostovanom agentovi **ide o** miesto, kde váš agent beží, *ale*, voľba typu a prostredia vykonávania zároveň určuje,
+kto spravuje orchestráciu **Hostovanie vo Foundry**. neznamená, že Foundry určuje tok riadenia vášho kódu.
+Voľba vo Foundry
 
-| Výber vo Foundry | Kto spravuje orchestráciu? | Čo spravujete vy | Vyberte ho, keď |
+| Kto spravuje orchestráciu? | Čo spravujete vy | Vyberte, ak | Promptový agent |
 |---|---|---|---|
-| **Promptový agent** | Foundry koordinuje nakonfigurovaný model a podporované nástroje | Verziovaná definícia: model, pokyny a nástroje | Na danú úlohu stačí konfigurácia |
-| **Promptový agent s modulom Microsoft Copilot (ukážková verzia)** | Microsoft prevádzkuje spravovanú slučku, nástroje, zručnosti, pracovný priestor izolovaného prostredia a vstavané delegovanie subagentom | Definícia promptového agenta a skontrolované nástroje a zručnosti | Potrebujete prácu s viacerými krokmi, nástrojmi, zručnosťami, súbormi alebo príkazmi bez prevádzkovania prostredia vykonávania |
-| **Hostovaný agent** | Vy spravujete riadiaci tok rámca a aplikácie; Foundry spravuje hostovanie | Kód, kontajner, závislosti, middleware a správanie pri obnove | Potrebujete vlastný stav, vetvenie, schvaľovanie ľuďmi, odovzdávanie riadenia alebo orchestráciu viacerých agentov |
+| **Foundry koordinuje nakonfigurovaný model a podporované nástroje** | Verziovaná definícia: model, pokyny a nástroje | Konfigurácia pokrýva danú úlohu | Promptový agent s prostredím Microsoft Copilot |
+| **vo verzii Preview (Microsoft prevádzkuje spravovanú slučku, nástroje, zručnosti, pracovný priestor izolovaného prostredia a vstavané delegovanie na podradených agentov)** | Definíciu promptového agenta a skontrolované nástroje a zručnosti | Potrebujete viacstupňovú prácu s nástrojmi, zručnosťami, súbormi alebo príkazmi bez prevádzkovania prostredia vykonávania | Hostovaný agent |
+| **Vy spravujete framework a tok riadenia aplikácie; Foundry spravuje hostovanie** | Kód, kontajner, závislosti, middleware a správanie pri obnove | Potrebujete vlastný stav, vetvenie, schvaľovanie človekom, odovzdávanie riadenia alebo orchestráciu viacerých agentov | Prostredie je |
 
-Modul je **voľbou prostredia vykonávania pre promptového agenta,**, nie iným typom agenta. Promptoví agenti
-s modulom aj bez neho sa vyvolávajú prostredníctvom rozhrania Responses API. Ak
-potrebujete meniť rámec, závislosti alebo model procesu, a nie konfigurovať
-spravovanú slučku, vyberte si hostovaného agenta. Odolnosť hostovaných agentov pri dlhom behu sa stala všeobecne dostupnou
-**28. októbra 2026**; vaša aplikácia stále potrebuje kontrolné body a ochranu pred duplicitnými akciami.
-Nepovolí sa len tým, že zachováte konverzáciu.
+voľba prostredia vykonávania pre promptového agenta, **nie ďalší typ agenta. Promptové agenty**, s prostredím aj bez neho sa vyvolávajú prostredníctvom rozhrania Responses API. Vyberte si hostovaného agenta, ak
+potrebujete zmeniť framework, závislosti alebo model procesu namiesto konfigurácie
+spravovanej slučky. Odolnosť voči dlhodobému behu hostovaných agentov sa stala všeobecne dostupnou
+28. októbra 2026
+**vaša aplikácia stále potrebuje kontrolné body a ochranu pred duplicitnými akciami.**; Nepovolí sa len tým, že zachováte konverzáciu.
+Kľúčové upozornenie
 
-> **Kľúčový bod:** Modul Microsoft Copilot vo Foundry je **(ukážková verzia)**. Vyberte ho iba pri
-> vytváraní agenta; prepnutie existujúceho agenta nie je podporované. Použitie vlastného modelu nie je
-> podporované a Microsoft neodporúča toto ukážkové prostredie vykonávania pre produkčné pracovné zaťaženia.
+> **Prostredie Microsoft Copilot vo Foundry je:** vo verzii Preview **(Vyberte ho iba pri)**. vytváraní agenta; prepnutie existujúceho agenta nie je podporované. Použitie vlastného modelu nie je
+> podporované a Microsoft neodporúča toto prostredie Preview pre produkčné úlohy.
+> Rozhodnutie o údajoch posudzujte samostatne.
 
-Rozhodnutie o údajoch posudzujte samostatne. **Hostitelia schopností** naďalej určujú, kde sa nachádzajú podporované údaje služby Agent Service,
-bez ohľadu na zvolený typ agenta; nevyberajú mechanizmus orchestrácie.
-Pracovný priestor konverzácií modulu nenahrádza trvalé úložisko výstupov a
-hostiteľ schopností nepresmeruje všetky súbory izolovaného prostredia ani údaje externých nástrojov.
-Skontrolujte hranice úložiska a schvaľovania každej pripojenej služby.
+Hostitelia funkcií **stále určujú, kde sa ukladajú podporované údaje Agent Service,** bez ohľadu na zvolený typ agenta; neurčujú modul orchestrácie.
+Pracovný priestor konverzácie v tomto prostredí nenahrádza trvalé ukladanie výstupov a
+hostiteľ funkcií nie je prepínačom na presmerovanie súborov všetkých izolovaných prostredí ani údajov externých nástrojov.
+Skontrolujte hranice ukladania a schvaľovania v každej pripojenej službe.
+Copilot Studio ponúka prostredie Microsoft Copilot popri svojom štandardnom prostredí.
 
-Copilot Studio ponúka modul Microsoft Copilot aj spolu so svojím štandardným modulom.
-Jeho tvorba v prirodzenom jazyku, **(ukážková verzia,)**, zručnosti, háčiky, natívny Code Interpreter a pamäť
-**(ukážková verzia,)** majú vlastnú podporu a účtovanie podľa používania prostredníctvom Copilot Credits.
-Aktualizácia v Studio **(ukážková verzia)** vytvorí nového agenta s modulom zo štandardného agenta namiesto toho, aby
-prepínala existujúceho agenta na mieste.
-Nep prenášajte obmedzenia ani predpoklady o účtovaní ukážkovej verzie Foundry na inú platformu.
+Jeho tvorba v prirodzenom jazyku
+vo verzii Preview **(a zručnosti, háky, natívny Code Interpreter a pamäť)**, vo verzii Preview
+**(majú vlastnú podporu a účtovanie na základe používania prostredníctvom kreditov Copilot.)** Inovácia v Studio
+vo verzii Preview **(vytvorí nového agenta s prostredím z bežného agenta namiesto)** prepnutia existujúceho agenta na mieste.
+Obmedzenia verzie Preview ani predpoklady týkajúce sa účtovania vo Foundry neprenášajte na inú platformu.
+3. Hostovaní agenti a hostitelia funkcií
 
 ---
 
-## 3. Hostovaní agenti a hostitelia schopností
+## Hostovaní agenti a hostitelia funkcií riešia odlišné problémy
 
-**Hostovaní agenti a hostitelia schopností riešia odlišné problémy.**
+**Hostovaní agenti.**
 
-**Hostovaní agenti** poskytujú prostredie vykonávania spravované spoločnosťou Microsoft vrátane výpočtových prostriedkov, škálovania,
-identity, pozorovateľnosti a správy relácií. Na spustenie hostovaného agenta **nepotrebujete** hostiteľov schopností.
+**poskytujú prostredie vykonávania spravované spoločnosťou Microsoft vrátane výpočtových prostriedkov, škálovania,** identity, pozorovateľnosti a správy relácií. Na spustenie
+nepotrebujete **hostiteľov funkcií** len preto, aby ste spustili hostovaného agenta.
+Hostitelia funkcií
+
+**sú potrební iba vtedy, keď chcete, aby Agent Service používala** vlastné **prostriedky
+namiesto úložiska spravovaného spoločnosťou Microsoft. Ak vám vyhovuje predvolené** úložisko spravované spoločnosťou Microsoft, vektorové vyhľadávanie a uchovávanie konverzácií,
+konfigurácia hostiteľa funkcií **nie je potrebná
+Ak vaša organizácia vyžaduje.**
+
+suverenitu údajov, kontroly súladu alebo ukladanie vo vlastných prostriedkoch **Azure Cosmos DB, Azure Storage Account a Azure AI Search,
+potom**, nakonfigurujete hostiteľov funkcií na pripojenie Agent Service k týmto prostriedkom.
+Sieťové pripojenie vyberte samostatne: privátne siete sú podporované pri základnom aj štandardnom nastavení
+v súlade s
+požiadavkami na sieťové pripojenie [Jednou vetou:](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/networking-options).
+
 Hostovaný agent
 
-**Hostitelia schopností** sú potrební iba vtedy, keď chcete, aby služba Agent Service používala **zákazníkom vlastnené
-prostriedky** namiesto úložiska spravovaného spoločnosťou Microsoft. Ak vám vyhovuje predvolené
-úložisko spravované spoločnosťou Microsoft, vektorové vyhľadávanie a trvalé ukladanie konverzácií, **nie je potrebné konfigurovať
-hostiteľa schopností.**
+> určuje, **kde váš agent beží** Hostiteľ funkcií *určuje,*. kde sa ukladajú údaje **vášho agenta** Oblasť *Hostovaný agent
+> Hostiteľ funkcií*.
 
-Ak vaša organizácia vyžaduje **suverenitu údajov, kontroly súladu alebo úložisko vo vlastných prostriedkoch
-Azure Cosmos DB, Azure Storage Account a Azure AI Search,**, potom
-nakonfigurujte hostiteľov schopností, aby sa služba Agent Service pripojila k týmto prostriedkom.
-Sieťové pripojenie vyberajte samostatne: súkromné sieťové pripojenie je podporované pri základnom aj štandardnom nastavení
-v súlade s [požiadavkami na sieťové pripojenie](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/networking-options).
-
-Jednou vetou:
-
-> Hostovaný agent **sa týka** miesta, kde sa agent vykonáva. *Hostiteľ schopností*. sa týka **miesta, kde sa nachádzajú** údaje agenta *Oblasť záujmu
-> Hostovaný agent*.
-
-| Hostiteľ schopností | Výpočtové prostriedky | škálovanie |
+| Výpočtové prostriedky | škálovanie | identita |
 |---------|--------------|-----------------|
-| identita / ✅ Poskytuje sa / Pozorovateľnosť | trasovanie | — |
-| ✅ Poskytuje sa / Správa relácií konverzácií a vlákien | ✅ Poskytuje sa | — |
-| Presmerovanie | miesta uloženia | Kde sa ukladá história konverzácií *Predvolene spravované spoločnosťou Microsoft* |
-| Vaša služba Azure Cosmos DB | Kde sa ukladajú nahraté súbory | Predvolene spravované spoločnosťou Microsoft |
-| Váš účet Azure Storage | Kde sa ukladajú vektorové vloženia | Predvolene spravované spoločnosťou Microsoft |
-| Vaša služba Azure AI Search | Je potrebný na spustenie agenta? | Iba ak si zvolíte typ hostovaného agenta |
-| ❌ Nie — voliteľné | Je potrebný na suverenitu údajov | Vlastné úložisko? |
-| ❌ Samostatne to nestačí / ✅ Áno | 4. Základné a štandardné nastavenie agenta | Foundry označuje tieto dve konfigurácie údajov ako |
+| ✅ Zabezpečené / Pozorovateľnosť / sledovanie | ✅ Zabezpečená | — |
+| Správa relácií konverzácie a vlákien / ✅ Zabezpečená | Presmerovanie | — |
+| miesta uloženia | Kde sa ukladá história konverzácií | Predvolene spravuje Microsoft *Vaša služba Azure Cosmos DB* |
+| Kde sa ukladajú nahrané súbory | Predvolene spravuje Microsoft | Váš účet Azure Storage |
+| Kde sa ukladajú vektorové vloženia | Predvolene spravuje Microsoft | Vaša služba Azure AI Search |
+| Je potrebný na spustenie agenta? | Iba ak si vyberiete typ hostovaného agenta | ❌ Nie — voliteľné |
+| Je potrebný pre suverenitu údajov | Vlastné úložisko? | ❌ Samo osebe nestačí |
+| ✅ Áno / 4. Základné a štandardné nastavenie agenta | Foundry označuje tieto dve konfigurácie údajov ako | základné |
 
 ---
 
-## základné
+## a
 
-a **štandardné** nastavenie agenta. **Kedy zostať pri základnom nastavení** bez hostiteľa schopností
+štandardné **nastavenie agenta.** Kedy zostať pri základnom nastavení **bez hostiteľa funkcií** Vývoj, tvorba prototypov a testovanie.
 
 ```mermaid
 flowchart TD
@@ -202,71 +202,71 @@ flowchart TD
     end
 ```
 
-### Vývoj, prototypovanie a testovanie. (Interné nástroje, pri ktorých úložisko spravované spoločnosťou Microsoft spĺňa zásady spracovania údajov.)
+### Interné nástroje, pri ktorých úložisko spravované spoločnosťou Microsoft spĺňa vaše zásady spracúvania údajov. (Chcete čo najrýchlejšie získať funkčného agenta s čo najmenšími nárokmi na infraštruktúru.)
 
-- Chcete čo najrýchlejšie získať funkčného agenta s minimom infraštruktúry.
 - Kedy potrebujete štandardné nastavenie
-- hostitelia schopností
+- hostitelia funkcií
+- Suverenita údajov
 
-### Suverenita údajov (— podporované údaje služby Agent Service musia zostať vo vašom predplatnom Azure a v jeho)
+### — podporované údaje Agent Service musia zostať vo vašom predplatnom Azure (a oblasti.)
 
-- **oblasti.** Bezpečnostné opatrenia/— musíte používať vlastné účty úložiska, databázy a vyhľadávacie služby.
-- **Súlad** — máte regulačné alebo organizačné požiadavky týkajúce sa umiestnenia údajov.
-- **Samotné súkromné sieťové pripojenie nevyžaduje štandardné nastavenie. Základné aj štandardné nastavenie podporujú** vlastné virtuálne siete; štandardné nastavenie navyše umiestňuje podporované údaje agentov do vašich prostriedkov.
+- **Kontrola zabezpečenia** — musíte používať vlastné účty úložiska, databázy a vyhľadávacie služby./Súlad
+- **— máte regulačné alebo organizačné požiadavky na umiestnenie údajov.** Samotná privátna sieť nevyžaduje štandardné nastavenie. Základné aj štandardné nastavenie podporujú
+- **vlastné virtuálne siete; štandardné nastavenie navyše umiestňuje podporované údaje agenta do vašich prostriedkov.** Odporúčanie spoločnosti Microsoft
 
-Odporúčanie spoločnosti Microsoft
 používajte
+samostatné
 
-> **samostatné:** kontá *a projekty Foundry pre štandardné a* základné nastavenie. Existujúce definície agentov, súbory, konverzácie a vektorové úložiská/sa pri prepnutí úložiska
-> ne **migrujú
-> Neskúšajte to na funkčnom projekte z Lekcie 4.** 5. Ako fungujú hostitelia schopností
+> **účty:** a projekty Foundry pre štandardné a *základné nastavenie. Existujúce definície agentov, súbory, konverzácie a vektorové úložiská* sa/nemigrujú
+> pri prepnutí úložiska. Neexperimentujte na funkčnom projekte z Lekcie 4. **5. Ako fungujú hostitelia funkcií
+> A** hostiteľ funkcií
 
 ---
 
-## Hostiteľ
+## je podprostriedok, ktorý nakonfigurujete v
 
-schopností **je podradený prostriedok, ktorý konfigurujete na** dvoch úrovniach: **v konte Foundry**: a v projekte Foundry. **Informuje službu Agent Service o tom, kde ukladať a spracovávať údaje agenta:**
-históriu konverzácií, nahraté súbory a vektorové úložiská. **Najdôležitejšie sú dve pravidlá:**. Najprv konto, potom projekt
-Projektového hostiteľa schopností nemôžete vytvoriť, ak už neexistuje
+dvoch rozsahoch: **v účte** Foundry **a v projekte Foundry**: Hovorí Agent Service, kam ukladať a kde spracúvať údaje agenta: **históriu konverzácií, nahrané súbory a vektorové úložiská.**
+Najdôležitejšie sú dve pravidlá: **Najprv účet, potom projekt**. Projektového hostiteľa funkcií nemôžete vytvoriť, pokiaľ už neexistuje
+hostiteľ funkcií na úrovni účtu.
 
-hostiteľ schopností na úrovni konta.
+Konfigurácia sa nededí
 
-1. **Konfigurácia sa nededí.** Projektového
-   hostiteľa schopností skutočne číta služba Agent Service,
-2. **aby určila, ktoré úložiská.** konverzácií **a vektorové prostriedky má používať. Pripojenia na úrovni konta** sa
-   nepoužívajú automaticky v projekte — hostiteľ schopností projektu na ne musí/explicitne odkazovať./Pripojenia potrebné pre štandardné nastavenie
-   Hostitelia schopností odkazujú na *pripojenia* vytvorené v projekte vášho konta Foundry
-   a smerujúce na
+1. **Agent Service v skutočnosti číta.** projektového
+   hostiteľa funkcií, aby určila, ktoré prostriedky úložiska,
+2. **konverzácií.** a **vektorového vyhľadávania použiť. Pripojenia na úrovni účtu** sa
+   nepoužívajú/v projekte automaticky — projektový hostiteľ funkcií na ne musí/výslovne odkazovať.
+   Pripojenia potrebné pre štandardné nastavenie *Hostitelia funkcií odkazujú na* pripojenia
+   vytvorené v účte Foundry
 
-### vaše prostriedky Azure:
+### alebo v projekte
 
-Vlastnosť hostiteľa schopností **Ukladá** (Váš prostriedok Azure/Definície agentov a história konverzácií) Azure Cosmos DB
-Nahraté súbory
+ktoré smerujú k vašim prostriedkom Azure: **Vlastnosť hostiteľa funkcií** (Ukladá/Váš prostriedok Azure) Definície agentov + história konverzácií
+Azure Cosmos DB
 
-| úložisko objektov blob | Azure Storage Account | Vektorové vloženia na vyhľadávanie |
+| Nahrávanie súborov | úložisko objektov blob | Azure Storage Account |
 |--------------------------|--------|---------------------|
-| `threadStorageConnections` | vyhľadávanie | Azure AI Search |
-| `storageConnections` | voliteľné / Vaše vlastné nasadenia modelov | Azure OpenAI |
-| `vectorStoreConnections` | Každé pripojenie musí obsahovať/službu, | URL koncového bodu, |
-| `aiServicesConnections` *(nie)* | ID prostriedku, | a vyplnené |
+| `threadStorageConnections` | Vektorové vloženia na vyhľadávanie | vyhľadávanie |
+| `storageConnections` | Azure AI Search / voliteľné | Vaše vlastné nasadenia modelov |
+| `vectorStoreConnections` | Azure OpenAI/Každé pripojenie musí obsahovať | služby |
+| `aiServicesConnections` *(adresu URL koncového bodu)* | nie | ID prostriedku |
 
-úplné ID prostriedku Azure; inak služba Agent Service `authType`, `category`, `target` (nedokáže počas vykonávania nájsť prostriedok. **Konfigurácia hostiteľov schopností**, riadiaca rovina
-Pre nové testovacie prostredie použite šablónu Bicep spoločnosti Microsoft pre)štandardné nastavenie `metadata.ResourceId` (Zriadi alebo pripojí služby úložiska, nakonfiguruje pripojenia a priradenia rolí) a vytvorí hostiteľov schopností v požadovanom poradí. Pred nasadením si prečítajte parametre šablóny:
-vyberte podporovanú
+a musí byť vyplnené `authType`, `category`, `target` (úplné ID prostriedku Azure **inak Agent Service**, nedokáže za behu rozpoznať prostriedok.
+Konfigurácia hostiteľov funkcií)v riadiacej rovine `metadata.ResourceId` (Pre nové testovacie prostredie použite šablónu Bicep spoločnosti Microsoft pre) štandardné nastavenie
+Táto šablóna zriadi alebo pripojí služby úložiska, nakonfiguruje pripojenia a priradenia rolí
 
-### verziu modelu a kapacitu pre svoju oblasť namiesto prijatia predvoleného modelu a skontrolujte voliteľné prostriedky telemetrie. Môžu sa účtovať poplatky (aj vtedy, ak agent nikto nevyvolá. Použite)
+### a vytvorí hostiteľov funkcií v požadovanom poradí. Pred nasadením si prečítajte parametre šablóny (a)
 
-nastavenie so súkromnou sieťou [namiesto šablóny pre verejnú sieť, ak je to potrebné.](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/41-standard-agent-setup).
-x
-x **x**
-x `gpt-5.1` x
-x
-x [x](https://learn.microsoft.com/azure/foundry/agents/how-to/virtual-networks)
-x
+vyberte podporovanú [verziu modelu a kapacitu pre vašu oblasť namiesto](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/41-standard-agent-setup).
+prijatia predvoleného modelu a skontrolujte voliteľné prostriedky telemetrie. Môžu sa účtovať poplatky
+aj vtedy, keď nikto agenta nevyvolá. Keď je to potrebné, použite **nastavenie pre privátnu sieť**
+namiesto šablóny pre verejnú sieť. `gpt-5.1` Pred nasadením: vyberte podporovanú
+verziu modelu a kapacitu pre vašu oblasť namiesto
+prijatia predvoleného modelu a skontrolujte voliteľné prostriedky telemetrie. Môžu sa účtovať poplatky [nastavenie privátnej siete](https://learn.microsoft.com/azure/foundry/agents/how-to/virtual-networks)
+namiesto šablóny pre verejnú sieť, ak sa to vyžaduje.
 
-Nasledujúce **Azure Resource Manager** požiadavky znázorňujú iba dva hostiteľské prostriedky capability host
-prostriedky; nevytvárajú **nie** záložné služby, povolenia ani pripojenia. Najprv
-vytvorte **účet** hostiteľa capability pre účet a počkajte na úspešné zriadenie:
+Nasledujúce **Azure Resource Manager** požiadavky ilustrujú iba dva hostitele schopností
+zdroje; nevytvárajú **žiadne** podkladové služby, povolenia ani pripojenia. Najprv vytvorte
+hostiteľa schopností pre **konto** a počkajte na úspešné zriadenie:
 
 ```http
 PUT https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{rg}/providers/Microsoft.CognitiveServices/accounts/{account}/capabilityHosts/{name}?api-version=2025-06-01
@@ -276,7 +276,7 @@ PUT https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{
 }
 ```
 
-Potom vytvorte **projektového** hostiteľa capability, ktorý odkazuje na vaše pripojenia:
+Potom vytvorte hostiteľa schopností pre **projekt** odkazujúceho na vaše pripojenia:
 
 ```http
 PUT https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{rg}/providers/Microsoft.CognitiveServices/accounts/{account}/projects/{project}/capabilityHosts/{name}?api-version=2025-06-01
@@ -292,39 +292,39 @@ PUT https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/{
 ```
 
 > **Nezabudnite na tieto obmedzenia:**
-> - **Jeden hostiteľ capability na rozsah.** Druhý hostiteľ v rovnakom rozsahu vráti `409 Conflict`.
-> - **Bez aktualizácií.** Ak chcete zmeniť konfiguráciu, musíte **odstrániť a znova vytvoriť** hostiteľa capability.
-> - **Odstránenie je deštruktívne.** Odstránením hostiteľa capability sa agentom odoberie prístup k súborom,
+> - **Jeden Capability Host na každý rozsah.** Druhý na rovnakom rozsahu vráti chybu `409 Conflict`.
+> - **Žiadne aktualizácie.** Ak chcete zmeniť konfiguráciu, musíte **odstrániť a znova vytvoriť** Capability Host.
+> - **Odstránenie je deštruktívne.** Odstránením Capability Hostu sa agentom odoberie prístup k súborom,
 >   konverzáciám a vektorovým úložiskám, na ktoré odkazoval.
 
-### Overte funkčnosť
+### Overte, či všetko funguje
 
 Po konfigurácii spustite testovaciu konverzáciu a potvrďte, že:
 
-- Konverzácie sa zobrazujú v **Azure Cosmos DB**.
-- Nahraté súbory sa zobrazujú vo vašom **účte Azure Storage**.
-- Vektorové údaje sa zobrazujú vo vašom **indexe Azure AI Search**.
+- Konverzácie sa zobrazujú v **vašej službe Azure Cosmos DB**.
+- Nahraté súbory sa zobrazujú vo **vašom účte Azure Storage**.
+- Vektorové údaje sa zobrazujú vo **vašom indexe Azure AI Search**.
 
 ---
 
 ## 6. Správa pamäte a kontextu
 
-„Správa relácií“ (je funkcia Hosted Agent) a „miesto ukladania vlákien“ (hostiteľ capability
-spoločne zabezpečujú vášmu agentovi) kombinujú sa a poskytujú agentovi **pamäť**:
+„Správa relácií“ (funkcia Hosted Agent) a otázka „kde sa ukladajú vlákna“ (funkcia Capability Host
+sa spájajú a poskytujú agentovi) pamäť **pamäť**:
 
-- Konverzácia Foundry **Foundry** uchováva usporiadané položky chatu. Prípadne môže rozhranie Responses API
-  reťaziť volania prostredníctvom `previous_response_id`ako v dymových testoch lekcie 4. Nie je to to isté ako
-  ukladanie ľubovoľného stavu procesu alebo zapamätanie všetkých minulých chatov.
-- Pri **základnom nastavení**, vlákna/sa stav konverzácie nachádza v úložisku spravovanom spoločnosťou Microsoft.
-- Pri **štandardnom nastavení**, sa ten istý stav ukladá do **vášho Azure Cosmos DB** prostredníctvom
-  `threadStorageConnections` čo vám poskytuje trvalú, dotazovateľnú a suverénnu históriu konverzácií.
+- Konverzácia vo Foundry **konverzácia** uchováva usporiadané položky chatu. Prípadne môže rozhranie Responses API
+  reťaziť volania prostredníctvom `previous_response_id`, ako v testoch dymovým testom z lekcie 4. Nie je to
+  to isté ako ukladanie ľubovoľného stavu procesu alebo zapamätanie si všetkých minulých chatov.
+- Pri **základnom nastavení**, vlákna/sa stav konverzácie uchováva v úložisku spravovanom spoločnosťou Microsoft.
+- Pri **štandardnom nastavení**, sa ten istý stav ukladá do **vašej služby Azure Cosmos DB** prostredníctvom
+  `threadStorageConnections` — získate tak trvalú, vyhľadávateľnú históriu konverzácií pod vlastnou správou.
 
-Vlákno ChatKit z **lekcie 4** je samostatný záznam v databáze SQLite backendu. Jeho
-nedávne položky sa prehrajú pri ďalšej požiadavke. Hostiteľ capability **nepresúva** túto
-databázu, trasovania, komunikáciu MCP ani údaje externých nástrojov do Cosmos DB. Pri navrhovaní zásad uchovávania, prístupu a odstraňovania počítajte s týmito kópiami
-samostatne.
+Vlákno **ChatKit** z lekcie 4 je samostatný záznam v databáze SQLite backendu. Jeho
+nedávne položky sa pri ďalšej požiadavke znova prehrávajú. Capability Host **nepresúva** túto
+databázu, trasovania, prevádzku MCP ani údaje externých nástrojov do Cosmos DB. Pri navrhovaní pravidiel uchovávania, prístupu a odstraňovania tieto kópie
+zohľadnite samostatne.
 
-**Dlhodobá pamäť (vo verzii Preview).** Konverzácia si pamätá jeden chat. Ak si chcete pamätať fakty o používateľovi
+**Dlhodobá pamäť (vo verzii Preview).** Konverzácia si pamätá jeden chat. Ak si chcete zapamätať fakty o používateľovi
 naprieč samostatnými konverzáciami, použite úložisko pamäte Foundry, ktorému sa venuje
 [lekcia 14](../lesson-14-memory-and-skills/README.md).
 
@@ -332,31 +332,31 @@ naprieč samostatnými konverzáciami, použite úložisko pamäte Foundry, ktor
 
 ## 7. Kontrolný zoznam správy a zabezpečenia
 
-Pri presune hostovaného agenta z prototypu do produkcie použite tento kontrolný zoznam:
+Tento kontrolný zoznam použite pri presune hostovaného agenta z prototypu do produkčného prostredia:
 
-- [ ] **Zdokumentujte typ agenta a výber runtime prostredia;** do produkcie neumiestňujte runtime prostredia vo verzii Preview, ako je
+- [ ] **Zdokumentujte typ agenta a výber runtime;** nepoužívajte vo Foundry v produkčnom prostredí runtime vo verzii Preview, ako je
       prostredie Microsoft Copilot **(vo verzii Preview)** vo Foundry.
-- [ ] **Rozhodnite sa medzi základným a štandardným nastavením** podľa otázok v §4 a rozhodnutie zdokumentujte.
-- [ ] **Suverenita údajov:** ak je to potrebné, nakonfigurujte hostiteľov capability tak, aby sa história konverzácií
-      (v Cosmos DB)súbory (v Storage)a vektory (v AI Search) nachádzali vo vašom predplatnom/a oblasti.
-- [ ] **Súkromné siete:** vyberte podporovanú konfiguráciu vlastnej virtuálnej siete pre základné alebo
-      štandardné nastavenie a preskúmajte odchádzajúce závislosti, namiesto predpokladu, že všetka prevádzka nástrojov zostáva
+- [ ] **Rozhodnite sa medzi základným a štandardným nastavením** podľa otázok v §4 a zdokumentujte toto rozhodnutie.
+- [ ] **Suverenita údajov:** ak sa vyžaduje, nakonfigurujte Capability Hosty tak, aby sa história konverzácií
+      (v Cosmos DB), súbory v (Storage)a vektory v (AI Search) uchovávali vo vašom predplatnom/a oblasti.
+- [ ] **Súkromná sieť:** vyberte podporovanú konfiguráciu virtuálnej siete BYO pre základné alebo
+      štandardné nastavenie a skontrolujte odchádzajúce závislosti namiesto predpokladu, že všetka prevádzka nástrojov zostáva
       vo vašej sieti.
-- [ ] **RBAC:** udeľujte minimálne potrebné oprávnenia. Vytvorenie hostiteľov capability vyžaduje rolu **Contributor** v účte
-      Foundry; na priradenie prístupu k vašim prostriedkom Azure je potrebná rola **User Access Administrator**
+- [ ] **RBAC:** udeľujte iba minimálne potrebné oprávnenia. Vytváranie hostiteľov schopností vyžaduje rolu **Contributor** v
+      konte účtu Foundry; priradenie prístupu k vašim prostriedkom Azure vyžaduje rolu **User Access Administrator**
       alebo **Owner**.
 - [ ] **Správa nástrojov Hosted MCP:** skontrolujte každý server MCP, ktorý môže váš agent volať, a nastavte
-      **režim schvaľovania** (pozri §8). Nikdy nesprístupňujte produkčnému agentovi nepreverený externý nástroj.
-- [ ] **Pozorovateľnosť:** overte, že je povolené/trasovanie a telemetria (v lekcii 3) aby ste mohli auditovať volania nástrojov.
+      **režim schvaľovania** (pozrite §8). Nikdy nesprístupňujte produkčnému agentovi neskontrolovaný externý nástroj.
+- [ ] **Pozorovateľnosť:** potvrďte, že trasovanie/a telemetria sú zapnuté (v lekcii 3) na auditovanie volaní nástrojov.
 - [ ] **Náklady:** Prostriedky BYO (Cosmos DB, AI Search, Storage) sa účtujú do *vášho* predplatného —
-      naplánujte ich kapacitu a monitorujte ich. Základné nastavenie zahŕňa úložisko v rámci spravovanej služby.
+      nastavte ich kapacitu a monitorujte ich. Pri základnom nastavení je úložisko súčasťou spravovanej služby.
 
 ---
 
 ## 8. Nástroje Hosted MCP a pracovné postupy schvaľovania
 
-Agent Developer Onboarding v lekcii 4 už používa nástroj **Hosted MCP** — server
-[Microsoft Learn MCP](https://learn.microsoft.com/en-us/training/support/mcp) — pridaný pomocou:
+Agent na zaškoľovanie vývojárov z lekcie 4 už používa **nástroj Hosted MCP** —
+[server MCP Microsoft Learn](https://learn.microsoft.com/en-us/training/support/mcp) — pridaný pomocou:
 
 ```python
 client.get_mcp_tool(
@@ -366,90 +366,90 @@ client.get_mcp_tool(
 )
 ```
 
-Model Context Protocol **(protokol kontextu modelu) (MCP)** je otvorený štandard, ktorý umožňuje agentovi vyhľadávať a volať
-externé nástroje prostredníctvom jednotného rozhrania. **Nástroje Hosted MCP** umožňujú Foundry volať server MCP v mene
-agenta. V produkčnom prostredí sú dôležité dva mechanizmy správy:
+Protokol **Model Context Protocol (MCP)** je otvorený štandard, ktorý agentovi umožňuje vyhľadávať nástroje a volať ich prostredníctvom jednotného rozhrania.
+Externé nástroje **Nástroje Hosted MCP** umožňujú službe Foundry volať server MCP v mene
+agenta. V produkčnom prostredí sú dôležité dva nástroje správy:
 
 - **`approval_mode`** — určuje, či musí ľudský/volajúci schváliť každé vyvolanie nástroja.
-  - `never_require` je vhodné pre dôveryhodný server iba na čítanie, ako je Microsoft Learn.
+  - `never_require` je praktické pre dôveryhodný server určený iba na čítanie, ako je Microsoft Learn.
   - V prípade serverov, ktoré môžu **zapisovať** alebo pristupovať k citlivým systémom, vyžadujte schválenie, aby sa volanie
-    pred vykonaním skontrolovalo. Toto je váš **pracovný postup schvaľovania**.
-- **Zoznam povolených serverov** — pripájajte iba servery MCP, ktoré ste preverili a ktorým dôverujete. S adresou MCP
-  URL zaobchádzajte ako s každou inou produkčnou závislosťou.
+    pred vykonaním skontrolovalo. Ide o váš **pracovný postup schvaľovania**.
+- **Zoznam povolených serverov** — pripájajte iba servery MCP, ktoré ste skontrolovali a ktorým dôverujete. S adresou MCP
+  zaobchádzajte ako s akoukoľvek inou závislosťou produkčného prostredia.
 
-> **Návrhové cvičenie:** zmeňte politiku na papieri na `always_require`. Kde by ste zobrazili
-> názov nástroja a argumenty, overili totožnosť schvaľovateľa a poslali jeho schválenie alebo zamietnutie
-> späť agentovi? Textový adaptér ChatKit z lekcie 4 **tento** obojstranný tok nerealizuje;
-> samotná zmena príznaku nevytvorí používateľské rozhranie na potvrdenie.
+> **Návrhové cvičenie:** na papieri zmeňte politiku na `always_require`. Kde by ste zobrazili
+> názov nástroja a jeho argumenty, overili totožnosť schvaľovateľa a odoslali jeho schválenie alebo zamietnutie
+> späť agentovi? Textový adaptér ChatKit z lekcie 4 **tento** spiatočný tok nevykonáva;
+> samotná zmena príznaku nevytvorí potvrdzovacie používateľské rozhranie.
 
 ---
 
 ## Čo bolo overené
 
-Overené 10. decembra 2026 pomocou verzií `azd` 1.40.2 a `azure.ai.agents` 1.3.1 v dočasnom
+Overené 10. decembra 2026 pomocou `azd` 1.40.2 a `azure.ai.agents` 1.3.1 v jednorazovom
 projekte Microsoft Foundry s použitím agenta z lekcie 4.
 
 - **Spustené naživo:** `azd ai agent endpoint show`, `files list`, `monitor`, `sessions stop`, `sessions delete` a `delete --force`.
-- **Spustené naživo prostredníctvom SDK, nie CLI:** pri vytváraní, vypisovaní a zobrazovaní relácie. Oneskorenie pri prihlasovaní na
-  testovacom počítači spôsobovalo, že ekvivalentné volania `azd ai agent sessions create`, `list` a `show` zlyhávali prerušovane, preto
-  presné príkazy v časti [Prevádzka nasadeného hostovaného agenta](#operate-a-deployed-hosted-agent) neboli
-  naživo overené pre tieto tri podpríkazy (hoci sa v pomocníkovi CLI nachádzajú).
-- **Nespustené:** štandardné nastavenie s hostiteľmi capability (v častiach 3 až 5), vlastné úložisko a
-  kontrolný zoznam správy. Tieto časti považujte za návrhové odporúčania a pred spustením príkazov vo svojom prostredí si každý z nich overte na prepojenej stránke
-  Learn.
+- **Spustenie naživo prostredníctvom súpravy SDK, nie rozhrania CLI:** pri vytváraní, vypisovaní a zobrazovaní relácie. Oneskorenie pri prihlasovaní na
+  testovacom počítači spôsobovalo, že zodpovedajúce volania `azd ai agent sessions create`, `list` a `show` zlyhávali prerušovane, preto
+  presné príkazy uvedené v časti [Prevádzka nasadeného hostovaného agenta](#operate-a-deployed-hosted-agent) neboli
+  pre tieto tri podpríkazy overené spustením naživo (hoci sa v pomocníkovi rozhrania CLI nachádzajú).
+- **Nespustené:** štandardné nastavenie s Capability Hostmi (v častiach 3 až 5), úložisko BYO a
+  kontrolný zoznam správy. Tieto časti považujte za návrhové usmernenia a pred spustením v prostredí skontrolujte každý príkaz na prepojenej
+  stránke Learn.
 
 ---
 
 ## Praktické cvičenia
 
-1. **Zaraďte scenár.** Pri každom z nasledujúcich príkladov rozhodnite, či ide o *základné* alebo *štandardné* nastavenie, a svoje rozhodnutie zdôvodnite:
-   (a) ukážka z hackathonu, (b) asistent pri nástupe do zdravotníctva, ktorý spracúva osobné údaje, (c) interný
-   bot s často kladenými otázkami, (d) bankový agent, ktorý musí uchovávať všetky údaje v rámci jednej oblasti.
-2. **Zmapujte úložisko.** Pre agenta z lekcie 4 uveďte, ktorá vlastnosť hostiteľa capability by ukladala jeho
-   údaje: (a) históriu chatu, (b) nahraté súbory zamestnancov, (c) vektorové vloženia.
-3. **Navrhnite pracovný postup schvaľovania.** Pridajte do agenta hypotetický nástroj MCP „vytvoriť tiket Jira“.
+1. **Zaraďte scenár.** Pri každom z nasledujúcich prípadov rozhodnite, či zvolíte *základné* alebo *štandardné* nastavenie, a svoje rozhodnutie zdôvodnite:
+   (a) ukážka na hackathone, (b) asistent na zaškoľovanie v zdravotníctve, ktorý spracúva osobné údaje, (c) interný
+   bot na často kladené otázky, (d) agent banky, ktorý musí uchovávať všetky údaje v rámci oblasti.
+2. **Zmapujte úložisko.** Pre agenta z lekcie 4 uveďte, ktorá vlastnosť hostiteľa schopností bude uchovávať
+   jeho (a) históriu chatu, (b) nahraté súbory zamestnancov, (c) vektorové vloženia.
+3. **Navrhnite pracovný postup schvaľovania.** Pridajte agentovi hypotetický nástroj MCP „vytvoriť tiket Jira“.
    Čo `approval_mode` by ste použili a prečo?
 4. **Kompromis v nákladoch.** Napíšte dve alebo tri vety o nákladoch spojených s prechodom zo základného
-   na štandardné nastavenie pri agentovi s vysokou prevádzkou.
-5. **Zaraďte scenár: promptový agent, promptový agent + prostredie Copilot alebo hostovaný agent.**
-   Vyberte riešenie pre (a) bot s často kladenými otázkami, ktorý používa podporované vyhľadávacie nástroje, (b) experiment dostupný iba vo verzii Preview, ktorý vyhľadáva v
-   súboroch pomocou zručností a príkazov shellu, a (c) produkčný pracovný postup na prijímanie zamestnancov s vlastným
+   na štandardné nastavenie pre agenta s vysokou prevádzkou.
+5. **Zaraďte scenár: agent s promptom, agent s promptom + prostredie Copilot alebo hostovaný agent.**
+   Vyberte možnosť pre (a) FAQ s podporovanými vyhľadávacími nástrojmi, (b) experiment dostupný iba vo verzii Preview, ktorý skúma
+   súbory pomocou zručností a príkazov shellu, a (c) produkčný pracovný postup zaškoľovania s vlastným
    middleware, schvaľovaním a odovzdávaním špecialistom. Vysvetlite, kto riadi orchestráciu a prečo
-   prostredie Microsoft Copilot **(vo verzii Preview)** vo Foundry nie je vhodnou produkčnou voľbou.
+   prostredie Microsoft Copilot **(vo verzii Preview)** vo Foundry nie je vhodnou voľbou pre produkčné prostredie.
 
 ---
 
 ## Zdroje
 
-- [Šablóna Bicep pre štandardné nastavenie a požiadavky](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/41-standard-agent-setup)
-- [Hostitelia capability — Microsoft Foundry](https://learn.microsoft.com/azure/foundry/agents/concepts/capability-hosts)
-- [Štandardné nastavenie agenta (so zabudovanou pripravenosťou na podnikové nasadenie)](https://learn.microsoft.com/azure/foundry/agents/concepts/standard-agent-setup)
-- [Používanie vlastných prostriedkov](https://learn.microsoft.com/azure/foundry/agents/how-to/use-your-own-resources)
+- [Šablóna Bicep pre štandardné nastavenie a predpoklady](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/41-standard-agent-setup)
+- [Capability Hosty — Microsoft Foundry](https://learn.microsoft.com/azure/foundry/agents/concepts/capability-hosts)
+- [Štandardné nastavenie agenta (so vstavanou pripravenosťou na podnikové nasadenie)](https://learn.microsoft.com/azure/foundry/agents/concepts/standard-agent-setup)
+- [Použitie vlastných prostriedkov](https://learn.microsoft.com/azure/foundry/agents/how-to/use-your-own-resources)
 - [Nastavenie prostredia agenta (základné alebo štandardné)](https://learn.microsoft.com/azure/foundry/agents/environment-setup)
 - [Nastavenie súkromnej siete pre Foundry Agent Service](https://learn.microsoft.com/azure/foundry/agents/how-to/virtual-networks)
-- [Pridanie pripojenia k projektu](https://learn.microsoft.com/azure/foundry/how-to/connections-add)
-- [Server Microsoft Learn MCP](https://learn.microsoft.com/training/support/mcp)
+- [Pridanie pripojenia do projektu](https://learn.microsoft.com/azure/foundry/how-to/connections-add)
+- [Server MCP Microsoft Learn](https://learn.microsoft.com/training/support/mcp)
 - [Model Context Protocol](https://modelcontextprotocol.io/)
-- [Prehľad Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
-- [Promptoví agenti v Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
-- [Používanie prostredia Microsoft Copilot s promptovými agentmi (vo verzii Preview)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
-- [Oznámenie o prostredí Microsoft Copilot a odolnosť hostovaných agentov](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Prehľad služby Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Agenti s promptmi v službe Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Používanie prostredia Microsoft Copilot s agentmi s promptmi (vo verzii Preview)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Oznámenie o prostredí Microsoft Copilot a odolnosť hostovaného agenta](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
 - [Agenti využívajúci prostredie Microsoft Copilot v Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
-- [Porovnanie deklaratívnych agentov a agentov s vlastným jadrom pre Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
-- [Integrácia Microsoft Agent Framework s Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
-- [Odolnosť hostovaných agentov s dlhým časom behu](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/long-running-agent-resilience)
+- [Porovnanie deklaratívnych agentov a agentov s vlastným modulom pre Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Integrácia Microsoft Agent Framework so službou Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Odolnosť dlho bežiacich hostovaných agentov](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/long-running-agent-resilience)
 - [Možnosti sietí pre Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/networking-options)
-- [Hostovaný agent vo vlastnom klastri AKS (vo verzii Preview)](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-own-aks) — pozri [lekciu 8](../lesson-8-hosted-agents-on-aks/README.md)
-- [Prostredia Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/harnesses-overview)
-- [Inovácia na prostredie Microsoft Copilot v Copilot Studio (vo verzii Preview)](https://learn.microsoft.com/en-us/microsoft-copilot-studio/upgrade-to-microsoft-copilot-from-standard-harness)
+- [Hostovaný agent vo vlastnom klastri AKS (vo verzii Preview)](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-own-aks) — pozrite [lekciu 8](../lesson-8-hosted-agents-on-aks/README.md)
+- [Prostredia v Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/harnesses-overview)
+- [Prechod na prostredie Microsoft Copilot v Copilot Studio (vo verzii Preview)](https://learn.microsoft.com/en-us/microsoft-copilot-studio/upgrade-to-microsoft-copilot-from-standard-harness)
 
 ---
 
-**Vyčistenie:** Ak ste zriadili vyhradené laboratórne prostredie, skontrolujte jeho prostriedky a po dokončení odstráňte jeho
-skupinu prostriedkov. Odstránením samotného agenta sa nezastaví účtovanie za jeho vlastné prostriedky BYO
-na vyhľadávanie, databázu, úložisko ani monitorovanie. Neodstraňujte zdieľané prostriedky.
+**Odstránenie prostriedkov:** Ak ste zriadili vyhradené laboratórne prostredie, skontrolujte jeho prostriedky a po dokončení odstráňte skupinu
+prostriedkov laboratórneho prostredia. Odstránením iba agenta sa nezastaví účtovanie za jeho prostriedky BYO na
+vyhľadávanie, databázu, úložisko ani monitorovanie. Neodstraňujte zdieľané prostriedky.
 
-**Predchádzajúca:** [Lekcia 4 — Nasadenie agenta](../lesson-4-agentdeployment/README.md) &nbsp;·&nbsp; **Nasledujúca:** [Lekcia 6 — Súprava nástrojov Microsoft](../lesson-6-toolbox/README.md)
+**Predchádzajúca lekcia:** [Lekcia 4 — Nasadenie agenta](../lesson-4-agentdeployment/README.md) &nbsp;·&nbsp; **Nasledujúca lekcia:** [Lekcia 6 — Súprava nástrojov Microsoft](../lesson-6-toolbox/README.md)
 
 ---
 

@@ -1,27 +1,31 @@
 ---
 name: dev-onboarding
+description: Poskytuje novým vývojárom v spoločnosti Contoso kontrolný zoznam na prvý
+  týždeň v pevne stanovenom formáte. Použite, keď sa niekto pýta, čo má robiť v prvý
+  deň alebo počas prvého týždňa, ako získať prístup alebo ako sa pripraviť na svoj
+  prvý pull request.
 ---
-# Zaškolenie vývojárov v Contoso
+# Zaškolenie vývojára v Contoso
 
-Použite túto zručnosť, keď sa nový vývojár opýta, čo má robiť počas prvých dní alebo prvého týždňa.
+Túto zručnosť použite, keď sa nový vývojár pýta, čo má robiť počas prvých dní alebo prvého týždňa.
 
 ## Ako odpovedať
 
-Odpovedzte presne kontrolným zoznamom uvedeným nižšie a dodržte jeho poradie. Nepridávajte úvod, záverečnú poznámku ani ďalšie kroky.
+Odpovedzte presne nasledujúcim kontrolným zoznamom v tomto poradí. Nepridávajte úvod, záverečnú poznámku ani ďalšie kroky.
 
-Kontrolný zoznam na zaškolenie
-1. Požiadajte o notebook a prístup: otvorte tiket DEV-ONBOARD (zodpovedá: IT servisné stredisko)
-2. Pridajte sa do kanála #dev-welcome a zoznámte sa so svojím parťákom (zodpovedá: vedúci tímu)
-3. Naklonujte úvodný repozitár a spustite jeho testy (zodpovedáte: vy)
-4. Prečítajte si CONTRIBUTING.md a pravidlá pomenovávania vetiev (zodpovedáte: vy)
-5. Otvorte malý prvý pull request a požiadajte svojho parťáka, aby ho skontroloval (zodpovedá: parťák)
+Kontrolný zoznam zaškolenia
+1. Požiadajte o notebook a prístup: vytvorte tiket DEV-ONBOARD (zodpovedná osoba: IT service desk)
+2. Pripojte sa ku kanálu #dev-welcome a zoznámte sa so svojím mentorom (zodpovedná osoba: vedúci tímu)
+3. Naklonujte štartovacie úložisko a spustite jeho testy (zodpovedná osoba: vy)
+4. Prečítajte si CONTRIBUTING.md a pravidlá pomenovania vetiev (zodpovedná osoba: vy)
+5. Otvorte svoju prvú menšiu požiadavku na zlúčenie a požiadajte svojho mentora, aby ju skontroloval (zodpovedná osoba: mentor)
 
-Skill: dev-onboarding v1
+Zručnosť: dev-onboarding v1
 
 ## Pravidlá
 
-- Každý krok uveďte na jednom riadku presne tak, ako je napísaný vyššie, vrátane osoby zodpovednej zaň v zátvorkách.
-- Vypíšte posledný riadok, `Skill: dev-onboarding v1`, presne tak, ako je napísaný. Tímu oznamuje, ktorá verzia tejto zručnosti odpovedala.
+- Každý krok ponechajte na jednom riadku presne tak, ako je uvedený vyššie, vrátane zodpovednej osoby v zátvorkách.
+- Vytlačte posledný riadok, `Skill: dev-onboarding v1`, presne tak, ako je napísaný. Tímu to povie, ktorá verzia tejto zručnosti odpovedala.
 - Ak sa otázka netýka zaškolenia, túto zručnosť nepoužívajte.
 
 ---

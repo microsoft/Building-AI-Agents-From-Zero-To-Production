@@ -1,24 +1,24 @@
 # Ръководство за миграция — Microsoft Foundry Agent Framework (юли 2026 г.)
 
-Това ръководство съпоставя API повърхността на SDK, за която първоначално са написани примерите от курса
-с пакетите на Microsoft Agent Framework, използвани за **миграцията през юли 2026 г.**. Всяко съпоставяне и
-сигнатура по-долу беше проверено тогава чрез инспектиране на инсталираните пакети
+Това ръководство съпоставя интерфейса на SDK, за който първоначално бяха написани примерите от курса,
+с пакетите на Microsoft Agent Framework, използвани за **миграцията през юли 2026 г.**. Всяко съответствие и
+сигнатура по-долу беше проверено тогава чрез интроспекция на инсталираните пакети
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **Моментна снимка на SDK, а не актуална справка за API.** Основният `requirements.txt` вече избира по-нови
-> версии на пакетите от тази записана миграция. Използвайте го за средата на курса и прегледайте
-> справката за [актуалната интеграция с Foundry](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
-> и [справката за доставчиците на модели](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
-> преди актуализиране на извикванията на SDK. Примерите „преди“/„след“ по-долу са исторически примери за миграция.
+> **моментна снимка на SDK, а не актуална справка за API.** Коренът `requirements.txt` сега избира по-нови
+> версии на пакетите от тези, използвани при тази документирана миграция. Използвайте го за средата на курса и направете справка с
+> актуалната [справка за текущата интеграция с Foundry](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> и [справка за доставчиците на модели](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
+> преди да актуализирате извикванията на SDK. Следващите фрагменти преди/и след
 
-За текущия курс инсталирайте пакетите на компонентите, посочени в [requirements.txt](../../requirements.txt).
+За текущия курс инсталирайте компонентните пакети в [requirements.txt](../../requirements.txt).
 По-специално, не пренасяйте старото `client.get_toolbox()` извикване от таблицата по-долу:
-използвайте [работещия пример за потребител на Toolbox](../../lesson-6-toolbox/toolbox_agent.py).
-За ресурси на агенти с версии, а не за локални агенти на framework-а, сравнете
-[примерите със запазени подкани и управляван harness](./lesson-2-agent-development/saved-agents/README.md)
+използвайте [изпълнимия потребител на Toolbox](../../lesson-6-toolbox/toolbox_agent.py).
+За версионираните агентски ресурси, а не за локалните агенти на framework, сравнете
+[примерите със запазена подкана и управляван harness](./lesson-2-agent-development/saved-agents/README.md)
 с [хостваната среда за изпълнение](./lesson-4-agentdeployment/README.md).
 
-> **Защо това е важно:** при преименуването на **Microsoft Foundry**, интерфейсът на клиента се промени
+> **Защо това е важно:** с ребрандирането на **Microsoft Foundry**, клиентският интерфейс се премести
 > от `agent_framework.azure` (старите `AzureAI*` класове) към **`agent_framework.foundry`**
 > (`FoundryChatClient`, `FoundryAgent`). Старите класове за хоствани инструменти от най-горно ниво
 > (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) бяха премахнати; хостваните
@@ -26,9 +26,9 @@
 
 ---
 
-## 1. Съпоставяне на импорти и клиенти
+## 1. Съответствие на импорти и клиента
 
-| Старите (примери от курса) | Новите (Microsoft Foundry) |
+| Стар (примери от курса) | Нов (Microsoft Foundry) |
 |----------------------|-------------------------|
 | `from agent_framework.azure import AzureAIClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureAIAgentClient` | `from agent_framework.foundry import FoundryChatClient` |
@@ -37,9 +37,9 @@
 | `from agent_framework import HostedMCPTool` | `client.get_mcp_tool(...)` |
 | `from agent_framework import HostedFileSearchTool, HostedVectorStoreContent` | `client.get_file_search_tool(vector_store_ids=[...])` |
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
-| `MCPStreamableHTTPTool` (MCP от страна на клиента) | непроменен — все още `from agent_framework import MCPStreamableHTTPTool` |
+| `MCPStreamableHTTPTool` (MCP от страна на клиента) | непроменено — все още `from agent_framework import MCPStreamableHTTPTool` |
 
-**Параметърът за удостоверения е преименуван:** старите клиенти приемаха `async_credential=...`;
+**Преименуван параметър за удостоверяване:** старите клиенти приемаха `async_credential=...`;
 `FoundryChatClient` приема `credential=...`.
 
 ---
@@ -111,7 +111,7 @@ agent = client.as_agent(
 
 ---
 
-## 4. Преди / след — търсене на хоствани файлове (хранилище на вектори)
+## 4. Преди / след — търсене на хоствани файлове (векторно хранилище)
 
 **Преди** (`employee-search-agent.py`):
 
@@ -152,8 +152,8 @@ asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
 `asyncio.get_event_loop()` е остаряло. Предпочитайте хоствания `client.get_mcp_tool(...)`
-(без ръчно свързване), или ако задължително трябва да използвате MCP от страна на клиента `MCPStreamableHTTPTool`, обвийте го
-в `asyncio.run(...)` или контекст `async with` .
+(без ръчно свързване), или ако трябва да използвате клиентския `MCPStreamableHTTPTool`, обвийте го
+в `asyncio.run(...)` или в `async with` контекст.
 
 ---
 
@@ -168,9 +168,9 @@ asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
 | **Среда за изпълнение на хоствани агенти** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **Забележка.** Тези фрагменти бяха проверени по импорти и сигнатури спрямо пакетите от юли 2026 г., посочени по-горе.
-> Пълното изпълнение от край до край изисква допълнително проект в Microsoft Foundry, разгърнат чат
-> модел и (за търсене на файлове) попълнено хранилище на вектори.
+> **Забележка.** Тези фрагменти бяха проверени за импортиране и сигнатури спрямо посочените по-горе пакети от юли 2026 г.
+> Изпълнението от край до край изисква допълнително проект в Microsoft Foundry, внедрен чат
+> модел и (за търсене на файлове) попълнено векторно хранилище.
 
 ---
 

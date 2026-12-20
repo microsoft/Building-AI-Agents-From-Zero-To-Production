@@ -1,17 +1,17 @@
 # Podpora
 
-## Ako podávať problémy a získať pomoc  
+## Ako nahlasovať problémy a získať pomoc
 
-Tento projekt používa GitHub Issues na sledovanie chýb a požiadaviek na nové funkcie. Pred založením nového problému vyhľadajte existujúce
-problémy, aby ste predišli duplicitám. V prípade nových problémov nahláste chybu alebo
-požiadavku na novú funkciu ako nový problém.
+Tento projekt používa GitHub Issues na sledovanie chýb a požiadaviek na nové funkcie. Pred vytvorením nových
+problémov vyhľadajte existujúce, aby ste sa vyhli duplicitám. Nové chyby alebo
+požiadavky na nové funkcie nahláste ako nový problém.
 
-Ak máte otázky týkajúce sa učenia, pozrite si [Získanie pomoci](./README.md#getting-help).
-Pri nahlasovaní zlyhania vzorky uveďte lekciu, príkaz, verzie balíkov a redigovanú
-chybovú správu. Nezverejňujte `.env` súbory, tokeny ani prihlasovacie údaje. Bezpečnostné problémy nahlasujte
-podľa [bezpečnostnej politiky](./SECURITY.md), nie vo verejnom hlásení.
+Ak máte otázky týkajúce sa učenia, pozrite si [Ako získať pomoc](./README.md#getting-help).
+Pri nahlasovaní zlyhania ukážky uveďte lekciu, príkaz, verzie balíkov a anonymizovanú
+chybovú správu. Nezverejňujte `.env` súbory, tokeny ani prihlasovacie údaje. Bezpečnostné problémy nahláste v súlade s
+touto [bezpečnostnou politikou](./SECURITY.md), nie vo verejnom probléme.
 
-## Politika podpory Microsoftu  
+## Pravidlá podpory spoločnosti Microsoft
 
 Podpora tohto kurzu je obmedzená na zdroje uvedené vyššie.
 
