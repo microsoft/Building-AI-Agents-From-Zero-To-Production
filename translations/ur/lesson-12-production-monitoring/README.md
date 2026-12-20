@@ -1,39 +1,39 @@
 # سبق 12: پروڈکشن میں ایجنٹس کی نگرانی (ٹریسنگ، KQL، مسلسل تشخیص)
 
-> **حیثیت:** 10 دسمبر 2026 کو جانچا گیا۔ سرور سائیڈ ٹریسنگ عام طور پر دستیاب ہے؛ کلائنٹ سائیڈ
+> **حیثیت:** 10 دسمبر 2026 کو جانچا گیا۔ سرور سائیڈ ٹریسنگ عمومی دستیابی میں ہے؛ کلائنٹ سائیڈ
 > ٹریسنگ، مسلسل تشخیص اور Evaluation Alerts **(پیش نظارہ)**. چلائے گئے مراحل
-> ایک لائیو Microsoft Foundry پروجیکٹ کے خلاف **کیا تصدیق کی گئی**.
+> ایک فعال Microsoft Foundry پروجیکٹ کے **کیا توثیق کی گئی ہے**.
 
-[سبق 3](../lesson-3-agent-evals/README.md) میں آپ نے ایجنٹ کو لانچ کرنے سے پہلے اس کی جانچ کرنا سیکھا اور
-مشاہدہ پذیری متعارف کرائی۔ یہ سبق **لانچ کے بعد**: آپ کو معلوم ہوگا کہ حقیقی صارفین کیا
-تجربہ کرتے ہیں، یہ کتنا تیز اور کتنا مہنگا ہے، اور آیا معیار میں گراوٹ آ رہی ہے، وہ بھی لاگز کو ہاتھ سے پڑھے بغیر۔
+[سبق 3](../lesson-3-agent-evals/README.md) میں آپ نے ایجنٹ لانچ کرنے سے پہلے اس کا جائزہ لینا سیکھا تھا اور
+مشاہدہ پذیری متعارف کرائی تھی۔ یہ سبق **لانچ کے بعد**: آپ کو معلوم ہوتا ہے کہ حقیقی صارفین کیا
+تجربہ کرتے ہیں، یہ کتنی تیزی سے اور کتنے خرچ پر ہوتا ہے، اور آیا معیار گرتا ہے، وہ بھی لاگز کو ہاتھ سے پڑھے بغیر۔
 
 ## آپ کیا سیکھیں گے
 
-- ایک ورک اسپیس پر مبنی **Application Insights** وسیلے کو Foundry پروجیکٹ سے منسلک کریں تاکہ ہر ایجنٹ رَن ٹریسز بنائے۔
-- شامل کریں **کلائنٹ سائیڈ ٹریسنگ** (پیش نظارہ) تاکہ آپ کا اپنا کوڈ اور ایجنٹ رَن ایک ہی ٹریس ID استعمال کریں۔
-- ٹیلیمیٹری کو **KQL**: کے ذریعے کوئری کریں: حالیہ رنز، تاخیر کے پرسنٹائلز، خرابی کی شرح، ٹوکن کا استعمال اور لاگت۔
-- منسلک کریں **مسلسل تشخیص کا اصول** (پیش نظارہ) تاکہ لائیو جوابات کے ایک نمونے کا خودکار طور پر اسکور کیا جائے، پھر اسکورز دیکھیں۔
-- جانیں کہ `azd ai agent monitor` کیا کرتا ہے (صرف ہوسٹ کیے گئے ایجنٹس) اور الرٹس کہاں کارآمد ہیں۔
+- workspace-based **Application Insights** وسائل کو Foundry پروجیکٹ سے جوڑیں تاکہ ایجنٹ کے ہر رن کے ٹریسز بنیں۔
+- شامل کریں **کلائنٹ سائیڈ ٹریسنگ** (پیش نظارہ) تاکہ آپ کا اپنا کوڈ اور ایجنٹ رن ایک ہی trace ID استعمال کریں۔
+- ٹیلیمیٹری سے استفسار کریں **KQL**: حالیہ رنز، تاخیر کے صدکیے، خرابی کی شرح، ٹوکن کا استعمال اور لاگت۔
+- منسلک کریں **مسلسل تشخیص کا اصول** (پیش نظارہ) تاکہ براہ راست جوابات کے نمونے کا خودکار طور پر اسکور کیا جائے، پھر اسکور دیکھیں۔
+- جانیں کہ `azd ai agent monitor` کیا کرتا ہے (صرف میزبان ایجنٹس کے لیے) اور الرٹس کہاں آتے ہیں۔
 
-## شرائطِ ضروریہ
+## پیشگی تقاضے
 
-- اسباق 1 تا 3 مکمل؛ ایک Microsoft Foundry پروجیکٹ جس میں `gpt-5.1` ڈیپلائمنٹ ہو؛ `az login` مکمل۔
-- Python 3.12+ اور `pip install -r requirements.txt` ریپوزٹری کے روٹ میں، نیز
+- اسباق 1 تا 3 مکمل؛ ایک Microsoft Foundry پروجیکٹ جس میں `gpt-5.1` deployment موجود ہو؛ `az login` مکمل۔
+- Python 3.12+ اور `pip install -r requirements.txt` ریپوزٹری کی جڑ میں، نیز
   `pip install -r lesson-12-production-monitoring/requirements.txt`.
-- Application Insights وسیلہ اور Log Analytics ورک اسپیس بنانے کے حقوق، **Log Analytics Reader**
-  ان پر کوئریز چلانے کے لیے، اور **Foundry User** پروجیکٹ کی مینیجڈ شناخت کے لیے (جو تشخیصی اصولوں کے لیے درکار ہے).
-- `cp lesson-12-production-monitoring/.env.example lesson-12-production-monitoring/.env` اور پلیس ہولڈرز پُر کریں۔
+- Application Insights وسیلہ اور Log Analytics workspace بنانے کے حقوق، **Log Analytics Reader**
+  ان پر استفسارات چلانے کے لیے، اور **Foundry User** پروجیکٹ کی managed identity کے لیے (جو تشخیصی اصولوں کے لیے درکار ہے).
+- `cp lesson-12-production-monitoring/.env.example lesson-12-production-monitoring/.env` اور جگہ دار قدریں پُر کریں۔
 
-## 1. Application Insights کو پروجیکٹ سے منسلک کریں
+## 1. Application Insights کو پروجیکٹ سے جوڑیں
 
-ایک Log Analytics ورک اسپیس اور ورک اسپیس پر مبنی Application Insights وسیلہ بنائیں، پھر اسے منسلک کریں:
-Foundry پورٹل میں منتخب کریں **Operate > Admin** (یا **Build > Agents > Traces**) اور **Connect** کو
-ایک Application Insights وسیلے سے منسلک کریں۔ اس کے بعد پرامپٹ اور ہوسٹ کیے گئے ایجنٹس کے سرور سائیڈ ٹریس خودکار طور پر یہاں پہنچتے ہیں؛
-آپ کو کوئی کوڈ شامل کرنے کی ضرورت نہیں۔
+Log Analytics workspace اور workspace-based Application Insights وسیلہ بنائیں، پھر اسے جوڑیں:
+Foundry پورٹل میں منتخب کریں **Operate > Admin** (یا **Build > Agents > Traces**) اور **Connect** ایک
+Application Insights وسیلہ۔ اس کے بعد prompt اور میزبان ایجنٹس کے سرور سائیڈ ٹریس خودکار طور پر آتے ہیں؛
+آپ کو کوئی کوڈ شامل نہیں کرنا پڑتا۔
 
-پورٹل یہ کام ایک کلک میں کرتا ہے۔ اسے اسکرپٹ کے ذریعے کرنے کے لیے، وسائل بنائیں `az`، پھر پروجیکٹ کا ایک
-قسم کا کنکشن شامل کریں `AppInsights` (کنکشن، ARM میں پروجیکٹ کا ذیلی وسیلہ ہوتا ہے):
+پورٹل یہ کام ایک کلک میں کرتا ہے۔ اسے اسکرپٹ کے ذریعے کرنے کے لیے، وسائل بنائیں `az`، پھر پروجیکٹ میں ایک
+زمرے کا کنکشن `AppInsights` (ARM میں یہ کنکشن پروجیکٹ کا ذیلی جزو ہوتا ہے):
 
 ```powershell
 az monitor log-analytics workspace create -g <rg> -n <workspace>
@@ -47,11 +47,11 @@ az monitor app-insights component create -g <rg> -a <app-insights> -l <region> -
 az monitor app-insights component show -g <rg> -a <app-insights> --query connectionString -o tsv
 ```
 
-کنکشن اسٹرنگ کو `.env` میں `APPLICATIONINSIGHTS_CONNECTION_STRING` کے طور پر، اور کمپوننٹ کی ARM ID کو
-`APPINSIGHTS_RESOURCE_ID`کے طور پر رکھیں۔ App Insights وسیلہ بنانے سے آپ کے ریسورس گروپ میں ایک *Failure Anomalies* اسمارٹ ڈیٹیکٹر
+کنکشن اسٹرنگ کو `.env` میں `APPLICATIONINSIGHTS_CONNECTION_STRING` کے طور پر اور component کی ARM id کو
+`APPINSIGHTS_RESOURCE_ID`کے طور پر رکھیں۔ App Insights وسیلہ بنانے سے آپ کے resource group میں *Failure Anomalies* smart-detector
 الرٹ کا اصول بھی بنتا ہے؛ اسے [صفائی](#clean-up).
 
-## 2. ایجنٹ بنائیں اور ٹریسز بھیجیں
+## 2. ایجنٹ بنائیں اور ٹریسز جاری کریں
 
 ```powershell
 python lesson-12-production-monitoring/demo_agent.py create
@@ -63,18 +63,18 @@ python lesson-12-production-monitoring/demo_agent.py create
 python lesson-12-production-monitoring/enable_tracing.py
 ```
 
-`enable_tracing.py` (کلائنٹ سائیڈ ٹریسنگ، **پیش نظارہ**) Azure Monitor ایکسپورٹر کو ترتیب دیتا ہے، تین
-سوال پروجیکٹ کے Responses اینڈ پوائنٹ کے ذریعے پوچھتا ہے اور **ٹریس ID**. درخواستیں لازماً
-پروجیکٹ اینڈ پوائنٹ کے ذریعے بھیجی جائیں اور ان میں `agent_reference`ہو، ورنہ مسلسل تشخیص انہیں دیکھ نہیں سکتی۔
-پرامپٹس اور جوابات **نہیں** ریکارڈ ہوتے، الا یہ کہ آپ `--record-content`پاس کریں؛ اسے صرف ڈیولپمنٹ میں استعمال کریں۔
-`--entra-auth` کنکشن اسٹرنگ کی کلید کے بجائے آپ کی Entra شناخت کے ذریعے ایکسپورٹ کرتا ہے (لائیو تصدیق نہیں کی گئی).
+`enable_tracing.py` (کلائنٹ سائیڈ ٹریسنگ، **پیش نظارہ**) Azure Monitor exporter کو ترتیب دیتا ہے، تین
+سوالات پروجیکٹ کے Responses endpoint کے ذریعے پوچھتا ہے اور **Trace ID**. درخواستیں لازماً
+ایک کے ساتھ پروجیکٹ endpoint سے گزریں `agent_reference`، ورنہ مسلسل تشخیص انہیں نہیں دیکھ سکے گی۔
+اشارے اور جوابات **نہیں** ریکارڈ ہوتے، الا یہ کہ آپ `--record-content`دیں؛ اسے صرف ڈیولپمنٹ میں استعمال کریں۔
+`--entra-auth` connection-string key کے بجائے آپ کی Entra شناخت کے ساتھ برآمد کرتا ہے (براہ راست جانچ نہیں کی گئی).
 
-ٹیلیمیٹری کو Application Insights میں ظاہر ہونے میں چند منٹ لگتے ہیں۔ ایک بار انتظار کریں، پھر کوئری کریں۔ جب آپ
-Application Insights کو منسلک کرتے ہیں تو سروس کو سرور سائیڈ اسپینز اس تک پہنچانا شروع کرنے میں کئی منٹ لگ سکتے ہیں:
-لائیو جانچ میں، منسلک کرنے کے فوراً بعد بھیجے گئے پہلے تین رنز میں صرف کلائنٹ سائیڈ اسپینز آئے، جبکہ
-بعد میں بھیجے گئے رنز میں دونوں قسم کے اسپینز آئے۔ اگر سرور سائیڈ اسپینز نظر نہ آئیں تو مختصر انتظار کے بعد مزید سوالات بھیجیں۔
+ٹیلیمیٹری کو Application Insights میں ظاہر ہونے میں چند منٹ لگتے ہیں۔ ایک بار انتظار کریں، پھر استفسار کریں۔ آپ کے
+Application Insights کو جوڑنے کے فوراً بعد، سروس کو سرور سائیڈ spans اس تک بھیجنا شروع کرنے میں کئی منٹ لگ سکتے ہیں:
+براہ راست جانچ میں، جوڑنے کے فوراً بعد بھیجے گئے پہلے تین رنز میں صرف کلائنٹ سائیڈ spans بھیجے گئے، جبکہ
+بعد کے رنز میں دونوں آئے۔ اگر سرور سائیڈ spans موجود نہ ہوں تو تھوڑا انتظار کرکے مزید سوالات بھیجیں۔
 
-## 3. KQL کے ذریعے ٹیلیمیٹری کوئری کریں
+## 3. KQL کے ذریعے ٹیلیمیٹری سے استفسار کریں
 
 ```powershell
 python lesson-12-production-monitoring/query_traces.py runs --limit 10
@@ -94,29 +94,29 @@ python lesson-12-production-monitoring/query_traces.py tokens --hours 168 --inpu
 python lesson-12-production-monitoring/query_traces.py volume --hours 168
 ```
 
-اوپر دی گئی قیمتیں محض پلیس ہولڈرز ہیں؛ Foundry قیمتوں کے صفحے سے موجودہ اعداد استعمال کریں۔
-ایجنٹ اسپینز `dependencies` ٹیبل میں آتے ہیں۔ کوئریز میں استعمال ہونے والے فیلڈز، جن سب کا لائیو رَن میں مشاہدہ کیا گیا:
+اوپر دی گئی قیمتیں محض جگہ دار ہیں؛ Foundry قیمتوں کے صفحے سے موجودہ اعداد استعمال کریں۔
+ایجنٹ spans `dependencies` ٹیبل میں آتے ہیں۔ استفسارات میں استعمال ہونے والے تمام فیلڈز براہ راست رن میں دیکھے گئے:
 
 | میں فیلڈ `customDimensions` | مطلب |
 |---|---|
 | `gen_ai.operation.name` | `invoke_agent`, `chat`, `execute_tool`, `create_conversation` |
-| `gen_ai.agent.name`, `gen_ai.agent.version` | اسپین کس ایجنٹ اور ورژن نے بنایا |
-| `gen_ai.request.model`, `gen_ai.response.model` | مانگا گیا ماڈل اور جواب دینے والا ماڈل (جواب کے ساتھ تاریخ کا لاحقہ ہوتا ہے) |
-| `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` | ہر ماڈل کال کے ٹوکنز، `chat` اسپینز پر |
-| `gen_ai.conversation.id`, `gen_ai.response.id` | ٹریس کو کسی گفتگو یا جواب سے جوڑیں |
+| `gen_ai.agent.name`, `gen_ai.agent.version` | کس ایجنٹ اور ورژن نے span بنایا |
+| `gen_ai.request.model`, `gen_ai.response.model` | کس ماڈل سے جواب طلب کیا گیا اور کس ماڈل نے جواب دیا (جواب میں تاریخ کا لاحقہ شامل ہوتا ہے) |
+| `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` | ہر ماڈل کال کے ٹوکن، ان پر `chat` spans |
+| `gen_ai.conversation.id`, `gen_ai.response.id` | ٹریس کو گفتگو یا جواب سے ملائیں |
 
 دو باتیں لوگوں کو حیران کرتی ہیں:
 
-- **ہر رَن دو بار ظاہر ہوتا ہے.** سروس `invoke_agent <name>:<version>` اور، کلائنٹ سائیڈ ٹریسنگ کے ساتھ،
-  آپ کا پروسیس `invoke_agent <name>`بھیجتا ہے۔ سروس اسپین میں `gen_ai.agent.version`ہوتا ہے؛ رَن، حجم اور
-  خرابی کی کوئریز صرف اسی اسپین کو رکھتی ہیں تاکہ ہر رَن صرف ایک بار شمار ہو۔
-- **ماڈل کے ناموں کے ساتھ تاریخ کا لاحقہ ہوتا ہے** (مثلاً `gpt-5.1-2025-11-13`)، اس لیے ماڈل کے لحاظ سے گروپ کریں، ڈیپلائمنٹ کے نام کے لحاظ سے نہیں۔
+- **ہر رن دو بار دکھائی دیتا ہے.** سروس جاری کرتی ہے `invoke_agent <name>:<version>` اور کلائنٹ سائیڈ ٹریسنگ کے ساتھ،
+  آپ کا عمل جاری کرتا ہے `invoke_agent <name>`۔ سروس span میں `gen_ai.agent.version`موجود ہوتا ہے؛ رن، حجم اور
+  خرابی کے استفسارات صرف اسی کو رکھتے ہیں تاکہ ہر رن ایک ہی بار شمار ہو۔
+- **ماڈل کے ناموں میں تاریخ کا لاحقہ شامل ہوتا ہے** (مثال کے طور پر `gpt-5.1-2025-11-13`)، اس لیے deployment name کی بجائے ماڈل کے لحاظ سے گروپ بنائیں۔
 
-لائیو رَن میں مشاہدہ کیا گیا (3 سوالات): `chat` p50 تقریباً 1.7 سیکنڈ، سروس `invoke_agent` p50 تقریباً 2.5 سیکنڈ، اور
-266 ان پٹ اور 505 آؤٹ پٹ ٹوکنز۔ خرابی کی کوئری نے کوئی قطار واپس نہیں کی کیونکہ کوئی خرابی نہیں ہوئی۔ ٹول کال کی
-خرابی کی کوئریز (`execute_tool`) اسی طرح لکھی جاتی ہیں، لیکن ان کی **لائیو تصدیق نہیں کی گئی**: ڈیمو ایجنٹ میں کوئی ٹول نہیں ہے۔
+براہ راست رن میں مشاہدہ کیا گیا (3 سوالات): `chat` تقریباً 1.7 s کا p50، سروس `invoke_agent` تقریباً 2.5 s کا p50، اور
+266 ان پٹ اور 505 آؤٹ پٹ ٹوکن۔ خرابی کے استفسار میں کوئی قطار نہیں آئی کیونکہ کچھ ناکام نہیں ہوا۔ ٹول کال کی
+ناکامی کے استفسارات (`execute_tool`) اسی طرح لکھے گئے ہیں لیکن **براہ راست جانچ نہیں کی گئی**: ڈیمو ایجنٹ کے پاس کوئی ٹول نہیں ہے۔
 
-## 4. مسلسل تشخیص کے ساتھ لائیو ٹریفک کا اسکور کریں (پیش نظارہ)
+## 4. مسلسل تشخیص کے ساتھ براہ راست ٹریفک کا اسکور کریں (پیش نظارہ)
 
 ```powershell
 python lesson-12-production-monitoring/create_evaluation_rule.py evaluators
@@ -138,24 +138,24 @@ python lesson-12-production-monitoring/create_evaluation_rule.py pause continuou
 python lesson-12-production-monitoring/create_evaluation_rule.py resume continuous
 ```
 
-یہ اصول `responseCompleted`پر عمل کرتا ہے، جوابات کا ایک فیصد نمونے کے طور پر لیتا ہے (`--sampling-rate`) اور لاگت کو
-`--max-hourly-runs` (سے محدود کرتا ہے؛ سروس کی ڈیفالٹ حد 100 رنز فی گھنٹہ ہے)۔ ہر نمونے والے جواب سے ایک تشخیصی
-رَن بنتا ہے، جسے تشخیص کار اسکور کرتے ہیں (ڈیفالٹ: مطابقت، کام کی پابندی، تشدد)۔ حقیقی
-ٹریفک میں کم نمونہ شرح استعمال کریں۔ ایک `scheduled` ویریئنٹ (`--interval-hours`, `--max-traces`) ٹائمر کے مطابق حالیہ ٹریسز کا اسکور کرتا ہے؛ یہ
-**پیش نظارہ** ہے اور اس کی **لائیو تصدیق نہیں کی گئی**.
+اصول `responseCompleted`پر چلتا ہے، جوابات کی ایک فیصد کا نمونہ لیتا ہے (`--sampling-rate`) اور لاگت کی حد مقرر کرتا ہے
+`--max-hourly-runs` (سروس کی طے شدہ حد 100 رنز فی گھنٹہ ہے)۔ ہر نمونے میں شامل جواب ایک تشخیصی
+رن بن جاتا ہے، جسے جانچ کار اسکور کرتے ہیں (طے شدہ طور پر: مطابقت، کام کی پابندی، تشدد)۔ حقیقی
+ٹریفک میں کم نمونہ شرح استعمال کریں۔ ایک `scheduled` ویرینٹ (`--interval-hours`, `--max-traces`) حالیہ ٹریسز کو مقررہ وقت پر اسکور کرتا ہے؛ یہ
+**پیش نظارہ** میں ہے اور **براہ راست جانچ نہیں کی گئی**.
 
-لائیو نتیجہ: تین جوابات سے تین مکمل رنز بنے۔ ایجنٹ نے موضوع سے ہٹ کر کی گئی درخواست کو درست طور پر
-رد کیا اور اسے مطابقت پر 1.0 اسکور ملا، مگر اس نے مقررہ حد پوری نہیں کی۔ یہ یاد دہانی ہے کہ عمل کرنے سے پہلے
-ناکامیوں کو پڑھیں: انکار کرنا درست رویہ ہو سکتا ہے۔
+براہ راست نتیجہ: تین جوابات سے تین مکمل رنز بنے۔ ایجنٹ نے جس غیر متعلقہ درخواست کو درست طور پر
+مسترد کیا، اسے مطابقت میں 1.0 اسکور ملا اور وہ اس حد پر ناکام قرار پایا۔ یہ یاد دہانی ہے کہ عمل کرنے سے پہلے ناکامیوں کو پڑھیں:
+انکار کرنا درست رویہ ہو سکتا ہے۔
 
-**کون سا API؟?** کورس میں `openai_client.evals.create` کے ساتھ `project_client.evaluation_rules.create_or_update`
-استعمال کیا گیا ہے کیونکہ آج Learn کا مسلسل تشخیص والا صفحہ یہی دستاویز کرتا ہے۔ OpenAI SDK ایک
-`DeprecationWarning` پرنٹ کرتا ہے کہ Evals API فرسودہ ہے، اور Learn اس کا ذکر نہیں کرتا۔ صفحہ دوبارہ دیکھیں
+**کون سا API؟?** کورس استعمال کرتا ہے `openai_client.evals.create` کے ساتھ `project_client.evaluation_rules.create_or_update`
+کیونکہ فی الحال Learn کا مسلسل تشخیص والا صفحہ اسی کی دستاویزات دیتا ہے۔ OpenAI SDK ایک
+`DeprecationWarning` پیغام پرنٹ کرتا ہے کہ Evals API متروک ہے، جبکہ Learn اس کا ذکر نہیں کرتا۔ صفحہ دوبارہ دیکھیں
 اس پر کام شروع کرنے سے پہلے؛ یہ سبق کسی متبادل کا اندازہ نہیں لگاتا۔
 
-## 5. لائیو لاگز دیکھیں، `azd ai agent monitor`
+## 5. اس کے ساتھ براہ راست لاگز دیکھیں `azd ai agent monitor`
 
-ایک **ہوسٹ کیے گئے** ایجنٹ (اسباق 4، 5 اور 8) کے لیے آپ کنٹینر لاگز اسٹریم کر سکتے ہیں:
+ایک **میزبان** ایجنٹ کے لیے (اسباق 4، 5 اور 8) آپ کنٹینر لاگز کی اسٹریم دیکھ سکتے ہیں:
 
 ```powershell
 azd ai agent monitor --follow --tail 100 --type console
@@ -167,32 +167,32 @@ azd ai agent monitor --follow --tail 100 --type console
 azd ai agent monitor --session-id <session-id> --utc --raw
 ```
 
-یہ اس سبق کے پرامپٹ ایجنٹ کے لیے کام نہیں کرتا۔ جھنڈوں کی `azd ai agent monitor
---help` (azd agents 1.3.1) کے خلاف جانچ کی گئی، لیکن کمانڈ کی **لائیو تصدیق نہیں کی گئی**.
+یہ اس سبق کے prompt agent کے لیے کام نہیں کرتا۔ flags کی جانچ کی گئی `azd ai agent monitor
+--help` (azd agents 1.3.1) کے ساتھ، لیکن کمانڈ کی **براہ راست جانچ نہیں کی گئی**.
 
-## 6. الرٹس اور ڈیش بورڈ (اگلا مرحلہ کہاں ہے)
+## 6. الرٹس اور ڈیش بورڈ (آگے کیا)
 
-لائیو تصدیق نہیں کی گئی، سوائے اس کے کہ Application Insights بنانے سے ایک *Failure Anomalies* الرٹ کا اصول بھی بنتا ہے۔
-Foundry کا **Build > Agents > Monitor** ٹیب میں بار بار ہونے والی تشخیصیں، طے شدہ ریڈ ٹیمنگ (پیش نظارہ)
-اور Evaluation Alerts (پیش نظارہ)دکھائے جاتے ہیں۔ آپ کی اپنی KQL پر Azure Monitor الرٹ اصول، (مثلاً خرابی کی شرح
-کسی حد سے زیادہ ہو،) اگلا مرحلہ ہیں؛ انہیں `kql_queries.py`.
+براہ راست جانچ نہیں کی گئی، سوائے اس بات کے کہ Application Insights بنانے سے *Failure Anomalies* کا الرٹ اصول بھی بنتا ہے۔
+Foundry کا **Build > Agents > Monitor** ٹیب بار بار ہونے والی تشخیصیں، طے شدہ red teaming (پیش نظارہ)
+اور Evaluation Alerts (پیش نظارہ)دکھاتا ہے۔ آپ کے اپنے KQL پر Azure Monitor کے الرٹ اصول، مثلاً (خرابی کی شرح مقررہ
+حد سے اوپر) ، اگلا قدم ہیں؛ انہیں ان استفسارات کی بنیاد پر بنائیں جو `kql_queries.py`.
 
-## کیا تصدیق کی گئی
+## کیا توثیق کی گئی ہے
 
 10 دسمبر 2026 کو azd agents 1.3.1، azure-ai-projects 2.11.0،
-azure-monitor-opentelemetry 1.8.12، azure-monitor-query 2.0.0 اور openai 3.63.0 کے ساتھ، ایک لائیو پروجیکٹ پر تصدیق کی گئی:
+azure-monitor-opentelemetry 1.8.12، azure-monitor-query 2.0.0 اور openai 3.63.0 کے ساتھ، ایک فعال پروجیکٹ پر توثیق کی گئی:
 وسائل بنانا، پروجیکٹ کنکشن، `demo_agent.py create`, `enable_tracing.py`,
-`query_traces.py` (`runs`, `volume` اور `errors` پر آخری فلٹر کے ساتھ `gen_ai.agent.version`، جانچا گیا
-دونوں اسپین اقسام کی خام تعداد کے مقابلے میں؛ `trace`, `latency` اور `tokens` ایک پہلے رَن پر),
-`create_evaluation_rule.py` (تشخیص کار، مسلسل، فہرست، نتائج، روکیں، دوبارہ شروع کریں، حذف کریں) اور صفائی۔
-خرابی کی `errors` کوئری نے کوئی قطار واپس نہیں کی کیونکہ کوئی خرابی نہیں ہوئی، اس لیے اس کے خرابی والے راستے کو لائیو نہیں آزمایا گیا۔
-**لائیو تصدیق نہیں کی گئی:** طے شدہ اصول، `--entra-auth`, `--record-content`, `azd ai agent monitor`,
-ٹول کال کی خرابی کی کوئریز، الرٹ اصول اور پورٹل کے مناظر۔
-`tests/test_production_monitoring.py` میں موجود آف لائن ٹیسٹس کے لیے نیٹ ورک درکار نہیں۔
+`query_traces.py` (`runs`, `volume` اور `errors` آخری فلٹر کے ساتھ `gen_ai.agent.version`، جانچا گیا
+دونوں اقسام کے span کی خام گنتی کے مقابلے میں؛ `trace`, `latency` اور `tokens` ایک پہلے کے رن میں),
+`create_evaluation_rule.py` (evaluators, continuous, list, results, pause, resume, delete) اور صفائی۔
+یہ `errors` استفسار کوئی قطار واپس نہیں لایا کیونکہ کچھ ناکام نہیں ہوا، اس لیے ناکامی کا راستہ براہ راست آزمایا نہیں گیا۔
+**براہ راست جانچ نہیں کی گئی:** طے شدہ اصول، `--entra-auth`, `--record-content`, `azd ai agent monitor`,
+ٹول کال ناکامی کے استفسارات، الرٹ اصول اور پورٹل کے مناظر۔ آف لائن ٹیسٹس
+`tests/test_production_monitoring.py` کو نیٹ ورک درکار نہیں۔
 
 ## صفائی
 
-اس ترتیب سے حذف کریں۔ سب سے پہلے طے شدہ اصول تاکہ ان کی بلنگ رک جائے:
+اس ترتیب سے حذف کریں۔ پہلے طے شدہ اصول تاکہ ان کی بلنگ بند ہو جائے:
 
 ```powershell
 python lesson-12-production-monitoring/create_evaluation_rule.py delete continuous
@@ -216,26 +216,26 @@ az monitor log-analytics workspace delete -g <rg> -n <workspace> --yes --force t
 
 | علامت | حل |
 |---|---|
-| کوئریز کوئی قطار واپس نہیں کرتیں | رَن کے بعد چند منٹ انتظار کریں؛ وقت کی حد اور `MONITORED_AGENT_NAME`. |
-| `Failed to invoke the Azure CLI` | سست مشین؛ سیٹ کریں `AZURE_CLI_TOKEN_TIMEOUT=600`. |
-| تشخیصی رنز ناکام ہو کر ختم ہوتے ہیں | ایجنٹ کو ایک `agent_reference`. |
-| کے ساتھ پروجیکٹ Responses اینڈ پوائنٹ کے ذریعے کال کریں | تشخیصی اصول کی اجازت نہیں ملتی **پروجیکٹ کی مینیجڈ شناخت کو** Foundry وسیلے پر دیں۔ |
-| کوئری ممنوع ہے | شامل کریں **Log Analytics Reader** (اور محفوظ ٹیبلز کے لیے Privileged Monitoring Data Reader). |
-| کوئری API سے HTTP 429 | مددگار وقفے بڑھا کر دوبارہ کوشش کرتا ہے؛ وقت کی حد کم کریں۔ |
-| تعداد دگنی نظر آتی ہے | آپ کلائنٹ اور سروس اسپینز دونوں شمار کر رہے ہیں؛ ان پر فلٹر لگائیں `gen_ai.agent.version`. |
+| استفسارات میں کوئی قطار نہیں آتی | رن کے بعد چند منٹ انتظار کریں؛ وقت کی حد اور `MONITORED_AGENT_NAME`. |
+| `Failed to invoke the Azure CLI` | سست مشین؛ مقرر کریں `AZURE_CLI_TOKEN_TIMEOUT=600`. |
+| تشخیصی رنز ناکام حالت میں ختم ہوتے ہیں | ایجنٹ کو ایک کے ساتھ پروجیکٹ Responses endpoint کے ذریعے کال کریں `agent_reference`. |
+| تشخیصی اصول مسترد ہو رہا ہے | پروجیکٹ کی managed identity کو دیں **Foundry User** Foundry وسیلے پر۔ |
+| استفسار ممنوع ہے | شامل کریں **Log Analytics Reader** (اور محفوظ ٹیبلز کے لیے Privileged Monitoring Data Reader). |
+| استفسار API سے HTTP 429 | مددگار انتظار کرکے دوبارہ کوشش کرتا ہے؛ وقت کی حد کم کریں۔ |
+| گنتی دگنی دکھائی دیتی ہے | آپ کلائنٹ اور سروس spans دونوں گن رہے ہیں؛ اس پر فلٹر کریں `gen_ai.agent.version`. |
 
-## ذرائع
+## ماخذ
 
 - [Foundry ایجنٹس کے لیے ٹریسنگ ترتیب دیں](https://learn.microsoft.com/azure/foundry/observability/how-to/trace-agent-setup)
 - [کلائنٹ سائیڈ ٹریسنگ (پیش نظارہ)](https://learn.microsoft.com/azure/foundry/observability/how-to/trace-agent-client-side)
 - [مسلسل اور طے شدہ تشخیص (پیش نظارہ)](https://learn.microsoft.com/azure/foundry/observability/how-to/continuous-scheduled-evaluation)
 - [ایجنٹس کی نگرانی کا ڈیش بورڈ](https://learn.microsoft.com/azure/foundry/observability/how-to/how-to-monitor-agents-dashboard)
 
-## اگلے مراحل
+## اگلے اقدامات
 
 - ایجنٹ کو بہتر بنانے کے لیے ان اشاروں کو استعمال کریں [سبق 9](../../../lesson-9-agent-optimizer).
-- تشخیص کی بنیاد پر ریلیزز کو منظوری دیں اور محفوظ طریقے سے جاری کریں [سبق 13](../../../lesson-13-agent-cicd).
-- بار بار یا واقعات کے زیرِ اثر رنز شیڈول کریں [سبق 10: روٹینز](../lesson-10-routines/README.md) (پیش نظارہ).
+- تشخیص کے ذریعے ریلیزز کو محدود کریں اور محفوظ طور پر جاری کریں [سبق 13](../../../lesson-13-agent-cicd).
+- بار بار یا واقعہ پر مبنی رنز طے کریں [سبق 10: روٹینز](../lesson-10-routines/README.md) (پیش نظارہ).
 
 ---
 

@@ -1,26 +1,26 @@
-# 迁移指南 — Microsoft Foundry Agent Framework (2026年7月)
+# Microsoft Foundry Agent Framework 迁移指南 (2026年7月)
 
-本指南将课程示例最初所依据的 SDK 接口映射
-到用于 **2026年7月迁移**. 以下每项映射和
-签名均在当时通过检查已安装的软件包得到验证
+本指南将课程示例最初针对的 SDK 接口映射
+到迁移时使用的 Microsoft Agent Framework 包 **2026年7月迁移**. 当时已通过检查已安装的软件包验证了每项映射和
+以下签名
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **SDK 快照，而非当前 API 参考.** 根目录中的 `requirements.txt` 现在选择了更新的
+> **SDK 快照，而非当前 API 参考.** 根目录 `requirements.txt` 现在选择了更新的
 > 软件包版本，而非此次记录的迁移版本。请将其用于课程环境，并查阅
-> 请参阅 [当前的 Foundry 集成参考](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> 当前的 [Foundry 集成参考](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 > 以及 [模型提供商参考](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
-> 再更新 SDK 调用之前。以下迁移前/后代码片段是历史迁移示例。
+> 在更新 SDK 调用之前。以下迁移示例的迁移前/后代码片段是历史示例。
 
-对于当前课程，请安装 [requirements.txt](../../requirements.txt).
-尤其不要移植下面表格中的旧 `client.get_toolbox()` 调用：
-请使用 [可运行的 Toolbox 使用者示例](../../lesson-6-toolbox/toolbox_agent.py).
-对于有版本管理的代理资源，而非本地框架代理，请将其与
-[已保存的提示和托管 harness 示例](./lesson-2-agent-development/saved-agents/README.md)
+对于当前课程，请在 [requirements.txt](../../requirements.txt).
+特别是，不要移植下表中的旧 `client.get_toolbox()` 调用：
+请使用 [可运行的 Toolbox 使用方](../../lesson-6-toolbox/toolbox_agent.py).
+对于版本化的代理资源，而非本地框架代理，请将
+[已保存的提示和托管执行环境示例](./lesson-2-agent-development/saved-agents/README.md)
 与 [托管运行时](./lesson-4-agentdeployment/README.md).
 
-> **为何重要:** 随着品牌更名为 **Microsoft Foundry**, 客户端接口从
-> 从 `agent_framework.azure` (旧的 `AzureAI*` 类) 迁移到了 **`agent_framework.foundry`**
-> (`FoundryChatClient`, `FoundryAgent`). 旧的顶层托管工具类
+> **此事为何重要:** 随着品牌更名为 **Microsoft Foundry**, 客户端接口已从
+> 旧版 `agent_framework.azure` (的 `AzureAI*` 类) 转变为 **`agent_framework.foundry`**
+> (`FoundryChatClient`, `FoundryAgent`)。旧版顶层托管工具类
 > (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) 已被移除；托管
 > 工具现在通过 <strong>客户端</strong> 的 `get_*_tool(...)` 工厂方法创建。
 
@@ -37,14 +37,14 @@
 | `from agent_framework import HostedMCPTool` | `client.get_mcp_tool(...)` |
 | `from agent_framework import HostedFileSearchTool, HostedVectorStoreContent` | `client.get_file_search_tool(vector_store_ids=[...])` |
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
-| `MCPStreamableHTTPTool` (客户端 MCP) | 保持不变 — 仍然 `from agent_framework import MCPStreamableHTTPTool` |
+| `MCPStreamableHTTPTool` (客户端 MCP) | 保持不变——仍然 `from agent_framework import MCPStreamableHTTPTool` |
 
-**凭据参数已重命名:** 旧客户端接受 `async_credential=...`;
-`FoundryChatClient` 现在接受 `credential=...`.
+**凭据参数已重命名:** 旧版客户端接受 `async_credential=...`;
+`FoundryChatClient` 接受 `credential=...`.
 
 ---
 
-## 已验证的签名
+## 2. 已验证的签名
 
 ```python
 FoundryChatClient(
@@ -70,7 +70,7 @@ client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observabi
 
 ---
 
-## 迁移前 / 迁移后 — 带有托管 MCP 工具的单个代理
+## 3. 迁移前 / 后对比——带有托管 MCP 工具的单个代理
 
 <strong>迁移前</strong> (`azure-learning-agent.py`):
 
@@ -111,7 +111,7 @@ agent = client.as_agent(
 
 ---
 
-## 迁移前 / 迁移后 — 托管文件搜索 (向量存储)
+## 4. 迁移前 / 后对比——托管文件搜索 (向量存储)
 
 <strong>迁移前</strong> (`employee-search-agent.py`):
 
@@ -151,8 +151,8 @@ agent = client.as_agent(
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` 已弃用。优先使用托管的 `client.get_mcp_tool(...)`
-(无需手动连接)，或者如果必须使用客户端 `MCPStreamableHTTPTool`，则将其包装
+`asyncio.get_event_loop()` 已弃用。建议使用托管的 `client.get_mcp_tool(...)`
+(无需手动连接)；或者，如果必须使用客户端 `MCPStreamableHTTPTool`，请将其包装
 在 `asyncio.run(...)` 或一个 `async with` 上下文中。
 
 ---
@@ -168,9 +168,9 @@ asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
 | <strong>托管代理运行时</strong> | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **注意.** 以上代码片段已针对上述 2026 年 7 月的软件包验证其导入项和签名。
-> 端到端执行还需要一个 Microsoft Foundry 项目、已部署的聊天
-> 模型，以及 (文件搜索所需的) 已填充数据的向量存储。
+> **注意.** 以上代码片段已针对2026年7月的软件包验证了导入项和签名。
+> 端到端执行还需要 Microsoft Foundry 项目、已部署的聊天
+> 模型，以及 (用于文件搜索的) 已填充的向量存储。
 
 ---
 

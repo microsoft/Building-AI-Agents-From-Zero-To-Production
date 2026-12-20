@@ -1,169 +1,169 @@
 {
   "AGENTS.md": {
-    "original_hash": "c4bccbab23b725df75677bdd756f857b",
-    "translation_date": "2026-12-11T21:10:51+00:00",
+    "original_hash": "25092d7596c9cb8899bbe1f58fa400bb14211ae4b66e5567a478cac7b519c9c8",
+    "translation_date": "2026-12-20T11:57:54+00:00",
     "source_file": "AGENTS.md",
     "language_code": "zh-CN"
   },
   "CHANGELOG.md": {
-    "original_hash": "8f38d8b0c149c5d72b86fb51aba52f0d",
-    "translation_date": "2026-12-11T21:13:13+00:00",
+    "original_hash": "c17c664b61df129e7274d7ef7f97e7eb712c4c5a53d102e4be60b0852f881c7a",
+    "translation_date": "2026-12-20T11:58:46+00:00",
     "source_file": "CHANGELOG.md",
     "language_code": "zh-CN"
   },
   "CODE_OF_CONDUCT.md": {
-    "original_hash": "763a733399ea9f55f6418d1efe13c12b",
-    "translation_date": "2025-12-12T16:33:44+00:00",
+    "original_hash": "9d45a586fce701502d173a7c10c71c8bd4f23e23d5a4a06e9d00eb57a9c11205",
+    "translation_date": "2026-12-20T11:58:54+00:00",
     "source_file": "CODE_OF_CONDUCT.md",
     "language_code": "zh-CN"
   },
   "MIGRATION-GUIDE.md": {
-    "original_hash": "85993f57019c4841cac02298b1dfc32c",
-    "translation_date": "2026-12-11T21:01:12+00:00",
+    "original_hash": "60b2cc3a93913bbd17ad450036ba31a2b9de39cfa4026159f711560078612705",
+    "translation_date": "2026-12-20T11:58:13+00:00",
     "source_file": "MIGRATION-GUIDE.md",
     "language_code": "zh-CN"
   },
   "README.md": {
-    "original_hash": "0f553dae5784d15b8bbf36cbf5459dba",
-    "translation_date": "2026-12-11T21:00:38+00:00",
+    "original_hash": "5cb7889668aaf434510cdc21f538a11a2f213a8670f4bca4b2b1cd0629f8eefa",
+    "translation_date": "2026-12-20T11:57:33+00:00",
     "source_file": "README.md",
     "language_code": "zh-CN"
   },
   "SECURITY.md": {
-    "original_hash": "7229f7490ea61a04330b79651ac4d37e",
-    "translation_date": "2025-12-12T16:43:43+00:00",
+    "original_hash": "b02bf4e236e9335b27298a77688c751d18ca7e6052873d0d3d29eda37d0a72fa",
+    "translation_date": "2026-12-20T11:57:59+00:00",
     "source_file": "SECURITY.md",
     "language_code": "zh-CN"
   },
   "SUPPORT.md": {
-    "original_hash": "99761fd516feddc51e8b7cf40378739b",
-    "translation_date": "2026-12-11T21:01:37+00:00",
+    "original_hash": "e548ad9603098783ff3e956e1f71d0286b4cf0c854a247e7b7ab048e0bd99f0d",
+    "translation_date": "2026-12-20T11:58:54+00:00",
     "source_file": "SUPPORT.md",
     "language_code": "zh-CN"
   },
   "data/employees.md": {
-    "original_hash": "d29cdaa139788b02f8b4d8fbb7ed7b6b",
-    "translation_date": "2025-12-12T17:24:00+00:00",
+    "original_hash": "c2e59b4eb9a13cb96473f60322405948b20d8b9af672c10893bf8a0e033a356d",
+    "translation_date": "2026-12-20T12:03:53+00:00",
     "source_file": "data/employees.md",
     "language_code": "zh-CN"
   },
   "lesson-1-agent-design/README.md": {
-    "original_hash": "2ffdabbd5a50bb0f396528e5300a0b2b",
-    "translation_date": "2026-12-11T21:07:12+00:00",
+    "original_hash": "1cad82ea8e46bc453cdf20b9305453d3d907a41de500c01fb5e16132e5c1f570",
+    "translation_date": "2026-12-20T12:04:15+00:00",
     "source_file": "lesson-1-agent-design/README.md",
     "language_code": "zh-CN"
   },
   "lesson-10-routines/README.md": {
-    "original_hash": "8a5603fb10ceb02112c20af90f04a690",
-    "translation_date": "2026-12-11T21:20:44+00:00",
+    "original_hash": "c7b183b777b2913ad996de18935978c9f69e69f0852ba4ac8fb43b84cf524b1e",
+    "translation_date": "2026-12-20T12:00:21+00:00",
     "source_file": "lesson-10-routines/README.md",
     "language_code": "zh-CN"
   },
   "lesson-11-voice-agents/README.md": {
-    "original_hash": "86eca7ea19d68d5d8a104f678c8a7bdc",
-    "translation_date": "2026-12-11T21:47:08+00:00",
+    "original_hash": "e91f3b82c771244f7491337cafe5fb88574dc3d669e4e53781bbb8020e8b243c",
+    "translation_date": "2026-12-20T12:04:49+00:00",
     "source_file": "lesson-11-voice-agents/README.md",
     "language_code": "zh-CN"
   },
   "lesson-12-production-monitoring/README.md": {
-    "original_hash": "ead1f25d7fa09ace45e4eb634c876d04",
-    "translation_date": "2026-12-11T21:18:58+00:00",
+    "original_hash": "f6fad79205b9d97eda46aafa119d3e64b3656923cf408fcba480362c95329b6e",
+    "translation_date": "2026-12-20T12:00:03+00:00",
     "source_file": "lesson-12-production-monitoring/README.md",
     "language_code": "zh-CN"
   },
   "lesson-13-agent-cicd/README.md": {
-    "original_hash": "d9aa768604ce9154d1423fec609f6cd9",
-    "translation_date": "2026-12-11T21:31:22+00:00",
+    "original_hash": "b0dd3b239b4197d9747ec722b11a87396deed5012b896a3a8f3d837ba77b9010",
+    "translation_date": "2026-12-20T12:02:18+00:00",
     "source_file": "lesson-13-agent-cicd/README.md",
     "language_code": "zh-CN"
   },
   "lesson-13-agent-cicd/rollback.md": {
-    "original_hash": "6ed4ca02990cceae86fd47aa7f2231bc",
-    "translation_date": "2026-12-11T21:33:29+00:00",
+    "original_hash": "4e70a36f975a4d5b864afa1c8d5d23e8a13c8a2caaca26fadc8589e6ee1b7df8",
+    "translation_date": "2026-12-20T12:02:39+00:00",
     "source_file": "lesson-13-agent-cicd/rollback.md",
     "language_code": "zh-CN"
   },
   "lesson-14-memory-and-skills/README.md": {
-    "original_hash": "affebe21aa68fef21a99050a44e13c9d",
-    "translation_date": "2026-12-11T21:49:10+00:00",
+    "original_hash": "4628d09d9287fb99d5254344a7433f322d21e212da839ae214ecc14165502e5b",
+    "translation_date": "2026-12-20T12:05:42+00:00",
     "source_file": "lesson-14-memory-and-skills/README.md",
     "language_code": "zh-CN"
   },
   "lesson-14-memory-and-skills/skills/dev-onboarding/v1/SKILL.md": {
-    "original_hash": "5f8b63d80e4df6a343b71a5171a23b7e",
-    "translation_date": "2026-12-11T21:55:42+00:00",
+    "original_hash": "26927d166dc210ec3b44ff0a9e6dd44221e00f4e3d6ffa2a20feccab4fec410b",
+    "translation_date": "2026-12-20T12:06:48+00:00",
     "source_file": "lesson-14-memory-and-skills/skills/dev-onboarding/v1/SKILL.md",
     "language_code": "zh-CN"
   },
   "lesson-14-memory-and-skills/skills/dev-onboarding/v2/SKILL.md": {
-    "original_hash": "5845803c2ccb4090d78ad1a989c4f241",
-    "translation_date": "2026-12-11T21:56:32+00:00",
+    "original_hash": "f9244670ec66fb86f9fd2f12b6065662b197c138a633bd122a367b6ddbcc7194",
+    "translation_date": "2026-12-20T12:06:56+00:00",
     "source_file": "lesson-14-memory-and-skills/skills/dev-onboarding/v2/SKILL.md",
     "language_code": "zh-CN"
   },
   "lesson-2-agent-development/README.md": {
-    "original_hash": "30d86468d2185e2e557b17c55fc62a90",
-    "translation_date": "2026-12-11T21:02:00+00:00",
+    "original_hash": "0ff1e74ac1810b87d5e50a2e8addb33d1ff5e84ece2c5ae8ede17a81a121a13e",
+    "translation_date": "2026-12-20T11:59:43+00:00",
     "source_file": "lesson-2-agent-development/README.md",
     "language_code": "zh-CN"
   },
   "lesson-2-agent-development/saved-agents/README.md": {
-    "original_hash": "1bc8dd7731389c78ad1e9eec879306a1",
-    "translation_date": "2026-12-11T21:54:46+00:00",
+    "original_hash": "14616de93d50498d2b8ab3bc5c019cc171ad5ce8433e40ea2989aa626e50048b",
+    "translation_date": "2026-12-20T12:06:34+00:00",
     "source_file": "lesson-2-agent-development/saved-agents/README.md",
     "language_code": "zh-CN"
   },
   "lesson-3-agent-evals/README.md": {
-    "original_hash": "46fc971e1e4b4247585d3d39b8971260",
-    "translation_date": "2026-12-11T21:02:39+00:00",
+    "original_hash": "022e044908006a86f967e989a85f1e39d995f1521c6b3136e5e72ac439b0b097",
+    "translation_date": "2026-12-20T12:01:04+00:00",
     "source_file": "lesson-3-agent-evals/README.md",
     "language_code": "zh-CN"
   },
   "lesson-4-agentdeployment/README.md": {
-    "original_hash": "7514465ee2f5d64ee398deb4e6fbc242",
-    "translation_date": "2026-12-11T21:08:12+00:00",
+    "original_hash": "acc64b5a536c82d6d375dc5d59f5d71a68ab085f9ff8cef2335fb715b26a3009",
+    "translation_date": "2026-12-20T12:05:24+00:00",
     "source_file": "lesson-4-agentdeployment/README.md",
     "language_code": "zh-CN"
   },
   "lesson-4-agentdeployment/hosted-agent/next-steps.md": {
-    "original_hash": "fc2120d231eeb244cd9f02bffd0cfa4d",
-    "translation_date": "2026-12-11T21:08:54+00:00",
+    "original_hash": "7a18038eb1feb234b1ddff345cdd82c5e812ab3c100dd56a05c11c832436df12",
+    "translation_date": "2026-12-20T12:06:40+00:00",
     "source_file": "lesson-4-agentdeployment/hosted-agent/next-steps.md",
     "language_code": "zh-CN"
   },
   "lesson-5-hosted-agents-production/README.md": {
-    "original_hash": "7b1e89ff24cceaaf2740446e0764ae67",
-    "translation_date": "2026-12-11T21:38:56+00:00",
+    "original_hash": "874b785576374379f01ccc4fae75366c124d87ef8d552b75c6dc5ea984d1f9af",
+    "translation_date": "2026-12-20T12:03:28+00:00",
     "source_file": "lesson-5-hosted-agents-production/README.md",
     "language_code": "zh-CN"
   },
   "lesson-6-toolbox/README.md": {
-    "original_hash": "8a305cd896a6eb9e558bfa8ddabd55f6",
-    "translation_date": "2026-12-11T21:42:53+00:00",
+    "original_hash": "1496f223d3f1bd15dea9ee0b6c3efc6435196574d2481c482ad8a292be2a5009",
+    "translation_date": "2026-12-20T12:03:53+00:00",
     "source_file": "lesson-6-toolbox/README.md",
     "language_code": "zh-CN"
   },
   "lesson-7-multi-agent-a2a/README.md": {
-    "original_hash": "ab938da1f2c2c39444a848a8d0c8e87b",
-    "translation_date": "2026-12-11T21:23:14+00:00",
+    "original_hash": "13bc5a75a86b7358248ff0b3b294ece91dcbddd46452c99079b808b5108109fe",
+    "translation_date": "2026-12-20T12:00:44+00:00",
     "source_file": "lesson-7-multi-agent-a2a/README.md",
     "language_code": "zh-CN"
   },
   "lesson-8-hosted-agents-on-aks/README.md": {
-    "original_hash": "11933926da51a9eff5b3b2840d11b8b0",
-    "translation_date": "2026-12-11T21:53:39+00:00",
+    "original_hash": "131d0d0d6dc1c86b98f0756aa30b2cc2cf58e2ae406760fdcdfabbddc4f8f905",
+    "translation_date": "2026-12-20T12:06:19+00:00",
     "source_file": "lesson-8-hosted-agents-on-aks/README.md",
     "language_code": "zh-CN"
   },
   "lesson-9-agent-optimizer/README.md": {
-    "original_hash": "de575257ca5fcf3d956f6d71db7acec9",
-    "translation_date": "2026-12-11T21:17:07+00:00",
+    "original_hash": "7797e63b732f6c9091d34862bf64ce6092d6bee013917cf3f0687835b97ee058",
+    "translation_date": "2026-12-20T11:59:29+00:00",
     "source_file": "lesson-9-agent-optimizer/README.md",
     "language_code": "zh-CN"
   },
   "lesson-9-agent-optimizer/onboarding-agent/.agent_configs/baseline/instructions.md": {
-    "original_hash": "6dea5dec805ec0887c48790edbff8007",
-    "translation_date": "2026-12-11T21:53:50+00:00",
+    "original_hash": "f27b3b1727186a1c214dd3d1b2007234759cf9559a36bbaa1d1cfb62a6d4d2cd",
+    "translation_date": "2026-12-20T12:06:21+00:00",
     "source_file": "lesson-9-agent-optimizer/onboarding-agent/.agent_configs/baseline/instructions.md",
     "language_code": "zh-CN"
   }

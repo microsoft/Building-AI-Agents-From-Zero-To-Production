@@ -1,28 +1,28 @@
 # راهنمای مهاجرت — Microsoft Foundry Agent Framework (ژوئیهٔ ۲۰۲۶)
 
-این راهنما سطح SDKای را که نمونه‌های دوره در ابتدا بر اساس آن نوشته شده بودند، نگاشت می‌کند
-به بسته‌های Microsoft Agent Framework که برای **مهاجرت ژوئیهٔ ۲۰۲۶**. هر نگاشت و
+این راهنما سطح SDKای را که نمونه‌های دوره در ابتدا بر اساس آن نوشته شده‌اند، نگاشت می‌کند
+به بسته‌های Microsoft Agent Framework مورد استفاده برای **مهاجرت ژوئیهٔ ۲۰۲۶**. هر نگاشت و
 امضای زیر در آن زمان با بررسی بسته‌های نصب‌شده تأیید شد
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **تصویر لحظه‌ای از SDK، نه مرجع API فعلی.** ریشهٔ `requirements.txt` اکنون نسخه‌های جدیدتری از
-> بسته‌ها را نسبت به این مهاجرت ثبت‌شده انتخاب می‌کند. از آن برای محیط دوره استفاده کنید و برای اطلاعات بیشتر به
-> به [مرجع فعلی یکپارچه‌سازی Foundry](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> **تصویری لحظه‌ای از SDK، نه مرجع API فعلی.** ریشه `requirements.txt` اکنون نسخه‌های جدیدتری از
+> بسته‌ها را نسبت به این مهاجرت ثبت‌شده انتخاب می‌کند. از آن برای محیط دوره استفاده کنید و برای به‌روزرسانی فراخوانی‌های SDK، به
+> مرجع [یکپارچه‌سازی فعلی Foundry](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 > و [مرجع ارائه‌دهندگان مدل](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
-> پیش از به‌روزرسانی فراخوانی‌های SDK مراجعه کنید. قطعه‌های پیش از/و پس از آن، نمونه‌های تاریخی مهاجرت هستند.
+> پیش از به‌روزرسانی فراخوانی‌های SDK. نمونه‌های «قبل از»/و «بعد از» زیر، نمونه‌های تاریخی مهاجرت هستند.
 
 برای دورهٔ فعلی، بسته‌های مؤلفه را از [requirements.txt](../../requirements.txt).
-به‌ویژه، فراخوانی قدیمی `client.get_toolbox()` جدول زیر را منتقل نکنید:
-از [مصرف‌کنندهٔ قابل‌اجرای Toolbox](../../lesson-6-toolbox/toolbox_agent.py).
-برای منابع عامل نسخه‌دار به‌جای عامل‌های محلی چارچوب، مقایسه کنید
-[نمونه‌های پرامپت ذخیره‌شده و هارنس مدیریت‌شده](./lesson-2-agent-development/saved-agents/README.md)
-با [زمان‌اجرای میزبانی‌شده](./lesson-4-agentdeployment/README.md).
+به‌ویژه، فراخوانی قدیمیِ `client.get_toolbox()` جدول زیر را منتقل نکنید:
+از [مصرف‌کنندهٔ قابل‌اجرا در Toolbox](../../lesson-6-toolbox/toolbox_agent.py).
+برای منابع عامل نسخه‌بندی‌شده، به‌جای عامل‌های چارچوب محلی، نمونه‌های
+[پرامپت ذخیره‌شده و هارنس مدیریت‌شده](./lesson-2-agent-development/saved-agents/README.md)
+را با [زمان‌اجرای میزبانی‌شده](./lesson-4-agentdeployment/README.md).
 
-> **چرا این موضوع اهمیت دارد:** با تغییر نام تجاری به **Microsoft Foundry**, سطح کلاینت جابه‌جا شد
-> از `agent_framework.azure` (قدیمیِ `AzureAI*` کلاس‌ها) به **`agent_framework.foundry`**
-> (`FoundryChatClient`, `FoundryAgent`). کلاس‌های قدیمیِ ابزار میزبانی‌شده در سطح بالا
+> **چرا این موضوع اهمیت دارد:** با تغییر نام به **Microsoft Foundry**, سطح کلاینت جابه‌جا شد
+> از `agent_framework.azure` (کلاس‌های قدیمیِ `AzureAI*` به) کلاس‌های **`agent_framework.foundry`**
+> (`FoundryChatClient`, `FoundryAgent`). کلاس‌های قدیمی ابزار میزبانی‌شده در سطح بالا
 > (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) حذف شدند؛ ابزارهای میزبانی‌شده
-> اکنون ساخته می‌شوند **از کلاینت** با استفاده از `get_*_tool(...)` روش‌های کارخانه‌ای.
+> اکنون ساخته می‌شوند **از کلاینت** از طریق `get_*_tool(...)` متدهای کارخانه‌ای.
 
 ---
 
@@ -70,9 +70,9 @@ client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observabi
 
 ---
 
-## ۳. پیش از / و پس از آن — یک عامل واحد با ابزار MCP میزبانی‌شده
+## ۳. قبل از / و بعد از — یک عامل با یک ابزار MCP میزبانی‌شده
 
-**پیش از** (`azure-learning-agent.py`):
+**قبل از** (`azure-learning-agent.py`):
 
 ```python
 from azure.identity.aio import AzureCliCredential
@@ -91,7 +91,7 @@ agent = client.create_agent(
 )
 ```
 
-**پس از** (Microsoft Foundry):
+**بعد از** (Microsoft Foundry):
 
 ```python
 from azure.identity.aio import AzureCliCredential
@@ -111,9 +111,9 @@ agent = client.as_agent(
 
 ---
 
-## ۴. پیش از / و پس از آن — جست‌وجوی فایل میزبانی‌شده (فروشگاه برداری)
+## ۴. قبل از / و بعد از — جست‌وجوی فایل میزبانی‌شده (مخزن برداری)
 
-**پیش از** (`employee-search-agent.py`):
+**قبل از** (`employee-search-agent.py`):
 
 ```python
 from agent_framework import ChatAgent, HostedFileSearchTool, HostedVectorStoreContent
@@ -129,7 +129,7 @@ agent = ChatAgent(
 )
 ```
 
-**پس از**:
+**بعد از**:
 
 ```python
 from agent_framework.foundry import FoundryChatClient
@@ -145,19 +145,19 @@ agent = client.as_agent(
 
 ## ۵. الگوی ناهمگام منسوخ‌شده
 
-**پیش از** (`learning-recommendation-agent.py`):
+**قبل از** (`learning-recommendation-agent.py`):
 
 ```python
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
 `asyncio.get_event_loop()` منسوخ شده است. ابزار میزبانی‌شده را ترجیح دهید `client.get_mcp_tool(...)`
-(بدون اتصال دستی)، یا اگر ناچارید از سمت کلاینت استفاده کنید `MCPStreamableHTTPTool`، آن را محصور کنید
-در `asyncio.run(...)` یا در قالب یک `async with` زمینه.
+(بدون اتصال دستی)، یا اگر ناچارید از مورد سمت کلاینت استفاده کنید `MCPStreamableHTTPTool`، آن را بپیچید
+در `asyncio.run(...)` یا یک زمینهٔ `async with` زمینه.
 
 ---
 
-## ۶. سطوح پیشرفته در زمان مهاجرت
+## ۶. قابلیت‌های پیشرفته در زمان مهاجرت
 
 | قابلیت | واردسازی |
 |-----------|--------|
@@ -168,9 +168,9 @@ asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
 | **زمان‌اجرای عامل میزبانی‌شده** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **یادداشت.** این قطعه‌ها از نظر واردسازی و امضا در برابر بسته‌های بالا، مربوط به ژوئیهٔ ۲۰۲۶، تأیید شدند.
-> اجرای سرتاسری علاوه بر این به یک پروژهٔ Microsoft Foundry و یک مدل گفت‌وگوی مستقرشده نیاز دارد
-> و (برای جست‌وجوی فایل) یک فروشگاه برداریِ پُرشده.
+> **نکته.** این نمونه‌ها از نظر واردسازی و امضا با بسته‌های ژوئیهٔ ۲۰۲۶ بالا تأیید شدند.
+> اجرای سرتاسری همچنین به یک پروژهٔ Microsoft Foundry، یک مدل گفت‌وگوی مستقرشده
+> و (برای جست‌وجوی فایل) یک مخزن برداریِ پُرشده نیاز دارد.
 
 ---
 
