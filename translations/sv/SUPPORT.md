@@ -1,19 +1,19 @@
 # Support
 
-## Hur man rapporterar problem och får hjälp  
+## Så här rapporterar du problem och får hjälp
 
-Det här projektet använder GitHub Issues för att spåra buggar och funktionsönskemål. Sök gärna igenom befintliga
-ärenden innan du skickar in nya ärenden för att undvika dubbletter. För nya ärenden, rapportera din bugg eller
-funktionsönskan som ett nytt ärende.
+Projektet använder GitHub Issues för att spåra buggar och funktionsförfrågningar. Sök igenom befintliga
+ärenden innan du skapar nya för att undvika dubbletter. Skicka in felrapporter eller
+funktionsförfrågningar som nya ärenden.
 
 För frågor om lärande, se [Få hjälp](./README.md#getting-help).
-När du rapporterar ett fel i ett exempel ska du ta med lektionen, kommandot, paketversionerna och ett avidentifierat
-felmeddelande. Lägg inte upp `.env` filer, token eller autentiseringsuppgifter. Rapportera säkerhetsproblem med
-den [säkerhetspolicyn](./SECURITY.md), inte i ett offentligt ärende.
+När du rapporterar ett misslyckat exempel ska du ta med lektionen, kommandot, paketversionerna och det maskerade
+felmeddelandet. Publicera inte `.env` filer, token eller autentiseringsuppgifter.
+enligt [säkerhetspolicyn](./SECURITY.md), inte i ett offentligt ärende.
 
-## Microsofts supportpolicy  
+## Microsofts supportpolicy
 
-Stödet för den här kursen är begränsat till resurserna som anges ovan.
+Supporten för den här kursen är begränsad till resurserna som anges ovan.
 
 ---
 

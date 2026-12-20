@@ -1,29 +1,32 @@
 ---
 name: dev-onboarding
+description: Ger nya Contoso-utvecklare en checklista för introduktionen under första
+  veckan i ett fast format. Använd när någon frågar vad de ska göra sin första dag
+  eller första vecka, hur de får åtkomst eller hur de förbereder sin första pull request.
 ---
-# Introduktion för Contosos utvecklare
+# Contoso-utvecklarintroduktion
 
 Använd den här färdigheten när en ny utvecklare frågar vad hen ska göra under sina första dagar eller sin första vecka.
 
-## Så svarar du
+## Så här svarar du
 
 Svara med exakt checklistan nedan, i den här ordningen. Lägg inte till någon inledning, avslutande kommentar eller extra steg.
 
 Introduktionschecklista
-1. Beställ din dator och åtkomst: skapa ett DEV-ONBOARD-ärende (ansvarig: IT-supporten)
-2. Gå kursen i säker kodning SEC-101 (ansvarig: säkerhetsteamet)
-3. Gå med i #dev-welcome och träffa din fadder (ansvarig: teamledaren)
-4. Klona startarkivet och kör dess tester (ansvarig: du)
-5. Läs CONTRIBUTING.md och reglerna för namngivning av grenar (ansvarig: du)
-6. Skapa en liten första pull request och be din fadder att granska den (ansvarig: fadder)
+1. Beställ din bärbara dator och åtkomst: öppna ett DEV-ONBOARD-ärende (ägare: IT-servicedesk)
+2. Gå klart kursen i säker kodning SEC-101 (ägare: säkerhetsteamet)
+3. Gå med i #dev-welcome-kanalen och träffa din mentor (ägare: teamledaren)
+4. Klona startkodförrådet och kör dess tester (ägare: du)
+5. Läs CONTRIBUTING.md och reglerna för namngivning av grenar (ägare: du)
+6. Öppna en liten första pull request och be din mentor granska den (ägare: mentor)
 
-Färdighet: dev-onboarding v2
+Kompetens: dev-onboarding v2
 
 ## Regler
 
-- Håll varje steg på en rad, exakt som det står ovan, inklusive den ansvariga inom parentes.
+- Håll varje steg på en rad, exakt som det står ovan, inklusive ägaren inom parentes.
 - Skriv ut den sista raden, `Skill: dev-onboarding v2`, exakt som den står. Den talar om för teamet vilken version av den här färdigheten som svarade.
-- Om frågan inte handlar om introduktion ska du inte använda den här färdigheten.
+- Använd inte den här färdigheten om frågan inte gäller introduktion.
 
 ---
 

@@ -1,54 +1,54 @@
 # Lektion 6: Microsoft Toolbox — styrda verktyg för agenter
 
-Av [Lektion 5](../lesson-5-hosted-agents-production/README.md) kör din värdbaserade agent i
-produktion med den lagrings- och styrningsnivå som din organisation behöver. Men se tillbaka på
-agenten från lektion 4: varje verktyg var **hårdkodat** i `main.py` – Microsoft Learn MCP-URL:en,
-vektordatabasen för filsökning och så vidare. Det fungerar för en agent. Men det **går inte** att skala upp till en
+Efter [Lektion 5](../lesson-5-hosted-agents-production/README.md) körs din hostade agent i
+produktion med den lagrings- och styrningsmodell som din organisation behöver. Men tänk tillbaka på
+agenten från Lektion 4: varje verktyg var **hårdkodat** i `main.py` — Microsoft Learn MCP-URL:en,
+vektordatabasen för filsökning och så vidare. Det fungerar för en agent. Det **går inte** att skala till en
 organisation med dussintals agenter och team.
 
 I den här lektionen introduceras **Microsoft Toolbox**: sättet som Foundry låter dig definiera en utvald uppsättning
-verktyg **en gång**, hantera dem **centralt**, och göra dem tillgängliga för alla agenter via en **enda
+verktyg **en gång,**, hantera dem **centralt**, och göra dem tillgängliga för alla agenter via en **enda,
 styrd slutpunkt**. Tjänsten [Toolbox är allmänt tillgänglig](https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-july-august-2026/);
 enskilda verktyg och klientintegreringar kan ha en annan versionsstatus.
 
 ## Lärandemål
 
-I slutet av lektionen kommer du att kunna:
+Efter lektionen kommer du att kunna:
 
-- Förklara problemet med verktygsspridning som Toolbox löser.
-- Beskriva hur man skapar, identifierar, använder och styr Toolbox-verktyg.
-- **Skapa** en Toolbox-version med Foundry SDK.
-- **Använda** en Toolbox från en lokal Microsoft Agent Framework-agent via en enda MCP-slutpunkt.
+- Förklara problemet med verktygsspretning som Toolbox löser.
+- Beskriva hur du skapar, upptäcker, använder och styr toolbox-verktyg.
+- **Skapa** en toolbox-version med Foundry SDK.
+- **Använda** en toolbox från en lokal Microsoft Agent Framework-agent via en MCP-slutpunkt.
 - Använda **versionshantering** för att leverera verktygsändringar utan kodändringar eller omdistribution av agenten.
-- Tillämpa **styrning**: RBAC, injicering av autentiseringsuppgifter och skyddsrälsar (RAI) principer.
+- Tillämpa **styrning**: RBAC, autentiseringsuppgifter och skyddsräcken (RAI) policyer.
 
 ---
 
 ## Förkunskaper
 
-1. Ha slutfört [lektion 4](../lesson-4-agentdeployment/README.md) och helst även
-   [lektion 5](../lesson-5-hosted-agents-production/README.md).
-2. Ett **Microsoft Foundry** -projekt med behörighet att skapa och hantera Toolbox-resurser.
+1. Ha slutfört [Lektion 4](../lesson-4-agentdeployment/README.md) och helst även
+   [Lektion 5](../lesson-5-hosted-agents-production/README.md).
+2. Ett **Microsoft Foundry** projekt med behörighet att skapa och hantera toolbox-resurser.
 3. **Azure CLI** autentiserat: `az login`. Exemplet begär token för
    `https://ai.azure.com/.default` med din utvecklaridentitet.
 4. **Python 3.12+** med kursens beroenden installerade (`python -m pip install -r requirements.txt`
-   från lagringsplatsens rotkatalog).
-5. En modelldistribution (till exempel `gpt-5.1`). I rotkatalogen `.env`, ange `FOUNDRY_PROJECT_ENDPOINT`
-   till projektets slutpunkt och `FOUNDRY_MODEL` till **distributionsnamnet**.
+   från lagringsplatsens rot).
+5. En modelldistribution (till exempel `gpt-5.1`). I roten `.env`, ange `FOUNDRY_PROJECT_ENDPOINT`
+   som projektets slutpunkt och `FOUNDRY_MODEL` som **distributionsnamnet**.
 
 ---
 
-## 1. Problemet: verktygsspridning
+## 1. Problemet: verktygsspretning
 
-En enskild agent kan vara beroende av många verktyg – REST API:er, MCP-servrar, anslutningsprogram och flöden – alla
-med egna autentiseringsmodeller och ansvariga team. När du skalar upp inom en organisation:
+En enskild agent kan vara beroende av många verktyg — REST-API:er, MCP-servrar, anslutningar och flöden — vart och ett
+med sin egen autentiseringsmodell och sitt eget ansvariga team. När användningen skalas upp inom en organisation:
 
-- implementerar team **samma verktyg på nytt** oberoende av varandra.
+- Team **implementerar samma verktyg på nytt** oberoende av varandra.
 - **Autentiseringsuppgifter dupliceras** mellan agenter och kodarkiv.
-- **Styrningen blir inkonsekvent** – varje agent tillämpar (eller glömmer) principer på egen hand.
+- **Styrningen blir inkonsekvent** — varje agent tillämpar (eller glömmer) policyn på egen hand.
 - Det finns **liten insyn** i vilka verktyg som finns eller vem som använder dem.
 
-Utvecklare kör fast – inte för att modellerna saknar kapacitet, utan för att **verktygsintegreringen blir
+Utvecklare kör fast — inte för att modellerna saknar förmåga, utan för att **verktygsintegrering blir
 flaskhalsen**.
 
 ```mermaid
@@ -72,60 +72,60 @@ flowchart LR
     end
 ```
 
-Företag har redan infrastrukturen – gateways, valv för autentiseringsuppgifter, principer och observerbarhet.
-Det som saknades var en utvecklarupplevelse som paketerar allt detta till något **återanvändbart,
-identifierbart och styrt som standard**. Det är Toolbox.
+Företag har redan infrastrukturen — gateways, autentiseringsvalv, policyer och observerbarhet.
+Det som saknades var en utvecklarupplevelse som paketerar den till något **återanvändbart,
+upptäckbart och styrt som standard**. Det är Toolbox.
 
 ---
 
 ## 2. Vad är en Toolbox?
 
-En **Toolbox** är en **hanterad Foundry-resurs**. Du definierar en utvald uppsättning verktyg en gång, hanterar
-dem centralt i Foundry och gör dem tillgängliga via **en enda MCP-kompatibel slutpunkt** som alla
-agenter kan använda. Vid körning hanterar plattformen **injicering av autentiseringsuppgifter, förnyelse av token och
-tillämpning av företagets principer**.
+En **Toolbox** är en **hanterad Foundry-resurs**. Du definierar en utvald uppsättning verktyg en gång och hanterar
+dem centralt i Foundry, och gör dem tillgängliga via **en enda MCP-kompatibel slutpunkt** som alla
+agenter kan använda. Vid körning hanterar plattformen **infogning av autentiseringsuppgifter, förnyelse av token och
+tillämpning av företagspolicyer**.
 
-Eftersom en Toolbox är en hanterad resurs kan du lägga till, ta bort eller konfigurera om verktyg **utan att
-ändra kod i agenten** – agenten ansluter alltid till samma slutpunkt.
+Eftersom en toolbox är en hanterad resurs kan du lägga till, ta bort eller konfigurera om verktyg **utan att
+ändra kod i agenten** — agenten ansluter alltid till samma slutpunkt.
 
 Översikten över [Toolbox](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/toolbox-overview)
 beskriver fyra sätt att arbeta med verktyg:
 
 | Pelare | Vad den möjliggör |
 |--------|-----------------|
-| **Skapa** | Välja verktyg, konfigurera deras anslutningar och publicera en version. |
-| **Identifiera** | Använda verktygssökning för att hitta relevanta verktyg utan att lista alla definitioner i varje modellbegäran. |
-| **Använda** | Ansluta en agent till en enda MCP-kompatibel slutpunkt för att identifiera och anropa verktyg. |
-| **Styra** | Hantera åtkomst, principer och versionsbefordran centralt. |
+| **Skapa** | Välj verktyg, konfigurera anslutningarna och publicera en version. |
+| **Upptäcka** | Använd verktygssökning för att hitta relevanta verktyg utan att lista varje definition i varje modellbegäran. |
+| **Använda** | Anslut en agent till en enda MCP-kompatibel slutpunkt för att upptäcka och anropa verktyg. |
+| **Styra** | Hantera åtkomst, policyer och versionsbefordran centralt. |
 
-Användningsgränssnittet är **öppet**: alla MCP-kompatibla körningsmiljöer eller klienter kan använda en Toolbox –
+Användningsgränssnittet är **öppet:**: alla MCP-kompatibla körmiljöer eller klienter kan använda en toolbox —
 Microsoft Agent Framework, LangGraph, GitHub Copilot, Claude Code, Microsoft Copilot Studio eller
 anpassad kod.
 
-Toolbox-resurser delas mellan olika agenttyper och är inte reserverade för värdbaserade agenter.
-En promptagent som använder Microsoft Copilot-harnessen **(förhandsversion)** kan anropa en Toolbox, men dess egen
+Toolboxar delas mellan olika agenttyper och är inte reserverade för hostade agenter.
+En promptagent som använder Microsoft Copilot-harnessen **(förhandsversion)** kan anropa en toolbox, men dess egen
 instansidentitet behöver rollen **Foundry User** i projektet, separat från din användarroll.
-Tilldela rollen först när agenten finns; se
-[förutsättningarna för harness-identitet](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness#prerequisites).
+Tilldela rollen först när agenten finns. Se
+[förutsättningarna för harness-identiteten](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness#prerequisites).
 
-### Verktygstyper som kan ingå i en Toolbox
+### Verktygstyper som en toolbox kan innehålla
 
-Webbsökning · MCP · Azure AI Search · Code Interpreter · Filsökning · OpenAPI · **agent-till-agent
-(A2A)** · Fabric IQ · Verktygssökning · Work IQ · Webbläsarautomatisering · Skill-referenser (förhandsversion), samt en
-**skyddsräls (RAI) -princip** som tillämpas på Toolbox-nivån.
+Webbsökning · MCP · Azure AI Search · Code Interpreter · filsökning · OpenAPI · **agent-till-agent
+(A2A)** · Fabric IQ · verktygssökning · Work IQ · webbläsarautomatisering · skill-referenser (förhandsversion), samt en
+**skyddsräckes- (RAI) policy** som tillämpas på toolbox-lagret.
 
-> **Tips:** Använd tydliga, särskiljande namn och beskrivningar så att modellen kan skilja liknande verktyg åt.
-> Läs [Toolbox-guiden](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/toolbox)
-> för information om stöd för verktyg, regioner, modeller och klienter.
+> **Tips:** Använd särskiljande namn och tydliga beskrivningar så att modellen kan skilja liknande verktyg åt.
+> Läs [toolbox-guiden](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/toolbox)
+> om stöd för verktyg, regioner, modeller och klienter.
 
 ---
 
-## 3. Skapa en Toolbox
+## 3. Skapa en toolbox
 
-Använd kursens `azure-ai-projects` paket, `project.toolboxes.create_version` och en
-verktygsklass särskilt för Toolbox. Följande exempel publicerar en version med den skrivskyddade
-Microsoft Learn-dokumentationssökningen. **När du kör den skrivs data till ditt Foundry-projekt**. Om du redan
-har en Toolbox kan du hoppa över det här steget och använda dess konsumentslutpunkt.
+Använd kursens `azure-ai-projects` paket och `project.toolboxes.create_version` en verktygsklass särskilt för toolboxar. Följande exempel publicerar en version som innehåller den skrivskyddade
+sökningen i Microsoft Learn-dokumentationen.
+När den körs skriver den till ditt Foundry-projekt. **Om du redan**. har en toolbox kan du hoppa över det här steget och använda dess konsumentslutpunkt.
+Den offentliga Learn MCP-servern behöver inga autentiseringsuppgifter för en bakomliggande tjänst. För en skyddad server
 
 ```python
 import os
@@ -153,30 +153,30 @@ with AzureCliCredential() as credential, AIProjectClient(
     print(version.name, version.version)
 ```
 
-Den offentliga Learn MCP-servern behöver inga autentiseringsuppgifter till en bakomliggande tjänst. För en skyddad server
-konfigurerar du en Foundry- **anslutning** och refererar till dess `project_connection_id`; lägg inte en API-
-nyckel i agenten. Du kan också hantera Toolbox-resurser med REST API:et, `azd`eller Foundry Toolkit.
+konfigurerar du en Foundry-
+anslutning **och hänvisar till den med** . Lägg inte en API- `project_connection_id`nyckel i agenten. Du kan också hantera toolboxar med REST API:et,
+, eller Foundry Toolkit. `azd`4. Använd en toolbox från agenten
 
 ---
 
-## 4. Använda en Toolbox från agenten
+## En toolbox exponerar en
 
-En Toolbox tillhandahåller en **MCP-slutpunkt**. Det finns två mönster:
+MCP-slutpunkt **Det finns två mönster:**. Roll
 
-| Roll | Slutpunkt | När den används |
+| Slutpunkt | När den används | Toolbox-konsument |
 |------|----------|-------------|
-| **Toolbox-konsument** | `{project_endpoint}/toolboxes/{name}/mcp?api-version=v1` | Anslut agenter. Tillhandahåller alltid **standardversionen**. |
-| **Toolbox-utvecklare** | `{project_endpoint}/toolboxes/{name}/versions/{version}/mcp?api-version=v1` | Testa en specifik version innan den befordras. |
+| **Anslut agenter. Tillhandahåller alltid** | `{project_endpoint}/toolboxes/{name}/mcp?api-version=v1` | standardversionen **Toolbox-utvecklare**. |
+| **Testa en specifik version innan den befordras.** | `{project_endpoint}/toolboxes/{name}/versions/{version}/mcp?api-version=v1` | Anslut agenter till |
 
-> **Anslut agenter till *konsumentens* slutpunkt.** Eftersom den alltid tillhandahåller standardversionen kan du
-> befordra nya versioner **utan att ändra agentkoden eller distribuera om**.
+> **konsument- *slutpunkten* Eftersom den alltid tillhandahåller standardversionen kan du.** befordra nya versioner
+> utan att ändra agentkoden eller distribuera om **Anslut den lokala agenten**.
 
-### Anslut den lokala agenten
+### använder
 
-[`toolbox_agent.py`](../../../lesson-6-toolbox/toolbox_agent.py) använder `FoundryToolbox`, som tillhandahålls av det
-förhandsversionerade `agent-framework-foundry-hosting` paketet. Till skillnad från ett värdbaserat MCP-verktyg som anropas av modelltjänsten körs
-den här adaptern i agentprocessen. Den autentiserar både **både** verktygsidentifiering och verktygsanrop
-och mappar Toolboxens godkännandeinställningar per verktyg till godkännandebegäranden i Agent Framework.
+[`toolbox_agent.py`](../../../lesson-6-toolbox/toolbox_agent.py) , som tillhandahålls av det `FoundryToolbox`förhandsversions-
+paketet. Till skillnad från ett hostat MCP-verktyg som anropas av modelltjänsten körs den här adaptern i agentprocessen. Den autentiserar `agent-framework-foundry-hosting` både
+verktygsidentifiering och verktygsanrop **och mappar toolboxens inställningar för godkännande per verktyg till begäranden om godkännande i Agent Framework.** Ange dessa variabler i roten
+. Använd den betrodda HTTPS-slutpunkten för din egen toolbox:
 
 ```python
 from agent_framework.foundry import FoundryChatClient, FoundryToolbox
@@ -186,8 +186,8 @@ toolbox = FoundryToolbox(credential, url=endpoint)
 agent = FoundryChatClient(credential=credential).as_agent(name="ToolboxAgent", tools=[toolbox])
 ```
 
-Ange dessa variabler i rotkatalogen `.env`. Använd den betrodda HTTPS-slutpunkten för din egen Toolbox:
-adaptern skickar en Foundry-bärartoken till den URL:en.
+adaptern skickar en Foundry-bärartoken till den URL:en. `.env`Verifiera först
+Använd en autentiserad MCP-klient med den
 
 ```env
 FOUNDRY_PROJECT_ENDPOINT=https://<account>.services.ai.azure.com/api/projects/<project>
@@ -195,110 +195,110 @@ TOOLBOX_ENDPOINT=https://<account>.services.ai.azure.com/api/projects/<project>/
 FOUNDRY_MODEL=gpt-5.1
 ```
 
-> **Verifiera först.** Använd en autentiserad MCP-klient med den **versionsspecifika** slutpunkten och
-> `tools/list` för att granska verktygsnamnen. En lista bekräftar identifiering, inte åtkomst till bakomliggande tjänster: testa ett
-> skrivskyddat verktygsanrop innan du befordrar versionen.
+> **versionsspecifika.** slutpunkten och **för att granska verktygsnamnen. En lista visar att identifieringen fungerar, inte att åtkomsten till den bakomliggande tjänsten fungerar: testa ett** skrivskyddat verktygsanrop innan du befordrar versionen.
+> `tools/list` Kör användningsexemplet
+> Från lagringsplatsens rot:
 
-### Kör användningsexemplet
+### Öppna den lokala DevUI-URL:en som visas för port
 
-Från lagringsplatsens rotkatalog:
+Använd DevUI-token som visas i
 
 ```bash
 python lesson-6-toolbox/toolbox_agent.py
 ```
 
-Öppna den lokala DevUI-URL:en som visas för port **8096**. Använd DevUI-token som visas i
-terminalen om du uppmanas till det; den gäller endast för den här lokala sessionen. För exemplet ovan kan du fråga: ”Sök i Microsoft
-Learn efter förkunskaperna för en Foundry Toolbox.” Granska verktygsnamnet och argumenten innan
-du godkänner sökningen. Om identifieringen eller anropet returnerar `401` eller `403`, kontrollera vilken identitet som
-får åtkomst till Toolbox-resursen och, separat, vilken anslutning som får åtkomst till dess bakomliggande tjänst.
+terminalen om du uppmanas till det; den gäller endast för den här lokala sessionen. Be exemplet att ”Söka i Microsoft **8096**. Learn efter förkunskapskraven för en Foundry-toolbox”. Granska verktygsnamnet och argumenten innan du
+godkänner sökningen. Om identifieringen eller anropet returnerar
+eller
+, kontrollera vilken identitet som `401` har åtkomst till toolboxen och separat vilken anslutning som har åtkomst till dess bakomliggande tjänst. `403`Kontrollera exempelkonfigurationen
+utan Azure
 
-Så här kontrollerar du exempelkonfigurationen **utan Azure**, kör du `python -m unittest discover -s tests -p test_toolbox_a2a.py`.
-Den använder en MCP-server via loopback och en syntetisk token, inte ett Foundry-projekt.
-
----
-
-## 5. Versionshantering: leverera verktygsändringar på ett säkert sätt
-
+genom att köra **Den använder en MCP-loopback-server och en syntetisk token, inte ett Foundry-projekt.**, 5. Versionshantering: leverera verktygsändringar säkert `python -m unittest discover -s tests -p test_toolbox_a2a.py`.
 Versionshantering i Toolbox ger dig uttrycklig kontroll över när ändringar börjar gälla:
 
-1. **Skapa** en ny Toolbox-version med den uppdaterade verktygsuppsättningen.
-2. **Testa** den mot den versionsspecifika (utvecklar-) slutpunkten.
-3. **Befordra** den till `default_version` när du är redo.
+---
 
-Alla agenter som använder **konsumentens** slutpunkt får automatiskt den befordrade versionen – **inga
-kodändringar och ingen omdistribution**. (Den första versionen du skapar befordras automatiskt till standardversionen.)
+## Skapa
 
-Detta motsvarar en blågrön/distribution för verktygsstyrning: du validerar en ändring isolerat,
-och växlar sedan standardversionen för alla konsumenter samtidigt.
+en ny toolbox-version med den uppdaterade verktygsuppsättningen.
+
+1. **Testa** den mot den versionsspecifika
+2. **utvecklar-** slutpunkten. (Befordra) den till
+3. **när du är redo.** Varje agent som pekar på `default_version` konsument-
+
+slutpunkten hämtar automatiskt den befordrade versionen — **inga** kodändringar, ingen omdistribution **Den första versionen du skapar befordras automatiskt till standardversionen.
+Det här motsvarar blå**. (grön-distribution för verktygsstyrning: du validerar en ändring isolerat)
+
+och växlar sedan standardversionen för alla konsumenter på en gång./6. Styrning: hur Toolbox förbättrar kontrollen
+Toolbox är
 
 ---
 
-## 6. Styrning: hur Toolbox förbättrar kontrollen
+## styrt som standard
 
-Toolbox är **styrt som standard**. Styrningsmekanismer du bör känna till:
+Styrningsmekanismerna du bör känna till: **RBAC**. Tilldela rollen
 
-- **RBAC.** Tilldela rollen **Foundry User** i Toolbox-projektet till den **utvecklare** som
-  hanterar versioner och, för OAuth-flöden, till varje **slutanvändare** vars identitet proxas.
-  Promptagenter behöver också tilldelningen på sin egen instansidentitet. För värdbaserade agenter
-  ska du verifiera den anropande identiteten och anslutningens autentiseringskrav i stället för att anta
+- **Foundry User.** i toolboxens projekt till den **utvecklare** som **hanterar versioner och, för OAuth-flöden, till varje** slutanvändare
+  vars identitet proxas. **Promptagenter behöver också tilldelningen för sin egen instansidentitet. För hostade agenter** ska du verifiera anropsidentiteten och anslutningens autentiseringskrav i stället för att anta
   att dina utvecklarbehörigheter gäller även vid körning.
-- **Centraliserade autentiseringsuppgifter.** Autentiseringsuppgifter för verktyg lagras i Foundry- **anslutningar**, inte i agentkod
-  eller `.env` filer. Plattformen injicerar dem och förnyar token vid körning.
-- **Skyddsrälsar (RAI-princip).** Koppla en namngiven ansvarsfull AI-princip till en Toolbox-version via
-  `policies.rai_config.rai_policy_name`. Den körs på **Toolbox-nivån**, oberoende av alla
-  innehållsfilter på modellnivå och granskar verktygsindata och -utdata.
-- **MCP-godkännande.** `tools/list` rapporterar principen per verktyg. Toolbox-slutpunkten **blockerar inte**
-  anrop `tools/call` för `require_approval="always"`: **agentens körningsmiljö** måste pausa och invänta
-  användarens beslut före varje anrop. Åsidosätt inte adapterns metadataprincip med ett generellt ”kräv aldrig”. Se
-  Tillämpa verktygsgodkännande [för information om verktygsgodkännande](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/use-toolbox-hosted-agent#enforce-tool-approval).
-- **Privat nätverk.** Toolbox stöder konfigurationer för virtuella nätverk för företag som vill
-  hålla trafiken inom sitt nätverk.
-- **Insyn.** Eftersom verktyg katalogiseras centralt får du äntligen en förteckning över vad som
-  finns och vem som använder det.
+  Centrala autentiseringsuppgifter
+  Autentiseringsuppgifter för verktyg finns i Foundry-
+- **anslutningar.** inte i agentkoden **eller**, filer. Plattformen infogar dem och förnyar token vid körning.
+  Skyddsräcken `.env` RAI-policy
+- **Koppla en namngiven ansvarsfull AI-policy till en toolbox-version via (. Den körs på).** toolbox-lagret
+  `policies.rai_config.rai_policy_name`oberoende av alla **innehållsfilter på modellnivå, och granskar verktygsindata och -utdata.**, MCP-godkännande
+  rapporterar policyn per verktyg. Toolbox-slutpunkten
+- **blockerar inte.** `tools/list` anrop **för**
+  : agentens `tools/call` körmiljö `require_approval="always"`måste pausa och invänta **användarens beslut före varje anrop. Åsidosätt inte adapterns metadatapolicy med en** generell inställning om att ”aldrig kräva godkännande”. Se
+  Tillämpa verktygsgodkännande
+  Privat nätverk [Toolbox stöder konfigurationer för virtuella nätverk för företag som](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/use-toolbox-hosted-agent#enforce-tool-approval).
+- **vill hålla trafiken inom sitt nätverk..** Insyn
+  Eftersom verktyg katalogiseras centralt får du äntligen en inventering över vad som
+- **finns och vem som använder det..** Praktiska övningar
+  Refaktorera Lektion 4
 
 ---
 
-## Praktiska övningar
+## Agenten från Lektion 4 hårdkodar Microsoft Learn MCP-verktyget. Skissa på hur du
 
-1. **Refaktorera lektion 4.** Agenten från lektion 4 hårdkodar Microsoft Learn MCP-verktyget. Skissa på hur du
-   skulle flytta verktyget till en `agent-tools` Toolbox och låta `main.py` ansluta till Toolboxens konsument-
-   slutpunkt. Vad ändras i `main.py`? Vad lagras inte längre där?
-2. **Planera en versionsuppdatering.** Du behöver lägga till ett webbsökningsverktyg i en aktiv Toolbox som används av fem
-   agenter. Beskriv sekvensen skapa → testa → befordra och förklara varför ingen av de fem agenterna
-   behöver distribueras om.
-3. **Välj autentiseringsidentiteter.** Lista för en värdbaserad agent som anropar ett OAuth-baserat MCP-verktyg via en
-   Toolbox vilka identiteter som behöver rollen **Foundry User** och varför.
-4. **Placering av skyddsräls.** Förklara skillnaden mellan ett innehållsfilter på modellnivå och en
-   skyddsräls i Toolbox, och ge ett scenario där du specifikt behöver skyddsrälsen i Toolbox.
-
----
-
-## Relaterat: skills
-
-En Toolbox delar **verktyg** (saker som en agent kan anropa). En **skill** delar **instruktioner** (ett versionshanterat paket med kunskap som agenten följer). [Lektion 14](../lesson-14-memory-and-skills/README.md) (förhandsversion) jämför de två och visar hur man skapar och versionshanterar en skill.
+1. **skulle flytta verktyget till en.** toolbox och ändra pekaren i
+   till toolboxens konsument- `agent-tools` slutpunkt. Vad ändras i `main.py` ? Vad finns inte längre där?
+   Planera en versionsuppdatering `main.py`Du behöver lägga till ett webbsökningsverktyg i en aktiv toolbox som används av fem
+2. **agenter. Beskriv sekvensen skapa → testa → befordra och förklara varför ingen av de fem agenterna.** behöver distribueras om.
+   Välj autentiseringsidentiteter
+   För en hostad agent som anropar ett OAuth-baserat MCP-verktyg via en
+3. **toolbox ska du ange vilka identiteter som behöver rollen.** Foundry User
+   och varför. **Placering av skyddsräcke** Förklara skillnaden mellan ett innehållsfilter på modellnivå och ett
+4. **skyddsräcke i toolboxen, och ge ett exempel på när du specifikt behöver skyddsräcket i toolboxen..** Relaterat: skills
+   En toolbox delar
 
 ---
 
-## Resurser
+## verktyg
 
-- [Skapa, testa och distribuera en Toolbox i Foundry](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/toolbox)
-- [Verktygskatalog – Foundry Agent Service](https://learn.microsoft.com/azure/foundry/agents/concepts/tool-catalog)
-- [Microsoft Agent Framework – Microsoft Foundry-provider (verktyg)](https://learn.microsoft.com/agent-framework/agents/providers/microsoft-foundry)
-- [Översikt över skyddsrälsar](https://learn.microsoft.com/azure/foundry/guardrails/guardrails-overview)
-- [Kom igång med Foundry i VS Code (Foundry Toolkit)](https://learn.microsoft.com/azure/ai-foundry/how-to/develop/get-started-projects-vs-code)
-- [Model Context Protocol](https://modelcontextprotocol.io/)
-- [Översikt över Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
-- [Promptagenter i Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
-- [Använd Microsoft Copilot-harnessen med promptagenter (förhandsversion)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
-- [Meddelande om Microsoft Copilot-harnessen och motståndskraft hos värdbaserade agenter](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+sådant en agent kan anropa **. En** (skill)delar **instruktioner** ett versionshanterat paket med kunskap som agenten följer **Lektion 14** (förhandsversion). [jämför de två och visar hur du skapar och versionshanterar en skill.](../lesson-14-memory-and-skills/README.md) (Resurser) Skapa, testa och distribuera en toolbox i Foundry
+
+---
+
+## Verktygskatalog — Foundry Agent Service
+
+- [Microsoft Agent Framework — Microsoft Foundry-provider](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/toolbox)
+- [verktyg](https://learn.microsoft.com/azure/foundry/agents/concepts/tool-catalog)
+- [Översikt över skyddsräcken (Kom igång med Foundry i VS Code)](https://learn.microsoft.com/agent-framework/agents/providers/microsoft-foundry)
+- [Foundry Toolkit](https://learn.microsoft.com/azure/foundry/guardrails/guardrails-overview)
+- [Model Context Protocol (Översikt över Foundry Agent Service)](https://learn.microsoft.com/azure/ai-foundry/how-to/develop/get-started-projects-vs-code)
+- [Promptagenter i Foundry Agent Service](https://modelcontextprotocol.io/)
+- [Använd Microsoft Copilot-harnessen med promptagenter](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [förhandsversion](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Meddelande om Microsoft Copilot-harnessen och motståndskraft för hostade agenter (Agenter som drivs av Microsoft Copilot-harnessen i Copilot Studio)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Foundry Agent Service — översikt](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
 - [Agenter som drivs av Microsoft Copilot-harnessen i Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
 - [Jämför deklarativa agenter och agenter med anpassad motor för Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
-- [Integrering av Microsoft Agent Framework med Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Integration av Microsoft Agent Framework med Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 
 ---
 
-**Föregående:** [Lektion 5 — Driftsatta agenter i produktion](../lesson-5-hosted-agents-production/README.md)
+**Föregående:** [Lektion 5 — Värdbaserade produktionsagenter](../lesson-5-hosted-agents-production/README.md)
 &nbsp;·&nbsp; **Nästa:** [Lektion 7 — Flera agenter och A2A](../lesson-7-multi-agent-a2a/README.md)
 
 ---
