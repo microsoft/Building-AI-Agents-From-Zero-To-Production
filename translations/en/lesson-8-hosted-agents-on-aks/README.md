@@ -262,7 +262,7 @@ The sample is deliberately small so that the **hosting** is the lesson, not the 
 **[`agent/main.py`](../../../lesson-8-hosted-agents-on-aks/agent/main.py)** is a normal Microsoft Agent Framework agent served by
 `ResponsesHostServer`, exactly like Lesson 4. The only addition is one tool,
 `describe_runtime`, that reports facts about the process answering (host name, Python version
-and whether Kubernetes service variables are present).
+and whether Kubernetes service variables are present). The instructions tell the model to report
 only what the tool returns, so the agent never *claims* to run on AKS without evidence.
 
 **[`agent/Dockerfile`](../../../lesson-8-hosted-agents-on-aks/agent/Dockerfile)** builds the image. A hosted-agent image must listen
@@ -504,10 +504,3 @@ ARM REST property spellings, that the report never prints resource IDs, the mani
 - [Official sample: foundry-hosted-agents-on-your-aks](https://github.com/Azure-Samples/foundry-hosted-agents-on-your-aks)
 - [Hosted agents in Foundry Agent Service](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agents)
 - [Azure Kubernetes Service documentation](https://learn.microsoft.com/azure/aks/)
-
----
-
-<!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Disclaimer**:
-This document has been translated using AI translation service [Co-op Translator](https://github.com/Azure/co-op-translator). While we strive for accuracy, please be aware that automated translations may contain errors or inaccuracies. The original document in its native language should be considered the authoritative source. For critical information, professional human translation is recommended. We are not liable for any misunderstandings or misinterpretations arising from the use of this translation.
-<!-- CO-OP TRANSLATOR DISCLAIMER END -->

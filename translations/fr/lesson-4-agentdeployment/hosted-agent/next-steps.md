@@ -2,15 +2,15 @@
 
 Vérifiez que la version de votre agent est **active** dans le portail Foundry avant de commencer le
 [backend ChatKit de la leçon 4](../README.md#3-start-the-chatkit-backend). La création d’une version lance
-le provisionnement ; il n’existe pas de `start` commande.
+le provisionnement ; il n’existe pas de commande distincte `start` commande.
 
-La méthode recommandée `azd` déploie le code dans un **existant** projet. Les fichiers Bicep facultatifs `infra/`
-Les fichiers Bicep ne provisionnent qu’un registre et un groupe de ressources ; ils ne **pas** créent un projet Foundry
-projet, n’attribuent pas les autorisations du registre et ne déploient pas le code de l’agent. Ils ne sont pas utilisés par `azure.yaml`.
+Le parcours recommandé `azd` déploie le code dans un **existant** projet. Les fichiers facultatifs `infra/`
+Les fichiers Bicep approvisionnent uniquement un registre et un groupe de ressources ; ils ont pour effet de ne **pas** créer un projet Foundry
+projet, attribuer des autorisations au registre ou déployer le code de l’agent. Ils ne sont pas utilisés par `azure.yaml`.
 
-Une fois l’opération terminée, supprimez les versions de l’agent d’entraînement et toutes les images que vous avez créées. Supprimez un groupe de ressources
+Une fois terminé, supprimez les versions de l’agent d’entraînement et toutes les images que vous avez créées. Supprimez un groupe de ressources
 uniquement s’il était dédié à cet exercice. Ne supprimez pas un projet Foundry partagé, un déploiement de modèle
-ou un magasin vectoriel des employés.
+ou un magasin de vecteurs des employés.
 
 ---
 

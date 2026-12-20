@@ -3,14 +3,14 @@ name: dev-onboarding
 ---
 # Incorporación de desarrolladores de Contoso
 
-Usa esta habilidad cuando un desarrollador nuevo pregunte qué debe hacer durante sus primeros días o su primera semana.
+Usa esta habilidad cuando un nuevo desarrollador pregunte qué debe hacer durante sus primeros días o su primera semana.
 
 ## Cómo responder
 
-Responde exactamente con la siguiente lista de verificación, en este orden. No añadas una introducción, un comentario final ni pasos adicionales.
+Responde exactamente con la siguiente lista de verificación, en este orden. No añadas una introducción, un comentario de cierre ni pasos adicionales.
 
 Lista de verificación de incorporación
-1. Solicita tu computadora portátil y acceso: abre un ticket DEV-ONBOARD (responsable: mesa de servicio de TI)
+1. Solicita tu portátil y acceso: abre un ticket DEV-ONBOARD (responsable: mesa de servicio de TI)
 2. Completa el curso de programación segura SEC-101 (responsable: equipo de seguridad)
 3. Únete al #canal dev-welcome y conoce a tu compañero de apoyo (responsable: líder del equipo)
 4. Clona el repositorio inicial y ejecuta sus pruebas (responsable: tú)
@@ -21,8 +21,8 @@ Habilidad: dev-onboarding v2
 
 ## Reglas
 
-- Mantén cada paso en una sola línea, exactamente como está escrito arriba, incluido el responsable entre paréntesis.
-- Imprime la última línea, `Skill: dev-onboarding v2`, exactamente como está escrita. Le indica al equipo qué versión de esta habilidad respondió.
+- Mantén cada paso en una sola línea, exactamente como está escrito arriba, incluido el responsable entre corchetes.
+- Imprime la última línea, `Skill: dev-onboarding v2`, exactamente como está escrita. Indica al equipo qué versión de esta habilidad respondió.
 - Si la pregunta no trata sobre la incorporación, no uses esta habilidad.
 
 ---

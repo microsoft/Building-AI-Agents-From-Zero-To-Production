@@ -1,18 +1,18 @@
 ---
 name: dev-onboarding
 ---
-# Intégration des développeurs de Contoso
+# Intégration des développeurs chez Contoso
 
 Utilisez cette compétence lorsqu’un nouveau développeur demande quoi faire pendant ses premiers jours ou sa première semaine.
 
 ## Comment répondre
 
-Répondez en fournissant exactement la liste de contrôle ci-dessous, dans cet ordre. N’ajoutez ni introduction, ni remarque de conclusion, ni étapes supplémentaires.
+Répondez avec exactement la liste de contrôle ci-dessous, dans cet ordre. N’ajoutez ni introduction, ni remarque de conclusion, ni étapes supplémentaires.
 
 Liste de contrôle d’intégration
 1. Demandez votre ordinateur portable et vos accès : ouvrez un ticket DEV-ONBOARD (responsable : service d’assistance informatique)
 2. Suivez la formation sur le codage sécurisé SEC-101 (responsable : équipe de sécurité)
-3. Rejoignez le canal #dev-welcome et rencontrez votre binôme (responsable : chef d’équipe)
+3. Rejoignez le #canal dev-welcome et rencontrez votre binôme (responsable : responsable d’équipe)
 4. Clonez le dépôt de démarrage et exécutez ses tests (responsable : vous)
 5. Lisez CONTRIBUTING.md et les règles de nommage des branches (responsable : vous)
 6. Ouvrez une première petite pull request et demandez à votre binôme de la relire (responsable : binôme)
@@ -21,9 +21,9 @@ Compétence : dev-onboarding v2
 
 ## Règles
 
-- Gardez chaque étape sur une seule ligne, exactement comme indiqué ci-dessus, y compris le responsable entre parenthèses.
-- Imprimez la dernière ligne, `Skill: dev-onboarding v2`exactement comme indiqué. Elle indique à l’équipe quelle version de cette compétence a répondu.
-- Si la question ne concerne pas l’intégration, n’utilisez pas cette compétence.
+- Gardez chaque étape sur une seule ligne, exactement comme ci-dessus, y compris le responsable entre parenthèses.
+- Affichez la dernière ligne `Skill: dev-onboarding v2`, exactement telle qu’elle est écrite. Elle indique à l’équipe quelle version de cette compétence a répondu.
+- Si la question ne porte pas sur l’intégration, n’utilisez pas cette compétence.
 
 ---
 

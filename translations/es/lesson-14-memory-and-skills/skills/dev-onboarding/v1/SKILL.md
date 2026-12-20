@@ -7,21 +7,21 @@ Usa esta habilidad cuando un nuevo desarrollador pregunte qué debe hacer durant
 
 ## Cómo responder
 
-Responde exactamente con la siguiente lista de verificación, en este orden. No añadas una introducción, un comentario de cierre ni pasos adicionales.
+Responde exactamente con la siguiente lista de verificación, en este orden. No añadas una introducción, una despedida ni pasos adicionales.
 
 Lista de verificación de incorporación
-1. Solicita tu portátil y acceso: abre un ticket DEV-ONBOARD (responsable: mesa de servicio de TI)
-2. Únete al #canal dev-welcome y conoce a tu compañero asignado (responsable: líder del equipo)
+1. Solicita tu portátil y acceso: abre un ticket DEV-ONBOARD (responsable: servicio de asistencia de TI)
+2. Únete al #canal dev-welcome y conoce a tu compañero de incorporación (responsable: líder del equipo)
 3. Clona el repositorio inicial y ejecuta sus pruebas (responsable: tú)
 4. Lee CONTRIBUTING.md y las reglas para nombrar ramas (responsable: tú)
-5. Abre una primera solicitud de cambios pequeña y pídele a tu compañero asignado que la revise (responsable: compañero asignado)
+5. Abre una primera solicitud de extracción pequeña y pídele a tu compañero de incorporación que la revise (responsable: compañero de incorporación)
 
 Habilidad: dev-onboarding v1
 
 ## Reglas
 
 - Mantén cada paso en una sola línea, exactamente como está escrito arriba, incluido el responsable entre paréntesis.
-- Imprime la última línea, `Skill: dev-onboarding v1`, exactamente como está escrita. Indica al equipo qué versión de esta habilidad respondió.
+- Imprime la última línea, `Skill: dev-onboarding v1`, exactamente como está escrita. Le indica al equipo qué versión de esta habilidad respondió.
 - Si la pregunta no trata sobre la incorporación, no uses esta habilidad.
 
 ---

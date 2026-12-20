@@ -1,17 +1,17 @@
-# Support
+# Assistance
 
-## Comment signaler des problèmes et obtenir de l'aide  
+## Comment signaler des problèmes et obtenir de l’aide
 
-Ce projet utilise les issues GitHub pour suivre les bogues et les demandes de fonctionnalités. Veuillez rechercher les
-issues existantes avant d'en créer de nouvelles afin d'éviter les doublons. Pour les nouvelles issues, signalez votre bogue ou
-demande de fonctionnalité en créant une nouvelle issue.
+Ce projet utilise les issues GitHub pour suivre les bugs et les demandes de fonctionnalités. Veuillez rechercher parmi les
+issues existantes avant d’en créer de nouvelles afin d’éviter les doublons. Pour signaler un nouveau bug ou
+une demande de fonctionnalité, créez une nouvelle issue.
 
 Pour les questions d’apprentissage, consultez [Obtenir de l’aide](./README.md#getting-help).
-Lors du signalement d’un échec d’exemple, indiquez la leçon, la commande, les versions des packages et une version expurgée du
-message d’erreur. Ne publiez pas `.env` fichiers, jetons ou identifiants. Signalez les problèmes de sécurité en suivant
+Lorsque vous signalez un échec d’exemple, indiquez la leçon, la commande, les versions des packages et le message d’erreur
+expurgé. Ne publiez pas `.env` de fichiers, de jetons ou d’identifiants. Signalez les problèmes de sécurité au moyen de
 la [politique de sécurité](./SECURITY.md), et non dans une issue publique.
 
-## Politique de support Microsoft  
+## Politique de support Microsoft
 
 L’assistance pour ce cours se limite aux ressources répertoriées ci-dessus.
 

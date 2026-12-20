@@ -1,14 +1,14 @@
 # AGENTS.md
 
-Guide à l’intention des agents de codage IA (et des contributeurs humains) qui travaillent dans ce dépôt&#46; Si vous êtes un
-agent automatisé qui apporte des modifications ici, lisez d’abord ce fichier et suivez ses consignes&#46;
+Consignes pour les agents de codage IA (et les contributeurs humains) qui travaillent dans ce dépôt. Si vous êtes un
+agent automatisé qui apporte des modifications ici, lisez d’abord ce fichier et suivez ses consignes.
 
 ## Présentation de ce dépôt
 
-**Building AI Agents from Zero to Production** est un cours de formation Microsoft&#46; Il apprend aux développeurs
+**Building AI Agents from Zero to Production** est un cours Microsoft. Il apprend aux développeurs
 à concevoir, créer, évaluer, déployer et exploiter des agents IA sur **Microsoft Foundry** à l’aide de
-**Microsoft Agent Framework (MAF)**. Le contenu est organisé sous forme d’une série de leçons, chacune avec un
-`README.md` et des exemples Python exécutables&#46;
+**Microsoft Agent Framework (MAF)**. Le contenu est organisé sous forme d’une série de leçons, chacune comprenant un
+`README.md` et des exemples Python exécutables.
 
 ```
 lesson-1-agent-design/            Use case + how to design effective agents
@@ -27,29 +27,29 @@ lesson-13-agent-cicd/             Evaluation and smoke-test gates for agents in 
 lesson-14-memory-and-skills/      Long-term memory and reusable skills (preview)
 ```
 
-Documentation à la racine &#58; `README.md` (commencez ici), `MIGRATION-GUIDE.md` (détails de la migration du SDK), `CHANGELOG.md`.
+Documentation racine : `README.md` (commencez ici), `MIGRATION-GUIDE.md` (détails sur la migration du SDK), `CHANGELOG.md`.
 
 ## Règles d’or
 
-1. **Ne validez jamais de secrets.** Seuls les fichiers `*.env.example` sont suivis par Git ; les vrais fichiers `.env` sont
-   ignorés par Git&#46; Ne codez pas en dur des points de terminaison, des clés, des jetons ou des chaînes de connexion dans les exemples ou la documentation&#46;
-2. **Ne touchez pas à `translations/` ni à `translated_images/`.** Ces fichiers sont générés automatiquement par une
-   action GitHub de traduction&#46; Ne les modifiez jamais manuellement ; apportez uniquement les modifications à la source dans les fichiers de leçon
-   de premier niveau&#46;
-3. **Pas de modèles obsolètes.** Utilisez **`gpt-5.1`** pour le chat/l’évaluation et **`gpt-5-codex`** le codage&#46;
-   N’ **introduisez** pas `gpt-4o`, `gpt-4.1`ni aucun modèle retiré, et n’utilisez pas *GitHub Models*
-   (retiré le 30 juillet 2026) — tous les modèles sont fournis via Microsoft Foundry&#46; Les modèles sont retirés selon le
+1. **Ne validez jamais de secrets.** Seuls les fichiers `*.env.example` sont suivis ; les fichiers `.env` réels sont
+   ignorés par git. N’inscrivez pas en dur de points de terminaison, clés, jetons ou chaînes de connexion dans les exemples ou la documentation.
+2. **Ne modifiez pas `translations/` ni `translated_images/`.** Ces fichiers sont générés automatiquement par une
+   action GitHub de traduction. Ne les modifiez jamais manuellement ; apportez les modifications aux fichiers de leçon
+   de premier niveau uniquement.
+3. **Aucun modèle obsolète.** Utilisez **`gpt-5.1`** pour la conversation/l’évaluation et **`gpt-5-codex`** pour le codage.
+   N’introduisez **pas** de `gpt-4o`, `gpt-4.1`, ni aucun modèle retiré, et n’utilisez pas *GitHub Models*
+   (retiré le 30 juillet 2026) — tous les modèles sont fournis via Microsoft Foundry. Les modèles sont retirés selon le
    [calendrier publié par Learn](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule):
-   au 10 décembre 2026, `gpt-5-codex` est retiré le 17 mars 2027 et `gpt-5.1` le 13 juillet 2027&#46; L’exécution hebdomadaire de
-   `check_model_lifecycle.py` avertit 180 jours à l’avance et échoue 60 jours à l’avance&#46; Dans ce cas, déployez le
-   remplaçant, modifiez les valeurs par défaut, les `.env.example` fichiers `azure.yaml` et la documentation ensemble, puis répétez les
-   vérifications en direct des leçons avant la fusion&#46;
+   au 10 décembre 2026, `gpt-5-codex` est retiré le 17 mars 2027 et `gpt-5.1` le 13 juillet 2027. L’exécution hebdomadaire de
+   `check_model_lifecycle.py` avertit 180 jours à l’avance et échoue 60 jours à l’avance. Dans ce cas, déployez le
+   modèle de remplacement, modifiez les valeurs par défaut, les fichiers `.env.example` de `azure.yaml` et la documentation ensemble, puis répétez les
+   vérifications en direct des leçons avant la fusion.
 4. **Utilisez la surface actuelle du SDK.** Les exemples ciblent les packages de composants Agent Framework épinglés dans `requirements.txt`
-   avec `FoundryChatClient` et l’API **Responses**. Ne réintroduisez pas les anciens modèles
-   `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` de programmation&#46;
-5. **Utilisez la terminologie actuelle**: *Microsoft Foundry* (et non « Azure AI Foundry »), *Microsoft Agent
-   Framework*, *Agents hébergés*, *Hôtes de capacités*, *Microsoft Toolbox*, *MCP / MCP hébergé*, *A2A*,
-   *agent hébergé sur votre propre cluster AKS (BYO AKS, en préversion)*.
+   avec `FoundryChatClient` et l’API **Responses**. Ne réintroduisez pas les anciens
+   `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` modèles.
+5. **Gardez la terminologie à jour**: *Microsoft Foundry* (et non « Azure AI Foundry »), *Microsoft Agent
+   Framework*, *Hosted Agents*, *Capability Hosts*, *Microsoft Toolbox*, *MCP / Hosted MCP*, *A2A*,
+   *agent hébergé sur votre propre cluster AKS (BYO AKS, préversion)*.
 
 ## Configuration
 
@@ -63,78 +63,78 @@ az login                     # samples authenticate with your developer identity
 cp .env.example .env         # then fill in your Foundry project endpoint + model
 ```
 
-Prérequis &#58; **Python 3.12+**, l’ **Azure CLI**, et l’accès à un projet **Microsoft Foundry** avec un modèle de la série GPT&#45;5 déployé&#46; Le README de chaque leçon indique ses propres prérequis et les variables d’environnement
-dont
-elle a besoin (voir le document de la leçon `.env.example` le cas échéant).
+Prérequis : **Python 3.12+**, l’ **Azure CLI**, et l’accès à un projet **Microsoft Foundry** avec un modèle de série GPT-5 déployé. Le fichier README de chaque leçon indique ses propres prérequis et les variables d’environnement
+dont il a besoin
+le cas échéant, consultez le (fichier de niveau de la leçon `.env.example` le cas échéant).
 
 ## Exécution des exemples
 
-La plupart des exemples de la leçon 2 lancent une **DevUI** locale sur un port dédié (par exemple 8090–8096); le serveur A2A
-de la leçon 7 écoute sur le port 9000&#46; Consultez la docstring de chaque exemple/et son README pour connaître la commande exacte
-et le port&#46; Comme les exemples appellent des points de terminaison Foundry actifs, ils nécessitent un `.env` valide et `az login`.
+La plupart des exemples de la leçon 2 lancent une instance locale de **DevUI** sur un port dédié (par exemple, de 8090 à 8096); le serveur A2A de la leçon 7 écoute sur le port 9000. Consultez la docstring de chaque exemple
+et son README pour connaître la commande exacte/et le port. Comme les exemples appellent des points de terminaison Foundry en direct, ils ont besoin d’un
+valide et de `.env` Valider les modifications `az login`.
 
-## Validation des modifications
+## Utilisez les commandes de
 
-Utilisez les [commandes de validation indiquées dans le README](./README.md#validate-the-samples).
-Exécutez chaque suite de tests de contrat Python dans l’environnement qui lui est propre&#46; `requirements.txt`.
+validation du README [Exécutez chaque suite de tests de contrat Python dans l’environnement qui lui est propre](./README.md#validate-the-samples).
+Le contrôle statique `requirements.txt`.
 
-- **Vérification statique (doit réussir avant la validation):** Compilez en bytecode chaque exemple&#46;
+- **doit réussir avant la validation (compile en octets chaque exemple.):** Dans Windows PowerShell :
   ```bash
   python -m py_compile $(git ls-files '*.py')
   ```
-  Dans Windows PowerShell &#58;
+  Liens Markdown
   ```powershell
   git ls-files '*.py' | ForEach-Object { python -m py_compile $_ }
   ```
-- **Liens Markdown:** La CI vérifie tout le Markdown source à l’aide de lychee&#46; Vérifiez les ancres locales hors ligne
-  et les liens publics avec `.github/lychee.toml`.
-- **Tests de contrat hors ligne:** `tests/test_repository_contracts.py` fait échouer la compilation lorsqu’un fichier azd
-  `azure.yaml` pointe vers un projet, un point d’entrée ou un Dockerfile manquant, lit une variable non documentée dans un README ou un
-  `.env.example` autre document, ou lorsqu’une suite de tests manque dans la matrice CI&#46; Il analyse également les sources à la recherche de
-  modèles retirés, de clients hérités, de points de terminaison GitHub Models et d’identifiants actifs ou de secrets&#46; Ses
-  messages indiquent le fichier et la règle, jamais la valeur correspondante&#46;
-- **Définitions azd et commandes documentées:** le `manifests` travail CI installe les extensions azd répertoriées
-  dans `.github/azd-extensions.txt`, exécute `azd ai agent doctor --local-only` pour chaque élément `azure.yaml` qu’il
-  trouve, et exécute `python .github/scripts/check_azd_docs.py`, qui vérifie les exemples Markdown et les
-  GitHub Actions `run:` pour repérer les `azd` commandes, sous&#45;commandes et options absentes de l’interface CLI installée&#46; Les demandes de tirage utilisent les versions épinglées d’azd et des
-  extensions ; la planification hebdomadaire utilise également la version la plus récente
-  , afin qu’une modification en amont y soit détectée avant d’atteindre les apprenants&#46; Placez (`azd ext install
-  microsoft.foundry`)sur la ligne précédant un bloc de code pour exclure un exemple délibéré d’une commande retirée&#46;
-  `docs-check: skip` En local, installez les mêmes extensions, puis exécutez le script depuis la racine du dépôt&#46;
-  Cycle de vie des modèles
-- **selon la planification hebdomadaire et lors des exécutions manuelles:** pas lors des demandes de tirage, car il lit (Microsoft Learn
-  repère chaque nom de modèle utilisé dans les), `python .github/scripts/check_model_lifecycle.py` sources et le compare au calendrier de retrait de Learn&#46; Il émet un avertissement 180 jours avant le retrait et échoue
-  60 jours avant, ou dès qu’un modèle est retiré&#46; Les modèles interdits par le cours sont ignorés&#46;
-  Test de fumée
-- **peut invoquer un déploiement existant d’agent hébergé, d’invite:** `.github/workflows/smoke-test-hosted-agent.yml` par défaut ou de banc d’essai géré
-  sur (`workflow_dispatch` , avec OIDC `main`Les vérifications des demandes de tirage ne nécessitent ni identifiants Azure ni déploiements&#46; La leçon sur l’hébergement AKS).
-  &#40;leçon 8&#41;
-  (est couverte uniquement hors ligne &#58; tests unitaires et) La CI découvre automatiquement les `azd ai agent doctor --local-only`.
+- **La CI vérifie tous les fichiers Markdown source avec lychee. Vérifiez les ancres locales hors ligne:** et les liens publics avec
+  Les tests de contrat hors ligne `.github/lychee.toml`.
+- **font échouer la compilation si un:** `tests/test_repository_contracts.py` azd
+  `azure.yaml` pointe vers un projet, un point d’entrée ou un Dockerfile manquant, lit une variable qui n’est documentée dans aucun README ou
+  `.env.example` fichier, ou si une suite de tests est absente de la matrice CI. Ils analysent également les sources à la recherche de
+  modèles retirés, d’anciens clients, de points de terminaison GitHub Models et d’identifiants en direct ou de secrets. Leurs
+  messages indiquent le fichier et la règle, jamais la valeur détectée.
+- **Définitions azd et commandes documentées:** Le travail CI installe les extensions azd répertoriées `manifests` dans
+  , exécute `.github/azd-extensions.txt`sur chaque `azd ai agent doctor --local-only` qu’il `azure.yaml` trouve, et exécute
+  , qui vérifie les exemples Markdown et les actions `python .github/scripts/check_azd_docs.py`GitHub
+  à la recherche de `run:` commandes, sous-commandes et options absentes de la version installée de l’interface de ligne de commande. Les demandes de tirage utilisent les versions épinglées d’azd et des `azd` extensions ; l’exécution hebdomadaire utilise également la version la plus récente
+  ; ainsi, toute modification en amont est détectée avant qu’elle n’atteigne les apprenants. Placez
+  sur la ligne précédant un bloc de code pour exempter un exemple délibéré d’une commande retirée. (`azd ext install
+  microsoft.foundry`)En local, installez les mêmes extensions, puis exécutez le script depuis la racine du dépôt.
+  `docs-check: skip` Cycle de vie des modèles
+  lors des exécutions hebdomadaires et manuelles
+- **mais pas lors des demandes de tirage, car il lit:** Microsoft Learn (et trouve chaque nom de modèle utilisé dans les
+  sources, puis le compare au calendrier de retrait de Learn. Il émet un avertissement 180 jours avant le retrait et échoue), `python .github/scripts/check_model_lifecycle.py` 60 jours avant, ou dès qu’un modèle est retiré. Les modèles interdits par le cours sont ignorés.
+  Test rapide
+  peut invoquer un déploiement existant hébergé, avec une invite par défaut ou un banc d’essai géré
+- **sur:** `.github/workflows/smoke-test-hosted-agent.yml` , avec OIDC
+  Aucun identifiant ni déploiement Azure n’est nécessaire pour les vérifications des demandes de tirage. La leçon sur l’hébergement AKS (`workflow_dispatch` (leçon 8) `main`est couverte uniquement hors ligne : tests unitaires et).
+  La CI découvre automatiquement les fichiers
+  (et les définitions) , si bien que les nouveaux exemples sont couverts sans modifier le flux de travail. Une nouvelle suite de tests `azd ai agent doctor --local-only`.
 
-fichiers et les `.py` définitions, de sorte que les nouveaux exemples sont couverts sans modifier `azure.yaml` le workflow&#46; Une nouvelle suite de tests
-dans un (dossier situé à côté d’un `tests/` nécessite une entrée dans la `requirements.txt`) matrice ; le test de contrat échoue tant qu’elle n’y est pas ajoutée&#46; Ne validez pas de code qui échoue aux
-`python-samples` Conventions de validation
+dans un dossier `.py` à côté d’un `azure.yaml` nécessite une entrée dans la matrice ; le test de contrat échoue tant qu’elle n’est pas ajoutée. Ne validez pas de code qui échoue aux
+Conventions de validation (Rédigez des validations ciblées avec des messages clairs et à l’impératif. `tests/` Ajoutez la mention de co-auteur aux validations assistées par un agent : `requirements.txt`) - Ne validez pas les caches générés, les environnements virtuels ou les fichiers
+`python-samples` ignorés par git
 `py_compile`.
 
-## Rédigez des validations ciblées avec des messages clairs et à l’impératif&#46;
+## Où apporter des modifications précises
 
-- Ajoutez la mention de co&#45;auteur aux validations assistées par un agent &#58;
-- &#45; Ne validez pas les caches générés, les environnements virtuels ni les fichiers
+- Modification
+- Emplacement
   ```
   Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
   ```
-&#45; Ne validez pas les fichiers `.env` ignorés par Git (Emplacement des modifications spécifiques).
+Récit du cours `.env` texte des leçons (uniquement dans les sources — jamais).
 
-## Modification
+## Code exécutable
 
-| Emplacement | Récit du cours |
+| Dépendances | fichiers |
 |--------|----------|
-| texte des leçons / source uniquement — jamais | `lesson-*/README.md` (Code exécutable `translations/`) |
-| Dépendances | `lesson-*/**.py`, `setup_vector_store.py` |
-| fichiers | `requirements.txt` conservez les versions épinglées (&#46; Dependabot ouvre des demandes de mise à jour groupées chaque semaine ; ne les fusionnez que si le workflow de validation du cours réussit)Documentation des variables d’environnement |
-| , au niveau de la leçon | `.env.example`CI `.env.example` |
-| vérification statique / Compétences du cours pour les assistants IA | `.github/workflows/` |
-| Compétences du cours pour les assistants IA | `.github/skills/` |
+| conservez les versions épinglées / . Dependabot ouvre des mises à jour groupées chaque semaine ; ne les fusionnez que si le flux de validation du cours réussit | `lesson-*/README.md` (Documentation des variables d’environnement `translations/`) |
+| , au niveau de la leçon | `lesson-*/**.py`, `setup_vector_store.py` |
+| CI | `requirements.txt` contrôle statique (Compétences du cours pour les assistants IA)dans le dépôt |
+| script de validation | `.env.example`les scripts de validation `.env.example` |
+| workflow / tests hors ligne | `.github/workflows/` |
+| CI | `.github/skills/` |
 
 ---
 

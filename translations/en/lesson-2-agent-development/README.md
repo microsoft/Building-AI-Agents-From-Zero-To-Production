@@ -1,6 +1,6 @@
 # Lesson 2 Agent Development
 
-In Lesson 1, you mapped onboarding questions to tools. Here, you'll configure your first local agent, verify an answer against the employee directory, and see how a coordinator hands off a request to a specialist.
+In Lesson 1 you mapped onboarding questions to tools. Here you'll configure your first local agent, verify an answer against the employee directory, and see how a coordinator hands a request to a specialist.
 
 ## Tools and Setup Instructions
 
@@ -10,7 +10,7 @@ The samples run in your Python process and use [Microsoft Foundry](https://azure
 
 ### OpenAI Models
 
-The agent code samples in this course are set up to use OpenAI models through [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry).
+The agent code samples in this course are setup to use OpenAI models through [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry).
 
 Follow [Set up Microsoft Foundry resources](https://learn.microsoft.com/en-us/azure/foundry/tutorials/quickstart-create-foundry-resources) to deploy `gpt-5.1` for chat. For coding requests, also deploy `gpt-5-codex` in the same project. Record the **deployment names**, which need not be the model names.
 
@@ -118,10 +118,3 @@ To compare these in-process agents with a versioned resource in Foundry, continu
 - [Compare declarative and custom engine agents for Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
 - [Microsoft Agent Framework integration with Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 - [Role-based access control in Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
-
----
-
-<!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**Disclaimer**:
-This document has been translated using AI translation service [Co-op Translator](https://github.com/Azure/co-op-translator). While we strive for accuracy, please be aware that automated translations may contain errors or inaccuracies. The original document in its native language should be considered the authoritative source. For critical information, professional human translation is recommended. We are not liable for any misunderstandings or misinterpretations arising from the use of this translation.
-<!-- CO-OP TRANSLATOR DISCLAIMER END -->
