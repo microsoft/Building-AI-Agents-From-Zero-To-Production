@@ -1,18 +1,18 @@
-# Povrnitev gostovanega agenta
+# Povrnitev gostovanega agenta na prejšnjo različico
 
-Različica gostovanega agenta je nespremenljiva, številke različic pa se nikoli ne uporabijo znova. Povrnitev je zato **sprememba usmerjanja**: usmeritev končne točke agenta na zadnjo delujočo različico. Nič se znova ne zgradi ali uvede, napačna različica pa ostane na voljo za diagnostiko.
+Različica gostovanega agenta je nespremenljiva, številke različic pa se nikoli ne uporabijo znova. Zato je povrnitev **sprememba usmerjanja**: pri kateri končno točko agenta usmerite na zadnjo delujočo različico. Nič se ne zgradi znova ali znova uvede, napačna različica pa ostane na voljo za diagnosticiranje.
 
-> **Stanje:** preverjeno 10. decembra 2026 z azd 1.40.2 in `azure.ai.agents` razširitvijo 1.3.1. Deli navodil Learn za CI/in CD so označeni kot **(predogled)**, zato se lahko ukazi in izhod spreminjajo. Ta operativni priročnik je del [lekcije 13](README.md).
+> **Stanje:** preverjeno 10. decembra 2026 z azd 1.40.2 in `azure.ai.agents` razširitvijo 1.3.1. Deli navodil Learn za CI/CD gostovanih agentov/so označeni kot **(predogled)**, zato se lahko ukazi in izhod spreminjajo. Ta operativni priročnik je del [lekcije 13](README.md).
 
 ## Preden začnete
 
 Potrebujete tri stvari:
 
-- Ime **agenta** (storitev `name` v `azure.yaml`) in **ime storitve** (ključ pod `services:`). V lekciji sta obe vrednosti `dev-onboarding` enaki. Ukazi `azd ai agent` zahtevajo ime storitve. azd se ustavi z `no azure.ai.agent service named '<agent-name>' found in azure.yaml` če mu podate ime agenta, ki se razlikuje od imena storitve. Spodnji URL-ji zahtevkov uporabljajo ime agenta.
-- Številka **zadnje dobre različice**. V povzetku opravila neuspele izvedbe je navedena kot `Previous version`. Preberete jo lahko tudi na portalu Foundry.
-- Okolje azd za stopnjo, ki jo popravljate, ustvarjeno z `azd env new` ali izbrano z `azd env select <environment>`, in prijavne poverilnice za projekt.
+- Ime **agenta** (ime `name` storitve v `azure.yaml`) in **ime storitve** (ključ pod `services:`). V lekciji sta `dev-onboarding` za oba. Ukazi `azd ai agent` zahtevajo ime storitve. azd se ustavi z napako `no azure.ai.agent service named '<agent-name>' found in azure.yaml` če mu podate ime agenta, ki se razlikuje od imena storitve. Spodnji URL-ji zahtevkov uporabljajo ime agenta.
+- Številko **zadnje delujoče različice**. Povzetek opravila neuspešnega izvajanja jo navaja kot `Previous version`. Preberete jo lahko tudi na portalu Foundry.
+- Okolje azd za stopnjo, ki jo popravljate; ustvarite ga z `azd env new` ali izberite z `azd env select <environment>`ter se prijavite s poverilnicami za projekt.
 
-## 1. Pripnite končno točko na dobro različico
+## 1. Končno točko pripnite na delujočo različico
 
 Končna točka privzeto streže najnovejšo različico, razen če izbirnik različice določa drugače. Storitvi v `azure.yaml`dodajte izbirnik. Uporabite dobesedno številko različice, eno samo pravilo in 100 odstotkov prometa. azd ne razširi `${VAR}` sklicev znotraj tega bloka.
 
@@ -33,17 +33,17 @@ Uveljavite spremembo. S tem ne ustvarite nove različice:
 azd ai agent endpoint update dev-onboarding --force --no-prompt
 ```
 
-Korak cevovoda **Obnovi prejšnjo različico** samodejno naredi enako, ko korak po promociji ne uspe, in izpiše opozorilo. Ta korak obnovi samo prejšnjo različico. Kandidata nikoli ne izbriše.
+Korak cevovoda **Ponastavi na prejšnjo različico** to stori samodejno, če korak po promociji spodleti, in prikaže opozorilo. Ta korak obnovi samo prejšnjo različico. Kandidata nikoli ne izbriše.
 
 ## 2. Preverite, kaj streže končna točka
 
-Preverite izbirnik. Izhod mora prikazovati eno pravilo za dobro različico s 100 odstotki prometa:
+Preverite izbirnik. Izhod mora prikazati eno pravilo za delujočo različico s 100 odstotki prometa:
 
 ```bash
 azd ai agent endpoint show dev-onboarding -o json
 ```
 
-Nato to potrdite z resničnim zahtevkom. Pošljite en zahtevek **brez** seje, saj seja, pripeta na različico, ostane na tej različici, dokler se njeno računalniško okolje izvaja. Odgovor v `agent_reference.version`:
+Nato to potrdite z dejanskim zahtevkom. Pošljite zahtevek **brez** seje, saj seja, pripeta na različico, ostane na tej različici, dokler se njena računska instanca izvaja. Odgovor v `agent_reference.version`:
 
 **bash**
 
@@ -66,20 +66,20 @@ $reply = Invoke-RestMethod -Method Post -Uri $uri -Headers @{ Authorization = "B
 $reply.agent_reference.version
 ```
 
-Nato znova izvedite preizkuse delovanja na enak način kot cevovod ([2. korak lekcije](README.md#step-2-replay-the-smoke-cases)). Ne pošljejo številke različice, zato preizkusijo pot, ki jo uporabljajo vaše stranke.
+Nazadnje znova izvedite preizkusne primere enako kot cevovod ([2. korak lekcije](README.md#step-2-replay-the-smoke-cases)). Ne pošljejo številke različice, zato preizkusijo usmerjanje, ki ga uporabljajo vaše stranke.
 
 ## 3. Razumite, kdo še vedno uporablja napačno različico
 
-- **Novi zahtevki** sledijo končni točki, zato dosežejo dobro različico takoj, ko je posodobitev uspešna.
-- **Seje, pripete na različico,** se v njej še naprej izvajajo. Po poteku časovne omejitve nedejavnosti (privzeto 15 minut) se taka seja znova nadaljuje na različici končne točke.
+- **Novi zahtevki** sledijo končni točki, zato po uspešni posodobitvi dosežejo delujočo različico.
+- **Seje, pripete na različico,** se na njej še naprej izvajajo. Po časovni omejitvi nedejavnosti (privzeto 15 minut) se taka seja znova vzpostavi na različici končne točke.
 
-## 4. Trajno odpravite težavo
+## 4. Dokončno odpravite težavo
 
-Ponovna pripetost je le začasna rešitev. Ko ugotovite vzrok, dostavite popravek prek cevovoda:
+Ponovna pritrditev je začasna rešitev. Ko ugotovite vzrok, izdajte popravek prek cevovoda:
 
-1. Razveljavite ali popravite spremembo v `main`. Cevovod nato uvede **novo** različico, produkcijo pripne na trenutno aktivno različico, izvede preizkuse kandidata in ga po odobritvi promovira.
-2. Ne zaženite znova izvajanja poteka dela za starejšo objavo. Njegov prvi korak se namenoma ustavi, ko ima `main` novejšo objavo, zato zastarelo izvajanje nikoli ne more prepisati novejše izdaje.
-3. Številko različice in razlog zapišite v evidenco izdaje (zahtevo za združitev ali težavo). Ročna ponovna pripetost ni shranjena v git, ker cevovod ureja `azure.yaml` samo kopijo v izvajalniku.
+1. Razveljavite ali popravite spremembo v `main`. Cevovod nato uvede **novo** različico, produkcijo pripne na trenutno aktivno različico, preizkusi kandidata in ga po odobritvi promovira.
+2. Ne zaženite znova izvajanja poteka dela za starejšo objavo. Njegov prvi korak se namenoma ustavi, če ima veja `main` novejšo objavo, zato zastarelo izvajanje nikoli ne more prepisati novejše izdaje.
+3. Številko različice in razlog zapišite v evidenco izdaje (zahtevek za združitev ali težavo). Ročna ponovna pritrditev se ne shrani v git, ker cevovod ureja `azure.yaml` samo kopijo v izvajalniku.
 
 ## Napačno različico izbrišite samo kot čiščenje
 
@@ -89,23 +89,23 @@ Brisanje različice ni povrnitev, saj ne spremeni tega, kar streže končna toč
 azd ai agent delete dev-onboarding --version 4 --force --no-prompt
 ```
 
-Brez `--version`, ukaz izbriše celoten agent in vse njegove različice. `--force` konča aktivne seje in je potrebno soglasje, ko zaženete ukaz z `--no-prompt`.
+Brez `--version`ukaz izbriše celoten agent in vse njegove različice. `--force` konča aktivne seje in je obvezna potrditev, ko ukaz zaženete z `--no-prompt`.
 
-## Ko se pot ne spremeni
+## Ko se usmerjanje ne spremeni
 
-| Simptom | Verjeten vzrok | Ukrep |
+| Simptom | Verjeten vzrok | Kaj storiti |
 | --- | --- | --- |
-| `endpoint update` zahteva potrditev spremembe | azd zahteva soglasje za nezdružljivo spremembo. `--force` preskoči potrditev. | Preberite sporočilo, nato podajte `--force` če gre za spremembo, ki jo nameravate izvesti. |
+| `endpoint update` zahteva, da potrdite spremembo | azd zahteva potrditev nezdružljive spremembe. `--force` preskoči potrditev. | Preberite sporočilo, nato podajte `--force` če gre za spremembo, ki jo nameravate izvesti. |
 | `endpoint show` še vedno prikazuje napačno različico | Pravilo ni bilo shranjeno v `azure.yaml` ki ga je prebral azd. | Preverite, ali ste v mapi agenta in ali se ime storitve ujema, nato znova posodobite. |
-| Zahtevki še vedno prihajajo iz napačne različice | Klicatelj uporablja sejo, pripeto na to različico. | Začnite novo sejo ali počakajte, da poteče časovna omejitev nedejavnosti. |
-| `azd ai agent show` ne uspe | Bere vrednosti, ki jih `azd deploy` zapiše v okolje azd, vendar v tem okolju še ni nobene vrednosti. | Uporabite `azd ai agent endpoint show`. Deluje v svežem okolju. |
+| Zahtevki še vedno prihajajo iz napačne različice | Klicatelj uporablja sejo, pripeto na to različico. | Začnite novo sejo ali počakajte na časovno omejitev nedejavnosti. |
+| `azd ai agent show` ne uspe | Prebere vrednosti, ki jih `azd deploy` zapiše v okolje azd, v tem okolju pa jih še ni. | Uporabite `azd ai agent endpoint show`. Deluje v novem okolju. |
 | Cevovod ni obnovil različice | Do napake je prišlo pred promocijo, zato produkcija ni bila preusmerjena. | Ni treba storiti ničesar. Za vsak primer preverite končno točko. |
 
 ## Glejte tudi
 
-- [Lekcija 13: Dostavite agente s CI/in CD](README.md)
+- [Lekcija 13: Uvajanje agentov s CI/CD](README.md)
 - [Upravljanje gostovanih agentov](https://learn.microsoft.com/azure/foundry/agents/how-to/manage-hosted-agent)
-- [Promovirajte gostovane agente v produkcijo z Azure Developer CLI](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent-production)
+- [Promocija gostovanih agentov v produkcijo z orodjem Azure Developer CLI](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent-production)
 
 ---
 

@@ -1,63 +1,63 @@
-# Lekcija 14: Dugoročna memorija i vještine za ponovnu upotrebu za Foundry agente (pretpregled)
+# Lekcija 14: Dugoročno pamćenje i ponovno upotrebljive vještine za agente Foundry (pretpregled)
 
-> **Status: pretpregled. Provjereno 10. prosinca 2026..** Spremišta memorije, alat za pretraživanje memorije, Foundry
-> vještine i okruženje Microsoft Copilot značajke su u pretpregledu. Nazivi, ograničenja i regije mogu se
+> **Status: pretpregled. Provjereno na Learnu 10. prosinca 2026..** Trgovine memorije, alat za pretraživanje memorije, vještine Foundry
+> i Microsoft Copilot harness značajke su u pretpregledu. Nazivi, ograničenja i regije mogu se
 > promijeniti. Pogledajte [Dodatne uvjete korištenja za pretpreglede usluge Microsoft Azure](https://azure.microsoft.com/support/legal/preview-supplemental-terms/).
 
 ## Što ćete naučiti
 
-- Kako **spremište memorije** čuva podatke o korisniku između razgovora i po čemu se razlikuje od
-  pohrane razgovora u [Lekciji 5](../lesson-5-hosted-agents-production/README.md).
-- Kako ograničiti memoriju po korisniku, priložiti je agentu pomoću alata za pretraživanje memorije i izbrisati
+- Kako **trgovina memorije** čuva činjenice o korisniku između razgovora i po čemu se to razlikuje od
+  pohrane razgovora iz [lekcije 5](../lesson-5-hosted-agents-production/README.md).
+- Kako ograničiti opseg memorije po korisniku, povezati je s agentom pomoću alata za pretraživanje memorije i izbrisati
   memorije korisnika.
-- Kako stvoriti **vještinu** (paket s verzijama `SKILL.md` paket), objaviti verziju 2 i priložiti određenu
-  verziju agentu.
-- Po čemu se vještine razlikuju od alata i MCP poslužitelja kojima ste upravljali u [Lekciji 6](../lesson-6-toolbox/README.md).
+- Kako stvoriti **vještinu** (verzionirani `SKILL.md` paket), objaviti verziju 2 i povezati prikvačenu
+  verziju s agentom.
+- Po čemu se vještine razlikuju od alata i MCP poslužitelja kojima ste upravljali u [lekciji 6](../lesson-6-toolbox/README.md).
 
 ## Preduvjeti
 
-| Potreba | Pojedinosti |
+| Potrebno | Pojedinosti |
 |------|--------|
-| Projekt Foundry | Projekt Microsoft Foundry u regiji koja podržava memoriju (i okruženje Copilot za korak prilaganja vještine). Provjerite stranice Learn navedene u [Izvorima](#sources). |
+| Projekt Foundry | Projekt Microsoft Foundry u regiji koja podržava memoriju (i Copilot harness za korak povezivanja vještine). Provjerite stranice na Learnu u odjeljku [Izvori](#sources). |
 | Uloga | Foundry User u projektu |
-| Model za čavrljanje | Implementacija `gpt-5.1` modela (`FOUNDRY_MODEL`) |
+| Model za razgovor | Implementacija `gpt-5.1` modela (`FOUNDRY_MODEL`) |
 | Model za ugrađivanje | Implementacija modela za ugrađivanje u istom projektu (`MEMORY_EMBEDDING_MODEL`). Primjer na Learnu koristi `text-embedding-3-small`. Prije odabira provjerite raspored povlačenja modela iz upotrebe. |
-| Alati | Python 3.12+, prijavljena sesija Azure CLI-ja (`az login`), `azd` 1.40.2 ili noviji, s proširenjem `azure.ai.skills` 1.0.1 |
+| Alati | Python 3.12+, prijava u Azure CLI (`az login`), `azd` 1.40.2 ili noviji s proširenjem `azure.ai.skills` 1.0.1 |
 | Paketi | `pip install -r requirements.txt` (koristi `azure-ai-projects` 2.11.0) |
-| Trošak | Naplaćuju se implementacija modela za ugrađivanje, pozivi modela i izdvajanje memorije. Ograničite kapacitet i očistite resurse na kraju. |
+| Trošak | Implementacija modela za ugrađivanje, pozivi modela i izdvajanje memorije naplaćuju se. Održavajte kapacitet malim i na kraju očistite resurse. |
 
 ## 1. Pojmovi
 
-### Memorija i povijest razgovora
+### Memorija u odnosu na povijest razgovora
 
-| | Pohrana razgovora (Lekcija 5) | Spremište memorije (ova lekcija, pretpregled) | Povijest koju sami pohranjujete |
+| | Pohrana razgovora (lekcija 5) | Trgovina memorije (ova lekcija, pretpregled) | Povijest koju sami pohranjujete |
 |---|---|---|---|
-| Sadrži | Svaku poruku jednog razgovora | Sažete činjenice o korisniku, sažetke i naučene upute | Što god osmislite |
-| Trajanje | Jedan razgovor | Razgovore, prema ključu `scope` | Dok ga ne izbrišete |
-| Izdvajanje | Nema (ponovne reprodukcije) | Automatski ga obavlja model za čavrljanje, a zatim se ugrađuje radi pretraživanja | Vi ga zapisujete |
-| Potrebno je | ID razgovora | Model za čavrljanje, model za ugrađivanje i opseg po korisniku | Baza podataka i kod za dohvaćanje |
-| Brisanje | Izbrišite razgovor | `delete_scope` za jednog korisnika ili izbrišite spremište | Vaš kod |
+| Sadrži | Svaki potez jednog razgovora | Sažete činjenice o korisniku, sažetke i naučene upute | Što god osmislite |
+| Trajanje | Jedan razgovor | Između razgovora, uz ključ `scope` | Dok je ne izbrišete |
+| Izdvajanje | Nema (ponovne reprodukcije) | Obavlja ga chat model, a zatim se sadržaj ugrađuje radi pretraživanja | Pišete sami |
+| Potrebno je | ID razgovora | Chat model, model za ugrađivanje i opseg po korisniku | Baza podataka i kod za dohvaćanje |
+| Brisanje | Izbrišite razgovor | `delete_scope` za jednog korisnika ili izbrišite trgovinu | Vaš kod |
 
-Memoriju koristite za činjenice koje je agent *naučio* o osobi. Za probrano
-znanje tvrtke koristite Foundry IQ ili AI Search, a za korisnikove vlastite dokumente pretraživanje datoteka.
+Memoriju upotrebljavajte za činjenice koje je agent *naučio* o osobi. Za odabrano znanje tvrtke upotrijebite Foundry IQ ili AI Search, a za
+vlastite dokumente korisnika pretraživanje datoteka.
 
-### Vještine, alati i MCP
+### Vještine u odnosu na alate i MCP
 
-| | Alat ili MCP poslužitelj ([Lekcija 6](../lesson-6-toolbox/README.md)) | Vještina (ova lekcija, pretpregled) |
+| | Alat ili MCP poslužitelj ([lekcija 6](../lesson-6-toolbox/README.md)) | Vještina (ova lekcija, pretpregled) |
 |---|---|---|
-| Što je to | Pozivna krajnja točka koja *obavlja* neku radnju | Mapa s datotekom `SKILL.md` koja modelu govori *kako* nešto učiniti |
-| Upravljanje verzijama | Verzije alata | Nepromjenjive verzije vještina i promjenjiva zadana verzija |
-| Pokreće kod | Da, na poslužitelju | Ne, to su upute (uz neobavezne referentne datoteke) |
+| Što je to | Pozivna krajnja točka koja *obavlja* nešto | Mapa s datotekom `SKILL.md` koja modelu govori *kako* nešto obaviti |
+| Verzioniranje | Verzije alata | Nepromjenjive verzije vještine uz pomični zadani odabir |
+| Izvršava kod | Da, na poslužitelju | Ne, to su upute (uz moguće referentne datoteke) |
 
-Vještina se može fiksirati za agenta s promptom koji koristi okruženje Microsoft Copilot (pretpregled), priložiti
-alatnom skupu ili preuzeti u projekt agenta.
+Vještinu je moguće prikvačiti u agentu prompta koji koristi Microsoft Copilot harness (pretpregled), povezati s
+alatom ili preuzeti u projekt agenta.
 
 ## 2. Memorija
 
 ### Stvorite implementaciju modela za ugrađivanje
 
-Spremište memorije zahtijeva implementaciju modela za ugrađivanje. Stvorite je u svom računu Foundry (implementacije se nalaze u
-računu, a ne u pretplati). Za ovu lekciju dovoljan je kapacitet 1. Ako `Standard` nije ponuđen
+Trgovini memorije potrebna je implementacija modela za ugrađivanje. Stvorite je u svojem računu Foundry (implementacije se nalaze na
+računu, a ne u pretplati). Kapacitet 1 dovoljan je za ovu lekciju. Ako `Standard` nije ponuđen
 u vašoj regiji, upotrijebite `GlobalStandard`.
 
 **PowerShell**
@@ -80,7 +80,7 @@ az cognitiveservices account deployment create \
 
 ### Postavite okruženje
 
-Kopirajte `.env.example`, ispunite vrijednosti i izvezite ih. Primjer za jednu sesiju:
+Kopirajte `.env.example`, unesite vrijednosti i izvezite ih. Primjer za jednu sesiju:
 
 **PowerShell**
 
@@ -102,24 +102,24 @@ export MEMORY_STORE_NAME="lesson14-memory"
 export MEMORY_AGENT_NAME="lesson14-memory-agent"
 ```
 
-### Stvorite spremište i agenta, a zatim pokrenite demonstraciju
+### Stvorite trgovinu i agenta, a zatim pokrenite demonstraciju
 
 ```text
 python memory_agent.py setup
 python memory_agent.py demo
 ```
 
-`setup` stvara spremište memorije (`MemoryStoreDefaultDefinition` s vašim modelima za čavrljanje i ugrađivanje,
-omogućenom korisničkom profilom i sažetkom razgovora) te agentom s promptom i `MemorySearchPreviewTool`. Opseg alata je
-postavljen na `{{$userId}}`, a Foundry ga popunjava iz `x-memory-user-id` zaglavlja koje šaljete pri svakom pozivu.
+`setup` stvara trgovinu memorije (`MemoryStoreDefaultDefinition` s vašim chat modelom i modelom za ugrađivanje,
+uključenim korisničkim profilom i sažetkom razgovora) te agentom prompta s `MemorySearchPreviewTool`. Opseg alata je
+postavljen na `{{$userId}}`, što Foundry popunjava iz `x-memory-user-id` zaglavlja koje šaljete pri svakom pozivu.
 
 `demo` pokreće tri razgovora:
 
 1. Alice kaže da je vegetarijanka, voli tamno prženu kavu i radi u Pythonu.
 2. Skripta čeka **jednom** (zadano 70 s) jer je izdvajanje asinkrono i odgođeno pomoću
    `update_delay`.
-3. U potpuno novom razgovoru Alice pita što naručiti. Agent se prisjeti njezinih podataka.
-4. U novom razgovoru Bob postavlja isto pitanje. Agent o njemu ništa ne zna.
+3. U potpuno novom razgovoru Alice pita što naručiti. Agent se prisjeća njezinih činjenica.
+4. U novom razgovoru Bob postavlja isto pitanje. Agent o njemu ne zna ništa.
 
 Uočeni izlaz (skraćeno):
 
@@ -130,7 +130,7 @@ Session 3 (bob, new conversation):
 I don't actually know anything about your diet yet ...
 ```
 
-### Pregledajte i izbrišite memorije korisnika
+### Pregledajte i izbrišite korisnikove memorije
 
 ```text
 python memory_agent.py show alice
@@ -145,26 +145,26 @@ Deleted all memories for alice
 ```
 
 Pet stavki obuhvaćalo je činjenice iz profila, sažetak razgovora i dvije *proceduralne* stavke (naučene
-upute). Proceduralna memorija uključena je prema zadanim postavkama, pa očekujte više od činjenica koje ste upisali.
+upute). Proceduralna memorija uključena je prema zadanim postavkama, stoga očekujte više od činjenica koje ste unijeli.
 
 ### Privatnost i sigurnost
 
-- Spremišta memorije sadrže osobne podatke. Obavijestite korisnike o tome što se čuva i omogućite im brisanje
-  (`delete_scope` po korisniku; brisanje spremišta ne može se poništiti).
-- Upotrijebite `user_profile_details` da biste isključili osjetljive podatke, a `default_ttl_seconds` (postavljenu pri stvaranju)
+- Trgovine memorije sadrže osobne podatke. Obavijestite korisnike o tome što se čuva i omogućite im brisanje
+  (`delete_scope` po korisniku; brisanje trgovine nepovratno je).
+- Upotrijebite `user_profile_details` za isključivanje osjetljivih podataka, a `default_ttl_seconds` (postavljeno pri stvaranju)
   za automatski istek.
-- Memorija može biti zatrovana ubrizgavanjem prompta. Upotrijebite Content Safety i provodite testove s neprijateljskim unosima.
-- Ograničenja: 100 opsega po spremištu i 10 000 memorija po opsegu. Nije podržano s VNetom.
+- Memorija može biti zatrovana ubrizgavanjem upita. Upotrijebite Content Safety i testirajte je protivničkim scenarijima.
+- Ograničenja: 100 opsega po trgovini i 10 000 memorija po opsegu. Nije podržano uz VNet.
 
 ## 3. Vještine
 
 Dvije verzije vještine u ovoj mapi su `skills/dev-onboarding/v1` i `v2`. Verzija 2 dodaje
-obavezni korak sigurnosne obuke. Svaka mapa sadrži datoteku `SKILL.md` s `name` i `description` prednjim
-metapodacima (bez navodnika; naziv sadrži mala slova, znamenke i crtice, a najviše 64 znaka).
+obvezni korak sigurnosne obuke. Svaka mapa sadrži `SKILL.md` s `name` i `description` prednjim
+dijelom (oboje bez navodnika; naziv sadrži mala slova, znamenke i crtice, najviše 64 znaka).
 
 ### Uz azd
 
-Naziv grupe naredbi je `azd ai skill` (u jednini). Metapodatak `name` mora biti jednak nazivu vještine,
+Grupa naredbi je u `azd ai skill` (jednini). Vrijednost u prednjem dijelu `name` mora biti jednaka nazivu vještine,
 stoga upotrijebite kopiju mape čiji se `name` podudara s vještinom koju stvarate.
 
 **PowerShell**
@@ -192,12 +192,12 @@ azd ai skill delete dev-onboarding --force --no-prompt
 ```
 
 `update` nikad ne mijenja postojeću verziju; stvara sljedeću. `--set-default-version` postavlja
-zadanu verziju radi vraćanja na prethodnu.
+zadanu verziju za povratak na prethodnu.
 
 ### Uz SDK
 
-`manage_skill.py` upotrebljava `project.beta.skills`. Komprimira mapu (s datotekom `SKILL.md` u korijenu arhive
-mape), provjerava naziv i prenosi je.
+`manage_skill.py` upotrebljava `project.beta.skills`. Komprimira mapu (s `SKILL.md` u korijenu arhive
+,”), provjerava naziv i prenosi je.
 
 ```text
 python manage_skill.py create dev-onboarding skills/dev-onboarding/v1
@@ -214,21 +214,21 @@ default version is now 1
 dev-onboarding  default=1  latest=2
 ```
 
-Prijenos verzije ujedno ju je postavio kao zadanu, stoga pokrenite `default` kada želite vratiti prethodnu verziju.
+Prijenos verzije ujedno ju je postavio kao zadanu, stoga pokrenite `default` kada se želite vratiti na prethodnu verziju.
 
-### Priložite agentu i postavite pitanje
+### Povežite s agentom i postavite pitanje
 
-Za prilaganje su potrebni regija i projekt koji podržavaju okruženje Microsoft Copilot (pretpregled). Fiksirajte
-verziju kako se agent ne bi mijenjao pri promjeni zadane verzije:
+Za povezivanje je potrebna regija i projekt koji podržavaju Microsoft Copilot harness (pretpregled). Prikvačite
+verziju kako se agent ne bi promijenio kada se promijeni zadana verzija:
 
 ```text
 python manage_skill.py attach dev-onboarding 2 --agent-name lesson14-skill-agent
 python manage_skill.py ask lesson14-skill-agent "I start on the team Monday. What should I do on day one?"
 ```
 
-Odgovor je slijedio kontrolni popis vještine, uključujući sigurnosni korak iz verzije 2. Agenti okruženja
-dostupni su samo putem vlastite krajnje točke agenta i pri svakom pozivu trebaju razgovor, čime se
-`ask` upravlja.
+Odgovor je slijedio kontrolni popis vještine, uključujući sigurnosni korak iz verzije 2. Agenti harness dostupni su
+samo putem vlastite krajnje točke agenta i pri svakom pozivu zahtijevaju razgovor, čime upravlja
+`ask` .
 
 ## 4. Očistite resurse
 
@@ -261,40 +261,40 @@ az cognitiveservices account deployment delete \
 | Simptom | Rješenje |
 |---------|-----|
 | `SKU 'Standard' ... not supported in this region` | Upotrijebite `--sku-name GlobalStandard`. |
-| Druga sesija Alice ne prisjeća se podataka | Izdvajanje je asinkrono. Pričekajte dulje od `MEMORY_UPDATE_DELAY`ili povećajte `MEMORY_WAIT_SECONDS`. |
+| Aliceina druga sesija ne prisjeća se | Izdvajanje je asinkrono. Pričekajte dulje od `MEMORY_UPDATE_DELAY`, ili povećajte `MEMORY_WAIT_SECONDS`. |
 | `azd ai skill` ne uspijeva uz pogrešku provjere autentičnosti | azd ima vlastitu prijavu: pokrenite `azd auth login`. Skripta SDK-a upotrebljava `az login`. |
-| `Managed harness agents can only be called through the agent endpoint route` | Upotrijebite `get_openai_client(agent_name=...)` kao `manage_skill.py ask` što i čini. |
+| `Managed harness agents can only be called through the agent endpoint route` | Upotrijebite `get_openai_client(agent_name=...)` kao `manage_skill.py ask` što i radi. |
 | `conversation parameter is required` | Najprije stvorite razgovor i proslijedite njegov ID. |
 | Prijenos vještine odbijen | Bez navodnika `name` i `description`, naziv jednak nazivu vještine, najviše 512 datoteka. |
 
 ## Što je provjereno
 
 **U stvarnom okruženju (10. prosinca 2026., privremeni projekt, North Central US):** stvaranje implementacije modela za ugrađivanje,
-spremišta memorije i agenta; prisjećanje podataka iz razgovora za jednog korisnika i izolacija za drugog;
-`search_memories`, `delete_scope`, brisanje spremišta i agenta; stvaranje vještine SDK-om, druga verzija, popis
-verzija, promjena zadane verzije, prilaganje agentu okruženja Copilot, jedan `ask`i brisanje implementacije
+trgovine memorije i agenta; prisjećanje među razgovorima za jednog korisnika i izolacija za drugoga;
+`search_memories`, `delete_scope`, brisanje trgovine i agenta; stvaranje vještine pomoću SDK-a, druga verzija, popis
+verzija, promjena zadane verzije, povezivanje s agentom Copilot harness, jedan `ask`, i brisanje implementacije
 modela.
 
-**Nije provjereno u stvarnom okruženju:** naredbe `azd ai skill` naredbi (autentifikacija azd-a nije uspjela u testnom
-okruženju, pa su provjerene samo izvan mreže prema pomoći za CLI), `azd ai skill download`, kao i
-prilaganje vještine alatnom skupu.
+**Nije provjereno u stvarnom okruženju:** naredbe `azd ai skill` azd (provjera autentičnosti nije uspjela u testnom
+okruženju, stoga su provjerene izvanmrežno samo u odnosu na pomoć CLI-ja), `azd ai skill download`, kao i
+povezivanje vještine s alatom.
 
-**Izvan mreže:** `tests/test_memory_and_skills.py` provjerava prednje metapodatke i verzije vještine, naredbe u README-u
-i pomoćne funkcije primjera, bez mrežne veze.
+**Izvanmrežno:** `tests/test_memory_and_skills.py` provjerava prednji dio vještine i verzije, naredbe u datoteci README
+i pomoćne primjere, bez mrežne veze.
 
 ## Izvori
 
-- [Memorija u usluzi Foundry Agent Service](https://learn.microsoft.com/azure/foundry/agents/concepts/what-is-memory)
+- [Memorija u Foundry Agent Service](https://learn.microsoft.com/azure/foundry/agents/concepts/what-is-memory)
 - [Stvaranje memorije i njezina upotreba](https://learn.microsoft.com/azure/foundry/agents/how-to/memory-usage)
 - [Vještine](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/skills)
-- [Upotreba alata i vještina s okruženjem Copilot](https://learn.microsoft.com/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Upotreba alata i vještina uz Copilot harness](https://learn.microsoft.com/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
 - [Raspored povlačenja modela iz upotrebe](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)
 - [Format Agent Skills](https://agentskills.io)
 
 ## Sljedeći koraci
 
-Vratite se na [Lekciju 5](../lesson-5-hosted-agents-production/README.md) za pohranu razgovora ili prijeđite na
-na [Lekciju 6](../lesson-6-toolbox/README.md) za upravljanje alatima i prilaganje vještina alatnom skupu.
+Vratite se na [lekciju 5](../lesson-5-hosted-agents-production/README.md) za pohranu razgovora ili
+prijeđite na [lekciju 6](../lesson-6-toolbox/README.md) da biste upravljali alatima i povezali vještine s alatom.
 
 ---
 

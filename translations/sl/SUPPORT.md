@@ -1,17 +1,17 @@
 # Podpora
 
-## Kako prijaviti težave in dobiti pomoč  
+## Kako prijaviti težave in poiskati pomoč
 
-Ta projekt uporablja GitHub Issues za spremljanje napak in predlogov funkcij. Prosimo, poiščite obstoječe
-težave, preden odprete nove, da se izognete podvajanju. Pri novih težavah prijavite napako ali
-predlog funkcije kot novo težavo.
+Ta projekt uporablja GitHub Issues za sledenje napakam in zahtevam za nove funkcije. Preden oddate nove prijave, poiščite obstoječe
+prijave, da se izognete podvajanju. Za nove prijave svojo napako ali
+zahtevo za novo funkcijo oddajte kot novo prijavo.
 
-Za vprašanja o učenju glejte [Pridobivanje pomoči](./README.md#getting-help).
-Pri prijavi napake v vzorcu navedite lekcijo, ukaz, različice paketov in anonimizirano
-sporočilo o napaki. Ne objavljajte `.env` datotek, žetonov ali poverilnic. Varnostne težave prijavite prek
-varnostnega pravilnika [varnostni pravilnik](./SECURITY.md), ne v javni prijavi.
+Za vprašanja o učenju glejte [Kako do pomoči](./README.md#getting-help).
+Ko prijavljate napako v vzorcu, navedite lekcijo, ukaz, različice paketov in z zakritim
+sporočilom o napaki. Ne objavljajte `.env` datotek, žetonov ali poverilnic. Varnostne težave prijavite po
+določilih [varnostne politike](./SECURITY.md), ne v javni prijavi.
 
-## Microsoftova politika podpore  
+## Microsoftova politika podpore
 
 Podpora za ta tečaj je omejena na zgoraj navedene vire.
 

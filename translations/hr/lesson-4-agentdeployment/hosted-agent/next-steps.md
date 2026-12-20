@@ -1,16 +1,16 @@
 # Nakon implementacije
 
 Provjerite je li verzija vašeg agenta **aktivna** na portalu Foundry prije pokretanja
-[pozadinskog sustava ChatKit za lekciju 4](../README.md#3-start-the-chatkit-backend). Stvaranje verzije pokreće
-dodjelu resursa; ne postoji zasebna `start` naredba.
+[pozadinskog sustava Lesson 4 ChatKit](../README.md#3-start-the-chatkit-backend). Stvaranjem verzije započinje
+postavljanje resursa; ne postoji zasebna `start` naredba.
 
-Preporučena `azd` putanja implementira kod u **postojeći** projekt. Neobavezne `infra/`
-Bicep datoteke stvaraju samo registar i grupu resursa; one **ne** stvaraju Foundry
-projekt, dodjeljuju dozvole registru niti implementiraju kod agenta. Ne upotrebljavaju se u `azure.yaml`.
+Preporučeni `azd` način implementira kod u **postojeći** projekt. Neobavezne `infra/`
+Bicep datoteke omogućuju postavljanje samo registra i grupe resursa; one **ne** stvaraju projekt Foundry
+, dodjeljuju dozvole za registar niti implementiraju kod agenta. Ne koristi ih `azure.yaml`.
 
-Kada završite, uklonite verzije agenta za obuku i sve slike koje ste izradili. Izbrišite grupu resursa
-samo ako je bila namijenjena isključivo ovoj vježbi. Nemojte izbrisati zajednički projekt Foundry, implementaciju modela
-ili vektorsku pohranu zaposlenika.
+Kada završite, uklonite verzije agenta za obuku i sve slike koje ste stvorili. Izbrišite grupu
+resursa samo ako je bila namijenjena isključivo ovoj vježbi. Nemojte izbrisati zajednički projekt Foundry, implementaciju
+modela ili spremište vektora zaposlenika.
 
 ---
 

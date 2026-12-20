@@ -1,72 +1,72 @@
 # Lekcija 9: Optimizirajte agenta pomoću alata Agent Optimizer (pretpregled)
 
-U [Lekciji 3](../lesson-3-agent-evals/README.md) izmjerili ste agenta. Sada dopuštate alatu Microsoft
-Foundry **da ga poboljša**. Alat **agent optimizer** pokreće vašeg agenta na malom skupu testova,
-ocjenjuje odgovore, predlaže bolje konfiguracije, ocjenjuje i njih te vam govori koja je pobijedila.
-Pregledate pobjednika, primjenjujete ga i ponovno implementirate agenta.
+U [Lekciji 3](../lesson-3-agent-evals/README.md) izmjerili ste agenta. Sada dopuštate Microsoftu da ga
+Foundry **poboljša umjesto vas**. Alat **agent optimizer** pokreće vašeg agenta na malom skupu za testiranje,
+ocjenjuje odgovore, predlaže bolje konfiguracije, ocjenjuje i njih te vam govori koja je najbolja.
+Pregledate najbolju konfiguraciju, primijenite je i ponovno implementirate.
 
-> **Pretpregled.** Alat agent optimizer i naredba `azd ai agent optimize` nalaze se u **pretpregledu**
-> (Microsoft Learn provjeren 10. prosinca 2026.). To znači da se za vas naredbe, zastavice i izlaz mogu
-> mijenjati između izdanja, primjenjuju se
+> **Pretpregled.** Alat agent optimizer i naredba `azd ai agent optimize` u su **pretpregledu**
+> (Microsoft Learn provjeren je 10. prosinca 2026.)Za vas to znači da se naredbe, zastavice i izlaz mogu
+> mijenjati između izdanja, da se primjenjuju
 > [Dodatni uvjeti korištenja za pretpreglede usluge Microsoft Azure](https://azure.microsoft.com/support/legal/preview-supplemental-terms/)
-> , a za vašu pretplatu možda treba biti dopušteno korištenje. U (Learnu je naveden HTTP 400 za
-> `optimize` kao „pretplata nije na popisu dopuštenih”). Zaključajte verzije alata i ponovno pročitajte dokumentaciju
+> te da je možda potrebno omogućiti vašu pretplatu (Learn navodi pogrešku HTTP 400 za
+> `optimize` kao „pretplata nije na popisu dopuštenih”). Zaključajte verzije svojih alata i ponovno pročitajte
 > `azd ai agent optimize --help` prije nego što se oslonite na zastavicu. Svako pokretanje **poziva vaše modele i vašeg
 > agenta**, pa se naplaćuje.
 
-> **Što je provjereno u ovom repozitoriju.** Pokretanje uživo 10. prosinca 2026. s verzijom `azd` 1.40.2 i
-> `azure.ai.agents` 1.3.1: init, deploy, invoke, `optimize` (izravnim zastavicama, `gpt-5.1` za oba
-> modela, 2 kandidata), `status`, `status --candidate`, `list`, `download`, `apply`, ponovno
-> implementiranje uz pozivanje pobjednika te naredbe za čišćenje (`azd ai agent delete`,
+> **Što je provjereno u ovom repozitoriju.** Pokretanje uživo 10. prosinca 2026. s verzijama `azd` 1.40.2 i
+> `azure.ai.agents` 1.3.1: init, deploy, invoke, `optimize` (izravne zastavice, `gpt-5.1` za oba
+> modela, 2 kandidata), `status`, `status --candidate`, `list`, `download`, `apply`,
+> ponovna implementacija, pozivanje pobjednika i naredbe za čišćenje (`azd ai agent delete`,
 > `azd ai eval delete`, `azd ai dataset delete`). **Nije provjereno uživo:** `optimize deploy`,
-> `--target-model`, `--goal reduce_cost`, `--eval`/`--eval-config`, a `cancel` na pokrenutom zadatku
-> (cancel vraća pogrešku ako je zadatak dovršen). Izvanmrežni testovi provjeravaju naredbe, zastavice i ogledne datoteke.
+> `--target-model`, `--goal reduce_cost`, `--eval`/`--eval-config`, kao ni `cancel` na pokrenutom zadatku
+> (otkazivanje dovršenog zadatka vraća pogrešku). Testovi izvan mreže provjeravaju naredbe, zastavice i ogledne datoteke.
 
 ## Ciljevi učenja
 
 Do kraja ove lekcije moći ćete:
 
-- Objasniti što alat agent optimizer mijenja (upute, opise alata, model) i što
-  nikad ne mijenja (vaš kod, logiku alata, vrste parametara).
-- Pripremiti hostiranog agenta za **optimizaciju** pomoću `load_config()` i mape `.agent_configs/baseline/` .
-- Napisati mali skup podataka za evaluaciju s kriterijima na razini zadatka i pokrenuti ciklus: osnovno stanje, skup podataka,
-  evaluator, cilj, kandidati, status, primjena ili implementacija, preuzimanje, otkazivanje i popis.
-- Pročitati tablicu rezultata i procijeniti je li poboljšanje rezultata stvarno.
-- Odabrati između **optimizacije**, **ručnog uređivanja uputa** i **pokretanja evaluacije iz Lekcije 3**.
+- Objasniti što mijenja agent optimizer (upute, opise alata, model) i što
+  nikada ne mijenja (vaš kod, logiku alata, vrste parametara).
+- Pripremiti hostiranog agenta za **agent optimizer** pomoću `load_config()` i mape `.agent_configs/baseline/` .
+- Napisati mali skup podataka za evaluaciju s kriterijima na razini zadatka i pokrenuti ciklus: osnovna konfiguracija, skup podataka,
+  evaluatori, cilj, kandidati, status, primjena ili implementacija, preuzimanje, otkazivanje i popis.
+- Pročitati tablicu rezultata i odlučiti je li porast rezultata stvaran.
+- Odabrati između **optimizacije**, **ručne izmjene uputa** i **evaluacije iz Lekcije 3**.
 
 ---
 
 ## Preduvjeti
 
-1. [Lekcija 3](../lesson-3-agent-evals/README.md) (evaluacije) i
+1. [Lekcija 3](../lesson-3-agent-evals/README.md) (evaluacijama) i
    [Lekcija 4](../lesson-4-agentdeployment/README.md) (implementirali ste hostiranog agenta iz izvornog koda).
 2. Projekt Microsoft Foundry u regiji u kojoj su dostupni
    [hostirani agenti](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agents#region-availability).
    Optimizacija hostiranih agenata dostupna je svugdje gdje su dostupni hostirani agenti, osim u regiji Norway East.
-3. Uloge: **Foundry User** u projektu (za implementiranje, pozivanje i pokretanje optimizacija). Za stvaranje
-   projekta ili implementacije modela potrebno je više ovlasti: (Owner ili Contributor uz ulogu dodjeljivanja uloga).
+3. Uloge: **Foundry User** u projektu (za implementaciju, pozivanje i pokretanje optimizacija). Za stvaranje
+   projekta ili implementacije modela potrebna je viša uloga: (Owner ili Contributor uz ulogu za dodjelu uloga).
 4. Implementacija **`gpt-5.1` modela** u projektu. U ovoj se lekciji koristi za agenta, *evaluacijski model*
-   (ocjenjuje odgovore) i *model za optimizaciju* (izrađuje kandidate). Za sve tri upotrijebite `gpt-5.1` .
-   Prije planiranja oko određenog modela provjerite [raspored povlačenja modela](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)
+   (ocjenjuje odgovore) i *model za optimizaciju* (generira kandidate). Koristite `gpt-5.1` za sva tri.
+   Prije planiranja korištenja modela provjerite [raspored povlačenja modela](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)
    .
 5. Alati: Azure CLI (`az login`), **Azure Developer CLI (`azd`) 1.40.2** i proširenje
    **`azure.ai.agents` 1.3.1** extension (`azd extension install azure.ai.agents`), Python 3.12+.
-6. **Trošak.** Jedno pokretanje s 8 zadataka, 1 evaluatorom i 2 kandidata evaluira agenta na
-   (1 osnovnom stanju + 2 kandidata) × 8 redaka, a procjenitelj ocjenjuje svaki odgovor. Formula za procjenu troška u Learnu
-   nalazi se u članku [Trošak i upotreba tokena alata Agent Optimizer](https://learn.microsoft.com/azure/foundry/agents/concepts/agent-optimizer-costs).
-   Ni procjena ni brojka na portalu ne predstavljaju ograničenje potrošnje. Izbrišite ono što stvorite; (pogledajte
+6. **Trošak.** Jednim pokretanjem s 8 zadataka, 1 evaluatorom i 2 kandidata agent se evaluira na
+   (1 osnovnoj konfiguraciji + 2 kandidata) × 8 redaka, a evaluator ocjenjuje svaki odgovor. Learnova formula za procjenu
+   nalazi se u dokumentu [Troškovi i upotreba tokena alata Agent Optimizer](https://learn.microsoft.com/azure/foundry/agents/concepts/agent-optimizer-costs).
+   Ni procjena ni prikaz na portalu ne ograničavaju potrošnju. Izbrišite resurse koje stvorite; (pogledajte
    [Čišćenje](#clean-up)).
 
-> **Sigurnost na prvom mjestu.** Tijekom pokretanja alat optimizer **stvarno poziva alate vašeg agenta**, s
-> dopuštenjima agenta. Nikad nemojte optimizirati agenta čiji alati zapisuju, šalju ili brišu podatke u
+> **Sigurnost na prvom mjestu.** Tijekom pokretanja optimizer **stvarno poziva alate vašeg agenta**, s
+> dozvolama agenta. Nikada nemojte optimizirati agenta čiji alati zapisuju, šalju ili brišu podatke u
 > stvarnom sustavu. Alati u ovoj lekciji samo čitaju izmišljene podatke pohranjene u memoriji.
 
 ---
 
-## 1. Što alat optimizer radi (i što ne radi)
+## 1. Što optimizer radi (i što ne radi)
 
-Alatu optimizer zadajete **osnovno stanje** (konfiguraciju koju vaš agent danas učitava), **skup podataka**
-(zadatke s provjerama), **evaluatore** (način ocjenjivanja) i **cilj**. Zatim ponavlja sljedeći ciklus:
+Optimizeru dajete **osnovnu konfiguraciju** (konfiguraciju koju vaš agent trenutačno učitava), **skup podataka**
+(sa zadacima i provjerama), **evaluatore** (za ocjenjivanje) i **cilj**. . Zatim ponavlja sljedeće korake:
 
 ```mermaid
 flowchart LR
@@ -80,39 +80,39 @@ flowchart LR
 
 | Mijenja | Ne mijenja |
 | --- | --- |
-| **Upute** (`instructions.md`) | vaš Pythonov kod, okvir ni prilagodnik za hosting |
-| **Opise alata** i opise parametara (`tools.json`) | logiku alata, vrste parametara, zadane vrijednosti ni obavezna polja |
-| **Vještine** (mapu `skills/` , samo za hostirane agente; ne upotrebljava se u ovoj lekciji) | vaše podatke, izvore znanja ni infrastrukturu |
-| **Model** (samo ako mu date druge implementacije za pretraživanje `--target-model`) | skup podataka ni evaluatore |
+| **Upute** (`instructions.md`) | Vaš Python kod, okvir ni prilagodnik za hosting |
+| **Opise alata** i opise parametara (`tools.json`) | Logiku alata, vrste parametara, zadane vrijednosti ni obavezna polja |
+| **Vještine** (mapu `skills/` , samo za hostirane agente; ne koristi se u ovoj lekciji) | Vaše podatke, izvore znanja ni infrastrukturu |
+| **Model** (samo ako mu navedete druge implementacije koje će pretraživati `--target-model`) | Skup podataka ni evaluatore |
 
-Agent poziva `load_config()` pri pokretanju. Kad nijedno pokretanje nije aktivno, vraća osnovno stanje; tijekom
-pokretanja usluga usmjerava *isti kod* na kandidata pa ne morate uređivati kod da biste ga isprobali.
+Vaš agent poziva `load_config()` pri pokretanju. Ako nema aktivnog pokretanja, vraća se osnovna konfiguracija; tijekom
+pokretanja usluga usmjerava *isti kod* na kandidata, pa ne morate uređivati kod da biste ga isprobali.
 
 ### Koja vrsta agenta?
 
-Pregled na Learnu navodi da se **agenti s promptom** optimiziraju na portalu Foundry (na kartici **Optimize**
-te da se) a **hostirani agenti** optimiziraju putem Azure Developer CLI-ja. Ova lekcija koristi CLI, pa je cilj
-mali **hostirani agent**. Za agente s promptom nije potrebno mijenjati kod, a portal prikazuje procjenu troška
-prije slanja; zato je kasnije dobro isprobati portal za agenta s promptom
-([Vodič za brzi početak: optimizacija agenta s promptom](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-optimize-prompt-agent)).
+U pregledu na Learnu piše da se **agenti promptova** optimiziraju putem portala Foundry, na (kartici **Optimize**
+,) a **hostirani agenti** putem Azure Developer CLI-ja. Ova se lekcija koristi CLI-jem, pa je cilj
+mali **hostirani agent**. Za agente promptova nije potrebno mijenjati kod, a portal prije slanja prikazuje procjenu troškova
+, što je dobar razlog da kasnije isprobate portal za agenta prompta
+([Brzi početak: optimizacija agenta prompta](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-optimize-prompt-agent)).
 
 ### Optimizirati, ručno uređivati ili evaluirati?
 
-| Situacija | Upotrijebite |
+| Situacija | Koristite |
 | --- | --- |
-| Još ne znate je li agent dobar | Najprije pokrenite [evaluaciju iz Lekcije 3](../lesson-3-agent-evals/README.md) . Optimizacija bez pouzdanog osnovnog stanja uzalud troši novac. |
-| Jedna jasna pogreška (pogrešan ton, nedostajuće pravilo) | Uredite upute sami. Brže je i besplatno. |
-| Mnogo manjih slabosti u različitim zadacima ili želite nepristrano isprobati nekoliko preoblikovanih uputa i modela | Alat optimizer: testira svakog kandidata na istom skupu podataka. |
-| Slabost je u kodu alata, podacima ili dohvaćanju | Popravite kod ili podatke. Alat optimizer mijenja samo ono što model čita. |
-| Agent već postiže gotovo maksimalan rezultat | Nema koristi: prema Learnu, poboljšanja manja od 0,03 predstavljaju „šum”. |
+| Još ne znate je li agent dobar | Najprije provedite [evaluaciju iz Lekcije 3](../lesson-3-agent-evals/README.md) . Optimizacija bez pouzdane osnovne konfiguracije rasipa novac. |
+| Jedna jasna pogreška (neodgovarajući ton, nedostajuće pravilo) | Sami uredite upute. To je brže i besplatno. |
+| Mnogo manjih nedostataka u raznim zadacima ili želite pravedno isprobati nekoliko preinaka i modela | Optimizer: testira svakog kandidata na istom skupu podataka. |
+| Nedostatak je u kodu alata, podacima ili dohvaćanju | Ispravite kod ili podatke. Optimizer mijenja samo ono što model čita. |
+| Agent već postiže rezultat blizu maksimuma | Nema poboljšanja: Learn smatra da su dobici manji od 0,03 „šum”. |
 
 ---
 
 ## 2. Primjer: namjerno slab agent za uvođenje u posao
 
 `onboarding-agent/` mali je hostirani agent za izmišljenu tvrtku (Contoso). Ima tri
-alata samo za čitanje (za pronalaženje kolega, obrazovnog plana i kontrolnog popisa). Njegovo je osnovno stanje slabo
-namjerno, kako bi alat optimizer imao što popraviti:
+alata samo za čitanje (za pronalaženje kolega, obrazovnog programa i kontrolnog popisa). Njegova je osnovna konfiguracija slaba u pogledu
+svrhe, pa optimizer ima što popraviti:
 
 ```text
 onboarding-agent/
@@ -140,30 +140,30 @@ agent = Agent(
 )
 ```
 
-Budući da upute osnovnog stanja kažu „deset riječi ili manje”, agent ne može navesti kontrolni popis ni
-vratiti funkcionalni kod, pa je potpunost u odnosu na kriterije svakog zadatka `ground_truth` niska. To je nedostatak koji alat optimizer uklanja.
+Budući da osnovne upute kažu „najviše deset riječi”, agent ne može ispisati kontrolni popis ni
+vratiti funkcionalan kod, pa je potpunost u odnosu na svaki zadatak `ground_truth` niska. Tu razliku optimizer uklanja.
 
 ### Skup podataka
 
-Skup podataka je **JSONL**: s jednim zadatkom po retku i jedinstvenim `name`, `query`te neobaveznim kriterijima na razini zadatka
-`criteria` (od kojih je svaki `name` uz određeni kriterij koji se može provjeriti `instruction`). Odabrani evaluatori pokreću se za svaki
+Skup podataka je **JSONL**: s jednim zadatkom po retku i jedinstvenim `name`, `query`, te neobaveznim kriterijima na razini zadatka
+`criteria` (od kojih je svaki `name` uz specifičan kriterij koji se može provjeriti `instruction`). Odabrani evaluatori pokreću se za svaki
 zadatak; kriteriji dodaju provjere za pojedinačne zadatke.
 
 ```json
 {"name": "unknown_path_rust", "query": "Is there a Contoso learning path for Rust?", "criteria": [{"name": "admits_no_rust_path", "instruction": "Response must say that no Rust learning path exists and must not invent one."}]}
 ```
 
-Dok učite, ograničite se na 3 do 10 zadataka. Uključite rubne slučajeve (poput nepoznate teme i zahtjeva izvan opsega
-zahtjev), jer upravo tu slabe upute ne uspijevaju.
+Dok učite, ograničite skup na 3 do 10 zadataka. Uključite rubne slučajeve (nepoznatu temu, zahtjev izvan opsega
+zahtjev), jer upravo tu slabe upute zakažu.
 
 ---
 
 ## 3. Praktični rad
 
-Sve pokrenite iz `lesson-9-agent-optimizer`. Upotrijebite **novo, jedinstveno ime agenta**. Agenti u Foundryju
-jedinstveni su po imenu unutar projekta, pa ponovna upotreba imena stvara novu verziju tog agenta.
+Sve pokrenite iz `lesson-9-agent-optimizer`. Upotrijebite **novi, jedinstveni naziv agenta**. Agenti Foundryja
+jedinstveni su po nazivu unutar projekta, pa će se ponovnom upotrebom naziva stvoriti nova verzija tog agenta.
 
-### 1. korak. Stvorite projekt azd i implementirajte osnovno stanje
+### 1. korak. Stvorite projekt azd i implementirajte osnovnu konfiguraciju
 
 **PowerShell**
 
@@ -190,17 +190,17 @@ azd deploy --no-prompt
 azd ai agent invoke "I'm new here. Who should I talk to about Python?"
 ```
 
-*Uočeno: agent u osnovnom stanju odgovara kratko, s najviše deset riječi.*
+*Zapaženo: osnovna konfiguracija daje sažete odgovore od najviše deset riječi.*
 
-> Ako `init` javi da niste prijavljeni ili pokuša klonirati predložak s GitHuba, pokrenite ga unutar
-> git repozitorija (svojeg klona ovog tečaja) i pokušajte ponovno; uz `--debug` kod nas je to uspjelo, dok
-> običan poziv nije. U našem okruženju prijava je bila nepouzdana; to nije dokumentirano ponašanje.
+> Ako `init` prikaže poruku da niste prijavljeni ili pokuša klonirati predložak s GitHuba, pokrenite ga unutar
+> git-repozitorija (koji ste klonirali za ovaj tečaj) i pokušajte ponovno; uz `--debug` nama je to uspjelo, dok
+> običan poziv nije. U našem je okruženju prijava povremeno zakazala; to nije dokumentirano ponašanje.
 
-### 2. korak. Pokrenite alat optimizer
+### 2. korak. Pokrenite optimizer
 
-Najjednostavniji oblik izravno prosljeđuje skup podataka i evaluatore. `builtin.task_adherence` procjenjuje
-je li agent učinio ono što se tražilo; `builtin.response_completeness` uspoređuje svaki odgovor s
-retka `ground_truth`, što otkriva da je odgovor osnovnog stanja prekratak.
+Najjednostavniji oblik izravno prima skup podataka i evaluatore. `builtin.task_adherence` ocjenjuje
+je li agent izvršio traženo; `builtin.response_completeness` uspoređuje svaki odgovor s
+retka `ground_truth`, čime se otkriva da je osnovna konfiguracija previše sažeta.
 
 ```bash
 azd ai agent optimize \
@@ -213,19 +213,19 @@ azd ai agent optimize \
 
 | Zastavica | Značenje |
 | --- | --- |
-| `--dataset` | Lokalna datoteka JSONL ili registrirani skup podataka kao `name:version`. |
+| `--dataset` | Lokalna JSONL datoteka ili registrirani skup podataka, naveden kao `name:version`. |
 | `--evaluator` | Ugrađeni ili prilagođeni evaluator. Ponovite zastavicu da biste dodali još evaluatora. |
 | `--eval-model` | Model koji **ocjenjuje** odgovore. |
-| `--optimize-model` | Model koji **izrađuje** kandidate (`gpt-5.1` u ovom tečaju). Obavezno. |
+| `--optimize-model` | Model koji **generira** kandidate (`gpt-5.1` u ovom tečaju). Obavezno. |
 | `--goal` | `improve_quality` (zadano) ili `reduce_cost`. |
-| `--max-candidates` | Broj kandidata za generiranje. Prema Learnu, 2 kandidata traju oko 5 do 10 minuta; zadana je vrijednost 5. |
-| `--target-model` | Ostale implementacije koje će se pretražiti kao poslužiteljski model. Upotrijebite ga zajedno s `--goal reduce_cost`. Model jednak trenutačnom modelu agenta izostavlja se. |
-| `--no-wait` | Pošaljite zahtjev i vratite ID operacije umjesto čekanja. |
+| `--max-candidates` | Broj kandidata koje treba generirati. Prema Learnu, 2 kandidata traju otprilike 5 do 10 minuta; zadana je vrijednost 5. |
+| `--target-model` | Druge implementacije koje će se pretraživati kao poslužiteljski model. Upotrijebite uz `--goal reduce_cost`. Odbacuje se model jednak trenutačnom modelu agenta. |
+| `--no-wait` | Šalje zahtjev i vraća ID operacije umjesto čekanja. |
 
-> `azd` U verziji 1.40.2 `azure.ai.agents` 1.3.1 **odbacuje se zastarjeli agent `eval.yaml`**. Ako se u vašim
-> starijim bilješkama spominje, stvorite evaluaciju pomoću `azd ai eval init` (pogledajte
+> `azd` U verziji 1.40.2, `azure.ai.agents` 1.3.1 **odbacuje zastarjelog agenta `eval.yaml`**. Ako vaše
+> starije bilješke spominju tu mogućnost, stvorite evaluaciju pomoću `azd ai eval init` (; pogledajte
 > [Stvaranje skupa podataka za evaluaciju i evaluatora](https://learn.microsoft.com/azure/foundry/agents/how-to/create-optimizer-dataset))
-> i proslijedite `--eval <name>`, ili upotrijebite `--config` s datotekom zahtjeva za optimizaciju.
+> te proslijedite `--eval <name>`, ili upotrijebite `--config` uz datoteku zahtjeva za optimizaciju.
 
 ### 3. korak. Pratite pokretanje
 
@@ -234,7 +234,7 @@ azd ai agent optimize status --watch
 azd ai agent optimize list
 ```
 
-Pokretanje s 2 kandidata i 8 zadataka traje približno 8 do 16 minuta. Za kandidata se može prikazati `-`
+Pokretanje za 2 kandidata i 8 zadataka traje otprilike 8 do 16 minuta. Kandidat može prikazati stanje `-`
 ako se pretraživanje zaustavi prije dovršetka provjere valjanosti; pokretanje će svejedno uspjeti.
 
 ### 4. korak. Pregledajte kandidata
@@ -243,7 +243,7 @@ ako se pretraživanje zaustavi prije dovršetka provjere valjanosti; pokretanje 
 azd ai agent optimize status <operation-id> --candidate <candidate-id> --output json
 ```
 
-### 5. korak. Primijenite pobjednika, pregledajte razlike i ponovno implementirajte
+### 5. korak. Primijenite najbolju konfiguraciju, pregledajte razlike i ponovno implementirajte
 
 ```bash
 azd ai agent optimize apply --candidate <candidate-id> --no-prompt
@@ -251,18 +251,18 @@ git diff --no-index .agent_configs/baseline .agent_configs/<candidate-id>
 azd deploy --no-prompt
 ```
 
-`apply` zapisuje kandidata u `.agent_configs/<candidate-id>/` i `azd deploy` implementira ga.
+`apply` zapisuje kandidata u `.agent_configs/<candidate-id>/` i `azd deploy` isporučuje ga.
 `azd ai agent optimize deploy --candidate <candidate-id>` stvara verziju izravno putem
-API-ja, bez izmjene vaših datoteka. Learn preporučuje `apply` pa zatim `deploy` za sve što nadilazi brzo
-testiranje jer se promjena tada može pregledati i nalazi se u sustavu kontrole izvornog koda.
+API-ja, bez izmjene vaših datoteka. Learn preporučuje `apply` pa zatim `deploy` za sve što nadilazi brzi
+test, jer se tako promjena može pregledati i nalazi se u kontroli izvornog koda.
 
 ```bash
 azd ai agent optimize deploy --candidate <candidate-id> --no-prompt
 ```
 
-### 6. korak. Usporedite osnovno stanje i optimiziranu verziju
+### 6. korak. Usporedite osnovnu i optimiziranu konfiguraciju
 
-Ponovno pozovite agenta s istim pitanjem i usporedite odgovor s onim iz 1. koraka.
+Ponovno pozovite istim pitanjem i usporedite rezultat s 1. korakom.
 
 ### 7. korak. Upravljajte pokretanjima
 
@@ -272,14 +272,14 @@ azd ai agent optimize download <operation-id> --candidate <candidate-id> --file 
 ```
 
 `cancel` radi samo dok je zadatak na čekanju ili u tijeku. `download` dohvaća datoteku koju kandidat
-navede (na primjer, izvješće o analizi traga); putanje preuzmite iz
+navodi (na primjer izvješće o analizi praćenja); putanje dohvatite iz
 `status <operation-id> --candidate <candidate-id> --output json`.
 
 ---
 
-## 4. Čitanje rezultata
+## 4. Pregled rezultata
 
-Stvarno pokretanje tijekom provjere (8 zadataka, 2 evaluatora, `--max-candidates 2`, oko 16 minuta):
+Stvarno pokretanje iz provjere valjanosti: (8 zadataka, 2 evaluatora, `--max-candidates 2`, otprilike 16 minuta):
 
 ```text
   Candidate               Score  Eval   Cost/task  Strategy
@@ -291,54 +291,54 @@ Stvarno pokretanje tijekom provjere (8 zadataka, 2 evaluatora, `--max-candidates
 
 Kako čitati rezultate:
 
-- Ocjena je složena vrijednost od 0,0 do 1,0. Learn smatra dobitke manje od 0,03 zanemarivima. Ovaj je dobitak
-  (+0.28) velik, ali odnosi se na **8 zadataka**, stoga ga smatrajte signalom, a ne dokazom.
-- **Trošak po zadatku** je važan. Pobjednik košta oko 2,7 puta više po zadatku od osnovne verzije.
-- **Pregledajte razlike prije implementacije.** Upute pobjedničkog kandidata narasle su s jednog retka na otprilike 66
-  te sadržavaju citirane nazive i odgovore preuzete iz skupa podataka. To je **pretjerano prilagođavanje skupu za testiranje**.
-  Ponovno testirajte primijenjenog agenta na zadacima koje optimizator nije vidio (datoteci za izdvojenu provjeru ili evaluaciji u lekciji 3
-  evaluaciji) prije nego što ga objavite.
-- Ako svaki kandidat postiže slabiji rezultat od osnovne verzije, nemojte ga implementirati. To je valjan rezultat.
-- Ako osnovna verzija već postiže 1,0, posao se zaustavlja ranije („svi kandidati već postižu
-  savršene rezultate”). Dva izvođenja provjere valjanosti to su pokazala: osnovna verzija koja već zadovoljava kriterije ocjenjivača
-  ne ostavlja optimizatoru ništa za poboljšati, pa otežajte skup podataka ili preskočite optimizaciju.
+- Rezultat je kompozitna vrijednost od 0,0 do 1,0. Learn smatra povećanja manja od 0,03 šumom. Ovo povećanje
+  (+0.28) je veliko, ali temelji se na **8 zadataka**, stoga ga smatrajte signalom, a ne dokazom.
+- **Trošak po zadatku** je važan. Pobjednik košta oko 2,7 puta više po zadatku od osnovne vrijednosti.
+- **Pregledajte razliku prije implementacije.** Upute pobjednika narasle su s jednog retka na oko 66
+  i citirane nazive i odgovore preuzete iz skupa podataka. To je **pretjerano prilagođavanje testnom skupu**.
+  Ponovno testirajte implementiranog agenta na zadacima koje optimizator nije vidio (izdvojenoj datoteci ili evaluaciji iz Lekcije 3
+  evaluaciji) prije nego što ga pustite u rad.
+- Ako svaki kandidat ima niži rezultat od osnovne vrijednosti, nemojte ga implementirati. To je valjan rezultat.
+- Kada osnovna vrijednost već ima rezultat 1,0, posao se rano zaustavlja („svi kandidati već postižu
+  savršene rezultate”). Dva pokretanja validacije to su pokazala: osnovna vrijednost koja već zadovoljava ocjenjivač
+  ne ostavlja optimizatoru ništa za poboljšati, stoga otežajte skup podataka ili preskočite optimizaciju.
 
-Praktični nalazi provjere valjanosti:
+Praktični nalazi iz validacije:
 
-- `builtin.task_adherence` samostalno je sažetoj osnovnoj verziji dodijelio 1,0 jer je agent slijedio vlastitu
-  uputu. Dodavanje `builtin.response_completeness` uz `ground_truth` po retku ono je što je
+- `builtin.task_adherence` samo po sebi postiglo je rezultat 1,0 za sažetu osnovnu vrijednost jer je agent slijedio svoju
+  vlastitu uputu. Dodavanje `builtin.response_completeness` uz `ground_truth` po retku ono je što je
   otkrilo slabost. Odaberite evaluatore koji mjere ono što želite poboljšati.
-- U preuzetim rezultatima po zadatku obrazloženja ocjenjivača nisu spominjala
+- U preuzetim rezultatima po zadatku obrazloženja ocjenjivača nisu navodila zadatak
   `criteria`, stoga se nemojte oslanjati samo na njih; upotrijebite `ground_truth` i evaluatore.
-- Kandidat koji je upotrebljavao samo alate u jednom je izvođenju postigao slabiji rezultat od osnovne verzije. Kandidati mogu biti lošiji.
-- `apply` zapisuje `.agent_configs/<candidate>/`, mapu sigurnosne kopije i postavlja `baseline_opt_<job>` ispod usluge
-  `OPTIMIZATION_CANDIDATE_ID` u `env` koju `azure.yaml`, a tako
+- Kandidat koji je koristio samo alate u jednom je pokretanju imao niži rezultat od osnovne vrijednosti. Kandidati mogu biti lošiji.
+- `apply` zapisuje `.agent_configs/<candidate>/`, mapu `baseline_opt_<job>` mapu sigurnosne kopije i postavlja
+  `OPTIMIZATION_CANDIDATE_ID` ispod usluge `env` u `azure.yaml`, čime
   `load_config()` odabire kandidata nakon `azd deploy <service-name>`.
-- Sučelje naredbenog retka prepisuje `metadata.yaml` pomoću ključa `tool_file` (u jednini).
-- `azd ai agent init` zapisao je krajnju točku vašeg projekta u `azure.yaml`; nemojte tu datoteku uključiti u sustav za kontrolu izvornog koda.
+- CLI ponovno zapisuje `metadata.yaml` pomoću ključa `tool_file` (jednina).
+- `azd ai agent init` zapisao je krajnju točku vašeg projekta u `azure.yaml`; nemojte tu datoteku staviti pod kontrolu izvornog koda.
 
 ---
 
 ## Čišćenje
 
-Izvođenja optimizatora ostavljaju resurse u vašem projektu. Izbrišite ih kad završite:
+Pokretanja optimizatora ostavljaju resurse u vašem projektu. Izbrišite ih kada završite:
 
 ```bash
 azd ai agent delete <service-name> --force --no-prompt
 ```
 
-Pokrenite ga iz mape projekta azd. `<service-name>` ključ je pod `services:` u `azure.yaml`,
-što se može razlikovati od krajnje točke implementiranog agenta `name:`. azd odbacuje naziv agenta koji nije ujedno naziv
-usluge. Zadržite `--force` nakon pozivanja agenta: bez toga usluga može odgovoriti s
-HTTP 409 jer sesije onemogućuju brisanje.
+Pokrenite ga iz mape projekta azd. `<service-name>` je ključ pod `services:` u `azure.yaml`,
+koji se može razlikovati od implementiranog agenta `name:`. azd odbacuje naziv agenta koji nije ujedno i naziv
+usluge. Zadržite `--force` nakon što je agent pozvan: bez njega usluga može odgovoriti s
+HTTP 409 jer sesije blokiraju brisanje.
 
-Agent nije jedino što se stvara. Svaki posao također registrira **evaluaciju**
+Agent nije jedino što se stvara. Svaki posao registrira i jednu **evaluaciju**
 (`agent_optimization_eval_...`), jedan `opt-inline-...` **skup podataka**, i jedan `eval-data-<timestamp>`
-skup podataka za svako izvođenje evaluacije. U provjeri valjanosti za ovu lekciju, tri su posla ostavila 3 evaluacije i
+skup podataka za svako izvođenje evaluacije. U validaciji ove lekcije tri su posla ostavila 3 evaluacije i
 43 skupa podataka (40 izvođenja evaluacije). Naredbe za evaluaciju dolaze iz `azure.ai.evaluations`
 proširenja, a naredbe za skupove podataka iz zasebnog `azure.ai.dataset` proširenja. Oba su
-**beta**, i `microsoft.foundry` paket ne uključuje nijedno. Instalirajte ih, a zatim izbrišite
-preostale resurse iz mape projekta azd:
+**Beta**, i `microsoft.foundry` paket ne uključuje nijedno. Instalirajte ih, a zatim izbrišite
+ostatke iz mape projekta azd:
 
 ```bash
 azd extension install azure.ai.evaluations --version 1.0.0-beta.2
@@ -350,9 +350,9 @@ azd ai dataset delete <name> --version <v> --force --no-prompt
 ```
 
 Brisanjem evaluacije uklanjaju se njezina izvođenja, ali ne i skupovi podataka, stoga izbrišite oboje. Prefiks `eval-data-`
-upotrebljava se i za skupove podataka koje ostavljaju drugi `azd ai eval` tijekovi rada, primjerice u
-[Lekcija 13](../lesson-13-agent-cicd/README.md), stoga otvorite skup podataka i provjerite njegove retke i vrijeme izrade
-prije nego što izbrišete prema prefiksu. U verziji 1.3.1 nema `optimize delete` naredbe, pa poslovi ostaju u
+upotrebljavaju i za skupove podataka koje ostavljaju drugi `azd ai eval` tijekovi rada, na primjer u
+[Lekciji 13](../lesson-13-agent-cicd/README.md), stoga otvorite skup podataka i provjerite njegove retke i vrijeme stvaranja
+prije brisanja prema prefiksu. U verziji 1.3.1 nema naredbe `optimize delete` , pa poslovi ostaju u
 `optimize list` povijesti.
 
 ---
@@ -361,11 +361,11 @@ prije nego što izbrišete prema prefiksu. U verziji 1.3.1 nema `optimize delete
 
 | Simptom | Vjerojatan uzrok | Rješenje |
 | --- | --- | --- |
-| `optimize` vraća HTTP 400 | Pretplata nije dopuštena za pretpregled | Zatražite pristup od Microsoftova kontakta (Saznajte). |
-| `legacy optimization/eval configuration is not supported` | Zastarjeli agent `eval.yaml` ili `--config` datoteka s ključem najviše razine `agent` ključ | Upotrijebite zastavice, `--eval`ili aktualnu datoteku zahtjeva za optimizaciju. |
-| `a dataset is required` / `at least one evaluator is required` | Nedostaje `--dataset` ili `--evaluator` | Proslijedite oboje. |
-| `optimization_model ... required` | Nema `--optimize-model` | Proslijedite implementirani `gpt-5.1` model. |
-| Konfiguracija nije pronađena pri pokretanju | `.agent_configs/baseline` nije implementiran | Držite mapu pokraj `main.py` i izvan `.agentignore`. |
+| `optimize` vraća HTTP 400 | Pretplata nema dopuštenje za pretpregled | Zatražite pristup od svojeg kontakta u Microsoftu (Learn). |
+| `legacy optimization/eval configuration is not supported` | Zastarjeli agent `eval.yaml` ili `--config` datoteka s ključem najviše razine `agent` ključem | Upotrijebite zastavice, `--eval`ili aktualnu datoteku zahtjeva za optimizaciju. |
+| `a dataset is required` / `at least one evaluator is required` | Nedostaje `--dataset` ili `--evaluator` | Navedite oboje. |
+| `optimization_model ... required` | Nema `--optimize-model` | Navedite implementirani `gpt-5.1` model. |
+| Konfiguracija nije pronađena pri pokretanju | `.agent_configs/baseline` nije implementirano | Držite mapu pokraj `main.py` i izvan `.agentignore`. |
 | Posao je zapeo | Problem s uslugom | `azd ai agent optimize cancel <operation-id>` i pokušajte ponovno. |
 | HTTP 429 | Zajednička kvota modela | Pričekajte i pokušajte ponovno; upotrijebite manje redaka i kandidata. |
 
@@ -374,16 +374,16 @@ prije nego što izbrišete prema prefiksu. U verziji 1.3.1 nema `optimize delete
 ## Izvori
 
 - [Što je optimizator agenta?](https://learn.microsoft.com/azure/foundry/agents/concepts/agent-optimizer-overview)
-- [Pripremite agenta za optimizator](https://learn.microsoft.com/azure/foundry/agents/how-to/make-agent-optimizer-ready)
+- [Pripremite agenta za optimizaciju](https://learn.microsoft.com/azure/foundry/agents/how-to/make-agent-optimizer-ready)
 - [Optimizirajte upute, vještine, alate i modele agenta](https://learn.microsoft.com/azure/foundry/agents/how-to/optimize-agent-targets)
-- [Izradite skup podataka za evaluaciju i evaluatore](https://learn.microsoft.com/azure/foundry/agents/how-to/create-optimizer-dataset)
-- [Trošak optimizatora agenta i upotreba tokena](https://learn.microsoft.com/azure/foundry/agents/concepts/agent-optimizer-costs)
-- [Kratki vodič: optimizacija hostanog agenta](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-optimize-hosted-agent)
+- [Stvorite skup podataka za evaluaciju i evaluatore](https://learn.microsoft.com/azure/foundry/agents/how-to/create-optimizer-dataset)
+- [Troškovi optimizatora agenta i potrošnja tokena](https://learn.microsoft.com/azure/foundry/agents/concepts/agent-optimizer-costs)
+- [Brzi početak: optimizirajte hostanog agenta](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-optimize-hosted-agent)
 
 ## Sljedeći koraci
 
-- Natrag na [Lekcija 3: Evaluacije agenata](../lesson-3-agent-evals/README.md) kako biste izradili snažnije evaluatore.
-- Prijeđite na [Lekcija 12: Nadzor u produkciji](../lesson-12-production-monitoring/README.md) kako biste pratili optimiziranog agenta u produkciji.
+- Povratak na [Lekcija 3: Evaluacije agenata](../lesson-3-agent-evals/README.md) za izradu boljih evaluatora.
+- Nastavite na [Lekcija 12: Praćenje u produkciji](../lesson-12-production-monitoring/README.md) za praćenje optimiziranog agenta u produkciji.
 
 ---
 

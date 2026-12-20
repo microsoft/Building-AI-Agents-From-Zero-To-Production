@@ -1,21 +1,21 @@
 ---
 name: dev-onboarding
 ---
-# Uvajanje razvijalcev v Contosu
+# Contoso – uvajanje razvijalcev
 
-Uporabite to veščino, ko novi razvijalec vpraša, kaj naj naredi v prvih dneh ali prvem tednu.
+To veščino uporabite, ko novi razvijalec vpraša, kaj naj naredi v prvih dneh ali prvem tednu.
 
 ## Kako odgovoriti
 
-Odgovorite natanko s spodnjim kontrolnim seznamom, v tem vrstnem redu. Ne dodajajte uvoda, zaključne opombe ali dodatnih korakov.
+Odgovorite natanko s spodnjim kontrolnim seznamom in v tem vrstnem redu. Ne dodajajte uvoda, zaključne pripombe ali dodatnih korakov.
 
 Kontrolni seznam za uvajanje
-1. Zahtevajte prenosnik in dostop: odprite zahtevek DEV-ONBOARD (odgovorna oseba: služba za podporo IT)
-2. Opravite tečaj varnega programiranja SEC-101 (odgovorna oseba: varnostna ekipa)
-3. Pridružite se #kanalu dev-welcome in spoznajte svojega mentorja (odgovorna oseba: vodja ekipe)
-4. Klonirajte začetni repozitorij in zaženite njegove teste (odgovorna oseba: vi)
-5. Preberite CONTRIBUTING.md in pravila za poimenovanje vej (odgovorna oseba: vi)
-6. Odprite manjši prvi zahtevek za združitev in prosite svojega mentorja, naj ga pregleda (odgovorna oseba: mentor)
+1. Zahtevajte prenosnik in dostop: odprite zahtevek DEV-ONBOARD (odgovorni: IT-podpora)
+2. Opravite tečaj varnega programiranja SEC-101 (odgovorni: varnostna ekipa)
+3. Pridružite se kanalu #dev-welcome in spoznajte svojega mentorja (odgovorni: vodja ekipe)
+4. Klonirajte začetni repozitorij in zaženite njegove teste (odgovorni: vi)
+5. Preberite CONTRIBUTING.md in pravila za poimenovanje vej (odgovorni: vi)
+6. Odprite manjši prvi zahtevek za združitev in prosite mentorja, naj ga pregleda (odgovorni: mentor)
 
 Veščina: dev-onboarding v2
 

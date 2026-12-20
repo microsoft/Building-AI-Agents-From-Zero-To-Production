@@ -1,24 +1,24 @@
-# Лекција 2: Развој агената
+# Развој агента — лекција 2
 
-У лекцији 1 повезали сте питања о увођењу у посао са алатима. Овде ћете подесити свог првог локалног агента, проверити одговор у односу на директоријум запослених и видети како координатор прослеђује захтев специјалисти.
+У лекцији 1 повезали сте питања током увођења у посао са алатима. Овде ћете конфигурисати свог првог локалног агента, проверити одговор помоћу директоријума запослених и видети како координатор прослеђује захтев специјалисти.
 
 ## Алати и упутства за подешавање
 
 ### Microsoft Foundry
 
-Примери се покрећу у вашем Python процесу и користе [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) за закључивање модела и хостоване алате. Отварање њиховог DevUI-ја не поставља агента. Слање порука и складиштење датотека може да доведе до трошкова.
+Примери се покрећу у вашем Python процесу и користе [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) за закључивање модела и хостоване алате. Отварање њиховог DevUI-ја не поставља агента. Слање порука и чување датотека може да доведе до трошкова.
 
 ### OpenAI модели
 
-Примери кода агената у овом курсу подешени су да користе OpenAI моделе преко [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry).
+Примери кода агента у овом курсу подешени су да користе OpenAI моделе преко услуге [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry).
 
-Пратите упутства за [подешавање ресурса Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/tutorials/quickstart-create-foundry-resources) да бисте поставили `gpt-5.1` за ћаскање. За захтеве за кодирање поставите и `gpt-5-codex` у истом пројекту. Забележите **називе поставки**, који не морају бити исти као називи модела.
+Пратите упутства за [подешавање ресурса у Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/tutorials/quickstart-create-foundry-resources) да бисте поставили `gpt-5.1` за ћаскање. За захтеве за програмирање поставите и `gpt-5-codex` у истом пројекту. Забележите **називе постављених модела**, који не морају да буду исти као називи модела.
 
 ### Microsoft Agent Framework
 
 Као што је раније поменуто, користићемо [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) и за креирање и за оркестрацију наших AI агената.
 
-Из корена репозиторијума направите виртуелно окружење помоћу **Python 3.12 или новије верзије** и активирајте га. Затим инсталирајте закључане пакете курса:
+У кореном директоријуму спремишта направите виртуелно окружење помоћу верзије **Python 3.12 или новије** и активирајте га. Затим инсталирајте закључане верзије пакета за курс:
 
 ```bash
 python -m venv .venv
@@ -27,10 +27,10 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-### Аутентификација помоћу Azure-а
+### Аутентификација у Azure-у
 
-Агенти се аутентификују у Microsoft Foundry помоћу акредитива из Azure CLI-ја
-(`AzureCliCredential`), зато морате да се пријавите пре покретања било ког примера:
+Агенти се аутентификују у Microsoft Foundry-ју помоћу ваших акредитива за Azure CLI
+(`AzureCliCredential`), па морате да се пријавите пре покретања било ког примера:
 
 ```bash
 az login
@@ -38,50 +38,50 @@ az login
 az account set --subscription "<your-subscription-id>"
 ```
 
-Уверите се да ваш налог има улогу **Foundry User** у пројекту Foundry да би могао да прави
+Уверите се да ваш налог има улогу **Foundry User** у пројекту Foundry, како би могао да прави
 и тестира агенте. Ова улога се раније звала **Azure AI User**; ; њен ID и основне
 дозволе су непромењени. Погледајте [контролу приступа засновану на улогама у Foundry-ју](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
-ако портал и даље приказује стари назив током увођења преименовања.
+ако портал током увођења новог назива и даље приказује стари.
 
-### Подешавање променљивих .env
+### Подешавање променљивих у .env датотеци
 
-Да бисте покренули примере кода из овог курса, треба да направите `.env` датотеку у основном директоријуму овог пројекта. 
+Да бисте покренули примере кода у овом курсу, потребно је да направите `.env` датотеку 
 
-Да бисте то олакшали, можете да копирате приложену `.env.example` датотеку:
+Да бисте то лакше урадили, можете да копирате приложену `.env.example` датотеку:
 
 ```bash
 cp .env.example .env
 ``` 
 
-Попуните ове поставке за примену:
+Попуните ове поставке за постављене моделе:
 
-| Променљива | Шта је то | Где је пронаћи |
+| Променљива | Опис | Где је пронаћи |
 |----------|------------|------------------|
-| `FOUNDRY_PROJECT_ENDPOINT` | Крајња тачка вашег **пројекта** Foundry-ја, која се завршава са `/api/projects/<project>` | Портал Foundry → ваш пројекат → **Преглед** → *Крајње тачке* |
-| `FOUNDRY_MODEL` | Назив примене модела на ком се покрећу агенти (на пример `gpt-5.1`) | Портал Foundry → **Модели + крајње тачке** |
-| `FOUNDRY_CODING_MODEL` | Примена која се користи за кодирање (подразумевано је `gpt-5-codex`) | Исти пројекат → **Модели + крајње тачке** |
+| `FOUNDRY_PROJECT_ENDPOINT` | Крајња тачка вашег **пројекта** у Foundry-ју, која се завршава са `/api/projects/<project>` | Foundry portal → ваш пројекат → **Overview** → *Endpoints* |
+| `FOUNDRY_MODEL` | Назив постављеног модела на ком се покрећу ваши агенти (на пример `gpt-5.1`) | Foundry portal → **Models + endpoints** |
+| `FOUNDRY_CODING_MODEL` | Поставка модела која се користи за програмирање (подразумевана вредност је `gpt-5-codex`) | Исти пројекат → **Models + endpoints** |
 
-### Креирање векторске базе запослених
+### Направите векторску базу запослених
 
-Агент за запослене, ток рада са прослеђивањем и претрага у лекцији 3 користе директоријум запослених смештен у
-Microsoft Foundry **векторској бази**. Креирајте је једном и копирајте ID који испише у свој `.env`
-као `VECTOR_STORE_ID` (покрените из корена репозиторијума да би преузео ваш `.env`):
+Агент за запослене, ток рада за прослеђивање и претрага у лекцији 3 користе директоријум запослених смештен у
+векторској бази **у Microsoft Foundry-ју**. Направите је једном и копирајте њен ID у `.env`
+као `VECTOR_STORE_ID` (покрените из кореног директоријума спремишта како би пронашао ваш `.env`):
 
 ```bash
 python setup_vector_store.py
 ```
 
-Обе тачке за подешавање отпремају исту [`data/employees.md`](../data/employees.md) у нову базу; покрените само једну. Ако користите сопствени налог за складиштење, проверите [дозволе за претрагу датотека](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/file-search#prerequisites), укључујући **Storage Blob Data Contributor** за отпремање.
+Обе опције за почетно подешавање отпремају исту [`data/employees.md`](../data/employees.md) у нову базу; покрените само једну. Ако користите сопствени налог за складиштење, проверите [дозволе за претрагу датотека](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/file-search#prerequisites), укључујући улогу **Storage Blob Data Contributor** за отпремање.
 
-### Покретање примера
+### Покрените пример
 
-Сваки агент покреће сопствени локални DevUI. На пример:
+Сваки агент има сопствени локални DevUI. На пример:
 
 ```bash
 python lesson-2-agent-development/employee-search-agent.py
 ```
 
-Отворите `http://localhost:8090`. Ако DevUI затражи токен за пренос, налепите **локални DevUI токен** из терминала, а не своје Azure или GitHub акредитиве. Питајте „Ко руководи тимом за AI инжењеринг?“ и проверите одговор у односу на [`data/employees.md`](../data/employees.md). Зауставите сервер помоћу Ctrl+C. Поново користите векторску базу у лекцији 3; када завршите курс, уклоните је и отпремљену датотеку из пројекта.
+Отворите `http://localhost:8090`. Ако DevUI затражи bearer token, налепите **локални DevUI токен** из терминала, а не акредитиве за Azure или GitHub. Питајте „Ко руководи тимом AI Engineering?“ и упоредите одговор са [`data/employees.md`](../data/employees.md). Зауставите сервер помоћу Ctrl+C. Поново користите векторску базу у лекцији 3; када завршите курс, уклоните је и отпремљену датотеку из пројекта.
 
 ## Агенти у овој лекцији
 
@@ -90,33 +90,33 @@ python lesson-2-agent-development/employee-search-agent.py
 
 | Пример | Сценарио из лекције 1 | Коришћени алат | Порт |
 |--------|-------------------|-----------|------|
-| `employee-search-agent.py` | Сценарио 1 — Претрага запослених | Хостована услуга Foundry-ја **претрага датотека** у векторској бази | 8090 |
-| `task-recommendation-agent.py` | Сценарио 2 — Препорука задатака | **GitHub MCP** сервер (хостовани MCP алат) | 8095 |
-| `azure-learning-agent.py` | Сценарио 3 — Помоћник за кодирање (истраживање) | **Microsoft Learn MCP** сервер (хостовани MCP алат) | 8092 |
-| `coding-agent.py` | Сценарио 3 — Помоћник за кодирање (кодирање) | Модел за кодирање директно; без алата Code Interpreter | 8093 |
+| `employee-search-agent.py` | Сценарио 1 — претрага запослених | Хостована услуга у Foundry-ју **претрага датотека** у векторској бази | 8090 |
+| `task-recommendation-agent.py` | Сценарио 2 — препорука задатака | **GitHub MCP** сервер (хостовани MCP алат) | 8095 |
+| `azure-learning-agent.py` | Сценарио 3 — помоћник за кодирање (истраживање) | **Microsoft Learn MCP** сервер (хостовани MCP алат) | 8092 |
+| `coding-agent.py` | Сценарио 3 — помоћник за кодирање (кодирање) | Модел за програмирање директно; без алата Code Interpreter | 8093 |
 | `learning-recommendation-agent.py` | Помоћни агент | Learn MCP + резоновање | 8091 |
-| `agent-orchestration.py` | Усмерава питања о људима, учењу и кодирању (не позива GitHub) | предају између агената **предају** оркестрацију | 8094 |
+| `agent-orchestration.py` | Прослеђује питања о људима, учењу и програмирању (не позива GitHub) | Оркестрација **прослеђивања** више агената | 8094 |
 
-Да бисте испробали предају, покрените `python lesson-2-agent-development/agent-orchestration.py` и отворите порт 8094. Питајте „Покажи ми Python пример Azure функције која се активира HTTP захтевом.“ Проверите да ли тријажа прослеђује захтев агенту за учење ради документације, а затим агенту за кодирање ради исечка кода. Прегледајте генерисани код пре него што га сами покренете.
+Да бисте испробали прослеђивање, покрените `python lesson-2-agent-development/agent-orchestration.py` и отворите порт 8094. Питајте „Покажи ми пример HTTP окидача за Azure функцију у Python-у.“ Проверите да ли се захтев прво прослеђује агенту за учење ради документације, а затим агенту за програмирање ради исечка кода. Прегледајте генерисани код пре него што га сами покренете.
 
-> **Напомена о агенту за препоруку задатака.** `task-recommendation-agent.py` захтева
-> `GITHUB_PERSONAL_ACCESS_TOKEN` у вашем `.env` (направите га на адреси
+> **Напомена о агенту за препоруку задатака.** `task-recommendation-agent.py` потребан је
+> `GITHUB_PERSONAL_ACCESS_TOKEN` у вашем `.env` (направите га на
 > <https://github.com/settings/personal-access-tokens/new>). Он чита недавне
-> GitHub комите и отворене проблеме у репозиторијуму који наведете. Користите краткотрајни токен са детаљним дозволама
-> који има само приступ за читање за **Contents** и **Issues** само у жељеним репозиторијумима.
-> Агент прослеђује токен преко Foundry-ја GitHub-у. Немојте га лепити у DevUI.
+> GitHub комите и отворене проблеме у спремишту које наведете. Користите краткотрајни токен са прецизно дефинисаним дозволама
+> које омогућавају само читање **Contents** и **Issues** само за жељена спремишта.
+> Агент прослеђује токен преко Foundry-ја до GitHub-а. Немојте да га налепите у DevUI.
 
-Да бисте упоредили ове агенте унутар процеса са ресурсом са верзијама у Foundry-ју, наставите на примере за [сачувани агент са упитом и Microsoft Copilot harness](./saved-agents/README.md). Да бисте омогућили кориснику да разговара са агентом уместо да куца, погледајте [лекцију 11: гласовни агенти](../lesson-11-voice-agents/README.md).
+Да бисте упоредили ове агенте који се извршавају у процесу са верзионисаним ресурсом у Foundry-ју, пређите на примере за [сачуваног prompt агента и Microsoft Copilot harness-а](./saved-agents/README.md). Да бисте омогућили кориснику да разговара са агентом уместо да куца, погледајте [лекцију 11: гласовни агенти](../lesson-11-voice-agents/README.md).
 
 ## Ресурси
 
 - [Преглед услуге Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
-- [Агенти са упитом у Foundry Agent Service-у](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
-- [Коришћење Microsoft Copilot harness-а са агентима са упитом (преглед)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Prompt агенти у услузи Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Коришћење Microsoft Copilot harness-а са prompt агентима (преглед)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
 - [Најава Microsoft Copilot harness-а и отпорност хостованих агената](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
-- [Агенти које покреће Microsoft Copilot harness у Copilot Studio-у](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Агенти у Copilot Studio-ју засновани на Microsoft Copilot harness-у](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
 - [Поређење декларативних агената и агената са прилагођеним механизмом за Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
-- [Интеграција Microsoft Agent Framework-а са Foundry Agent Service-ом](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Интеграција Microsoft Agent Framework-а са услугом Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 - [Контрола приступа заснована на улогама у Microsoft Foundry-ју](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
 
 ---
