@@ -1,19 +1,19 @@
 # Destek
 
-## Sorunları nasıl bildirebilir ve yardım alabilirsiniz  
+## Sorunlar nasıl bildirilir ve nasıl yardım alınır
 
-Bu proje, hataları ve özellik isteklerini takip etmek için GitHub Issues'ı kullanır. Yeni sorun bildirimleri oluşturmadan önce mevcut
-yinelenenleri önlemek için sorunları arayın. Yeni sorun bildirimleri için hatanızı veya
-özellik isteğinizi yeni bir sorun olarak bildirin.
+Bu proje, hataları ve özellik isteklerini takip etmek için GitHub Issues'ı kullanır. Yinelenen kayıtları önlemek için yeni sorun bildirimleri oluşturmadan önce mevcut
+sorunları arayın. Yeni sorun bildirimleri için hata bildiriminizi veya
+özellik isteğinizi yeni bir Issue olarak oluşturun.
 
-Öğrenmeyle ilgili sorular için bkz. [Yardım Alma](./README.md#getting-help).
-Bir örnek hatasını bildirirken dersin, komutun, paket sürümlerinin ve sansürlenmiş
-hata mesajını. Paylaşmayın `.env` dosyaları, belirteçleri veya kimlik bilgilerini. Güvenlik sorunlarını bildirmek için
-şu [güvenlik politikasını kullanarak](./SECURITY.md), herkese açık bir sorun olarak değil.
+Öğrenmeyle ilgili sorular için [Yardım Alma](./README.md#getting-help).
+Bir örnek başarısızlığını bildirirken dersin, komutun, paket sürümlerinin ve sansürlenmiş
+hata mesajını ekleyin. ... paylaşmayın `.env` dosyaları, belirteçleri veya kimlik bilgilerini. Güvenlik sorunlarını bildirmek için
+ilgili [güvenlik politikasını kullanın](./SECURITY.md), herkese açık bir sorun olarak değil.
 
-## Microsoft Destek Politikası  
+## Microsoft Destek İlkesi
 
-Bu ders için destek, yukarıda listelenen kaynaklarla sınırlıdır.
+Bu kurs için destek, yukarıda listelenen kaynaklarla sınırlıdır.
 
 ---
 

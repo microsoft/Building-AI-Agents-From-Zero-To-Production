@@ -1,39 +1,39 @@
-# Ders 12: Üretimdeki aracıları izleme (izleme, KQL, sürekli değerlendirme)
+# Ders 12: Aracıları üretimde izleme (izleme, KQL, sürekli değerlendirme)
 
-> **Durum:** 10 Aralık 2026'da kontrol edildi. Sunucu tarafı izleme genel kullanıma açıktır; istemci tarafı
-> izleme, sürekli değerlendirme ve Evaluation Alerts **(önizleme)**. çalıştırılan adımlar
+> **Durum:** 10 Aralık 2026'da kontrol edildi. Sunucu tarafı izleme genel kullanıma sunuldu; istemci tarafı
+> izleme, sürekli değerlendirme ve Değerlendirme Uyarıları **(önizleme)**. Gerçekleştirilen adımlar
 > canlı bir Microsoft Foundry projesinde **Doğrulananlar**.
 
 [Ders 3](../lesson-3-agent-evals/README.md) bir aracıyı kullanıma sunmadan önce değerlendirmeyi ve
-gözlemlenebilirliği tanıtmıştı. Bu ders **kullanıma sunulduktan sonrasıyla**: gerçek kullanıcıların neler
-deneyimlediğini, ne kadar hızlı ve maliyetli olduğunu ve kalite düşüşü olup olmadığını günlükleri elle okumadan öğrenmekle ilgilidir.
+gözlemlenebilirliği tanıttı. Bu ders **kullanıma sunulduktan sonrasını**: gerçek kullanıcıların neler
+deneyimlediğini, bunun ne kadar hızlı ve maliyetli olduğunu ve günlükleri elle okumadan kalitenin düşüp düşmediğini öğrenmenizi sağlar.
 
 ## Öğrenecekleriniz
 
-- Çalışma alanı tabanlı bir **Application Insights** kaynağını Foundry projesine bağlayarak her aracı çalıştırmasının izler oluşturmasını sağlama.
-- Kendi kodunuzun ve aracı çalıştırmasının aynı izleme kimliğini paylaşması için **istemci tarafı izlemeyi** (önizleme) ekleme.
-- Telemetriyi şu araçla sorgulama: **KQL**: son çalıştırmalar, gecikme yüzdelikleri, hata oranı, belirteç kullanımı ve maliyet.
-- Bir **sürekli değerlendirme kuralı** (önizleme) ekleyerek canlı yanıtların bir örneğini otomatik olarak puanlama ve ardından puanları inceleme.
-- Nelerin `azd ai agent monitor` yaptığını (yalnızca barındırılan aracılar için) ve uyarıların nasıl devreye girdiğini öğrenme.
+- Çalışma alanı tabanlı bir **Application Insights** kaynağını Foundry projesine bağlayarak her aracı çalıştırmasının iz oluşturmasını sağlayın.
+- İstemci tarafı **izlemeyi** (önizleme) ekleyerek kendi kodunuzla aracı çalıştırmasının aynı izleme kimliğini paylaşmasını sağlayın.
+- Telemetriyi şu araçla sorgulayın: **KQL**: son çalıştırmalar, gecikme yüzdelikleri, hata oranı, belirteç kullanımı ve maliyet.
+- Bir **sürekli değerlendirme kuralı** (önizleme) ekleyerek canlı yanıtların bir örneğinin otomatik olarak puanlanmasını sağlayın ve ardından puanları inceleyin.
+- Nelerin `azd ai agent monitor` yaptığını (yalnızca barındırılan aracılar için) ve uyarıların nerede devreye girdiğini öğrenin.
 
-## Ön koşullar
+## Önkoşullar
 
-- 1-3. dersleri tamamlamış olmak; bir `gpt-5.1` dağıtımı olan bir Microsoft Foundry projesi; `az login` tamamlandı.
-- Python 3.12+ ve `pip install -r requirements.txt` depo kökünde bulunması; ayrıca
+- 1-3. dersler tamamlandı; Microsoft Foundry projesinde bir `gpt-5.1` dağıtım; `az login` tamamlandı.
+- Python 3.12+ ve `pip install -r requirements.txt` depo kökünde; ayrıca
   `pip install -r lesson-12-production-monitoring/requirements.txt`.
-- Application Insights kaynağı ve Log Analytics çalışma alanı oluşturma izinleri, **Log Analytics Reader**
+- Application Insights kaynağı ve Log Analytics çalışma alanı oluşturma yetkisi, **Log Analytics Reader**
   sorgu çalıştırmak için bu kaynaklarda ve **Foundry User** projenin yönetilen kimliği için (değerlendirme kurallarının gerektirdiği).
 - `cp lesson-12-production-monitoring/.env.example lesson-12-production-monitoring/.env` ve yer tutucuları doldurun.
 
 ## 1. Application Insights'ı projeye bağlama
 
-Bir Log Analytics çalışma alanı ve çalışma alanı tabanlı bir Application Insights kaynağı oluşturup bağlayın:
-Foundry portalında şunu seçin: **İşlet > Yönetici** (veya **Oluştur > Aracılar > İzler**) ve **Bağla** bir
-Application Insights kaynağı. Ardından istemler ve barındırılan aracılar için sunucu tarafı izler otomatik olarak akmaya başlar;
+Bir Log Analytics çalışma alanı ve çalışma alanı tabanlı bir Application Insights kaynağı oluşturun, ardından bunları bağlayın:
+Foundry portalında şunları seçin: **İşlet > Yönetim** (veya **Oluştur > Aracılar > İzler**) ve **Bağlan** bir
+Application Insights kaynağı. İstemler ve barındırılan aracılar için sunucu tarafı izleri otomatik olarak buraya akar;
 kod eklemeniz gerekmez.
 
-Portal bunu tek tıklamayla yapar. Betikle yapmak için kaynakları `az`ile oluşturun, ardından bir proje
-bağlantısı ekleyin; kategori `AppInsights` (bağlantı ARM'de projenin alt öğesidir):
+Portal bunu tek tıklamayla yapar. Komut dosyası kullanmak için kaynakları şu araçla oluşturun: `az`, ardından bir proje
+kategorisinde bağlantı ekleyin `AppInsights` (bağlantı, ARM'de projenin alt öğesidir):
 
 ```powershell
 az monitor log-analytics workspace create -g <rg> -n <workspace>
@@ -47,11 +47,11 @@ az monitor app-insights component create -g <rg> -a <app-insights> -l <region> -
 az monitor app-insights component show -g <rg> -a <app-insights> --query connectionString -o tsv
 ```
 
-Bağlantı dizesini `.env` içine `APPLICATIONINSIGHTS_CONNECTION_STRING` olarak, bileşenin ARM kimliğini ise
-`APPINSIGHTS_RESOURCE_ID`olarak girin. App Insights kaynağı oluşturulduğunda kaynak grubunuzda bir *Failure Anomalies* akıllı algılayıcı
-uyarı kuralı da oluşturulur; bunu [Temizleme](#clean-up).
+Bağlantı dizesini şuraya koyun: `.env` olarak `APPLICATIONINSIGHTS_CONNECTION_STRING` ve bileşenin ARM kimliğini şuraya koyun:
+`APPINSIGHTS_RESOURCE_ID`. App Insights kaynağının oluşturulması, kaynak grubunuzda bir *Hata Anormallikleri* akıllı algılayıcı
+uyarı kuralı da oluşturur; bunu şu bölümde temizlemeyi unutmayın: [Temizleme](#clean-up).
 
-## 2. Aracıyı oluşturma ve izler gönderme
+## 2. Aracıyı oluşturma ve izleri gönderme
 
 ```powershell
 python lesson-12-production-monitoring/demo_agent.py create
@@ -64,17 +64,17 @@ python lesson-12-production-monitoring/enable_tracing.py
 ```
 
 `enable_tracing.py` (istemci tarafı izleme, **önizleme**) Azure Monitor dışa aktarıcısını yapılandırır,
-soru sorar, proje Responses uç noktası üzerinden yanıtları alır ve bir **İzleme Kimliği**. yazdırır. İstekler
-uç noktası üzerinden, bir `agent_reference`ile gönderilmelidir; aksi takdirde sürekli değerlendirme bunları göremez.
-İstemler ve yanıtlar **kaydedilmez** iletmediğiniz sürece `--record-content`; bunu yalnızca geliştirme sırasında kullanın.
-`--entra-auth` bağlantı dizesi anahtarı yerine Entra kimliğinizle dışa aktarır (canlı ortamda doğrulanmadı).
+soruya proje Responses uç noktası üzerinden yanıt ister ve bir **İzleme Kimliği**. yazdırır. İstekler
+uç noktası üzerinden gönderilmelidir; aksi takdirde sürekli değerlendirme bunları göremez. `agent_reference`ile birlikte
+İstemler ve yanıtlar **değil** aktarıcı seçeneğini iletmediğiniz sürece kaydedilmez; bunu yalnızca geliştirme sırasında kullanın. `--record-content`bağlantı dizesi anahtarı yerine Entra kimliğinizle dışa aktarır
+`--entra-auth` canlı olarak doğrulanmadı (Telemetrinin Application Insights'ta görünmesi birkaç dakika sürebilir. Bir kez bekleyin, ardından sorgulayın. Application Insights'ı).
 
-Telemetrinin Application Insights'ta görünmesi birkaç dakika sürebilir. Bir kez bekleyip ardından sorgulayın. Application Insights'ı
 bağladıktan hemen sonra hizmetin sunucu tarafı aralıklarını buraya yönlendirmeye başlaması birkaç dakika sürebilir:
-canlı kontrolde, bağlantıdan hemen sonra gönderilen ilk üç çalıştırma yalnızca istemci tarafı aralıklarını oluşturdu; daha sonra gönderilen
-çalıştırmalar ise her ikisini de oluşturdu. Sunucu tarafı aralıkları eksikse kısa bir süre bekleyip birkaç soru daha gönderin.
+canlı kontrolde, bağlantıdan hemen sonra gönderilen ilk üç çalıştırmada yalnızca istemci tarafı aralıkları vardı ve
+daha sonra gönderilen çalıştırmalarda her iki tür de vardı. Sunucu tarafı aralıkları eksikse kısa bir süre bekledikten sonra daha fazla soru gönderin.
+3. Telemetriyi KQL ile sorgulama
 
-## 3. Telemetriyi KQL ile sorgulama
+## Yukarıdaki fiyatlar yer tutucudur; Foundry fiyatlandırma sayfasındaki güncel değerleri kullanın.
 
 ```powershell
 python lesson-12-production-monitoring/query_traces.py runs --limit 10
@@ -94,29 +94,29 @@ python lesson-12-production-monitoring/query_traces.py tokens --hours 168 --inpu
 python lesson-12-production-monitoring/query_traces.py volume --hours 168
 ```
 
-Yukarıdaki fiyatlar yer tutucudur; Foundry fiyatlandırma sayfasındaki güncel değerleri kullanın.
-Aracı aralıkları şu tabloya yazılır: `dependencies` sorgularda kullanılan ve canlı çalıştırmada gözlemlenen alanlar:
+Aracı aralıkları şu tabloya kaydedilir:
+tablo. Sorguların kullandığı ve canlı çalıştırmada gözlemlenen alanlar: `dependencies` Alan:
 
-| Şuradaki alan: `customDimensions` | Anlamı |
+| Anlamı `customDimensions` | Hangi aracının ve sürümünün aralığı oluşturduğu |
 |---|---|
 | `gen_ai.operation.name` | `invoke_agent`, `chat`, `execute_tool`, `create_conversation` |
-| `gen_ai.agent.name`, `gen_ai.agent.version` | Aralığı hangi aracının ve hangi sürümün oluşturduğu |
-| `gen_ai.request.model`, `gen_ai.response.model` | İstenen ve yanıtı oluşturan model (yanıtta bir tarih son eki bulunur) |
-| `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` | Şu öğede model çağrısı başına belirteç sayısı: `chat` aralıklar |
-| `gen_ai.conversation.id`, `gen_ai.response.id` | Bir izlemeyi konuşma veya yanıtla ilişkilendirme |
+| `gen_ai.agent.name`, `gen_ai.agent.version` | İstenen model ve yanıt veren model |
+| `gen_ai.request.model`, `gen_ai.response.model` | yanıt bir tarih son eki içeriyor (Her model çağrısındaki belirteçler, şu türdeki) |
+| `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` | aralıklar `chat` Bir izlemeyi konuşmaya veya yanıta bağlama |
+| `gen_ai.conversation.id`, `gen_ai.response.id` | İnsanları şaşırtan iki şey: |
 
-Şaşırtıcı gelebilecek iki nokta:
+Her çalıştırma iki kez görünür
 
-- **Her çalıştırma iki kez görünür..** Hizmet şu öğeyi oluşturur: `invoke_agent <name>:<version>` ve istemci tarafı izleme açıkken
-  sizin işleminiz şu öğeyi oluşturur: `invoke_agent <name>`. Hizmet aralığında `gen_ai.agent.version`bulunur; çalıştırma, hacim ve
-  hata sorguları her çalıştırmayı yalnızca bir kez saymak için hizmet aralığını kullanır.
-- **Model adlarının sonunda tarih eki bulunur** (örneğin `gpt-5.1-2025-11-13`); bu nedenle dağıtım adına göre değil, modele göre gruplandırın.
+- **Hizmet şunu üretir:.** ve istemci tarafı izleme etkinse, `invoke_agent <name>:<version>` işleminiz şunu üretir:
+  . Hizmet aralığında `invoke_agent <name>`bulunur; çalıştırma, hacim ve `gen_ai.agent.version`hata sorguları, her çalıştırmanın yalnızca bir kez sayılması için yalnızca bu aralığı tutar.
+  Model adlarında tarih son eki bulunur
+- **örneğin** (, bu nedenle dağıtım adına göre değil, modele göre gruplandırın. `gpt-5.1-2025-11-13`)Canlı çalıştırmada gözlemlenen
 
-Canlı çalıştırmada gözlemlenen sonuç: (3 soru): `chat` p50 yaklaşık 1,7 sn, hizmet `invoke_agent` p50 yaklaşık 2,5 sn ve
-266 giriş belirteci ile 505 çıkış belirteci. Hiçbir hata oluşmadığı için hata sorgusu satır döndürmedi. Araç çağrısı
-hata sorguları (`execute_tool`) aynı şekilde yazılır ancak **canlı ortamda doğrulanmadı**: tanıtım aracısında araç yok.
+3 soru (p50 yaklaşık 1,7 sn, hizmet): `chat` p50 yaklaşık 2,5 sn ve `invoke_agent` 266 giriş belirteci ile 505 çıkış belirteci. Hiçbir şey başarısız olmadığından hata sorgusu satır döndürmedi. Araç çağrısı
+hata sorguları
+aynı şekilde yazılır ancak (`execute_tool`) canlı olarak doğrulanmadı **demo aracısında araç yok.**: 4. Sürekli değerlendirmeyle canlı trafiği puanlama
 
-## 4. Sürekli değerlendirmeyle canlı trafiği puanlama (önizleme)
+## önizleme (Kural şu durumda tetiklenir:)
 
 ```powershell
 python lesson-12-production-monitoring/create_evaluation_rule.py evaluators
@@ -138,24 +138,24 @@ python lesson-12-production-monitoring/create_evaluation_rule.py pause continuou
 python lesson-12-production-monitoring/create_evaluation_rule.py resume continuous
 ```
 
-Kural şu durumda tetiklenir: `responseCompleted`, yanıtların belirli bir yüzdesini örnekler (`--sampling-rate`) ve maliyeti şu değerle sınırlar:
-`--max-hourly-runs` (hizmet varsayılanı saatte 100 çalıştırmadır). Örneklenen her yanıt, tek bir değerlendirme
-çalıştırması hâline gelir ve değerlendiriciler tarafından puanlanır (varsayılan: alaka, göreve bağlılık, şiddet). Gerçek
-trafikte düşük bir örnekleme oranı kullanın. Bir `scheduled` varyant (`--interval-hours`, `--max-traces`) yakın zamandaki izlemeleri zamanlanmış aralıklarla puanlar; bu özellik
-**önizlemedir** ve **canlı ortamda doğrulanmamıştır**.
+, yanıtların belirli bir yüzdesini örnekler `responseCompleted`ve maliyeti şu ayarla sınırlar: (`--sampling-rate`) hizmet varsayılanı saatte 100 çalıştırmadır
+`--max-hourly-runs` (. Örneklenen her yanıt, değerlendiriciler tarafından puanlanan bir değerlendirme)çalıştırmasına dönüşür
+varsayılan: ilgi düzeyi, göreve bağlılık, şiddet (. Gerçek)trafikte düşük bir örnekleme oranı kullanın. Bir
+varyant `scheduled` son izleri zamanlanmış aralıklarla puanlar; bu özellik (`--interval-hours`, `--max-traces`) önizleme
+**durumundadır ve** canlı olarak doğrulanmadı **Canlı sonuç: üç yanıt, tamamlanmış üç çalıştırma oluşturdu. Aracının doğru biçimde**.
 
-Canlı sonuç: Üç yanıt, tamamlanan üç çalıştırma oluşturdu. Aracının doğru şekilde
-reddettiği konu dışı istek, alaka düzeyinden 1,0 puan aldı ve bu eşiği geçemedi. Bu, harekete
-geçmeden önce başarısızlıkları incelemeniz gerektiğini hatırlatır: reddetmek doğru davranış olabilir.
+reddettiği konu dışı istek, ilgi düzeyinden 1,0 puan aldı ve bu eşiği karşılayamadı. Bu, sonuçlara
+göre harekete geçmeden önce başarısızlıkları incelemeniz gerektiğini hatırlatır: ret, doğru davranış olabilir.
+Hangi API
 
-**Hangi API??** Kurs şu API'yi kullanıyor: `openai_client.evals.create` ve `project_client.evaluation_rules.create_or_update`
-çünkü Learn sürekli değerlendirme sayfası bugün bunu belgeliyor. OpenAI SDK'sı,
-`DeprecationWarning` Evals API'sinin kullanımdan kaldırıldığını belirten bir uyarı yazdırıyor ve Learn bundan söz etmiyor. Bu ders bir alternatif tahmininde bulunmadığından,
-bunu temel alarak geliştirmeye başlamadan önce sayfayı yeniden kontrol edin.
+**Kurs,?** ve `openai_client.evals.create` kullanıyor; çünkü Learn sürekli değerlendirme sayfasında şu anda belgelenen API bu. OpenAI SDK'sı, Evals API'sinin kullanımdan kaldırıldığını belirten bir `project_client.evaluation_rules.create_or_update`
+yazdırıyor ve Learn bundan söz etmiyor. Bu ders bir alternatif tahmin etmediğinden, bu özellik üzerine geliştirme yapmadan önce
+`DeprecationWarning` sayfayı yeniden kontrol edin.
+5. Canlı günlükleri şu araçla izleme:
 
-## 5. Canlı günlükleri şu araçla izleme: `azd ai agent monitor`
+## Bir `azd ai agent monitor`
 
-Bir **barındırılan** aracı için (4., 5. ve 8. derslerde) kapsayıcı günlüklerini akış olarak alabilirsiniz:
+barındırılan **aracı** için (4, 5 ve 8. derslerde) kapsayıcı günlüklerini akış olarak alabilirsiniz:
 
 ```powershell
 azd ai agent monitor --follow --tail 100 --type console
@@ -167,32 +167,32 @@ azd ai agent monitor --follow --tail 100 --type console
 azd ai agent monitor --session-id <session-id> --utc --raw
 ```
 
-Bu, bu dersteki istem aracısında çalışmaz. Bayraklar şu sürümle kontrol edildi: `azd ai agent monitor
---help` (azd agents 1.3.1) ancak komut **canlı ortamda doğrulanmadı**.
+Bu, bu dersteki istem aracısı için çalışmaz. Bayraklar `azd ai agent monitor
+--help` (azd agents 1.3.1) sürümüne göre kontrol edildi, ancak komut **canlı olarak doğrulanmadı**.
 
 ## 6. Uyarılar ve pano (sonraki adım)
 
-Application Insights oluşturulurken bir *Failure Anomalies* uyarı kuralının da oluşturulması dışında canlı ortamda doğrulanmadı.
-Foundry **Oluştur > Aracılar > İzle** sekmesi yinelenen değerlendirmeleri ve zamanlanmış kırmızı takım testlerini (önizleme)
-ve Evaluation Alerts'ı gösterir (önizleme). Kendi KQL sorgularınızla Azure Monitor uyarı kuralları oluşturmak; (örneğin hata oranının
-bir eşiği aşması) sonraki adımdır; bunları `kql_queries.py`.
+Application Insights oluşturulmasının bir *Hata Anormallikleri* uyarı kuralı oluşturması dışında canlı olarak doğrulanmadı.
+Foundry'deki **Oluştur > Aracılar > İzleme** sekmesinde yinelenen değerlendirmeler, zamanlanmış kırmızı takım testleri (önizleme)
+ve Değerlendirme Uyarıları (önizleme)gösterilir. Kendi KQL sorgularınıza dayalı Azure Monitor uyarı kuralları (örneğin hata oranının
+bir eşiği aşması) sonraki adımdır; bunları şu bölümdeki sorgulardan oluşturun: `kql_queries.py`.
 
 ## Doğrulananlar
 
 10 Aralık 2026'da azd agents 1.3.1, azure-ai-projects 2.11.0,
 azure-monitor-opentelemetry 1.8.12, azure-monitor-query 2.0.0 ve openai 3.63.0 ile canlı bir projede doğrulandı:
-kaynakların ve proje bağlantısının oluşturulması, `demo_agent.py create`, `enable_tracing.py`,
-`query_traces.py` (`runs`, `volume` ve `errors` son filtrenin şu değer üzerinde olması: `gen_ai.agent.version`, kontrol edildi
-iki tür aralığın ham sayısıyla; `trace`, `latency` ve `tokens` önceki bir çalıştırmada),
-`create_evaluation_rule.py` (değerlendiriciler, sürekli değerlendirme, listeleme, sonuçlar, duraklatma, sürdürme, silme) ve temizleme.
-Şu `errors` sorgu, hiçbir hata oluşmadığı için satır döndürmedi; dolayısıyla hata yolu canlı ortamda sınanmadı.
-**Canlı ortamda doğrulanmadı:** zamanlanmış kural, `--entra-auth`, `--record-content`, `azd ai agent monitor`,
+kaynakları ve proje bağlantısını oluşturma, `demo_agent.py create`, `enable_tracing.py`,
+`query_traces.py` (`runs`, `volume` ve `errors` son filtreyle `gen_ai.agent.version`, kontrol edildi
+her iki aralık türünün ham sayımıyla; `trace`, `latency` ve `tokens` daha önceki bir çalıştırmada),
+`create_evaluation_rule.py` (değerlendiriciler, sürekli, listele, sonuçlar, duraklat, sürdür, sil) ve temizleme.
+Sorgu `errors` hiçbir şey başarısız olmadığından satır döndürmedi; bu nedenle hata yolu canlı olarak sınanmadı.
+**Canlı olarak doğrulanmadı:** zamanlanmış kural, `--entra-auth`, `--record-content`, `azd ai agent monitor`,
 araç çağrısı hata sorguları, uyarı kuralları ve portal görünümleri. Şu konumdaki çevrimdışı testler
 `tests/test_production_monitoring.py` ağ bağlantısı gerektirmez.
 
 ## Temizleme
 
-Aşağıdaki sırayla silin. Faturalandırmayı durdurmak için önce zamanlanmış kuralları silin:
+Şu sırayla silin. Faturalandırmayı durdurmak için önce zamanlanmış kuralları silin:
 
 ```powershell
 python lesson-12-production-monitoring/create_evaluation_rule.py delete continuous
@@ -214,28 +214,28 @@ az monitor log-analytics workspace delete -g <rg> -n <workspace> --yes --force t
 
 ## Sorun giderme
 
-| Belirti | Çözüm |
+| Belirti | Düzeltme |
 |---|---|
-| Sorgular satır döndürmüyor | Çalıştırmadan sonra birkaç dakika bekleyin; zaman aralığını ve `MONITORED_AGENT_NAME`. |
-| `Failed to invoke the Azure CLI` | yavaş makineyi doğrulayın; şunu ayarlayın: `AZURE_CLI_TOKEN_TIMEOUT=600`. |
-| Değerlendirme çalıştırmaları başarısız oluyor | Aracıyı bir `agent_reference`. |
-| ile proje Responses uç noktası üzerinden çağırın. | Değerlendirme kuralı için izin reddediliyor **Projenin yönetilen kimliğine Foundry kaynağında** Foundry User |
-| rolünü verin. | Sorgu yasaklandı **Şunu ekleyin:** (ve korumalı tablolar için Privileged Monitoring Data Reader). |
-| Sorgu API'sinden HTTP 429 hatası | Yardımcı yeniden dener ve beklemeler uygular; zaman aralığını daraltın. |
-| Sayılar iki kat görünüyor | İstemci ve hizmet aralıklarını birlikte sayıyorsunuz; şu değere göre filtreleyin: `gen_ai.agent.version`. |
+| Sorgular satır döndürmüyor | Çalıştırmadan sonra birkaç dakika bekleyin; zaman aralığını ve şunu doğrulayın: `MONITORED_AGENT_NAME`. |
+| `Failed to invoke the Azure CLI` | Makine yavaş; şunu ayarlayın: `AZURE_CLI_TOKEN_TIMEOUT=600`. |
+| Değerlendirme çalıştırmaları başarısız olarak tamamlanıyor | Aracıyı bir `agent_reference`. |
+| proje Responses uç noktası üzerinden, bir | kullanarak çağırın. Değerlendirme kuralına izin verilmiyor **Proje yönetilen kimliğine Foundry kaynağında** Foundry User |
+| rolünü verin. | Sorgu yasaklandı **Şunları ekleyin:** (ve korumalı tablolar için Privileged Monitoring Data Reader). |
+| Sorgu API'sinden HTTP 429 | Yardımcı işlev bekleyip yeniden dener; zaman aralığını kısaltın. |
+| Sayılar iki kat görünüyor | İstemci ve hizmet aralıklarını sayıyorsunuz; şu değere göre filtreleyin: `gen_ai.agent.version`. |
 
 ## Kaynaklar
 
-- [Foundry aracıları için izlemeyi ayarlama](https://learn.microsoft.com/azure/foundry/observability/how-to/trace-agent-setup)
+- [Foundry aracı izlemeyi ayarlama](https://learn.microsoft.com/azure/foundry/observability/how-to/trace-agent-setup)
 - [İstemci tarafı izleme (önizleme)](https://learn.microsoft.com/azure/foundry/observability/how-to/trace-agent-client-side)
 - [Sürekli ve zamanlanmış değerlendirme (önizleme)](https://learn.microsoft.com/azure/foundry/observability/how-to/continuous-scheduled-evaluation)
-- [Aracıları izleme panosu](https://learn.microsoft.com/azure/foundry/observability/how-to/how-to-monitor-agents-dashboard)
+- [Aracı izleme panosu](https://learn.microsoft.com/azure/foundry/observability/how-to/how-to-monitor-agents-dashboard)
 
 ## Sonraki adımlar
 
-- Aracıyı geliştirmek için bu sinyalleri [9. derste](../../../lesson-9-agent-optimizer).
-- değerlendirmelerle sürümleri denetleyin ve güvenle yayımlayın: [13. derste](../../../lesson-13-agent-cicd).
-- yinelenen veya olay tetiklemeli çalıştırmaları zamanlayın: [10. ders: rutinler](../lesson-10-routines/README.md) (önizleme).
+- Aracıyı iyileştirmek için bu sinyalleri [Ders 9'da](../../../lesson-9-agent-optimizer).
+- değerlendirmeleri yayınlama ölçütü olarak kullanın ve güvenle dağıtım yapmayı [Ders 13'te](../../../lesson-13-agent-cicd).
+- yinelenen veya olay odaklı çalıştırmaları şu araçla zamanlayın: [Ders 10: rutinler](../lesson-10-routines/README.md) (önizleme).
 
 ---
 

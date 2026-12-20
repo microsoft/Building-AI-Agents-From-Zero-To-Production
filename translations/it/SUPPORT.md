@@ -1,17 +1,17 @@
-# Supporto
+# Assistenza
 
-## Come segnalare problemi e ottenere aiuto  
+## Come segnalare problemi e ottenere assistenza
 
-Questo progetto usa GitHub Issues per tenere traccia di bug e richieste di funzionalità. Cerca le issue esistenti
-prima di aprire nuove issue per evitare duplicati. Per le nuove issue, segnala il bug o la
-richiesta di funzionalità come una nuova issue.
+Questo progetto usa GitHub Issues per tenere traccia di bug e richieste di funzionalità. Cerca tra le issue
+esistenti prima di aprirne di nuove, per evitare duplicati. Per aprire una nuova issue, invia la segnalazione del bug o
+la richiesta di funzionalità come una nuova issue.
 
-Per domande sull'apprendimento, consulta [Come ottenere assistenza](./README.md#getting-help).
-Quando segnali un errore in un esempio, includi la lezione, il comando, le versioni dei pacchetti e il
-messaggio di errore oscurato. Non pubblicare `.env` file, token o credenziali. Segnala i problemi di sicurezza usando
-la [normativa di sicurezza](./SECURITY.md), non una segnalazione pubblica.
+Per domande sull’apprendimento, consulta [Come ottenere assistenza](./README.md#getting-help).
+Quando segnali un errore in un esempio, includi la lezione, il comando, le versioni dei pacchetti e il messaggio di
+errore. Non pubblicare `.env` file, token o credenziali. Segnala i problemi di sicurezza tramite
+la [policy di sicurezza](./SECURITY.md), non in una segnalazione pubblica.
 
-## Politica di supporto Microsoft  
+## Politica di supporto Microsoft
 
 Il supporto per questo corso è limitato alle risorse elencate sopra.
 

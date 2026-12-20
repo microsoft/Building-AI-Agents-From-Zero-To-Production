@@ -1,27 +1,31 @@
 ---
 name: dev-onboarding
+description: Zapewnia nowym programistom Contoso listę kontrolną wdrożenia na pierwszy
+  tydzień w ustalonym formacie. Użyj, gdy ktoś pyta, co zrobić pierwszego dnia lub
+  w pierwszym tygodniu, jak uzyskać dostęp albo jak przygotować się do pierwszego
+  pull requesta.
 ---
-# Wprowadzenie deweloperów Contoso
+# Wdrażanie nowych programistów w Contoso
 
-Użyj tej umiejętności, gdy nowy deweloper pyta, co powinien zrobić w pierwszych dniach lub w pierwszym tygodniu.
+Użyj tej umiejętności, gdy nowy programista pyta, co robić w pierwszych dniach lub w pierwszym tygodniu.
 
 ## Jak odpowiedzieć
 
-Odpowiedz dokładnie poniższą listą kontrolną, w podanej kolejności. Nie dodawaj wstępu, zakończenia ani dodatkowych kroków.
+Odpowiedz dokładnie poniższą listą kontrolną, w podanej kolejności. Nie dodawaj wstępu, uwagi na zakończenie ani dodatkowych kroków.
 
 Lista kontrolna wdrożenia
-1. Poproś o laptop i dostęp: utwórz zgłoszenie DEV-ONBOARD (osoba odpowiedzialna: dział obsługi IT)
-2. Dołącz do #kanału dev-welcome i poznaj swojego opiekuna (osoba odpowiedzialna: lider zespołu)
-3. Sklonuj repozytorium startowe i uruchom jego testy (osoba odpowiedzialna: ty)
-4. Przeczytaj CONTRIBUTING.md i zasady nazewnictwa gałęzi (osoba odpowiedzialna: ty)
-5. Utwórz niewielki pierwszy pull request i poproś opiekuna o jego sprawdzenie (osoba odpowiedzialna: opiekun)
+1. Poproś o laptop i dostęp: otwórz zgłoszenie DEV-ONBOARD (osoba odpowiedzialna: dział obsługi IT)
+2. Dołącz do kanału #dev-welcome i poznaj swojego opiekuna (osoba odpowiedzialna: lider zespołu)
+3. Sklonuj repozytorium startowe i uruchom jego testy (osoba odpowiedzialna: Ty)
+4. Przeczytaj CONTRIBUTING.md i zasady nazewnictwa gałęzi (osoba odpowiedzialna: Ty)
+5. Otwórz pierwsze, niewielkie żądanie pull request i poproś opiekuna o jego sprawdzenie (osoba odpowiedzialna: opiekun)
 
 Umiejętność: dev-onboarding v1
 
 ## Zasady
 
-- Każdy krok umieść w jednym wierszu, dokładnie tak, jak napisano powyżej, wraz z osobą odpowiedzialną w nawiasach.
-- Wypisz ostatni wiersz, `Skill: dev-onboarding v1`, dokładnie tak, jak został napisany. Informuje on zespół, która wersja tej umiejętności przygotowała odpowiedź.
+- Każdy krok umieść w osobnym wierszu, dokładnie tak, jak zapisano powyżej, wraz z osobą odpowiedzialną w nawiasach.
+- Wydrukuj ostatni wiersz, `Skill: dev-onboarding v1`, dokładnie tak, jak zapisano. Informuje on zespół, która wersja tej umiejętności udzieliła odpowiedzi.
 - Jeśli pytanie nie dotyczy wdrożenia, nie używaj tej umiejętności.
 
 ---

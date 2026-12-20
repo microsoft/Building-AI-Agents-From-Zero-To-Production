@@ -1,10 +1,10 @@
-# Ders 4: Microsoft Foundry Hosted Agents + ChatKit ile Agent Dağıtımı
+# Ders 4: Microsoft Foundry Hosted Agents + ChatKit ile Aracı Dağıtma
 
-Bu derste, araç kullanan bir agent'ın Microsoft Foundry'ye barındırılan agent olarak nasıl dağıtılacağı ve onunla etkileşim kurmak için ChatKit tabanlı bir ön ucun nasıl oluşturulacağı gösterilmektedir.
+Bu derste, araç kullanan bir aracının Microsoft Foundry'ye barındırılan aracı olarak nasıl dağıtılacağı ve bununla etkileşim kurmak için ChatKit tabanlı bir ön ucun nasıl oluşturulacağı gösterilir.
 
 ## Mimari
 
-Barındırılan agent, **tek `DevOnboardingAgent`** (üzerinde çalışan `gpt-5.1`) iki barındırılan araç kullanarak geliştirici işe alıştırma sorularını yanıtlayan **File Search** çalışanı dizini vektör deposu üzerinde kullanan araç ve **Microsoft Learn MCP** aracıdır. ChatKit React ön ucu, agent'ı Foundry **Responses API**.
+Barındırılan aracı, **tek bir `DevOnboardingAgent`** (üzerinde çalışan ve `gpt-5.1`) iki barındırılan araç kullanarak geliştirici oryantasyonu sorularını yanıtlayan bir **File Search** çalışan dizin vektör deposu üzerinde ve **Microsoft Learn MCP** aracıdır. ChatKit React ön ucu, aracıyı Foundry **Responses API**.
 
 ```mermaid
 flowchart TD
@@ -20,24 +20,24 @@ flowchart TD
 
 ## Ön Koşullar
 
-1. **Microsoft Foundry projesi** barındırılan agent'ları ve kullandığınız araçları destekleyen bir bölgede
-   (Kurs örneğinde North Central US kullanılıyor; [geçerli kullanılabilirliği](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents))
+1. **Microsoft Foundry projesi** barındırılan aracıları ve kullandığınız araçları destekleyen bir bölgede
+   (Kurs örneğinde North Central US kullanılır; güncel durumu [geçerli kullanılabilirlik](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents))
 2. **Azure CLI** kimlik doğrulaması yapılmış (`az login`)
-3. **Önerilen dağıtım için Microsoft Foundry uzantısına sahip** (`azd`) Azure Developer CLI
-4. **Python 3.13** barındırılan çalışma zamanı için (ChatKit, Python 3.12'yi de destekler), ayrıca **Node.js 22.12+** Vite için
-5. Aynı projede bir `gpt-5.1` dağıtım ve çalışan dizini vektör deposu **gerekir**. Gerekirse [kursun vektör deposu kurulum betiğini](../../../setup_vector_store.py) kullanın.
-6. Agent'ın kimliği için dağıtım yapmaya yönelik **Foundry Project Manager** rolü ile uygun model ve araç erişimi. Bkz. [barındırılan agent izinleri](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions).
+3. **Azure Developer CLI** (`azd`) önerilen dağıtım için Microsoft Foundry uzantısıyla
+4. **Python 3.13** barındırılan çalışma zamanı için (ChatKit, Python 3.12'yi de destekler)ve **Node.js 22.12+** Vite için
+5. Aynı projede bir `gpt-5.1` dağıtım ve çalışan dizin vektör deposu **gereklidir**. Gerekirse [kursun vektör deposu kurulum betiğini](../../../setup_vector_store.py) kullanın.
+6. Dağıtım için **Foundry Project Manager** rolü ve aracının kimliği için uygun model ve araç erişimi gerekir. Bkz. [barındırılan aracı izinleri](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions).
 
 ## Hızlı Başlangıç
 
-> **Neden barındırılan agent??** Prompt agent, Foundry'nin model, yönergeler
-> ve desteklenen araçlardan oluşan bir yapılandırmayı çalıştırmasını sağlar; barındırılan agent ise kendi kodunuzu ve çerçevenizi çalıştırır.
-> Bu kursta Microsoft Agent Framework düzenlemesinin, bağımlılıkların ve gelecekteki
-> devirlerin denetimi sizde kalırken barındırma Foundry tarafından yönetilir.
-> Aşağıdaki dağıtım, 2. ve 3. Derslerdeki çoklu agent iş akışının tamamı yerine, araç kullanan tek bir işe alıştırma agent'ıyla başlar.
-> Dersler 2–3'teki
-> kendi senaryonuz için çalışma zamanı seçmeden önce [Ders 1'de Agent türü seçme](../lesson-1-agent-design/README.md#choosing-an-agent-type)
-> bölümünü inceleyin.
+> **Neden barındırılan aracı??** İstem aracısı, Foundry'nin model, talimatlar
+> ve desteklenen araçlardan oluşan bir yapılandırmayı çalıştırmasını sağlar; barındırılan aracı ise kendi kodunuzu ve çerçevenizi çalıştırır.
+> Bu kursta Microsoft Agent Framework orkestrasyonunun, bağımlılıkların ve gelecekteki
+> devirlerin sahipliği sizde kalırken barındırma Foundry tarafından yönetilir.
+> Aşağıdaki dağıtım, 2. ve 3. Derslerdeki tam çok aracılı iş akışını değil, araç kullanan tek bir oryantasyon aracısını
+> kullanır.
+> Kendi senaryonuz için çalışma zamanı seçmeden önce [1. Derste aracılık türü seçme](../lesson-1-agent-design/README.md#choosing-an-agent-type)
+> bölümüne göz atın.
 
 ### 1. Ortam Değişkenlerini Ayarlama
 
@@ -47,16 +47,16 @@ cp .env.example .env
 # Set AZURE_AI_PROJECT_ENDPOINT, VECTOR_STORE_ID and the actual MODEL_DEPLOYMENT name.
 ```
 
-### 2. Barındırılan Agent'ı Dağıtma
+### 2. Barındırılan Aracıyı Dağıtma
 
-**A seçeneği: Kaynağı şu yöntemle dağıtın: `azd` (önerilir; Docker veya kayıt defteri gerekmez).** Başlangıç olarak
-`lesson-4-agentdeployment`. Manifest, mevcut projeyi ve modeli kullanır; yalnızca bu örneği çalıştırmak için yeni bir proje oluşturmayın. Şu sürümle
-yeni bir proje oluşturmayın. Şu sürümle `azd` 1.40.2 ve `azure.ai.agents` 1.3.1
-uzantısı kullanıldığında, etkileşimsiz bir Python iskeleti varsayılan olarak kod dağıtımını seçer. Burada şablon
-zaten bu seçeneği belirler: `codeConfiguration` Python 3.13'ü belirtir ve `main.py`. `azd deploy` uzak derleme için kaynağı
-yükler; bitişiğindeki Dockerfile'ı derlemez. Hizmetin **şunları** yükleme dışında bırakır: sanal ortamı,
-[`.agentignore`](../../../lesson-4-agentdeployment/hosted-agent/.agentignore) dosyalarını ve `.env` yerel diğer yapıtları. Dağıtım ve çağrılar ücretlendirmeye tabi olabilir.
-Dağıtımlar ve çağrılar ücretlendirmeye tabi olabilir.
+**A Seçeneği: Kaynağı şununla dağıtın: `azd` (önerilir; Docker veya kayıt defteri gerekmez).** Şununla başlayın:
+`lesson-4-agentdeployment`. Manifest mevcut projeyi ve modeli kullanır; yalnızca bu örneği çalıştırmak için
+yeni bir proje sağlamayın. Şununla `azd` 1.40.2 ve `azure.ai.agents` 1.3.1
+uzantısıyla etkileşimsiz bir Python iskeleti varsayılan olarak kod dağıtımını seçer. Bu şablon zaten bunu seçiyor:
+Python 3.13 belirtir ve `codeConfiguration` uzak derleme için `main.py`. `azd deploy` kaynağı yükler;
+yanındaki Dockerfile'ı **derlemez.** Hizmetin
+[`.agentignore`](../../../lesson-4-agentdeployment/hosted-agent/.agentignore) yükleme dışında sanal ortamı, `.env` dosyalarını ve
+diğer yerel yapıtları tutar. Dağıtımlar ve çağrılar ücretlendirmeye tabi olabilir.
 
 ```bash
 azd ext install microsoft.foundry
@@ -72,21 +72,21 @@ azd ai agent show --output json
 azd ai agent doctor
 ```
 
-için yeni bir hedef dizin kullanın; sonraki `init`komutları burada çalıştırın `azd` ve agent değişikliklerini bu
-başlatılmış kopyada yapın. Projenin **kaynak kimliğini** kullanın; `--project-id`HTTPS API uç noktasını değil.
-Dağıtım, `azd` ortamını okur; **dersinizdeki** değişkeni değil `.env`. Foundry, `FOUNDRY_PROJECT_ENDPOINT`;
-manifest ise model ve vektör deposu değerlerini sağlar. Sürümünüzün
-**etkin**, olarak bildirildiğini bekleyin, ardından dersteki `HOSTED_AGENT_NAME` değişkenini `.env` dağıtılan agent'ın **adıyla**
-değiştirin `show`. Başkasının agent adını yeniden kullanmak, onun agent'ının yeni bir sürümünü oluşturur.
-Uç noktayı, oturum dosyalarını ve günlükleri incelemek için bkz. [Dağıtılmış bir barındırılan agent'ı
+Şunun için yeni bir hedef dizin kullanın: `init`; sonraki `azd` komutları çalıştırın ve aracı değişikliklerini bu
+başlatılmış kopyada yapın. Proje **kaynak kimliğini** şunun için kullanın: `--project-id`, HTTPS API uç noktasını değil.
+Dağıtım, `azd` ortam değişkenini **kullanmaz;** dersinizdekini kullanır. Foundry `.env`model ve vektör deposu değerlerini manifestten alır. Sürümünüzün `FOUNDRY_PROJECT_ENDPOINT`;
+etkin
+**olduğunu bildirmesini bekleyin; ardından derste**, değişkenini `HOSTED_AGENT_NAME` şu değere ayarlayın: `.env` dağıtılan aracının **adı**
+değerini `show`alanından alın. Başkasının aracı adını kullanmak, onun aracısının yeni bir sürümünü oluşturur.
+Uç noktayı, oturum dosyalarını ve günlükleri incelemek için bkz. [Dağıtılan barındırılan aracıyı
 çalıştırma](../lesson-5-hosted-agents-production/README.md#operate-a-deployed-hosted-agent).
 Ayrıca bkz. [Agent Framework ile barındırma](https://learn.microsoft.com/azure/foundry/how-to/develop/framework-hosted-agents).
 
-**B seçeneği: Kendi Linux kapsayıcınızı kaydedin.** Mevcut bir kayıt defterini kullanın. Kayıt defterine gönderme erişiminiz olmalı
-ve Foundry projesinin yönetilen kimliğinde **AcrPull** (veya **Container Registry Repository
-Reader** rolü etkinleştirilmiş ABAC kayıt defterinde)bulunmalıdır. Bkz. [kapsayıcı gereksinimleri ve izinleri](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent).
-Dersteki `IMAGE_URI` değişkenini `.env` kayıt defterinin oturum açma sunucusu, deposu ve benzersiz bir etiketiyle ayarlayın.
-Şuradan `lesson-4-agentdeployment`:
+**B Seçeneği: Kendi Linux kapsayıcınızı kaydedin.** Mevcut bir kayıt defterini kullanın. Görüntü gönderebilmeniz gerekir;
+Foundry projesinin yönetilen kimliğinin ise **AcrPull** (veya **Container Registry Repository
+Reader** ABAC etkin bir kayıt defterinde rolüne ihtiyacı vardır). Bkz. [kapsayıcı gereksinimleri ve izinleri](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent).
+Derste `IMAGE_URI` değişkenini `.env` kayıt defteri oturum açma sunucusuna, depoya ve benzersiz bir etikete ayarlayın.
+Şuradan: `lesson-4-agentdeployment`:
 
 ```bash
 cd hosted-agent
@@ -103,7 +103,7 @@ yalnızca bir ACR ve kaynak grubu oluşturur; Foundry'yi yapılandırmaz veya ka
 
 ### 3. ChatKit Arka Ucunu Başlatma
 
-Depo kökünde açılmış **yeni bir terminalde**:
+Depo kökünde **yeni bir terminalde**:
 
 ```bash
 cd lesson-4-agentdeployment/chatkit-server
@@ -114,13 +114,13 @@ python app.py
 ```
 
 Sunucu şunu yükler: `../.env`. Yerel hazırlık durumunu kontrol etmek için `http://127.0.0.1:8001/health` adresini ziyaret edin
-Foundry'yi çağırmadan. Mesaj gönderdiğinizde geliştirici kimliğinizi ve belirtilen agent'ın varsayılan sürümünü kullanır. ChatKit, kendi yerel SQLite dökümünü tutar ve son mesajları
+Foundry'yi çağırmadan. Mesaj gönderdiğinizde geliştirici kimliğinizi ve belirtilen aracının varsayılan sürümünü
+kullanır. ChatKit kendi yerel SQLite konuşma dökümünü tutar ve son mesajları
 her turda gönderir.
-ChatKit, kendi yerel SQLite dökümünü tutar ve son mesajları her turda gönderir.
 
 ### 4. ChatKit Ön Ucunu Başlatma
 
-Başka bir **depo kökünde açılmış yeni terminalde**:
+Depo kökünde başka bir **yeni terminalde**:
 
 ```bash
 cd lesson-4-agentdeployment/chatkit-server/frontend
@@ -128,19 +128,23 @@ npm ci
 npm run dev
 ```
 
-Şunu açın: `http://localhost:3000`. Vite, `/chatkit` adresine vekillik yapar `127.0.0.1:8001`; arka uç bağlantı noktasını değiştirirseniz
-Vite'ı başlatırken ayarlayın. Her iki sunucu da `BACKEND_URL` tek kullanıcılı yerel demolardır **Her iki sunucu da tek kullanıcılı yerel demolardır.**.
+şunu açın: `http://localhost:3000`. Vite, `/chatkit` adresine vekillik yapar `127.0.0.1:8001`;
+arka uç bağlantı noktasını değiştirirseniz Vite'ı başlatırken `BACKEND_URL` değerini ayarlayın. Her iki sunucu da **tek kullanıcılı yerel demolar**.
+Arka uç, `/chatkit` isteklerini yalnızca tam tarayıcı kaynağından
+`http://localhost:3000` bir `application/json` içerik türüyle kabul eder. Origin başlığı eksik,
+`null`olan veya farklı Origin içeren istekler; kaynak bilgisi olmayan komut satırı API çağrıları da dahil olmak üzere reddedilir.
+Bu tarayıcı isteği denetimleri kimlik doğrulama değildir.
 Vekil sunucuyu veya arka ucu başka kullanıcılara açmayın. Üretim ortamında kimlik doğrulama, kullanıcıya özel bir
-depo bağlamı, aynı kaynakta bir `/chatkit` uç noktası ve derleme sırasında kaydedilmiş herkese açık bir `VITE_CHATKIT_API_DOMAIN_KEY`
-gereklidir. Tarayıcının OpenAI ChatKit CDN'sine de erişebilmesi gerekir.
+depo bağlamı, aynı kaynaklı bir `/chatkit` yol ve ön uç derlemesi sırasında kaydedilmiş bir genel `VITE_CHATKIT_API_DOMAIN_KEY`
+gerekir. Tarayıcının ayrıca OpenAI ChatKit CDN'sine erişebilmesi gerekir.
 
 ### 5. Uygulamayı Test Etme
 
-Şunu açın: `http://localhost:3000` tarayıcınızda ve şu sorguları deneyin:
+Şunu açın: `http://localhost:3000` tarayıcınızda ve aşağıdaki sorguları deneyin:
 
 **Çalışan Arama:**
-- "Burada yeniyim! Microsoft'ta daha önce çalışmış olan var mı?"
-- "Azure Functions deneyimi olan kim var?"
+- "Burada yeniyim! Microsoft'ta çalışmış olan var mı?"
+- "Azure Functions konusunda deneyimi olan kim var?"
 
 **Öğrenme Kaynakları:**
 - "Kubernetes için bir öğrenme yolu oluştur"
@@ -148,10 +152,10 @@ gereklidir. Tarayıcının OpenAI ChatKit CDN'sine de erişebilmesi gerekir.
 
 **Kodlama Yardımı:**
 - "CosmosDB'ye bağlanmak için Python kodu yazmama yardım et"
-- "Bana bir Azure Function oluşturmayı göster"
+- "Azure Function oluşturmayı göster"
 
 **İki aracı kapsayan sorular:**
-- "Bulut mühendisi olarak işe başlıyorum. Kiminle bağlantı kurmalı ve neler öğrenmeliyim?"
+- "Bulut mühendisi olarak işe başlıyorum. Kiminle bağlantı kurmalı ve ne öğrenmeliyim?"
 
 ## Proje Yapısı
 
@@ -181,74 +185,74 @@ lesson-4-agentdeployment/
             └── index.css
 ```
 
-## Agent ve Araçları
+## Aracı ve Araçları
 
-Barındırılan agent, **tek bir agent'tır** (`DevOnboardingAgent`, şu dosyada tanımlanmıştır: `hosted-agent/main.py`) ve üç işe alıştırma alanını ele alır. Ayrı alt agent'ları düzenlemek yerine, her yeteneği bir araç olarak sunar (veya doğrudan modele güvenir):
+Barındırılan aracı, **tek bir aracıdır** (`DevOnboardingAgent`, şu dosyada tanımlanmıştır: `hosted-agent/main.py`) ve üç oryantasyon alanını ele alır. Ayrı alt aracıları orkestre etmek yerine, her bir özelliği bir araç olarak sunar (ya da doğrudan modele dayanır):
 
-| Yetenek | Nasıl ele alındığı | Araç |
+| Özellik | Nasıl ele alındığı | Araç |
 |-----------|------------------|------|
-| **Çalışan arama ve bağlantılar** | Çalışan dizini vektör deposunda Foundry tarafından barındırılan File Search | `client.get_file_search_tool(vector_store_ids=[...])` |
+| **Çalışan arama ve bağlantılar** | Çalışan dizini vektör deposunda Foundry barındırılan File Search | `client.get_file_search_tool(vector_store_ids=[...])` |
 | **Öğrenme ve eğitim** | Microsoft Learn MCP sunucusu (barındırılan MCP aracı) | `client.get_mcp_tool(url="https://learn.microsoft.com/api/mcp")` |
 | **Kodlama desteği** | Doğrudan `gpt-5.1` model tarafından ele alınır — harici araç yok | — |
 
-Agent şu yöntemle oluşturulur: `Agent(client=client, ...)` ve 8088 bağlantı noktasında şu yöntemle sunulur:
-`ResponsesHostServer(agent).run()`. Barındırıcı bağdaştırıcısı Responses geçmişini yönetir; içteki model
-istemcisi ayrıca yinelenen bir döküm saklamaz.
+Aracı şu öğeyle oluşturulur: `Agent(client=client, ...)` ve şu öğeyle 8088 numaralı bağlantı noktasında sunulur:
+`ResponsesHostServer(agent).run()`. Barındırıcı bağdaştırıcısı Responses geçmişini yönetir; iç model
+istemcisi ayrıca yinelenen bir konuşma dökümü tutmaz.
 
-> **Tasarım notu.** Bu dersin önceki taslaklarında `HandoffBuilder` çoklu agent iş akışı (Triage → uzmanlar)kullanılıyordu. Yayımlanan agent, araç kullanan tek bir agent'tır; bu, işe alıştırma türü soru-cevap senaryolarında dağıtımı ve anlamayı kolaylaştırır. Çoklu agent düzenlemesi ve devir örneği için 2. ve 3. Derslere bakın.
+> **Tasarım notu.** Bu dersin önceki taslaklarında `HandoffBuilder` çok aracılı bir iş akışı (Triage → uzmanlar)kullanılıyordu. Yayımlanan aracı, oryantasyon türündeki soru-cevap işlemleri için dağıtımı ve mantığını kavraması daha kolay olan, araç kullanan tek bir aracıdır. Çok aracılı orkestrasyon ve devir örneği için 2. ve 3. Derslere bakın.
 
-## Barındırılan Agent'ı Duman Testiyle Sınama (CI Kapısı)
+## Barındırılan Aracıyı Duman Testiyle Sınama (CI Kapısı)
 
-Barındırılan bir agent'ın "başarıyla" dağıtılması, yalnızca denetim düzleminin
-tanımı kabul ettiğini kanıtlar; agent'ın gerçekten yanıt verdiğini **kanıtlamaz** . Eksik bir bağımlılık,
-hatalı model yönlendirmesi veya süresi dolmuş bağlantı, başarılı görünüp yanıt vermeyen bir agent'a yol açabilir.
+Barındırılan bir aracının başarıyla dağıtılmış olması, yalnızca kontrol düzleminin
+tanımı kabul ettiğini kanıtlar; **aracının gerçekten yanıt verdiğini** kanıtlamaz. Eksik bir bağımlılık,
+hatalı model yönlendirmesi veya süresi dolmuş bir bağlantı, yeşil görünüp yanıt vermeyen bir aracıya yol açabilir.
 
-Bu derste hafif bir **duman testi** sunulmaktadır; dağıtım sonrasında hızlı ve düşük maliyetli bir
-kapı görevi görür. Bu test [AI Smoke Test](https://github.com/marketplace/actions/ai-smoke-test)
-GitHub Action'ını kullanarak agent'ın Foundry **Responses** uç noktasına istemler gönderir
+Bu ders, dağıtım sonrası hızlı ve düşük maliyetli bir **duman testi** sunar. Bu test, hızlı ve ucuz bir dağıtım sonrası
+kapısı görevi görür. Aracının Foundry [Responses](https://github.com/marketplace/actions/ai-smoke-test)
+uç noktasına istemler göndermek için AI Smoke Test **GitHub Action'ı** kullanır
 (`POST {project_endpoint}/agents/{agent_name}/endpoint/protocols/openai/responses`)
 ve döndürülen metni doğrular. Bozuk dağıtımları, kimlik doğrulama gerilemelerini,
-sistem istemi sapmalarını ve iş parçacığı sorunlarını saniyeler içinde yakalar.
+sistem istemi sapmalarını ve ileti dizisi sorunlarını saniyeler içinde yakalar.
 
-> Duman testleri **tam** yerine geçmez;
-> [3. Ders'teki](../lesson-3-agent-evals/README.md) değerlendirmeleri tamamlar. Duman testleri şu soruyu
-> yanıtlar: *"agent'a erişilebiliyor mu, yanıt veriyor mu ve temel istem beklentilerini karşılıyor mu??"*;
-> Değerlendirmeler ise şu soruyu yanıtlar: *"yanıt ne kadar iyi??"*. Ucuz kapıyı her dağıtımda çalıştırın.
+> Duman testleri, **3. Dersteki** tam değerlendirmelerin
+> [yerine geçmez; onları tamamlar. Duman testleri](../lesson-3-agent-evals/README.md) şunu
+> yanıtlar: *"aracıya erişilebiliyor mu, aracı yanıt veriyor mu ve temel istem beklentilerini karşılıyor mu??"*;
+> Değerlendirmeler ise *"yanıtın ne kadar iyi olduğunu?"*. yanıtlar. Her dağıtımda bu düşük maliyetli denetimi çalıştırın.
 
-### Test edilenler
+### Test Edilenler
 
 Katalog şu konumda bulunur: [`hosted-agent/tests/smoke-tests.json`](../../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)
-ve agent'ın üç alanını, ayrıca isteme uyumu ve çok turlu iş parçacığı yönetimini sınar:
+ve aracının üç alanını, ayrıca istemlere uyumu ve çok turlu ileti dizisi yönetimini sınar:
 
 | Test | Doğruladığı şey |
 |------|------------------|
-| `reachability` | Agent, kapsam dahilinde ve boş olmayan bir metinle yanıt verir |
-| `employee-search` | Dosya arama alanı sağlıklı bir `200` (yanıt döndürür; yanıt verilere bağlıdır) |
-| `learning-path` | Öğrenme alanı konuyu yineler ve öğrenme yolu biçiminde bir yanıt üretir |
+| `reachability` | Aracı, boş olmayan ve konuyla ilgili bir metinle yanıt verir |
+| `employee-search` | Dosya arama alanı sağlıklı bir yanıt döndürür `200` (yanıt veriye bağlıdır) |
+| `learning-path` | Öğrenme alanı konuyu yansıtır ve öğrenme yolu biçiminde bir yanıt üretir |
 | `coding-assistance` | Kodlama alanı kod biçiminde bir Python yanıtı döndürür |
-| `prompt-adherence-offtopic` | Yanıt, belirli kek tarifi terimlerini içermez; bu bir kalite değerlendirmesi değil, vekil ölçümdür |
-| `threading-turn-1/2` | Konuşma durumu, turlar arasında şu yöntemle korunur: `previous_response_id` |
+| `prompt-adherence-offtopic` | Yanıtta belirli kek tarifi terimleri bulunmaz; bu bir kalite değerlendirmesi değil, vekil bir ölçüttür |
+| `threading-turn-1/2` | Konuşma durumu, `previous_response_id` |
 
-### CI'da Çalıştırma
+### aracılığıyla turlar arasında korunur
 
-Şu [Foundry kursu doğrulama iş akışı](../../../.github/workflows/smoke-test-hosted-agent.yml)
-Azure hesabı olmadan Python davranışını, ön uç derlemelerini, dağıtım paketlemesini ve belgeleri denetler. Bkz.
-ayrıca bkz. [Örnekleri doğrulama](../README.md#validate-the-samples) yerel komutlar için.
-Azure'a bağlı duman testi ayrıdır: Actions'ta şunu seçin: **Foundry kursu doğrulama → İş akışını
-çalıştır** şu dalda: `main`, seçin `hosted` ve mevcut bir agent'ı belirtin. Ücretlendirilen istemler gönderir;
-kaynak dağıtmaz.
+CI'da Çalıştırma [Foundry kursu doğrulama iş akışı](../../../.github/workflows/smoke-test-hosted-agent.yml)
+Python davranışını, ön uç derlemelerini, dağıtım paketlemeyi ve belgeleri bir Azure
+hesabı olmadan denetler. Bkz. [örnekleri doğrulama](../README.md#validate-the-samples) yerel komutlar için.
+Azure bağlantılı duman testi ayrıdır: Actions'ta **Foundry kursu doğrulama → İş akışını çalıştır
+seçeneğini** seçin `main`, ardından `hosted` öğesini seçip mevcut bir aracı belirtin. Ücretlendirilebilir istemler gönderir;
+kaynakları dağıtmaz.
 
-Bu depoda şu **değişkenleri** ve **gizli dizileri** duman testi işi için yapılandırın:
+Duman testi işi için bu depo **değişkenlerini** ve **gizli dizilerini** yapılandırın:
 
 | Tür | Ad | Değer |
 |------|------|-------|
 | Değişken | `FOUNDRY_PROJECT_ENDPOINT` | `https://<account>.services.ai.azure.com/api/projects/<project>` |
-| Değişken | `HOSTED_AGENT_NAME` | Dağıtılan agent'ın adı (ör. `dev-onboarding` — dağıtımınızla eşleşmelidir) |
+| Değişken | `HOSTED_AGENT_NAME` | Dağıtılan aracı adı (ör. `dev-onboarding` — dağıtımınızdakiyle eşleşmelidir) |
 | Gizli dizi | `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | OIDC federasyonlu kimlik `azure/login` |
 
-Çalıştırıcı kimliğinin şu role sahip olması gerekir: **Foundry User** rolü, **Foundry projesi kapsamındaki** bu
-örneğin Responses ve konuşma işlemleri için. Bu role daha önce **Azure AI User**;
-adı verilmişti; rol kimliği değişmedi. Yeniden adlandırma sürecinde rol kimliğini kullanın:
+Çalıştırıcı kimliğinin, bu **Foundry User** rolüne **Foundry projesi kapsamındaki** şu
+örneğin Responses ve konuşma işlemleri için ihtiyacı vardır. Bu rolün önceki adı **Azure AI User**;
+idi; rol kimliği değişmemiştir. Yeniden adlandırma sürecinde rol kimliğini kullanın:
 
 ```bash
 az role assignment create \
@@ -260,7 +264,7 @@ az role assignment create \
 ### Yerel Olarak Çalıştırma
 
 Aynı kataloğu göndermeden önce çalıştırabilirsiniz. Kapsamı
-`https://ai.azure.com/` olan bir veri düzlemi belirteci alın ve çalıştırıcıyı dağıtımınıza yönlendirin:
+`https://ai.azure.com/` olan bir veri düzlemi belirteci edinin ve çalıştırıcıyı dağıtımınıza yönlendirin:
 
 ```bash
 # From the course repo root; the runner can obtain a token from your active az login.
@@ -271,53 +275,53 @@ python ai-smoketest/scripts/smoke-tests.py \
   --tests-file lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json
 ```
 
-Çıkış kodları: `0` tümü başarılı, `1` bir doğrulama başarısız, `2` çalıştırıcı hatası (hatalı katalog / belirteci).
+Çıkış kodları: `0` tüm testler geçti, `1` bir doğrulama başarısız oldu, `2` çalıştırıcı hatası (hatalı katalog / belirteç).
 
 ## Doğrulananlar
 
-10 Aralık 2026'da, geçici bir Microsoft Foundry projesinde `gpt-5.1` dağıtımıyla denetlendi.
+10 Aralık 2026'da, şu öğeye sahip geçici bir Microsoft Foundry projesinde denetlendi: `gpt-5.1` dağıtım.
 
 | Adım | Sonuç |
 |------|--------|
-| `setup_vector_store.py` dizin oluşturma işleminin tamamlanmasını bekler, ardından agent çalışan diziniyle ilgili soruları yanıtlar | Canlı çalıştırma |
-| Barındırılan agent'ı yerel olarak çalıştırma: temellendirilmiş dizin yanıtı ve kodlama yanıtı | Canlı çalıştırma |
-| A seçeneği kaynak dağıtımı, `show`, `doctor`, ilk turu hatırlayan tek oturumda iki çağrı | Önceki bir `azure.ai.agents` uzantı (beta.22) sürümüyle canlı çalıştırma ve ayrıca `azd` 1.40.2 ile `azure.ai.agents` 1.3.1 |
-| Dağıtılan agent'a karşı `hosted-agent/tests/smoke-tests.json` içindeki duman testleri | İlk çalıştırma 7 testten 6'sını geçti; agent konu dışı bir isteği yanıtlamıştı. Kapsam yönergeleri `main.py` içinde sıkılaştırıldı ve yeniden çalıştırma her iki araç zincirinde de 7 testin 7'sini geçti |
-| Dağıtılan agent'a karşı ChatKit arka ucu: akışlı yanıt, yeniden başlatma sonrasında konuşmanın yeniden oynatılması | Yalnızca önceki uzantı derlemesiyle canlı çalıştırma. Ön uç derlendi ancak tarayıcı üzerinden kullanılmadı |
-| `azd ai agent delete --force` | Canlı çalıştırma; agent ve sürümleri kaldırıldı |
-| Çevrimdışı testler (`hosted-agent` 2, `chatkit-server` 4), kapsayıcı derlemesi ve `/readiness` yoklama | Testler ve kapsayıcı derlemesi yerel ortamda başarılı; `/readiness` HTTP 200 döndürür ve Docker sağlık denetimi başarılı olur. Bunlar, çekme isteği CI denetimleri olarak yapılandırılmıştır; yeniden yazılan iş akışı henüz GitHub'da çalıştırılmadı |
+| `setup_vector_store.py` dizin oluşturmanın tamamlanmasını bekler; ardından aracı çalışan diziniyle ilgili soruları yanıtlar | Canlı çalıştırma |
+| Barındırılan aracının yerel çalıştırması: temellendirilmiş dizin yanıtı ve kodlama yanıtı | Canlı çalıştırma |
+| A Seçeneği kaynak dağıtımı, `show`, `doctor`aynı oturumda ilk turu hatırlayan iki çağrı | Şu öğenin önceki bir derlemesiyle canlı çalıştırma: `azure.ai.agents` uzantı (beta.22) ve tekrar `azd` 1.40.2 ve `azure.ai.agents` 1.3.1 |
+| içindeki duman testi senaryoları `hosted-agent/tests/smoke-tests.json` dağıtılan aracıya karşı | İlk çalıştırmada 7 testten 6'sı geçti; çünkü aracı konu dışı bir isteği yanıtladı. Şuradaki kapsam talimatları: `main.py` sıkılaştırıldı ve tekrar çalıştırıldığında her iki araç zincirinde de 7 testin 7'si geçti. |
+| Dağıtılan aracı kullanan ChatKit arka ucu: akış yanıtı, yeniden başlatma boyunca konuşmanın yeniden oynatılması | Yalnızca önceki uzantı derlemesiyle canlı çalıştırıldı. Ön uç derlendi, ancak tarayıcı üzerinden kullanılmadı |
+| `azd ai agent delete --force` | Canlı çalıştırıldı; aracı ve sürümleri kaldırıldı |
+| Çevrimdışı testler (`hosted-agent` 2, `chatkit-server` 4), kapsayıcı derlemesi ve `/readiness` yoklama | Testler ve kapsayıcı derlemesi yerel olarak başarılı; `/readiness` 200 HTTP yanıtı döndürüyor ve Docker sağlık denetimi başarılı. Bunlar çekme isteği CI denetimleri olarak yapılandırıldı; yeniden yazılan iş akışı henüz GitHub'da çalıştırılmadı |
 
-**Çalıştırılmadı:** Seçenek B (`deploy.py` kendi kayıt defterinize gönderip görüntüyü kaydetme), ayrıca
+**Çalıştırılmadı:** Seçenek B (`deploy.py` kendi kayıt defterinize gönderme ve görüntüyü kaydetme), ayrıca
 manuel GitHub Actions duman testi işi ve GitHub tarafından barındırılan CI kapsayıcı derlemesi.
 
 ## Sorun giderme
 
 ### Aracı yanıt vermiyor
 - Barındırılan aracının Microsoft Foundry'de dağıtıldığını ve çalıştığını doğrulayın
-- Şu `HOSTED_AGENT_NAME` değerinin dağıtımınızla eşleştiğini ve bir sürümün **etkin**
+- Şunun `HOSTED_AGENT_NAME` dağıtımınızla eşleştiğini ve bir sürümün **etkin**
 
 ### Vektör deposu hataları
-- Şunun `VECTOR_STORE_ID` değerinin doğru ayarlandığından emin olun
+- Şunun `VECTOR_STORE_ID` doğru ayarlandığından emin olun
 - Vektör deposunda çalışan verilerinin bulunduğunu doğrulayın
 
 ### Kimlik doğrulama hataları
-- Çalıştırın `az login` kimlik bilgilerini yenilemek için
+- Kimlik bilgilerini yenilemek için `az login` komutunu çalıştırın
 - Microsoft Foundry projesine erişiminiz olduğundan emin olun
 
 ## Kaynaklar
 
-- [Microsoft Foundry'de barındırılan aracılar](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents)
+- [Microsoft Foundry tarafından barındırılan aracılar](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents)
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
-- [OpenAI ChatKit kendi sunucusunda barındırma örnekleri](https://github.com/openai/openai-chatkit-advanced-samples)
+- [OpenAI ChatKit'in kendi sunucunuzda barındırılan örnekleri](https://github.com/openai/openai-chatkit-advanced-samples)
 - [Azure Developer CLI](https://learn.microsoft.com/en-us/azure/developer/azure-developer-cli/overview)
 - [AI Smoke Test GitHub Action](https://github.com/marketplace/actions/ai-smoke-test)
-- [GitHub Actions ile Microsoft Foundry aracılarında duman testi (blog yazısı)](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
+- [GitHub Actions ile Microsoft Foundry Aracıları için Duman Testi (blog)](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
 - [Foundry Agent Service'e genel bakış](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
 - [Foundry Agent Service'teki istem aracıları](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
 - [İstem aracılarıyla Microsoft Copilot harness'ini kullanma (önizleme)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
-- [Microsoft Copilot harness duyurusu ve barındırılan aracılarda dayanıklılık](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
-- [Copilot Studio'da Microsoft Copilot harness tarafından desteklenen aracılar](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
-- [Microsoft 365 Copilot için bildirim temelli ve özel altyapı aracılarını karşılaştırma](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Microsoft Copilot harness duyurusu ve barındırılan aracı dayanıklılığı](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Copilot Studio'da Microsoft Copilot harness'i tarafından desteklenen aracılar](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Microsoft 365 Copilot için bildirim temelli ve özel altyapılı aracıları karşılaştırma](https://learn.microsoft.com/en-us/plugins/agents-overview)
 - [Microsoft Agent Framework'ün Foundry Agent Service ile tümleştirilmesi](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 - [Microsoft Foundry'de rol tabanlı erişim denetimi](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
 
@@ -325,23 +329,23 @@ manuel GitHub Actions duman testi işi ve GitHub tarafından barındırılan CI 
 
 ## Sonraki Adımlar
 
-Özel bir **test aracısını**, çalıştırın `azd ai agent show --output json` başlatılmış kopyada
-ve çalıştırmadan önce adını doğrulayın `azd ai agent delete --force`. Bu işlem **tüm sürümleri**
-siler ve aracının oturumlarını sonlandırır. Test konuşmalarını, çalışan dizini
-vektör deposunu **ve ayrıca yüklenmiş kaynak dosyasını** yalnızca bu alıştırma için oluşturduysanız kaldırın.
-Oluşturduğunuz tüm görüntüleri kaldırın. Özel bir laboratuvar
-kaynak grubunu yalnızca paylaşılan proje, model veya veri içermediğini doğruladıktan sonra silin. Kullanmayı bırakın
-yerel sunucuları durdurun ve silin `chatkit-server/chatkit_onboarding.db` dökümüne artık ihtiyacınız yoksa.
+Ayrılmış bir **test aracısı için**, çalıştırın `azd ai agent show --output json` başlatılmış kopyada
+ve çalıştırmadan önce adı doğrulayın `azd ai agent delete --force`. Bu işlem, **tüm sürümleri siler**
+ve aracının oturumlarını sonlandırır. Test konuşmalarını, çalışan dizini
+vektör deposunu **ve ayrıca yüklenen kaynak dosyasını** yalnızca bu alıştırma için oluşturduysanız kaldırın.
+Oluşturduğunuz tüm görüntüleri kaldırın. Ayrılmış bir laboratuvar
+kaynak grubunu yalnızca bu grupta paylaşılan projeler, modeller veya veriler bulunmadığını doğruladıktan sonra silin. Durdurun
+yerel sunucuları ve silin `chatkit-server/chatkit_onboarding.db` transkriptine artık ihtiyacınız yoksa.
 
-Aracınız Microsoft tarafından yönetilen altyapıda çalışır. Kurumsal üretim ortamına taşımak için —
-verilerinin nerede bulunduğunu denetlemek (veri egemenliği, özel ağ, kendi Azure
-Cosmos DB / Storage / AI Search) ve araçlarını yönetmek için — şu içeriği inceleyin:
-**[Ders 5: Üretim İçin Barındırılan Aracılar](../lesson-5-hosted-agents-production/README.md)**, ; bu ders
-arasındaki önemli farkı **Barındırılan Aracılar** ile **Capability Hosts**.
+Aracınız Microsoft tarafından yönetilen altyapıda çalışır. Kurumsal üretime taşımak için —
+verilerinin nerede tutulacağını denetleme (veri egemenliği, özel ağ, kendi Azure
+Cosmos DB / Storage / AI Search) ve araçlarını yönetme konularında — şu kaynağı inceleyin
+**[Ders 5: Üretim Ortamında Barındırılan Aracılar](../lesson-5-hosted-agents-production/README.md)**, bu kaynak
+arasındaki önemli farkı açıklar **Barındırılan Aracılar** ile **Yetenek Ana Bilgisayarları**.
 
-Aracı dağıttıktan sonra, ayrıca [rutinlerle zamanlanmış şekilde çalıştırabilir](../lesson-10-routines/README.md)
+Aracı dağıttıktan sonra onu ayrıca [rutinlerle zamanlanmış olarak çalıştırabilir](../lesson-10-routines/README.md)
 (önizleme) ve [üretimde izleyebilirsiniz](../lesson-12-production-monitoring/README.md).
-Değişiklikleri duman testleri ve değerlendirmelerle denetleyip ardından test edilmiş bir sürümü yayımlamak için şu içeriğe bakın:
+Değişiklikleri duman testleri ve değerlendirmelerle denetlemek, ardından test edilmiş bir sürümü kullanıma almak için bkz.
 [Ders 13: CI/Aracılar için CD](../lesson-13-agent-cicd/README.md).
 
 ---

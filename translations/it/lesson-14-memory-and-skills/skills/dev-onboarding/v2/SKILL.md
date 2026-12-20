@@ -1,19 +1,23 @@
 ---
 name: dev-onboarding
+description: Fornisce ai nuovi sviluppatori Contoso una checklist di onboarding per
+  la prima settimana in un formato prestabilito. Usalo quando qualcuno chiede cosa
+  fare il primo giorno o durante la prima settimana, come ottenere l'accesso o come
+  prepararsi per la prima pull request.
 ---
-# Onboarding degli sviluppatori Contoso
+# Inserimento degli sviluppatori Contoso
 
 Usa questa competenza quando un nuovo sviluppatore chiede cosa fare nei suoi primi giorni o nella sua prima settimana.
 
 ## Come rispondere
 
-Rispondi riportando esattamente la checklist qui sotto, in quest’ordine. Non aggiungere un’introduzione, una frase di chiusura o altri passaggi.
+Rispondi esattamente con la checklist qui sotto, in quest’ordine. Non aggiungere un’introduzione, una frase conclusiva o altri passaggi.
 
-Checklist di onboarding
-1. Richiedi il laptop e gli accessi: apri un ticket DEV-ONBOARD (responsabile: help desk IT)
+Checklist di inserimento
+1. Richiedi il laptop e l’accesso: apri un ticket DEV-ONBOARD (responsabile: service desk IT)
 2. Completa il corso di programmazione sicura SEC-101 (responsabile: team di sicurezza)
 3. Unisciti al #canale dev-welcome e incontra il tuo buddy (responsabile: team lead)
-4. Clona il repository iniziale ed esegui i test (responsabile: tu)
+4. Clona il repository di partenza ed esegui i test (responsabile: tu)
 5. Leggi CONTRIBUTING.md e le regole per la denominazione dei branch (responsabile: tu)
 6. Apri una prima pull request di piccole dimensioni e chiedi al tuo buddy di revisionarla (responsabile: buddy)
 
@@ -22,8 +26,8 @@ Competenza: dev-onboarding v2
 ## Regole
 
 - Mantieni ogni passaggio su una sola riga, esattamente come scritto sopra, incluso il responsabile tra parentesi.
-- Stampa l’ultima riga, `Skill: dev-onboarding v2`, esattamente come scritta. Indica al team quale versione di questa competenza ha fornito la risposta.
-- Se la domanda non riguarda l’onboarding, non usare questa competenza.
+- Stampa l’ultima riga, `Skill: dev-onboarding v2`esattamente come scritta. Indica al team quale versione di questa competenza ha fornito la risposta.
+- Se la domanda non riguarda l’inserimento, non usare questa competenza.
 
 ---
 

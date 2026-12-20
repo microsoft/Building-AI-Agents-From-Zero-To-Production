@@ -1,55 +1,55 @@
 # Ders 6: Microsoft Toolbox — Aracılar için yönetilen araçlar
 
-Bu aşamada, [Ders 5](../lesson-5-hosted-agents-production/README.md) barındırılan aracınız ... içinde çalışır
-üretim ortamında, kuruluşunuzun ihtiyaç duyduğu depolama ve yönetim yaklaşımıyla çalışır. Ancak
-Ders 4 aracına bakın: her araç **sabit kodlanmıştı** şunun içine: `main.py` — Microsoft Learn MCP URL'si,
-dosya arama vektör deposu ve benzerleri. Bu, tek bir aracı için işe yarar. Ancak **ölçeklenmez** bir
-düzine kadar aracı ve ekibi olan kuruluş için.
+Hazırlayan: [Ders 5](../lesson-5-hosted-agents-production/README.md) şunları kullanarak barındırılan aracınızı çalıştırır:
+kuruluşunuzun ihtiyaç duyduğu depolama ve yönetişim yapısıyla üretimde. Ancak
+Ders 4 aracına **sabit kodlanmıştı** — Microsoft Learn MCP URL'si, `main.py` dosya arama vektör deposu vb. Bu, tek bir aracı için işe yarar. Ancak
+ölçeklenmez; **bir** kuruluşta onlarca aracı ve ekip olduğunda
+yetersiz kalır.
 
-Bu derste **Microsoft Toolbox**: Foundry'nin seçilmiş bir araç kümesini tanımlamanızı sağlayan yöntemi
-araçları **bir kez**, yönetip **merkezi olarak**, herhangi bir aracıya tek bir **yönetilen uç nokta
-üzerinden sunma**. Yazılımın [Toolbox hizmeti genel kullanıma sunulmuştur](https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-july-august-2026/);
-tek tek araçların ve istemci tümleştirmelerinin yayın durumu farklı olabilir.
+Bu derste **Microsoft Toolbox**: tanıtılıyor: Foundry'nin seçkin bir
+araç kümesini **bir kez**, merkezi olarak yönetmenizi **ve**, tek bir **yönetilen uç nokta
+aracılığıyla herhangi bir aracıya sunmanızı sağlayan yöntem.**. Toolbox hizmeti [genel kullanıma sunulmuştur](https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-july-august-2026/);
+ancak tek tek araçların ve istemci tümleştirmelerinin sürüm durumu farklı olabilir.
 
-## Öğrenme hedefleri
+## Öğrenme Hedefleri
 
 Bu dersin sonunda şunları yapabileceksiniz:
 
 - Toolbox'ın çözdüğü araç dağınıklığı sorununu açıklamak.
-- Toolbox araçlarının nasıl oluşturulacağını, bulunacağını, kullanılacağını ve yönetileceğini açıklamak.
-- **Oluşturma** Foundry SDK'sıyla bir toolbox sürümü.
-- **Kullanma** tek bir MCP uç noktası aracılığıyla yerel Microsoft Agent Framework aracısından toolbox.
-- Araç değişikliklerini aracı kodunu değiştirmeden veya yeniden dağıtmadan sunmak için **sürüm oluşturmayı** kullanma.
-- Uygulama **yönetimini**: RBAC, kimlik bilgisi ekleme ve koruma önlemi (RAI) ilkeleri.
+- Toolbox araçlarının nasıl oluşturulacağını, keşfedileceğini, kullanılacağını ve yönetileceğini açıklamak.
+- **Oluşturmak** Foundry SDK ile bir toolbox sürümü.
+- **Kullanmak** tek bir MCP uç noktası aracılığıyla yerel Microsoft Agent Framework aracısından bir toolbox'ı.
+- Kullanmak **sürüm oluşturmayı** aracı kodunda değişiklik veya yeniden dağıtım yapmadan araç güncellemeleri yayımlamak için.
+- Uygulamak **yönetişim**: RBAC, kimlik bilgisi ekleme ve koruma önlemi (RAI) ilkelerini.
 
 ---
 
 ## Ön koşullar
 
-1. Tamamlanmış [Ders 4](../lesson-4-agentdeployment/README.md) ve tercihen
+1. Tamamlanmış [Ders 4](../lesson-4-agentdeployment/README.md) ve ideal olarak
    [Ders 5](../lesson-5-hosted-agents-production/README.md).
-2. Bir **Microsoft Foundry** toolbox kaynakları oluşturma ve yönetme iznine sahip proje.
-3. **Azure CLI** kimlik doğrulaması yapılmış: `az login`. Örnek, belirteçleri almak için
-   `https://ai.azure.com/.default` geliştirici kimliğinizi kullanır.
+2. İzinle araç kutusu kaynakları oluşturup yönetebileceğiniz bir **Microsoft Foundry** projesi.
+3. **Azure CLI** kimlik doğrulaması yapılmış olmalı: `az login`. Örnek, şu amaçla belirteç ister:
+   `https://ai.azure.com/.default` geliştirici kimliğinizi kullanarak.
 4. **Python 3.12+** kurs bağımlılıkları yüklenmiş olarak (`python -m pip install -r requirements.txt`
    depo kök dizininden).
-5. Bir model dağıtımı (örneğin `gpt-5.1`). Kök dizinde `.env`şunu ayarlayın: `FOUNDRY_PROJECT_ENDPOINT`
-   proje uç noktanız olarak `FOUNDRY_MODEL` ve **dağıtım adı olarak**.
+5. Bir model dağıtımı (örneğin `gpt-5.1`). Kök dizindeki `.env`değişkenini `FOUNDRY_PROJECT_ENDPOINT`
+   proje uç noktanıza, `FOUNDRY_MODEL` değişkenini ise **dağıtım adına**.
 
 ---
 
 ## 1. Sorun: araç dağınıklığı
 
-Tek bir aracı; REST API'leri, MCP sunucuları, bağlayıcılar ve akışlar gibi birçok araca bağımlı olabilir ve her birinin
-kendi kimlik doğrulama modeli ve sorumlu ekibi vardır. Kuruluş genelinde ölçeği büyüttükçe:
+Tek bir aracı; REST API'leri, MCP sunucuları, bağlayıcılar ve akışlar gibi birçok araca bağımlı olabilir ve bunların her biri
+kendi kimlik doğrulama modeline ve sorumlu ekibine sahiptir. Kuruluş genelinde ölçek büyüdükçe:
 
-- Ekipler **aynı araçları yeniden uygular** birbirinden bağımsız olarak.
-- **Kimlik bilgileri yinelenir** aracılar ve depolar arasında.
-- **Yönetim tutarsızlaşır** — her aracı, (uygular ya da unutur) ilkeleri kendi başına.
-- Ayrıca **görünürlük çok azdır** hangi araçların mevcut olduğu veya bunları kimin kullandığı konusunda.
+- Ekipler **aynı araçları yeniden uygular** ve bunu bağımsız şekilde yapar.
+- **Kimlik bilgileri yinelenir** ve aracılarla depolar arasında kopyalanır.
+- **Yönetişim tutarsızlaşır** — her aracı (ilkeleri uygular) ya da kendi başına göz ardı eder.
+- Araçların varlığı veya kimlerin kullandığı konusunda **görünürlük azdır** .
 
-Geliştiriciler tıkanır — modeller yetersiz olduğu için değil, **araç tümleştirmesi
-darboğaz hâline geldiği için**.
+Geliştiriciler tıkanır; bunun nedeni modellerin yetersizliği değil, **araç tümleştirmesinin
+darboğaz oluşturmasıdır**.
 
 ```mermaid
 flowchart LR
@@ -72,60 +72,60 @@ flowchart LR
     end
 ```
 
-Kuruluşlarda ağ geçitleri, kimlik bilgisi kasaları, ilkeler ve gözlemlenebilirlik gibi altyapılar zaten bulunur.
-Eksik olan, bunları **yeniden kullanılabilir,
-keşfedilebilir ve varsayılan olarak yönetilen bir pakette sunan geliştirici deneyimiydi**. İşte Toolbox bunu sağlar.
+Kurumsal kuruluşlarda ağ geçitleri, kimlik bilgisi kasaları, ilkeler ve gözlemlenebilirlik gibi altyapılar zaten bulunur.
+Eksik olan, tüm bunları **yeniden kullanılabilir,
+keşfedilebilir ve varsayılan olarak yönetilen bir yapıda paketleyen geliştirici deneyimiydi**. İşte Toolbox bunu sağlar.
 
 ---
 
 ## 2. Toolbox nedir?
 
-Bir **Toolbox** bir **yönetilen Foundry kaynağıdır**. Seçilmiş araç kümesini bir kez tanımlar, bunları
-Foundry'de merkezi olarak yönetir ve **MCP uyumlu tek bir uç nokta üzerinden sunarsınız** herhangi bir
-aracının kullanabileceği. Çalışma zamanında platform; **kimlik bilgilerini ekleme, belirteç yenileme ve
-kurumsal ilkeleri uygulama işlerini yürütür**.
+Bir **Toolbox** şudur: **yönetilen bir Foundry kaynağıdır**. Seçkin bir araç kümesini bir kez tanımlarsınız; bunları
+Foundry'de merkezi olarak yönetir ve **MCP uyumlu tek bir uç nokta üzerinden sunarsınız** böylece herhangi bir
+aracı kullanabilir. Çalışma zamanında platform; **kimlik bilgilerini ekleme, belirteç yenileme ve
+kurumsal ilke uygulama işlemlerini yönetir**.
 
-Toolbox yönetilen bir kaynak olduğundan araçları ekleyebilir, kaldırabilir veya yeniden yapılandırabilirsiniz **şunları
-aracınızın kodunu değiştirmeden** — aracı her zaman aynı uç noktaya bağlanır.
+Toolbox yönetilen bir kaynak olduğundan, araçları **aracı kodunu
+değiştirmeden** ekleyebilir, kaldırabilir veya yeniden yapılandırabilirsiniz; aracı her zaman aynı uç noktaya bağlanır.
 
-Bu [Toolbox genel bakışı](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/toolbox-overview)
+Toolbox'a [genel bakış](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/toolbox-overview)
 araçlarla çalışmanın dört yolunu açıklar:
 
-| Temel alan | Sağladığı olanak |
+| Temel unsur | Sağladığı olanak |
 |--------|-----------------|
 | **Oluşturma** | Araçları seçin, bağlantılarını yapılandırın ve bir sürüm yayımlayın. |
-| **Keşfetme** | Her model isteğinde tüm tanımları listelemek zorunda kalmadan ilgili araçları bulmak için araç aramayı kullanın. |
-| **Kullanma** | Araçları keşfetmek ve çağırmak için aracıyı MCP uyumlu tek bir uç noktaya bağlayın. |
-| **Yönetim** | Erişimi, ilkeleri ve sürüm yükseltmelerini merkezi olarak yönetin. |
+| **Keşfetme** | Her model isteğinde tüm tanımları listelemeden ilgili araçları bulmak için araç aramayı kullanın. |
+| **Kullanma** | Araçları keşfedip çağırmak için bir aracıyı tek bir MCP uyumlu uç noktaya bağlayın. |
+| **Yönetişim** | Erişimi, ilkeleri ve sürüm yükseltmelerini merkezi olarak yönetin. |
 
-Kullanım arayüzü **açıktır:**: MCP uyumlu tüm çalışma zamanları veya istemciler bir toolbox kullanabilir —
+Kullanım yüzeyi **açıktır;**: herhangi bir MCP uyumlu çalışma zamanı veya istemci Toolbox kullanabilir:
 Microsoft Agent Framework, LangGraph, GitHub Copilot, Claude Code, Microsoft Copilot Studio veya
 özel kod.
 
-Toolbox'lar barındırılan aracılara ayrılmış değildir; farklı aracı türleri arasında paylaşılabilir.
-Microsoft Copilot harness kullanan bir prompt aracısı **(önizleme)** toolbox çağırabilir; ancak aracının kendi
-örnek kimliğinin **Foundry User** rolüne ayrıca sahip olması gerekir. Bu, kullanıcı rolünüzden bağımsızdır.
+Toolbox'lar yalnızca barındırılan aracılara ayrılmaz; farklı aracı türleri arasında paylaşılabilir.
+Microsoft Copilot harness kullanan bir prompt aracı **(önizleme)** bir Toolbox'ı çağırabilir, ancak kendi
+örnek kimliğinin **Foundry User** rolüne ayrıca, kullanıcı rolünüzden bağımsız olarak projede sahip olması gerekir.
 Bu rolü yalnızca aracı oluşturulduktan sonra atayın; bkz.
 [harness kimliği ön koşulları](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness#prerequisites).
 
 ### Toolbox'ın içerebileceği araç türleri
 
 Web Search · MCP · Azure AI Search · Code Interpreter · File Search · OpenAPI · **Aracıdan Aracıya
-(A2A)** · Fabric IQ · Tool Search · Work IQ · Browser Automation · Skill başvuruları (önizleme), ayrıca toolbox katmanında uygulanan bir
-**Koruma önlemi (RAI) ilkesi** .
+(A2A)** · Fabric IQ · Tool Search · Work IQ · Browser Automation · Skill başvuruları (önizleme), ayrıca
+**Koruma Önlemi (RAI) ilkesi** toolbox katmanında uygulanır.
 
-> **İpucu:** Modelin benzer araçları ayırt edebilmesi için farklı adlar ve açık açıklamalar kullanın.
-> Desteklenen araç, bölge, model ve istemci bilgileri için [toolbox kılavuzuna](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/toolbox)
+> **İpucu:** Modelin benzer araçları ayırt edebilmesi için farklı adlar ve açıklayıcı tanımlar kullanın.
+> Araç desteği, bölge, model ve istemci bilgileri için [toolbox kılavuzuna](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/toolbox)
 > bakın.
 
 ---
 
 ## 3. Toolbox oluşturma
 
-Kursun `azure-ai-projects` paketini kullanarak `project.toolboxes.create_version` ve araca özgü bir
-araç sınıfıyla salt okunur
-Microsoft Learn belgelerinde arama yapan bir sürüm yayımlayın. **Bu işlemi çalıştırmak Foundry projenize yazar.**. Zaten bir toolbox'ınız
-varsa bu adımı atlayıp tüketici uç noktasını kullanın.
+Kursun `azure-ai-projects` paketini kullanarak `project.toolboxes.create_version` ve toolbox'a özgü bir araç sınıfıyla çalışın. Aşağıdaki örnek, salt okunur
+Microsoft Learn belgeleri aramasını içeren bir sürüm yayımlar.
+Çalıştırıldığında Foundry projenize yazma işlemi yapar. **Çalıştırılması Foundry projenize yazar.**. Zaten bir toolbox'ınız
+varsa bu adımı atlayın ve onun tüketici uç noktasını kullanın.
 
 ```python
 import os
@@ -154,29 +154,29 @@ with AzureCliCredential() as credential, AIProjectClient(
 ```
 
 Genel Learn MCP sunucusu için alt hizmet kimlik bilgisi gerekmez. Korumalı bir sunucu için
-Foundry'de bir bağlantı **yapılandırın** ve bağlantıyı `project_connection_id`kullanarak belirtin; aracınıza API
-anahtarı koymayın. Toolbox'ları REST API ile de yönetebilirsiniz: `azd`veya Foundry Toolkit ile.
+bir Foundry bağlantısı **yapılandırın** ve bağlantıya başvurun; `project_connection_id`API
+anahtarını aracınıza koymayın. Toolbox'ları REST API ile de yönetebilirsiniz; `azd`ya da Foundry Toolkit'i kullanabilirsiniz.
 
 ---
 
-## 4. Aracınızdan toolbox kullanma
+## 4. Aracınızdan Toolbox kullanma
 
-Toolbox bir **MCP uç noktası sunar**. İki kullanım kalıbı vardır:
+Bir Toolbox, bir **MCP uç noktası**. sunar. İki kullanım modeli vardır:
 
 | Rol | Uç nokta | Kullanım amacı |
 |------|----------|-------------|
-| **Toolbox tüketicisi** | `{project_endpoint}/toolboxes/{name}/mcp?api-version=v1` | Aracıları bağlar. Her zaman **varsayılan sürümü sunar**. |
-| **Toolbox geliştiricisi** | `{project_endpoint}/toolboxes/{name}/versions/{version}/mcp?api-version=v1` | Yükseltmeden önce belirli bir sürümü test eder. |
+| **Toolbox tüketicisi** | `{project_endpoint}/toolboxes/{name}/mcp?api-version=v1` | Aracıları bağlayın. Her zaman **varsayılan sürümü**. |
+| **Toolbox geliştiricisi** | `{project_endpoint}/toolboxes/{name}/versions/{version}/mcp?api-version=v1` | Yükseltmeden önce belirli bir sürümü test edin. |
 
-> **Aracıları *tüketici* uç noktasına bağlayın.** Her zaman varsayılan sürümü sunduğundan,
-> yeni sürümleri yükseltebilir **aracı kodunu değiştirmeden veya yeniden dağıtmadan**.
+> **Aracıları *tüketici* uç noktasına bağlayın.** Bu uç nokta her zaman varsayılan sürümü sunduğundan,
+> yeni sürümleri yükseltebilirsiniz **ve aracı kodunu değiştirmeden ya da yeniden dağıtmadan kullanabilirsiniz**.
 
 ### Yerel aracıyı bağlayın
 
-[`toolbox_agent.py`](../../../lesson-6-toolbox/toolbox_agent.py) şunu kullanır: `FoundryToolbox`, bu da
-ön sürüm `agent-framework-foundry-hosting` paketinde sağlanır. Model hizmetinin çağırdığı barındırılan bir MCP aracından farklı olarak
-bu bağdaştırıcı aracı sürecinizde çalışır. Kimlik doğrulamasını **hem** araç keşfi hem de araç çağrıları için yapar
-ve toolbox'ın araç başına onay ayarlarını Agent Framework onay isteklerine eşler.
+[`toolbox_agent.py`](../../../lesson-6-toolbox/toolbox_agent.py) kullanımı için `FoundryToolbox`ön sürüm paketinin sağladığı
+ön sürüm `agent-framework-foundry-hosting` paketi gerekir. Model hizmeti tarafından çağrılan barındırılan bir MCP aracından farklı olarak,
+bu bağdaştırıcı aracı sürecinizde çalışır. Hem **araç keşfini** hem de araç çağrılarını doğrular
+ve toolbox'ın araç başına onay ayarlarını Agent Framework onay isteklerine dönüştürür.
 
 ```python
 from agent_framework.foundry import FoundryChatClient, FoundryToolbox
@@ -187,7 +187,7 @@ agent = FoundryChatClient(credential=credential).as_agent(name="ToolboxAgent", t
 ```
 
 Bu değişkenleri kök dizininizde ayarlayın: `.env`. Kendi toolbox'ınızın güvenilir HTTPS uç noktasını kullanın:
-bağdaştırıcı bu URL'ye Foundry bearer belirteci gönderir.
+bağdaştırıcı bu URL'ye bir Foundry taşıyıcı belirteci gönderir.
 
 ```env
 FOUNDRY_PROJECT_ENDPOINT=https://<account>.services.ai.azure.com/api/projects/<project>
@@ -195,11 +195,11 @@ TOOLBOX_ENDPOINT=https://<account>.services.ai.azure.com/api/projects/<project>/
 FOUNDRY_MODEL=gpt-5.1
 ```
 
-> **Önce doğrulayın.** Kimlik doğrulaması yapılmış bir MCP istemcisi kullanarak **sürüme özgü** uç noktayı ve
-> `tools/list` araç adlarını inceleyin. Listeleme, keşfin gerçekleştiğini kanıtlar; alt hizmete erişimi kanıtlamaz: sürümü yükseltmeden önce
+> **Önce doğrulayın.** Kimliği doğrulanmış bir MCP istemcisiyle **sürüme özgü** uç noktayı ve
+> `tools/list` araç adlarını inceleyin. Listeleme, keşfin çalıştığını kanıtlar; alt hizmet erişimini değil: sürümü yükseltmeden önce
 > salt okunur bir araç çağrısını test edin.
 
-### Kullanım örneğini çalıştırın
+### Kullanım örneğini çalıştırma
 
 Depo kök dizininden:
 
@@ -207,99 +207,99 @@ Depo kök dizininden:
 python lesson-6-toolbox/toolbox_agent.py
 ```
 
-Port için yazdırılan yerel DevUI URL'sini açın: **8096**. İstenirse terminalinizde yazdırılan DevUI belirtecini kullanın;
-bu yalnızca yerel oturum içindir. Yukarıdaki örnek için “Foundry toolbox ön koşulları için Microsoft Learn'de
-arama yap” diye sorun. Aramayı onaylamadan önce araç adını ve bağımsız değişkenlerini inceleyin. Keşif veya çağrı
-şunu döndürürse: `401` ya da `403`, toolbox'a hangi kimliğin eriştiğini ve ayrıca hangi bağlantının
-alt hizmetine eriştiğini kontrol edin.
+8096 bağlantı noktası için yazdırılan yerel DevUI URL'sini açın. **8096**. İstenirse terminalinizde yazdırılan DevUI belirtecini kullanın; bu belirteç yalnızca bu yerel oturum içindir. Yukarıdaki örnek için “Microsoft
+Learn'de Foundry toolbox ön koşullarını ara.” deyin. Aramayı onaylamadan önce araç adını ve bağımsız değişkenleri inceleyin.
+Keşif veya çağrı şu yanıtı verirse
+ya da `401` , hangi kimliğin `403`toolbox'a eriştiğini ve ayrı olarak hangi bağlantının onun alt hizmetine eriştiğini denetleyin.
+Örnek yapılandırmasını kontrol etmek için
 
-Örnek bağlantılarını **Azure kullanmadan**, denetlemek için şunu çalıştırın: `python -m unittest discover -s tests -p test_toolbox_a2a.py`.
-Bu örnek, Foundry projesi yerine yerel döngü geri döngüsü MCP sunucusu ve sentetik belirteç kullanır.
+Azure kullanmadan **şunu çalıştırın:**, Bu örnek, bir Foundry projesi yerine geri döngü MCP sunucusu ve sentetik belirteç kullanır. `python -m unittest discover -s tests -p test_toolbox_a2a.py`.
+Bu örnek, Foundry projesi değil, geri döngü MCP sunucusu ve sentetik belirteç kullanır.
 
 ---
 
-## 5. Sürüm oluşturma: araç değişikliklerini güvenle sunma
+## 5. Sürüm oluşturma: araç değişikliklerini güvenle yayımlama
 
-Toolbox sürüm oluşturma, değişikliklerin ne zaman devreye gireceğini açıkça denetlemenizi sağlar:
+Toolbox sürüm oluşturma, değişikliklerin ne zaman yürürlüğe gireceğini açıkça denetlemenizi sağlar:
 
-1. **Oluşturun:** güncellenmiş araç kümesini içeren yeni bir toolbox sürümü.
-2. **Test edin:** sürüme özgü (geliştirici) uç noktasında.
-3. **Yükseltin:** hazır olduğunuzda `default_version` sürümüne.
+1. **Oluşturun** güncellenmiş araç kümesini içeren yeni bir toolbox sürümü.
+2. **Test edin** sürüme özgü (geliştirici) uç noktasında.
+3. **Yükseltin** sürümü `default_version` hazır olduğunuzda.
 
-Şuraya yönlendirilmiş her aracı: **tüketici** uç noktası, yükseltilen sürümü otomatik olarak kullanır — **hiçbir
+Şuna işaret eden her aracı **tüketici** uç noktası yükseltilen sürümü otomatik olarak kullanır; **hiçbir
 kod değişikliği veya yeniden dağıtım gerekmez**. (Oluşturduğunuz ilk sürüm otomatik olarak varsayılana yükseltilir.)
 
-Bu, araç yönetimindeki mavi/yeşil dağıtım yaklaşımına denktir: değişikliği yalıtılmış biçimde doğrular,
-ardından tüm tüketiciler için varsayılanı aynı anda değiştirirsiniz.
+Bu, araç yönetişimindeki mavi/yeşil dağıtıma benzer: değişikliği yalıtılmış biçimde doğrular,
+ardından varsayılanı tüm tüketiciler için aynı anda değiştirirsiniz.
 
 ---
 
-## 6. Yönetim: Toolbox denetimi nasıl iyileştirir?
+## 6. Yönetişim: Toolbox denetimi nasıl geliştirir?
 
-Toolbox **varsayılan olarak yönetilir**. Bilmeniz gereken yönetim araçları:
+Toolbox **varsayılan olarak yönetilir**. Bilmeniz gereken yönetişim araçları:
 
-- **RBAC.** Atayın **Foundry User** rolünü toolbox'ın projesinde **sürümleri yöneten** geliştiriciye
-  ve OAuth akışlarında kimliği vekil olarak kullanılan her **son kullanıcıya** .
-  Prompt aracılarının kendi örnek kimliklerine de bu rol atanmalıdır. Barındırılan aracılarda,
-  geliştirici izinlerinizin çalışma zamanına aktarılacağını varsaymak yerine çağıran kimliği ve bağlantının kimlik doğrulama gereksinimlerini
+- **RBAC.** Araç geliştiricisine **Foundry User** rolünü toolbox'ın projesinde verin; bu geliştirici **sürümleri** yönetir ve OAuth akışlarında kimliği vekâleten kullanılan her
+  son kullanıcıya **da ilgili rolü verin.** Prompt aracılarının kendi örnek kimliklerine de bu atama gerekir. Barındırılan aracılarda,
+  geliştirici izinlerinizin çalışma zamanına aktarılacağını varsaymak yerine, çağıran kimliği ve bağlantının kimlik doğrulama gereksinimlerini
   doğrulayın.
-- **Merkezi kimlik bilgileri.** Araç kimlik bilgileri Foundry **bağlantılarında**, saklanır; aracı kodunda
-  veya `.env` dosyalarda değil. Platform, çalışma zamanında bunları ekler ve belirteçleri yeniler.
-- **Koruma önlemleri (RAI ilkesi).** Adlandırılmış bir sorumlu AI ilkesini şunun üzerinden toolbox sürümüne ekleyin:
-  `policies.rai_config.rai_policy_name`. Bu ilke **toolbox katmanında**, herhangi bir
-  model düzeyindeki içerik filtresinden bağımsız olarak çalışır ve araç girdileriyle çıktılarını tarar.
-- **MCP onayı.** `tools/list` araç başına ilkeyi bildirir. Toolbox uç noktası **engelleme**
-  uygulamaz `tools/call` şunun yerine: `require_approval="always"`aracı çalışma zamanı **kullanıcının kararını beklemeli** ve her çağrıdan önce duraklamalıdır.
-  Bağdaştırıcının meta veri ilkesini genel bir “asla onay isteme” ayarıyla geçersiz kılmayın. Bkz.
-  Araç onayını uygulama [Araç onayını uygulama](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/use-toolbox-hosted-agent#enforce-tool-approval).
-- **Özel ağ iletişimi.** Toolbox, kuruluşların
-  trafiği kendi ağlarında tutmasını sağlayan sanal ağ yapılandırmalarını destekler.
-- **Görünürlük.** Araçlar merkezi olarak kataloglandığından, artık hangi araçların
-  mevcut olduğunu ve bunları kimin kullandığını görebilirsiniz.
+  Merkezi kimlik bilgileri
+- **Araç kimlik bilgileri Foundry.** bağlantılarında tutulur **ve aracı kodunda**, değil;
+  platform bunları ekler ve çalışma zamanında belirteçleri yeniler. `.env` Koruma önlemleri
+- **RAI ilkesi (Adlandırılmış bir sorumlu yapay zekâ ilkesini).** aracılığıyla bir toolbox sürümüne ekleyin. İlke,
+  `policies.rai_config.rai_policy_name`toolbox katmanında **herhangi bir**, model düzeyindeki içerik filtresinden bağımsız olarak
+  çalışır ve araç girdileriyle çıktılarını tarar.
+- **MCP onayı.** `tools/list` araç başına ilke bilgisini bildirir. Toolbox uç noktası **engelleme yapmaz**
+  ; `tools/call` için `require_approval="always"`aracı çalışma zamanı **her çağrıdan önce duraklamalı ve** kullanıcının kararını
+  beklemelidir. Bağdaştırıcının meta veri ilkesini genel bir “hiçbir zaman isteme” ayarıyla geçersiz kılmayın. Bkz.
+  Araç onayını uygulama [Özel ağ iletişimi](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/use-toolbox-hosted-agent#enforce-tool-approval).
+- **Toolbox, ağ trafiğini kendi ağı içinde tutmak.** isteyen kuruluşlar için sanal ağ yapılandırmalarını destekler.
+  Görünürlük
+- **Araçlar merkezi olarak kataloglandığından, sonunda hangi araçların.** var olduğunu ve kimlerin kullandığını gösteren bir envanter elde edersiniz.
+  Uygulamalı alıştırmalar
 
 ---
 
-## Uygulamalı alıştırmalar
+## Ders 4'ü yeniden düzenleme
 
-1. **Ders 4'ü yeniden düzenleyin.** Ders 4 aracısı, Microsoft Learn MCP aracını sabit kodlar. Bu aracı
-   bir toolbox'a taşıyıp `agent-tools` şunun yönünü toolbox tüketici `main.py` uç noktasına çevirmeyi
-   nasıl yapacağınızı tasarlayın. Neler değişir `main.py`? Orada artık neler bulunmaz?
-2. **Sürüm yükseltmesi tasarlayın.** Beş aracı tarafından kullanılan canlı bir toolbox'a Web Search aracı eklemeniz gerekiyor.
-   Oluşturma → test etme → yükseltme sırasını açıklayın ve beş aracının hiçbirinin neden
-   yeniden dağıtılmasının gerekmediğini belirtin.
-3. **Kimlik doğrulama kimliklerini seçin.** OAuth tabanlı bir MCP aracısını
-   toolbox üzerinden çağıran barındırılan bir aracı için hangi kimliklerin **Foundry User** rolüne ihtiyaç duyduğunu ve nedenini listeleyin.
-4. **Koruma önleminin yeri.** Model düzeyindeki içerik filtresiyle
-   toolbox koruma önlemi arasındaki farkı açıklayın ve özellikle toolbox koruma önlemine ihtiyaç duyulan bir senaryo verin.
-
----
-
-## İlgili konu: beceriler
-
-Toolbox'lar **araçları** (aracının çağırabileceği şeyleri)paylaşır. Bir **beceri** ise **talimatları** (aracının izlediği, sürümlenmiş bir bilgi paketi). [paylaşır. Ders 14](../lesson-14-memory-and-skills/README.md) (önizleme) bu ikisini karşılaştırır ve bir becerinin nasıl oluşturulacağını ve sürümleneceğini gösterir.
+1. **Ders 4'teki aracı, Microsoft Learn MCP aracını sabit kodlar. Bu aracı.** bir toolbox'a nasıl taşıyacağınızı ve
+   öğesini toolbox tüketici `agent-tools` uç noktasına nasıl yönlendireceğinizi tasarlayın. Neler değişir `main.py` ? Artık neler burada yer almaz?
+   Sürüm yükseltmesi tasarlama `main.py`Canlı bir toolbox'a Web Search aracı eklemeniz gerekiyor; bu toolbox'ı beş
+2. **aracı kullanıyor. Oluşturma → test etme → yükseltme sırasını açıklayın ve beş aracının hiçbirini neden.** yeniden dağıtmanız gerekmediğini belirtin.
+   Kimlik doğrulama kimliklerini seçme
+   OAuth tabanlı bir MCP aracısını bir
+3. **toolbox üzerinden çağıran barındırılan bir aracı için, hangi kimliklerin.** Foundry User
+   rolüne neden ihtiyaç duyduğunu listeleyin. **Koruma önleminin yerleştirilmesi** Model düzeyindeki içerik filtresiyle
+4. **toolbox koruma önlemi arasındaki farkı açıklayın ve özellikle toolbox koruma önlemine ihtiyaç duyduğunuz bir duruma örnek verin..** İlgili konu: beceriler
+   Bir toolbox, aracının çağırabileceği öğeler olan
 
 ---
 
-## Kaynaklar
+## araçları
 
-- [Foundry'de toolbox oluşturma, test etme ve dağıtma](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/toolbox)
-- [Araç kataloğu — Foundry Agent Service](https://learn.microsoft.com/azure/foundry/agents/concepts/tool-catalog)
-- [Microsoft Agent Framework — Microsoft Foundry sağlayıcısı (araçlar)](https://learn.microsoft.com/agent-framework/agents/providers/microsoft-foundry)
-- [Koruma önlemlerine genel bakış](https://learn.microsoft.com/azure/foundry/guardrails/guardrails-overview)
-- [VS Code'da Foundry'yi kullanmaya başlama (Foundry Toolkit)](https://learn.microsoft.com/azure/ai-foundry/how-to/develop/get-started-projects-vs-code)
-- [Model Context Protocol](https://modelcontextprotocol.io/)
-- [Foundry Agent Service'e genel bakış](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
-- [Foundry Agent Service'te prompt aracıları](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
-- [Prompt aracılarıyla Microsoft Copilot harness kullanma (önizleme)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
-- [Microsoft Copilot harness duyurusu ve barındırılan aracı dayanıklılığı](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
-- [Copilot Studio'da Microsoft Copilot harness tarafından desteklenen aracılar](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
-- [Microsoft 365 Copilot için bildirimsel ve özel motor aracılarını karşılaştırın](https://learn.microsoft.com/en-us/plugins/agents-overview)
-- [Microsoft Agent Framework'ün Foundry Agent Service ile tümleştirilmesi](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+paylaşır. Bir **beceri** (ise)bir aracının izlediği, sürümlendirilmiş bilgi birikimini **içeren yönergeleri paylaşır.** Ders 14 **önizleme** (ikisini karşılaştırır ve bir becerinin nasıl oluşturulup sürümlendirileceğini gösterir.). [Kaynaklar](../lesson-14-memory-and-skills/README.md) (Foundry'de toolbox oluşturma, test etme ve dağıtma) Araç kataloğu — Foundry Agent Service
+
+---
+
+## Microsoft Agent Framework — Microsoft Foundry sağlayıcısı
+
+- [araçlar](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/toolbox)
+- [Koruma önlemlerine genel bakış](https://learn.microsoft.com/azure/foundry/agents/concepts/tool-catalog)
+- [VS Code'da Foundry'yi kullanmaya başlama (Foundry Toolkit)](https://learn.microsoft.com/agent-framework/agents/providers/microsoft-foundry)
+- [Model Context Protocol](https://learn.microsoft.com/azure/foundry/guardrails/guardrails-overview)
+- [Foundry Agent Service'e genel bakış (Foundry Agent Service'te prompt aracılar)](https://learn.microsoft.com/azure/ai-foundry/how-to/develop/get-started-projects-vs-code)
+- [Prompt aracılarla Microsoft Copilot harness kullanma](https://modelcontextprotocol.io/)
+- [önizleme](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Microsoft Copilot harness duyurusu ve barındırılan aracı dayanıklılığı](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Microsoft Copilot harness tarafından desteklenen Copilot Studio aracıları (Kaynaklar)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Microsoft Copilot harness'i kullanmaya başlayın](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Microsoft Copilot harness'i kullanan aracılar](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Microsoft 365 Copilot için bildirimsel ve özel altyapı aracılarını karşılaştırma](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Microsoft Agent Framework'ün Foundry Agent Service ile entegrasyonu](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 
 ---
 
 **Önceki:** [Ders 5 — Üretim Ortamında Barındırılan Ajanlar](../lesson-5-hosted-agents-production/README.md)
-&nbsp;·&nbsp; **Sonraki:** [Çoklu Ajan ve A2A](../lesson-7-multi-agent-a2a/README.md)
+&nbsp;·&nbsp; **Sonraki:** [Ders 7 — Çoklu Ajan ve A2A](../lesson-7-multi-agent-a2a/README.md)
 
 ---
 

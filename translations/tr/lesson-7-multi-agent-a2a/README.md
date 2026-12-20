@@ -1,63 +1,63 @@
-# Ders 7: Çoklu Aracı Orkestrasyonu ve Aracıdan Aracıya (A2A)
+# Ders 7: Çoklu Aracı Düzenleme ve Aracıdan Aracıya (A2A)
 
-Şunları tamamladıktan sonra: [Ders 6](../lesson-6-toolbox/README.md) yönetilen araçlar ve barındırılan aracılar oluşturabilirsiniz.
-Ancak gerçek sistemlerde nadiren **tek** bir aracı kullanılır. Ölçek büyüdükçe **birçok** aracıyı bir araya getirirsiniz — bazıları
-size, bazıları diğer ekiplere, bazılarıysa tamamen farklı kuruluşlara aittir. Bu ders, aracıların nasıl
-birlikte çalıştığıyla **ilgilidir.**.
+Şunlar tarafından [Ders 6](../lesson-6-toolbox/README.md) yönetilen araçlar ve barındırılan aracılar oluşturabilirsiniz.
+Ancak gerçek sistemlerde nadiren yalnızca **bir** aracı kullanılır. Ölçek büyüdükçe **birçok** aracıyı bir araya getirirsiniz; bazıları size
+aittir, bazıları başka ekiplere aittir, bazılarıysa tamamen başka kuruluşlarda çalışır. Bu ders, aracıların
+nasıl birlikte çalıştığını **anlatıyor**.
 
-Çok aracılı tasarımın bir türünü zaten
-[Ders 2'deki `agent-orchestration.py`](../lesson-2-agent-development/README.md)şu kavramla tanıdınız: **devir**
-deseni; bu desende bir triyaj aracısı, uzmanlara yönlendirme yapar **tek bir süreç içinde**. Bu ders, bir üst
-düzeye çıkarak **Aracıdan Aracıya ((A2A))**, bağımsız olarak çalışan aracılar için açık protokolü ele alır; bu aracılar
-**ağ bağlantılı hizmetlerdir** ve süreç, ekip ve kuruluş sınırlarını aşarak birbirlerini çağırırlar.
+Çok aracılı tasarımın bir biçimiyle zaten
+[Ders 2'deki `agent-orchestration.py`](../lesson-2-agent-development/README.md): **devir**
+örüntüsünde karşılaştınız; burada bir triyaj aracısı istekleri uzmanlara yönlendirir **tek bir işlem içinde**. Bu ders sizi
+bir üst düzeye çıkarıyor: **Aracıdan Aracıya (A2A)**, bağımsız olarak çalışan aracılar için açık protokole,
+**ağ bağlantılı hizmetler** oluşturan ve işlem, ekip ve kuruluş sınırlarını aşarak birbirlerini çağıran aracılara
 
 ## Öğrenme Hedefleri
 
 Bu dersin sonunda şunları yapabileceksiniz:
 
-- Aradaki farkı açıklamak: **süreç içi orkestrasyon** (devir/iş akışları) ile
-  **Aracıdan Aracıya ((A2A))** iletişimi ve doğru olanı seçmek.
-- A2A yapı taşlarını açıklamak: **Aracı Kartı**, **beceriler**, **görevler**, ve **keşif**.
-- **Bir** Microsoft Agent Framework aracısını A2A hizmeti olarak kullanıma sunmak `A2AExecutor`.
-- **Bir** uzak aracıyı ağ bağlantılı bir eş olarak kullanmak `A2AAgent`.
+- Aradaki farkı açıklamak: **işlem içi düzenleme** (devir/iş akışları) ile
+  **Aracıdan Aracıya (A2A)** iletişimi ve doğru olanı seçmek.
+- A2A yapı taşlarını açıklamak: **Agent Card**, **beceriler**, **görevler**, ve **keşif**.
+- **Bir** Microsoft Agent Framework aracısını A2A hizmeti olarak kullanıma sunmak: `A2AExecutor`.
+- **Ağ bağlantılı bir eş olarak** uzak bir aracı tüketmek: `A2AAgent`.
 - A2A'ya kurumsal gereksinimleri uygulamak: **güvenlik, kimlik, yönetişim, gözlemlenebilirlik ve maliyet**.
 
 ---
 
-## Önkoşullar
+## Ön Koşullar
 
-1. Tamamlanmış [Ders 2](../lesson-2-agent-development/README.md) (aracı geliştirme ve orkestrasyon).
-2. Sunucu için **sunucu**, bir **Microsoft Foundry** projesi ve bir `gpt-5-codex` dağıtımı; ayrıca
-   **Azure CLI** ile kimlik doğrulaması yapılmış olmalı `az login`. Yerel istemcinin Azure kimlik bilgilerine ihtiyacı yoktur.
-3. **Python 3.12+** ve ders bağımlılıkları yüklenmiş olmalı (`python -m pip install -r requirements.txt`
-   depo kök dizininden). `agent-framework-a2a` **bağdaştırıcı** ön sürümdedir; örnekte
-   1.x A2A Python SDK'sı, SDK'nın `http-server` ekstra paketi ve HTTP sunmak için Uvicorn kullanılır.
-4. Kök dizinde `FOUNDRY_PROJECT_ENDPOINT` değerini ayarlayın `.env`. Kodlama dağıtımınızın özel bir
-   adı varsa `FOUNDRY_CODING_MODEL` değerini o ada ayarlayın; varsayılan değer `gpt-5-codex`.
+1. Tamamlanmış [Ders 2](../lesson-2-agent-development/README.md) (aracı geliştirme ve düzenleme).
+2. Sunucu için **bir**, Microsoft Foundry **projesi** ve `gpt-5-codex` dağıtımı; ayrıca
+   **Azure CLI** ile kimlik doğrulaması yapılmış olmalıdır `az login`. Yerel istemcinin Azure kimlik bilgilerine ihtiyacı yoktur.
+3. **Python 3.12+** ve kurs bağımlılıkları yüklü olmalıdır (`python -m pip install -r requirements.txt`
+   depo kök dizininden). `agent-framework-a2a` **bağdaştırıcı** ön sürümdedir; örnek
+   1.x A2A Python SDK'sını ve onun `http-server` eklentisini, HTTP sunmak için de Uvicorn'u kullanır.
+4. Kök dizinde `FOUNDRY_PROJECT_ENDPOINT` ayarlayın `.env`. Kodlama dağıtımınızın özel bir
+   adı varsa, `FOUNDRY_CODING_MODEL` değerini bu adla ayarlayın; varsayılan değer `gpt-5-codex`.
 
 ---
 
 ## 1. Aracıların birlikte çalışmasının iki yolu
 
-Tek bir “çok aracılı” desen yoktur. Kendi **sınırınıza**:
+Tek bir “çok aracılı” örüntü yoktur. Kendi **sınırınıza**:
 
-| uygun olanı seçin | Aracıların çalıştığı yer | Bağlantı biçimleri | Kullanım durumu |
+| uygun olanı seçin | Örüntü | Aracılar nerede çalışır | Nasıl bağlanırlar |
 |---------|------------------|------------------|----------|
-| **Devir / İş akışı** (Ders 2) | Tek süreç, tek kod tabanı | Bellek içi grafik (`HandoffBuilder`, `WorkflowBuilder`) | Tüm aracılar size aittir ve birlikte dağıtılır. |
-| **Aracıdan Aracıya (A2A)** (bu ders) | Ayrı hizmetler, ayrı yaşam döngüleri | Açık **A2A protokolü** HTTP üzerinden; keşif, şu öğeler aracılığıyla yapılır: **Aracı Kartları** | Aracılar farklı ekiplere veya/kuruluşlara aittir, bağımsız ölçeklenir ya da farklı çatılarda yazılmıştır. |
+| **Şu durumda kullanın / Devir** (İş Akışı) | Ders 2 | Tek işlem, tek kod tabanı (`HandoffBuilder`, `WorkflowBuilder`) | Bellek içi grafik |
+| **Tüm aracılar size aitse ve bunları birlikte dağıtıyorsanız. (Aracıdan Aracıya)** (A2A) | bu ders | Açık **A2A protokolü** HTTP üzerinden, keşif ise **Agent Card'lar aracılığıyla yapılır** | Aracılar farklı ekiplere aittir/ve kuruluşlar, bağımsız olarak ölçeklenir ya da farklı çerçevelerle yazılır. |
 
-Devir, **bir uygulama içindeki yönlendirmeyle**. A2A ise **aracıları bağımsız
-hizmetler olarak** bir araya getirmekle ilgilidir — aracıların işlev çağrılarından mikro hizmetlere geçişine benzer.
+Devir, **bir uygulama içindeki yönlendirmeyle**. ilgilidir. A2A ise **aracıları
+bağımsız hizmetler olarak** birleştirmekle ilgilidir; işlev çağrılarından mikro hizmetlere geçişin aracı karşılığıdır.
 
-Burada oluşturduğunuz özel çok aracılı orkestrasyon ve ağ bağlantılı A2A eşleri, Foundry'deki
+Burada oluşturduğunuz özel çok aracılı düzenleme ve ağ bağlantılı A2A eşleri, Foundry'deki
 **barındırılan aracı** yoluna uyar; Microsoft 365 Copilot **özel altyapı aracıları** da
 aracıdan aracıya senaryoları destekler.
-Foundry'deki Microsoft Copilot altyapısı **(önizleme sürümünde)** yerleşik alt aracılara iş devredebilir; ancak
-bu, bağımsız dağıtılmış, ağ bağlantılı A2A eşlerinin sınırlarıyla aynı değildir.
+Microsoft Copilot altyapısı **(önizlemesi)** Foundry'de yerleşik alt aracılara görev devredebilir, ancak
+bu, bağımsız olarak dağıtılan, ağ bağlantılı A2A eşleriyle aynı sınır değildir.
 Foundry'nin [yönetilen A2A aracı](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/agent-to-agent)
-uzak aracıları **çağırmanın** ayrı bir yoludur: `a2a` protokol 1.0 için genel kullanıma sunulmuştur;
-`a2a_preview` protokol 0.3 içinse önizleme aşamasındadır. Burada **sunucuyu ve istemciyi kendiniz çalıştırırsınız**;
-örnekte ikisi de dağıtılmaz.
+uzak aracıları **çağırmanın** başka bir yoludur: `a2a` 1.0 protokolü için genel kullanıma sunulmuştur;
+`a2a_preview` 0.3 protokolü içinse önizleme aşamasındadır. Burada **sunucuyu ve istemciyi kendiniz**;
+çalıştırırsınız; örnek bunları dağıtmaz.
 
 ```mermaid
 flowchart LR
@@ -75,34 +75,34 @@ flowchart LR
     end
 ```
 
-> **Birlikte çalışırlar.** ile oluşturduğunuz bir orkestratör `HandoffBuilder` şunları **uzak A2A aracılarını**
-> katılımcı olarak kullanabilir — süreç içi yönlendirme, istedikleri yerde çalışan hizmetlere yapılır.
+> **Bunları birleştirirler.** kullanarak oluşturduğunuz bir düzenleyici `HandoffBuilder` şunlara **uzak A2A aracılarını**
+> katılımcı olarak dahil edebilir; böylece işlem içi yönlendirme, kendileri herhangi bir yerde çalışan hizmetlere ulaşır.
 
 ---
 
 ## 2. A2A yapı taşları
 
-A2A, Microsoft'a özgü olmayan **açık bir protokoldür** (Microsoft'a özgü değildir); dolayısıyla bir A2A aracısını Microsoft
-Agent Framework, LangGraph, özel kod veya başka bir şirketin teknoloji yığını kullanabilir. Dört kavram önemlidir:
+A2A, Microsoft'a özgü olmayan bir **açık protokoldür** (Microsoft'a özgü değildir), bu nedenle bir A2A aracısı Microsoft
+Agent Framework, LangGraph, özel kod veya başka bir şirketin yığını tarafından kullanılabilir. Dört kavram önemlidir:
 
-- **Aracı Kartı** — aracının
-  `/.well-known/agent-card.json`adresinde yayımlanan ve şu bilgileri duyuran küçük bir JSON belgesidir: **ad, açıklama, URL, sürüm,
-  beceriler ve yetenekler**. İstemci bu sayede **keşfeder** uzak aracının neler yapabileceğini.
-- **Beceriler** — aracının yapabildiği ve beyan ettiği işlerdir (`id`, `name`, `description`, `tags`,
+- **Agent Card** — aracının
+  `/.well-known/agent-card.json`adresinde yayımlanan ve **adını, açıklamasını, URL'sini, sürümünü,
+  becerilerini ve yeteneklerini**. bildiren küçük bir JSON belgesidir. İstemci bu sayede **keşfeder** uzak aracının neler yapabileceğini.
+- **Beceriler** — aracının yapabileceklerinin beyan edilmiş hâlidir (`id`, `name`, `description`, `tags`,
   `examples`). İstemciler (ve modeller) aracıyı çağırıp çağırmayacaklarına karar vermek için bunları kullanır.
-- **Görevler** — hizmet doğrudan bir ileti döndürebilir veya isteği bir **görev** (olarak izleyebilir; görev sırasıyla gönderildi →
-  çalışıyor → tamamlandı/veya başarısız oldu durumlarına geçer). Bu sunucu görevleri bellekte izler ve aracının
-  akış halinde ilettiği metni bir **çıktı öğesi**: olarak yayımlar; istemci tamamlanan görevden bu çıktıyı okur.
-- **Keşif** — yalnızca URL verilen bir istemci Aracı Kartı'nı getirir ve aracıyı nasıl çağıracağını öğrenir.
+- **Görevler** — hizmet bir iletiyi doğrudan döndürebilir veya isteği bir **görev** (olarak izleyebilir: gönderildi →
+  çalışıyor → tamamlandı/veya başarısız oldu). Bu sunucu görevleri bellekte izler ve aracının
+  akış hâlindeki metnini bir **yapıt olarak yayımlar**: ; istemcinin tamamlanan görevden okuduğu çıktı budur.
+- **Keşif** — yalnızca bir URL verilen istemci, Agent Card'ı alır ve aracıyı nasıl çağıracağını öğrenir.
 
 ---
 
 ## 3. Bir aracıyı A2A hizmeti olarak kullanıma sunma — `a2a_server.py`
 
-Oluşturma **oluşturma/sunma** tarafı, kodlama asistanını `A2AExecutor`ile sarmalar. İçinde
-[`a2a_server.py`](../../../lesson-7-multi-agent-a2a/a2a_server.py), `create_app(agent, url)` iki şey yapar. İlk olarak Aracı Kartı
-bildirimde bulunur `AgentInterface(url=url, protocol_binding="JSONRPC", protocol_version="1.0")`: istemci
-hem iletiyi nereye göndereceğini hem de nasıl kodlayacağını öğrenir. İkinci olarak sunucu iki uç nokta ekler:
+oluşturma **ve/sunma** tarafı, kodlama asistanını `A2AExecutor`ile sarar. İçinde
+[`a2a_server.py`](../../../lesson-7-multi-agent-a2a/a2a_server.py), `create_app(agent, url)` iki şey yapar. İlk olarak Agent Card'ı
+şunları `AgentInterface(url=url, protocol_binding="JSONRPC", protocol_version="1.0")`bildirir: istemci
+hem iletiyi nereye göndereceğini hem de nasıl kodlayacağını öğrenir. İkinci olarak sunucu iki uç noktayı kullanıma açar:
 
 ```python
 from a2a.server.request_handlers import DefaultRequestHandler
@@ -119,17 +119,17 @@ handler = DefaultRequestHandler(
 app = Starlette(routes=[*create_agent_card_routes(card), *create_jsonrpc_routes(handler, "/")])
 ```
 
-Aracı kodunun **değişmediğine** — `A2AExecutor` dikkat edin; mevcut aracınızı protokole
-uyarlar. Örnekteki `FoundryTextExecutor` Responses akışının bir ayrıntısını
-korur: son **metin anlık görüntüsü** yanıtı ikinci kez eklemek yerine akış parçalarının yerini alır.
-Aracı Kartı, onu her A2A istemcisi tarafından **keşfedilebilir** kılan şeydir.
+Aracı kodunun **değişmeden** — `A2AExecutor` kaldığına dikkat edin; bağdaştırıcı mevcut aracınızı protokole uyarlar.
+Örnekteki `FoundryTextExecutor` Responses akışının bir ayrıntısını korur: son
+metin anlık görüntüsü **yerine geçer** ve yanıtı ikinci kez eklemek yerine akış parçalarını değiştirir.
+Agent Card, aracıyı herhangi bir A2A istemcisi için **keşfedilebilir** hâle getirir.
 
 ---
 
 ## 4. Uzak bir aracıyı kullanma — `a2a_client.py`
 
-Kullanma **kullanma** tarafı, uzak bir aracıya **URL üzerinden**, bağlanır, Aracı Kartı'nı getirir ve aracı çağırır
-tıpkı yerel bir aracı gibi. Bkz. [`a2a_client.py`](../../../lesson-7-multi-agent-a2a/a2a_client.py):
+kullanma **tarafı** uzak bir aracıya **URL üzerinden**, bağlanır, Agent Card'ını alır ve onu
+yerel bir aracı gibi çağırır. Şuraya bakın: [`a2a_client.py`](../../../lesson-7-multi-agent-a2a/a2a_client.py):
 
 ```python
 import httpx
@@ -143,16 +143,16 @@ async with httpx.AsyncClient(timeout=60) as http:
         print(result.text)
 ```
 
-Burada `url` güvenilir sunucunun temel URL'si bulunur. Yalnızca `url` iletmek `A2AAgent` yayımlanmış kartı getirmek yerine
-en yalın kartı oluştururdu.
+Burada `url` güvenilir sunucunun temel URL'si bulunur. Yalnızca `url` adresini `A2AAgent` ile birlikte geçirmek
+yayımlanmış olanı almak yerine asgari bir kart oluşturur.
 
-A2A'nın bütün amacı budur: çağıran taraf açısından uzak bir aracı, diğer tüm aracılar gibi davranır
-`agent_framework` ; dolayısıyla onu bir iş akışına ekleyebilir veya ona iş devredebilirsiniz — başka bir süreçte, başka bir makinede, başka bir ekibin mülkiyetinde çalışsa bile.
-farklı bir ekibe aittir.
+A2A'nın tüm amacı budur: çağıran taraf için uzak bir aracı, diğer tüm
+`agent_framework` aracılar gibi davranır; dolayısıyla başka bir işlemde, başka bir makinede ve başka bir ekibin mülkiyetinde çalışıyor olsa bile onu bir iş akışına ekleyebilir veya ona devredebilirsiniz.
+başka bir işlemde, başka bir makinede ve başka bir ekibin mülkiyetinde çalışır.
 
-### Baştan sona çalıştırma
+### Baştan sona çalıştırın
 
-Bu komutları **depo kök dizininden**, her iki terminalde de ders ortamını kullanarak çalıştırın.
+Bu komutları **depo kök dizininden**, iki terminalde de kurs ortamını kullanarak çalıştırın.
 
 ```bash
 # Terminal 1 — leave the server running
@@ -162,68 +162,68 @@ python lesson-7-multi-agent-a2a/a2a_server.py
 python lesson-7-multi-agent-a2a/a2a_client.py "Write a Python function that reverses a string."
 ```
 
-Kodlama asistanının yanıtının A2A protokolü üzerinden geldiğini göreceksiniz. Yayımlanan Aracı Kartı'nı görmek için tarayıcıda
+Kodlama asistanının yanıtının A2A protokolü üzerinden geldiğini göreceksiniz. Yayımlanan Agent Card'ı görmek için tarayıcıda
 `http://localhost:9000/.well-known/agent-card.json` adresini açın.
-9000 numaralı bağlantı noktası meşgulse hem `A2A_PORT` hem de `A2A_SERVER_URL` değiştirin `.env`. `A2A_HOST`
-değerini döngüsel bağlantıda tutun: demoda **kimlik doğrulama yoktur**. Sunucuyu Ctrl+C ile durdurun.
+9000 numaralı bağlantı noktası meşgulse, hem `A2A_PORT` hem de `A2A_SERVER_URL` değerini `.env`içinde değiştirin. Demo'da `A2A_HOST`
+kimlik doğrulaması olmadığından **döngüsel adresle sınırlı tutun**. . Sunucuyu Ctrl+C ile durdurun.
 
-**Azure kullanmadan:** çalıştırın `python -m unittest discover -s tests -p test_toolbox_a2a.py`. A2A
-testi kullanılabilir bir döngüsel bağlantı noktasında sunucu başlatır, Aracı Kartı'nı keşfeder ve gerçek bir
-JSON-RPC isteği gönderir `A2AAgent`. Yalnızca model kullanan aracının yerine belirleyici bir aracı kullanılır.
+**Azure olmadan:** çalıştırın `python -m unittest discover -s tests -p test_toolbox_a2a.py`. A2A
+testi kullanılabilir bir döngüsel bağlantı noktasında sunucu başlatır, Agent Card'ı keşfeder ve gerçek bir
+JSON-RPC isteğini `A2AAgent`üzerinden gönderir. Model destekli aracının yerine belirleyici bir aracı kullanılır.
 
 ---
 
 ## 5. Kurumsal gereksinimler
 
-Aracıları ağ bağlantılı hizmetlere dönüştürmek, her dağıtık sistemde görülen gereksinimleri beraberinde getirir —
-bunlara yapay zekâya özgü birkaç gereksinim de eklenir:
+Aracıları ağ bağlantılı hizmetlere dönüştürmek, her dağıtık sistemde bulunan kaygıları beraberinde getirir;
+bunlara yapay zekâya özgü birkaç kaygı da eklenir:
 
-- **Kimlik ve kimlik doğrulama.** Aracı Kartı'ndaki `security_schemes` ve `security_requirements`
-  **öğeleri kimlik doğrulamayı**, açıklar, ancak zorunlu kılmaz. Dağıtımdan önce kimlik doğrulamayı zorunlu kılın ve
-  her çağıranın görev ve bağlam kimlikleri için yetkilendirme yapın. İstemciler kimlik bilgilerini bir
+- **Kimlik ve kimlik doğrulama.** Agent Card'daki `security_schemes` ve `security_requirements`
+  **tanımlar;**, ancak kimlik doğrulamayı zorunlu kılmaz. Dağıtımdan önce kimlik doğrulamayı zorunlu kılın ve
+  her çağıranın görev ve bağlam kimliklerini yetkilendirin. İstemciler kimlik bilgilerini bir
   `auth_interceptor`aracılığıyla ekleyebilir; ağ bağlantılı eşler için HTTPS ve güvenilir aracı URL'leri kullanın.
 - **Yönetişim.** A2A'yı [Ders 6'daki Toolbox](../lesson-6-toolbox/README.md)ile birleştirin: uzak bir
-  aracı, yönetilen bir araç kutusu içinde **A2A aracı** olarak yayımlanabilir; böylece RBAC, kimlik bilgisi ekleme
-  ve korkuluk ilkeleri merkezi olarak uygulanır.
-- **Gözlemlenebilirlik.** İstek artık süreç sınırlarını aştığından, çağrı boyunca izleme verilerini aktarın.
-  Şunu etkinleştirin: [Foundry Gözlemlenebilirliği / OpenTelemetry](../lesson-3-agent-evals/README.md) üzerinde **hem** orkestratörde
-  hem de her uzak aracıda; böylece uçtan uca tek bir iz elde edersiniz.
-- **Sürüm oluşturma.** Aracı Kartı bir `version`öğesine sahiptir. Bunu bir API gibi değerlendirin: geriye dönük uyumlu eklemeler güvenlidir;
-  bir becerinin sözleşmesini bozan değişiklikler için yeni bir sürüm ve tüketicilere geçiş süresi gerekir.
-- **Güvenilirlik.** Uzak aracılar birbirlerinden bağımsız olarak başarısız olabilir. Zaman aşımları belirleyin (`A2AAgent(timeout=...)`) ve
-  kısmi başarısızlıkları yönetin. `InMemoryTaskStore` yeniden başlatıldığında görevleri kaybeder; üretim çoğaltmaları için
+  aracı, yönetilen bir **A2A aracı** olarak yayımlanabilir
+  ve RBAC, kimlik bilgisi ekleme ile koruyucu ilke uygulamaları merkezi olarak geçerli olur.
+- **Gözlemlenebilirlik.** İstek artık işlem sınırlarını aştığından, çağrı boyunca izleme bilgilerini aktarın.
+  Etkinleştirin [Foundry Gözlemlenebilirliği'ni / OpenTelemetry'yi](../lesson-3-agent-evals/README.md) üzerinde **her ikisinde de** hem
+  düzenleyicide hem de her uzak aracıda kullanarak uçtan uca tek bir iz elde edin.
+- **Sürüm oluşturma.** Agent Card'da bir `version`bulunur. Ona bir API gibi yaklaşın: geriye dönük uyumlu eklemeler güvenlidir;
+  bir becerinin sözleşmesinde geriye dönük uyumsuz değişiklikler yapmak yeni bir sürüm ve tüketiciler için geçiş dönemi gerektirir.
+- **Güvenilirlik.** Uzak aracılar bağımsız olarak başarısız olabilir. Zaman aşımları ayarlayın (`A2AAgent(timeout=...)`) ve
+  kısmi hataları ele alın. `InMemoryTaskStore` yeniden başlatıldığında görevleri kaybeder; üretim kopyaları için
   sahiplik denetimleri olan paylaşımlı, kalıcı bir depolama alanı gerekir.
-- **Maliyet.** Uzak bir aracı hiç, bir veya birden fazla model çağrısı yapabilir. İstekleri çok sayıda aracıya dağıtmak belirteç
-  harcamasını artırabilir; birçok aracıya yayın göndermek yerine **tek** uygun aracıya yönlendirmeyi tercih edin.
+- **Maliyet.** Uzak bir aracı sıfır, bir veya birkaç model çağrısı yapabilir. İstekleri birden çok aracıya dağıtmak belirteç
+  harcamasını artırabilir; birçok aracıya yayın yapmak yerine **tek bir** uygun aracıya yönlendirmeyi tercih edin.
 
-Bir eş aracıyı hemen çağırmak yerine bir programa veya olaya göre daha sonra çalışması gereken bir aracı için bkz.
+Bir eş aracıyı hemen çağırmak yerine zamanlamaya veya olaya göre daha sonra çalışması gereken bir aracı için
 [Ders 10: rutinler](../lesson-10-routines/README.md) (önizleme).
 
 ---
 
-## Uygulamalı alıştırmalar
+## Uygulamalı Alıştırmalar
 
-1. **İkinci bir hizmet ekleyin.** Kopyalayın: `a2a_server.py` şu aracıyı kullanıma sunmak için **employee-search** aracısını, kendine ait Aracı Kartı ve becerileriyle
-   9001 numaralı bağlantı noktasında çalıştırın. İkisini de başlatıp bir istemcinin her birini çağırmasını sağlayın.
-2. **Uzak eşleri orkestre edin.** Küçük bir `HandoffBuilder` (veya basit bir yönlendirici) oluşturun; katılımcıları
-   iki `A2AAgent`s hizmetini işaret etsin. Bir sorguyu doğru olana yönlendirin.
-3. **Güvenli hale getirin.** İstemciye bir `auth_interceptor` ekleyin ve sunucuda bir bearer token isteyin.
-   Token eksikse ne bozulur? Üretimde token'ı nerede saklarsınız?
-4. **Devir ve A2A.** İki kısa paragraf yazın: Ders 2'deki süreç içi
-   devri ne zaman tercih edersiniz, A2A'nın ek karmaşıklığı ne zaman gerekçelendirilir? Her biri için somut bir örnek verin.
+1. **İkinci bir hizmet ekleyin.** Kopyalayın `a2a_server.py` ve **employee-search** aracısını kendi Agent Card'ı ve becerileriyle
+   9001 numaralı bağlantı noktasında kullanıma sunun. İkisini de çalıştırın ve bir istemcinin her birini çağırmasını sağlayın.
+2. **Uzak eşleri düzenleyin.** Küçük bir `HandoffBuilder` (veya basit yönlendirici) oluşturun; katılımcıları
+   iki `A2AAgent`hizmetinize işaret eden s öğesini
+3. **içersin. Bir sorguyu doğru aracıya yönlendirin..** Güvenceye alın `auth_interceptor` İstemciye bir
+   ekleyin ve sunucuda bearer token zorunlu kılın.
+4. **Token eksikse ne bozulur? Üretimde token'ı nerede saklarsınız?.** Devir ve A2A
+   Şu iki kısa paragrafı yazın: Ders 2'deki işlem içi devri ne zaman kullanmaya devam edersiniz, A2A'nın getirdiği ek karmaşıklık ne zaman haklı çıkar? Her biri için somut bir örnek verin.
 
 ---
 
 ## Kaynaklar
 
-- [A2A aracılarını kendi ortamınızda barındırma — Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/hosting/self-hosting/a2a/)
-- [İş akışı özellikleri ve çok aracılı orkestrasyon — Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/workflows/)
+- [A2A aracılarını kendi sunucunuzda barındırma — Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/hosting/self-hosting/a2a/)
+- [İş akışı özellikleri ve çok aracılı düzenleme — Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/workflows/)
 - [A2A protokol belirtimi](https://a2a-protocol.org/)
-- [A2A Python SDK'sı (`a2a-sdk`)](https://github.com/a2aproject/a2a-python)
-- [Foundry Agent Service'ten A2A uç noktasına bağlanma](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/agent-to-agent)
+- [A2A Python SDK (`a2a-sdk`)](https://github.com/a2aproject/a2a-python)
+- [Foundry Agent Service'ten bir A2A uç noktasına bağlanma](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/agent-to-agent)
 - [Foundry Agent Service'e genel bakış](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
-- [Foundry Agent Service'teki istem aracıları](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
-- [İstem aracılarıyla Microsoft Copilot altyapısını kullanma (önizleme)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Foundry Agent Service'te istem aracılar](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Microsoft Copilot altyapısını istem aracılarla kullanma (önizleme)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
 - [Microsoft Copilot altyapısı duyurusu ve barındırılan aracı dayanıklılığı](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
 - [Copilot Studio'da Microsoft Copilot altyapısıyla desteklenen aracılar](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
 - [Microsoft 365 Copilot için bildirim temelli ve özel altyapı aracılarını karşılaştırma](https://learn.microsoft.com/en-us/plugins/agents-overview)

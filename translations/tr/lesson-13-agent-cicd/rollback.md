@@ -1,20 +1,20 @@
-# Barındırılan bir ajanı geri alma
+# Barındırılan aracıyı geri alma
 
-Barındırılan ajan sürümleri değiştirilemez ve sürüm numaraları asla yeniden kullanılmaz. Bu nedenle geri alma bir **yönlendirme değişikliğidir**: ajan uç noktasını son sorunsuz sürüme yönlendirir. Hiçbir şey yeniden derlenmez veya dağıtılmaz ve sorunlu sürüm tanılama için kullanılabilir durumda kalır.
+Barındırılan bir aracının sürümü değiştirilemez ve sürüm numaraları asla yeniden kullanılmaz. Bu nedenle geri alma bir **yönlendirme değişikliğidir:**: aracının uç noktasını sorunsuz çalışan son sürüme yönlendirir. Hiçbir şey yeniden derlenmez veya dağıtılmaz ve hatalı sürüm tanılama için kullanılabilir durumda kalır.
 
-> **Durum:** 10 Aralık 2026'da azd 1.40.2 ve `azure.ai.agents` 1.3.1 uzantısıyla kontrol edildi. Barındırılan ajan CI/CD'sine ilişkin Learn kılavuzunun bazı bölümleri **(önizleme)**, olarak işaretlenmiştir; bu nedenle komutlar ve çıktılar değişebilir. Bu çalışma kılavuzu [Ders 13'ün](README.md).
+> **Durum:** 10 Aralık 2026'da azd 1.40.2 ve `azure.ai.agents` 1.3.1 uzantısıyla denetlendi. Barındırılan aracı CI/CD için Learn yönergelerinin bazı bölümleri **(önizleme)**, olarak işaretlidir; bu nedenle komutlar ve çıktılar değişebilir. Bu çalışma kılavuzu [Ders 13'ün](README.md).
 
 ## Başlamadan önce
 
 Üç şeye ihtiyacınız var:
 
-- Hizmetin **ajan adı** (içindeki `name` alanının `azure.yaml`) ve **hizmet adı** (anahtarının `services:`). Derste ikisi için de `dev-onboarding` kullanılır. Komutlarda hizmet adı kullanılır. azd, hizmet adından farklı bir ajan adı verdiğinizde `azd ai agent` hatasıyla durur `no azure.ai.agent service named '<agent-name>' found in azure.yaml` . Aşağıdaki istek URL'lerinde ajan adı kullanılır.
-- Son sorunsuz **sürüm numarası**. Başarısız çalıştırmanın iş özeti bunu `Previous version`olarak listeler. Bunu Foundry portalında da görebilirsiniz.
-- Düzelttiğiniz aşama için oluşturulmuş `azd env new` veya `azd env select <environment>`ile seçilmiş azd ortamı ve proje için oturum açma kimlik bilgileri.
+- Aracının **adı** ((hizmetin `name` ad alanı `azure.yaml`) ve **hizmet adı** ((altındaki anahtar `services:`). Derste her ikisi de `dev-onboarding` için aynıdır. `azd ai agent` Komutlar hizmet adını kullanır. azd, şu hatayla durur: `no azure.ai.agent service named '<agent-name>' found in azure.yaml` aracı adı hizmet adından farklı olduğunda. Aşağıdaki istek URL'leri aracı adını kullanır.
+- Hatalı çalıştırmanın iş özeti, **sorunsuz çalışan son sürüm numarasını**. şu şekilde listeler: `Previous version`. Bu bilgiyi Foundry portalında da okuyabilirsiniz.
+- Düzelttiğiniz aşama için oluşturulmuş `azd env new` veya `azd env select <environment>`ile seçilmiş azd ortamı ve proje için oturum açmış kimlik bilgileri.
 
-## 1. Uç noktayı iyi sürüme sabitleyin
+## 1. Uç noktayı sorunsuz çalışan sürüme sabitleyin
 
-Sürüm seçicisi aksini belirtmediği sürece uç nokta en yeni sürümü sunar. Hizmetinize bir seçici ekleyin: `azure.yaml`. Doğrudan bir sürüm numarası, tek bir kural ve trafiğin yüzde 100'ünü kullanın. azd, `${VAR}` başvurularını bu blok içinde genişletmez.
+Sürüm seçicisi başka bir değer belirtmediği sürece uç nokta en yeni sürümü sunar. Hizmet için seçici ekleyin `azure.yaml`. Gerçek bir sürüm numarası, tek bir kural ve trafiğin yüzde 100'ünü kullanın. azd, bu blok içindeki `${VAR}` başvuruları genişletmez.
 
 ```yaml
 services:
@@ -33,17 +33,17 @@ Uygulayın. Bu yeni bir sürüm oluşturmaz:
 azd ai agent endpoint update dev-onboarding --force --no-prompt
 ```
 
-İşlem hattının **Önceki sürümü geri yükle** adımı, yükseltmeden sonraki bir adım başarısız olduğunda aynı işlemi otomatik olarak yapar ve bir uyarı bildirir. Bu adım yalnızca önceki sürümü geri yükler. Aday sürümü hiçbir zaman silmez.
+İş hattının **Önceki sürümü geri yükle** adımı da yükseltme sonrasındaki bir adım başarısız olduğunda aynı işlemi otomatik olarak yapar ve bir uyarı bildirir. Bu adım yalnızca önceki sürümü geri yükler. Aday sürümü asla silmez.
 
-## 2. Uç noktanın ne sunduğunu kontrol edin
+## 2. Uç noktanın ne sunduğunu denetleyin
 
-Seçiciyi yeniden okuyun. Çıktıda iyi sürüm için tek bir kuralın ve yüzde 100 trafiğin gösterilmesi gerekir:
+Seçiciyi yeniden okuyun. Çıktıda, sorunsuz çalışan sürüm için yüzde 100 oranında tek bir kural görünmelidir:
 
 ```bash
 azd ai agent endpoint show dev-onboarding -o json
 ```
 
-Ardından gerçek bir istekle doğrulayın. Bir istek gönderin **şunlar olmadan:** oturum; çünkü bir sürüme sabitlenmiş oturum, işlem kaynağı çalıştığı sürece o sürümde kalır. Yanıt, yanıt veren sürümü `agent_reference.version`:
+Ardından gerçek bir istekle doğrulayın. Oturum içermeyen bir **istek** gönderin; çünkü bir sürüme sabitlenmiş oturum, işlem gücü çalıştığı sürece o sürümde kalır. Yanıt, isteği karşılayan sürümü şu alanda belirtir: `agent_reference.version`:
 
 **bash**
 
@@ -66,46 +66,46 @@ $reply = Invoke-RestMethod -Method Post -Uri $uri -Headers @{ Authorization = "B
 $reply.agent_reference.version
 ```
 
-Son olarak, duman testlerini işlem hattının yaptığı gibi yeniden çalıştırın ([dersin 2. adımında](README.md#step-2-replay-the-smoke-cases)). Sürüm belirtmezler; dolayısıyla istemcilerinizin kullandığı rotayı test ederler.
+Son olarak, duman testlerini iş hattının yaptığı gibi yeniden oynatın: ([Dersin 2. adımı](README.md#step-2-replay-the-smoke-cases)). Sürüm belirtmedikleri için istemcilerinizin kullandığı yönlendirmeyi test ederler.
 
-## 3. Sorunlu sürümde hâlâ kimlerin olduğunu anlayın
+## 3. Hatalı sürümde kimlerin kaldığını anlayın
 
-- **Yeni istekler** uç noktayı izler; bu nedenle güncelleme başarılı olur olmaz iyi sürüme ulaşırlar.
-- **Bir sürüme sabitlenmiş oturumlar** o sürümde çalışmaya devam eder. Boşta kalma zaman aşımından (varsayılan olarak 15 dakika) sonra böyle bir oturum, uç noktanın sürümünde devam eder.
+- **Yeni istekler** uç noktayı izler; bu nedenle güncelleme başarılı olur olmaz sorunsuz çalışan sürüme ulaşırlar.
+- **Bir sürüme sabitlenmiş oturumlar** o sürümde çalışmaya devam eder. Boşta kalma zaman aşımından (varsayılan olarak 15 dakika) sonra böyle bir oturum uç noktanın sürümünde devam eder.
 
 ## 4. Sorunu kalıcı olarak düzeltin
 
-Yeniden sabitleme geçici bir çözümdür. Nedeni öğrendiğinizde düzeltmeyi işlem hattı üzerinden gönderin:
+Yeniden sabitleme geçici bir çözümdür. Nedeni öğrendiğinizde düzeltmeyi iş hattı üzerinden gönderin:
 
-1. Değişikliği `main`üzerinde geri alın veya düzeltin. İşlem hattı daha sonra **yeni bir** sürüm dağıtır, üretimi o anda canlı olan sürüme sabitler, adayı duman testlerinden geçirir ve onaydan sonra yayına alır.
-2. Daha eski bir işleme ait iş akışı çalıştırmasını yeniden çalıştırmayın. İlk adımı, `main` daha yeni bir işleme sahipse bilerek durur; böylece eski bir çalıştırma daha yeni bir sürümün üzerine asla yazamaz.
-3. Sürüm numarasını ve nedeni sürüm kaydına yazın (çekme isteğine veya bir soruna). Elle yeniden sabitleme git'te saklanmaz; çünkü işlem hattı `azure.yaml` yalnızca çalıştırıcının kopyasında düzenleme yapar.
+1. Değişikliği geri alın veya düzeltmeyi `main`üzerinde yapın. İş hattı daha sonra **yeni bir** sürüm dağıtır, üretimi o anda canlı olan sürüme sabitler, aday sürümde duman testleri yapar ve onaydan sonra sürümü yükseltir.
+2. Daha eski bir işleme ait iş akışı çalıştırmasını yeniden başlatmayın. İlk adımı, `main` daha yeni bir işleme sahipse bilerek durur; bu nedenle eski bir çalıştırma daha yeni bir sürümün üzerine asla yazamaz.
+3. Sürüm numarasını ve nedenini sürüm kaydına yazın (çekme isteğine veya bir soruna). Elle yeniden sabitleme git'te saklanmaz; çünkü iş hattı `azure.yaml` yalnızca çalıştırıcının kopyasında düzenleme yapar.
 
-## Sorunlu sürümü yalnızca temizlik amacıyla silin
+## Hatalı bir sürümü yalnızca temizlik amacıyla silin
 
-Bir sürümü silmek geri alma değildir; çünkü bu işlem uç noktanın sunduğu içeriği değiştirmez. Uç nokta güvenli biçimde sabitlendikten ve sürüme artık ihtiyaç kalmadıktan sonra yalnızca o sürümü silin:
+Bir sürümü silmek geri alma değildir; çünkü bu işlem uç noktanın sunduğu sürümü değiştirmez. Uç nokta güvenli bir şekilde sabitlendikten ve sürüme artık ihtiyaç kalmadıktan sonra yalnızca o sürümü silin:
 
 ```bash
 azd ai agent delete dev-onboarding --version 4 --force --no-prompt
 ```
 
-Şunu belirtmezseniz `--version`, komut ajanın tamamını ve tüm sürümlerini siler. `--force` etkin oturumları sonlandırır ve komutu `--no-prompt`.
+Şu seçenek olmadan `--version`, komut aracının tamamını ve tüm sürümlerini siler. `--force` etkin oturumları sonlandırır ve `--no-prompt`.
 
-## ile çalıştırdığınızda onay olarak gereklidir.
+## Yönlendirme değişmediğinde
 
-| Rota değişmediğinde | Belirti | Olası neden |
+| Belirti | Olası neden | Yapılacak işlem |
 | --- | --- | --- |
-| `endpoint update` Ne yapılmalı | değişikliği onaylamanızı ister `--force` azd, geriye dönük uyumsuz bir değişiklik için onay ister. | onayı atlar. `--force` İletiyi okuyun, ardından değişiklik amaçladığınız değişiklikse |
-| `endpoint show` parametresini iletin. | hâlâ sorunlu sürümü listeliyor `azure.yaml` Kural, azd'nin okuduğu | dosyasına kaydedilmedi. |
-| Ajan klasöründe olduğunuzu ve hizmet adının eşleştiğini kontrol edin, ardından yeniden güncelleyin. | İstekler hâlâ sorunlu sürümden yanıtlanıyor | Çağıran taraf o sürüme sabitlenmiş bir oturum kullanıyor. |
-| `azd ai agent show` Yeni bir oturum başlatın veya boşta kalma zaman aşımını bekleyin. | başarısız oluyor `azd deploy` azd ortamına | yazan değerleri okur ve bu ortamda henüz hiç değer yoktur. `azd ai agent endpoint show`kullanın |
-| . Yeni bir ortamda çalışır. | İşlem hattı sürümü geri yüklemedi | Hata, yükseltmeden önce oluştu; dolayısıyla üretim hiç taşınmadı. |
+| `endpoint update` değişikliği onaylamanızı ister | azd, geriye dönük uyumsuz bir değişiklik için onay ister. `--force` onay istemini atlar. | Mesajı okuyun, ardından değişiklik istediğiniz değişiklikse `--force` seçeneğini iletin. |
+| `endpoint show` hatalı sürümü hâlâ listeliyor | Kural, azd'nin okuduğu `azure.yaml` dosyaya kaydedilmedi. | Aracı klasöründe olduğunuzu ve hizmet adının eşleştiğini kontrol edin, ardından yeniden güncelleyin. |
+| İstekler hâlâ hatalı sürümden geliyor | Çağıran taraf, o sürüme sabitlenmiş bir oturum kullanıyor. | Yeni bir oturum başlatın veya boşta kalma zaman aşımını bekleyin. |
+| `azd ai agent show` başarısız oluyor | azd ortamına yazmak için `azd deploy` değerlerini okur ve bu ortamda henüz bu değerler yoktur. | komutunu kullanın `azd ai agent endpoint show`. Yeni oluşturulmuş bir ortamda çalışır. |
+| İş hattı sürümü geri yüklemedi | Başarısızlık yükseltme öncesinde gerçekleşti; bu nedenle üretim hiçbir zaman taşınmadı. | Yapılacak bir şey yok. Emin olmak için uç noktayı denetleyin. |
 
-## Yapılacak bir şey yok. Emin olmak için uç noktayı kontrol edin.
+## Ayrıca bkz.
 
-- [Ayrıca bkz./Ders 13: Ajanları CI](README.md)
-- [CD ile gönderme](https://learn.microsoft.com/azure/foundry/agents/how-to/manage-hosted-agent)
-- [Barındırılan ajanları yönetme; Azure Developer CLI ile barındırılan ajanları üretime yükseltme](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent-production)
+- [Ders 13: Aracı CI/CD ile dağıtma](README.md)
+- [Barındırılan aracıları yönetme](https://learn.microsoft.com/azure/foundry/agents/how-to/manage-hosted-agent)
+- [Azure Developer CLI ile barındırılan aracıları üretime yükseltme](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent-production)
 
 ---
 

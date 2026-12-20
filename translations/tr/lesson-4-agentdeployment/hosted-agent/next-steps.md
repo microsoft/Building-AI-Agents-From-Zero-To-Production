@@ -1,16 +1,16 @@
 # Dağıtımdan sonra
 
-Aracı sürümünüzün **etkin** olduğunu Foundry portalında
-[4. Ders ChatKit arka ucunu](../README.md#3-start-the-chatkit-backend)başlatmadan önce kontrol edin. Bir sürüm oluşturmak sağlama işlemini başlatır
-; ayrı bir `start` komut yoktur.
+Aracı sürümünüzün **etkin** olduğunu, Ders 4
+[ChatKit arka ucu](../README.md#3-start-the-chatkit-backend)başlatmadan önce Foundry portalında kontrol edin. Bir sürüm oluşturmak
+hazırlama işlemini başlatır; ayrı bir `start` komut yoktur.
 
-Önerilen `azd` yol, kodu bir **mevcut** projeye dağıtır. İsteğe bağlı `infra/`
-Bicep dosyaları yalnızca bir kayıt defteri ve kaynak grubu sağlar; bunlar **oluşturmaz** bir Foundry
-projesi, kayıt defteri izinlerini atamaz veya aracı kodunu dağıtmaz. Bunlar ... tarafından kullanılmaz `azure.yaml`.
+Önerilen `azd` yol, kodu **mevcut** bir projeye dağıtır. İsteğe bağlı `infra/`
+Bicep dosyaları yalnızca bir kayıt defteri ve kaynak grubu sağlar; **oluşturmaz,** bir Foundry projesi
+oluşturmaz, kayıt defteri izinlerini atamaz veya aracı kodunu dağıtmaz. Bunlar tarafından kullanılmaz `azure.yaml`.
 
-İşiniz bittiğinde eğitim aracısı sürümlerini ve oluşturduğunuz tüm görüntüleri kaldırın. Bir kaynak
-grubunu yalnızca bu alıştırmaya özel olarak oluşturulduysa silin. Paylaşılan bir Foundry projesini veya model
-dağıtımını ya da çalışan vektör deposunu silmeyin.
+İşiniz bittiğinde eğitim aracının sürümlerini ve oluşturduğunuz tüm görüntüleri kaldırın. Bir kaynak grubunu yalnızca bu alıştırmaya özel olarak oluşturulduysa silin.
+Paylaşılan bir Foundry projesini, model dağıtımını veya çalışan vektör deposunu silmeyin.
+.
 
 ---
 
