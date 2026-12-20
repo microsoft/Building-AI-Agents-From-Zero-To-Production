@@ -1,43 +1,43 @@
-# មគ្គុទ្ទេសក៍ការធ្វើចំណាកស្រុក — Microsoft Foundry Agent Framework (ខែកក្កដា ឆ្នាំ ២០២៦)
+# មគ្គុទ្ទេសក៍ផ្ទេរ — Microsoft Foundry Agent Framework (ខែកក្កដា ឆ្នាំ ២០២៦)
 
-មគ្គុទ្ទេសក៍នេះផ្គូផ្គងផ្ទៃ API របស់ SDK ដែលគំរូក្នុងវគ្គសិក្សាត្រូវបានសរសេរឡើងដើម្បីប្រើ
-ជាមួយនឹងកញ្ចប់ Microsoft Agent Framework ដែលប្រើសម្រាប់ការធ្វើចំណាកស្រុកក្នុងខែ **ខែកក្កដា ឆ្នាំ ២០២៦**. រាល់ការផ្គូផ្គង និង
-ហត្ថលេខាខាងក្រោមត្រូវបានផ្ទៀងផ្ទាត់នៅពេលនោះ តាមរយៈការពិនិត្យកញ្ចប់ដែលបានដំឡើង
+មគ្គុទ្ទេសក៍នេះផ្គូផ្គងផ្ទៃ SDK ដែលគំរូក្នុងវគ្គសិក្សាត្រូវបានសរសេរដំបូង ដោយផ្អែកលើ
+ទៅនឹងកញ្ចប់ Microsoft Agent Framework ដែលប្រើសម្រាប់ **ការផ្ទេរនៅខែកក្កដា ឆ្នាំ ២០២៦**. រាល់ការផ្គូផ្គង និង
+ហត្ថលេខាខាងក្រោមត្រូវបានផ្ទៀងផ្ទាត់នៅពេលនោះ ដោយពិនិត្យកញ្ចប់ដែលបានដំឡើង
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **រូបថតស្ថានភាព SDK មិនមែនជាឯកសារយោង API បច្ចុប្បន្នទេ.** ឯកសារដើម `requirements.txt` ឥឡូវនេះជ្រើសរើសកំណែកញ្ចប់ថ្មីជាង
-> ការធ្វើចំណាកស្រុកដែលបានកត់ត្រានេះ។ ប្រើវាសម្រាប់បរិស្ថានវគ្គសិក្សា ហើយពិគ្រោះជាមួយ
-> ឯកសារ [យោងអំពីការរួមបញ្ចូល Foundry បច្ចុប្បន្ន](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
-> និង [ឯកសារយោងអំពីអ្នកផ្តល់ម៉ូដែល](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
-> មុនពេលធ្វើបច្ចុប្បន្នភាពការហៅ SDK។ អត្ថបទកូដមុន/និងក្រោយខាងក្រោម គឺជាឧទាហរណ៍ការធ្វើចំណាកស្រុកពីមុន។
+> **រូបថតស្ថានភាព SDK មិនមែនជាឯកសារយោង API បច្ចុប្បន្នទេ.** ឯកសារដើម `requirements.txt` ឥឡូវនេះជ្រើសរើសកំណែ
+> កញ្ចប់ថ្មីជាងកំណែដែលបានកត់ត្រាក្នុងការផ្ទេរនេះ។ ប្រើវាសម្រាប់បរិស្ថានវគ្គសិក្សា ហើយពិគ្រោះជាមួយ
+> ឯកសារយោង [បច្ចុប្បន្នសម្រាប់ការរួមបញ្ចូល Foundry](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> និង [ឯកសារយោងអ្នកផ្តល់ម៉ូដែល](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
+> មុនពេលធ្វើបច្ចុប្បន្នភាពការហៅ SDK។ ឧទាហរណ៍កូដមុន/និងក្រោយ
 
-សម្រាប់វគ្គសិក្សាបច្ចុប្បន្ន សូមដំឡើងកញ្ចប់សមាសភាគក្នុង [requirements.txt](../../requirements.txt).
-ជាពិសេស កុំផ្ទេរការហៅចាស់ `client.get_toolbox()` ពីតារាងខាងក្រោម៖
+សម្រាប់វគ្គសិក្សាបច្ចុប្បន្ន សូមដំឡើងកញ្ចប់សមាសធាតុនៅក្នុង [requirements.txt](../../requirements.txt).
+ជាពិសេស កុំផ្ទេរ `client.get_toolbox()` ការហៅចាស់ពីតារាងខាងក្រោម៖
 សូមប្រើ [អ្នកប្រើប្រាស់ Toolbox ដែលអាចដំណើរការបាន](../../lesson-6-toolbox/toolbox_agent.py).
-សម្រាប់ធនធាន agent ដែលមានកំណែជំនួសឱ្យ agent របស់ framework ក្នុងម៉ាស៊ីនមូលដ្ឋាន សូមប្រៀបធៀប
+សម្រាប់ធនធានភ្នាក់ងារដែលមានកំណែ ជំនួសឱ្យភ្នាក់ងារក្របខណ្ឌមូលដ្ឋាន សូមប្រៀបធៀប
 [ឧទាហរណ៍ prompt ដែលបានរក្សាទុក និង harness ដែលគ្រប់គ្រង](./lesson-2-agent-development/saved-agents/README.md)
 ជាមួយ [runtime ដែលបង្ហោះ](./lesson-4-agentdeployment/README.md).
 
-> **ហេតុអ្វីបានជារឿងនេះសំខាន់:** ជាមួយការប្តូរឈ្មោះម៉ាកទៅជា **Microsoft Foundry**, ផ្ទៃ client បានផ្លាស់ប្តូរ
-> ពី `agent_framework.azure` (ថ្នាក់ `AzureAI*` ចាស់) ទៅជា **`agent_framework.foundry`**
-> (`FoundryChatClient`, `FoundryAgent`). ថ្នាក់ hosted-tool កម្រិតកំពូលចាស់
+> **ហេតុអ្វីបានជាវាសំខាន់:** ក្រោយការប្តូរម៉ាកទៅជា **Microsoft Foundry**, ផ្ទៃ client បានផ្លាស់ប្តូរ
+> ពី `agent_framework.azure` (ចាស់ `AzureAI*` ថ្នាក់) ទៅកាន់ **`agent_framework.foundry`**
+> (`FoundryChatClient`, `FoundryAgent`)។ ថ្នាក់ hosted-tool កម្រិតកំពូលចាស់
 > (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) ត្រូវបានដកចេញ; hosted
 > tools ឥឡូវនេះត្រូវបានបង្កើត **ពី client** តាមរយៈ `get_*_tool(...)` method របស់ factory។
 
 ---
 
-## ១. ការផ្គូផ្គង Import និង client
+## ១. ការផ្គូផ្គង import និង client
 
 | ចាស់ (គំរូក្នុងវគ្គសិក្សា) | ថ្មី (Microsoft Foundry) |
 |----------------------|-------------------------|
 | `from agent_framework.azure import AzureAIClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureAIAgentClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureOpenAIChatClient` | `from agent_framework.foundry import FoundryChatClient` |
-| `from agent_framework import ChatAgent` | `client.as_agent(...)` → ត្រឡប់មកវិញនូវ `Agent` |
+| `from agent_framework import ChatAgent` | `client.as_agent(...)` → ត្រឡប់មកវិញជា `Agent` |
 | `from agent_framework import HostedMCPTool` | `client.get_mcp_tool(...)` |
 | `from agent_framework import HostedFileSearchTool, HostedVectorStoreContent` | `client.get_file_search_tool(vector_store_ids=[...])` |
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
-| `MCPStreamableHTTPTool` (MCP នៅផ្នែក client) | មិនផ្លាស់ប្តូរ — នៅតែ `from agent_framework import MCPStreamableHTTPTool` |
+| `MCPStreamableHTTPTool` (MCP ខាង client) | មិនផ្លាស់ប្តូរ — នៅតែ `from agent_framework import MCPStreamableHTTPTool` |
 
 **បានប្តូរឈ្មោះប៉ារ៉ាម៉ែត្រ Credential:** client ចាស់ទទួលយក `async_credential=...`;
 `FoundryChatClient` ទទួលយក `credential=...`.
@@ -70,7 +70,7 @@ client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observabi
 
 ---
 
-## ៣. មុន / និងក្រោយ — agent តែមួយដែលមាន hosted MCP tool
+## ៣. មុន / និងក្រោយ — ភ្នាក់ងារតែមួយដែលមានឧបករណ៍ MCP ដែលបង្ហោះ
 
 **មុន** (`azure-learning-agent.py`):
 
@@ -111,7 +111,7 @@ agent = client.as_agent(
 
 ---
 
-## ៤. មុន / និងក្រោយ — ការស្វែងរកឯកសារដែលបង្ហោះ (និង vector store)
+## ៤. មុន / និងក្រោយ — ការស្វែងរកឯកសារដែលបង្ហោះ (ឃ្លាំងវ៉ិចទ័រ)
 
 **មុន** (`employee-search-agent.py`):
 
@@ -143,7 +143,7 @@ agent = client.as_agent(
 
 ---
 
-## ៥. លំនាំ async ដែលត្រូវបានលែងប្រើ
+## ៥. លំនាំ async ដែលបានលែងប្រើ
 
 **មុន** (`learning-recommendation-agent.py`):
 
@@ -152,25 +152,25 @@ asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
 `asyncio.get_event_loop()` ត្រូវបានលែងប្រើ។ គួរប្រើ hosted `client.get_mcp_tool(...)`
-(ដោយមិនចាំបាច់ភ្ជាប់ដោយដៃ)ឬ ប្រសិនបើអ្នកត្រូវប្រើ `MCPStreamableHTTPTool`នៅផ្នែក client សូមរុំវា
-ក្នុង `asyncio.run(...)` ឬបរិបទ `async with` មួយ។
+(ដោយមិនចាំបាច់ភ្ជាប់ដោយដៃ)ឬប្រសិនបើអ្នកចាំបាច់ត្រូវប្រើផ្នែកខាង client `MCPStreamableHTTPTool`សូមរុំវា
+នៅក្នុង `asyncio.run(...)` ឬបរិបទ `async with` ។
 
 ---
 
-## ៦. ផ្ទៃកម្រិតខ្ពស់នៅពេលធ្វើចំណាកស្រុក
+## ៦. ផ្ទៃកម្រិតខ្ពស់នៅពេលផ្ទេរ
 
 | សមត្ថភាព | Import |
 |-----------|--------|
 | **Microsoft Toolbox** | `client.get_toolbox("<name>")`, `from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
 | **Foundry Memory** | `from agent_framework.foundry import FoundryMemoryProvider` |
-| **ការសង្កេតតាមដាន / ការវាយតម្លៃ** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
+| **ការសង្កេត / ការវាយតម្លៃ** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
 | **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
-| **runtime របស់ agent ដែលបង្ហោះ** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
+| **runtime ភ្នាក់ងារដែលបង្ហោះ** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **ចំណាំ.** អត្ថបទកូដទាំងនេះត្រូវបានផ្ទៀងផ្ទាត់ការនាំចូល និងហត្ថលេខាធៀបនឹងកញ្ចប់ខែកក្កដា ឆ្នាំ ២០២៦ ខាងលើ។
-> ការដំណើរការពីដើមដល់ចប់ក៏តម្រូវឱ្យមានគម្រោង Microsoft Foundry ម៉ូដែលជជែកដែលបានដាក់ឱ្យប្រើ
-> និង (សម្រាប់ការស្វែងរកឯកសារ) vector store ដែលមានទិន្នន័យបញ្ចូលរួច។
+> **ចំណាំ.** ឧទាហរណ៍កូដទាំងនេះត្រូវបានផ្ទៀងផ្ទាត់ import និងហត្ថលេខា ដោយយោងតាមកញ្ចប់ខែកក្កដា ឆ្នាំ ២០២៦ ដែលបានរៀបរាប់ខាងលើ។
+> ការដំណើរការពេញលេញពីដើមដល់ចប់ តម្រូវឱ្យមានគម្រោង Microsoft Foundry ម៉ូដែលជជែកដែលបានដាក់ឱ្យប្រើប្រាស់
+> និង (សម្រាប់ការស្វែងរកឯកសារ) ឃ្លាំងវ៉ិចទ័រដែលមានទិន្នន័យរួចរាល់។
 
 ---
 
