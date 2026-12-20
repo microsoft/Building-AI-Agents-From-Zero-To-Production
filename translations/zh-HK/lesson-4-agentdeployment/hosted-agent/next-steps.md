@@ -1,16 +1,16 @@
 # 部署後
 
-請在 Foundry 入口網站確認您的代理程式版本已 <strong>啟用</strong> ，然後再開始
-[Lesson 4 ChatKit 後端](../README.md#3-start-the-chatkit-backend)。建立版本會開始
-佈建作業；不需要額外的 `start` 指令。
+請確認你的代理程式版本為 <strong>作用中</strong> 狀態，並在啟動
+[第 4 課 ChatKit 後端](../README.md#3-start-the-chatkit-backend)。建立版本即會開始
+佈建；不需要另外的 `start` 指令。
 
-建議的 `azd` 路徑會將程式碼部署至一個 <strong>現有</strong> 專案。可選用的 `infra/`
-Bicep 檔案只會佈建登錄和資源群組；並 <strong>不會</strong> 建立 Foundry
-專案、指派登錄權限或部署代理程式程式碼。它們不會用於 `azure.yaml`.
+建議的 `azd` 部署路徑會將程式碼部署至一個 <strong>現有的</strong> 專案。可選用的 `infra/`
+Bicep 檔案只會佈建登錄檔和資源群組；它們不會 <strong>不</strong> 建立 Foundry
+專案、指派登錄檔權限或部署代理程式程式碼。這些檔案不會用於 `azure.yaml`.
 
-完成後，移除訓練代理程式版本及你建立的任何映像。只有在資源
-群組專供此練習使用時，才刪除該群組。請勿刪除共用的 Foundry 專案、模型
-部署或員工向量儲存庫。
+完成後，請移除訓練用代理程式版本及你建立的任何映像。只有在該資源
+群組是專為此練習建立時，才刪除。請勿刪除共用的 Foundry 專案、模型
+部署或員工向量儲存區。
 
 ---
 

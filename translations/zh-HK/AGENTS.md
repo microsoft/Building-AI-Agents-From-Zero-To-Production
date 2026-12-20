@@ -1,14 +1,14 @@
 # AGENTS.md
 
-AI 編碼代理的指引 (及人類貢獻者) 在此儲存庫工作。如果你是
-在此作出修改的自動化代理，請先閱讀此檔案並遵循其中指引。
+供 AI 程式碼代理使用的指引 (以及人類貢獻者) 在此程式碼庫中工作。如果你是
+在此作出變更的自動化代理，請先閱讀此檔案並遵循指示。
 
-## 此儲存庫的內容
+## 此程式碼庫的內容
 
-**由零開始打造生產級 AI 代理** 是 Microsoft 的學習課程，教開發人員
-如何設計、建置、評估、部署及操作 AI 代理，並使用 **Microsoft Foundry** 及
-**Microsoft Agent Framework (MAF)**. 課程內容以一系列課堂編排，每堂課都附有
-`README.md` 及可執行的 Python 範例。
+**從零開始建構 AI 代理，直至正式投入生產** 是 Microsoft 的學習課程，教導開發人員
+如何設計、建構、評估、部署及操作 AI 代理，並以 **Microsoft Foundry** 作為平台，使用
+**Microsoft Agent Framework (MAF)**. 內容以一系列課程編排，每課均附有
+`README.md` 以及可執行的 Python 範例。
 
 ```
 lesson-1-agent-design/            Use case + how to design effective agents
@@ -29,27 +29,27 @@ lesson-14-memory-and-skills/      Long-term memory and reusable skills (preview)
 
 根目錄文件： `README.md` (由此開始), `MIGRATION-GUIDE.md` (SDK 遷移詳情), `CHANGELOG.md`.
 
-## 黃金法則
+## 基本原則
 
-1. **切勿提交機密資料.** 只有 `*.env.example` 檔案會納入版本控制；實際的 `.env` 檔案會被
-   git 忽略。請勿在範例或文件中硬編碼端點、金鑰、權杖或連線字串。
-2. **請勿修改 `translations/` 或 `translated_images/`.** 這些檔案會由
-   翻譯 GitHub Action 自動產生。切勿手動編輯；只可修改最上層課堂中的來源
+1. **切勿提交秘密資料.** 只有 `*.env.example` 檔案會納入版本控制；實際的 `.env` 檔案會
+   加入 git 忽略清單。請勿在範例或文件中硬編碼端點、金鑰、權杖或連線字串。
+2. **請勿修改 `translations/` 或 `translated_images/`.** 這些內容會由
+   翻譯 GitHub Action 自動產生。切勿手動編輯；只可修改最上層課程中的
    檔案。
-3. **不得使用已棄用的模型.** 聊天使用 **`gpt-5.1`** ；評估使用/，而程式編寫使用 **`gpt-5-codex`** 。
-   請 <strong>勿</strong> 引入 `gpt-4o`, `gpt-4.1`或任何已停用的模型，也請勿使用 *GitHub Models*
-   (已於 2026 年 7 月 30 日停用) — 所有模型均透過 Microsoft Foundry 提供。模型會按照
+3. **不可使用已棄用的模型.** 使用 **`gpt-5.1`** 作聊天用途/作評估用途，而 **`gpt-5-codex`** 作編碼用途。
+   請 <strong>勿</strong> 引入 `gpt-4o`, `gpt-4.1`、或任何已退役的模型，亦請勿使用 *GitHub Models*
+   (於 2026 年 7 月 30 日退役) — 所有模型均透過 Microsoft Foundry 提供。模型會按照
    [Learn 公布的時間表](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule):
-   截至 2026 年 12 月 10 日， `gpt-5-codex` 將於 2027 年 3 月 17 日停用，而 `gpt-5.1` 則將於 2027 年 7 月 13 日停用。每週的
-   `check_model_lifecycle.py` 執行會提前 180 日發出警告，並於提前 60 日時失敗。遇到這種情況時，請部署
-   替代模型，並一併更新預設值、 `.env.example` 檔案 `azure.yaml` 及文件，然後重新執行
-   各課堂的即時檢查，再合併變更。
-4. **使用目前的 SDK 介面.** 範例使用固定在 `requirements.txt`
-   中的 Agent Framework 元件套件，並採用 `FoundryChatClient` 及 **Responses API**. 請勿重新引入較舊的
+   截至 2026 年 12 月 10 日， `gpt-5-codex` 將於 2027 年 3 月 17 日退役，而 `gpt-5.1` 則於 2027 年 7 月 13 日退役。每週的
+   `check_model_lifecycle.py` 執行會提前 180 日發出警告，並於提前 60 日時失敗。出現此情況時，請部署
+   替代模型，並一併更新預設值、 `.env.example` 檔案 `azure.yaml` 及文件，然後在合併前重新執行
+   各課程的即時檢查。
+4. **使用目前的 SDK 介面.** 範例以釘選在 `requirements.txt`
+   中的 Agent Framework 元件套件為目標，並使用 `FoundryChatClient` 及 **Responses API**. 請勿重新引入較舊的
    `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` 模式。
-5. <strong>使用最新術語</strong>: *Microsoft Foundry* (而非「Azure AI Foundry」), *Microsoft Agent
+5. <strong>使用最新的術語</strong>: *Microsoft Foundry* (而非「Azure AI Foundry」), *Microsoft Agent
    Framework*, *Hosted Agents*, *Capability Hosts*, *Microsoft Toolbox*, *MCP / Hosted MCP*, *A2A*,
-   *在自有 AKS 叢集上託管的代理 (自備 AKS，預覽版)*.
+   *在自己的 AKS 叢集上託管的代理 (BYO AKS，預覽版)*.
 
 ## 設定
 
@@ -63,22 +63,22 @@ az login                     # samples authenticate with your developer identity
 cp .env.example .env         # then fill in your Foundry project endpoint + model
 ```
 
-要求： **Python 3.12+**, 、 **Azure CLI**, ，以及存取一個 **Microsoft Foundry** 專案
-，並在其中部署 GPT-5 系列模型。每份課堂 README 都會列出該課堂本身的先決條件及所需的環境變數
-。 (如有提供，請參閱課堂層級的 `.env.example` 。).
+所需項目： **Python 3.12+**, 、 **Azure CLI**, 以及存取 **Microsoft Foundry** 專案
+並已部署 GPT-5 系列模型。每課的 README 都會列出該課的先決條件及所需的環境變數
+。 (請參閱課程層級的 `.env.example` （如有）。).
 
 ## 執行範例
 
-大部分 lesson-2 範例都會在本機啟動 **DevUI** ，並使用專用連接埠 (，例如 8090–8096)；lesson 7 的 A2A
-伺服器會在連接埠 9000 上接聽。請查看每個範例的 docstring/README，以取得確切指令
+大部分 lesson-2 範例會在專用連接埠上啟動本機 **DevUI** ，使用專用連接埠 (例如 8090–8096)；A2A
+伺服器會在 lesson 7 使用連接埠 9000。請查看每個範例的 docstring/及 README，了解確切的指令
 及連接埠。由於範例會呼叫即時 Foundry 端點，因此需要有效的 `.env` 及 `az login`.
 
 ## 驗證變更
 
-請使用 [README 中的驗證指令。](./README.md#validate-the-samples).
-在各自的環境中執行每個 Python 合約測試套件 `requirements.txt`.
+請使用 [README 中的驗證指令](./README.md#validate-the-samples).
+在各自的環境中執行每個 Python 合約測試套件。 `requirements.txt`.
 
-- **靜態檢查關卡 (必須在提交前通過):** 對每個範例執行位元組編譯。
+- **靜態檢查關卡 (必須在提交前通過):** 對每個範例進行位元組碼編譯。
   ```bash
   python -m py_compile $(git ls-files '*.py')
   ```
@@ -86,53 +86,53 @@ cp .env.example .env         # then fill in your Foundry project endpoint + mode
   ```powershell
   git ls-files '*.py' | ForEach-Object { python -m py_compile $_ }
   ```
-- **Markdown 連結:** CI 會使用 lychee 檢查所有來源 Markdown。離線檢查本機錨點
+- **Markdown 連結:** CI 會使用 lychee 檢查所有來源 Markdown。請離線檢查本機錨點
   ，並使用 `.github/lychee.toml`.
 - **離線合約測試:** `tests/test_repository_contracts.py` 若 azd
   `azure.yaml` 指向不存在的專案、進入點或 Dockerfile，讀取 README 或
-  `.env.example` 未記錄的變數，或測試套件未列入 CI 矩陣，便會令建置失敗。它亦會掃描來源，檢查是否有
-  已停用的模型、舊版用戶端、GitHub Models 端點，以及即時識別碼或機密資料。錯誤
-  訊息會指出檔案及規則，但不會顯示符合項目的值。
-- **azd 定義及已記錄的指令:** CI 作業會安裝 `manifests` 中列出的 azd 擴充功能，
-  接著 `.github/azd-extensions.txt`在每個 `azd ai agent doctor --local-only` 上執行 `azure.yaml` 找到的項目，並執行
-  ，以檢查 Markdown 範例及 `python .github/scripts/check_azd_docs.py`GitHub Actions
-  中是否有 `run:` 指令、子指令及旗標未列於已安裝的 `azd` CLI。提取要求會使用固定版本的 azd 及
-  擴充功能；每週排程亦會執行最新版本，
-  因此上游變更會先在該處顯示，然後才會影響學員。在程式碼區塊前一行加入 (`azd ext install
-  microsoft.foundry`)，即可略過刻意展示已停用指令的範例。
-  `docs-check: skip` 在本機安裝相同的擴充功能，然後從儲存庫根目錄執行指令碼。
+  `.env.example` 未記錄的變數，或測試套件未列入 CI 矩陣，就會令建置失敗。它亦會掃描來源，檢查是否包含
+  已退役模型、舊版用戶端、GitHub Models 端點，以及即時識別碼或秘密資料。測試的
+  訊息只會指出檔案及規則，不會顯示比對到的值。
+- **azd 定義及已記錄的指令:** 此 `manifests` CI 工作會安裝 azd 擴充功能清單中的項目
+  ， `.github/azd-extensions.txt`並在每個 `azd ai agent doctor --local-only` 找到的項目上執行 `azure.yaml` ；亦會執行
+  ，用以檢查 Markdown 範例及 `python .github/scripts/check_azd_docs.py`。
+  GitHub Actions `run:` 會阻止使用 `azd` 已安裝 CLI 中不存在的指令、子指令及旗標。提取要求會使用已釘選的 azd 及
+  擴充功能版本；每週排程亦會使用最新版本
+  ，因此上游變更會在影響學員前先行顯現。請在程式碼區塊前一行加入 (`azd ext install
+  microsoft.foundry`)，以豁免刻意展示已退役指令的範例。
+  `docs-check: skip` 在本機安裝相同的擴充功能，然後從程式碼庫根目錄執行指令碼。
   。
-- **模型生命週期:** 會按每週排程及手動執行 (進行，但不會在提取要求上執行，因為它會讀取
-  Microsoft Learn), `python .github/scripts/check_model_lifecycle.py` ，找出來源中使用的每個模型名稱，並與 Learn 的停用時間表比較。它會在停用前 180 日發出警告，並在停用前
-  60 日或模型已停用時令檢查失敗。課程禁止使用的模型會被忽略。
+- **模型生命週期:** 在每週排程及手動執行時 (不會在提取要求中執行，因為它會讀取
+  Microsoft Learn), `python .github/scripts/check_model_lifecycle.py` ，找出來源中使用的每個模型名稱，並與 Learn 的退役時間表比對。它會在退役前 180 日發出警告，並在
+  退役前 60 日或模型退役後令檢查失敗。課程禁止使用的模型會略過。
   。
-- **冒煙測試:** `.github/workflows/smoke-test-hosted-agent.yml` 可以呼叫現有的託管
-  預設提示，或受管理的測試框架部署 (`workflow_dispatch` ； `main`使用 OIDC).
-  。提取要求檢查不需要 Azure 認證或部署。AKS 託管課堂
-  (第 8 課) 只會以離線方式檢查：單元測試及 `azd ai agent doctor --local-only`.
+- **冒煙測試:** `.github/workflows/smoke-test-hosted-agent.yml` 可呼叫現有的託管式、
+  預設提示或受管理的測試框架部署 (`workflow_dispatch` 於 `main`，並使用 OIDC).
+  。提取要求檢查不需要 Azure 認證或部署。AKS 託管課程
+  (第 8 課) 只會以離線方式涵蓋：單元測試及 `azd ai agent doctor --local-only`.
 
-CI 會自動尋找 `.py` 檔案及 `azure.yaml` 定義，因此無須編輯工作流程便可涵蓋新範例。新增測試套件時，
-工作流程 (中的 `tests/` 資料夾旁邊的 `requirements.txt`) 需要加入一個項目；在新增項目前，合約測試會失敗。切勿提交未能通過
-`python-samples` 矩陣檢查的程式碼。
+CI 會自動探索 `.py` 檔案及 `azure.yaml` 定義，因此新增範例亦會自動涵蓋，無須修改
+工作流程。新增測試套件時 (， `tests/` 資料夾旁邊的 `requirements.txt`) 需要在
+`python-samples` 矩陣中加入一項；在加入前，合約測試會失敗。請勿提交會令
 `py_compile`.
 
 ## 提交慣例
 
-- 提交內容應聚焦，並使用清晰、祈使式的訊息。
-- 由代理協助建立的提交，請加入共同作者尾註：
+- 提交內容精簡、重點明確，並使用清晰的祈使句式訊息。
+- 使用代理協助的提交，請加入共同作者尾註：
   ```
   Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
   ```
-- 請勿提交產生的快取、虛擬環境或 `.env` 檔案 (（這些檔案均已被 git 忽略）。).
+- 請勿提交產生的快取、虛擬環境或 `.env` 檔案 (（這些均已加入 git 忽略清單）。).
 
 ## 特定變更的修改位置
 
 | 變更項目 | 位置 |
 |--------|----------|
-| 課程內容 / 課堂文字 | `lesson-*/README.md` (只修改來源內容 — 切勿修改 `translations/`) |
+| 課程敘述內容 / 課程文字 | `lesson-*/README.md` (只修改來源檔案，切勿修改 `translations/`) |
 | 可執行程式碼 | `lesson-*/**.py`, `setup_vector_store.py` |
-| 相依項目 | `requirements.txt` 檔案 (請固定版本)。Dependabot 每週會建立分組更新；只有在課程驗證工作流程通過後才合併 |
-| 環境變數文件 | `.env.example`、課堂層級的 `.env.example` |
+| 相依項目 | `requirements.txt` 檔案 (請將版本釘選)。Dependabot 每週會開啟分組更新；只有在課程驗證工作流程通過後才可合併 |
+| 環境變數文件 | `.env.example`、課程層級的 `.env.example` |
 | CI / 靜態檢查關卡 | `.github/workflows/` |
 | AI 助理的課程技能 | `.github/skills/` |
 

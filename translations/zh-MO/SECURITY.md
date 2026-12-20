@@ -1,15 +1,21 @@
-## Security
+<!-- BEGIN MICROSOFT SECURITY.MD V1.0.0 BLOCK -->
 
-Microsoft 非常重視我們軟件產品和服務的安全性，其中包括我們 GitHub 組織中的所有源代碼庫。
+## 安全性
 
-**請勿通過公開的 GitHub 問題報告安全漏洞。**
+Microsoft 非常重視其軟件產品和服務的安全性，這
+包括其 GitHub 組織內的所有原始碼存放庫。
 
-有關安全報告的信息、地點、聯繫方式和政策，請查閱 Microsoft 倉庫的最新指引，網址為
-[https://aka.ms/SECURITY.md](https://aka.ms/SECURITY.md)。
+**請勿透過公開的 GitHub 問題回報安全漏洞.**
+
+有關安全問題回報方式、地點、聯絡資料及政策，
+請參閱 Microsoft 存放庫的最新指引，網址為
+[https://aka.ms/SECURITY.md](https://aka.ms/SECURITY.md).
+
+<!-- END MICROSOFT SECURITY.MD BLOCK -->
 
 ---
 
 <!-- CO-OP TRANSLATOR DISCLAIMER START -->
-**免責聲明**：  
-本文件係使用人工智能翻譯服務 [Co-op Translator](https://github.com/Azure/co-op-translator) 進行翻譯。雖然我們致力於確保準確性，但請注意，自動翻譯可能包含錯誤或不準確之處。原始文件之母語版本應視為權威來源。對於重要資訊，建議採用專業人工翻譯。我們不對因使用本翻譯而引起之任何誤解或誤釋承擔責任。
+**免責聲明**：
+本文件使用 AI 翻譯服務 [Co-op Translator](https://github.com/Azure/co-op-translator) 進行翻譯。雖然我們力求準確，但請注意，自動翻譯可能包含錯誤或不準確之處。原始文件的母語版本應被視為權威來源。對於重要資訊，建議尋求專業人工翻譯。我們不對因使用本翻譯而引起的任何誤解或曲解承擔責任。
 <!-- CO-OP TRANSLATOR DISCLAIMER END -->
