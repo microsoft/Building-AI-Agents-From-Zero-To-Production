@@ -1,16 +1,16 @@
-# Az üzembe helyezés után
+# Telepítés után
 
-Ellenőrizze, hogy az ügynök verziója **aktív** a Foundry portálon, mielőtt elkezdi a
-[4. lecke: ChatKit-háttérrendszer](../README.md#3-start-the-chatkit-backend). A verzió létrehozása elindítja a
+Ellenőrizze, hogy az ügynök verziója **aktív** a Foundry portálon, mielőtt elindítja a
+[4. lecke ChatKit-háttérrendszerét](../README.md#3-start-the-chatkit-backend). Egy verzió létrehozása elindítja a
 kiépítést; nincs külön `start` parancs.
 
-Az ajánlott `azd` útvonal kódot telepít egy **meglévő** projektbe. Az opcionális `infra/`
-A Bicep-fájlok csak egy regisztert és erőforráscsoportot hoznak létre; ezek **nem** hoznak létre Foundry
-projektet, nem rendelnek regiszterengedélyeket, és nem telepítik az ügynökkódot. Ezeket nem használja `azure.yaml`.
+Az ajánlott `azd` eljárás a kódot egy **meglévő** projektbe telepíti. Az opcionális `infra/`
+A Bicep-fájlok csak egy regisztrációs adatbázist és egy erőforráscsoportot építenek ki; nem **hoznak létre** Foundry-projektet,
+nem rendelnek hozzáférési jogosultságokat a regisztrációs adatbázishoz, és nem telepítenek ügynökkódot. Ezeket nem használja a `azure.yaml`.
 
-A feladat befejezése után távolítsa el a gyakorló ügynökök verzióit és az Ön által létrehozott képeket. Erőforrás
-csoportot csak akkor töröljön, ha azt kizárólag ehhez a gyakorlathoz hozták létre. Ne töröljön megosztott Foundry-projektet, modell
-telepítést vagy alkalmazotti vektortárat.
+Ha végzett, távolítsa el a gyakorló ügynök verzióit és az összes létrehozott rendszerképet. Erőforráscsoportot csak akkor töröljön,
+ha azt kizárólag ehhez a gyakorlathoz hozták létre. Ne töröljön megosztott Foundry-projektet, modelltelepítést
+vagy alkalmazotti vektortárolót.
 
 ---
 

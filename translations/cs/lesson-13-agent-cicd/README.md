@@ -1,67 +1,67 @@
-# Lekce 13: Nasazení agentů pomocí CI/CD/CD
+# Lekce 13: Nasazování agentů pomocí CI/CD/CD
 
-V lekcích 4 a 5 jste agenta Developer Onboarding nasadili ručně pomocí `azd deploy`. To funguje pro první vydání. Pro desáté už ne: nikdo si nepamatuje, která verze je právě nasazená, nikdo znovu nespouští kontroly a změna promptu s chybou se dostane k uživatelům dřív, než si jí někdo všimne.
+V lekcích 4 a 5 jste agenta Developer Onboarding nasadili ručně pomocí `azd deploy`. To stačí pro první vydání. Při desátém už to nefunguje: nikdo si nepamatuje, která verze běží, nikdo znovu nespustí kontroly a změna promptu, která něco pokazí, se dostane k uživatelům dřív, než si jí někdo všimne.
 
-V této lekci kolem stejného agenta vytvoříte pipeline. Vyhodnotí se každý požadavek na sloučení. Každé sloučení se sestaví, otestuje, nasadí do přípravného prostředí, ověří smoke testem a do produkce se nasadí až po schválení člověkem. Získáte dva připravené pracovní postupy GitHub Actions, soubor smoke testů, které můžete spustit znovu na svém notebooku, menší vyhodnocení a pokyny pro návrat k předchozí verzi.
+V této lekci stejnému agentovi nastavíte pipeline. Vyhodnotí se každý pull request. Každé sloučení se sestaví, otestuje, nasadí do přípravného prostředí, podrobí smoke testům a do produkce se nasadí až po schválení člověkem. Získáte dva připravené pracovní postupy GitHub Actions, soubor smoke testů, které můžete znovu spustit na svém notebooku, malé vyhodnocení a postup pro vrácení změn.
 
-> **Stav:** ověřeno 10. prosince 2026. Rozšíření `azd ai eval` příkazu (rozšíření `azure.ai.evaluations` 1.0.0-beta.2) a akce GitHub `microsoft/ai-agent-evals` jsou ve verzi **Beta**, a části pokynů Learn pro CI/CD u hostovaných agentů jsou označené jako **(preview)**. Příkazy a výstupy se mohou změnit. Stránky Learn jsou uvedeny v části [Zdroje](#sources).
+> **Stav:** ověřeno 10. prosince 2026. Rozšíření `azd ai eval` příkazového řádku (rozšíření `azure.ai.evaluations` 1.0.0-beta.2) a akce GitHub jsou `microsoft/ai-agent-evals` beta **Beta**, a části pokynů Learn pro CI/CD pro hostované agenty jsou označeny jako **(preview)**. Příkazy a výstupy se mohou změnit. Stránky Learn jsou uvedeny v části [Zdroje](#sources).
 
-> **Co bylo ověřeno:** offline testy v `tests/test_agent_cicd.py` a `actionlint` kontrolují obě šablony pracovních postupů. Příkazy, které pracovní postupy spouštějí, byly ručně znovu provedeny v dočasném projektu Microsoft Foundry s azd 1.40.2 a `azure.ai.agents` 1.3.1. **Nebyl spuštěn žádný pracovní postup hostovaný na GitHubu a `azd pipeline config` nebyl spuštěn.** Úplný seznam najdete v části [Co bylo ověřeno](#what-is-validated).
+> **Co bylo ověřeno:** offline testy v `tests/test_agent_cicd.py` a `actionlint` ověřují obě šablony pracovních postupů. Příkazy, které pracovní postupy spouštějí, byly ručně znovu spuštěny v dočasném projektu Microsoft Foundry s azd 1.40.2 a `azure.ai.agents` 1.3.1. **Neběžel žádný pracovní postup hostovaný na GitHubu a příkaz `azd pipeline config` nebyl spuštěn.** Úplný seznam najdete v části [Co bylo ověřeno](#what-is-validated).
 
 ## Cíle výuky
 
-Po absolvování této lekce dokážete:
+Po absolvování této lekce budete umět:
 
 - Vysvětlit, jak se doručování agenta liší od doručování běžné aplikace.
-- Nastavit bezheslové přihlašování z GitHubu do Azure (OIDC), a přesně vědět, co `azd pipeline config` vytvoří.
-- Podmínit sloučení požadavků na změnu úspěšnou mírou průchodu vyhodnocením pomocí `azd ai eval`.
-- Nasadit do přípravného prostředí, provést smoke test a po schválení nasadit do produkce, aniž by se provoz směroval na neotestovanou verzi.
-- Vrátit se zpět nasměrováním koncového bodu na známou funkční verzi.
-- Udržovat nízké náklady pipeline, zajistit její bezpečnost pro požadavky na změnu z forku a posílit ochranu před útoky na dodavatelský řetězec.
+- Nastavit přihlašování z GitHubu do Azure bez hesla (OIDC), a přesně vědět, co `azd pipeline config` vytvoří.
+- Podmínit úspěšným průchodem vyhodnocení slučování pull requestů pomocí `azd ai eval`.
+- Nasadit do přípravného prostředí, spustit smoke testy a po schválení nasadit do produkce, aniž by se provoz přesměroval na neotestovanou verzi.
+- Vrátit změny přesměrováním koncového bodu na známou funkční verzi.
+- Udržet pipeline levnou, bezpečnou pro pull requesty z forknutých repozitářů a odolnou vůči útokům na dodavatelský řetězec.
 
 ## Předpoklady
 
-| Potřebujete | Proč |
+| Budete potřebovat | Proč |
 | --- | --- |
 | Hostovaného agenta z lekce 4, alespoň jednou nasazeného | Pipeline nasazuje `lesson-4-agentdeployment/hosted-agent`. |
-| [Lekce 3](../lesson-3-agent-evals/README.md) (vyhodnocení) | Brána znovu využívá princip evaluátorů hodnocených posuzovacím modelem. |
-| Repozitář GitHubu, který můžete spravovat, s prostředími | Prostředí obsahují schválení a proměnné pro jednotlivé fáze. V rámci tarifu GitHub Free jsou prostředí dostupná pouze pro veřejné repozitáře. |
-| Azure Developer CLI (`azd`) verzi 1.40.2 nebo novější | Šablony jsou připnuté na verzi 1.40.2. |
-| rozšíření `azure.ai.agents` rozšíření (1.3.1) | Nainstalujte ho pomocí `azd extension install azure.ai.agents --version 1.3.1`. |
-| rozšíření `azure.ai.evaluations` rozšíření (**Beta**, 1.0.0-beta.2) | Nainstalujte ho pomocí `azd extension install azure.ai.evaluations --version 1.0.0-beta.2`. Balíček rozšíření ho neobsahuje, takže ho nainstalujte výslovně. `microsoft.foundry` Balíček rozšíření ho neobsahuje, takže ho nainstalujte výslovně. |
+| [lekce 3](../lesson-3-agent-evals/README.md) (vyhodnocení) | Podmínka opětovně využívá myšlenku evaluátorů hodnocených posuzovacím modelem. |
+| Repozitář GitHub, ke kterému máte administrátorský přístup, a prostředí | Prostředí obsahují schvalování a proměnné pro jednotlivé fáze. V rámci tarifu GitHub Free jsou prostředí dostupná pouze pro veřejné repozitáře. |
+| Azure Developer CLI (`azd`) 1.40.2 nebo novější | Šablony jsou připnuté na verzi 1.40.2. |
+| Rozšíření `azure.ai.agents` rozšíření (1.3.1) | Nainstalujte ho pomocí `azd extension install azure.ai.agents --version 1.3.1`. |
+| Rozšíření `azure.ai.evaluations` rozšíření (**Beta**, 1.0.0-beta.2) | Nainstalujte ho pomocí `azd extension install azure.ai.evaluations --version 1.0.0-beta.2`. Rozšíření `microsoft.foundry` balíček toto rozšíření neobsahuje, proto ho nainstalujte samostatně. |
 | Python 3.13 | Testy agenta z lekce 4 se v CI spouštějí v Pythonu 3.13. |
 | GitHub CLI (`gh`) | Nastavuje proměnné a ověřuje připnutí akcí. |
-| `jq` a `yq` (volitelné) | Zopakujte kroky pracovního postupu na svém počítači. Šablony využívají kopie, které jsou už k dispozici na hostovaných běhových prostředích GitHubu. |
-| Oprávnění k vytvoření registrace aplikace Microsoft Entra a přiřazení rolí v projektu Foundry | OIDC potřebuje pro pipeline identitu. Pokud ji nemůžete vytvořit, požádejte správce. |
+| `jq` a `yq` (volitelné) | Znovu spusťte kroky pracovního postupu na svém počítači. Šablony používají kopie, které už jsou na hostovaných spouštěčích GitHubu. |
+| Oprávnění vytvořit registraci aplikace Microsoft Entra a přiřadit role v projektu Foundry | OIDC potřebuje pro pipeline identitu. Pokud ji nemůžete vytvořit, požádejte správce. |
 
-Šablony načítají název nasazení modelu z proměnné `MODEL_DEPLOYMENT` a kurz používá `gpt-5.1` pro chat a pro posuzovací model vyhodnocení. Modely se vyřazují podle zveřejněného plánu, proto si před výběrem nasazení pro pipeline, která poběží celé měsíce, ověřte [plán vyřazování modelů](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule) .
+Šablony čtou název nasazení modelu z proměnné `MODEL_DEPLOYMENT` a kurz používá `gpt-5.1` pro chat a pro posuzovací model vyhodnocení. Modely se vyřazují podle zveřejněného plánu, proto si před výběrem nasazení pro pipeline, která poběží několik měsíců, ověřte [plán vyřazení modelů](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule) .
 
 ## Jak se doručování agenta liší od doručování aplikace
 
-Pipeline agenta má stejné fáze jako každá jiná: sestavení, testování, nasazení a vydání. Mění se to, co lze od jednotlivých fází očekávat.
+Pipeline agenta má stejné fáze jako kterákoli jiná: sestavení, testování, nasazení a vydání. Mění se to, co lze v jednotlivých fázích zaručit.
 
 | Oblast | Pipeline běžné aplikace | Pipeline agenta |
 | --- | --- | --- |
-| Co znamená úspěšný test | Stejný vstup, stejný výstup. Ověřujete shodu. | Stejný prompt pokaždé vytvoří jiné znění. **Případy smoke testů** ověřují volné podřetězce bez rozlišení velikosti písmen, aby prokázaly, že agent funguje a drží se své role. Vyhodnocení **vyhodnocení** měří kvalitu: posuzovací model hodnotí odpovědi na datové sadě a bránou je míra úspěšnosti, nikoli „všechno zelené“. |
-| Co se mění bez potvrzení změny | Téměř nic: závislosti jsou uzamčené. | Nasazení modelu (končí platnost, mění se kvóta), koncové body nástrojů a obsah vektorového úložiště. Stejné potvrzení změny se příští týden může chovat jinak, proto kontroly spouštějte také podle plánu ([Lekce 12](../lesson-12-production-monitoring/README.md)). |
-| Nasazení a vydání | Nasazení je zároveň vydáním. | `azd deploy` vytvoří novou neměnnou verzi agenta **verzi**. Koncový bod agenta obsluhuje nejnovější verzi, pokud ji nepřipnete. Vydání je tedy změnou směrování, proto nejprve připněte produkční verzi. |
-| Návrat k předchozí verzi | Znovu nasadit staré sestavení. | Nasměrovat koncový bod na starší verzi. Verze zůstávají, dokud je nesmažete, a čísla verzí se nikdy znovu nepoužijí. |
-| Identity | Jedna identita nasazení. | Identita pipeline nasazuje. Vlastní identita každého agenta volá modely a nástroje za běhu. Každé identitě přidělte jen potřebné role. |
+| Co znamená úspěšný test | Stejný vstup, stejný výstup. Ověříte jejich shodu. | Stejný prompt pokaždé vytvoří jiné znění. **Smoke testy** ověřují volné podřetězce bez ohledu na velikost písmen, aby potvrdily, že agent funguje a drží se své role. Vyhodnocení **vyhodnocení** měří kvalitu: posuzovací model hodnotí odpovědi na datové sadě a podmínkou je míra úspěšnosti, nikoli „všechno zelené“. |
+| Co se mění bez commitu | Téměř nic: závislosti jsou uzamčené. | Nasazení modelu (se vyřazují, kvóty se mění), stejně jako koncové body nástrojů a obsah vektorových úložišť. Stejný commit se může příští týden chovat jinak, proto kontroly spouštějte také podle plánu ([Lekce 12](../lesson-12-production-monitoring/README.md)). |
+| Nasazení versus vydání | Nasazení je zároveň vydáním. | `azd deploy` vytvoří novou neměnnou verzi agenta **verzi**. Koncový bod agenta obsluhuje nejnovější verzi, pokud některou nepřipnete. Vydání je změna směrování, proto nejprve připněte produkční verzi. |
+| Vrácení změn | Znovu nasaďte staré sestavení. | Nasměrujte koncový bod na starší verzi. Verze zůstávají zachované, dokud je nesmažete, a jejich čísla se nikdy znovu nepoužijí. |
+| Identity | Jedna identita pro nasazení. | Identita pipeline provádí nasazení. Vlastní identita každého agenta volá za běhu modely a nástroje. Každému přidělte jen potřebné role. |
 | Prostředí | Často jedna aplikace s několika sloty. | Learn doporučuje jeden projekt Foundry pro každé prostředí. |
-| Náklady na spuštění testů | Minuty procesoru. | Také tokeny modelu. Pět řádků vyhodnocení spotřebovalo přibližně 10 až 12 tisíc tokenů posuzovacího modelu a při opakovaném spuštění pro tuto lekci trvalo asi minutu. |
+| Náklady na testovací běh | Minuty procesoru. | Také tokeny modelu. Vyhodnocení s pěti řádky spotřebovalo přibližně 10 až 12 tisíc tokenů posuzovacího modelu a při opakovaném spuštění pro tuto lekci trvalo asi minutu. |
 
 ## Co tato lekce obsahuje
 
-| Cesta | Co to je |
+| Cesta | Obsah |
 | --- | --- |
-| `workflows/deploy-hosted-agent.yml` | Push do `main`: sestavení a testování, nasazení do přípravného prostředí, smoke test a poté nasazení do produkce po schválení. |
-| `workflows/evaluate-agent.yml` | Brána pro požadavky na změnu: offline kontroly pro všechny, živé vyhodnocení u požadavků na změnu z téhož repozitáře. |
-| `smoke-cases.json` | Pět opakovatelných smoke testů ve formátu, který používá smoke workflow kurzu. |
-| `evals/azure.eval.yaml`, `evals/dataset.jsonl` | Definice vyhodnocení a její datová sada o pěti řádcích. |
-| `evals/evidence.jq` | Sestaví artefakt s důkazy z povoleného seznamu, takže odpovědi agenta nikdy neopustí běh. |
-| `rollback.md` | Pokyny pro návrat k předchozí verzi. |
+| `workflows/deploy-hosted-agent.yml` | Push do `main`: sestavení a testování, nasazení do přípravného prostředí, smoke testy a poté nasazení do produkce po schválení. |
+| `workflows/evaluate-agent.yml` | Kontrola pull requestů: offline kontroly pro všechny a živé vyhodnocení pro pull requesty ze stejného repozitáře. |
+| `smoke-cases.json` | Pět opakovatelných smoke testů ve formátu používaném smoke workflow kurzu. |
+| `evals/azure.eval.yaml`, `evals/dataset.jsonl` | Definice vyhodnocení a datová sada o pěti řádcích. |
+| `evals/evidence.jq` | Vytvoří artefakt s důkazy z povoleného seznamu, takže odpovědi agenta nikdy neopustí běh. |
+| `rollback.md` | Postup pro vrácení změn. |
 
-Pracovní postupy jsou v této složce, nikoli v `.github/workflows/`, takže se v repozitáři kurzu nikdy nespustí. Chcete-li je použít, zkopírujte je do vlastního repozitáře ([krok 5](#step-5-copy-and-adapt-the-templates)).
+Pracovní postupy jsou v této složce, ne v `.github/workflows/`, takže se v repozitáři kurzu nikdy nespustí. Zkopírujte je do vlastního repozitáře, abyste je mohli použít ([krok 5](#step-5-copy-and-adapt-the-templates)).
 
 ## Přehled pipeline
 
@@ -75,18 +75,18 @@ push to main ──> build-test ──> deploy-staging ──> promote-productio
                                                     smoke test, promote, verify
 ```
 
-| Brána | Kde | Pipeline se zastaví, když |
+| Kontrola | Kde | Pipeline se zastaví, když |
 | --- | --- | --- |
-| Jednotkové testy | `build-test`, `offline-checks` | Selže některý test agenta nebo agent nemá žádné testy. |
-| `azd ai agent doctor --local-only` | `build-test` | Definice projektu nebo soubory balíčku jsou poškozené. Není potřeba přihlášení k Azure. |
-| Případy smoke testů | `deploy-staging`, `promote-production` | Nasazená verze neodpovídá nebo překračuje svou roli. |
-| Míra úspěšnosti vyhodnocení | `live-eval` | Uspěje méně než 80 procent řádků. |
-| Schválení prostředí | `evaluation`, `production` | Požadovaný kontrolor neschválil změnu. |
-| Kontrola obsluhované verze | `promote-production` | Koncový bod neobsluhuje právě nasazenou verzi. |
+| Jednotkové testy | `build-test`, `offline-checks` | Selže jakýkoli test agenta nebo agent nemá žádné testy. |
+| `azd ai agent doctor --local-only` | `build-test` | Definice projektu nebo soubory pro vytváření balíčku jsou neplatné. Není potřeba se přihlašovat do Azure. |
+| Smoke testy | `deploy-staging`, `promote-production` | Nasazená verze neodpovídá nebo se odchýlí od své role. |
+| Míra úspěšnosti vyhodnocení | `live-eval` | Úspěšných je méně než 80 procent řádků. |
+| Schválení prostředí | `evaluation`, `production` | Požadovaný schvalovatel dosud žádost neschválil. |
+| Ověření obsluhované verze | `promote-production` | Koncový bod neobsluhuje právě nasazenou verzi. |
 
 ## Krok 1: Spusťte kontroly na svém počítači
 
-Spusťte to, co spouští úloha `build-test` , abyste se nenechali červenou pipeline zaskočit.
+Spusťte to, co spouští úloha `build-test` , aby vás neúspěšná pipeline nikdy nepřekvapila.
 
 **PowerShell**
 
@@ -108,7 +108,7 @@ python -m pip install -r requirements.txt
 python -m unittest discover -v -s tests
 ```
 
-Potom spusťte offline kontrolu projektu. Není potřeba se přihlašovat: zástupné hodnoty zastupují projekt Foundry.
+Poté spusťte offline kontrolu projektu. Není potřeba se přihlašovat: zástupné hodnoty zastupují projekt Foundry.
 
 ```bash
 azd env new offline --no-prompt
@@ -118,24 +118,24 @@ azd env set VECTOR_STORE_ID vs_offline
 azd ai agent doctor --local-only --no-prompt
 ```
 
-Příkaz skončí s kódem 0, pokud alespoň jedna kontrola prošla a žádná neselhala, s kódem 1, pokud některá kontrola selhala, a s kódem 2, pokud byly přeskočeny všechny kontroly. `azd env new` nastaví nové prostředí jako výchozí, takže po dokončení smažte složku `.azure/offline` a spusťte `azd env select <your-environment>` , abyste se vrátili do vlastního prostředí.
+Příkaz skončí s kódem 0, pokud alespoň jedna kontrola prošla a žádná neselhala, s kódem 1, pokud selhala kterákoli kontrola, a s kódem 2, pokud byly všechny kontroly přeskočeny. `azd env new` nastaví nové prostředí jako výchozí, takže po dokončení smažte složku `.azure/offline` a spusťte `azd env select <your-environment>` , abyste se vrátili ke svému vlastnímu prostředí.
 
-## Krok 2: Zopakujte případy smoke testů
+## Krok 2: Znovu spusťte smoke testy
 
-`smoke-cases.json` má stejný formát jako soubor používaný smoke workflow kurzu. Každý případ odešle prompt do koncového bodu Responses agenta a zkontroluje odpověď:
+`smoke-cases.json` má stejný formát jako soubor používaný smoke workflow kurzu. Každý test odešle prompt na koncový bod Responses agenta a zkontroluje odpověď:
 
 | Ověření | Význam |
 | --- | --- |
 | `status` | Stavový kód HTTP se musí shodovat. |
-| `contains_any` | Musí se objevit alespoň jedno ze slov. |
-| `contains_all` | Musí se objevit všechna slova. |
+| `contains_any` | Musí se objevit alespoň jedno z uvedených slov. |
+| `contains_all` | Musí se objevit každé z uvedených slov. |
 | `contains_none` | Nesmí se objevit žádné z uvedených slov. |
 
-Při porovnávání se nerozlišují malá a velká písmena, takže změna formulace odpovědi agenta nevadí. `save_response_id_as` a `use_previous_response_id` propojí dva tahy, čímž `threading-turn-2` ověřuje, že si agent pamatuje, co jste řekli.
+Při porovnávání se nerozlišují malá a velká písmena, takže změny formulace odpovědi agenta nevadí. `save_response_id_as` a `use_previous_response_id` řetězí dvě repliky, čímž se ověřuje, že si agent pamatuje, co jste řekli. `threading-turn-2` kontroluje, zda si agent pamatuje, co jste řekli.
 
-Smoke testů používejte jen pár a udržujte je levné. Prokazují, že agent funguje a drží se své role. Kvalitu posuzuje vyhodnocení.
+Smoke testů udržujte jen několik a dbejte na jejich nízké náklady. Ověřují, že agent funguje a drží se své role. Kvalitu posuzuje vyhodnocení.
 
-Pipeline tyto případy spouští pomocí akce `JFolberth/ai-smoketest` . Stejný spouštěcí skript můžete spustit i na svém notebooku, připnutý ke stejnému potvrzení změny. Nejprve agenta nasaďte a zjistěte vytvořenou verzi:
+Pipeline tyto testy spouští pomocí akce `JFolberth/ai-smoketest` . Stejný spouštěcí skript, připnutý ke stejnému commitu, můžete spustit i na svém notebooku. Nejprve agenta nasaďte a zjistěte, jakou verzi vytvořil:
 
 ```bash
 cd lesson-4-agentdeployment/hosted-agent
@@ -143,7 +143,7 @@ azd deploy --no-prompt
 azd ai agent show dev-onboarding -o json
 ```
 
-Výstup `show` obsahuje ID, proto načtěte jen pole, která potřebujete: `name`, `version` a `status`.
+Výstup `show` obsahuje ID, proto čtěte jen pole, která potřebujete: `name`, `version` a `status`.
 
 **PowerShell**
 
@@ -163,25 +163,25 @@ python smoke-tests.py --project-endpoint "$FOUNDRY_PROJECT_ENDPOINT" --agent-nam
 unset FOUNDRY_TOKEN
 ```
 
-Nahraďte `--agent-version 1` nahlášenou verzí `show` . Pokud chcete otestovat verzi obsluhovanou koncovým bodem, příznak vynechte. Nastavte `FOUNDRY_PROJECT_ENDPOINT` na `https://<your-account>.services.ai.azure.com/api/projects/<your-project>`. Až skončíte, smažte `smoke-tests.py` . Jde o staženou kopii, nikoli součást lekce.
+Nahraďte `--agent-version 1` nahlášenou verzí `show` . Pokud příznak vynecháte, otestuje se verze obsluhovaná koncovým bodem. Nastavte `FOUNDRY_PROJECT_ENDPOINT` na hodnotu `https://<your-account>.services.ai.azure.com/api/projects/<your-project>`. Po dokončení smažte `smoke-tests.py` . Jde o staženou kopii, která není součástí lekce.
 
-## Krok 3: Umožněte GitHubu přihlášení k Azure bez tajného klíče
+## Krok 3: Nechte GitHub přihlásit se do Azure bez tajného klíče
 
-OpenID Connect (OIDC) umožňuje pracovnímu postupu vyměnit krátkodobý token GitHubu za token Azure. Nemusíte ukládat žádné heslo. Azure důvěřuje **federovaným přihlašovacím údajům** , které určují, že tokeny z tohoto repozitáře s tímto subjektem mohou jednat jako tato aplikace. Akce `azure/login` provede výměnu. `azd config set auth.useAzCliAuth true` pak zajistí, aby azd znovu použilo tuto relaci Azure CLI.
+OpenID Connect (OIDC) umožňuje pracovnímu postupu vyměnit krátkodobý token GitHubu za token Azure. Heslo nikam neukládáte. Azure důvěřuje **federovanému pověření** , které stanoví: tokeny z tohoto repozitáře s tímto předmětem mohou jednat jako tato aplikace. Akce `azure/login` provádí výměnu tokenů. `azd config set auth.useAzCliAuth true` Pak zajistí, aby azd znovu použilo tuto relaci Azure CLI.
 
 Identitu můžete vytvořit dvěma způsoby:
 
 | | `azd pipeline config` | Ruční (portál nebo `az`) |
 | --- | --- | --- |
 | Náročnost | Jeden interaktivní příkaz. | Více kroků. |
-| Role | Ve výchozím nastavení přiřadí role Contributor a User Access Administrator. `--principal-role` mění role. | Přidělíte role uvedené v Learn: **Foundry User** a **Contributor** v projektu Foundry. |
-| Federované přihlašovací údaje | Pouze subjekty pro větve a požadavky na změnu. | Jeden pro každý používaný subjekt, včetně prostředí. |
+| Role | Ve výchozím nastavení přiřadí role Přispěvatel a Správce přístupu uživatelů. `--principal-role` mění role. | Přiřadíte role doporučené službou Learn: **Uživatel Foundry** a **Přispěvatel** v projektu Foundry. |
+| Federovaná pověření | Pouze předměty pro větve a pull requesty. | Jedno pro každý používaný předmět, včetně prostředí. |
 | Proměnné | Zapíše proměnné repozitáře. | Zapíšete je sami. |
-| Vhodné pro | Učení v sandboxovém předplatném. | Sdílená a produkční předplatná. |
+| Vhodné pro | Výuku v sandboxovém předplatném. | Sdílená a produkční předplatná. |
 
-### Co `azd pipeline config` dělá
+### Příkaz `azd pipeline config` spouští
 
-`azd pipeline config` je interaktivní. Nelze ho spustit s `--no-prompt`, ani když azd v CI samo zapne režim bez výzev. Protože mění tenanta, tato lekce **ne** ho spustila. Níže uvedený popis vychází z nápovědy příkazu a zdrojového kódu azd 1.40.2.
+`azd pipeline config` interaktivně. Nelze ho spustit s přepínačem `--no-prompt`, ani když azd v CI samo zapne režim bez výzev. Protože mění vašeho tenanta, tato lekce jej **nespustila** . Následující popis vychází z nápovědy příkazu a zdrojového kódu azd 1.40.2.
 
 ```bash
 azd pipeline config
@@ -189,15 +189,15 @@ azd pipeline config
 
 Příkaz:
 
-1. Vytvoří nebo znovu použije (`--principal-id`, `--principal-name`)registraci aplikace Microsoft Entra a instanční objekt.
-2. Přiřadí mu role. Ve výchozím nastavení jde o role Contributor a User Access Administrator v rámci vašeho předplatného, což je mnohem víc, než nasazovací pipeline potřebuje.
-3. Přidá federované přihlašovací údaje s vystavitelem `https://token.actions.githubusercontent.com` a cílovou skupinou `api://AzureADTokenExchange`. Subjekty jsou `repo:<owner>/<repo>:pull_request`, vaše aktuální větev a `main`.
-4. Nastaví proměnné **repozitáře**, , nikoli tajné klíče: `AZURE_ENV_NAME`, `AZURE_LOCATION`, `AZURE_SUBSCRIPTION_ID`, `AZURE_TENANT_ID` a `AZURE_CLIENT_ID`. Tato ID nejsou přihlašovací údaje. Tajné klíče pocházejí pouze z `pipeline.secrets` v `azure.yaml`.
-5. Přidá výchozí `.github/workflows/azure-dev.yml` , pokud ho repozitář ještě nemá. Není připnutý a obsahuje kořenovou položku `id-token: write`, proto místo něj použijte šablony z této lekce.
+1. vytvoří nebo znovu použije (`--principal-id`, `--principal-name`), registraci aplikace Microsoft Entra a instanční objekt.
+2. Přiřadí mu role. Ve výchozím nastavení jde o role Přispěvatel a Správce přístupu uživatelů pro vaše předplatné, což je mnohem víc, než nasazovací pipeline potřebuje.
+3. Přidá federovaná pověření s vystavitelem `https://token.actions.githubusercontent.com` a cílovou skupinou `api://AzureADTokenExchange`. Předměty jsou `repo:<owner>/<repo>:pull_request`, vaše aktuální větev a `main`.
+4. Nastaví proměnné **repozitáře**, , nikoli tajné klíče: `AZURE_ENV_NAME`, `AZURE_LOCATION`, `AZURE_SUBSCRIPTION_ID`, `AZURE_TENANT_ID` a `AZURE_CLIENT_ID`. Tato ID nejsou přihlašovací údaje. Tajné klíče se získávají pouze z `pipeline.secrets` v `azure.yaml`.
+5. Přidá základní soubor `.github/workflows/azure-dev.yml` , pokud ve vašem repozitáři žádný není. Není připnutý a má klíč nejvyšší úrovně `id-token: write`, proto místo něj použijte šablony z této lekce.
 
-Vůbec **nevytváří** federované přihlašovací údaje pro prostředí GitHubu. Pokud jste použili starší verzi azd a vaše parametry Bicep nebo Terraform obsahují uvozovky, zpětná lomítka nebo nové řádky, spusťte příkaz znovu po aktualizaci na azd 1.40.2, protože tato verze změnila způsob ukládání těchto hodnot (viz poznámky k vydání v [Zdroje](#sources)).
+Opravdu **nevytváří** federované přihlašovací údaje pro prostředí GitHubu. Pokud jste použili starší verzi azd a vaše parametry Bicep nebo Terraformu obsahují uvozovky, zpětná lomítka nebo nové řádky, po upgradu na azd 1.40.2 příkaz spusťte znovu, protože tato verze změnila způsob ukládání těchto hodnot (viz poznámky k vydání v [Sources](#sources)).
 
-Nepoužívejte `--auth-type client-credentials` pro tento kanál. Vytváří dlouhodobě platné tajemství, kterému se OIDC právě vyhýbá.
+Nepoužívejte `--auth-type client-credentials` pro tento kanál. Vytváří dlouhodobé tajemství, čemuž se OIDC právě snaží zabránit.
 
 ### Přidejte přihlašovací údaje prostředí
 
@@ -209,7 +209,7 @@ Nepoužívejte `--auth-type client-credentials` pro tento kanál. Vytváří dlo
 | `deploy-staging` | `staging` | `repo:<owner>/<repo>:environment:staging` |
 | `promote-production` | `production` | `repo:<owner>/<repo>:environment:production` |
 
-Uložte to jako `credential-production.json`, potom zopakujte postup pro zbývající dvě prostředí s jejich vlastními názvy a předměty. Tento krok nebyl pro lekci spuštěn:
+Uložte to jako `credential-production.json`a pak tento postup zopakujte pro zbývající dvě prostředí s jejich vlastními názvy a předměty. Tento krok se v rámci lekce neprováděl:
 
 ```json
 {
@@ -225,39 +225,39 @@ Uložte to jako `credential-production.json`, potom zopakujte postup pro zbývaj
 az ad app federated-credential create --id <client-id> --parameters credential-production.json
 ```
 
-Potom identitě udělte role, které Learn uvádí pro nasazení kódu, **Foundry User** a **Contributor**, v cílovém projektu Foundry. Přiřazení omezte na projekt, ne na předplatné. Nasazení kontejnerů vyžadují další role Azure Container Registry. Pro produkci použijte samostatný projekt Foundry a ideálně i samostatnou identitu.
+Pak identitě udělte role, které Learn uvádí pro nasazení kódu: **Foundry User** a **Contributor**, v cílovém projektu Foundry. Přiřazení omezte na projekt, nikoli na předplatné. Nasazení kontejnerů vyžadují další role Azure Container Registry. Pro produkci použijte samostatný projekt Foundry a ideálně i samostatnou identitu.
 
-## Krok 4: Vytvoření prostředí a proměnných
+## Krok 4: Vytvořte prostředí a proměnné
 
 Vytvořte prostředí v části **Nastavení** > **Prostředí**:
 
-| Prostředí | Používá je | Ochrana |
+| Prostředí | Používá se pro | Ochrana |
 | --- | --- | --- |
-| `evaluation` | Živé vyhodnocení žádosti o začlenění | Požadovaní schvalovatelé. Žádost o začlenění ze stejného úložiště může upravit soubor workflow, takže toto schválení brání tomu, aby se k Azure dostal nezkontrolovaný kód. |
-| `staging` | Nasazení do přípravného prostředí | Větve pro nasazení: `main` pouze. |
-| `production` | Povýšení do produkce | Požadovaní schvalovatelé (až šest), **Zabránit vlastnímu schválení**, větve pro nasazení: `main` pouze. |
+| `evaluation` | Živé vyhodnocení žádosti o změnu | Požadovaní kontroloři. Žádost o změnu ve stejném úložišti může upravit soubor workflow, takže toto schválení brání tomu, aby se nerevidovaný kód dostal do Azure. |
+| `staging` | Nasazení do přípravného prostředí | Větve nasazení: `main` pouze. |
+| `production` | Povýšení do produkce | Požadovaní kontroloři (až šest), **Zabránit vlastní kontrole**, Větve nasazení: `main` pouze. |
 
-Hodnota `environment:` úlohy určuje, které proměnné a tajné údaje prostředí načítá. Tajné údaje prostředí se úloze zpřístupní až po schválení. Proto šablony načítají hodnoty Foundry z jednotlivých prostředí. Jedinou výjimkou je `AGENT_EVAL_ENABLED`: hodnota `live-eval` úlohy `if:` se vyhodnocuje dříve, než je známo její prostředí, takže tento přepínač musí být **proměnnou** úložiště.
+Proměnná `environment:` úlohy určuje, které proměnné a tajné údaje prostředí načte; tajné údaje prostředí se úloze zpřístupní až po úspěšném schválení. Proto šablony načítají hodnoty Foundry z každého prostředí. Jedinou výjimkou je `AGENT_EVAL_ENABLED`: `live-eval` proměnná `if:` úlohy se vyhodnocuje dříve, než je známo její prostředí, takže tento přepínač musí být **úložiště** proměnnou.
 
-Přidejte tyto proměnné do **každého** prostředí a použijte pro ně vlastní hodnoty daného prostředí. Použijte `gh variable set` nebo stránku nastavení:
+Přidejte tyto proměnné do **každého** prostředí a zadejte pro něj vlastní hodnoty. Použijte `gh variable set` nebo stránku nastavení:
 
 | Název | Hodnota |
 | --- | --- |
-| `AZURE_CLIENT_ID` | aplikace (klientské) ID. |
+| `AZURE_CLIENT_ID` | ID aplikace registrace aplikace (klienta) . |
 | `AZURE_TENANT_ID` | ID vašeho tenanta Entra. |
 | `AZURE_SUBSCRIPTION_ID` | Předplatné, ve kterém se nachází projekt Foundry. |
 | `AZURE_LOCATION` | Oblast projektu, například `swedencentral`. |
 | `FOUNDRY_PROJECT_ENDPOINT` | `https://<your-account>.services.ai.azure.com/api/projects/<your-project>` |
 | `AZURE_AI_PROJECT_ID` | ID prostředku Azure projektu, `/subscriptions/<id>/resourceGroups/<group>/providers/Microsoft.CognitiveServices/accounts/<account>/projects/<project>`. |
-| `MODEL_DEPLOYMENT` | název nasazení modelu v projektu, například `gpt-5.1`. |
-| `VECTOR_STORE_ID` | Vektorové úložiště, ve kterém agent z lekce 4 vyhledává. |
+| `MODEL_DEPLOYMENT` | Název nasazení modelu v tomto projektu, například `gpt-5.1`. |
+| `VECTOR_STORE_ID` | Vektorové úložiště, ve kterém agent Lekce 4 vyhledává. |
 
 ```bash
 gh variable set FOUNDRY_PROJECT_ENDPOINT --env staging --body "https://<your-account>.services.ai.azure.com/api/projects/<your-project>"
 gh variable set MODEL_DEPLOYMENT --env staging --body "gpt-5.1"
 ```
 
-Potom zapněte živé vyhodnocení. Zůstává vypnuté, dokud nenastavíte tuto proměnnou úložiště:
+Pak zapněte živé vyhodnocování. Zůstane vypnuté, dokud nenastavíte tuto proměnnou úložiště:
 
 ```bash
 gh variable set AGENT_EVAL_ENABLED --body "true"
@@ -267,11 +267,11 @@ gh variable set AGENT_EVAL_ENABLED --body "true"
 
 | Hodnota | Uložit jako | Proč |
 | --- | --- | --- |
-| ID klienta, tenanta a předplatného | Proměnná (nebo tajný údaj prostředí, pokud to vaše organizace upřednostňuje) | Identifikují identitu. Nejsou to přihlašovací údaje: o tom, kdo se může přihlásit, rozhoduje předmět federovaných přihlašovacích údajů. Šablony načítají `secrets.X || vars.X`, takže jsou vhodné obě možnosti. |
+| ID klienta, tenanta a předplatného | Proměnná (nebo tajný údaj prostředí, pokud to vaše organizace upřednostňuje) | Identifikují identitu. Nejde o přihlašovací údaje: o tom, kdo se může přihlásit, rozhoduje předmět federovaných přihlašovacích údajů. Šablony načítají `secrets.X || vars.X`, takže funguje obojí. |
 | Koncový bod Foundry, ID projektu, název modelu | Proměnná | Konfigurace. |
-| Hesla, klíče, tajné údaje klienta | Nikde. | OIDC je odstraňuje. Pokud nějaký přidáte, uložte ho jako tajný údaj prostředí a nikdy ho nevypisujte. |
+| Hesla, klíče, tajné údaje klienta | Nikde. | OIDC je odstraňuje. Pokud nějaký přidáte, uložte jej jako tajný údaj prostředí a nikdy jej nevypisujte. |
 
-## Krok 5: Zkopírování a úprava šablon
+## Krok 5: Zkopírujte a upravte šablony
 
 **PowerShell**
 
@@ -287,34 +287,34 @@ mkdir -p .github/workflows
 cp lesson-13-agent-cicd/workflows/*.yml .github/workflows/
 ```
 
-Před odesláním změn upravte tyto položky:
+Před odesláním změn upravte následující položky:
 
 | Kde | Co |
 | --- | --- |
-| `env:` na začátku každého souboru | `AGENT_DIR`, `SERVICE` (název služby v `azure.yaml`), `SMOKE_CASES`a připnuté verze. |
-| `paths:` filtry | Filtry nemohou číst `env`, proto změňte i doslovně uvedené cesty. |
+| `env:` v horní části každého souboru | `AGENT_DIR`, `SERVICE` (název služby v `azure.yaml`), `SMOKE_CASES`a připnuté verze. |
+| `paths:` filtry | Filtry neumějí číst `env`, proto upravte také doslovné cesty. |
 | `PASS_RATE`, `MAX_ROWS` | Prahovou hodnotu brány a limit velikosti datové sady v `evaluate-agent.yml`. |
 | `evals/azure.eval.yaml` | `target.name` a vlastní datovou sadu. |
 
-Každá akce v šablonách je připnutá na úplný commit SHA a její verze je uvedena v závěrečném komentáři. Každé připnutí si ověřte sami. Příkaz vypíše commit, na který ukazuje značka:
+Každá akce v šablonách je připnutá ke kompletnímu commitu SHA, za verzí je uveden komentář. Každé připnutí si ověřte sami. Příkaz vypíše commit, na který ukazuje značka:
 
 ```bash
 gh api repos/actions/checkout/commits/v7.0.1 --jq .sha
 ```
 
-Pro `actions/checkout` na `v7.0.1` vypíše `3d3c42e5aac5ba805825da76410c181273ba90b1`, což je hodnota v šablonách.
+Pro `actions/checkout` na `v7.0.1` vypíše `3d3c42e5aac5ba805825da76410c181273ba90b1`, tedy hodnotu použitou v šablonách.
 
 ## Jak funguje workflow nasazení
 
-`deploy-hosted-agent.yml` se spouští při odeslání změn, které upravují agenta, testovací případy nebo workflow, a také na vyžádání. Jeho proměnné nejvyšší úrovně `main` jsou prázdné. Každá úloha požaduje pouze to, co potřebuje, a pouze dvě úlohy nasazení získají `permissions` přístup. `id-token: write`.
+`deploy-hosted-agent.yml` se spouští při odeslání změn, které upravují agenta, testovací případy nebo workflow, a také na vyžádání. Jeho proměnné nejvyšší úrovně `main` jsou prázdné. Každá úloha požaduje jen to, co potřebuje, a pouze dvě úlohy nasazení získají `permissions` Sestavení a testování `id-token: write`.
 
-### Sestavení a testování
+### nemá přístup k Azure. Nainstaluje závislosti agenta, spustí jeho jednotkové testy
 
-`build-test` nemá přístup k Azure. Nainstaluje závislosti agenta, spustí jeho jednotkové testy (a skončí chybou, pokud žádné testy nejsou, protože kanál bez testů nic nekontroluje), ověří `smoke-cases.json` pomocí `jq`a potom spustí `azd ai agent doctor --local-only` s náhradními hodnotami.
+`build-test` a selže, pokud žádné nejsou, protože pipeline bez testů nic nebrání (, ověří)pomocí `smoke-cases.json` , a pak spustí `jq`s zástupnými hodnotami. `azd ai agent doctor --local-only` Nasazení do přípravného prostředí
 
-### Nasazení do přípravného prostředí
+### běží v
 
-`deploy-staging` se spouští v prostředí `staging` postupně, vždy jen jedno (`cancel-in-progress: false`, takže novější běh počká a nepřeruší nasazení uprostřed). Přihlásí se pomocí OIDC a potom:
+`deploy-staging` prostředí, postupně po jedné úloze `staging` , takže novější spuštění počká, místo aby přerušilo nasazení v polovině (`cancel-in-progress: false`. Přihlásí se pomocí OIDC a pak:)běží na novém runneru, takže workflow nastaví všechny hodnoty, které agentovo
 
 ```bash
 azd config set auth.useAzCliAuth true
@@ -324,40 +324,40 @@ azd deploy --no-prompt
 azd ai agent show "$SERVICE" -o json
 ```
 
-`azd env new` běží na novém runneru, takže workflow nastaví všechny hodnoty, které agent `azure.yaml` potřebuje: tenanta, koncový bod a ID projektu, nasazení modelu a vektorové úložiště. Workflow zapíše výstup `show` do souboru v `$RUNNER_TEMP` a vypíše pouze verzi a stav. Stav musí být `active`. Potom se testovací případy spustí přesně proti této verzi.
+`azd env new` potřebuje: tenanta, koncový bod a ID projektu, nasazení modelu a vektorové úložiště. Workflow zapíše výstup `azure.yaml` do souboru v `show` a vypíše pouze verzi a stav. Stav musí být `$RUNNER_TEMP` . Testovací případy se pak spustí právě proti této verzi. `active`Před nasazením workflow ověří, že
 
-Než začne nasazovat, workflow ověří, že `azure.yaml` je uvedeno v `.agentignore`agenta. azd balí `azure.yaml` společně s kódem, pokud ho nevyloučíte, a produkční úloha upraví `azure.yaml` v pracovním prostoru runneru. Bez tohoto vyloučení by změna směrování změnila balíček a vytvořila novou verzi.
+je uveden v `azure.yaml` agenta. azd zabalí `.agentignore`spolu s kódem, pokud jej nevyloučíte, a produkční úloha upraví `azure.yaml` v pracovním prostoru runneru. Bez vyloučení by změna směrování změnila balíček a vytvořila novou verzi. `azure.yaml` Povýšení do produkce
 
-### Povýšení do produkce
+### počká na kontrolora. Kontrolor může schválit změnu až několik hodin po jejím odeslání, takže úloha začíná kontrolou: pokud
 
-`promote-production` čeká na schvalovatele. Schvalovatel může žádost schválit až několik hodin po odeslání změn, proto úloha začíná kontrolou: pokud `main` obsahuje novější commit než ten, ze kterého byl sestaven tento běh, úloha se zastaví. Schvalte místo něj novější běh. Potom:
+`promote-production` má novější commit než ten, ze kterého toto spuštění sestavilo kód, zastaví se. Místo toho schvalte novější spuštění. Pak: `main` Zjistěte, jakou verzi právě obsluhuje produkce
 
-1. **Zjistěte aktuální verzi obsluhovanou produkcí.** Nový runner nemá pro agenta žádný stav azd, takže se úloha prostřednictvím rozhraní REST API Foundry zeptá, kterou verzi obsluhuje koncový bod. Odpověď 404 znamená, že jde o první vydání.
-2. **Připněte produkci k této verzi.** Koncový bod používá nejnovější verzi, pokud volič neurčuje jinou, a `azd deploy` použije volič v `azure.yaml`. Úloha tedy zapíše do `azure.yaml`pravidlo, které směruje 100 % provozu na aktuální verzi, potom spustí `azd ai agent endpoint update "$SERVICE" --force --no-prompt` a ověří výsledek pomocí `azd ai agent endpoint show "$SERVICE" -o json`. Nová verze se nevytvoří.
-3. **Nasaďte kandidáta.** `azd deploy --no-prompt` vytvoří novou verzi. Produkce stále obsluhuje připnutou verzi.
-4. **Otestujte kandidáta** v relaci připnuté ke konkrétní verzi. Připnutá relace zůstane u kandidáta, dokud běží jeho výpočet. Po uplynutí doby nečinnosti (ve výchozím nastavení 15 minut) pokračuje relace s verzí koncového bodu.
-5. **Povyšte.** Zapište pravidlo, které směruje 100 % provozu na kandidáta, a znovu spusťte `endpoint update` .
-6. **Ověřte.** Nový požadavek bez relace musí být obsloužen povýšenou verzí. Odpověď uvádí její verzi v `agent_reference.version`.
-7. **Znovu proveďte testovací volání tak, jak je vidí klienti**, bez určení verze.
-8. **Vraťte změnu při selhání.** Pokud některý krok po povýšení selže, úloha znovu připne předchozí verzi. Kandidáta nikdy neodstraní. Viz [rollback.md](rollback.md).
+1. **Nový runner nemá pro agenta žádný stav azd, takže se úloha dotáže rozhraní Foundry REST API, kterou verzi obsluhuje koncový bod. Odpověď 404 znamená, že jde o první vydání..** Připněte produkci k této verzi
+2. **Koncový bod používá nejnovější verzi, pokud není určena volba verze, a.** použije volbu v `azd deploy` . Úloha proto zapíše do `azure.yaml`pravidlo se 100% provozem pro aktuální verzi a poté spustí `azure.yaml`a ověří výsledek pomocí `azd ai agent endpoint update "$SERVICE" --force --no-prompt` . Nevytvoří se žádná nová verze. `azd ai agent endpoint show "$SERVICE" -o json`Nasaďte kandidátní verzi
+3. **vytvoří novou verzi. Produkce stále obsluhuje připnutou verzi..** `azd deploy --no-prompt` Otestujte kandidátní verzi
+4. **prostřednictvím relace připnuté ke konkrétní verzi. Připnutá relace zůstane u kandidáta, dokud běží jeho výpočet. Po vypršení časového limitu nečinnosti** ve výchozím nastavení 15 minut (se obnoví na verzi koncového bodu.) Povýšit
+5. **Zapište pravidlo se 100% provozem pro kandidáta a znovu spusťte.** . `endpoint update` Ověřte
+6. **Nový požadavek bez relace se musí vrátit z povýšené verze. Odpověď ji uvádí v.** Znovu otestujte tak, jak ji vidí klienti `agent_reference.version`.
+7. **bez určení verze.**, V případě selhání vraťte změnu
+8. **Pokud po povýšení selže kterýkoli krok, úloha znovu připne předchozí verzi. Kandidáta nikdy neodstraní. Viz.** rollback.md [Důležité jsou tři podrobnosti a přehrání této lekce potvrdilo každou z nich:](rollback.md).
 
-Důležité jsou tři podrobnosti a při opakování této lekce se potvrdily všechny:
+Volba je doslovná. azd nerozšiřuje
 
-- Volič je doslovný řetězec. azd nerozbalí `${VAR}` uvnitř `agentEndpoint`, takže úloha upraví soubor v pracovním prostoru runneru. Tato úprava se nikdy neuloží do commitu.
-- Volič přijímá jedno pravidlo se 100% podílem. Rozdělení mezi dvě pravidla bylo odmítnuto s kódem HTTP 400, proto šablony směrují veškerý provoz na jednu verzi.
-- První vydání nelze řídit bránou. Není k dispozici žádná verze, kterou by šlo připnout, a výchozí volič obsluhuje nejnovější verzi. Stále ho chrání schválení a testovací volání v přípravném prostředí.
+- uvnitř `${VAR}` , takže úloha upraví soubor v pracovním prostoru runneru. Tato úprava se nikdy necommitne. `agentEndpoint`Volba přijímá jedno pravidlo se 100% provozem. Rozdělení mezi dvě pravidla bylo odmítnuto s chybou HTTP 400, proto šablony směrují veškerý provoz na jedinou verzi.
+- První vydání nelze omezit bránou. Není co připnout a výchozí volba obsluhuje nejnovější verzi. Schválení a test přípravného prostředí ji přesto chrání.
+- Krok 6: Podmiňte žádosti o změnu vyhodnocením
 
-## Krok 6: Podmiňte žádosti o začlenění vyhodnocením
+## obsahuje dvě úlohy.
 
-`evaluate-agent.yml` má dvě úlohy.
+`evaluate-agent.yml` se spouští pro každou žádost o změnu, včetně těch z forku. Spouští testy agenta, ověřuje testovací případy, kontroluje, zda definice vyhodnocení obsahuje jeden cíl agenta a alespoň jednoho vyhodnocovatele, a selže, pokud je datová sada prázdná, obsahuje řádek bez
 
-**`offline-checks`** se spouští pro každou žádost o začlenění, včetně žádostí z forku. Spustí testy agenta, ověří testovací případy, zkontroluje, zda definice vyhodnocení obsahuje jeden cíl agenta a alespoň jeden evaluátor, a skončí chybou, pokud je datová sada prázdná, obsahuje řádek bez `query`nebo má více než `MAX_ROWS` řádků. Nespotřebovává žádné tokeny.
+**`offline-checks`** , nebo má více než `query`řádků. Nespotřebuje žádné tokeny. `MAX_ROWS` se spustí pouze tehdy, jsou-li splněny všechny tyto podmínky: proměnná úložiště
 
-**`live-eval`** se spustí pouze tehdy, když platí všechny následující podmínky: proměnná úložiště `AGENT_EVAL_ENABLED` je nastavena na `true`, žádost o začlenění pochází ze stejného úložiště, nejde o koncept a jejím autorem není Dependabot. Žádosti o začlenění z forku a od Dependabotu nedostanou žádné tajné údaje ani token OIDC, takže se k této úloze nikdy nedostanou. Úloha:
+**`live-eval`** je nastavena na `AGENT_EVAL_ENABLED` , žádost o změnu pochází ze stejného úložiště, nejde o koncept a jejím autorem není Dependabot. Žádosti o změnu z forku a od Dependabota nedostávají žádné tajné údaje ani token OIDC, takže se k této úloze nikdy nedostanou. Úloha: `true`Nasadí kód žádosti o změnu jako
 
-1. Nasadí kód z žádosti o začlenění jako **dočasného agenta** s názvem `<agent>-pr<number>-<run id>`, když ve vlastní kopii souboru `azure.yaml`runneru nastaví nový název služby. Každá žádost o začlenění testuje vlastní kód a nikdy se nedotkne skutečného agenta.
-2. Provede testovací volání dočasného agenta. Pět nenáročných požadavků ověří, že nasazení funguje, než vyhodnocení začne spotřebovávat tokeny hodnotitele.
-3. Zaregistruje vyhodnocení pod názvem jedinečným pro daný běh, spustí ho a počká:
+1. dočasného agenta **s názvem** tím, že službě přiřadí nový název v kopii souboru `<agent>-pr<number>-<run id>`na runneru. Každá žádost o změnu otestuje vlastní kód a nikdy nezasáhne skutečného agenta. `azure.yaml`Otestuje dočasného agenta. Pět nenákladných požadavků ověří, že nasazení funguje, než vyhodnocení spotřebuje tokeny hodnotitele.
+2. Zaregistruje vyhodnocení pod názvem jedinečným pro toto spuštění, spustí je a počká:
+3. Vytvoří artefakt
 
    ```bash
    azd ai eval create "$EVAL_NAME" --from-file azure.eval.yaml --project-endpoint "$FOUNDRY_PROJECT_ENDPOINT" --no-prompt -o json
@@ -365,36 +365,36 @@ Důležité jsou tři podrobnosti a při opakování této lekce se potvrdily v�
    azd ai eval run show "$RUN_ID" --eval "$EVAL_NAME" --path azure.eval.yaml --wait --fail-on "pass-rate=0.8" --project-endpoint "$FOUNDRY_PROJECT_ENDPOINT" --no-prompt -o json
    ```
 
-4. Vytvoří artefakt **s důkazy** pomocí `evals/evidence.jq`, zapíše do úlohy souhrnnou tabulku a pokud kontrola neprojde, označí kontrolu jako neúspěšnou.
-5. Vždy, i při selhání nebo zrušení, odstraní vyhodnocení a dočasného agenta:
+4. s důkazy **pomocí** , zapíše do úlohy souhrnnou tabulku a kontrola selže, pokud vyhodnocení neprojde. `evals/evidence.jq`Vždy, i při selhání nebo zrušení, odstraní vyhodnocení a dočasného agenta:
+5. Jak funguje míra úspěšnosti
 
    ```bash
    azd ai eval delete "$EVAL_NAME" --force --project-endpoint "$FOUNDRY_PROJECT_ENDPOINT" --no-prompt
    azd ai agent delete "$SERVICE" --force --no-prompt
    ```
 
-### Jak funguje míra úspěšnosti
+### vydělí počet úspěšných řádků celkovým počtem řádků. Neúspěšné, chybové i přeskočené řádky se započítávají proti výsledku, takže jeden chybný řádek sníží skóre stejně jako jedna nesprávná odpověď.
 
-`--fail-on "pass-rate=0.8"` vydělí počet úspěšných řádků celkovým počtem řádků. Neúspěšné, chybové i přeskočené řádky se započítají proti běhu, takže jeden nefunkční řádek má stejný dopad jako jedna nesprávná odpověď.
+`--fail-on "pass-rate=0.8"` Definice v
 
-Definice v `evals/azure.eval.yaml` používá vestavěný evaluátor `builtin.relevance` , který hodnotí každou odpověď na stupnici od 1 do 5. Řádek projde, pokud jeho skóre dosáhne prahové hodnoty evaluátoru, která je 3, pokud nenastavíte `initializationParameters.threshold`. Opakované spuštění potvrdilo, že se uplatní prahová hodnota pro konkrétní evaluátor. Model hodnotitele pochází z `MODEL_DEPLOYMENT`, takže běh nepotřebuje žádné další nasazení.
+používá integrovaný `evals/azure.eval.yaml` vyhodnocovatel, který hodnotí každou odpověď na stupnici od 1 do 5. Řádek projde, pokud jeho skóre dosáhne prahové hodnoty vyhodnocovatele, která je 3, pokud nenastavíte `builtin.relevance` . Přehrání potvrdilo, že se uplatní prahová hodnota pro konkrétního vyhodnocovatele. Model hodnotitele pochází z `initializationParameters.threshold`, takže spuštění nepotřebuje žádné další nasazení. `MODEL_DEPLOYMENT`Při přehrání zabraly čas dvě věci:
 
-Dvě podrobnosti při opakovaném spuštění zdržely práci:
+Namapujte odpověď na
 
-- **Namapujte odpověď na `{{sample.output_text}}`.** Výchozí mapování odesílá `sample.output_items`, což vede k chybě u řádků, v nichž agent zavolal hostovaný nástroj MCP. Chybové řádky se započítávají proti míře úspěšnosti.
-- **Při prvním spuštění použijte název vyhodnocení, nikoli jeho ID.** `azd ai eval run start` vyžaduje `--eval <name>` a `--path`. Nový runner vždy `create` vytvoří novou skupinu vyhodnocení, proto má každý běh vlastní název a skupinu odstraní.
+- **Výchozí mapování odesílá `{{sample.output_text}}`.** , což způsobí chybu u řádků, ve kterých agent zavolal hostovaný nástroj MCP. Chybové řádky se započítávají proti míře úspěšnosti. `sample.output_items`Pro první spuštění použijte název vyhodnocení, nikoli jeho ID
+- **vyžaduje.** `azd ai eval run start` a `--eval <name>` . Příkaz `--path`na novém runneru vždy vytvoří novou skupinu vyhodnocení, proto má každé spuštění vlastní název a skupinu odstraní. `create` Kódy ukončení
 
-### Návratové kódy
+### Learn uvádí, že příkaz skončí kódem 1 při porušení požadavků na kvalitu i při provozním selhání. Při přehrání azd 1.40.2 s
 
-Learn uvádí, že příkaz končí kódem 1 při nesplnění požadavků na kvalitu i při provozní chybě. Při opakovaném spuštění azd 1.40.2 s `azure.ai.evaluations` 1.0.0-beta.2 skončilo kódem **2** při nesplnění požadavků na kvalitu a kódem **1** při provozní chybě. Workflow považuje za selhání každý nenulový návratový kód, takže na tomto rozdílu nezávisí. Totéž by měly dělat i vaše vlastní skripty.
+1.0.0-beta.2 skončilo kódem `azure.ai.evaluations` při porušení požadavků na kvalitu a kódem **2** při provozním selhání. Workflow považuje jakýkoli nenulový kód ukončení za selhání, takže na tomto rozdílu nezávisí. Vaše vlastní skripty by měly postupovat stejně. **1** Co obsahují důkazy
 
 ### Co obsahují důkazy
 
-Surový export obsahuje úplné odpovědi agenta, odkaz na report a uživatelské jméno, takže ho workflow nikdy nenahrává. `evals/evidence.jq` kopíruje pouze seznam povolených údajů: nastavení brány, stav a počty běhu, využití tokenů a u každého řádku dotaz, verzi agenta, evaluátor, skóre, prahovou hodnotu, štítek a důvod hodnotitele zkrácený na 300 znaků. Důvod může citovat několik slov z odpovědi, proto s artefaktem zacházejte jako s citlivým. Uchovává se 14 dní. Surové soubory se mažou v kroku čištění.
+Surový export obsahuje úplné odpovědi agenta, odkaz na report a uživatelské jméno, takže ho workflow nikdy nenahrává. `evals/evidence.jq` kopíruje pouze seznam povolených údajů: nastavení gate, stav běhu a počty, využití tokenů a u každého řádku dotaz, verzi agenta, evaluátor, skóre, práh, štítek a důvod posouzení zkrácený na 300 znaků. Důvod může citovat několik slov z odpovědi, proto s artefaktem zacházejte jako s citlivým. Uchovává se 14 dní. Surové soubory se odstraní v kroku čištění.
 
-### Spusťte bránu sami
+### Spusťte gate sami
 
-Než začnete CI důvěřovat, spusťte bránu nad nasazeným agentem. `evals/azure.eval.yaml` cíle `dev-onboarding`.
+Než začnete důvěřovat CI, spusťte gate vůči nasazenému agentovi. `evals/azure.eval.yaml` cíle `dev-onboarding`.
 
 ```bash
 azd extension install azure.ai.evaluations --version 1.0.0-beta.2 --no-prompt
@@ -407,60 +407,60 @@ jq --arg threshold 0.8 --arg gate_exit 0 --arg agent dev-onboarding -f evidence.
 azd ai eval delete dev-onboarding-pr-gate --force --project-endpoint "$FOUNDRY_PROJECT_ENDPOINT" --no-prompt
 ```
 
-Vezměte `<run-id>` z výstupu `run start` a předejte návratový kód brány do `--arg gate_exit`. `export.json` obsahuje úplné odpovědi a odkaz na report, proto je ignorován systémem git. Až skončíte, smažte ho. V PowerShellu nahraďte `"$FOUNDRY_PROJECT_ENDPOINT"` za `$env:FOUNDRY_PROJECT_ENDPOINT` a použijte `cd lesson-13-agent-cicd\evals`.
+Vezměte `<run-id>` z `run start` výstupu. Předejte ukončovací kód gate do `--arg gate_exit`. `export.json` obsahuje úplné odpovědi a odkaz na report, proto je ignorován Gitem. Až skončíte, smažte ho. V PowerShellu nahraďte `"$FOUNDRY_PROJECT_ENDPOINT"` za `$env:FOUNDRY_PROJECT_ENDPOINT` a použijte `cd lesson-13-agent-cicd\evals`.
 
 ### Alternativy (Beta)
 
-Learn také popisuje `microsoft/ai-agent-evals` GitHub Action (`v3-beta`), která přijímá ID agentů jako `name:version`. Je ve **verzi Beta**, jde o proměnlivý tag a tato lekce ji nespustila. Pokud se ji rozhodnete použít, připněte ji ke zkontrolovanému commitu stejně jako všechny ostatní akce zde.
+Learn také popisuje `microsoft/ai-agent-evals` akci GitHub (`v3-beta`), která jako `name:version`přebírá ID agentů. Je ve verzi **Beta**, jde o pohyblivý tag a tato lekce ji nevyzkoušela. Pokud ji přijmete, připněte ji ke kontrolovanému commitu, stejně jako každou jinou akci zde.
 
-### Poznámka k rozhraní Evals API
+### Poznámka k API Evals
 
-OpenAI Python SDK zobrazuje upozornění, že rozhraní Evals API platformy OpenAI je zastaralé a bude vypnuto 30. listopadu 2026. Vyhodnocení pro tuto lekci přesto 10. prosince 2026 proběhla úspěšně a stránky Learn pro `azd ai eval` a GitHub Action v ten den o zastarání nic neuváděly. Tato lekce používá `azd ai eval`, cestu, kterou Learn dokumentuje pro pipeline. Než na ní začnete stavět, znovu si přečtěte stránky Learn v části [Zdroje](#sources) a sledujte případné změny.
+OpenAI Python SDK zobrazuje upozornění, že API Evals platformy OpenAI je zastaralé a bude vypnuto 30. listopadu 2026. Vyhodnocení v této lekci přesto 10. prosince 2026 proběhla úspěšně a stránky Learn pro `azd ai eval` a akci GitHub, které jsme v daný den zkontrolovali, zastarání nezmiňují. Tato lekce používá `azd ai eval`, cestu, kterou Learn dokumentuje pro pipeline. Než na tom postavíte vlastní řešení, znovu si projděte stránky Learn v části [Zdroje](#sources) a sledujte případné změny.
 
 ## Ochrana větví
 
 Chraňte `main` v části **Nastavení** > **Větve** (nebo pomocí sady pravidel):
 
-- Vyžadujte před sloučením žádost o začlenění a schválení od vlastníků kódu. Přidejte záznam `CODEOWNERS` pro `.github/workflows/` , aby změny workflow museli zkontrolovat lidé, kteří za pipeline odpovídají.
-- Vyžadujte kontroly stavu **Offline kontroly** a **Vyhodnotit agenta žádosti o začlenění**.
+- Vyžadujte před sloučením žádost o začlenění a schválení od vlastníků kódu. Přidejte záznam `CODEOWNERS` pro `.github/workflows/` aby změny workflow museli schválit lidé, kteří za pipeline odpovídají.
+- Vyžadujte kontroly stavu **Kontroly offline** a **Vyhodnotit agenta v žádosti o začlenění**.
 - Před sloučením vyžadujte aktuální větve.
 - Blokujte vynucené odesílání a mazání.
 
-Povinná úloha, která je **přeskočena** hlásí stav `Success` a sloučení neblokuje. Tak se kontrolou aktivní brány dostanou žádosti o začlenění z forku, koncepty žádostí o začlenění a případy, kdy není nastaveno `AGENT_EVAL_ENABLED` U příspěvků z forku změnu zkontrolujte a potom odešlete větev do svého úložiště, aby žádost o začlenění pocházela ze stejného úložiště a spustila bránu. Chybějící `AGENT_EVAL_ENABLED` považujte za vypnutou bránu, nikoli za úspěšnou.
+Povinná úloha, která je **přeskočena** hlásí stav `Success` a neblokuje sloučení. Takto projdou živou kontrolou žádosti o začlenění z forků, koncepty žádostí o začlenění i případy, kdy není nastaveno `AGENT_EVAL_ENABLED` U příspěvků z forku změnu zkontrolujte a potom odešlete větev do svého úložiště, aby žádost o začlenění pocházela ze stejného úložiště a spustila gate. Chybějící `AGENT_EVAL_ENABLED` považujte za vypnutou gate, nikoli za úspěšnou.
 
 ## Řízení nákladů
 
-| Opatření | Jak ho šablony používají |
+| Opatření | Použití v šablonách |
 | --- | --- |
 | Filtry cest | Obě workflow se spouštějí pouze při změně agenta, vyhodnocení, testovacích případů nebo souboru workflow. |
-| Souběh | Vyhodnocení zruší starší běh stejné žádosti o začlenění. Úlohy nasazení se místo toho zařadí do fronty, takže nasazení nebude nikdy přerušeno uprostřed. |
-| Pravidla pro přeskočení | Koncepty žádostí o začlenění, žádosti o začlenění z forku a žádosti o začlenění od Dependabotu nikdy nespouštějí aktivní úlohu. |
-| Přepínač | Aktivní úloha zůstává vypnutá, dokud není `AGENT_EVAL_ENABLED` nastaveno `true`. |
-| Limit počtu řádků | `MAX_ROWS` (25) selže v offline úloze ještě před utracením jakýchkoli tokenů. |
-| Malé datové sady | Vyhodnocení s pěti řádky spotřebovalo přibližně 10 až 12 tisíc tokenů hodnotitele a trvalo 50 až 75 sekund. |
+| Souběh | Vyhodnocení zruší starší běh téže žádosti o začlenění. Úlohy nasazení se místo toho řadí do fronty, takže se nasazení nikdy nepřeruší uprostřed. |
+| Pravidla pro přeskočení | Koncepty žádostí o začlenění, žádosti o začlenění z forků a žádosti o začlenění od Dependabotu nikdy nespouštějí živou úlohu. |
+| Přepínač | Živá úloha zůstane vypnutá, dokud `AGENT_EVAL_ENABLED` není `true`. |
+| Limit počtu řádků | `MAX_ROWS` (25) selže offline úloha ještě před spotřebováním jakýchkoli tokenů. |
+| Malé datové sady | Vyhodnocení s pěti řádky spotřebovalo přibližně 10 až 12 tisíc tokenů posuzovatele a trvalo 50 až 75 sekund. |
 
-Volání hodnotitele se započítávají do kvóty tokenů za minutu nasazení, takže dvě současně vyhodnocované žádosti o začlenění mohou u malého nasazení způsobit chybu HTTP 429. Pokud k tomu dojde, použijte pro CI samostatné nasazení. Pokud runner skončí před krokem čištění, dočasný agent a vyhodnocení zůstanou zachovány. Čas od času odstraňte zbytky: agenti se pojmenovávají `<agent>-pr<number>-<run id>`, vyhodnocení `pr<number>-<run id>-<attempt>`. Smazáním vyhodnocení se nesmaže datová sada, kterou četlo: po opětovném spuštění příkazů z této lekce zůstaly v projektu datové sady pojmenované `eval-data-<timestamp>` odpovídající `evals/dataset.jsonl` zachovávaly, proto odstraňte i tyto (viz [Vyčištění](#clean-up)). Brány žádostí o začlenění nespouštějte opakovaně podle plánu. Průběžné vyhodnocování produkce je [Lekce 12](../lesson-12-production-monitoring/README.md).
+Volání posuzovatele se započítávají do kvóty tokenů za minutu nasazení, takže dvě současně vyhodnocované žádosti o začlenění mohou u malého nasazení dostat HTTP 429. Pokud k tomu dojde, použijte pro CI samostatné nasazení. Pokud runner zemře před krokem čištění, dočasný agent a vyhodnocení zůstanou. Občas odstraňte zbytky: agenti mají název `<agent>-pr<number>-<run id>`a vyhodnocení `pr<number>-<run id>-<attempt>`. Smazáním vyhodnocení se nesmaže datová sada, kterou četlo: po opětovném spuštění příkazů z této lekce zůstaly v projektu datové sady pojmenované `eval-data-<timestamp>` které odpovídaly `evals/dataset.jsonl` také je tedy odstraňte (viz [Vyčištění](#clean-up)). Nespouštějte gate žádosti o začlenění podle plánu. Průběžné vyhodnocování produkce je [Lekce 12](../lesson-12-production-monitoring/README.md).
 
 ## Vrácení změny
 
-`rollback.md` je provozní postup. Stručně: vrácení změny znamená změnu směrování, nikoli opětovné nasazení. Připněte koncový bod k poslední dobré verzi pomocí `azd ai agent endpoint update`a potom ověřte, která verze odpovídá. Špatnou verzi ve spěchu nemažte. Learn výslovně uvádí, že smazání není vrácení změny.
+`rollback.md` je provozní postup. Stručně: vrácení změny znamená změnu směrování, nikoli nové nasazení. Připněte endpoint k poslední dobré verzi pomocí `azd ai agent endpoint update`a pak ověřte, která verze odpovídá. Špatnou verzi nespěchejte mazat. Learn výslovně uvádí, že smazání není vrácení změny.
 
 ## Zabezpečení pipeline
 
-| Postup | Proč |
+| Doporučení | Proč |
 | --- | --- |
-| Připněte každou akci k úplnému hashi commitu a verzi uveďte v závěrečném komentáři | Tagy se mění. Napadený tag se ve vaší pipeline spustí s vašimi oprávněními. |
-| Nechte Dependabot aktualizovat připnutí | Viz úryvek níže. Aktualizuje hash SHA i komentář zároveň. |
+| Připněte každou akci k úplnému hashi commitu a verzi uveďte v koncovém komentáři | Tagy se mění. Kompromitovaný tag se spustí ve vaší pipeline s vašimi oprávněními. |
+| Nechte Dependabot aktualizovat připnutí | Viz níže uvedený úryvek. Aktualizuje hash SHA i komentář současně. |
 | Zapněte zásadu úložiště, která pro akce vyžaduje úplné hashe commitů | Platforma pak odmítne nepřipnutou akci, místo aby se spoléhala na kontrolu. |
-| `permissions: {}` nahoře a potom u každé úlohy | Úloha nedostane nic, o co sama nepožádala. `id-token: write` se objeví pouze u úloh, které se přihlašují k Azure. |
+| `permissions: {}` na začátku, pak pro každou úlohu | Úloha nedostane nic, o co sama nepožádala. `id-token: write` se objeví pouze u úloh, které se přihlašují do Azure. |
 | `persist-credentials: false` při checkoutu | Token úlohy nezůstane v naklonovaném úložišti. |
-| Nikdy nepoužívejte `pull_request_target` s kódem z žádosti o začlenění | Spustí se s tajnými údaji. Tyto šablony používají `pull_request`. |
-| Nikdy nevkládejte `${{ github.event.* }}` text do `run:` | Nedůvěryhodné názvy a názvy větví se mohou stát kódem shellu. Předávejte je přes `env:`. |
-| Nevypisujte `azd env get-values` ani nezpracovaný `azd ai agent show` výstup | Obsahují ID a koncové body. Vypište pouze dvě potřebná pole. |
-| Nenechávejte ID v blocích kroků `env:` které nelze skrýt | GitHub vypisuje hodnoty `env:` kroku na začátku jeho protokolu, proto šablony předávají ID běhů prostřednictvím souborů v `$RUNNER_TEMP`. |
-| Změny v `.github/workflows/` kontrolujte prostřednictvím vlastníků kódu | Žádost o začlenění ze stejného úložiště může upravit workflow, které získává přístup k Azure. Schválení v prostředí je druhou kontrolou. `evaluation` prostředí je druhou kontrolou. |
+| Nikdy nepoužívejte `pull_request_target` s kódem z žádosti o začlenění | Spouští se s tajnými údaji. Tyto šablony používají `pull_request`. |
+| Nikdy nevkládejte `${{ github.event.* }}` text do `run:` | Nedůvěryhodné názvy a názvy větví se mohou stát kódem shellu. Předejte je prostřednictvím `env:`. |
+| Nevypisujte `azd env get-values` ani nezpracovaný výstup `azd ai agent show` výstup | Obsahují ID a endpointy. Vypište jen dvě potřebná pole. |
+| ID uchovávejte mimo kroky `env:` které nelze skrýt | GitHub vypisuje hodnoty `env:` úlohy na začátku jejího logu, proto šablony předávají ID běhu prostřednictvím souborů v `$RUNNER_TEMP`. |
+| Změny v `.github/workflows/` kontrolujte prostřednictvím vlastníků kódu | Žádost o začlenění ze stejného úložiště může upravit workflow, které získává přístup do Azure. Schválení v prostředí je druhým ochranným opatřením. `evaluation` je druhou kontrolou. |
 
-Dependabot čte workflow pouze v adresáři `.github/workflows/`, proto nejprve zkopírujte šablony. Uložte to jako `.github/dependabot.yml`:
+Dependabot čte pouze workflow umístěná v `.github/workflows/`, proto nejprve zkopírujte šablony. Uložte to jako `.github/dependabot.yml`:
 
 ```yaml
 version: 2
@@ -473,26 +473,26 @@ updates:
 
 ## Řešení potíží
 
-| Příznak | Příčina | Oprava |
+| Příznak | Příčina | Řešení |
 | --- | --- | --- |
-| `azure/login` selže s chybou `AADSTS70021`, nebyl nalezen odpovídající záznam federované identity | Předmět OIDC úlohy nemá federované přihlašovací údaje. Úlohy s `environment:` používají předmět prostředí a `azd pipeline config` je nevytváří. | Přidejte přihlašovací údaje pro `repo:<owner>/<repo>:environment:<name>` ([krok 3](#add-the-environment-credentials)). |
-| `azure/login` nemůže získat token ID | Úloze chybí `id-token: write`. | Přidejte oprávnění pouze této úloze. |
+| `azure/login` selže s chybou `AADSTS70021`, žádný odpovídající záznam federované identity | Předmět OIDC úlohy nemá federované přihlašovací údaje. Úlohy s `environment:` používají předmět prostředí a `azd pipeline config` je nevytváří. | Přidejte přihlašovací údaje pro `repo:<owner>/<repo>:environment:<name>` ([krok 3](#add-the-environment-credentials)). |
+| `azure/login` nemůže získat token ID | Úloze chybí oprávnění `id-token: write`. | Přidejte oprávnění pouze k této úloze. |
 | `azd deploy` nebo `azd ai agent delete` selže s chybou autorizace (obvykle HTTP 403) | Identita nemá v projektu roli Foundry User ani Contributor. | Přiřaďte obě role na úrovni projektu. |
-| `azd ai agent show` selže v novém prostředí azd | `show` čte hodnoty, které `azd deploy` zapisuje do prostředí azd, a v novém runneru zatím žádné nejsou. | Spusťte `show` po `azd deploy` ve stejné úloze. `azd ai agent endpoint show` funguje v novém prostředí. |
-| `azd ai agent doctor` (bez `--local-only`) selže na **Hosted agents jsou aktivní** | Agent ještě nebyl v tomto projektu nasazen. | Spusťte `azd deploy`. Pipeline používá pouze `--local-only` před nasazením. |
-| „Zastavit, pokud dorazil novější commit“ | Schválili jste starší běh nebo jste ho spustili znovu. | Schvalte nejnovější běh. Vrácení změny znamená opětovné připnutí, nikoli opětovné spuštění ([rollback.md](rollback.md)). |
-| Testovací případ selže v `contains_any` | Buď jde o skutečný regresní problém, nebo se změnilo znění odpovědi. | Přečtěte si odpověď v protokolu úlohy, spusťte stejný případ na svém počítači ([krok 2](#step-2-replay-the-smoke-cases)), potom opravte instrukce nebo rozšiřte hledaná slova. |
-| Vyhodnocení má `errored` řádků | Výchozí mapování odpovědí způsobuje chyby u řádků s voláním nástrojů. | Namapujte `response` na `{{sample.output_text}}`. |
-| `azd ai eval run start --eval <id>` selže | První běh potřebuje název vyhodnocení a `--path`. | Předejte název jako ve workflow. |
-| Krok brány skončí s kódem 2 | Porušení kvality (viz [Návratové kódy](#exit-codes)). | Přečtěte si souhrnnou tabulku úlohy a potom opravte agenta nebo prahovou hodnotu. |
-| `azd ai eval` varuje, že nelze přečíst stav rozšíření | `delete` bylo spuštěno mimo projekt azd. Upozornění je neškodné. | Ignorujte ho. Ověřte, že vyhodnocení bylo odstraněno. |
-| Vyhodnocení narazí na chybu HTTP 429 | Kvóta nasazení hodnotitele je vyčerpaná. | Počkejte a spusťte ho znovu, zvyšte kvótu nebo použijte pro CI samostatné nasazení. |
-| Chyba „No tests/test_*.py“ | Agent nemá žádné jednotkové testy. | Přidejte testy. Pipeline bez testů nic nehlídá. |
+| `azd ai agent show` selže v novém prostředí azd | `show` načítá hodnoty, které `azd deploy` zapisuje do prostředí azd, a nové runner prostředí zatím žádné nemá. | Spusťte `show` po `azd deploy` ve stejné úloze. `azd ai agent endpoint show` funguje v novém prostředí. |
+| `azd ai agent doctor` (bez `--local-only`) selže na **Hostované agenty jsou aktivní** | Agent ještě nebyl nasazen do daného projektu. | Spusťte `azd deploy`. Pipeline používá pouze `--local-only` před nasazením. |
+| „Zastavte, pokud dorazil novější commit“ | Schválili jste nebo znovu spustili starší běh. | Schvalte nejnovější běh. Vrácení změny znamená opětovné připnutí, nikoli opětovné spuštění ([rollback.md](rollback.md)). |
+| Testovací případ selže v `contains_any` | Buď jde o skutečnou regresi, nebo se změnilo znění. | Přečtěte si odpověď v protokolu úlohy a spusťte stejný případ z notebooku ([krok 2](#step-2-replay-the-smoke-cases)), pak upravte pokyny nebo rozšiřte sadu slov. |
+| Vyhodnocení obsahuje `errored` řádků | Výchozí mapování odpovědí nezpracovává řádky volání nástrojů správně. | Namapujte `response` na `{{sample.output_text}}`. |
+| `azd ai eval run start --eval <id>` selže | První spuštění vyžaduje název vyhodnocení a `--path`. | Předejte název, jak to dělá workflow. |
+| Krok gate skončí s kódem 2 | Došlo k překročení kvalitativního limitu (viz [Ukončovací kódy](#exit-codes)). | Přečtěte si souhrnnou tabulku úlohy a pak opravte agenta nebo práh. |
+| `azd ai eval` varuje, že se nepodařilo přečíst stav rozšíření | `delete` byl spuštěn mimo projekt azd. Upozornění je neškodné. | Ignorujte ho. Ověřte, že vyhodnocení bylo odstraněno. |
+| Vyhodnocení narazí na HTTP 429 | Kvóta nasazení posuzovatele je vyčerpána. | Počkejte a spusťte znovu, zvyšte kvótu nebo použijte pro CI samostatné nasazení. |
+| „Žádné testy/test_*.chyba py“ | Agent nemá žádné jednotkové testy. | Přidejte testy. Pipeline bez testů nic nehlídá. |
 | Zbylí agenti pojmenovaní `<agent>-pr<number>-<run id>` | Krok čištění se nespustil. | Smažte je na portálu Foundry. |
 
 ## Vyčištění
 
-Pokud jste si při procvičování vytvořili skutečnou pipeline, odstraňte vytvořené prostředky:
+Pokud jste si v rámci cvičení vytvořili skutečnou pipeline, odstraňte vytvořené prostředky:
 
 ```bash
 azd ai agent delete dev-onboarding --force --no-prompt
@@ -500,61 +500,61 @@ azd ai eval delete dev-onboarding-pr-gate --force --project-endpoint "$FOUNDRY_P
 az ad app delete --id <client-id>
 ```
 
-První příkaz smaže agenta, kterého služba `dev-onboarding` v `azure.yaml` popisuje, včetně všech jeho verzí. Spusťte ho ve složce agenta: azd vyhledá název služby v `azure.yaml`, takže název agenta, který se liší od názvu služby, bude odmítnut. Přidejte `--version <number>` pro smazání jedné verze. `azd ai eval delete` odstraní vyhodnocení a jeho běhy, nikoli datovou sadu, kterou četlo. Datové sady pojmenované `eval-data-<timestamp>` jejichž řádky odpovídají vašemu `evals/dataset.jsonl` zůstávají v projektu, proto je také vypište a smažte. Příkazy pro datové sady pocházejí ze samostatného rozšíření Beta a `azure.ai.dataset` a [Lekce 9](../lesson-9-agent-optimizer/README.md#clean-up) ukazuje, jak ho nainstalovat, jaké příkazy použít a proč před mazáním podle předpony zkontrolovat řádky datové sady. Pak odstraňte prostředí v části **Nastavení** > **Prostředí** a proměnnou `AGENT_EVAL_ENABLED` a odstraňte zkopírovaná workflow. Smazáním registrace aplikace se odstraní její federované přihlašovací údaje.
+První příkaz odstraní agenta, kterého `dev-onboarding` služba v `azure.yaml` popisuje, včetně všech jeho verzí. Spusťte ho ve složce agenta: azd vyhledá název služby v `azure.yaml`, takže odmítne název agenta, který se liší od názvu služby. Přidejte `--version <number>` pro odstranění jedné verze. `azd ai eval delete` odstraní vyhodnocení i jeho běhy, nikoli datovou sadu, kterou četlo. Datové sady pojmenované `eval-data-<timestamp>` jejichž řádky odpovídají vašemu `evals/dataset.jsonl` zůstanou v projektu, proto je také vypište a odstraňte. Příkazy pro datové sady pocházejí ze samostatného rozšíření Beta a `azure.ai.dataset` a [Lekce 9](../lesson-9-agent-optimizer/README.md#clean-up) ukazuje, jak ho nainstalovat, jaké jsou příkazy a proč před odstraněním podle předpony zkontrolovat řádky datové sady. Pak odstraňte prostředí v části **Nastavení** > **Prostředí** a proměnnou `AGENT_EVAL_ENABLED` a odeberte zkopírovaná workflow. Odstraněním registrace aplikace se odstraní její federované přihlašovací údaje.
 
 ## Co bylo ověřeno
 
 Ověřeno 10. prosince 2026 pomocí azd 1.40.2, `azure.ai.agents` 1.3.1 a `azure.ai.evaluations` 1.0.0-beta.2 (**Beta**).
 
-**Spusťte živé testy** proti dočasnému projektu Microsoft Foundry ručním spuštěním příkazů, které používají workflow, s identitou vývojáře:
+**Spuštění živého ověření** vůči zkušebnímu projektu Microsoft Foundry: příkazy používané workflow byly spuštěny ručně pod identitou vývojáře:
 
-- Převzetí `azure.yaml` z Lekce 4 do dočasné složky pomocí `azd ai agent init --template`a potom `azd deploy --no-prompt`.
-- Pět testovacích případů (5 z 5 prošlo), jednak skriptem runneru v [Kroku 2](#step-2-replay-the-smoke-cases) a také jako prostý požadavek v [`rollback.md`](rollback.md), v bash i PowerShellu.
-- Připnutí koncového bodu k verzi, nasazení nové verze, její povýšení, ověření obsluhované verze přes `agent_reference.version`, vrácení změny a `azd ai agent delete --version`.
-- Změna `.agentignore` : vlastní `.agentignore`, `azd package` z Lekce 4 vkládá `azure.yaml` do balíčku kódu. Po vyloučení `azure.yaml` vytvořilo změněné nastavení výběru verze a opětovné spuštění `azd deploy --no-prompt` žádnou novou verzi.
-- Brána vyhodnocení: `create`, `run start`, `run show --wait --fail-on`, `run output export`, a `delete`, včetně filtru důkazů, prahové hodnoty pro jednotlivé evaluátory a návratových kódů.
-- Postup, kdy se pro každou žádost o začlenění vytvoří dočasný agent a po dokončení se uklidí.
+- Převzetí lekce 4 `azure.yaml` do dočasné složky pomocí `azd ai agent init --template`, potom `azd deploy --no-prompt`.
+- Pět testovacích případů (5 z 5 prošlo), jednak prostřednictvím skriptu runneru v [kroku 2](#step-2-replay-the-smoke-cases) a také jako běžný požadavek v [`rollback.md`](rollback.md), v bash i v PowerShellu.
+- Připnutí endpointu k verzi, nasazení nové verze, její povýšení, kontrola obsluhované verze prostřednictvím `agent_reference.version`, vrácení změny a `azd ai agent delete --version`.
+- Změna `.agentignore` : vlastní `.agentignore`, `azd package` lekce 4 umístí `azure.yaml` do balíčku kódu. Po vyloučení `azure.yaml` změna selektoru verze a opětovné spuštění `azd deploy --no-prompt` nevytvořily žádnou novou verzi.
+- Brána vyhodnocení: `create`, `run start`, `run show --wait --fail-on`, `run output export`a `delete`, včetně filtru důkazů, prahu pro jednotlivé evaluátory a ukončovacích kódů.
+- Průběh s dočasným agentem pro každou žádost o začlenění a jeho vyčištěním.
 - `azd ai agent doctor --local-only` (7 prošlo, 0 selhalo, 8 přeskočeno).
 
-**Ověřeno offline:** `tests/test_agent_cicd.py` parsuje oba workflowy a kontroluje připnutí verzí, oprávnění, spouštěče, testovací případy, soubory pro vyhodnocení, filtr důkazů i příkazy a příznaky v tomto souboru README. `actionlint` verze 1.7.12 nehlásila v žádné ze šablon žádné problémy při kontrole pomocí ShellCheck.
+**Ověřeno offline:** `tests/test_agent_cicd.py` analyzuje oba workflow soubory a kontroluje připnuté verze, oprávnění, spouštěče, testovací případy, soubory pro vyhodnocení, filtr důkazů a příkazy i příznaky v tomto souboru README. `actionlint` ShellCheck verze 1.7.12 nehlásil problémy u žádné z šablon.
 
-**Nebylo spuštěno:**
+**Nespouštěno:**
 
-- Spuštění workflow na GitHubu, takže nejsou otestována schválení prostředí, přihlášení pomocí OIDC z runneru, chování souběžných úloh při čekání na schválení ani nahrávání artefaktů.
+- Spuštění workflow hostovaného službou GitHub, takže nebylo otestováno schvalování prostředí, přihlášení přes OIDC z runneru, chování souběžných úloh při čekání na schválení ani nahrávání artefaktů.
 - `azd pipeline config` a `az ad app federated-credential create`. Jejich popisy vycházejí z textu nápovědy a zdrojového kódu azd.
-- Tato `microsoft/ai-agent-evals` akce.
-- Minimální sada rolí Azure. Při opakovaném přehrání byla použita identita vývojáře.
+- Použití `microsoft/ai-agent-evals` akce.
+- Minimální sada rolí Azure. Při opakovaném spuštění byla použita identita vývojáře.
 - Zda odstraněním agenta dojde také k odstranění jeho identity agenta v Entra.
-- Samostatné projekty pro přípravu a produkci. Při opakovaném přehrání byl pro obě fáze použit jeden projekt.
+- Samostatné projekty pro staging a produkci. Při opakovaném spuštění byl pro obě fáze použit jeden projekt.
 
 ## Zdroje
 
-- [Nastavení CI/CD pro hostované agenty pomocí Azure Developer CLI](https://learn.microsoft.com/azure/foundry/agents/how-to/set-up-ci-cd-cli) (verze Preview)
+- [Nastavení CI/CD pro hostované agenty pomocí Azure Developer CLI](https://learn.microsoft.com/azure/foundry/agents/how-to/set-up-ci-cd-cli) (náhled)
 - [Nastavení CI/CD pro hostovaného agenta](https://learn.microsoft.com/azure/foundry/agents/quickstarts/set-up-cicd-hosted-agent)
-- [Jak spustit vyhodnocení v GitHub Action](https://learn.microsoft.com/azure/foundry/how-to/evaluation-github-action) (verze Preview)
-- [Spouštění vyhodnocení agentů pomocí CLI azd](https://learn.microsoft.com/azure/foundry/observability/how-to/azure-developer-cli-evaluation) (verze Preview)
+- [Jak spustit vyhodnocení v GitHub Actions](https://learn.microsoft.com/azure/foundry/how-to/evaluation-github-action) (náhled)
+- [Spouštění vyhodnocení agentů pomocí CLI azd](https://learn.microsoft.com/azure/foundry/observability/how-to/azure-developer-cli-evaluation) (náhled)
 - [Přehled rozšíření Microsoft Foundry evaluations](https://learn.microsoft.com/azure/developer/azure-developer-cli/extensions/foundry-evaluations-extension)
-- [Povýšení hostovaných agentů do produkce pomocí Azure Developer CLI](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent-production)
+- [Přesunutí hostovaných agentů do produkce pomocí Azure Developer CLI](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent-production)
 - [Správa hostovaných agentů](https://learn.microsoft.com/azure/foundry/agents/how-to/manage-hosted-agent)
-- [Životní cyklus vývoje agenta v Microsoft Foundry](https://learn.microsoft.com/azure/foundry/agents/concepts/development-lifecycle)
+- [Životní cyklus vývoje agentů v Microsoft Foundry](https://learn.microsoft.com/azure/foundry/agents/concepts/development-lifecycle)
 - [Hostovaní agenti ve službě Foundry Agent Service](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agents)
-- [Harmonogram ukončování podpory modelů](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)
-- [Ověřování v Azure z GitHub Actions pomocí OpenID Connect](https://learn.microsoft.com/azure/developer/github/connect-from-azure-openid-connect)
-- [Prozkoumejte podporu Azure Developer CLI pro CI/a CD pipeline](https://learn.microsoft.com/azure/developer/azure-developer-cli/configure-devops-pipeline)
+- [Harmonogram ukončení podpory modelů](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)
+- [Ověření v Azure z GitHub Actions pomocí OpenID Connect](https://learn.microsoft.com/azure/developer/github/connect-from-azure-openid-connect)
+- [Prozkoumání podpory CI v Azure Developer CLI/Pipelines CD](https://learn.microsoft.com/azure/developer/azure-developer-cli/configure-devops-pipeline)
 - [Poznámky k vydání azd 1.40.2](https://github.com/Azure/azure-dev/releases/tag/azure-dev-cli_1.40.2)
-- [Informace o zabezpečení pomocí OpenID Connect](https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect)
+- [Informace o posílení zabezpečení pomocí OpenID Connect](https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect)
 - [Správa prostředí pro nasazení](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
-- [Referenční příručka k zabezpečenému používání](https://docs.github.com/en/actions/reference/security/secure-use)
-- [Udržování akcí v aktuálním stavu pomocí Dependabot](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/keeping-your-actions-up-to-date-with-dependabot)
-- [Řízení spouštění úloh pomocí podmínek](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-jobs-with-conditions)
+- [Referenční příručka pro bezpečné použití](https://docs.github.com/en/actions/reference/security/secure-use)
+- [Udržování akcí v aktuální verzi pomocí Dependabotu](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/keeping-your-actions-up-to-date-with-dependabot)
+- [Řízení provádění úloh pomocí podmínek](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-jobs-with-conditions)
 - [`JFolberth/ai-smoketest`](https://github.com/JFolberth/ai-smoketest) a [`microsoft/ai-agent-evals`](https://github.com/microsoft/ai-agent-evals)
 
 ## Další kroky
 
 - Po vydání sledujte agenta: [Lekce 12: monitorování v produkci](../lesson-12-production-monitoring/README.md).
 - Před dalším vydáním vylepšete agenta na základě jeho tras: [Lekce 9: Agent Optimizer](../lesson-9-agent-optimizer/README.md).
-- Spouštějte naplánované úlohy pro svého agenta: [Lekce 10: rutiny](../lesson-10-routines/README.md).
-- Dodejte agentovi paměť a dovednosti: [Lekce 14: paměť a dovednosti](../lesson-14-memory-and-skills/README.md).
+- Spouštějte pro agenta plánované úlohy: [Lekce 10: rutiny](../lesson-10-routines/README.md).
+- Dejte agentovi paměť a dovednosti: [Lekce 14: paměť a dovednosti](../lesson-14-memory-and-skills/README.md).
 - Vraťte se k samotnému nasazení: [Lekce 4](../lesson-4-agentdeployment/README.md) a [Lekce 5](../lesson-5-hosted-agents-production/README.md).
 
 ---

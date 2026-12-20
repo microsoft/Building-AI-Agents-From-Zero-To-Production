@@ -1,20 +1,20 @@
-# Hosztolt agent visszaállítása
+# Hosted agent visszaállítása
 
-A hosztolt agent verziója nem módosítható, és a verziószámokat soha nem használják fel újra. A visszaállítás ezért egy **útválasztási módosítás**: az agent végpontját az utolsó hibátlan verzióra irányítja. Semmi sem épül újra és nem kerül újbóli telepítésre, a hibás verzió pedig diagnosztikai célokra továbbra is elérhető.
+A hosted agent verziói nem módosíthatók, a verziószámokat pedig soha nem használják fel újra. A visszaállítás ezért **útválasztási módosítás**: az agent végpontját az utolsó megfelelő verzióra irányítja. Semmi sem épül újra vagy kerül újbóli üzembe helyezésre, a hibás verzió pedig diagnosztikai célból továbbra is elérhető marad.
 
-> **Állapot:** ellenőrizve: 2026. december 10-én, az azd 1.40.2 és a `azure.ai.agents` 1.3.1-es bővítménnyel. A hosztolt agentek CI-/CD-folyamatról szóló Learn-útmutató egyes részei **(előzetes verziójúként)**, vannak megjelölve, ezért a parancsok és a kimenetek változhatnak. Ez a műveleti útmutató a [13. leckéhez](README.md).
+> **Állapot:** ellenőrizve 2026. december 10-én, az azd 1.40.2-es verziójával és a `azure.ai.agents` 1.3.1-es bővítménnyel. A Learn hosted-agent CI/CD-útmutatásának egyes részei előzetesként vannak megjelölve **(előzetes)**, ezért a parancsok és a kimenet változhatnak. Ez az útmutató a [13. leckéhez](README.md).
 
-## Mielőtt elkezdenéd
+## Mielőtt elkezded
 
 Három dologra lesz szükséged:
 
-- Az **agent neve** (a `name` szolgáltatás `azure.yaml`) és a **szolgáltatás neve** (a következő alatti kulcs: `services:`). A leckében ezek `dev-onboarding` mindkettőnél ugyanazok. A `azd ai agent` parancsok a szolgáltatás nevét várják. Az azd leáll, és `no azure.ai.agent service named '<agent-name>' found in azure.yaml` üzenetet jelenít meg, ha olyan agentnevet adsz meg, amely eltér a szolgáltatás nevétől. Az alábbi kérések URL-jei az agent nevét használják.
-- Az **utolsó hibátlan verzió száma**. A sikertelen futtatás feladatának összefoglalója itt sorolja fel: `Previous version`. A Foundry portálon is megtekintheted.
-- Annak a szakasznak az azd-környezete, amelyet javítasz; ezt a következővel hoztad létre: `azd env new` vagy a következővel választottad ki: `azd env select <environment>`, továbbá a projekthez tartozó bejelentkezési adatok.
+- Az **agent neve** (a `name` szolgáltatás `azure.yaml`) és a **szolgáltatás neve** (a(z) `services:`). A leckében mindkettőnél ez szerepel: `dev-onboarding` mindkettőnél. A `azd ai agent` parancsok a szolgáltatás nevét várják. Az azd leáll, és a következő hibát jelzi: `no azure.ai.agent service named '<agent-name>' found in azure.yaml` ha olyan agentnevet adsz meg, amely eltér a szolgáltatás nevétől. Az alábbi kérés-URL-ek az agent nevét használják.
+- Az **utolsó megfelelő verzió száma**. A sikertelen futtatás feladat-összefoglalója itt sorolja fel: `Previous version`. A Foundry portálon is megtekintheted.
+- A javítandó szakaszhoz tartozó azd-környezet, amelyet a következő paranccsal hoztál létre: `azd env new` vagy a következő paranccsal választottál ki: `azd env select <environment>`, valamint a projekthez bejelentkezett hitelesítő adatok.
 
-## 1. Irányítsd a végpontot a hibátlan verzióra
+## 1. Rögzítsd a végpontot a megfelelő verzióra
 
-A végpont a legújabb verziót szolgálja ki, kivéve, ha egy verzióválasztó mást ír elő. Adj választót a szolgáltatáshoz a következőben: `azure.yaml`. Használj konkrét verziószámot, egyetlen szabályt és a forgalom 100 százalékát. Az azd nem oldja fel a `${VAR}` hivatkozásokat ebben a blokkban.
+A végpont a legújabb verziót szolgálja ki, kivéve, ha egy verzióválasztó mást ír elő. Adj hozzá egy választót a szolgáltatáshoz itt: `azure.yaml`. Használj konkrét verziószámot, egyetlen szabályt és a forgalom 100 százalékát. Az azd nem bontja ki a `${VAR}` hivatkozásokat ezen a blokkon belül.
 
 ```yaml
 services:
@@ -27,23 +27,23 @@ services:
             trafficPercentage: 100
 ```
 
-Alkalmazd. Ezzel nem jön létre új verzió:
+Alkalmazd a módosítást. Ezzel nem jön létre új verzió:
 
 ```bash
 azd ai agent endpoint update dev-onboarding --force --no-prompt
 ```
 
-A folyamat **Az előző verzió visszaállítása** lépése automatikusan ugyanezt teszi, ha az előléptetés utáni lépés sikertelen, és figyelmeztetést jelenít meg. Ez a lépés csak az előző verziót állítja vissza. A jelöltet soha nem törli.
+A folyamat **Az előző verzió visszaállítása** lépése automatikusan ugyanezt teszi, ha az előléptetés utáni lépés sikertelen, és figyelmeztetést jelenít meg. Ez a lépés csak az előző verziót állítja vissza. A jelölt verziót soha nem törli.
 
 ## 2. Ellenőrizd, mit szolgál ki a végpont
 
-Olvasd vissza a választót. A kimenetnek egyetlen, a hibátlan verzióra vonatkozó szabályt kell mutatnia, 100 százalékos forgalommal:
+Olvasd vissza a választót. A kimenetnek egyetlen, a megfelelő verzióra vonatkozó, 100 százalékos szabályt kell mutatnia:
 
 ```bash
 azd ai agent endpoint show dev-onboarding -o json
 ```
 
-Ezután erősítsd meg egy valódi kéréssel. Küldj egy **munkamenet nélküli kérést** mert a verzióhoz rögzített munkamenet ugyanazt a verziót használja, amíg a hozzá tartozó számítási erőforrás fut. A válasz a következőben nevezi meg a kiszolgáló verziót: `agent_reference.version`:
+Ezután ellenőrizd egy valódi kéréssel. Küldj egy **nélküli** kérést, mert a verzióhoz rögzített munkamenet mindaddig azon a verzión marad, amíg a hozzá tartozó számítási kapacitás fut. A válasz itt nevezi meg a kiszolgáló verziót: `agent_reference.version`:
 
 **bash**
 
@@ -66,46 +66,46 @@ $reply = Invoke-RestMethod -Method Post -Uri $uri -Headers @{ Authorization = "B
 $reply.agent_reference.version
 ```
 
-Végül futtasd újra a smoke teszteseteket ugyanúgy, ahogy a folyamat teszi ([a lecke 2. lépésében](README.md#step-2-replay-the-smoke-cases)). Ezek nem küldenek verziót, így azt az útvonalat tesztelik, amelyet az ügyfeleid használnak.
+Végül futtasd újra a smoke teszteseteket úgy, ahogy a folyamat teszi: ([a lecke 2. lépése](README.md#step-2-replay-the-smoke-cases)). Ezek nem adnak meg verziót, így azt az útvonalat tesztelik, amelyet az ügyfeleid használnak.
 
 ## 3. Tudd meg, ki használja még a hibás verziót
 
-- **Az új kérések** a végpontot követik, így a frissítés sikeres végrehajtása után már a hibátlan verzióhoz jutnak el.
-- **A verzióhoz rögzített munkamenetek** azon futnak tovább. A tétlenségi időkorlát letelte után (alapértelmezés szerint 15 perc) az ilyen munkamenet a végpont verzióján folytatódik.
+- **Az új kérések** a végpontot követik, így a frissítés sikeres végrehajtása után rögtön a megfelelő verzióhoz jutnak.
+- **A verzióhoz rögzített munkamenetek** továbbra is azon futnak. A tétlenségi időkorlát letelte után (alapértelmezés szerint 15 perc) az ilyen munkamenet a végpont verzióján folytatódik.
 
-## 4. Végleges javítás
+## 4. Javítsd ki véglegesen
 
-A végpont újbóli rögzítése csak ideiglenes megoldás. Ha már ismered az okot, a javítást a folyamaton keresztül telepítsd:
+A verzió ismételt rögzítése csak átmeneti megoldás. Miután kiderítetted az okot, a folyamaton keresztül telepítsd a javítást:
 
-1. Állítsd vissza vagy javítsd ki a módosítást a következőn: `main`. A folyamat ezután egy **új** verziót telepít, a produkciót az éppen éles verzióra rögzíti, smoke teszteket futtat a jelöltön, majd jóváhagyás után előlépteti.
-2. Ne futtasd újra egy régebbi commit munkafolyamat-futtatását. Az első lépése szándékosan leáll, ha a `main` kód újabb commitot tartalmaz, ezért egy elavult futtatás soha nem írhat felül újabb kiadást.
-3. Írd be a verziószámot és az okot a kiadási nyilvántartásba (a lekéréses kérelembe vagy egy issue-ba). A végpont kézi újbóli rögzítése nem kerül a gitbe, mert a folyamat a `azure.yaml` fájlt csak a futtató környezet saját példányában módosítja.
+1. Vond vissza vagy javítsd ki a módosítást itt: `main`. A folyamat ezután telepít egy **új** verziót, az éles környezetet az éppen aktív verzióra rögzíti, smoke tesztekkel ellenőrzi a jelöltet, majd jóváhagyás után előlépteti.
+2. Ne futtasd újra egy régebbi véglegesítés munkafolyamatát. Az első lépése szándékosan leáll, ha a `main` helyen újabb véglegesítés található, így egy elavult futtatás soha nem írhat felül egy újabb kiadást.
+3. Írd be a verziószámot és az okot a kiadási nyilvántartásba (a lekéréses kérelembe vagy egy hibajegybe). A verzió kézi újbóli rögzítése nem kerül be a gitbe, mert a folyamat a `azure.yaml` futtató saját példányában szerkeszt.
 
-## A hibás verziót csak utólagos takarításként töröld
+## A hibás verziót csak takarításként töröld
 
-Egy verzió törlése nem visszaállítás, mert nem módosítja, hogy mit szolgál ki a végpont. Miután a végpont biztonságosan a megfelelő verzióra van rögzítve, és a verzióra már nincs szükség, csak azt a verziót töröld:
+Egy verzió törlése nem jelent visszaállítást, mert nem változtatja meg, hogy mit szolgál ki a végpont. Miután biztonságosan rögzítetted a végpontot, és már nincs szükség a verzióra, csak azt a verziót töröld:
 
 ```bash
 azd ai agent delete dev-onboarding --version 4 --force --no-prompt
 ```
 
-A `--version`nélkül a parancs törli az egész agentet és annak összes verzióját. `--force` lezárja az aktív munkameneteket, és hozzájárulásként kötelező, ha a következővel futtatod: `--no-prompt`.
+A `--version`nélkül a parancs a teljes agentet és annak összes verzióját törli. `--force` lezárja az aktív munkameneteket, és beleegyezésként szükséges, ha a következővel futtatod: `--no-prompt`.
 
-## Ha az útvonal nem változik
+## Ha nem változik az útvonal
 
 | Tünet | Valószínű ok | Teendő |
 | --- | --- | --- |
-| `endpoint update` módosítás megerősítését kéri | Az azd egy kompatibilitástörő módosításhoz kér hozzájárulást. `--force` kihagyja a megerősítést. | Olvasd el az üzenetet, majd add meg a következőt: `--force` ha a módosítást valóban végre akarod hajtani. |
-| `endpoint show` továbbra is a hibás verziót sorolja fel | A szabály nem lett mentve abba a `azure.yaml` fájlba, amelyet az azd beolvasott. | Ellenőrizd, hogy az agent mappájában vagy-e, és a szolgáltatás neve egyezik-e, majd frissítsd újra. |
-| A kérések továbbra is a hibás verzióról érkeznek | A hívó egy ehhez a verzióhoz rögzített munkamenetet használ. | Indíts új munkamenetet, vagy várd meg a tétlenségi időkorlát leteltét. |
-| `azd ai agent show` sikertelen | Olyan értékeket olvas be, amelyeket a `azd deploy` ír az azd-környezetbe, ebben a környezetben pedig még nincsenek ilyen értékek. | Használd a következőt: `azd ai agent endpoint show`. Ez új környezetben is működik. |
-| A folyamat nem állította vissza a verziót | A hiba az előléptetés előtt történt, így a produkciót nem állították át. | Nincs teendő. Ellenőrzésképpen nézd meg a végpontot. |
+| `endpoint update` megerősítést kér egy módosításhoz | az azd beleegyezést kér egy kompatibilitástörő módosításhoz. `--force` kihagyja a megerősítést. | Olvasd el az üzenetet, majd add meg a következőt: `--force` ha valóban ezt a módosítást szeretnéd. |
+| `endpoint show` továbbra is a hibás verziót sorolja fel | A szabály nem lett elmentve abba a `azure.yaml` amit az azd beolvasott. | Ellenőrizd, hogy az agent mappájában vagy-e, és hogy a szolgáltatás neve egyezik-e, majd frissítsd újra. |
+| A kérések továbbra is a hibás verzióból érkeznek | A hívó fél az adott verzióhoz rögzített munkamenetet használ. | Indíts új munkamenetet, vagy várd meg a tétlenségi időkorlátot. |
+| `azd ai agent show` meghiúsul | Olyan értékeket olvas be, amelyeket a `azd deploy` ír az azd-környezetbe, ebben a környezetben pedig még nincsenek ilyen értékek. | Használd ezt: `azd ai agent endpoint show`. Ez új környezetben is működik. |
+| A folyamat nem állította vissza a verziót | A hiba az előléptetés előtt történt, így az éles környezetet soha nem állították át. | Nincs teendő. A biztonság kedvéért ellenőrizd a végpontot. |
 
 ## Lásd még
 
-- [13. lecke: Agentek kiadása CI-/CD-vel](README.md)
-- [Hosztolt agentek kezelése](https://learn.microsoft.com/azure/foundry/agents/how-to/manage-hosted-agent)
-- [Hosztolt agentek előléptetése produkciós környezetbe az Azure Developer CLI-vel](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent-production)
+- [13. lecke: Agentek szállítása CI/CD-vel/CD](README.md)
+- [Hosted agentek kezelése](https://learn.microsoft.com/azure/foundry/agents/how-to/manage-hosted-agent)
+- [Hosted agentek előléptetése éles környezetbe az Azure Developer CLI használatával](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent-production)
 
 ---
 

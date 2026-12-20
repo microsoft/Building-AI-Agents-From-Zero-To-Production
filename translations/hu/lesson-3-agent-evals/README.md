@@ -1,82 +1,82 @@
-# 3. lecke: Ügynökök értékelése a Microsoft Foundryban
+# 3. lecke: Ügynökök értékelése a Microsoft Foundry használatával
 
-Üdvözlünk a(z) **"AI-ügynökök építése az alapoktól az éles üzemig"** tanfolyam harmadik leckéjében!
+Üdvözlünk a **"MI-ügynökök építése az alapoktól az éles üzemig"** kurzus harmadik leckéjén!
 
-A(z) [2. leckében](../lesson-2-agent-development/README.md) ügynököket építettél. Ebben a leckében
-megtanulod, hogyan válaszolj egy sokkal nehezebb kérdésre: **egyáltalán jók-e?** Egy működő ügynök éles üzembe állítása
-egyszerű; annak megállapítása, hogy megfelelően irányítja-e a kéréseket, az adataidra támaszkodik-e, és jól használja-e az
-eszközeit, az különbözteti meg a bemutatót az éles rendszertől.
+A [2. leckében](../lesson-2-agent-development/README.md) ügynököket építettél. Ebben a leckében
+megtanulod megválaszolni a sokkal nehezebb kérdést: **vajon elég jók??** Egy működőképes ügynök éles üzembe állítása
+könnyű; annak megállapítása viszont, hogy helyesen irányítja-e a kéréseket, megalapozott válaszokat ad-e az adataid alapján, és megfelelően használja-e az
+eszközeit, választja el a bemutatót az éles rendszertől.
 
-Ebben a leckében a következőket tekintjük át:
+Ebben a leckében a következőket vesszük át:
 
 - Miért fontos az ügynökök értékelése, és miben különbözik a hagyományos teszteléstől
-- A különbség a következők között: **megfigyelhetőség**, **alapvető működési tesztek**, és **értékelések**
-- A mérni kívánt többügynökös munkafolyamat
-- A beépített **Microsoft Foundry-értékelők** (relevancia, megalapozottság, eszközhívások pontossága, az eszközök kimenetének felhasználása)
-- Az értékelési folyamat részletes, lépésről lépésre történő bemutatása itt: [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py)
-- A futtatás és az eredmények értelmezése
+- A különbség a **megfigyelhetőség,**, **a füsttesztek**, és az **értékelések**
+- között, valamint az általunk mérni kívánt többügynökös munkafolyamat
+- A beépített **Microsoft Foundry-értékelők** (relevancia, megalapozottság, eszközhívás pontossága, eszközkimenet felhasználása)
+- Az értékelési folyamat lépésről lépésre történő bemutatása a [`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py)
+- Így futtasd, és így értelmezd az eredményeket
 
 ---
 
 ## Miért értékeljük az ügynököket?
 
 Egy hagyományos egységteszt azt ellenőrzi, hogy `add(2, 2) == 4`. Az ügynökök nem így működnek – ugyanaz a
-utasítás minden futtatáskor más megfogalmazású választ eredményezhet, az eszközök eltérő sorrendben hívhatók meg, és
-a „helyesség” gyakran fokozatok kérdése, nem pedig igaz vagy hamis. Nem ellenőrizhetsz pontos karakterláncokat.
+utasítás minden futtatáskor más megfogalmazású választ eredményezhet, az eszközök eltérő sorrendben hívhatók meg, és a
+„helyes” gyakran fokozati kérdés, nem pedig igen vagy nem. Nem ellenőrizhetsz pontos karakterláncokat.
 
-Ehelyett az ügynököket különböző **minőségi dimenziók** mentén értékeled, modellalapú *értékelőkkel* (– amelyeket más néven
-„LLM mint bíró” megközelítésnek is hívnak –) valamint az eszközhasználat determinisztikus ellenőrzéseivel. Így olyan kérdésekre kaphatsz választ, mint például:
+Ehelyett az ügynököket különböző **minőségi szempontok** mentén értékeled, modellalapú *értékelők* (segítségével (ezeket
+„LLM mint bíró” módszernek) is nevezik), valamint az eszközhasználat determinisztikus ellenőrzésével. Így például a következőkről tudhatsz meg többet:
 
 - Valóban megválaszolta a válasz a kérdést? (**relevancia**)
-- Alátámasztják a választ a lekért adatok, vagy hallucinált az ügynök? (**megalapozottság**)
-- A megfelelő eszközt hívta meg az ügynök a megfelelő argumentumokkal? (**az eszközhívás pontossága**)
-- Valóban felhasználta az ügynök az eszköz által visszaadott adatokat? (**az eszköz kimenetének felhasználása**)
+- A válasz alátámasztható a visszakeresett adatokkal, vagy az ügynök hallucinált? (**megalapozottság**)
+- A megfelelő eszközt hívta meg az ügynök a megfelelő argumentumokkal? (**eszközhívás pontossága**)
+- Valóban felhasználta az ügynök az eszköztől kapott eredményt? (**eszközkimenet felhasználása**)
 
 ### A minőség három, egymást kiegészítő rétege
 
-Ezek nem egymással versengő módszerek – egy éles ügynök mindhármat használja:
+Ezek nem egymással versengő módszerek – egy éles rendszerben működő ügynök mindhármat használja:
 
-| Réteg | Milyen kérdésre ad választ | Költség | Mikor fut | Hol szerepel a tananyagban |
+| Réteg | Milyen kérdésre ad választ? | Költség | Mikor fut? | Hol szerepel? |
 |-------|--------------------|------|--------------|------------|
-| **Megfigyelhetőség / nyomkövetés** | *Mit csinált az ügynök lépésről lépésre??* | A telemetria betöltése és megőrzése költségekkel járhat | Folyamatosan éles környezetben, konfigurálás után | Ez a lecke |
-| **Alapvető működési tesztek** | *Elérhető az ügynök, és követi az alapvető utasításokat??* | Egy vagy több éles modellhívás | A tanfolyamban manuálisan, üzembe helyezés után | [4. lecke](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
-| **Értékelések** | *Mennyire **jók** a válaszok??* | Lassabb, modellhasználat alapján számlázott | Igény szerint / éjszakánként / kiadás előtt | Ez a lecke |
+| **Megfigyelhetőség / nyomkövetés** | *Mit csinált az ügynök lépésről lépésre??* | A telemetria betöltése és megőrzése költségekkel járhat | Folyamatosan, éles környezetben, a konfigurálás után | Ez a lecke |
+| **Füsttesztek** | *Elérhető az ügynök, és követi az alapvető utasításait??* | Egy vagy több éles modellhívás | A tanfolyamon a telepítés után manuálisan | [4. lecke](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate) |
+| **Értékelések** | *Mennyire **jók** a válaszok??* | Lassabb, a modellhasználat alapján számlázott | Igény szerint / éjszakánként / kiadás előtt | Ez a lecke |
 
-Az alapvető működési tesztek arra adnak választ, hogy „elromlott-e”; az értékelések arra, hogy „jó-e”. Mindkettőre szükség van.
+A füstteszt arra ad választ, hogy „elromlott-e?”, az értékelés pedig arra, hogy „elég jó-e?”. Mindkettőre szükséged van.
 
 ---
 
 ## Előfeltételek
 
-1. Elvégezted a(z) [2. leckét](../lesson-2-agent-development/README.md) (ügynökök + vektortár).
-2. Egy **Microsoft Foundry** projekt a(z) **Foundry User** szerepkörrel és egy csevegési üzembe helyezéssel a bíró számára. Tekintsd át a következőket: [a felhőalapú értékelés előfeltételei](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation#prerequisites).
-3. **Azure CLI** hitelesítve: `az login`.
-4. **Python 3.12+** és a 2. lecke virtuális környezete aktiválva. A tárház gyökérkönyvtárából:
+1. Elvégezte a [2. leckét](../lesson-2-agent-development/README.md) ((ügynökök + vektortár)).
+2. Egy **Microsoft Foundry-** projekt a **Foundry User** szerepkörrel és egy csevegési telepítéssel a bíró számára. Ellenőrizd a [felhőalapú értékelés előfeltételeit](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation#prerequisites).
+3. **Az Azure CLI** hitelesítve van: `az login`.
+4. **Python 3.12+** és a 2. leckéhez létrehozott virtuális környezet aktiválva. A tároló gyökeréből:
 
    ```bash
    python -m pip install -r requirements.txt
    ```
 
-5. Használd újra a tárház gyökérkönyvtárában lévő `.env`:
+5. Használd újra a tároló gyökerében lévő `.env`:
 
    | Változó | Cél |
    |----------|---------|
-   | `FOUNDRY_PROJECT_ENDPOINT` | A Foundry-projekt végpontja (`https://<account>.services.ai.azure.com/api/projects/<project>`). Az ügynökök `FoundryChatClient` **és** az értékelési segédfüggvény olvassa be. |
-   | `FOUNDRY_MODEL` | A modell üzembe helyezése, amelyen az **ügynökök** futnak (például `gpt-5.1`). |
-   | `FOUNDRY_CODING_MODEL` | A kódolási kérésekhez használt üzembe helyezés (alapértelmezett értéke `gpt-5-codex`). |
-   | `VECTOR_STORE_ID` | A 2. leckében létrehozott, alkalmazotti címtárat tartalmazó vektortár |
-   | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | Az értékelők által használt modell **üzembe helyezése** (alapértelmezett értéke `FOUNDRY_MODEL`, majd `gpt-5.1`) |
+   | `FOUNDRY_PROJECT_ENDPOINT` | A Foundry-projekt végpontja (`https://<account>.services.ai.azure.com/api/projects/<project>`). Az ügynökök `FoundryChatClient` **és az értékelési segéd** olvassák be. |
+   | `FOUNDRY_MODEL` | Az ügynökök által használt **modellek** telepítése (például `gpt-5.1`). |
+   | `FOUNDRY_CODING_MODEL` | A kódolási kérésekhez használt telepítés (alapértelmezett értéke `gpt-5-codex`). |
+   | `VECTOR_STORE_ID` | A 2. leckében létrehozott alkalmazotti címtárat tartalmazó vektortár |
+   | `AZURE_AI_MODEL_DEPLOYMENT_NAME` | Az értékelők által használt **modell** (alapértelmezett értéke `FOUNDRY_MODEL`, majd `gpt-5.1`) |
 
-> Maguk az értékelők is egy modellel működnek, ezért a `AZURE_AI_MODEL_DEPLOYMENT_NAME`
-> határozza meg, hogy melyik üzembe helyezés végezze az értékelést – nem kell ugyanannak lennie, mint amit az
+> Maguk az értékelők is egy modellen alapulnak, ezért a `AZURE_AI_MODEL_DEPLOYMENT_NAME`
+> határozza meg, melyik telepítés végzi az értékelést – nem kell ugyanannak lennie, mint amit az
 > ügynökeid használnak.
 
 ---
 
-## Az értékelendő munkafolyamat
+## Az általunk értékelt munkafolyamat
 
-Mielőtt értékelhetnél valamit, előbb futtatnod kell. Ez a lecke újra felhasználja a(z) **Fejlesztői betanítás**
-többügynökös munkafolyamatot: egy **triázs** koordinátor három specialista között osztja szét a feladatokat.
+Valaminek az értékeléséhez először futtatnod kell. Ez a lecke ismét a **Fejlesztői bevezetés**
+többügynökös munkafolyamatát használja: egy **osztályozó** koordinátor három specialista között osztja szét a feladatokat.
 
 ```mermaid
 flowchart TD
@@ -91,61 +91,61 @@ flowchart TD
     Triage -. captured responses .-> Evals
 ```
 
-A munkafolyamat a Microsoft Agent Framework **átadási** vezénylésével készült. Az értékelés szempontjából a legfontosabb
-tudnivaló, hogy **minden ügynökforduló kiszolgálóoldalon kerül mentésre,** és egy
-`response_id`azonosítja. Ezeket az azonosítókat adjuk át az értékelési szolgáltatásnak.
+A munkafolyamat a Microsoft Agent Framework **átadási** vezénylésével készült. Az értékelés szempontjából a lényeg az,
+hogy **minden ügynökforduló a kiszolgálóoldalon kerül tárolásra,** és egy
+`response_id`azonosítóval van ellátva. Ezeket az azonosítókat adjuk át az értékelési szolgáltatásnak.
 
 ---
 
 ## Az értékelési folyamat lépésről lépésre
 
-[`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py) egy hatlépéses folyamatot valósít meg. Az alábbiakban bemutatjuk, mit végez az egyes lépések során,
+[`agent-evals.py`](../../../lesson-3-agent-evals/agent-evals.py) egy hatlépéses folyamatot valósít meg. Íme, mit végeznek az egyes lépések,
 és miért.
 
-### 1. lépés – A munkafolyamat futtatása és a válaszazonosítók nyomon követése
+### 1. lépés – A munkafolyamat futtatása és a válaszazonosítók követése
 
-A minta átadja a(z) `store=True` beállítást az egyes ügynökök alapértelmezett beállításainak, majd lefuttatja a munkafolyamatot `workflow.run(query, stream=True)`. Minden ügynöknél rögzíti az egyes különálló `AgentResponseUpdate.response_id`értékeket. A válaszazonosító egyetlen tárolt modellválaszt jelöl, nem egy teljes beszélgetést. A mentett válaszok adják az értékelés
-alapanyagát – valódi, *éles* üzemi jellegű válaszokat értékelsz, nem újragenerált
+A példa átadja az `store=True` egyes ügynökök alapértelmezett beállításainak `workflow.run(query, stream=True)`értékét, majd futtatja a munkafolyamatot. Minden ügynöknél rögzíti az összes különálló `AgentResponseUpdate.response_id`értékét. A válaszazonosító egyetlen tárolt modellválaszt azonosít, nem pedig egy teljes beszélgetést. A tárolt válaszok az értékelés nyers
+alapanyagát jelentik – így *valódi,* az éles működéshez hasonló válaszokat értékelsz, nem újragenerált
 válaszokat.
 
-### 2. lépés – A rögzített adatok összesítése
+### 2. lépés – A rögzített adatok összegzése
 
-Egy rövid összesítő megjeleníti, hogy az egyes ügynökök hány választ adtak, így ellenőrizheted, hogy a munkafolyamat
-valóban végigvitte-e az értékelni kívánt ügynököket.
+Egy gyors összegzés megjeleníti, hogy az egyes ügynökök hány választ adtak, így ellenőrizheted, hogy a munkafolyamat
+valóban azokat az ügynököket használta-e, amelyeket értékelni szeretnél.
 
 ### 3. lépés – A végső válaszok lekérése
 
-Minden ügynök esetében lekéri az utolsó `response_id` választ a projekt OpenAI-kompatibilis
-ügyfelén keresztül, (`project_client.get_openai_client().responses.retrieve(...)`) így előzetesen megtekintheted az
-értékelendő szöveget.
+Minden ügynöknél lekérjük az utolsó `response_id` értéket a projekt OpenAI-kompatibilis
+kliensén (`project_client.get_openai_client().responses.retrieve(...)`) keresztül,
+így előnézetben megtekintheted az értékelendő szöveget.
 
 ### 4. lépés – Az értékelés létrehozása
 
-Az értékelés négy beépített Foundry- **értékelővel**:
+Az értékelés négy **beépített Foundry-értékelővel**:
 
-| Értékelő | `evaluator_name` | Mit mér |
+| készül. | `evaluator_name` | Mit mér? |
 |-----------|------------------|------------------|
-| Relevancia | `builtin.relevance` | Választ ad a válasz a felhasználó kérésére? |
-| Megalapozottság | `builtin.groundedness` | Alátámasztják a választ a lekért/eszközadatok, (vagy hallucinációról van szó?)? |
-| Az eszközhívás pontossága | `builtin.tool_call_accuracy` | A megfelelő eszközöket hívták meg a megfelelő argumentumokkal? |
-| Az eszköz kimenetének felhasználása | `builtin.tool_output_utilization` | Valóban felhasználta az ügynök a válaszában az eszköz eredményeit? |
+| Relevancia | `builtin.relevance` | A válasz a felhasználó kérésére felel? |
+| Megalapozottság | `builtin.groundedness` | A válasz alátámasztható a visszakeresett/eszközadatokkal, (nem pedig hallucináció eredménye?)? |
+| Eszközhívás pontossága | `builtin.tool_call_accuracy` | A megfelelő eszközöket hívták meg a megfelelő argumentumokkal? |
+| Eszközkimenet felhasználása | `builtin.tool_output_utilization` | Valóban felhasználta az ügynök a válaszában az eszközök eredményeit? |
 
-Minden értékelő a(z) által megadott üzembe helyezéssel inicializálódik `AZURE_AI_MODEL_DEPLOYMENT_NAME`.
+Minden értékelő inicializálása a megadott telepítéssel történik: `AZURE_AI_MODEL_DEPLOYMENT_NAME`.
 
-> **Miért éppen ez a négy??** A relevancia és a megalapozottság a *válasz minőségét*; a két eszközhasználati
-> értékelő pedig az *ügynöki viselkedést* méri – ez az a terület, amelyet a hagyományos NLP-metrikák egyáltalán nem fednek le. Egy
-> eszközöket használó, többügynökös rendszerben gyakran az eszközmetrikák mutatják meg a valódi regressziókat.
+> **Miért éppen ez a négy??** A relevancia és a megalapozottság a válasz *minőségét*; méri; a két eszközhasználati
+> értékelő az ügynök *viselkedését* vizsgálja – ezt a hagyományos NLP-mérőszámok egyáltalán nem fedik le. Egy
+> eszközöket használó, többügynökös rendszerben gyakran az eszközhasználati mérőszámok mutatják meg a rejtett visszaeséseket.
 
 ### 5. lépés – Az értékelés futtatása
 
-A rögzített válasz `response_id`értékeit a(z) `evals.runs.create(...)` adatforrásként adja át. A
-szolgáltatás minden tárolt választ újra lefuttat minden értékelőn.
+A rögzített válasz `response_id`azonosítóit adjuk át az `evals.runs.create(...)` adatforrásként. A
+szolgáltatás minden tárolt választ újrajátszik az összes értékelővel.
 
-### 6. lépés – Az eredmények nyomon követése és értelmezése
+### 6. lépés – Az eredmények figyelése és értelmezése
 
-A folyamat befejezése után a minta kiírja az eredmények számát, valamint egy
-**`report_url`** hivatkozást – amely közvetlenül a Foundry portálra visz, ahol megtekintheted az egyes metrikák pontszámait,
-sikeres/és sikertelen futásainak számát, valamint az egyenként értékelt válaszokat. Sikertelen vagy megszakított futás esetén hiba keletkezik. A minta 15 perc után leállítja a lekérdezést; ez **nem** állítja le a felhőbeli futást. A portálon a kiírt azonosítóval keresheted meg.
+A folyamat befejezésekor a példa kiírja az eredmények számát és egy
+**`report_url`** hivatkozást – ez közvetlenül a Foundry-portálra visz, ahol megvizsgálhatod az egyes mérőszámok pontszámait,
+a sikeres/és sikertelen futások számát, valamint az egyes bírált válaszokat. A sikertelen vagy megszakított futás hibát jelez. A példa 15 perc után abbahagyja az eredmények lekérdezését, de ez **nem** szakítja meg a felhőben futó értékelést. A portálon a kiírt azonosítóval keresheted meg.
 
 ---
 
@@ -155,12 +155,12 @@ sikeres/és sikertelen futásainak számát, valamint az egyenként értékelt v
 python lesson-3-agent-evals/agent-evals.py
 ```
 
-Alapértelmezés szerint az első példakérdést értékeli ki
-(`"I'm new here! Has anyone worked at Microsoft here?"`). A tanuláshoz és kódoláshoz további két példakérdés
-is szerepel a(z) `run_evaluation_workflow()` fájlban – cseréld le a(z) `query` változót, ha olyan útválasztási helyzeteket szeretnél kipróbálni,
-amelyek egy futtatáson belül több ügynököt is működésbe hoznak.
+Alapértelmezés szerint az első példalekérdezést értékeli ki
+(`"I'm new here! Has anyone worked at Microsoft here?"`). További két példalekérdezés is szerepel tanulási és kódolási célra
+a `run_evaluation_workflow()` fájlban – cseréld le a `query` változót, ha több ügynököt egyetlen futtatásban megmozgató útválasztási forgatókönyveket szeretnél kipróbálni.
+amelyek egyetlen futtatásban több ügynököt is igénybe vesznek.
 
-A várt konzolkimenet menete:
+Várható konzolkimenet:
 
 ```
 Step 1: Running Developer Onboarding Workflow
@@ -178,8 +178,8 @@ Step 6: Monitoring Evaluation
 
 ## Megfigyelhetőség és nyomkövetés
 
-Az értékelések megmutatják, *mennyire jók* voltak a válaszok; a **megfigyelhetőség** pedig azt, *mi történt*
-a létrehozásuk során. Az értékelési szkript tárolt válaszazonosítókat használ, és nem engedélyezi a nyomkövetést, illetve nem igényel Application Insights-erőforrást. Ha szeretnéd bekapcsolni, csatlakoztasd az Application Insightst a projekthez, telepítsd az opcionális exportálót a virtuális környezetedbe, majd egyszer engedélyezd itt: `create_agents`, közvetlenül a(z) létrehozása után: `triage_client`:
+Az értékelésekből megtudhatod, *mennyire jók* voltak a válaszok; a **megfigyelhetőség** pedig azt mutatja meg, *mi történt*
+a létrehozásuk során. Az értékelési parancsfájl tárolt válaszazonosítókat használ, és nem engedélyezi a nyomkövetést, illetve nem igényel Application Insights-erőforrást. Ha szeretnéd használni, csatlakoztasd az Application Insightst a projekthez, telepítsd a választható exportálót a virtuális környezetedbe, majd engedélyezd egyszer a `create_agents`fájlban, közvetlenül az `triage_client`:
 
 ```bash
 python -m pip install "azure-monitor-opentelemetry>=1.8.10,<2"
@@ -189,49 +189,49 @@ python -m pip install "azure-monitor-opentelemetry>=1.8.10,<2"
 await triage_client.configure_azure_monitor(enable_sensitive_data=False)
 ```
 
-A nyomkövetéssel kivizsgálhatod a rossz pontszámokat. Például: meghívta egyáltalán az alkalmazotti ügynök a fájlkeresést? Valós alkalmazotti adatok esetén hagyd kikapcsolva az érzékeny tartalmak rögzítését. A telemetria betöltése és megőrzése költségekkel járhat.
+létrehozása után. A nyomkövetéssel kivizsgálhatod a gyenge pontszámok okát: például hogy az alkalmazotti ügynök egyáltalán meghívta-e a fájlkeresést. Valódi alkalmazotti adatoknál hagyd kikapcsolva az érzékeny tartalmak rögzítését. A telemetria betöltése és megőrzése költségekkel járhat.
 
 ---
 
-## A „fut” állapottól a „jó” minőségig: hogyan használd a gyakorlatban
+## A „fut” állapottól a „jó” minőségig: gyakorlati útmutató
 
-- **Kiadás előtti ellenőrzési kapu.** Futtass értékeléseket reprezentatív lekérdezések rögzített készletén, mielőtt
-  bevezetnél egy új utasítást vagy modellt. Hasonlítsd össze az eredményeket az előző verzióéval – a csökkenést tekintsd
-  regressziónak.
-- **Éjszakai minőségi jelzés.** Ütemezd az értékelést, hogy észrevedd az adatokból vagy függőségekből eredő
-  változásokat.
-- **Kombináld alapvető működési tesztekkel.** Futtasd le a(z) [4. lecke alapvető működési tesztjét](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
-  egy üzembe helyezett végponton. A mélyebb minőségellenőrzéshez használd az értékeléseket ütemezetten vagy kiadás előtt; ebben a tanfolyamban egyik éles ellenőrzés sem fut automatikusan minden egyes összevonáskor.
+- **Kiadás előtti ellenőrzési kapu.** Futtass értékeléseket egy rögzített, reprezentatív lekérdezésekből álló készleten, mielőtt
+  élesítenél egy új utasítást vagy modellt. Hasonlítsd össze az előző verzió pontszámaival – a romlást
+  visszaesésként kezeld.
+- **Éjszakai minőségi jelzés.** Ütemezd az értékelést, hogy észlelhesd az adatok vagy függőségek változásából eredő
+  eltéréseket.
+- **Kombináld füsttesztekkel.** Futtasd a [4. lecke füsttesztjét](../lesson-4-agentdeployment/README.md#smoke-testing-the-hosted-agent-ci-gate)
+  egy telepített végponton. Az alaposabb minőségellenőrzéshez ütemezetten vagy kiadás előtt használj értékeléseket; ebben a tanfolyamban egyik éles ellenőrzés sem fut le automatikusan minden egyes összeolvasztáskor.
 
 ---
 
 ## Megjegyzés az SDK-kompatibilitásról
 
-A minta a projekt hatókörére korlátozott OpenAI-ügyfelet és a(z) [tárolt válaszok értékelési szerződését](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation-deployed-interactions)használja. A bemutató követésekor tartsd meg a tanfolyam rögzített függőségeit. Ha egy eszközspecifikus metrikának nincs pontszáma, ellenőrizd, hogy a válasz valóban tartalmazott-e eszközhívást vagy annak kimenetét; egy kizárólag átadást tartalmazó válasz nem teljes válasz.
+A példa a projekthez tartozó OpenAI-klienst és a [tárolt válaszok értékelési szerződését](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evaluation-deployed-interactions)használja. A bemutató követésekor tartsd meg a tanfolyam rögzített függőségeit. Ha valamelyik eszközspecifikus mérőszámhoz nem tartozik pontszám, ellenőrizd, hogy az adott válasz valóban tartalmazott-e eszközhívást vagy annak eredményét; egy kizárólag átadást tartalmazó válasz nem teljes értékű válasz.
 
-Az OpenAI-ügyfélkönyvtár elavulásra figyelmeztető üzenetet jeleníthet meg az OpenAI Evals API-val kapcsolatban. Ez a minta a(z) **Foundry-projekted végpontját**, használja, `api.openai.com`nem azt; az Azure szolgáltatási szerződésével kapcsolatban olvasd el a fenti Microsoft Foundry-útmutatót.
+Az OpenAI-klienskönyvtár elavulásra figyelmeztető üzenetet jeleníthet meg az OpenAI Evals API-val kapcsolatban. Ez a példa **a saját Foundry-projekted végpontját**, használja, `api.openai.com`nem az OpenAI Evals API-t; az Azure-szolgáltatás szerződésével kapcsolatban lásd a fenti Microsoft Foundry-útmutatót.
 
 ---
 
 ## Merre tovább?
 
-Az értékelés az üzembe helyezéssel nem ér véget. [A 12. lecke](../lesson-12-production-monitoring/README.md) folyamatos értékeléssel pontozza az éles forgalmat, a(z) [9. lecke](../lesson-9-agent-optimizer/README.md) értékelési adatkészlettel automatikusan fejleszt egy ügynököt (előzetes verzióban), a(z) [13. lecke](../lesson-13-agent-cicd/README.md) pedig az értékeléseket és az alapvető működési teszteket lekéréses kérelmekhez kapcsolódó ellenőrzési kapukká alakítja.
+Az értékelés nem ér véget az éles üzembe állítással. [A 12. lecke](../lesson-12-production-monitoring/README.md) folyamatos értékeléssel pontozza az éles forgalmat, a [9. lecke](../lesson-9-agent-optimizer/README.md) pedig értékelési adatkészlettel automatikusan fejleszt egy ügynököt (előzetes verzióban,)a [13. lecke](../lesson-13-agent-cicd/README.md) pedig az értékeléseket és a füstteszteket lekéréses kérelmekhez tartozó ellenőrzési kapukká alakítja.
 
 ---
 
 ## Források
 
-- [Generatív AI-modellek és -alkalmazások értékelése (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-approach-gen-ai)
-- [Beépített értékelők generatív AI-hoz](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-evaluators/agent-evaluators)
+- [Generatív MI-modellek és -alkalmazások értékelése (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-approach-gen-ai)
+- [Beépített értékelők generatív MI-hez](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-evaluators/agent-evaluators)
 - [Megfigyelhetőség a Microsoft Foundryban](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/observability)
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
-- [Ügynökátadási vezénylés](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff)
+- [Ügynökök átadáson alapuló vezénylése](https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff)
 - [A Foundry Agent Service áttekintése](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
 - [Utasításalapú ügynökök a Foundry Agent Service-ben](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
 - [A Microsoft Copilot harness használata utasításalapú ügynökökkel (előzetes verzió)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
-- [A Microsoft Copilot harness bemutatása és a hosztolt ügynökök ellenálló képessége](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [A Microsoft Copilot harness bejelentése és a hosztolt ügynökök ellenálló képessége](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
 - [A Microsoft Copilot harness által működtetett ügynökök a Copilot Studióban](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
-- [Deklaratív és egyéni motorú ügynökök összehasonlítása a Microsoft 365 Copilotban](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [A deklaratív és az egyéni motorral működő ügynökök összehasonlítása a Microsoft 365 Copilotban](https://learn.microsoft.com/en-us/plugins/agents-overview)
 - [A Microsoft Agent Framework integrációja a Foundry Agent Service-szel](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 - [Az ügynökök nyomkövetésének áttekintése és költségvonzatai](https://learn.microsoft.com/en-us/azure/foundry/observability/concepts/trace-agent-concept)
 

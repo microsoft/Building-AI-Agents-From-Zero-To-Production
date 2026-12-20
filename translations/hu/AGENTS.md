@@ -31,25 +31,25 @@ Fő dokumentumok: `README.md` (innen kezdje), `MIGRATION-GUIDE.md` (SDK migráci
 
 ## Aranyszabályok
 
-1. **Soha ne véglegesíts titkokat.** Csak `*.env.example` fájlok követhetők nyomon; a valódi `.env` fájlok
-   figyelmen kívül maradnak a Gitben. Ne rögzíts végpontokat, kulcsokat, tokeneket vagy kapcsolati karakterláncokat a mintákban vagy a dokumentációban.
-2. **Ne módosítsd `translations/` vagy `translated_images/`.** Ezeket automatikusan állítja elő egy
-   fordítási GitHub Action. Soha ne szerkeszd őket kézzel; a forrás módosításait kizárólag a lecke legfelső szintű
+1. **Soha ne commitolj titkokat.** Csak `*.env.example` fájlokat követünk nyomon; a valódi `.env` fájlokat
+   a Git figyelmen kívül hagyja. Ne adj meg rögzített végpontokat, kulcsokat, tokeneket vagy kapcsolati karakterláncokat a mintákban vagy a dokumentációban.
+2. **Ne módosítsd `translations/` vagy `translated_images/`.** Ezeket automatikusan egy
+   fordítási GitHub Action állítja elő. Soha ne szerkeszd őket kézzel; a forrás módosításait csak a legfelső szintű lecke
    fájljaiban végezd el.
-3. **Nincsenek elavult modellek.** Használd a **`gpt-5.1`** csevegési/kiértékeléshez, a **`gpt-5-codex`** kódoláshoz.
-   Ne **vezess** be `gpt-4o`, `gpt-4.1`, és egyetlen kivezetett modellt se használj; ne használd a *GitHub Models szolgáltatást*
-   (2026. július 30-án kivezették) — minden modellt a Microsoft Foundry szolgál ki. A modelleket a
-   [Learn által közzétett ütemezés szerint vezetik ki](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule):
-   2026. december 10-i állapot szerint, `gpt-5-codex` 2027. március 17-én vezetik ki, a `gpt-5.1` pedig 2027. július 13-án. A heti
-   `check_model_lifecycle.py` futtatás 180 nappal korábban figyelmeztet, és 60 nappal korábban hibával leáll. Ilyenkor telepítsd a
-   helyettesítő modellt, módosítsd az alapértelmezéseket, `.env.example` fájlokat `azure.yaml` és a dokumentációt együtt, majd az egyesítés előtt ismételd meg a leckék élő ellenőrzéseit.
-   a leckék élő ellenőrzéseit az egyesítés előtt.
-4. **Használd az aktuális SDK-felületet.** A minták az Agent Framework komponenscsomagjait használják, amelyek verziója a `requirements.txt`
-   a `FoundryChatClient` és a **Responses API-t**. Ne vezesd vissza a régebbi
+3. **Ne használj elavult modelleket.** Használd a(z) **`gpt-5.1`** csevegéses/értékeléshez és a(z) **`gpt-5-codex`** kódoláshoz.
+   Semmiképp **ne** vezess be `gpt-4o`, `gpt-4.1`, vagy bármely már kivezetett modellt, és ne használd a *GitHub Models*
+   (2026. július 30-án kivezetve) — minden modell a Microsoft Foundryn keresztül érhető el. A modelleket a
+   [Learn által közzétett ütemterv szerint](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule):
+   2026. december 10-i állapot szerint, `gpt-5-codex` 2027. március 17-én vezetik ki, a `gpt-5.1` 2027. július 13-án. A heti
+   `check_model_lifecycle.py` futtatás 180 nappal korábban figyelmeztet, és 60 nappal előtte hibával leáll. Ilyenkor telepítsd a
+   helyettesítő modellt, módosítsd az alapértelmezéseket, `.env.example` a fájlokat, `azure.yaml` és a dokumentációt is, majd ismételd meg a
+   leckék éles ellenőrzéseit az egyesítés előtt.
+4. **Használd az SDK aktuális felületét.** A minták az Agent Framework komponenscsomagjait használják, amelyek a következőben vannak rögzítve: `requirements.txt`
+   a(z) `FoundryChatClient` és a(z) **Responses API**. Ne vezesd vissza a korábbi
    `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` mintákat.
 5. **Használj naprakész terminológiát**: *Microsoft Foundry* (ne „Azure AI Foundry”), *Microsoft Agent
-   Framework*, *Hosztolt ügynökök*, *Capability Hosts*, *Microsoft Toolbox*, *MCP / Hosztolt MCP*, *A2A*,
-   *saját AKS-fürtödön futó hosztolt ügynök (BYO AKS, előzetes verzió)*.
+   Framework*, *Hosted Agents*, *Capability Hosts*, *Microsoft Toolbox*, *MCP / Hosted MCP*, *A2A*,
+   *saját AKS-fürtön üzemeltetett ügynök (BYO AKS, előzetes verzió)*.
 
 ## Beállítás
 
@@ -75,10 +75,10 @@ szervere a 9000-es porton hallgat. Ellenőrizze az adott példa docstringjét/RE
 
 ## Változtatások ellenőrzése
 
-Használd a [README-ben található validációs parancsokat](./README.md#validate-the-samples).
-Futtass minden Python-szerződésteszt-csomagot a hozzá tartozó környezetben `requirements.txt`.
+Használd a [a README-ben található érvényesítési parancsokat](./README.md#validate-the-samples).
+Futtass minden Python-szerződéskészletet a saját `requirements.txt`.
 
-- **Statikus ellenőrzés (a commit előtt sikeresen le kell futnia):** minden mintát bájtkódra fordít.
+- **Statikus ellenőrzés (a véglegesítés előtt sikeresnek kell lennie):** minden mintát bájtkódra fordít.
   ```bash
   python -m py_compile $(git ls-files '*.py')
   ```
@@ -86,34 +86,34 @@ Futtass minden Python-szerződésteszt-csomagot a hozzá tartozó környezetben 
   ```powershell
   git ls-files '*.py' | ForEach-Object { python -m py_compile $_ }
   ```
-- **Markdown-hivatkozások:** A CI a lychee használatával ellenőrzi az összes forrás-Markdown-fájlt. Ellenőrizd offline a helyi horgonyokat
-  és a nyilvános hivatkozásokat a `.github/lychee.toml`.
-- **Offline szerződéses tesztek:** `tests/test_repository_contracts.py` sikertelenné teszik a buildet, ha egy azd
-  `azure.yaml` hiányzó projektre, belépési pontra vagy Dockerfile-ra mutat, illetve olyan változót olvas be, amelyet egyetlen README sem
-  `.env.example` dokumentál, vagy ha egy tesztcsomag hiányzik a CI-mátrixból. A forrásokban ezenkívül megkeresi a
-  kivezetett modelleket, örökölt klienseket, GitHub Models-végpontokat, valamint élő azonosítókat vagy titkokat. Az üzenetei
-  megnevezik a fájlt és a szabályt, de soha nem a talált értéket.
-- **azd-definíciók és dokumentált parancsok:** a `manifests` CI-feladat telepíti az azd-bővítményeket, amelyek szerepelnek
-  a `.github/azd-extensions.txt`, és futtatja `azd ai agent doctor --local-only` minden olyan `azure.yaml` amelyet
-  megtalál, majd futtatja a `python .github/scripts/check_azd_docs.py`, amely ellenőrzi a Markdown-példákat és
-  a GitHub Actions `run:` blokkokban `azd` azokat a parancsokat, alparancsokat és kapcsolókat, amelyek hiányoznak a telepített
-  CLI-t. A pull requestek a rögzített azd- és
+- **Markdown-hivatkozások:** A CI a lychee segítségével ellenőrzi az összes forrás-Markdown-fájlt. A helyi horgonyokat offline ellenőrizd
+  a nyilvános hivatkozásokat pedig a következővel: `.github/lychee.toml`.
+- **Offline szerződéses tesztek:** `tests/test_repository_contracts.py` meghiúsítja a buildet, ha egy azd
+  `azure.yaml` nem létező projektet, belépési pontot vagy Dockerfile-t jelöl meg, olyan változót olvas be, amelyet egyetlen README vagy
+  `.env.example` sem dokumentál, illetve ha egy tesztcsomag hiányzik a CI-mátrixból. Emellett átvizsgálja a forrásokat az alábbiak után:
+  elavult modellek, örökölt kliensek, GitHub Models-végpontok, valamint éles azonosítók vagy titkok. Az üzenetei
+  megnevezik a fájlt és a szabályt, de a talált értéket soha.
+- **azd-definíciók és dokumentált parancsok:** az `manifests` CI-feladat telepíti a felsorolt azd-bővítményeket
+  a `.github/azd-extensions.txt`, lefuttatja `azd ai agent doctor --local-only` minden egyes `azure.yaml` általa
+  megtalált elemet, és futtatja a(z) `python .github/scripts/check_azd_docs.py`parancsot, amely ellenőrzi a Markdown-példákat és a
+  GitHub Actions `run:` blokkjait a(z) `azd` telepített CLI-ből hiányzó parancsokhoz, alparancsokhoz és kapcsolókhoz.
+  A pull requestek a rögzített azd- és
   bővítményverziókat használják; a heti ütemezés a legújabb kiadást is futtatja (`azd ext install
-  microsoft.foundry`), így egy upstream változás még azelőtt megjelenik ott, hogy eljutna a tanulókhoz. Helyezd
-  `docs-check: skip` a kódrészlet előtti sorba, hogy felmentést adj egy kivezetett parancs szándékos példájára.
-  Helyben telepítsd ugyanazokat a bővítményeket, majd futtasd a szkriptet a repository gyökérkönyvtárából.
-- **Modell-életciklus:** a heti ütemezés szerint és manuális futtatásokkor (nem pull requesteknél, mert beolvassa a
-  Microsoft Learn), `python .github/scripts/check_model_lifecycle.py` megkeresi az összes modellnevet, amelyet a
-  források használnak, és összeveti a Learn kivezetési ütemtervével. 180 nappal a kivezetés előtt figyelmeztet, és hibát jelez
-  60 nappal előtte, illetve amint egy modellt kivezetnek. A kurzus által tiltott modelleket figyelmen kívül hagyja.
+  microsoft.foundry`), így egy upstream változás itt jelenik meg, mielőtt eljutna a tanulókhoz. Helyezd
+  `docs-check: skip` a kódblokk elé, hogy kivételként kezeld egy elavult parancs szándékos példáját.
+  Helyben telepítsd ugyanazokat a bővítményeket, majd futtasd a szkriptet a repository gyökeréből.
+- **Modell-életciklus:** a heti ütemezésű és kézi futtatásokkor (nem pull requestek esetén, mert beolvassa a(z)
+  Microsoft Learn), `python .github/scripts/check_model_lifecycle.py` forrásokban használt összes modellnevet, és összeveti azokat a Learn kivezetési ütemtervével. A kivezetés előtt 180 nappal figyelmeztet, és meghiúsul
+  60 nappal a kivezetés előtt, illetve ha egy modellt már kivezettek. A kurzus által tiltott modelleket figyelmen kívül hagyja.
+  A kurzus által tiltott modelleket figyelmen kívül hagyja.
 - **Füstteszt:** `.github/workflows/smoke-test-hosted-agent.yml` meghívhat egy meglévő, hosztolt,
-  alapértelmezett promptot vagy felügyelt harness-telepítést (`workflow_dispatch` a `main`, OIDC).
-  A PR-ellenőrzésekhez nincs szükség Azure-hitelesítő adatokra vagy telepítésekre. Az AKS-üzemeltetési lecke
-  ((8. lecke)) csak offline van lefedve: egységtesztekkel és `azd ai agent doctor --local-only`.
+  alapértelmezett promptot vagy felügyelt harness-telepítést (`workflow_dispatch` a(z) `main`OIDC-n keresztül,).
+  A PR-ellenőrzésekhez nincs szükség Azure-hitelesítő adatokra vagy telepítésekre. Az AKS-tárhelyezési lecke
+  (8. lecke) csak offline módon van lefedve: egységtesztekkel és `azd ai agent doctor --local-only`.
 
-A CI automatikusan felderíti `.py` fájlokat és `azure.yaml` definíciókat, így az új minták lefedettek lesznek anélkül, hogy módosítanánk
-a munkafolyamatot. Egy új tesztcsomag (egy `tests/` mappa, amely egy `requirements.txt`) egy bejegyzést igényel a
-`python-samples` mátrixba; a szerződéses teszt meghiúsul, amíg hozzá nem adják. Ne véglegesíts olyan kódot, amely hibát okoz
+A CI automatikusan felderíti `.py` fájlokat és `azure.yaml` definíciókat, így az új minták is bekerülnek anélkül, hogy szerkeszteni kellene
+a munkafolyamatot. Egy új tesztcsomagnak (egy `tests/` mappa egy `requirements.txt`) mellett egy bejegyzésre van szüksége a
+`python-samples` mátrixban; a szerződéses teszt sikertelen marad, amíg hozzá nem adják. Ne véglegesíts olyan kódot, amely megbukik
 `py_compile`.
 
 ## Commit szokások
@@ -127,14 +127,14 @@ a munkafolyamatot. Egy új tesztcsomag (egy `tests/` mappa, amely egy `requireme
 
 ## Hol végezzen konkrét változtatásokat
 
-| Változás | Hely |
+| Módosítás | Hely |
 |--------|----------|
-| A kurzus narratívája / leckeszöveg | `lesson-*/README.md` (csak forrásként — soha `translations/`) |
+| A kurzus narratívája / a lecke szövege | `lesson-*/README.md` (csak a forrásban – soha `translations/`) |
 | Futtatható kód | `lesson-*/**.py`, `setup_vector_store.py` |
-| Függőségek | `requirements.txt` fájlok (a verziókat rögzítve kell tartani). A Dependabot hetente csoportosított frissítéseket nyit meg; csak akkor vond össze őket, ha a kurzus ellenőrzési munkafolyamata sikeresen lefut |
-| Környezeti változók dokumentációja | `.env.example`, leckeszintű `.env.example` |
+| Függőségek | `requirements.txt` fájlok (rögzítsd a verziókat). A Dependabot összevont heti frissítéseket nyit; csak akkor vond össze őket, ha a kurzus ellenőrzési munkafolyamata sikeresen lefut |
+| Környezeti változók dokumentációja | `.env.example`, lecke szintű `.env.example` |
 | CI / statikus ellenőrzési kapu | `.github/workflows/` |
-| Kurzusokhoz tartozó készségek AI-asszisztensek számára | `.github/skills/` |
+| Kurzushoz kapcsolódó készségek AI-asszisztensek számára | `.github/skills/` |
 
 ---
 

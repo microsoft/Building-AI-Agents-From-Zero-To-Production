@@ -3,12 +3,12 @@
 Mwongozo kwa mawakala wa usimbaji wa AI (na wachangiaji binadamu) wanaofanya kazi katika hazina hii. Ikiwa wewe ni
 wakala wa kiotomatiki unayefanya mabadiliko hapa, soma faili hii kwanza na ufuate maelekezo yake.
 
-## Kuhusu hazina hii
+## Hazina hii ni ya nini
 
 **Kujenga Mawakala wa AI kuanzia Sifuri hadi Uzalishaji** ni kozi ya mafunzo ya Microsoft. Inawafundisha wasanidi programu
 kubuni, kujenga, kutathmini, kusambaza na kuendesha mawakala wa AI kwenye **Microsoft Foundry** kwa kutumia
 **Microsoft Agent Framework (MAF)**. Maudhui yamepangwa kama mfululizo wa masomo, kila moja likiwa na
-`README.md` na mifano ya Python inayoweza kuendeshwa.
+`README.md` na sampuli za Python zinazoweza kuendeshwa.
 
 ```
 lesson-1-agent-design/            Use case + how to design effective agents
@@ -27,29 +27,29 @@ lesson-13-agent-cicd/             Evaluation and smoke-test gates for agents in 
 lesson-14-memory-and-skills/      Long-term memory and reusable skills (preview)
 ```
 
-Nyaraka za mzizi: `README.md` (anzia hapa), `MIGRATION-GUIDE.md` (maelezo ya uhamishaji wa SDK), `CHANGELOG.md`.
+Nyaraka za mzizi: `README.md` (anza hapa), `MIGRATION-GUIDE.md` (maelezo ya kina kuhusu uhamishaji wa SDK), `CHANGELOG.md`.
 
-## Kanuni kuu
+## Kanuni muhimu
 
-1. **Usiwahi kuwasilisha siri kwenye commit.** Ni `*.env.example` ndizo zinazofuatiliwa; `.env` halisi zinapuuzwa na
-   git. Usiweke endpoints, funguo, tokeni au mifuatano ya muunganisho moja kwa moja kwenye mifano au nyaraka.
+1. **Usiwahi kuweka siri kwenye commit.** Ni `*.env.example` faili pekee zinazofuatiliwa; faili halisi za `.env` hazifuatiliwi na git. Usibandike moja kwa moja ncha za huduma, funguo, tokeni au mifuatano ya muunganisho kwenye sampuli au nyaraka.
+   Hupaswi kubandika moja kwa moja ncha za huduma, funguo, tokeni au mifuatano ya muunganisho kwenye sampuli au nyaraka.
 2. **Usiguse `translations/` au `translated_images/`.** Hizi huzalishwa kiotomatiki na
-   GitHub Action ya tafsiri. Usizihariri wewe mwenyewe; fanya mabadiliko ya chanzo kwenye faili za somo za kiwango cha juu pekee.
-   faili
+   GitHub Action ya tafsiri. Usizihariri wewe mwenyewe kamwe; fanya mabadiliko ya chanzo kwenye faili za masomo za kiwango cha juu
+   pekee.
 3. **Usitumie modeli zilizopitwa na wakati.** Tumia **`gpt-5.1`** kwa mazungumzo/kwa tathmini na **`gpt-5-codex`** kwa uandishi wa msimbo.
-   Usifanye **hivyo** kwa kuanzisha `gpt-4o`, `gpt-4.1`, au modeli nyingine yoyote iliyostaafishwa, na usitumie *GitHub Models*
-   (ilistaafishwa tarehe 30 Julai 2026) — modeli zote hutolewa kupitia Microsoft Foundry. Modeli hustaafishwa kulingana na
-   [ratiba iliyochapishwa ya Learn](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule):
-   hadi tarehe 10 Desemba 2026, `gpt-5-codex` itastaafishwa tarehe 17 Machi 2027 na `gpt-5.1` tarehe 13 Julai 2027. Ukaguzi wa kila wiki wa
-   `check_model_lifecycle.py` huonya siku 180 kabla na hushindwa siku 60 kabla. Hilo linapotokea, sambaza
-   badala yake, badilisha chaguomsingi, `.env.example` faili `azure.yaml` na nyaraka kwa pamoja, kisha rudia
+   Usi **tambulisha** aina ya `gpt-4o`, `gpt-4.1`, au modeli nyingine yoyote iliyositishwa, na usitumie *GitHub Models*
+   (ilisimamishwa tarehe 30 Julai 2026) — modeli zote zinatolewa kupitia Microsoft Foundry. Modeli husitishwa kulingana na
+   [ratiba iliyochapishwa na Learn](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule):
+   kuanzia tarehe 10 Desemba 2026, `gpt-5-codex` itasitishwa tarehe 17 Machi 2027 na `gpt-5.1` tarehe 13 Julai 2027. Uendeshaji wa kila wiki wa
+   `check_model_lifecycle.py` hutoa onyo siku 180 mapema na hushindwa siku 60 kabla. Hilo linapotokea, sambaza
+   mbadala, badilisha chaguomsingi, `.env.example` faili, `azure.yaml` na nyaraka kwa pamoja, kisha rudia
    ukaguzi wa moja kwa moja wa masomo kabla ya kuunganisha mabadiliko.
-4. **Tumia kiolesura cha sasa cha SDK.** Mifano hutumia vifurushi vya vipengele vya Agent Framework vilivyobainishwa kwenye `requirements.txt`
-   pamoja na `FoundryChatClient` na **Responses API**. Usirudishe
-   `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` miundo ya zamani.
+4. **Tumia kiolesura cha sasa cha SDK.** Sampuli hulenga vifurushi vya vipengele vya Agent Framework vilivyowekwa katika `requirements.txt`
+   pamoja na `FoundryChatClient` na **Responses API**. Usirudishe tena
+   `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` mifumo ya zamani.
 5. **Tumia istilahi za sasa**: *Microsoft Foundry* (si “Azure AI Foundry”), *Microsoft Agent
    Framework*, *Hosted Agents*, *Capability Hosts*, *Microsoft Toolbox*, *MCP / Hosted MCP*, *A2A*,
-   *wakala mwenyeji kwenye klasta yako binafsi ya AKS (AKS yako mwenyewe, toleo la onyesho)*.
+   *wakala mwenyejiwa kwenye klasta yako mwenyewe ya AKS (BYO AKS, toleo la onyesho)*.
 
 ## Usanidi
 
@@ -63,22 +63,22 @@ az login                     # samples authenticate with your developer identity
 cp .env.example .env         # then fill in your Foundry project endpoint + model
 ```
 
-Mahitaji: **Python 3.12+**, na **Azure CLI**, pamoja na ufikiaji wa **mradi wa** Microsoft Foundry
-wenye modeli ya mfululizo wa GPT-5 iliyosambazwa. README ya kila somo inaorodhesha mahitaji yake na vigezo vya mazingira
-inavyohitaji (tazama `.env.example` ya kiwango cha somo, inapopatikana).
+Mahitaji: **Python 3.12+**, ya **Azure CLI**, na ufikiaji wa **Microsoft Foundry** mradi
+wenye modeli ya mfululizo wa GPT-5 iliyosambazwa. README ya kila somo huorodhesha mahitaji yake ya awali na vigeu vya mazingira
+inavyohitaji (tazama kiwango cha somo `.env.example` panapopatikana).
 
-## Kuendesha mifano
+## Kuendesha sampuli
 
-Mifano mingi ya somo la 2 huzindua **DevUI** ya ndani kwenye lango maalumu (kwa mfano 8090–8096); seva ya A2A
-ya somo la 7 husikiliza kwenye lango la 9000. Angalia docstring ya kila mfano/na README ili upate amri halisi
-pamoja na lango. Kwa kuwa mifano hupiga endpoints za Foundry za moja kwa moja, inahitaji `.env` halali na `az login`.
+Sampuli nyingi za somo la 2 huanzisha **DevUI** ya ndani kwenye mlango maalumu (kwa mfano 8090–8096); seva ya A2A ya
+somo la 7 husikiliza kwenye mlango wa 9000. Angalia docstring ya kila sampuli/README ili kupata amri na mlango halisi
+Kwa kuwa sampuli hupiga ncha za huduma za Foundry za moja kwa moja, zinahitaji `.env` halali na `az login`.
 
 ## Kuthibitisha mabadiliko
 
-Tumia [amri za uthibitishaji zilizo kwenye README](./README.md#validate-the-samples).
-Endesha kila seti ya majaribio ya mkataba wa Python kwenye mazingira yake `requirements.txt`.
+Tumia [amri za uthibitishaji zilizo katika README](./README.md#validate-the-samples).
+Endesha kila kundi la majaribio ya mkataba wa Python katika mazingira yake `requirements.txt`.
 
-- **Kizuizi tuli (lazima kipite kabla ya kuwasilisha commit):** kusanya kila mfano wa Python kwa bytecode.
+- **Kizuizi tuli (lazima kipite kabla ya kufanya commit):** kusanya byte-code ya kila sampuli.
   ```bash
   python -m py_compile $(git ls-files '*.py')
   ```
@@ -88,51 +88,51 @@ Endesha kila seti ya majaribio ya mkataba wa Python kwenye mazingira yake `requi
   ```
 - **Viungo vya Markdown:** CI hukagua Markdown yote ya chanzo kwa kutumia lychee. Kagua viungo vya ndani bila mtandao
   na viungo vya umma kwa kutumia `.github/lychee.toml`.
-- **Majaribio ya mkataba bila mtandao:** `tests/test_repository_contracts.py` hushindwa kujenga mradi ikiwa azd
-  `azure.yaml` inaelekeza kwenye mradi, sehemu ya kuingilia au Dockerfile ambayo haipo, inasoma kigezo ambacho README yoyote au
-  `.env.example` haijaandika, au ikiwa seti ya majaribio haipo kwenye jedwali la CI. Pia hukagua vyanzo kutafuta
-  modeli zilizostaafishwa, wateja wa zamani, endpoints za GitHub Models na vitambulishi au siri halisi. Ujumbe wake
-  hutaja faili na kanuni, kamwe thamani iliyolingana.
-- **Ufafanuzi wa azd na amri zilizoandikwa:** Kazi ya `manifests` CI husakinisha viendelezi vya azd vilivyoorodheshwa
-  kwenye `.github/azd-extensions.txt`, huendesha `azd ai agent doctor --local-only` kwenye kila `azure.yaml` inayopatikana
-  na huendesha `python .github/scripts/check_azd_docs.py`, ambayo hukagua mifano ya Markdown na
-  GitHub Actions `run:` ili kuzuia `azd` amri, amri ndogo na bendera ambazo hazipo kwenye
-  CLI iliyosakinishwa. Maombi ya kuvuta hutumia matoleo yaliyobainishwa ya azd na
-  viendelezi; ratiba ya kila wiki pia huendesha toleo jipya zaidi (`azd ext install
-  microsoft.foundry`), kwa hivyo mabadiliko ya chanzo huonekana hapo kabla hayajawafikia wanafunzi. Weka
-  `docs-check: skip` kwenye mstari kabla ya kizuizi cha msimbo ili kuondoa kwenye ukaguzi mfano wa makusudi wa amri iliyostaafishwa.
-  Ukiwa kwenye mashine yako, sakinisha viendelezi vilevile, kisha endesha hati kutoka kwenye mzizi wa hazina.
-- **Mzunguko wa maisha ya modeli:** kulingana na ratiba ya kila wiki na uendeshaji wa mikono (si kwenye maombi ya kuvuta, kwa sababu husoma
-  Microsoft Learn), `python .github/scripts/check_model_lifecycle.py` hupata kila jina la modeli linalotumika kwenye
-  vyanzo na kulilinganisha na ratiba ya Learn ya kustaafisha modeli. Huonya siku 180 kabla ya kustaafishwa na hushindwa
-  siku 60 kabla, au modeli inapokuwa imestaafishwa. Modeli ambazo kozi inakataza hupuuzwa.
-- **Jaribio la haraka:** `.github/workflows/smoke-test-hosted-agent.yml` linaweza kuita huduma iliyopo ya mwenyeji,
-  kidokezo chaguomsingi au usambazaji wa harness inayodhibitiwa (`workflow_dispatch` kwenye `main`, OIDC).
-  Ukaguzi wa PR hauhitaji vitambulisho vya Azure wala usambazaji. Somo la upangishaji wa AKS
-  (Somo la 8) hukaguliwa bila mtandao pekee: majaribio ya kitengo na `azd ai agent doctor --local-only`.
+- **Majaribio ya mkataba yasiyotumia mtandao:** `tests/test_repository_contracts.py` hushindwa kujenga mradi ikiwa azd
+  `azure.yaml` inaelekeza kwenye mradi, sehemu ya kuingilia au Dockerfile isiyopo, inasoma kigeu ambacho hakuna README au
+  `.env.example` inachokieleza, au ikiwa kundi la majaribio halipo kwenye matriki ya CI. Pia huchanganua vyanzo kutafuta
+  modeli zilizosimamishwa, wateja wa zamani, ncha za GitHub Models na vitambulishi au siri za moja kwa moja. Ujumbe wake
+  hutaja faili na kanuni, kamwe si thamani iliyolingana.
+- **Ufafanuzi wa azd na amri zilizoandikwa kwenye nyaraka:** Kazi ya `manifests` CI husakinisha viendelezi vya azd vilivyoorodheshwa
+  katika `.github/azd-extensions.txt`, huendesha `azd ai agent doctor --local-only` kwenye kila `azure.yaml` inayopatikana, na huendesha
+  , inayokagua mifano ya Markdown na `python .github/scripts/check_azd_docs.py`vizuizi vya GitHub Actions kwa
+  amri, amri ndogo na bendera ambazo hazipo kwenye `run:` CLI iliyosakinishwa. Maombi ya kuvuta hutumia matoleo yaliyofungwa ya azd na `azd` amri, amri ndogo na bendera ambazo hazipo kwenye CLI iliyosakinishwa
+  matoleo ya viendelezi; ratiba ya kila wiki pia huendesha toleo jipya zaidi
+  , ili mabadiliko ya upande wa juu yaonekane hapo kabla hayajawafikia wanafunzi. Weka (`azd ext install
+  microsoft.foundry`)kwenye mstari kabla ya kizuizi cha msimbo ili kutenga mfano wa makusudi wa amri iliyositishwa.
+  `docs-check: skip` Ukiwa ndani ya kompyuta yako, sakinisha viendelezi vilevile kisha endesha hati kutoka kwenye mzizi wa hazina.
+  Ukiwa ndani ya kompyuta yako, sakinisha viendelezi vilevile kisha endesha hati kutoka kwenye mzizi wa hazina.
+- **Mzunguko wa maisha wa modeli:** kwenye ratiba ya kila wiki na uendeshaji wa mikono (si kwenye maombi ya kuvuta, kwa sababu husoma
+  Microsoft Learn), `python .github/scripts/check_model_lifecycle.py` hupata kila jina la modeli linalotumika katika
+  vyanzo na kulinganisha na ratiba ya usitishaji ya Learn. Hutoa onyo siku 180 kabla ya kusitishwa na hushindwa
+  siku 60 kabla, au modeli inapokuwa tayari imesitishwa. Modeli ambazo kozi inakataza hazijumuishwi.
+- **Jaribio la haraka:** `.github/workflows/smoke-test-hosted-agent.yml` linaweza kutumia uwekaji uliopo wa mwenyejiwa,
+  kidokezo chaguomsingi au uwekaji wa harness inayosimamiwa (`workflow_dispatch` kwenye `main`, OIDC).
+  Ukaguzi wa PR hauhitaji vitambulisho vya Azure wala uwekaji. Somo la upangishaji wa AKS
+  (Somo la 8) hukaguliwa tu bila mtandao: majaribio ya kitengo na `azd ai agent doctor --local-only`.
 
-CI hugundua kiotomatiki `.py` faili na `azure.yaml` ufafanuzi, kwa hivyo mifano mipya hukaguliwa bila kuhariri
-mtiririko wa kazi. Seti mpya ya majaribio (kwenye `tests/` folda iliyo karibu na `requirements.txt`) inahitajika iwe na ingizo moja kwenye
-`python-samples` jedwali; jaribio la mkataba hushindwa hadi iongezwe. Usiwasilishe commit yenye msimbo unaoshindwa
+CI hutambua kiotomatiki `.py` faili na `azure.yaml` ufafanuzi, kwa hiyo sampuli mpya hujumuishwa bila kuhariri
+mtiririko wa kazi. Kundi jipya la majaribio (kwenye `tests/` folda iliyo kando ya `requirements.txt`) linahitaji ingizo moja katika
+`python-samples` matriki; jaribio la mkataba hushindwa hadi liongezwe. Usifanye commit ya msimbo unaoshindwa
 `py_compile`.
 
-## Kanuni za kuwasilisha commit
+## Mikataba ya commit
 
-- Andika commit zinazolenga jambo moja, zenye ujumbe wazi na wa kuelekeza hatua.
-- Jumuisha mstari wa sifa ya mwandishi mwenza kwenye commit zilizosaidiwa na wakala:
+- Andika commit zenye wigo mahususi na ujumbe ulio wazi unaoeleza kitendo.
+- Jumuisha mstari wa mwandishi mwenza kwenye commit zilizosaidiwa na wakala:
   ```
   Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
   ```
-- Usiwasilishe akiba zilizozalishwa, mazingira pepe au `.env` faili (zote zinazopuuzwa na git).
+- Usifanye commit ya akiba zilizozalishwa, mazingira pepe au `.env` faili (zote ambazo git hupuuza).
 
 ## Mahali pa kufanya mabadiliko mahususi
 
 | Mabadiliko | Mahali |
 |--------|----------|
-| Maelezo ya kozi / maandishi ya somo | `lesson-*/README.md` (chanzo pekee — kamwe usibadilishe `translations/`) |
+| Maelezo ya kozi / maandishi ya somo | `lesson-*/README.md` (chanzo pekee — usiwahi `translations/`) |
 | Msimbo unaoweza kuendeshwa | `lesson-*/**.py`, `setup_vector_store.py` |
-| Vitegemezi | `requirements.txt` faili (weka matoleo yakiwa yamebainishwa). Dependabot hufungua masasisho ya kila wiki yaliyowekwa pamoja; yaunganishe tu mtiririko wa kazi wa uthibitishaji wa kozi unapopita |
-| Nyaraka za vigezo vya mazingira | `.env.example`, za kiwango cha somo `.env.example` |
+| Vitegemezi | `requirements.txt` faili (weka matoleo yakiwa yamefungwa). Dependabot hufungua masasisho ya kila wiki yaliyowekwa katika makundi; yaunganishe tu pale mtiririko wa uthibitishaji wa kozi unapofaulu |
+| Nyaraka za vigeu vya mazingira | `.env.example`, kiwango cha somo `.env.example` |
 | CI / kizuizi tuli | `.github/workflows/` |
 | Ujuzi wa kozi kwa wasaidizi wa AI | `.github/skills/` |
 

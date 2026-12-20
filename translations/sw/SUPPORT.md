@@ -1,19 +1,19 @@
-# Msaada
+# Usaidizi
 
-## Jinsi ya kufungua matatizo na kupata msaada  
+## Jinsi ya kuripoti masuala na kupata msaada
 
-Mradi huu hutumia GitHub Issues kufuatilia hitilafu na maombi ya vipengele. Tafadhali tafuta yaliyopo kati ya
-masuala kabla ya kuwasilisha masuala mapya ili kuepuka marudio. Kwa masuala mapya, wasilisha hitilafu yako au
+Mradi huu hutumia GitHub Issues kufuatilia hitilafu na maombi ya vipengele. Tafadhali tafuta masuala yaliyopo
+kabla ya kuripoti masuala mapya ili kuepuka marudio. Kwa masuala mapya, ripoti hitilafu au
 ombi lako la kipengele kama Issue mpya.
 
-Kwa maswali ya kujifunza, tazama [Kupata Usaidizi](./README.md#getting-help).
-Unaporipoti hitilafu ya sampuli, jumuisha somo, amri, matoleo ya vifurushi na kufichwa kwa
+Kwa maswali ya kujifunza, angalia [Kupata Msaada](./README.md#getting-help).
+Unaporipoti kushindwa kwa sampuli, jumuisha somo, amri, matoleo ya vifurushi na sehemu zilizofichwa za
 ujumbe wa hitilafu. Usichapishe `.env` faili, tokeni au taarifa za uthibitishaji. Ripoti masuala ya usalama kwa kutumia
-hiyo [sera ya usalama](./SECURITY.md), wala si kwenye suala la umma.
+ile [sera ya usalama](./SECURITY.md), wala si suala la umma.
 
-## Sera ya Msaada ya Microsoft  
+## Sera ya Usaidizi ya Microsoft
 
-Usaidizi wa kozi hii ni mdogo kwa rasilimali zilizoorodheshwa hapo juu.
+Msaada wa kozi hii unapatikana tu kupitia rasilimali zilizoorodheshwa hapo juu.
 
 ---
 

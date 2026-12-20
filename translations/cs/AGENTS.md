@@ -31,23 +31,23 @@ Kořenová dokumentace: `README.md` (začněte zde), `MIGRATION-GUIDE.md` (podro
 
 ## Zlatá pravidla
 
-1. **Nikdy neukládejte tajné údaje do commitu.** Sledují se pouze `*.env.example` soubory; skutečné `.env` soubory jsou
-   ignorovány Gitem. Ve vzorcích ani dokumentaci natvrdo nezapisujte koncové body, klíče, tokeny ani připojovací řetězce.
-2. **Nesahejte na `translations/` ani `translated_images/`.** Tyto soubory se automaticky generují pomocí
-   překladové akce GitHub Action. Nikdy je neupravujte ručně; změny ve zdrojových souborech provádějte pouze v lekci na nejvyšší úrovni
-   lekce.
-3. **Žádné zastaralé modely.** Používejte **`gpt-5.1`** pro chat/eval a **`gpt-5-codex`** pro programování.
-   Ne **zavádějte** ani `gpt-4o`, `gpt-4.1`, ani žádný vyřazený model, a nepoužívejte *GitHub Models*
-   (vyřazené 30. července 2026) — všechny modely jsou dostupné prostřednictvím Microsoft Foundry. Modely se vyřazují podle
+1. **Nikdy necommitujte tajné údaje.** Pouze `*.env.example` soubory jsou sledovány; skutečné `.env` soubory jsou
+   ignorovány Gitem. Nikdy natvrdo nezapisujte koncové body, klíče, tokeny ani připojovací řetězce do ukázek nebo dokumentace.
+2. **Nesahejte na `translations/` ani `translated_images/`.** Tyto soubory se generují automaticky pomocí
+   GitHub Action pro překlady. Nikdy je neupravujte ručně; změny zdrojových souborů provádějte pouze v lekcích nejvyšší úrovně, a to v
+   souborech.
+3. **Žádné zastaralé modely.** Používejte **`gpt-5.1`** pro chat/vyhodnocování a **`gpt-5-codex`** pro programování.
+   Nesmíte **v žádném případě** zavádět `gpt-4o`, `gpt-4.1`, ani žádný vyřazený model, a nepoužívejte *GitHub Models*
+   (vyřazeno 30. července 2026) — všechny modely jsou poskytovány prostřednictvím Microsoft Foundry. Modely jsou vyřazovány podle
    [zveřejněného harmonogramu Learn](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule):
-   k 10. prosinci 2026, `gpt-5-codex` bude vyřazen 17. března 2027 a `gpt-5.1` 13. července 2027. Týdenní
-   `check_model_lifecycle.py` běh varuje 180 dní předem a selže 60 dní předem. Pokud k tomu dojde, nasaďte
-   náhradu a společně změňte výchozí nastavení, `.env.example` soubory, `azure.yaml` a dokumentaci; před sloučením znovu proveďte
-   živé kontroly lekcí.
-4. **Používejte aktuální rozhraní SDK.** Ukázky využívají balíčky komponent Agent Framework připnuté v `requirements.txt`
+   k 10. prosinci 2026, `gpt-5-codex` bude vyřazen 17. března 2027 a `gpt-5.1` bude vyřazen 13. července 2027. Týdenní
+   `check_model_lifecycle.py` běh varuje 180 dní předem a selže 60 dní předem. V takovém případě nasaďte
+   náhradu, změňte výchozí nastavení, `.env.example` soubory, `azure.yaml` a dokumentaci společně a zopakujte
+   živé kontroly lekcí před sloučením.
+4. **Používejte aktuální rozhraní SDK.** Ukázky cílí na balíčky komponent Agent Framework připnuté v `requirements.txt`
    s `FoundryChatClient` a **Responses API**. Nezavádějte znovu starší
-   `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` vzory.
-5. **Udržujte terminologii aktuální**: *Microsoft Foundry* (nikoli „Azure AI Foundry“), *Microsoft Agent
+   `AzureAIClient` / `AzureAIAgentClient` / `AzureOpenAIChatClient` postupy.
+5. **Používejte aktuální terminologii**: *Microsoft Foundry* (nikoli „Azure AI Foundry“), *Microsoft Agent
    Framework*, *Hosted Agents*, *Capability Hosts*, *Microsoft Toolbox*, *MCP / Hosted MCP*, *A2A*,
    *hostovaný agent ve vlastním clusteru AKS (BYO AKS, náhled)*.
 
@@ -75,45 +75,45 @@ a port. Protože příklady volají živé Foundry endpointy, vyžadují platný
 
 ## Validace změn
 
-Použijte [ověřovací příkazy v souboru README](./README.md#validate-the-samples).
-Spusťte každou sadu kontraktních testů Pythonu v prostředí určeném pro vlastní `requirements.txt`.
+Použijte [validační příkazy v souboru README](./README.md#validate-the-samples).
+Spusťte každou sadu kontraktních testů Pythonu v prostředí určeném pro její vlastní `requirements.txt`.
 
-- **Statická kontrola (musí projít před commitem):** provede byte-kompilaci každé ukázky.
+- **Statická kontrola (musí projít před commitem):** proveďte byte-kompilaci každého vzorku.
   ```bash
   python -m py_compile $(git ls-files '*.py')
   ```
-  Ve Windows PowerShellu:
+  V prostředí Windows PowerShell:
   ```powershell
   git ls-files '*.py' | ForEach-Object { python -m py_compile $_ }
   ```
-- **Odkazy Markdownu:** CI kontroluje všechny zdrojové soubory Markdown pomocí lychee. Místní kotvy kontrolujte offline
+- **Odkazy Markdown:** CI kontroluje všechny zdrojové soubory Markdown pomocí lychee. Místní kotvy kontrolujte offline
   a veřejné odkazy pomocí `.github/lychee.toml`.
-- **Offline testy kontraktů:** `tests/test_repository_contracts.py` selže sestavení, když azd
+- **Offline kontraktní testy:** `tests/test_repository_contracts.py` selžou při sestavení, když azd
   `azure.yaml` odkazuje na chybějící projekt, vstupní bod nebo Dockerfile, čte proměnnou, kterou žádný soubor README ani
-  `.env.example` nedokumentuje, nebo když v matici CI chybí testovací sada. Také prohledává zdrojové soubory kvůli
-  vyřazeným modelům, zastaralým klientům, koncovým bodům GitHub Models a aktivním identifikátorům či tajným údajům. Jeho
-  zprávy uvádějí název souboru a pravidlo, nikdy nalezenou hodnotu.
-- **Definice azd a zdokumentované příkazy:** úloha `manifests` rozšíření azd uvedená
-  v `.github/azd-extensions.txt`, spouští `azd ai agent doctor --local-only` při každém `azure.yaml` které
-  najde a spouští `python .github/scripts/check_azd_docs.py`, který kontroluje příklady Markdownu a také
-  bloky GitHub Actions `run:` a hledá v nich `azd` příkazy, dílčí příkazy a příznaky, které v nainstalovaném
-  CLI chybí. Pull requesty používají připnuté verze azd a
+  `.env.example` nedokumentuje, nebo když v matici CI chybí testovací sada. Také prohledávají zdrojové soubory a hledají
+  vyřazené modely, zastaralé klienty, koncové body GitHub Models a aktivní identifikátory či tajné údaje. Jejich
+  hlášení uvádějí soubor a pravidlo, nikdy nalezenou hodnotu.
+- **Definice azd a zdokumentované příkazy:** příslušná `manifests` úloha CI nainstaluje rozšíření azd uvedená
+  v `.github/azd-extensions.txt`, spustí `azd ai agent doctor --local-only` u každého `azure.yaml` který
+  najde, a spustí `python .github/scripts/check_azd_docs.py`, který kontroluje příklady Markdown a
+  GitHub Actions `run:` blokuje `azd` příkazy, podříkazy a příznaky, které chybí v nainstalovaném
+  CLI. Pull requesty používají připnuté verze azd a
   rozšíření; týdenní plán také spouští nejnovější vydání (`azd ext install
-  microsoft.foundry`), takže se tam změna v upstreamu projeví dříve, než se dostane k účastníkům kurzu. Umístěte
-  `docs-check: skip` na řádek před blokem kódu, chcete-li vyjmout z kontroly záměrný příklad vyřazeného příkazu.
-  Místně nainstalujte stejná rozšíření a pak spusťte skript z kořenového adresáře úložiště.
-- **Životní cyklus modelů:** podle týdenního plánu a při ručním spuštění (nikoli při pull requestech, protože čte
-  Microsoft Learn), `python .github/scripts/check_model_lifecycle.py` vyhledá všechny názvy modelů použité ve
-  zdrojových souborech a porovnává je s plánem vyřazování na Learn. Varuje 180 dní před vyřazením a selže
-  60 dní před vyřazením nebo jakmile je model vyřazen. Modely, které kurz zakazuje, se ignorují.
-- **Test smoke:** `.github/workflows/smoke-test-hosted-agent.yml` může vyvolat existující hostované,
-  výchozí zadání nebo nasazení spravovaného testovacího prostředí (`workflow_dispatch` v `main`, OIDC).
-  Pro kontroly pull requestů nejsou potřeba žádné přihlašovací údaje ani nasazení v Azure. Lekce o hostování v AKS
-  (Lekce 8) se pokrývá pouze offline: testy jednotek a `azd ai agent doctor --local-only`.
+  microsoft.foundry`), takže se tam změna upstreamu projeví dříve, než se dostane k účastníkům kurzu. Umístěte
+  `docs-check: skip` na řádek před blokem kódu, abyste vynechali záměrný příklad vyřazeného příkazu.
+  Lokálně nainstalujte stejná rozšíření a potom spusťte skript z kořene repozitáře.
+- **Životní cyklus modelu:** podle týdenního plánu a při ručním spuštění (ne při pull requestech, protože čte
+  Microsoft Learn), `python .github/scripts/check_model_lifecycle.py` vyhledá každý název modelu použitý ve
+  zdrojových souborech a porovná jej s plánem vyřazování na Learn. Upozorní 180 dní před vyřazením a selže
+  60 dní předem nebo jakmile je model vyřazen. Modely, které kurz zakazuje, se ignorují.
+- **Smoke test:** `.github/workflows/smoke-test-hosted-agent.yml` může vyvolat existující hostované
+  výchozí výzvy nebo spravované nasazení harness (`workflow_dispatch` na `main`, OIDC).
+  Pro kontroly pull requestů nejsou vyžadována žádná pověření Azure ani nasazení. Lekce o hostování AKS
+  (Lekce 8) je pokryta pouze offline: jednotkové testy a `azd ai agent doctor --local-only`.
 
-CI automaticky vyhledává `.py` soubory a `azure.yaml` definice, takže nové ukázky jsou zahrnuty, aniž by bylo nutné upravovat
-pracovní postup. Nová testovací sada (jedna `tests/` složka vedle jedné `requirements.txt`) potřebuje jednu položku v
-`python-samples` matici; kontraktní test selže, dokud nebude přidána. Necommitujte kód, který neprojde
+CI automaticky vyhledává `.py` soubory a `azure.yaml` definice, takže jsou nové ukázky pokryty bez úpravy
+workflow. Nová testovací sada (jedna `tests/` složka vedle `requirements.txt`) vyžaduje jednu položku v
+`python-samples` matici; test kontraktu selže, dokud nebude přidána. Necommitujte kód, který selže
 `py_compile`.
 
 ## Zásady commitů
@@ -129,11 +129,11 @@ pracovní postup. Nová testovací sada (jedna `tests/` složka vedle jedné `re
 
 | Změna | Umístění |
 |--------|----------|
-| Vyprávění kurzu / text lekce | `lesson-*/README.md` (pouze jako zdroj — nikdy `translations/`) |
+| Text kurzu / text lekce | `lesson-*/README.md` (pouze zdrojový kód – nikdy `translations/`) |
 | Spustitelný kód | `lesson-*/**.py`, `setup_vector_store.py` |
-| Závislosti | `requirements.txt` soubory (udržujte verze pevně připnuté). Dependabot otevírá seskupené týdenní aktualizace; slučujte je pouze tehdy, když projde validační workflow kurzu |
+| Závislosti | `requirements.txt` soubory (verze ponechávejte pevně připnuté). Dependabot otevírá seskupené týdenní aktualizace; slučujte je pouze tehdy, když validační workflow kurzu projde |
 | Dokumentace proměnných prostředí | `.env.example`, na úrovni lekce `.env.example` |
-| CI / statická kontrola | `.github/workflows/` |
+| CI / statická kontrolní brána | `.github/workflows/` |
 | Dovednosti kurzu pro asistenty AI | `.github/skills/` |
 
 ---

@@ -1,64 +1,64 @@
-# 14. lecke: Hosszú távú memória és újrafelhasználható készségek a Foundry-ügynökök számára (előzetes verzió)
+# 14. lecke: Hosszú távú memória és újrafelhasználható készségek a Foundry-ügynökökhöz (előzetes verzió)
 
-> **Állapot: előzetes verzió. A Learn ellenőrzése 2026. december 10-én történt.** A memóriatárolók, a memóriakereső eszköz, a Foundry
-> készségek és a Microsoft Copilot harness mind előzetes verziójú funkciók. A nevük, korlátaik és az elérhető régiók
+> **Állapot: előzetes verzió. A Learn ellenőrzésének dátuma: 2026. december 10..** A memóriatárak, a memóriakereső eszköz, a Foundry
+> készségek és a Microsoft Copilot-harness mind előzetes verziójú funkciók. Nevük, korlátaik és régióik
 > változhatnak. Tekintse meg a [Microsoft Azure előzetes verzióira vonatkozó kiegészítő használati feltételeket](https://azure.microsoft.com/support/legal/preview-supplemental-terms/).
 
-## A lecke végére megtanulja
+## Amit megtudhat
 
-- Hogyan **memóriatároló** őrzi meg a felhasználó adatait a beszélgetések között, és miben különbözik ez a
-  beszélgetési adatok tárolásától a(z) [5. leckében](../lesson-5-hosted-agents-production/README.md).
-- Hogyan korlátozható a memória felhasználónként, hogyan csatolható egy ügynökhöz a memóriakereső eszközzel, és hogyan törölhetők a
-  felhasználó memóriái.
-- Hogyan hozható létre egy **készség** (verziózott `SKILL.md` csomag), hogyan tehető közzé a 2. verzió, és hogyan csatolható egy rögzített
-  verzió egy ügynökhöz.
-- Miben különböznek a készségek az általad felügyelt eszközöktől és MCP-kiszolgálóktól a(z) [6. leckében](../lesson-6-toolbox/README.md).
+- Hogyan **memóriatár** őriz meg felhasználói tényeket a beszélgetések között, és ez miben különbözik a
+  beszélgetések tárolásától a [5. leckében](../lesson-5-hosted-agents-production/README.md).
+- Hogyan korlátozhatja a memóriát felhasználónként, csatolhatja egy ügynökhöz a memóriakereső eszközzel, és törölheti a
+  felhasználó memóriáit.
+- Hogyan hozhat létre egy **skillt** (verziózott `SKILL.md` csomagot), teheti közzé a 2. verziót, és csatolhat egy rögzített
+  verziót egy ügynökhöz.
+- Miben különböznek a skillek az Ön által a [6. leckében](../lesson-6-toolbox/README.md).
 
-## Előfeltételek
+## szabályozott eszközöktől és MCP-kiszolgálóktól
 
-| Szükséges | Részletek |
+| Előfeltétel | Részletek |
 |------|--------|
-| Foundry-projekt | Microsoft Foundry-projekt olyan régióban, amely támogatja a memóriát (és a Copilot harnesst a készség csatolásához). Ellenőrizze a Learn oldalain a(z) [Források](#sources). |
-| Szerepkör | Foundry User a projekten |
-| Csevegési modell | Egy `gpt-5.1` üzembe helyezés (`FOUNDRY_MODEL`) |
-| Beágyazási modell | Egy beágyazási üzembe helyezés ugyanabban a projektben (`MEMORY_EMBEDDING_MODEL`). A Learn példája ezt használja: `text-embedding-3-small`. A modell kiválasztása előtt ellenőrizze a modellkivezetési ütemtervet. |
-| Eszközök | Python 3.12+, bejelentkezett Azure CLI (`az login`), `azd` 1.40.2-es vagy újabb verzió, a(z) `azure.ai.skills` 1.0.1-es bővítménnyel |
-| Csomagok | `pip install -r requirements.txt` (használja `azure-ai-projects` 2.11.0) |
-| Költség | A beágyazási üzembe helyezés, a modellhívások és a memória kinyerése számlázott. Tartsa alacsonyan a kapacitást, és a végén törölje az erőforrásokat. |
+| Foundry-projekt | Microsoft Foundry-projekt a memóriát támogató régióban (és a Copilot-harness a skillcsatolási lépéshez). Ellenőrizze a Learn oldalain, hogy [Források](#sources). |
+| Szerepkör | Foundry User szerepkör a projekten |
+| Csevegési modell | Egy `gpt-5.1` telepítés (`FOUNDRY_MODEL`) |
+| Beágyazási modell | Beágyazási telepítés ugyanabban a projektben (`MEMORY_EMBEDDING_MODEL`). A Learn példája `text-embedding-3-small`. A választás előtt ellenőrizze a modellkivezetési ütemtervet. |
+| Eszközök | Python 3.12+, bejelentkezett Azure CLI (`az login`), `azd` 1.40.2-es vagy újabb verzió a `azure.ai.skills` 1.0.1-es bővítménnyel |
+| Csomagok | `pip install -r requirements.txt` (használja a `azure-ai-projects` 2.11.0) |
+| Költség | A beágyazási telepítés, a modellhívások és a memória kinyerése díjköteles. Tartsa alacsonyan a kapacitást, és a végén törölje az erőforrásokat. |
 
 ## 1. Alapfogalmak
 
 ### Memória és beszélgetési előzmények
 
-| | Beszélgetéstárolás (5. lecke) | Memóriatároló (ez a lecke, előzetes verzió) | Saját tárolású előzmények |
+| | Beszélgetések tárolása (5. lecke) | Memóriatár (ez a lecke, előzetes verzió) | Saját maga által tárolt előzmények |
 |---|---|---|---|
-| Tárolja | egy beszélgetés minden fordulóját | a felhasználóról leszűrt tényeket, összefoglalókat és megtanult utasításokat | amit Ön megtervez |
-| Élettartam | Egy beszélgetés | Beszélgetések között, egy `scope` | azonosítóhoz rendelve, amíg nem törli |
-| Kinyerés | Nincs (újrajátszás) | A csevegési modell automatikusan elvégzi, majd kereséshez beágyazás készül | Ön írja meg |
-| Szükséges | beszélgetésazonosító | csevegési modell, beágyazási modell, felhasználónkénti hatókör | adatbázis és visszakeresési kód |
-| Törlés | A beszélgetés törlése | `delete_scope` egy felhasználónál, vagy a tároló törlése | Az Ön kódja |
+| Tárolja | egy beszélgetés minden fordulóját | Tömörített felhasználói tényeket, összefoglalókat és megtanult utasításokat | Amit Ön megtervez |
+| Élettartam | Egy beszélgetés | Beszélgetéseken átívelően, egy `scope` | kulcs alapján, amíg nem törli |
+| Kinyerés | Nincs (visszajátszás) | Automatikusan végzi egy csevegési modell, majd beágyazás készül a kereséshez | Ön írja meg |
+| Szükséges | Egy beszélgetésazonosító | Csevegési modell, beágyazási modell, felhasználónkénti hatókör | Adatbázis és lekérési kód |
+| Törlés | A beszélgetés törlése | `delete_scope` egy felhasználó esetében, vagy a tár törlése | Az Ön kódja |
 
-A memóriát olyan tényekhez használja, amelyeket az ügynök *megtanult* egy személyről. A válogatott
-céges tudáshoz használja a Foundry IQ-t vagy az AI Search szolgáltatást, a felhasználó saját dokumentumainak kereséséhez pedig a fájlkeresést.
+A memóriát olyan tényekhez használja, amelyeket az ügynök *tanult meg* egy személyről. A válogatott tartalmakhoz használja a Foundry IQ-t vagy az AI Searchöt,
+a felhasználó saját dokumentumaihoz pedig a fájlkeresést.
 
-### Készségek, eszközök és MCP
+### Skillek, eszközök és MCP
 
-| | Eszköz vagy MCP-kiszolgáló ([6. lecke](../lesson-6-toolbox/README.md)) | Készség (ez a lecke, előzetes verzió) |
+| | Eszköz vagy MCP-kiszolgáló ([6. lecke](../lesson-6-toolbox/README.md)) | Skill (ez a lecke, előzetes verzió) |
 |---|---|---|
-| Mi ez? | Egy meghívható végpont, amely *elvégez* valamit | Egy mappa, benne egy `SKILL.md` fájllal, amely megmondja a modellnek, *hogyan* végezzen el valamit |
-| Verziókezelés | Az eszköztár verziói | Megváltoztathatatlan készségverziók és egy módosítható alapértelmezett verzió |
-| Kódot futtat | Igen, a kiszolgálón | Nem, ez utasításokat tartalmaz (és opcionális referenciafájlokat) |
+| Mi ez | Egy meghívható végpont, amely *elvégez* valamit | Egy mappa egy `SKILL.md` fájllal, amely megmondja a modellnek, *hogyan* végezzen el valamit |
+| Verziózás | Eszközkészlet-verziók | Változtathatatlan skillverziók és egy módosítható alapértelmezett verzió |
+| Futtat kódot | Igen, a kiszolgálón | Nem, ez utasítás (és opcionális referenc fájlok együttese) |
 
-A készség rögzíthető egy Microsoft Copilot harnesst használó promptügynökhöz (előzetes verzióban), csatolható egy
-eszköztárhoz, vagy letölthető egy ügynökprojektbe.
+A skill rögzíthető egy, a Microsoft Copilot-harnesst használó promptügynökön (előzetes verzió)állapotban, csatolható egy
+eszközkészlethez, vagy letölthető egy ügynökprojektbe.
 
 ## 2. Memória
 
-### A beágyazási üzembe helyezés létrehozása
+### A beágyazási telepítés létrehozása
 
-A memóriatárolóhoz beágyazási üzembe helyezés szükséges. Hozzon létre egyet a Foundry-fiókjában (az üzembe helyezések a fiókhoz tartoznak, nem
-az előfizetéshez). Ehhez a leckéhez elegendő az 1-es kapacitás. Ha a(z) `Standard` nem érhető el
-az Ön régiójában, használja a(z) `GlobalStandard`.
+A memóriatárhoz beágyazási telepítés szükséges. Hozzon létre egyet a Foundry-fiókjában; (a telepítések a fiókhoz tartoznak,
+nem az előfizetéshez). Ehhez a leckéhez elegendő az 1-es kapacitás. Ha `Standard` nem érhető el
+az Ön régiójában, használja a `GlobalStandard`.
 
 **PowerShellt**
 
@@ -69,7 +69,7 @@ az cognitiveservices account deployment create `
   --model-version 1 --model-format OpenAI --sku-name GlobalStandard --sku-capacity 1
 ```
 
-**basht**
+**bash-t**
 
 ```bash
 az cognitiveservices account deployment create \
@@ -78,7 +78,7 @@ az cognitiveservices account deployment create \
   --model-version 1 --model-format OpenAI --sku-name GlobalStandard --sku-capacity 1
 ```
 
-### Környezeti változók beállítása
+### A környezet beállítása
 
 Másolja ki `.env.example`, töltse ki, és exportálja. Példa egy munkamenethez:
 
@@ -102,24 +102,24 @@ export MEMORY_STORE_NAME="lesson14-memory"
 export MEMORY_AGENT_NAME="lesson14-memory-agent"
 ```
 
-### A tároló és az ügynök létrehozása, majd a bemutató futtatása
+### A tár és az ügynök létrehozása, majd a bemutató futtatása
 
 ```text
 python memory_agent.py setup
 python memory_agent.py demo
 ```
 
-`setup` létrehozza a memóriatárolót (`MemoryStoreDefaultDefinition` a csevegési és beágyazási modellekkel,
-engedélyezett felhasználói profillal és csevegési összefoglalóval,) valamint egy promptügynökkel, amelynek `MemorySearchPreviewTool`van. Az eszköz
-hatóköre `{{$userId}}`, amelyet a Foundry az Ön által minden híváskor elküldött `x-memory-user-id` fejlécből tölt ki.
+`setup` létrehozza a memóriatárat (`MemoryStoreDefaultDefinition` az Ön csevegési és beágyazási modelljeivel,
+engedélyezett felhasználói profillal és csevegési összefoglalóval,) valamint egy promptügynökkel, amelynek a `MemorySearchPreviewTool`beállítása. Az eszköz
+hatóköre `{{$userId}}`, amelyet a Foundry a `x-memory-user-id` minden híváskor elküldött fejlécből tölt ki.
 
 `demo` három beszélgetést futtat:
 
 1. Alice elmondja, hogy vegetáriánus, szereti a sötét pörkölésű kávét, és Pythonban dolgozik.
-2. A szkript vár **egyszer** (az alapértelmezett 70 másodpercet) mert a kinyerés aszinkron, és a rendszer késleltetve, összevonva végzi a műveleteket.
+2. A szkript vár **egyszer** (az alapértelmezett 70 másodpercet) az aszinkron kinyerés és a
    `update_delay`.
-3. Egy vadonatúj beszélgetésben Alice megkérdezi, mit rendeljen. Az ügynök felidézi a rá vonatkozó tényeket.
-4. Egy új beszélgetésben Bob ugyanezt kérdezi. Az ügynök semmit sem tud róla.
+3. Egy teljesen új beszélgetésben Alice azt kérdezi, mit rendeljen. Az ügynök felidézi a róla tárolt tényeket.
+4. Egy új beszélgetésben Bob teszi fel ugyanezt a kérdést. Az ügynök semmit sem tud róla.
 
 Megfigyelt kimenet (rövidítve):
 
@@ -144,28 +144,28 @@ Deleted all memories for alice
 0 memories for alice
 ```
 
-Az öt elem között szerepelt felhasználói profiladat, egy csevegési összefoglaló és két *eljárási* elem (megtanult
-utasítások). Az eljárási memória alapértelmezés szerint be van kapcsolva, ezért a beírt tényeken kívül más elemekre is számíthat.
+Az öt elem között felhasználói tények, egy beszélgetési összefoglaló és két *eljárási* elem volt (tanult
+utasításokból). Az eljárási memória alapértelmezés szerint be van kapcsolva, ezért a beírt tényeken felül másra is számíthat.
 
 ### Adatvédelem és biztonság
 
-- A memóriatárolók személyes adatokat tárolnak. Tájékoztassa a felhasználókat a tárolt adatokról, és biztosítson lehetőséget azok törlésére
-  (`delete_scope` felhasználónként; a tároló törlése visszafordíthatatlan).
-- Használja a(z) `user_profile_details` érzékeny adatok kizárására, és a(z) `default_ttl_seconds` (létrehozáskor beállított)
+- A memóriatárak személyes adatokat tárolnak. Tájékoztassa a felhasználókat arról, hogy mi marad meg, és biztosítson lehetőséget a törlésére
+  (`delete_scope` felhasználónként; a tár törlése nem vonható vissza).
+- Használja a `user_profile_details` lehetőséget az érzékeny adatok kizárására, és a `default_ttl_seconds` (létrehozáskor beállított)
   értéket az automatikus lejárathoz.
-- A memóriát promptinjektálással meg lehet mérgezni. Használja a Content Safety szolgáltatást, és végezzen ellenséges teszteket.
-- Korlátok: tárolónként 100 hatókör és hatókörönként 10 000 memória. VNet használatával nem támogatott.
+- A memóriát promptinjektálással meg lehet mérgezni. Használja a Content Safetyt, és végezzen ellenséges teszteket.
+- Korlátok: táranként 100 hatókör és hatókörönként 10 000 memória. VNet-környezetben nem támogatott.
 
-## 3. Készségek
+## 3. Skillek
 
-A mappában található két készségverzió: `skills/dev-onboarding/v1` és `v2`. A 2. verzió egy
-kötelező biztonsági képzési lépéssel egészül ki. Minden mappában van egy `SKILL.md` a következővel: `name` és `description` elöl
-található metaadat (mindkettő idézőjelek nélkül; a név kisbetűkből, számjegyekből és kötőjelekből áll, legfeljebb 64 karakter hosszú).
+A mappában lévő két skillverzió `skills/dev-onboarding/v1` és `v2`. A 2. verzió egy
+kötelező biztonsági képzési lépéssel bővül. Minden mappában van egy `SKILL.md` fájl, amely `name` és `description` előlapi
+metaadatokat (tartalmaz (mindkettő idézőjelek nélkül); a név kisbetűkből, számjegyekből és kötőjelekből állhat, legfeljebb 64 karakter hosszú lehet).
 
-### Az azd használatával
+### az azd használatával
 
-A parancscsoport neve `azd ai skill` (egyes számú). Az elöl található metaadat `name` értékének meg kell egyeznie a készség nevével,
-ezért a mappa olyan másolatát használja, amelynek `name` neve megegyezik a létrehozandó készség nevével.
+A parancscsoport neve `azd ai skill` (egyes számú). Az előlapi metaadatban szereplő `name` értéknek meg kell egyeznie a skill nevével,
+ezért a létrehozandó skill nevének megfelelő mappamásolatot `name` használja.
 
 **PowerShell**
 
@@ -191,13 +191,13 @@ azd ai skill download dev-onboarding --version 2 --output-dir ./downloaded --no-
 azd ai skill delete dev-onboarding --force --no-prompt
 ```
 
-`update` soha nem módosít meglévő verziót; létrehozza a következő verziót. `--set-default-version` beállítja az
-alapértelmezett verziót visszaállítás esetén.
+`update` soha nem módosít meglévő verziót; a következő verziót hozza létre. `--set-default-version` a
+alapértelmezett verziót módosítja visszaállításhoz.
 
 ### Az SDK használatával
 
-`manage_skill.py` használja a(z) `project.beta.skills`parancsot. A mappát tömöríti (úgy, hogy a(z) `SKILL.md` az archívum
-gyökérkönyvtárában legyen), ellenőrzi a nevet, majd feltölti.
+`manage_skill.py` a `project.beta.skills`parancsot használja. Tömöríti a mappát, (a `SKILL.md` fájllal az archívum
+gyökerében), ellenőrzi a nevet, majd feltölti.
 
 ```text
 python manage_skill.py create dev-onboarding skills/dev-onboarding/v1
@@ -214,23 +214,23 @@ default version is now 1
 dev-onboarding  default=1  latest=2
 ```
 
-A verzió feltöltése egyben alapértelmezetté is tette, ezért futtassa a(z) `default` parancsot, ha vissza szeretne állni egy korábbi verzióra.
+Egy verzió feltöltése egyben alapértelmezetté is tette azt, ezért a visszaállításhoz futtassa a `default` parancsot.
 
-### Csatolás ügynökhöz és kipróbálás
+### Csatolás egy ügynökhöz és kérdezés
 
-A csatoláshoz olyan régió és projekt szükséges, amely támogatja a Microsoft Copilot harnesst (előzetes verzióban). Rögzítsen egy
-verziót, hogy az ügynök ne váltson, amikor az alapértelmezett verzió megváltozik:
+A csatoláshoz olyan régióra és projektre van szükség, amely támogatja a Microsoft Copilot-harnesst (előzetes verzióban). Rögzítsen egy
+verziót, hogy az ügynök ne váltson át az alapértelmezett módosításakor:
 
 ```text
 python manage_skill.py attach dev-onboarding 2 --agent-name lesson14-skill-agent
 python manage_skill.py ask lesson14-skill-agent "I start on the team Monday. What should I do on day one?"
 ```
 
-A válasz követte a készség ellenőrzőlistáját, beleértve a 2. verzió biztonsági lépését is. A harness ügynökök
-csak a saját ügynökvégpontjukon keresztül érhetők el, és minden híváshoz beszélgetés szükséges; ezt a következő kezeli:
-`ask` .
+A válasz követte a skill ellenőrzőlistáját, beleértve a 2. verzió biztonsági lépését is. A harness-ügynökök
+csak a saját ügynökvégpontjukon keresztül érhetők el, és minden híváshoz beszélgetésre van szükségük, amit a
+`ask` kezel.
 
-## 4. Tisztítás
+## 4. Takarítás
 
 ```text
 python memory_agent.py forget alice
@@ -238,7 +238,7 @@ python memory_agent.py cleanup
 python manage_skill.py delete dev-onboarding
 ```
 
-Törölje a készségügynököt az agents API-val (`force`), majd törölje a beágyazási üzembe helyezést:
+Törölje a skillügynököt az agents API-val (`force`), majd törölje a beágyazási telepítést:
 
 **PowerShell**
 
@@ -258,43 +258,43 @@ az cognitiveservices account deployment delete \
 
 ## Hibaelhárítás
 
-| Jelenség | Javítás |
+| Tünet | Javítás |
 |---------|-----|
-| `SKU 'Standard' ... not supported in this region` | Használja a(z) `--sku-name GlobalStandard`. |
-| Alice második munkamenete nem idézi fel az adatokat | A kinyerés aszinkron. Várjon tovább, mint `MEMORY_UPDATE_DELAY`, vagy növelje a(z) `MEMORY_WAIT_SECONDS`. |
-| `azd ai skill` hitelesítési hibával meghiúsul | azd külön bejelentkezési állapotot használ: futtassa a(z) `azd auth login`parancsot. Az SDK-szkript a következőt használja: `az login`. |
-| `Managed harness agents can only be called through the agent endpoint route` | Használja a(z) `get_openai_client(agent_name=...)` értéket a(z) `manage_skill.py ask` helyett. |
-| `conversation parameter is required` | Először hozzon létre egy beszélgetést, és adja át az azonosítóját. |
-| A készség feltöltését elutasította a rendszer | Idézőjelek nélkül szerepeljen a(z) `name` és a(z) `description`, a név egyezzen meg a készség nevével, és legfeljebb 512 fájl legyen. |
+| `SKU 'Standard' ... not supported in this region` | Használja a `--sku-name GlobalStandard`. |
+| Alice második munkamenete nem idézi fel a korábbiakat | A kinyerés aszinkron. Várjon tovább, mint `MEMORY_UPDATE_DELAY`, vagy növelje a `MEMORY_WAIT_SECONDS`. |
+| `azd ai skill` hitelesítési hibával meghiúsul | azd saját bejelentkezést használ: futtassa a `azd auth login`parancsot. Az SDK-szkript a `az login`. |
+| `Managed harness agents can only be called through the agent endpoint route` | Használja a `get_openai_client(agent_name=...)` értéket `manage_skill.py ask` is. |
+| `conversation parameter is required` | Először hozzon létre egy beszélgetést, és adja meg annak azonosítóját. |
+| A skill feltöltését elutasította a rendszer | Idézőjelek nélkül szerepeljen `name` és `description`, a név egyezzen meg a skill nevével; legfeljebb 512 fájl lehet. |
 
-## Ellenőrzés
+## Ellenőrzések
 
-**Élőben ellenőrizve (2026. december 10., eldobható projekt, North Central US):** beágyazási üzembe helyezés létrehozása,
-memóriatároló és ügynök létrehozása; egy felhasználó beszélgetései közötti felidézés, valamint egy másik felhasználó elkülönítése;
-`search_memories`, `delete_scope`; tároló és ügynök törlése; SDK-s készség létrehozása, második verzió, listázás,
-verziók, alapértelmezett verzió váltása, csatolás Copilot harness ügynökhöz, egy `ask`, valamint a beágyazási
-üzembe helyezés törlése.
+**Élőben ellenőrizve (2026. december 10., ideiglenes projekt, Észak-Közép-USA):** a beágyazási telepítés,
+a memóriatár és az ügynök létrehozása; felidézés a beszélgetések között egy felhasználónál, valamint elkülönítés egy másik felhasználónál;
+`search_memories`, `delete_scope`, a tár és az ügynök törlése; SDK-val skill létrehozása, második verzió létrehozása, listázás,
+verziók, alapértelmezett verzió váltása, csatolás Copilot-harness-ügynökhöz, egy `ask`és törlés; a beágyazási
+telepítés törlése.
 
-**Élőben nem ellenőrizve:** a(z) `azd ai skill` parancsok (azd-hitelesítés nem működött a teszt
-környezetben, ezért csak offline, a CLI súgója alapján ellenőriztük őket), `azd ai skill download`, továbbá
-a készség eszköztárhoz csatolása.
+**Nem ellenőrizve élőben:** az `azd ai skill` parancsok (az azd-hitelesítés nem működött a tesztelési
+környezetben, ezért csak a CLI súgója alapján, offline ellenőriztük őket), `azd ai skill download`, valamint
+a skill eszközkészlethez csatolása.
 
-**Offline:** `tests/test_memory_and_skills.py` ellenőrzi a készség metaadatait és verzióit, a README
-parancsait és a segédprogram-mintákat hálózati kapcsolat nélkül.
+**Offline:** `tests/test_memory_and_skills.py` ellenőriztük a skill előlapi metaadatait és verzióit, a README
+parancsait és a mintasegédeket, hálózati kapcsolat nélkül.
 
 ## Források
 
 - [Memória a Foundry Agent Service-ben](https://learn.microsoft.com/azure/foundry/agents/concepts/what-is-memory)
 - [Memória létrehozása és használata](https://learn.microsoft.com/azure/foundry/agents/how-to/memory-usage)
-- [Készségek](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/skills)
-- [Eszközök és készségek használata a Copilot harness segítségével](https://learn.microsoft.com/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Skillek](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/skills)
+- [Eszközök és skillek használata a Copilot-harnessszel](https://learn.microsoft.com/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
 - [Modellkivezetési ütemterv](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)
-- [Agent Skills formátum](https://agentskills.io)
+- [Agent Skills-formátum](https://agentskills.io)
 
 ## Következő lépések
 
-Lépjen vissza ide: [5. lecke](../lesson-5-hosted-agents-production/README.md) a beszélgetések tárolásáról, vagy
-lépjen tovább ide: [6. lecke](../lesson-6-toolbox/README.md) az eszközök felügyeletéről és a készségek eszköztárhoz csatolásáról.
+Térjen vissza ide: [5. lecke](../lesson-5-hosted-agents-production/README.md) a beszélgetések tárolásáról szóló részért, vagy
+lépjen tovább a [6. leckére](../lesson-6-toolbox/README.md) az eszközök szabályozásához és a skillek eszközkészlethez csatolásához.
 
 ---
 

@@ -1,19 +1,19 @@
 ---
 name: dev-onboarding
 ---
-# Contoso fejlesztői beléptetése
+# Contoso fejlesztői betanítás
 
-Ezt a készséget akkor használd, ha egy új fejlesztő azt kérdezi, mit tegyen az első napjaiban vagy hetében.
+Akkor használd ezt a készséget, ha egy új fejlesztő azt kérdezi, mit tegyen az első napjaiban vagy hetében.
 
 ## Hogyan válaszolj
 
-Pontosan az alábbi ellenőrzőlistát add meg, ebben a sorrendben. Ne írj hozzá bevezetőt, záró megjegyzést vagy további lépéseket.
+Pontosan az alábbi ellenőrzőlistával válaszolj, ebben a sorrendben. Ne adj hozzá bevezetőt, záró megjegyzést vagy további lépéseket.
 
-Beléptetési ellenőrzőlista
-1. Kérd a laptopodat és a hozzáférést: nyiss egy DEV-ONBOARD jegyet (felelős: IT-szolgálat)
-2. Végezd el a SEC-101 biztonságos kódolási tanfolyamot (felelős: biztonsági csapat)
-3. Lépj be a #dev-welcome csatornába, és ismerkedj meg a mentoroddal (felelős: csapatvezető)
-4. Klónozd az indító adattárat, és futtasd a tesztjeit (felelős: te)
+Betanítási ellenőrzőlista
+1. Igényeld a laptopodat és a hozzáféréseket: nyiss egy DEV-ONBOARD jegyet (felelős: IT-szolgálat)
+2. Végezd el a biztonságos kódolásról szóló SEC-101 tanfolyamot (felelős: biztonsági csapat)
+3. Csatlakozz a #dev-welcome csatornához, és ismerkedj meg a mentoroddal (felelős: csapatvezető)
+4. Klónozd az indító adattárat, és futtasd le a tesztjeit (felelős: te)
 5. Olvasd el a CONTRIBUTING.md fájlt és az ágak elnevezésére vonatkozó szabályokat (felelős: te)
 6. Nyiss egy kisebb első pull requestet, és kérd meg a mentorodat, hogy nézze át (felelős: mentor)
 
@@ -21,9 +21,9 @@ Készség: dev-onboarding v2
 
 ## Szabályok
 
-- Minden lépés maradjon egy sorban, pontosan a fentiek szerint, a zárójelben megadott felelőssel együtt.
-- Az utolsó sort pontosan így írd ki: `Skill: dev-onboarding v2`, pontosan a megadott formában. Ebből tudja meg a csapat, hogy a készség melyik verziója válaszolt.
-- Ha a kérdés nem a beléptetésről szól, ne használd ezt a készséget.
+- Minden lépést egy sorban jeleníts meg, pontosan a fentiek szerint, a zárójelben lévő felelőssel együtt.
+- Az utolsó sort `Skill: dev-onboarding v2`, pontosan az itt leírtak szerint jelenítsd meg. Ebből tudja a csapat, hogy a készség melyik verziója válaszolt.
+- Ha a kérdés nem a betanításról szól, ne használd ezt a készséget.
 
 ---
 

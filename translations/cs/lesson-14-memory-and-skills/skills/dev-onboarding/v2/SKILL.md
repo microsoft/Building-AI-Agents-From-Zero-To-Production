@@ -1,21 +1,24 @@
 ---
 name: dev-onboarding
+description: Poskytuje novým vývojářům ve společnosti Contoso kontrolní seznam pro
+  první týden v pevném formátu. Použijte, když se někdo ptá, co má dělat první den
+  nebo první týden, jak získat přístup nebo jak se připravit na svůj první pull request.
 ---
-# Začlenění vývojáře Contoso
+# Zaškolení vývojáře Contoso
 
 Tuto dovednost použijte, když se nový vývojář ptá, co má dělat během prvních dnů nebo prvního týdne.
 
-## Jak odpovědět
+## Jak odpovídat
 
 Odpovězte přesně níže uvedeným kontrolním seznamem v tomto pořadí. Nepřidávejte úvod, závěrečnou poznámku ani další kroky.
 
-Kontrolní seznam pro začlenění
-1. Požádejte o notebook a přístup: založte požadavek DEV-ONBOARD (odpovědná osoba: IT service desk)
-2. Absolvujte kurz bezpečného programování SEC-101 (odpovědná osoba: bezpečnostní tým)
-3. Připojte se ke kanálu #dev-welcome a seznamte se se svým mentorem (odpovědná osoba: vedoucí týmu)
-4. Naklonujte výchozí repozitář a spusťte jeho testy (odpovědná osoba: vy)
-5. Přečtěte si CONTRIBUTING.md a pravidla pro pojmenovávání větví (odpovědná osoba: vy)
-6. Otevřete svůj první menší pull request a požádejte svého mentora o kontrolu (odpovědná osoba: mentor)
+Kontrolní seznam pro zaškolení
+1. Požádejte o notebook a přístup: založte požadavek DEV-ONBOARD (odpovídá: IT service desk)
+2. Absolvujte kurz bezpečného programování SEC-101 (odpovídá: bezpečnostní tým)
+3. Připojte se ke kanálu #dev-welcome a seznamte se se svým parťákem (odpovídá: vedoucí týmu)
+4. Naklonujte úvodní repozitář a spusťte jeho testy (odpovídáte: vy)
+5. Přečtěte si CONTRIBUTING.md a pravidla pojmenovávání větví (odpovídáte: vy)
+6. Otevřete první menší pull request a požádejte svého parťáka o kontrolu (odpovídá: parťák)
 
 Dovednost: dev-onboarding v2
 
@@ -23,7 +26,7 @@ Dovednost: dev-onboarding v2
 
 - Každý krok ponechte na jednom řádku přesně tak, jak je uveden výše, včetně odpovědné osoby v závorkách.
 - Vytiskněte poslední řádek, `Skill: dev-onboarding v2`, přesně tak, jak je napsán. Týmu sděluje, která verze této dovednosti odpověděla.
-- Pokud se otázka netýká začlenění, tuto dovednost nepoužívejte.
+- Pokud se otázka netýká zaškolení, tuto dovednost nepoužívejte.
 
 ---
 

@@ -1,39 +1,39 @@
 # Somo la 12: Fuatilia mawakala katika mazingira ya uzalishaji (ufuatiliaji, KQL, tathmini endelevu)
 
-> **Hali:** ilikaguliwa tarehe 10 Desemba 2026. Ufuatiliaji wa upande wa seva unapatikana kwa ujumla; ufuatiliaji wa upande wa mteja
+> **Hali:** ilikaguliwa tarehe 10 Desemba 2026. Ufuatiliaji wa upande wa seva unapatikana kwa jumla; ufuatiliaji wa upande wa mteja
 > ufuatiliaji, tathmini endelevu na Arifa za Tathmini ziko katika **(hakikisho)**. Hatua zilizotekelezwa
-> kwenye mradi halisi wa Microsoft Foundry zimeorodheshwa katika **Kilichothibitishwa**.
+> kwenye mradi halisi wa Microsoft Foundry zimeorodheshwa katika **Yaliyothibitishwa**.
 
-[Somo la 3](../lesson-3-agent-evals/README.md) lilikufundisha kutathmini wakala kabla ya kuzindua na
-likatambulisha uangalizi. Somo hili linahusu **baada ya kuzindua**: unagundua kile ambacho watumiaji halisi
-wanapitia, kasi yake na gharama yake, na kama ubora unashuka, bila kusoma kumbukumbu kwa mkono.
+[Somo la 3](../lesson-3-agent-evals/README.md) lilikuonyesha jinsi ya kutathmini wakala kabla ya kuzinduliwa na
+lilianzisha uwezo wa kuchunguza. Somo hili linahusu **baada ya kuzinduliwa**: unagundua kile ambacho watumiaji halisi
+wanakipitia, kasi yake na gharama yake, na kama ubora unazorota, bila kusoma kumbukumbu kwa mkono.
 
 ## Utajifunza nini
 
-- Unganisha rasilimali ya **Application Insights** inayotumia workspace kwenye mradi wa Foundry ili kila utekelezaji wa wakala utoe ufuatiliaji.
-- Ongeza **ufuatiliaji wa upande wa mteja** (hakikisho) ili msimbo wako na utekelezaji wa wakala vitumie kitambulisho kimoja cha ufuatiliaji.
-- Uliza telemetry kwa kutumia **KQL**: utekelezaji wa hivi majuzi, asilimia za muda wa kusubiri, kiwango cha hitilafu, matumizi ya tokeni na gharama.
-- Ambatisha **kanuni ya tathmini endelevu** (hakikisho) ili sampuli ya majibu ya moja kwa moja ipimwe kiotomatiki, kisha soma alama hizo.
-- Fahamu kinachofanywa na `azd ai agent monitor` na (mawakala wanaopangishwa pekee) na mahali ambapo arifa zinafaa.
+- Unganisha rasilimali ya **Application Insights** inayotumia nafasi ya kazi kwenye mradi wa Foundry ili kila uendeshaji wa wakala utoe ufuatiliaji.
+- Ongeza **ufuatiliaji wa upande wa mteja** (katika hakikisho) ili msimbo wako na uendeshaji wa wakala vitumie kitambulisho kimoja cha ufuatiliaji.
+- Ulizia telemetry kwa kutumia **KQL**: uendeshaji wa hivi karibuni, asilimia za muda wa kusubiri, kiwango cha hitilafu, matumizi ya tokeni na gharama.
+- Ambatisha **kanuni ya tathmini endelevu** (katika hakikisho) ili sampuli ya majibu ya moja kwa moja ipimwe kiotomatiki, kisha usome alama hizo.
+- Jua ni nini `azd ai agent monitor` hufanya (kwa mawakala wanaopangishwa pekee) na mahali ambapo arifa zinafaa.
 
 ## Mahitaji ya awali
 
-- Masomo ya 1–3 yamekamilika; mradi wa Microsoft Foundry wenye `gpt-5.1` deployment; `az login` imekamilika.
+- Masomo ya 1–3 yamekamilika; mradi wa Microsoft Foundry wenye `gpt-5.1` usambazaji; `az login` umekamilika.
 - Python 3.12+ na `pip install -r requirements.txt` kwenye mzizi wa hazina, pamoja na
   `pip install -r lesson-12-production-monitoring/requirements.txt`.
-- Ruhusa za kuunda rasilimali ya Application Insights na workspace ya Log Analytics, **Log Analytics Reader**
+- Ruhusa za kuunda rasilimali ya Application Insights na nafasi ya kazi ya Log Analytics, **Log Analytics Reader**
   kwenye rasilimali hizo ili kutekeleza maswali, na **Foundry User** kwa utambulisho unaosimamiwa wa mradi (unaohitajika na kanuni za tathmini).
-- `cp lesson-12-production-monitoring/.env.example lesson-12-production-monitoring/.env` na ujaze nafasi za kuweka thamani.
+- `cp lesson-12-production-monitoring/.env.example lesson-12-production-monitoring/.env` na ujaze nafasi zilizoachwa wazi.
 
 ## 1. Unganisha Application Insights na mradi
 
-Unda workspace ya Log Analytics na rasilimali ya Application Insights inayotumia workspace, kisha uiunganishe:
-kwenye tovuti ya Foundry, chagua **Operate > Admin** (au **Build > Agents > Traces**) kisha **Connect** rasilimali ya
-Application Insights. Ufuatiliaji wa upande wa seva kwa mawakala wa prompt na mawakala wanaopangishwa utapita kiotomatiki;
+Unda nafasi ya kazi ya Log Analytics na rasilimali ya Application Insights inayotumia nafasi ya kazi, kisha ziunganishe:
+kwenye lango la Foundry chagua **Uendeshaji > Usimamizi** (au **Jenga > Mawakala > Ufuatiliaji**) na **Unganisha** rasilimali ya
+Application Insights. Kisha ufuatiliaji wa upande wa seva wa vidokezo na mawakala wanaopangishwa hutiririka kiotomatiki;
 huhitaji kuongeza msimbo.
 
-Tovuti hufanya hivi kwa kubofya mara moja. Ili kuandika hati ya kufanya hivyo, unda rasilimali kwa kutumia `az`, kisha ongeza
-muunganisho wa mradi wenye kategoria `AppInsights` (muunganisho huo ni mtoto wa mradi katika ARM):
+Lango hufanya hivi kwa kubofya mara moja. Ili kuandika hati ya kuendesha mchakato huo, unda rasilimali kwa kutumia `az`, kisha ongeza kwenye mradi
+muunganisho wa aina ya `AppInsights` (muunganisho ni sehemu ndogo ya mradi katika ARM):
 
 ```powershell
 az monitor log-analytics workspace create -g <rg> -n <workspace>
@@ -48,8 +48,8 @@ az monitor app-insights component show -g <rg> -a <app-insights> --query connect
 ```
 
 Weka mfuatano wa muunganisho katika `.env` kama `APPLICATIONINSIGHTS_CONNECTION_STRING` na kitambulisho cha ARM cha kipengele kama
-`APPINSIGHTS_RESOURCE_ID`. Kuunda rasilimali ya App Insights pia huunda kanuni ya arifa ya *Failure Anomalies* smart-detector
-katika kikundi chako cha rasilimali; ikumbuke katika [Usafishaji](#clean-up).
+`APPINSIGHTS_RESOURCE_ID`. Kuunda rasilimali ya App Insights pia huunda *Hitilafu zisizo za kawaida* kiigunduzi mahiri
+cha arifa katika kikundi chako cha rasilimali; ikumbuke katika [Kusafisha](#clean-up).
 
 ## 2. Unda wakala na utoe ufuatiliaji
 
@@ -63,18 +63,18 @@ python lesson-12-production-monitoring/demo_agent.py create
 python lesson-12-production-monitoring/enable_tracing.py
 ```
 
-`enable_tracing.py` (ufuatiliaji wa upande wa mteja, **hakikisho**) husanidi kisafirishaji cha Azure Monitor, huuliza maswali matatu
-kupitia endpoint ya Responses ya mradi na kuchapisha **Kitambulisho cha Ufuatiliaji**. Maombi lazima yapitie
-endpoint ya mradi yenye `agent_reference`, la sivyo tathmini endelevu haziwezi kuyaona.
-Prompts na majibu **hayarekodiwi** isipokuwa upitishe `--record-content`; tumia hilo katika uendelezaji pekee.
-`--entra-auth` husafirisha kwa kutumia utambulisho wako wa Entra badala ya ufunguo wa mfuatano wa muunganisho (haikuthibitishwa kwenye mfumo halisi).
+`enable_tracing.py` (ufuatiliaji wa upande wa mteja, **katika hakikisho**) husanidi kisafirishaji cha Azure Monitor, huuliza maswali matatu
+kupitia kiisho cha Responses cha mradi na kuchapisha **Kitambulisho cha ufuatiliaji**. Maombi lazima yapitie
+kiisho cha mradi chenye `agent_reference`, la sivyo tathmini endelevu haiwezi kuyaona.
+Maagizo na majibu **hayarekodiwi** isipokuwa upitishe `--record-content`; tumia hilo katika uendelezaji pekee.
+`--entra-auth` husafirisha kwa kutumia utambulisho wako wa Entra badala ya ufunguo wa mfuatano wa muunganisho (haikuthibitishwa katika mazingira halisi).
 
-Telemetry inaweza kuchukua dakika chache kuonekana katika Application Insights. Subiri mara moja, kisha ulize. Mara tu baada ya
-kuunganisha Application Insights, huduma inaweza kuchukua dakika kadhaa kuanza kuelekeza spans za upande wa seva humo:
-katika ukaguzi wa mfumo halisi, utekelezaji wa kwanza tatu uliotumwa mara tu baada ya kuunganisha ulitoa spans za upande wa mteja pekee, na
-utekelezaji uliotumwa baadaye ulitoa zote mbili. Ikiwa spans za upande wa seva hazipo, tuma maswali zaidi baada ya kusubiri kwa muda mfupi.
+Telemetry huchukua dakika chache kuonekana katika Application Insights. Subiri mara moja, kisha ulizie. Mara tu baada ya
+kuunganisha Application Insights, huduma inaweza kuchukua dakika kadhaa kuanza kuelekeza vipande vya ufuatiliaji vya upande wa seva huko:
+katika ukaguzi wa moja kwa moja, uendeshaji wa kwanza tatu uliotumwa mara tu baada ya kuunganisha ulizalisha vipande vya upande wa mteja pekee, na
+uendeshaji uliotumwa baadaye ulizalisha vyote viwili. Ikiwa vipande vya upande wa seva havipo, tuma maswali zaidi baada ya kusubiri kwa muda mfupi.
 
-## 3. Uliza telemetry kwa kutumia KQL
+## 3. Ulizia telemetry kwa kutumia KQL
 
 ```powershell
 python lesson-12-production-monitoring/query_traces.py runs --limit 10
@@ -94,29 +94,29 @@ python lesson-12-production-monitoring/query_traces.py tokens --hours 168 --inpu
 python lesson-12-production-monitoring/query_traces.py volume --hours 168
 ```
 
-Bei zilizo hapo juu ni za mfano; tumia takwimu za sasa kutoka kwenye ukurasa wa bei wa Foundry.
-Spans za wakala huingia kwenye jedwali la `dependencies` . Sehemu zinazotumiwa na maswali, zote zilionekana katika utekelezaji halisi:
+Bei zilizo hapo juu ni mifano tu; tumia bei za sasa kutoka kwenye ukurasa wa bei wa Foundry.
+Vipande vya ufuatiliaji wa wakala huhifadhiwa katika jedwali la `dependencies` . Sehemu zinazotumiwa na maswali, zote zilionekana katika uendeshaji halisi:
 
 | Sehemu katika `customDimensions` | Maana |
 |---|---|
 | `gen_ai.operation.name` | `invoke_agent`, `chat`, `execute_tool`, `create_conversation` |
-| `gen_ai.agent.name`, `gen_ai.agent.version` | Ni wakala gani na toleo gani lililotoa span |
-| `gen_ai.request.model`, `gen_ai.response.model` | Modeli iliyoombwa na modeli iliyojibu (jibu lina kiambishi tamati cha tarehe) |
-| `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` | Tokeni kwa kila mwito wa modeli, kwenye `chat` spans |
+| `gen_ai.agent.name`, `gen_ai.agent.version` | Ni wakala gani na toleo gani lililozalisha kipande cha ufuatiliaji |
+| `gen_ai.request.model`, `gen_ai.response.model` | Muundo ulioombwa na muundo uliojibu (jibu lina kiambishi tamati cha tarehe) |
+| `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` | Tokeni kwa kila mwito wa modeli, kwenye `chat` vipande vya ufuatiliaji |
 | `gen_ai.conversation.id`, `gen_ai.response.id` | Unganisha ufuatiliaji na mazungumzo au jibu |
 
 Mambo mawili yanayowashangaza watu:
 
-- **Kila utekelezaji huonekana mara mbili.** Huduma hutoa `invoke_agent <name>:<version>` na, kwa ufuatiliaji wa upande wa mteja,
-  mchakato wako hutoa `invoke_agent <name>`. Span ya huduma ina `gen_ai.agent.version`; maswali ya utekelezaji, ujazo na
-  hitilafu huhifadhi hiyo moja tu ili kila utekelezaji uhesabiwe mara moja.
-- **Majina ya modeli yana kiambishi tamati cha tarehe** (kwa mfano `gpt-5.1-2025-11-13`), kwa hiyo yapange kwa modeli, si kwa jina la deployment.
+- **Kila uendeshaji huonekana mara mbili.** Huduma hutoa `invoke_agent <name>:<version>` na, ukiwa na ufuatiliaji wa upande wa mteja,
+  mchakato wako hutoa `invoke_agent <name>`. Kipande cha huduma kina `gen_ai.agent.version`; maswali ya uendeshaji, ujazo na
+  hitilafu hutumia hicho pekee ili kila uendeshaji uhesabiwe mara moja.
+- **Majina ya modeli yana kiambishi tamati cha tarehe** (kwa mfano `gpt-5.1-2025-11-13`), kwa hiyo panga kulingana na modeli, si jina la usambazaji.
 
-Kilichoonekana kwenye utekelezaji halisi (maswali 3): `chat` p50 takriban sekunde 1.7, huduma `invoke_agent` p50 takriban sekunde 2.5, na
-tokeni 266 za ingizo pamoja na tokeni 505 za toleo. Swali la hitilafu halikurejesha safu kwa sababu hakuna kilichoshindwa. Maswali ya hitilafu za
-mwito wa zana (`execute_tool`) yameandikwa kwa njia hiyo hiyo lakini **hayakuthibitishwa kwenye mfumo halisi**: wakala wa onyesho hana zana.
+Kilichoonekana kwenye uendeshaji halisi (maswali 3): `chat` p50 takriban sekunde 1.7, huduma `invoke_agent` p50 takriban sekunde 2.5, na
+tokeni 266 za ingizo pamoja na tokeni 505 za matokeo. Swali la hitilafu halikurudisha safu kwa sababu hakuna kilichoshindwa. Maswali ya hitilafu za
+mwito wa zana (`execute_tool`) huandikwa vivyo hivyo lakini **hayakuthibitishwa katika mazingira halisi**: wakala wa onyesho hana zana.
 
-## 4. Pima trafiki ya moja kwa moja kwa kutumia tathmini endelevu (hakikisho)
+## 4. Pima trafiki ya moja kwa moja kwa tathmini endelevu (katika hakikisho)
 
 ```powershell
 python lesson-12-production-monitoring/create_evaluation_rule.py evaluators
@@ -138,22 +138,22 @@ python lesson-12-production-monitoring/create_evaluation_rule.py pause continuou
 python lesson-12-production-monitoring/create_evaluation_rule.py resume continuous
 ```
 
-Kanuni hiyo huanzishwa kwa `responseCompleted`, huchukua sampuli ya asilimia fulani ya majibu (`--sampling-rate`) na kuweka kikomo cha gharama kwa kutumia
-`--max-hourly-runs` (chaguomsingi ya huduma ni utekelezaji 100 kwa saa). Kila jibu lililochukuliwa kama sampuli huwa utekelezaji mmoja wa tathmini
-unaopimwa na watathmini (chaguomsingi: umuhimu, kufuata jukumu, vurugu). Tumia kiwango cha chini cha uchukuaji sampuli katika
-trafiki. Aina ya `scheduled` variant (`--interval-hours`, `--max-traces`) hupima ufuatiliaji wa hivi majuzi kwa ratiba; ni
-**hakikisho** na **haikuthibitishwa kwenye mfumo halisi**.
+Kanuni huendeshwa kwenye `responseCompleted`, huchukua sampuli ya asilimia fulani ya majibu (`--sampling-rate`) na kuweka kikomo cha gharama kwa kutumia
+`--max-hourly-runs` (chaguo-msingi la huduma ni uendeshaji 100 kwa saa). Kila jibu lililochukuliwa kama sampuli huwa
+uendeshaji mmoja wa tathmini unaopimwa na watathmini (chaguo-msingi: umuhimu, kufuata kazi, vurugu). Tumia kiwango cha chini cha sampuli katika
+trafiki. Tofauti ya `scheduled` wakala (`--interval-hours`, `--max-traces`) hupima ufuatiliaji wa hivi karibuni kwa ratiba; iko katika
+**hakikisho** na **haikuthibitishwa katika mazingira halisi**.
 
-Matokeo halisi: majibu matatu yalizalisha utekelezaji tatu uliokamilika. Ombi lisilohusiana na mada ambalo wakala alilikataa kwa usahihi
-lilipata alama ya 1.0 ya umuhimu na halikufikia kiwango hicho. Hilo linakukumbusha kusoma hitilafu kabla ya
+Matokeo ya moja kwa moja: majibu matatu yalizalisha uendeshaji tatu uliokamilika. Ombi lisilohusiana na mada ambalo wakala alilikataa kwa usahihi
+lilipata alama 1.0 ya umuhimu na halikufikia kizingiti hicho. Hilo linatukumbusha kusoma makosa kabla ya
 kuchukua hatua: kukataa kunaweza kuwa tabia sahihi.
 
-**API gani??** Kozi hii hutumia `openai_client.evals.create` pamoja na `project_client.evaluation_rules.create_or_update`
-kwa sababu hiyo ndiyo inayofafanuliwa kwa sasa kwenye ukurasa wa Learn kuhusu tathmini endelevu. SDK ya OpenAI huchapisha ujumbe
-`DeprecationWarning` unaosema kuwa Evals API imepitwa na wakati, na Learn haitaji API mbadala. Kagua ukurasa tena
-kabla ya kutegemea hili; somo hili halikisia mbadala.
+**API gani?** Kozi hii hutumia `openai_client.evals.create` pamoja na `project_client.evaluation_rules.create_or_update`
+kwa sababu hayo ndiyo yaliyoandikwa kwenye ukurasa wa Learn kuhusu tathmini endelevu kwa sasa. SDK ya OpenAI huchapisha
+`DeprecationWarning` kwamba Evals API imepitwa na wakati, na Learn haitaji hilo. Kagua ukurasa tena
+kabla ya kutumia hili; somo hili halibashiri mbadala.
 
-## 5. Tazama kumbukumbu za moja kwa moja kwa kutumia `azd ai agent monitor`
+## 5. Tazama kumbukumbu za moja kwa moja ukitumia `azd ai agent monitor`
 
 Kwa **wakala** anayepangishwa (Masomo ya 4, 5 na 8) unaweza kutiririsha kumbukumbu za kontena:
 
@@ -167,32 +167,32 @@ azd ai agent monitor --follow --tail 100 --type console
 azd ai agent monitor --session-id <session-id> --utc --raw
 ```
 
-Haifanyi kazi kwa wakala wa prompt katika somo hili. Bendera zilikaguliwa dhidi ya `azd ai agent monitor
---help` (azd agents 1.3.1) lakini amri hiyo **haikuthibitishwa kwenye mfumo halisi**.
+Hili halifanyi kazi kwa wakala wa maagizo katika somo hili. Bendera zilikaguliwa dhidi ya `azd ai agent monitor
+--help` (azd agents 1.3.1) lakini amri **haikuthibitishwa katika mazingira halisi**.
 
 ## 6. Arifa na dashibodi (hatua inayofuata)
 
-Haikuthibitishwa kwenye mfumo halisi, isipokuwa kuwa kuunda Application Insights pia huunda kanuni ya arifa ya *Failure Anomalies* .
-Kichupo cha Foundry cha **Build > Agents > Monitor** huonyesha tathmini zinazojirudia, majaribio ya timu nyekundu yaliyopangwa (hakikisho)
-na Arifa za Tathmini (hakikisho). Kanuni za arifa za Azure Monitor zinazotumia KQL yako mwenyewe (kwa mfano, kiwango cha hitilafu kilicho juu ya
-kizingiti) ndizo hatua inayofuata; ziunde kutokana na maswali yaliyo katika `kql_queries.py`.
+Haikuthibitishwa katika mazingira halisi, isipokuwa kwamba kuunda Application Insights pia huunda *arifa ya Hitilafu zisizo za kawaida* .
+Kichupo cha Foundry cha **Jenga > Mawakala > Fuatilia** huonyesha tathmini zinazojirudia, majaribio ya usalama yanayopangwa (katika hakikisho)
+na Arifa za Tathmini (katika hakikisho). Kanuni za arifa za Azure Monitor zinazotumia KQL yako mwenyewe (kwa mfano kiwango cha hitilafu kilicho juu ya
+kizingiti) ndizo hatua inayofuata; zitengeneze kutokana na maswali katika `kql_queries.py`.
 
-## Kilichothibitishwa
+## Yaliyothibitishwa
 
 Ilithibitishwa tarehe 10 Desemba 2026 kwa azd agents 1.3.1, azure-ai-projects 2.11.0,
 azure-monitor-opentelemetry 1.8.12, azure-monitor-query 2.0.0 na openai 3.63.0, dhidi ya mradi halisi:
 kuunda rasilimali, muunganisho wa mradi, `demo_agent.py create`, `enable_tracing.py`,
 `query_traces.py` (`runs`, `volume` na `errors` kwa kichujio cha mwisho kwenye `gen_ai.agent.version`, vilikaguliwa
-dhidi ya hesabu ghafi ya aina zote mbili za span; `trace`, `latency` na `tokens` katika utekelezaji wa awali),
-`create_evaluation_rule.py` (watathmini, endelevu, orodha, matokeo, sitisha, endeleza tena, futa) na usafishaji.
-Swali la `errors` halikurejesha safu kwa sababu hakuna kilichoshindwa, kwa hiyo njia yake ya hitilafu haikujaribiwa kwenye mfumo halisi.
-**Haikuthibitishwa kwenye mfumo halisi:** kanuni iliyopangwa, `--entra-auth`, `--record-content`, `azd ai agent monitor`,
-maswali ya hitilafu za mwito wa zana, kanuni za arifa na mionekano ya tovuti. Majaribio ya nje ya mtandao katika
+dhidi ya hesabu ghafi ya aina zote mbili za vipande vya ufuatiliaji; `trace`, `latency` na `tokens` katika uendeshaji wa awali),
+`create_evaluation_rule.py` (watathmini, endelevu, orodha, matokeo, sitisha, endeleza, futa) na usafishaji.
+Swali la `errors` halikurudisha safu kwa sababu hakuna kilichoshindwa, kwa hiyo njia yake ya hitilafu haikujaribiwa katika mazingira halisi.
+**Haikuthibitishwa katika mazingira halisi:** kanuni iliyopangwa, `--entra-auth`, `--record-content`, `azd ai agent monitor`,
+maswali ya hitilafu za mwito wa zana, kanuni za arifa na mwonekano wa lango. Majaribio ya nje ya mtandao katika
 `tests/test_production_monitoring.py` hayahitaji mtandao.
 
-## Usafishaji
+## Kusafisha
 
-Futa kwa mpangilio huu. Kwanza futa kanuni zilizopangwa ili zisitishe utozaji:
+Futa kwa mpangilio huu. Anza na kanuni zilizopangwa ili zisitishe utozaji:
 
 ```powershell
 python lesson-12-production-monitoring/create_evaluation_rule.py delete continuous
@@ -216,13 +216,13 @@ az monitor log-analytics workspace delete -g <rg> -n <workspace> --yes --force t
 
 | Dalili | Suluhisho |
 |---|---|
-| Maswali hayarejeshi safu | Subiri dakika chache baada ya utekelezaji; thibitisha kipindi cha muda na `MONITORED_AGENT_NAME`. |
+| Maswali hayarudishi safu | Subiri dakika chache baada ya uendeshaji; thibitisha kipindi cha muda na `MONITORED_AGENT_NAME`. |
 | `Failed to invoke the Azure CLI` | Mashine ni ya polepole; weka `AZURE_CLI_TOKEN_TIMEOUT=600`. |
-| Utekelezaji wa tathmini huisha kama umeshindwa | Mwite wakala kupitia endpoint ya Responses ya mradi yenye `agent_reference`. |
-| Ruhusa ya kanuni ya tathmini imekataliwa | Mpe utambulisho unaosimamiwa wa mradi jukumu la **Foundry User** kwenye rasilimali ya Foundry. |
+| Uendeshaji wa tathmini huishia katika hali ya kushindwa | Mwite wakala kupitia kiisho cha Responses cha mradi chenye `agent_reference`. |
+| Ruhusa ya kanuni ya tathmini imekataliwa | Ipe utambulisho unaosimamiwa wa mradi jukumu la **Foundry User** kwenye rasilimali ya Foundry. |
 | Swali limekatazwa | Ongeza **Log Analytics Reader** (na Privileged Monitoring Data Reader kwa majedwali yaliyolindwa). |
-| HTTP 429 kutoka kwa API ya maswali | Kisaidizi huchelewesha na kujaribu tena; punguza kipindi. |
-| Hesabu zinaonekana kuwa maradufu | Unahesabu spans za mteja na za huduma; chuja kwa kutumia `gen_ai.agent.version`. |
+| HTTP 429 kutoka API ya maswali | Kisaidizi husubiri na kujaribu tena; punguza kipindi. |
+| Hesabu zinaonekana maradufu | Unahesabu vipande vya ufuatiliaji vya mteja na huduma; chuja kwa kutumia `gen_ai.agent.version`. |
 
 ## Vyanzo
 
@@ -234,8 +234,8 @@ az monitor log-analytics workspace delete -g <rg> -n <workspace> --yes --force t
 ## Hatua zinazofuata
 
 - Tumia ishara hizi kuboresha wakala katika [Somo la 9](../../../lesson-9-agent-optimizer).
-- Zuia matoleo yasiyopitisha tathmini na uyasambaze kwa usalama katika [Somo la 13](../../../lesson-13-agent-cicd).
-- Panga utekelezaji unaojirudia au unaoanzishwa na tukio kwa kutumia [Somo la 10: taratibu](../lesson-10-routines/README.md) (hakikisho).
+- Zuia matoleo kwa kutumia tathmini na uyasambaze kwa usalama katika [Somo la 13](../../../lesson-13-agent-cicd).
+- Panga uendeshaji unaojirudia au unaochochewa na tukio kwa kutumia [Somo la 10: taratibu](../lesson-10-routines/README.md) (hakikisho).
 
 ---
 

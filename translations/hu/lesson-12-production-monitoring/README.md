@@ -1,39 +1,39 @@
-# 12&#46; lecke&#58; Ügynökök monitorozása éles környezetben (tracing, KQL, folyamatos kiértékelés)
+# 12. lecke: Ügynökök monitorozása éles környezetben (nyomkövetés, KQL, folyamatos kiértékelés)
 
-> **Állapot:** ellenőrizve&#58; 2026&#46; december 10&#46; A kiszolgálóoldali tracing általánosan elérhető; az ügyféloldali
-> tracing, a folyamatos kiértékelés és a kiértékelési riasztások **(előzetes verzió)**. A végrehajtott lépések
-> egy éles Microsoft Foundry&#45;projekt ellenőrzése során szerepelnek a **Ellenőrzött elemek**.
+> **Állapot:** ellenőrizve: 2026. december 10. A kiszolgálóoldali nyomkövetés általánosan elérhető; az ügyféloldali
+> nyomkövetés, a folyamatos kiértékelés és a kiértékelési riasztások **(előzetes verzió)**. Az élő Microsoft Foundry-projekten végrehajtott lépések
+> a **Ellenőrzött elemek**.
 
-[A 3&#46; lecke](../lesson-3-agent-evals/README.md) megtanított arra, hogyan értékeld ki az ügynököt az üzembe helyezés előtt, és
-bemutatta a megfigyelhetőséget&#46; Ez a lecke arról szól, mi történik **az üzembe helyezés után**: hogyan tapasztalják meg a valódi felhasználók
-a szolgáltatást, milyen gyors és mennyibe kerül, illetve romlik&#45;e a minőség – anélkül, hogy kézzel kellene átnézned a naplókat&#46;
+[3. lecke](../lesson-3-agent-evals/README.md) megtanította, hogyan értékelj ki egy ügynököt az éles üzembe helyezés előtt, és
+bemutatta a megfigyelhetőséget. Ez a lecke arról szól, mi történik **az üzembe helyezés után**: megtudod, mit tapasztalnak a valódi felhasználók,
+milyen gyors és költséges a működés, illetve romlik-e a minőség – mindezt úgy, hogy nem kell kézzel átnézned a naplókat.
 
 ## Amit megtanulsz
 
-- Kapcsolj egy munkaterület&#45;alapú **Application Insights** erőforrást egy Foundry&#45;projekthez, hogy minden ügynökfutás nyomkövetési adatokat hozzon létre&#46;
-- Adj hozzá **ügyféloldali tracinget** (előzetes verzió) állapotban, hogy a saját kódod és az ügynökfutás ugyanazt a nyomkövetési azonosítót használja&#46;
-- Kérdezd le a telemetriai adatokat **KQL&#45;lel**: a legutóbbi futások, a késleltetési percentilisek, a hibaarány, a tokenhasználat és a költség megtekintéséhez&#46;
-- Kapcsolj hozzá egy **folyamatos kiértékelési szabályt** (előzetes verzió) állapotban, hogy a rendszer automatikusan kiértékelje az éles válaszok egy mintáját, majd olvasd el az eredményeket&#46;
-- Tudd, hogy mire képes a `azd ai agent monitor` és (csak a hosztolt ügynökök esetében) érvényes, és hogy hol jönnek képbe a riasztások&#46;
+- Csatlakoztass egy munkaterület-alapú **Application Insights-** erőforrást egy Foundry-projekthez, hogy minden ügynökfutás nyomkövetési adatokat hozzon létre.
+- Adj hozzá **ügyféloldali nyomkövetést** (előzetes verzióban) hogy a saját kódod és az ügynökfutás ugyanazt a nyomkövetési azonosítót használja.
+- Kérdezd le a telemetriai adatokat **KQL-lel**: a legutóbbi futások, a késleltetési percentilisek, a hibaarány, a tokenhasználat és a költség vizsgálatához.
+- Állíts be egy **folyamatos kiértékelési szabályt** (előzetes verzióban) hogy a rendszer automatikusan pontozza az élő válaszok egy mintáját, majd olvasd el a pontszámokat.
+- Tudd, mire képes a `azd ai agent monitor` és mit (csak az üzemeltetett ügynökök esetében) valamint hogy hol jönnek képbe a riasztások.
 
 ## Előfeltételek
 
-- Az 1–3&#46; lecke elvégzése; egy Microsoft Foundry&#45;projekt `gpt-5.1` telepítéssel; `az login` elvégezve&#46;
-- Python 3&#46;12&#43; és `pip install -r requirements.txt` a tárház gyökerében, továbbá
+- Az 1–3. lecke elvégzése; egy Microsoft Foundry-projekt, benne egy `gpt-5.1` üzembe helyezéssel; `az login` elvégezve.
+- Python 3.12+ és a `pip install -r requirements.txt` a tárház gyökérkönyvtárában, valamint
   `pip install -r lesson-12-production-monitoring/requirements.txt`.
-- jogosultság Application Insights&#45;erőforrás és Log Analytics&#45;munkaterület létrehozására, **Log Analytics Reader**
-  szerepkör rajtuk a lekérdezések futtatásához, valamint **Foundry User** szerepkör a projekt felügyelt identitásához (amelyre a kiértékelési szabályoknak van szükségük).
-- `cp lesson-12-production-monitoring/.env.example lesson-12-production-monitoring/.env` és a helyőrzők kitöltése&#46;
+- jogosultság Application Insights-erőforrás és Log Analytics-munkaterület létrehozására, **Log Analytics Reader**
+  szerepkör az erőforrásokon a lekérdezések futtatásához, valamint **Foundry User** szerepkör a projekt felügyelt identitásához (amelyre a kiértékelési szabályoknak van szükségük).
+- `cp lesson-12-production-monitoring/.env.example lesson-12-production-monitoring/.env` és töltsd ki a helyőrzőket.
 
-## 1&#46; Az Application Insights összekapcsolása a projekttel
+## 1. Csatlakoztasd az Application Insightst a projekthez
 
-Hozz létre egy Log Analytics&#45;munkaterületet és egy munkaterület&#45;alapú Application Insights&#45;erőforrást, majd kapcsold össze őket&#58;
-a Foundry portálon válaszd az **Üzemeltetés > Felügyelet** (vagy **Létrehozás > Ügynökök > Nyomkövetések**) és **Csatlakoztatás** lehetőséget egy
-Application Insights&#45;erőforráshoz&#46; Ezt követően az utasításokhoz és a hosztolt ügynökökhöz tartozó kiszolgálóoldali nyomkövetési adatok automatikusan továbbítódnak;
-nem kell kódot hozzáadnod&#46;
+Hozz létre egy Log Analytics-munkaterületet és egy munkaterület-alapú Application Insights-erőforrást, majd csatlakoztasd őket:
+a Foundry portálján válaszd a **Üzemeltetés > Felügyelet** (vagy a **Létrehozás > Ügynökök > Nyomkövetések**) lehetőséget, majd **csatlakoztass** egy
+Application Insights-erőforrást. Ezután a prompt- és üzemeltetett ügynökök kiszolgálóoldali nyomkövetési adatai automatikusan ide kerülnek;
+nem kell kódot hozzáadnod.
 
-A portál ezt egyetlen kattintással elvégzi&#46; Parancsfájllal való megvalósításhoz hozd létre az erőforrásokat ezzel&#58; `az`, majd adj hozzá egy projektkapcsolatot, amelynek kategóriája
-legyen `AppInsights` (a kapcsolat ARM&#45;ben a projekt gyermekobjektuma):
+A portál ezt egyetlen kattintással elvégzi. Ha szkriptből szeretnéd megtenni, hozd létre az erőforrásokat a `az`használatával, majd adj hozzá egy
+kategóriájú projektkapcsolatot `AppInsights` (a kapcsolat a projekt alárendelt erőforrása az ARM-ben):
 
 ```powershell
 az monitor log-analytics workspace create -g <rg> -n <workspace>
@@ -47,11 +47,11 @@ az monitor app-insights component create -g <rg> -a <app-insights> -l <region> -
 az monitor app-insights component show -g <rg> -a <app-insights> --query connectionString -o tsv
 ```
 
-A kapcsolati karakterláncot tedd ide&#58; `.env` értékként, `APPLICATIONINSIGHTS_CONNECTION_STRING` az összetevő ARM&#45;azonosítóját pedig ide&#58;
-`APPINSIGHTS_RESOURCE_ID`&#46; Az App Insights&#45;erőforrás létrehozásakor egy *Hibaanomáliák* intelligens észlelő
-riasztási szabály is létrejön az erőforráscsoportban; ne feledkezz meg róla a [Tisztítás](#clean-up).
+A kapcsolati karakterláncot tedd a `.env` mezőbe `APPLICATIONINSIGHTS_CONNECTION_STRING` az összetevő ARM-azonosítóját pedig a
+`APPINSIGHTS_RESOURCE_ID`mezőbe. Az App Insights-erőforrás létrehozásakor egy *Hibaanomáliák* intelligens észlelőhöz tartozó
+riasztási szabály is létrejön az erőforráscsoportban; ne felejtsd el a [Takarítás](#clean-up).
 
-## 2&#46; Az ügynök létrehozása és nyomkövetési adatok kibocsátása
+## 2. Hozd létre az ügynököt, és küldj nyomkövetési adatokat
 
 ```powershell
 python lesson-12-production-monitoring/demo_agent.py create
@@ -63,18 +63,18 @@ python lesson-12-production-monitoring/demo_agent.py create
 python lesson-12-production-monitoring/enable_tracing.py
 ```
 
-`enable_tracing.py` (az ügyféloldali tracing, **előzetes verzió**) konfigurálja az Azure Monitor&#45;exportálót, három
-kérdést tesz fel a projekt Responses végpontján keresztül, majd kiír egy **nyomkövetési azonosítót**. A kéréseknek a
-projektvégponton keresztül kell haladniuk, és szükség van egy `agent_reference`értékre is, különben a folyamatos kiértékelés nem fogja látni őket&#46;
-A rendszer nem rögzíti az utasításokat és a válaszokat, **ha** nem adod meg a `--record-content`értéket; ezt csak fejlesztés közben használd&#46;
-`--entra-auth` az adatokat a kapcsolati karakterlánc kulcsa helyett az Entra&#45;identitásoddal küldi el (éles környezetben nem ellenőriztük).
+`enable_tracing.py` (az ügyféloldali nyomkövetés, **előzetes verzióban,**) beállítja az Azure Monitor exportálóját, három
+kérdést tesz fel a projekt Responses-végpontján keresztül, majd kiír egy **nyomkövetési azonosítót**. A kéréseknek a
+projektvégponton keresztül kell érkezniük, és tartalmazniuk kell egy `agent_reference`értéket; másként a folyamatos kiértékelés nem látja őket.
+A rendszer nem rögzíti a promptokat és a válaszokat, **ha** nem adod meg a `--record-content`paramétert; ezt csak fejlesztés közben használd.
+`--entra-auth` a kapcsolati karakterlánc kulcsa helyett az Entra-identitásoddal exportál (élő környezetben nem ellenőrizve).
 
-Néhány percbe telhet, amíg a telemetria megjelenik az Application Insightsban&#46; Várj egy kicsit, majd futtasd le a lekérdezést&#46; Közvetlenül az
-Application Insights összekapcsolása után a szolgáltatásnak több percbe telhet, mire elkezdi oda irányítani a kiszolgálóoldali span&#45;adatokat&#58;
-az éles ellenőrzés során a csatlakoztatás után közvetlenül elküldött első három futásnál csak ügyféloldali span&#45;adatok érkeztek, a
-később elküldött futásoknál viszont mindkét típus megjelent&#46; Ha hiányoznak a kiszolgálóoldali span&#45;adatok, rövid várakozás után tegyél fel újabb kérdéseket&#46;
+A telemetria megjelenése az Application Insightsban néhány percet vehet igénybe. Várj egyszer, majd futtasd a lekérdezést. Közvetlenül azután, hogy
+csatlakoztatod az Application Insightst, a szolgáltatásnak több percbe telhet, mire elkezdi oda irányítani a kiszolgálóoldali nyomkövetési szakaszokat:
+az élő ellenőrzés során a csatlakoztatás után közvetlenül elküldött első három futás csak ügyféloldali nyomkövetési szakaszokat küldött, a
+később elküldött futások pedig mindkét oldaliakat. Ha hiányoznak a kiszolgálóoldali nyomkövetési szakaszok, rövid várakozás után küldj el újabb kérdéseket.
 
-## 3&#46; A telemetria lekérdezése KQL&#45;lel
+## 3. Kérdezd le a telemetriai adatokat KQL-lel
 
 ```powershell
 python lesson-12-production-monitoring/query_traces.py runs --limit 10
@@ -94,29 +94,29 @@ python lesson-12-production-monitoring/query_traces.py tokens --hours 168 --inpu
 python lesson-12-production-monitoring/query_traces.py volume --hours 168
 ```
 
-A fenti árak helyőrzők; használd a Foundry díjszabási oldalán szereplő aktuális értékeket&#46;
-Az ügynök span&#45;adatainak táblája az `dependencies` tábla&#46; A lekérdezésekben használt mezők, amelyek mind megjelentek egy éles futás során&#58;
+A fenti árak helyőrzők; az aktuális értékeket a Foundry díjszabási oldaláról vedd.
+Az ügynök nyomkövetési szakaszai az `dependencies` táblába kerülnek. A lekérdezések által használt mezők mindegyikét megfigyeltük egy élő futás során:
 
-| Mező itt&#58; `customDimensions` | Jelentés |
+| Mező a(z) `customDimensions` | Jelentés |
 |---|---|
 | `gen_ai.operation.name` | `invoke_agent`, `chat`, `execute_tool`, `create_conversation` |
-| `gen_ai.agent.name`, `gen_ai.agent.version` | Melyik ügynök és verzió hozta létre a span&#45;adatot |
-| `gen_ai.request.model`, `gen_ai.response.model` | A kért modell és a választ adó modell (a válasz dátumutótagot tartalmaz) |
-| `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` | Modellenkénti hívásonkénti tokenek száma, a `chat` span&#45;adatokon |
-| `gen_ai.conversation.id`, `gen_ai.response.id` | Nyomkövetés összekapcsolása egy beszélgetéssel vagy válasszal |
+| `gen_ai.agent.name`, `gen_ai.agent.version` | Melyik ügynök és verzió hozta létre a nyomkövetési szakaszt |
+| `gen_ai.request.model`, `gen_ai.response.model` | A kért modell és a választ adó modell (a válasz dátumot jelölő utótagot tartalmaz) |
+| `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` | Modellhívásonkénti tokenszám a `chat` nyomkövetési szakaszokon |
+| `gen_ai.conversation.id`, `gen_ai.response.id` | Nyomkövetés társítása egy beszélgetéshez vagy válaszhoz |
 
-Két dolog, ami meglepi az embereket&#58;
+Két dolog, ami sokakat meglep:
 
-- **Minden futás kétszer jelenik meg.** A szolgáltatás létrehozza a `invoke_agent <name>:<version>` span&#45;adatot, ügyféloldali tracing esetén pedig
-  a folyamatod hozza létre a `invoke_agent <name>`span&#45;adatot&#46; A szolgáltatási span értéke `gen_ai.agent.version`; a futás&#45;, mennyiség&#45; és
-  hibalekérdezések csak ezt tartják meg, így minden futás csak egyszer kerül számlálásra&#46;
-- **A modellnevek dátumutótagot tartalmaznak** (például `gpt-5.1-2025-11-13`), ezért modell, ne pedig telepítési név szerint csoportosíts&#46;
+- **Minden futás kétszer jelenik meg..** A szolgáltatás kibocsát egy `invoke_agent <name>:<version>` elemet, az ügyféloldali nyomkövetés pedig
+  a folyamatodból is kibocsát egy `invoke_agent <name>`elemet. A szolgáltatási nyomkövetési szakasz `gen_ai.agent.version`értéke igaz; a futásokat, mennyiséget és
+  hibákat vizsgáló lekérdezések csak ezt tartják meg, így minden futást csak egyszer számolnak.
+- **A modellnevek dátumot jelölő utótagot tartalmaznak,** (például `gpt-5.1-2025-11-13`)ezért modell, ne üzembehelyezési név szerint csoportosíts.
 
-Az éles futás során megfigyelt értékek (3 kérdés): `chat` a p50 körülbelül 1,7 mp, a szolgáltatás `invoke_agent` p50 értéke körülbelül 2,5 mp volt, továbbá
-266 bemeneti és 505 kimeneti token&#46; A hibakeresés nem adott vissza sorokat, mert nem történt hiba&#46; Az eszközhívási
-hibalekérdezések (`execute_tool`) ugyanígy készülnek, de azokat **éles környezetben nem ellenőriztük**: mert a bemutatóügynöknek nincsenek eszközei&#46;
+Az élő futás során megfigyelt értékek (3 kérdésnél:): `chat` a p50 kb. 1,7 mp, a szolgáltatási `invoke_agent` p50 kb. 2,5 mp volt, és
+266 bemeneti, illetve 505 kimeneti token keletkezett. A hibalekérdezés nem adott vissza sorokat, mert nem történt hiba. Az eszközhívások
+hibáira vonatkozó (`execute_tool`) lekérdezések hasonlóan készülnek, de ezeket **élő környezetben nem ellenőriztük**: mivel a bemutató ügynök nem használ eszközöket.
 
-## 4&#46; Az éles forgalom kiértékelése folyamatos kiértékeléssel (előzetes verzió)
+## 4. Pontozd az élő forgalmat folyamatos kiértékeléssel (előzetes verzió)
 
 ```powershell
 python lesson-12-production-monitoring/create_evaluation_rule.py evaluators
@@ -138,24 +138,24 @@ python lesson-12-production-monitoring/create_evaluation_rule.py pause continuou
 python lesson-12-production-monitoring/create_evaluation_rule.py resume continuous
 ```
 
-A szabály a következőre aktiválódik&#58; `responseCompleted`, a válaszok megadott százalékát mintavételezi, (`--sampling-rate`) és a költséget a
-`--max-hourly-runs` (szolgáltatás alapértelmezés szerinti óránkénti 100 futásos korlátjával)fogja vissza&#46; Minden mintavételezett válaszból egy kiértékelési
-futás lesz, amelyet a kiértékelők pontoznak (alapértelmezés szerint&#58; relevancia, feladatkövetés, erőszak)&#46; Éles
-forgalomban használj alacsony mintavételi arányt&#46; Egy `scheduled` változat (`--interval-hours`, `--max-traces`) időzítetten pontozza a legutóbbi nyomkövetési adatokat; ez
-**előzetes verzió** funkció, amelyet **éles környezetben nem ellenőriztünk**.
+A szabály a `responseCompleted`eseményre aktiválódik, és a válaszok egy százalékát mintavételezi, (`--sampling-rate`) a költséget pedig a
+`--max-hourly-runs` (korlátozza; a szolgáltatás alapértelmezése óránként 100 futás)értékére. Minden mintavételezett válaszból egy kiértékelési
+futás lesz, amelyet a kiértékelők pontoznak (alapértelmezés szerint: relevancia, feladathűség, erőszak)tekintetében. Valódi
+forgalom esetén alacsony mintavételezési arányt használj. Egy `scheduled` változat (`--interval-hours`, `--max-traces`) időzítetten pontozza a legutóbbi nyomkövetési adatokat; ez
+**előzetes verzióban van,** és **élő környezetben nem ellenőriztük**.
 
-Éles eredmény&#58; három válaszból három befejezett futás lett&#46; Az irreleváns kérést az ügynök helyesen
-utasította vissza; a relevanciaértékelés erre 1,0 pontot adott, és a válasz nem érte el a küszöbértéket&#46; Ez emlékeztet arra, hogy mielőtt
-intézkednél, olvasd el a hibákat&#58; az elutasítás lehet a helyes viselkedés&#46;
+Élő eredmény: három válaszból három befejezett futás lett. Az ügynök helyesen
+utasította vissza a témán kívüli kérést; ez a válasz 1,0 pontot kapott relevanciára, és nem érte el a küszöbértéket. Ez arra emlékeztet, hogy mielőtt
+cselekszel, olvasd el a hibákat: az elutasítás lehet a helyes viselkedés.
 
-**Melyik API??** A tanfolyam ezt használja&#58; `openai_client.evals.create` és `project_client.evaluation_rules.create_or_update`
-mert jelenleg ezt dokumentálja a Learn folyamatos kiértékelésről szóló oldala&#46; Az OpenAI SDK egy
-`DeprecationWarning` üzenetet ír ki arról, hogy az Evals API elavult, a Learn pedig nem említi&#46; Nézd meg újra az oldalt,
-mielőtt erre építesz; ez a lecke nem találgatja meg, mi lép a helyébe&#46;
+**Melyik API-t?** A kurzus a `openai_client.evals.create` használja, valamint a `project_client.evaluation_rules.create_or_update`
+parancsot, mert jelenleg ezt dokumentálja a Learn folyamatos kiértékelésről szóló oldala. Az OpenAI SDK egy üzenetet jelenít meg arról,
+`DeprecationWarning` hogy az Evals API elavult, a Learn pedig nem említi. Nézd meg újra az oldalt,
+mielőtt erre építesz; ez a lecke nem találgatja meg, mi válthatja fel.
 
-## 5&#46; Éles naplók megtekintése ezzel&#58; `azd ai agent monitor`
+## 5. Élő naplók figyelése a(z) `azd ai agent monitor`
 
-Egy **hosztolt** ügynök (4&#46;, 5&#46; és 8&#46; lecke) esetében streamelheted a tároló naplóit&#58;
+segítségével **üzemeltetett** ügynök (esetében – a 4., 5. és 8. leckében –) folyamatosan streamelheted a tárolónaplókat:
 
 ```powershell
 azd ai agent monitor --follow --tail 100 --type console
@@ -167,32 +167,32 @@ azd ai agent monitor --follow --tail 100 --type console
 azd ai agent monitor --session-id <session-id> --utc --raw
 ```
 
-Ez a lecke promptügynökével nem működik&#46; A jelzőket az `azd ai agent monitor
---help` (azd agents 1.3.1) verziójával ellenőriztük, de a parancsot **éles környezetben nem ellenőriztük**.
+Ez nem működik a lecke promptügynökével. A jelzőket a `azd ai agent monitor
+--help` (azd agents 1.3.1) verziójával ellenőriztük, de a parancsot **élő környezetben nem ellenőriztük**.
 
-## 6&#46; Riasztások és irányítópult (mi következik)
+## 6. Riasztások és irányítópult (hogyan tovább)
 
-Éles környezetben nem ellenőriztük, kivéve, hogy az Application Insights létrehozásakor egy *Hibaanomáliák* riasztási szabály is létrejön&#46;
-A Foundry **Létrehozás > Ügynökök > Monitorozás** lapján láthatók az ismétlődő kiértékelések, az ütemezett red teaming (előzetes verzió)
-és a kiértékelési riasztások (előzetes verzió)&#46; A saját KQL&#45;lekérdezéseidre épülő Azure Monitor&#45;riasztási szabályok, például a (küszöbértéket
-meghaladó hibaarány) jelentik a következő lépést; a `kql_queries.py`.
+Élő környezetben nem ellenőriztük; kivétel, hogy az Application Insights létrehozásakor egy *Hibaanomáliák* riasztási szabály is létrejön.
+A Foundry **Létrehozás > Ügynökök > Figyelés** lapján ismétlődő kiértékelések, ütemezett red teaming (előzetes verzióban)
+és kiértékelési riasztások (előzetes verzióban)láthatók. A saját KQL-lekérdezéseidre épülő Azure Monitor-riasztási szabályok – (például ha a hibaarány meghalad
+egy küszöbértéket –) jelentik a következő lépést; a(z) `kql_queries.py`.
 
 ## Ellenőrzött elemek
 
-2026&#46; december 10&#45;én ellenőrizve az azd agents 1&#46;3&#46;1, azure&#45;ai&#45;projects 2&#46;11&#46;0,
-azure&#45;monitor&#45;opentelemetry 1&#46;8&#46;12, azure&#45;monitor&#45;query 2&#46;0&#46;0 és openai 3&#46;63&#46;0 verziókkal, egy éles projekt ellenében&#58;
-az erőforrások és a projektkapcsolat létrehozása, `demo_agent.py create`, `enable_tracing.py`,
-`query_traces.py` (`runs`, `volume` valamint `errors` a végső szűrővel a következőn&#58; `gen_ai.agent.version`, mindkét spantípus nyers darabszámával összevetve;
-ellenőrizve `trace`, `latency` és `tokens` egy korábbi futás során),
-`create_evaluation_rule.py` (kiértékelők, folyamatos kiértékelés, listázás, eredmények, szüneteltetés, folytatás, törlés) és takarítás&#46;
-A `errors` lekérdezés nem adott vissza sorokat, mert nem történt hiba, így a hibakezelési útvonalat éles környezetben nem próbáltuk ki&#46;
-**Éles környezetben nem ellenőriztük:** az ütemezett szabályt, `--entra-auth`, `--record-content`, `azd ai agent monitor`,
-az eszközhívási hibák lekérdezéseit, a riasztási szabályokat és a portálnézeteket&#46; Az
-`tests/test_production_monitoring.py` offline tesztekhez nincs szükség hálózatra&#46;
+szakasz lekérdezéseiből hozd létre őket.
+Ellenőrzés dátuma: 2026. december 10. Az azd agents 1.3.1, azure-ai-projects 2.11.0,
+azure-monitor-opentelemetry 1.8.12, azure-monitor-query 2.0.0 és openai 3.63.0 verzióival, egy élő projekten: `demo_agent.py create`, `enable_tracing.py`,
+`query_traces.py` (`runs`, `volume` az erőforrások és a projektkapcsolat létrehozása, `errors` valamint `gen_ai.agent.version`a végső szűrő bekapcsolásával
+ellenőrizve `trace`, `latency` a kétféle nyomkövetési szakasz nyers darabszámával összevetve; a `tokens` és),
+`create_evaluation_rule.py` (egy korábbi futásban ellenőrizve) kiértékelők, continuous, list, results, pause, resume, delete
+és takarítás. `errors` A
+**lekérdezés nem adott vissza sorokat, mert nem történt hiba, így a hibakezelési útvonalat élő környezetben nem próbáltuk ki.:** Élő környezetben nem ellenőrizve: `--entra-auth`, `--record-content`, `azd ai agent monitor`,
+az ütemezett szabály,
+`tests/test_production_monitoring.py` az eszközhívási hibák lekérdezései, a riasztási szabályok és a portálnézetek. Az offline tesztek a(z)
 
-## Tisztítás
+## hálózat nélkül is futnak.
 
-Törölj az alábbi sorrendben&#46; Először az ütemezett szabályokat, hogy ne keletkezzen további költség&#58;
+Takarítás
 
 ```powershell
 python lesson-12-production-monitoring/create_evaluation_rule.py delete continuous
@@ -212,30 +212,30 @@ az monitor app-insights component delete -g <rg> -a <app-insights>
 az monitor log-analytics workspace delete -g <rg> -n <workspace> --yes --force true
 ```
 
-## Hibaelhárítás
+## Töröld őket a következő sorrendben. Először az ütemezett szabályokat, hogy ne keletkezzen további költség:
 
-| Jelenség | Megoldás |
+| Hibaelhárítás | Jelenség |
 |---|---|
-| A lekérdezések nem adnak vissza sorokat | Várj néhány percet a futás után; ellenőrizd az időablakot és a `MONITORED_AGENT_NAME`. |
-| `Failed to invoke the Azure CLI` | Lassú gép; állítsd be a `AZURE_CLI_TOKEN_TIMEOUT=600`. |
-| A kiértékelési futások sikertelenül zárulnak | Hívd meg az ügynököt a projekt Responses végpontján keresztül, és adj meg egy `agent_reference`. |
-| A kiértékelési szabály engedélyezési hibát jelez | Rendeld hozzá a projekt felügyelt identitásához a **Foundry User** szerepkört a Foundry&#45;erőforráson&#46; |
-| A lekérdezés tiltott | Add hozzá a **Log Analytics Reader** (és a Privileged Monitoring Data Reader szerepkört a védett táblákhoz). |
-| HTTP 429&#45;es válasz a lekérdezési API&#45;tól | A segédfüggvény vár, majd újrapróbálkozik; csökkentsd az időablakot&#46; |
-| A darabszámok kétszeresnek tűnnek | Az ügyfél&#45; és a szolgáltatási spaneket is beleszámítod; szűrj erre&#58; `gen_ai.agent.version`. |
+| Megoldás | A lekérdezések nem adnak vissza sorokat `MONITORED_AGENT_NAME`. |
+| `Failed to invoke the Azure CLI` | Várj néhány percet a futás után; ellenőrizd az időablakot és a `AZURE_CLI_TOKEN_TIMEOUT=600`. |
+| lassú gép esetén állítsd be a(z) | A kiértékelési futások sikertelenül zárulnak `agent_reference`. |
+| Hívd meg az ügynököt a projekt Responses-végpontján keresztül egy | A kiértékelési szabály hozzáférését megtagadták **Adj a projekt felügyelt identitásának** Foundry User |
+| szerepkört a Foundry-erőforráson. | A lekérdezés tiltott **Add hozzá a** (Log Analytics Reader). |
+| szerepkört, védett táblák esetén pedig a Privileged Monitoring Data Reader szerepkört. | HTTP 429 a lekérdezési API-tól |
+| A segédprogram várakozik, majd újrapróbálkozik; csökkentsd az időablakot. | A darabszámok duplának tűnnek `gen_ai.agent.version`. |
 
-## Források
+## Az ügyfél- és a szolgáltatásoldali nyomkövetési szakaszokat is számolod; szűrj a(z)
 
-- [Nyomkövetés beállítása Foundry&#45;ügynökökhöz](https://learn.microsoft.com/azure/foundry/observability/how-to/trace-agent-setup)
-- [Ügyféloldali tracing (előzetes verzió)](https://learn.microsoft.com/azure/foundry/observability/how-to/trace-agent-client-side)
+- [Nyomkövetés beállítása Foundry-ügynökökhöz](https://learn.microsoft.com/azure/foundry/observability/how-to/trace-agent-setup)
+- [Ügyféloldali nyomkövetés (előzetes verzió)](https://learn.microsoft.com/azure/foundry/observability/how-to/trace-agent-client-side)
 - [Folyamatos és ütemezett kiértékelés (előzetes verzió)](https://learn.microsoft.com/azure/foundry/observability/how-to/continuous-scheduled-evaluation)
 - [Ügynökmonitorozási irányítópult](https://learn.microsoft.com/azure/foundry/observability/how-to/how-to-monitor-agents-dashboard)
 
 ## Következő lépések
 
-- Használd ezeket a jelzéseket az ügynök továbbfejlesztéséhez a [9&#46; leckében](../../../lesson-9-agent-optimizer).
-- A kiértékelésekkel szabályozd a kiadások engedélyezését, és biztonságosan telepíts a [13&#46; leckében](../../../lesson-13-agent-cicd).
-- Ütemezz ismétlődő vagy eseményvezérelt futásokat ezzel&#58; [10&#46; lecke&#58; rutinok](../lesson-10-routines/README.md) (előzetes verzió).
+- Használd ezeket a jelzéseket az ügynök továbbfejlesztéséhez a(z) [9. leckében](../../../lesson-9-agent-optimizer).
+- Tedd a kiértékeléseket a kiadások feltételévé, és helyezd üzembe biztonságosan a(z) [13. leckében](../../../lesson-13-agent-cicd).
+- Ütemezz ismétlődő vagy eseményvezérelt futásokat a(z) [10. lecke: rutinok](../lesson-10-routines/README.md) (előzetes verziójával).
 
 ---
 
