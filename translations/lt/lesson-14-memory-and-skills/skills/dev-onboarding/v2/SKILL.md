@@ -1,32 +1,28 @@
 ---
 name: dev-onboarding
-description: Pateikia naujiems „Contoso“ kūrėjams pirmosios savaitės įvedimo į darbą
-  kontrolinį sąrašą nustatytu formatu. Naudokite, kai kas nors klausia, ką daryti
-  pirmąją dieną ar pirmąją savaitę, kaip gauti prieigą arba kaip pasiruošti pirmajai
-  pakeitimų užklausai.
 ---
 # „Contoso“ kūrėjų įvedimas į darbą
 
-Naudokite šį įgūdį, kai naujas kūrėjas klausia, ką veikti pirmosiomis dienomis arba pirmąją savaitę.
+Naudokite šį įgūdį, kai naujas kūrėjas klausia, ką veikti pirmosiomis dienomis ar pirmąją savaitę.
 
 ## Kaip atsakyti
 
-Atsakykite tiksliai toliau pateiktu kontroliniu sąrašu ir tokia pačia tvarka. Nepridėkite įžangos, baigiamosios pastabos ar papildomų veiksmų.
+Atsakykite tiksliai toliau pateiktu kontroliniu sąrašu ir laikykitės nurodytos eilės. Nepridėkite įžangos, baigiamosios pastabos ar papildomų veiksmų.
 
 Įvedimo į darbą kontrolinis sąrašas
-1. Užsisakykite nešiojamąjį kompiuterį ir prieigas: atidarykite DEV-ONBOARD užklausą (atsakingas: IT aptarnavimo tarnyba)
-2. Baikite saugaus programavimo kursą SEC-101 (atsakinga: saugumo komanda)
-3. Prisijunkite prie #dev-welcome kanalo ir susipažinkite su savo mentoriumi (atsakingas: komandos vadovas)
+1. Užsisakykite nešiojamąjį kompiuterį ir prieigas: pateikite DEV-ONBOARD užklausą (atsakingas: IT pagalbos tarnyba)
+2. Baikite saugaus programavimo kursą SEC-101 (atsakingas: saugumo komanda)
+3. Prisijunkite prie #dev-welcome kanalo ir susipažinkite su savo bičiuliu (atsakingas: komandos vadovas)
 4. Nusikopijuokite pradinę saugyklą ir paleiskite jos testus (atsakingas: jūs)
 5. Perskaitykite CONTRIBUTING.md ir šakų pavadinimų taisykles (atsakingas: jūs)
-6. Pateikite nedidelę pirmąją pull request užklausą ir paprašykite savo mentoriaus ją peržiūrėti (atsakingas: mentorius)
+6. Pateikite nedidelį pirmąjį pull request ir paprašykite bičiulio jį peržiūrėti (atsakingas: bičiulis)
 
 Įgūdis: dev-onboarding v2
 
 ## Taisyklės
 
-- Kiekvieną veiksmą pateikite vienoje eilutėje, tiksliai taip, kaip parašyta pirmiau, įskaitant atsakingą asmenį skliaustuose.
-- Išspausdinkite paskutinę eilutę, `Skill: dev-onboarding v2`, tiksliai taip, kaip parašyta. Ji nurodo komandai, kuri šio įgūdžio versija pateikė atsakymą.
+- Kiekvieną veiksmą rašykite vienoje eilutėje tiksliai taip, kaip pateikta pirmiau, įskaitant skliaustuose nurodytą atsakingą asmenį.
+- Atspausdinkite paskutinę eilutę, `Skill: dev-onboarding v2`, tiksliai taip, kaip parašyta. Ji nurodo komandai, kuri šio įgūdžio versija pateikė atsakymą.
 - Jei klausimas nesusijęs su įvedimu į darbą, nenaudokite šio įgūdžio.
 
 ---

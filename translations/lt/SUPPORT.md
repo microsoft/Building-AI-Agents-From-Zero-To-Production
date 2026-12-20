@@ -1,19 +1,19 @@
 # Palaikymas
 
-## Kaip pateikti problemas ir gauti pagalbą  
+## Kaip pranešti apie problemas ir gauti pagalbos
 
-Šiame projekte klaidoms ir funkcijų užklausoms sekti naudojama „GitHub Issues“. Prieš pateikdami naują užklausą, patikrinkite esamas
-problemas, kad išvengtumėte dublikatų. Norėdami pateikti naują užklausą, aprašykite klaidą arba
-pateikite funkcijos užklausą kaip naują Issue.
+Šiame projekte „GitHub Issues“ naudojama klaidoms ir funkcijų užklausoms registruoti. Prieš pateikdami naują
+problemą, peržiūrėkite esamas problemas, kad išvengtumėte pasikartojimų. Jei norite pateikti naują problemą, savo klaidos arba
+funkcijos užklausą pateikite kaip naują problemą.
 
-Jei kyla klausimų dėl mokymosi, žr. [Pagalba](./README.md#getting-help).
-Pranešdami apie pavyzdžio nesėkmę, nurodykite pamoką, komandą, paketų versijas ir nuasmenintą
-klaidos pranešimą. Neskelbkite `.env` failų, prieigos raktų ar prisijungimo duomenų. Apie saugumo problemas praneškite vadovaudamiesi
-šia [saugumo politika](./SECURITY.md), o ne viešame pranešime.
+Jei turite klausimų apie mokymąsi, žr. [Kaip gauti pagalbos](./README.md#getting-help).
+Pranešdami apie pavyzdžio klaidą, nurodykite pamoką, komandą, paketų versijas ir nuasmenintą
+klaidos pranešimą. Neskelbkite `.env` failų, prieigos raktų ar prisijungimo duomenų. Apie saugumo problemas praneškite naudodami
+šią [saugumo politiką](./SECURITY.md), o ne viešai.
 
-## Microsoft palaikymo politika  
+## „Microsoft“ palaikymo politika
 
-Pagalba šiame kurse teikiama tik naudojantis pirmiau išvardytais ištekliais.
+Šio kurso palaikymas apsiriboja anksčiau išvardytais ištekliais.
 
 ---
 

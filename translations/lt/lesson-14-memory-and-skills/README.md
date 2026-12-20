@@ -1,66 +1,66 @@
-# Pamoka 14: Ilgalaikė atmintis ir pakartotinai naudojami įgūdžiai Foundry agentams (peržiūra)
+# 14 pamoka: ilgalaikė atmintis ir pakartotinai naudojami Foundry agentų įgūdžiai (peržiūra)
 
 > **Būsena: peržiūra. Informacija patikrinta 2026 m. gruodžio 10 d..** Atminties saugyklos, atminties paieškos įrankis, Foundry
-> įgūdžiai ir Microsoft Copilot aplinka yra peržiūros funkcijos. Pavadinimai, apribojimai ir regionai gali
-> keistis. Žr. [Papildomos Microsoft Azure peržiūrų naudojimo sąlygos](https://azure.microsoft.com/support/legal/preview-supplemental-terms/).
+> įgūdžiai ir „Microsoft Copilot“ aplinka yra peržiūros funkcijos. Pavadinimai, apribojimai ir regionai gali
+> keistis. Žr. [„Microsoft Azure“ peržiūros papildomas naudojimo sąlygas](https://azure.microsoft.com/support/legal/preview-supplemental-terms/).
 
 ## Ko išmoksite
 
-- Kaip **atminties saugykla** išsaugo informaciją apie naudotoją tarp pokalbių ir kuo tai skiriasi nuo
-  pokalbių saugyklos, aptartos [5 pamokoje](../lesson-5-hosted-agents-production/README.md).
-- Kaip apriboti atmintį iki vieno naudotojo, pridėti ją prie agento naudojant atminties paieškos įrankį ir ištrinti
+- Kaip **atminties saugykla** išsaugo faktus apie naudotoją įvairiuose pokalbiuose ir kuo tai skiriasi nuo
+  pokalbių saugojimo, aptarto [5 pamokoje](../lesson-5-hosted-agents-production/README.md).
+- Kaip apriboti atmintį konkrečiam naudotojui, pridėti ją prie agento naudojant atminties paieškos įrankį ir ištrinti
   naudotojo atmintį.
-- Kaip sukurti **įgūdį** (versijuotą `SKILL.md` paketą), paskelbti 2 versiją ir pridėti agentui prisegtą
-  versiją.
+- Kaip sukurti **įgūdį** (versijuojamą `SKILL.md` paketą), paskelbti 2 versiją ir pridėti prisegtą
+  versiją prie agento.
 - Kuo įgūdžiai skiriasi nuo įrankių ir MCP serverių, kuriuos valdėte [6 pamokoje](../lesson-6-toolbox/README.md).
 
-## Būtinos sąlygos
+## Būtinosios sąlygos
 
 | Reikalavimas | Išsami informacija |
 |------|--------|
-| Foundry projektas | Microsoft Foundry projektas regione, kuriame palaikoma atmintis (ir Copilot aplinka, reikalinga atliekant įgūdžio pridėjimo veiksmą). Patikrinkite Learn puslapius, nurodytus skiltyje [Šaltiniai](#sources). |
-| Vaidmuo | Foundry User vaidmuo projekte |
+| Foundry projektas | „Microsoft Foundry“ projektas atmintį palaikančiame regione (ir „Copilot“ aplinka įgūdžio pridėjimo veiksmui). Patikrinkite „Learn“ puslapius, nurodytus [Šaltiniuose](#sources). |
+| Vaidmuo | Foundry User projekte |
 | Pokalbių modelis | Modelio `gpt-5.1` diegimas (`FOUNDRY_MODEL`) |
-| Įterpimų modelis | Įterpimų diegimas tame pačiame projekte (`MEMORY_EMBEDDING_MODEL`). Learn pavyzdyje naudojama `text-embedding-3-small`. Prieš pasirinkdami modelį patikrinkite jo palaikymo nutraukimo tvarkaraštį. |
-| Įrankiai | Python 3.12+, prisijungta prie Azure CLI (`az login`), `azd` 1.40.2 arba naujesnė versija su `azure.ai.skills` 1.0.1 plėtiniu |
-| Paketai | `pip install -r requirements.txt` (naudoja `azure-ai-projects` 2.11.0) |
-| Kaina | Už įterpimų diegimą, modelio iškvietimus ir atminties išgavimą taikomi mokesčiai. Naudokite mažą pajėgumą ir pabaigoje išvalykite išteklius. |
+| Įterpimų modelis | Įterpimų modelio diegimas tame pačiame projekte (`MEMORY_EMBEDDING_MODEL`). „Learn“ pavyzdyje naudojamas `text-embedding-3-small`. Prieš rinkdamiesi patikrinkite modelių naudojimo nutraukimo tvarkaraštį. |
+| Įrankiai | Python 3.12+, prisijungta prie Azure CLI (`az login`), `azd` 1.40.2 arba naujesnė versija su plėtiniu `azure.ai.skills` 1.0.1 |
+| Paketo versijos | `pip install -r requirements.txt` (naudoja `azure-ai-projects` 2.11.0) |
+| Kaina | Už įterpimų modelio diegimą, modelio iškvietimus ir atminties išgavimą taikomi mokesčiai. Naudokite nedidelę talpą ir pabaigoje išvalykite išteklius. |
 
 ## 1. Sąvokos
 
-### Atmintis ir pokalbio istorija
+### Atmintis ir pokalbių istorija
 
-| | Pokalbių saugykla (5 pamoka) | Atminties saugykla (ši pamoka, peržiūra) | Jūsų pačių saugoma istorija |
+| | Pokalbių saugykla (5 pamokoje) | Atminties saugykla (šioje pamokoje, peržiūra) | Jūsų pačių saugoma istorija |
 |---|---|---|---|
 | Saugo | kiekvieną vieno pokalbio ėjimą | apibendrintus naudotojo faktus, santraukas ir išmoktas instrukcijas | tai, ką suprojektuojate |
-| Galiojimo trukmė | Vienas pokalbis | Visuose pokalbiuose, pagal `scope` | kol ją ištrinsite |
-| Išgavimas | Nėra (atkūrimas) | Automatiškai atlieka pokalbių modelis, o tada duomenys įterpiami paieškai | Rašote jūs |
-| Reikia | pokalbio ID | pokalbių modelio, įterpimų modelio ir naudotojo aprėpties | duomenų bazės ir išrinkimo kodo |
-| Ištrinti | Ištrinti pokalbį | `delete_scope` vienam naudotojui arba ištrinti saugyklą | Jūsų kodas |
+| Saugojimo trukmė | Vienas pokalbis | Įvairūs pokalbiai, susieti su `scope` | kol ją ištrinsite |
+| Išgavimas | Nėra (pakartojimas) | Automatiškai atlieka pokalbių modelis, tada įterpia, kad būtų galima ieškoti | Rašote jūs |
+| Reikia | pokalbio ID | Pokalbių modelio, įterpimų modelio ir kiekvienam naudotojui priskirtos aprėpties | duomenų bazės ir gavimo kodo |
+| Ištrynimas | Ištrinti pokalbį | `delete_scope` vienam naudotojui arba ištrinti saugyklą | Jūsų kodas |
 
-Atmintį naudokite faktams, kuriuos agentas *sužinojo* apie asmenį, saugoti. Kuratorinėms
-įmonės žinioms naudokite Foundry IQ arba AI Search, o paties naudotojo dokumentams – failų paiešką.
+Atmintį naudokite faktams, kuriuos agentas *išmoko* apie asmenį, saugoti. Prižiūrimoms
+įmonės žinioms naudokite „Foundry IQ“ arba „AI Search“, o naudotojo dokumentams – failų paiešką.
 
 ### Įgūdžiai, įrankiai ir MCP
 
-| | Įrankis arba MCP serveris ([6 pamoka](../lesson-6-toolbox/README.md)) | Įgūdis (ši pamoka, peržiūra) |
+| | Įrankis arba MCP serveris ([6 pamoka](../lesson-6-toolbox/README.md)) | Įgūdis (šioje pamokoje, peržiūra) |
 |---|---|---|
-| Kas tai | Iškviečiamas galinis punktas, kuris *atlieka* tam tikrą veiksmą | Aplankas su failu `SKILL.md` kuris nurodo modeliui, *kaip* ką nors atlikti |
-| Versijavimas | Įrankių rinkinio versijos | Nekeičiamos įgūdžių versijos ir keičiamas numatytasis variantas |
-| Vykdo kodą | Taip, serveryje | Ne, tai instrukcijos (ir pasirinktiniai nuorodiniai failai) |
+| Kas tai | Iškviečiamas galinis punktas, kuris *atlieka* veiksmą | Aplankas su `SKILL.md` kuris nurodo modeliui, *kaip* ką nors atlikti |
+| Versijavimas | Įrankių rinkinio versijos | Nekeičiamos įgūdžių versijos ir keičiamas numatytasis įgūdis |
+| Vykdo kodą | Taip, serveryje | Ne, tai instrukcijos (ir pasirenkami nuorodiniai failai) |
 
-Įgūdį galima prisegti prie raginimo agento, kuris naudoja Microsoft Copilot aplinką (peržiūros), pridėti prie
+Įgūdį galima prisegti prie raginimo agento, naudojančio „Microsoft Copilot“ aplinką (peržiūra), pridėti prie
 įrankių rinkinio arba atsisiųsti į agento projektą.
 
 ## 2. Atmintis
 
-### Sukurkite įterpimų diegimą
+### Sukurkite įterpimų modelio diegimą
 
-Atminties saugyklai reikia įterpimų diegimo. Sukurkite jį savo Foundry paskyroje (diegimai yra paskyros, o ne
-prenumeratos)dalis. Šiai pamokai pakanka 1 pajėgumo vieneto. Jei `Standard` nepasiūlyta
+Atminties saugyklai reikia įterpimų modelio diegimo. Sukurkite jį savo Foundry paskyroje (diegimai priklauso
+paskyrai, o ne prenumeratai). Šiai pamokai pakanka 1 talpos vieneto. Jei `Standard` nėra siūlomas
 jūsų regione, naudokite `GlobalStandard`.
 
-**PowerShell**
+**„PowerShell“**
 
 ```powershell
 az cognitiveservices account deployment create `
@@ -82,7 +82,7 @@ az cognitiveservices account deployment create \
 
 Nukopijuokite `.env.example`, užpildykite ir eksportuokite. Vienos sesijos pavyzdys:
 
-**PowerShell**
+**„PowerShell“**
 
 ```powershell
 $env:FOUNDRY_PROJECT_ENDPOINT = "<project-endpoint>"
@@ -109,14 +109,14 @@ python memory_agent.py setup
 python memory_agent.py demo
 ```
 
-`setup` sukuria atminties saugyklą (`MemoryStoreDefaultDefinition` naudodama jūsų pokalbių ir įterpimų modelius,
-įjungtą naudotojo profilį ir pokalbio santrauką) ir raginimo agentą su `MemorySearchPreviewTool`. Įrankio
-aprėptis yra `{{$userId}}`, kurią Foundry užpildo pagal kiekvieno iškvietimo `x-memory-user-id` antraštę.
+`setup` sukuria atminties saugyklą (`MemoryStoreDefaultDefinition` su jūsų pokalbių ir įterpimų modeliais,
+įjungtu naudotojo profiliu ir pokalbio santrauka) bei raginimo agentu, turinčiu `MemorySearchPreviewTool`. Įrankio
+aprėptis yra `{{$userId}}`, kurią Foundry užpildo pagal `x-memory-user-id` antraštę, kurią siunčiate su kiekvienu iškvietimu.
 
 `demo` vykdo tris pokalbius:
 
-1. Alice sako, kad yra vegetarė, mėgsta tamsiai skrudintą kavą ir programuoja Python kalba.
-2. Scenarijus laukia **vieną kartą** (numatytoji reikšmė – 70 s) nes išgavimas vyksta asinchroniškai ir su uždelsimu
+1. Alice sako esanti vegetarė, mėgstanti tamsaus skrudinimo kavą ir dirbanti su Python.
+2. Scenarijus laukia **vieną kartą** (numatytoji reikšmė – 70 s) nes išgavimas vyksta asinchroniškai ir yra ribojamas pagal dažnį
    `update_delay`.
 3. Naujame Alice pokalbyje klausiama, ką užsisakyti. Agentas prisimena jos faktus.
 4. Naujame Bob pokalbyje užduodamas tas pats klausimas. Agentas apie jį nieko nežino.
@@ -145,29 +145,29 @@ Deleted all memories for alice
 ```
 
 Penki elementai apėmė profilio faktus, pokalbio santrauką ir du *procedūrinius* elementus (išmoktas
-instrukcijas). Procedūrinė atmintis įjungta pagal numatytuosius nustatymus, todėl tikėkitės rasti daugiau nei vien įvestus faktus.
+instrukcijas). Procedūrinė atmintis įjungta pagal numatytuosius parametrus, todėl tikėkitės daugiau nei vien įvestų faktų.
 
 ### Privatumas ir sauga
 
 - Atminties saugyklose saugomi asmens duomenys. Informuokite naudotojus, kas saugoma, ir suteikite jiems galimybę tai ištrinti
-  (`delete_scope` kiekvienam naudotojui; saugyklos ištrinti neįmanoma atšaukti).
-- Naudokite `user_profile_details` kad neįtrauktumėte jautrių duomenų, ir `default_ttl_seconds` (nustatykite kūrimo metu)
-  automatinį galiojimo pabaigos laiką.
-- Raginimo injekcija gali užteršti atmintį. Naudokite Content Safety ir išbandykite priešiškus scenarijus.
+  (`delete_scope` kiekvienam naudotojui; saugyklos ištrinti negrįžtamai).
+- Naudokite `user_profile_details` jautriems duomenims neįtraukti ir `default_ttl_seconds` (nustatoma kuriant)
+  automatinio galiojimo pabaigos parametro reikšmę.
+- Atmintį gali užnuodyti raginimų injekcija. Naudokite „Content Safety“ ir atlikite priešiškus bandymus.
 - Apribojimai: 100 aprėpčių vienoje saugykloje ir 10 000 atminčių vienoje aprėptyje. VNet nepalaikomas.
 
 ## 3. Įgūdžiai
 
-Šiame aplanke yra dvi įgūdžio versijos: `skills/dev-onboarding/v1` ir `v2`. 2 versijoje pridėtas
-privalomas saugos mokymo žingsnis. Kiekviename aplanke yra failas `SKILL.md` su `name` ir `description` priekinės
-dalies metaduomenimis (abu be kabučių; pavadinime gali būti mažosios raidės, skaitmenys ir brūkšneliai, ne daugiau kaip 64 simboliai).
+Šiame aplanke esančios dvi įgūdžių versijos yra `skills/dev-onboarding/v1` ir `v2`. 2 versijoje pridėtas
+privalomas saugumo mokymo žingsnis. Kiekviename aplanke yra `SKILL.md` su `name` ir `description` priekinė
+dalis (abu be kabučių; pavadinimą sudaro mažosios raidės, skaitmenys ir brūkšneliai, ne daugiau kaip 64 simboliai).
 
 ### Naudojant azd
 
-Komandų grupės pavadinimas yra `azd ai skill` (vienaskaita). Priekinės dalies metaduomenų `name` reikšmė turi sutapti su įgūdžio pavadinimu,
+Komandų grupės pavadinimas yra `azd ai skill` (vienaskaitos). Priekinės dalies `name` reikšmė turi sutapti su įgūdžio pavadinimu,
 todėl naudokite aplanko kopiją, kurios `name` pavadinimas sutampa su kuriamo įgūdžio pavadinimu.
 
-**PowerShell**
+**„PowerShell“**
 
 ```powershell
 azd ai skill create dev-onboarding --file .\skills\dev-onboarding\v1 --no-prompt
@@ -191,13 +191,13 @@ azd ai skill download dev-onboarding --version 2 --output-dir ./downloaded --no-
 azd ai skill delete dev-onboarding --force --no-prompt
 ```
 
-`update` esamos versijos niekada nekeičia; sukuria kitą versiją. `--set-default-version` nustato
+`update` niekada nekeičia esamos versijos; ji sukuria kitą versiją. `--set-default-version` nustato
 numatytąją versiją, kad būtų galima grąžinti ankstesnę.
 
 ### Naudojant SDK
 
-`manage_skill.py` naudoja `project.beta.skills`. Jis supakuoja aplanką į ZIP archyvą (su `SKILL.md` archyvo
-šakniniame kataloge), patikrina pavadinimą ir įkelia archyvą.
+`manage_skill.py` naudoja `project.beta.skills`. Jis supakuoja aplanką į ZIP failą (su `SKILL.md` archyvo
+šaknyje), patikrina pavadinimą ir jį įkelia.
 
 ```text
 python manage_skill.py create dev-onboarding skills/dev-onboarding/v1
@@ -214,21 +214,21 @@ default version is now 1
 dev-onboarding  default=1  latest=2
 ```
 
-Įkėlus versiją ji taip pat tapo numatytąja, todėl vykdykite `default` kai norite grąžinti ankstesnę versiją.
+Įkėlus versiją ji taip pat tapo numatytąja, todėl norėdami grąžinti ankstesnę versiją paleiskite `default` .
 
-### Pridėkite prie agento ir pateikite užklausą
+### Pridėkite prie agento ir užduokite klausimą
 
-Norint pridėti, reikia regiono ir projekto, kuriuose palaikoma Microsoft Copilot aplinka (peržiūros). Prisekite
-versiją, kad agentas jos nekeistų pasikeitus numatytajai versijai:
+Norint pridėti, reikia regiono ir projekto, kuriuose palaikoma „Microsoft Copilot“ aplinka (peržiūra). Prisekite
+versiją, kad agentas jos nepakeistų pasikeitus numatytajai versijai:
 
 ```text
 python manage_skill.py attach dev-onboarding 2 --agent-name lesson14-skill-agent
 python manage_skill.py ask lesson14-skill-agent "I start on the team Monday. What should I do on day one?"
 ```
 
-Atsakyme buvo laikomasi įgūdžio kontrolinio sąrašo, įskaitant 2 versijos saugos veiksmą. Aplinkos agentai
-pasiekiami tik per savo agento galinį punktą ir kiekvienam iškvietimui reikia pokalbio, kurį
-`ask` valdo.
+Atsakyme buvo laikomasi įgūdžio kontrolinio sąrašo, įskaitant 2 versijos saugumo veiksmą. Aplinkos agentai
+pasiekiami tik per jiems skirtą agento galinį punktą, o kiekvienam iškvietimui reikia pokalbio; tai
+`ask` atlieka.
 
 ## 4. Išvalymas
 
@@ -238,9 +238,9 @@ python memory_agent.py cleanup
 python manage_skill.py delete dev-onboarding
 ```
 
-Ištrinkite įgūdžio agentą naudodami agents API (`force`), tada ištrinkite įterpimų diegimą:
+Ištrinkite įgūdžio agentą naudodami agentų API (`force`), tada ištrinkite įterpimų modelio diegimą:
 
-**PowerShell**
+**„PowerShell“**
 
 ```powershell
 az cognitiveservices account deployment delete `
@@ -261,40 +261,40 @@ az cognitiveservices account deployment delete \
 | Požymis | Sprendimas |
 |---------|-----|
 | `SKU 'Standard' ... not supported in this region` | Naudokite `--sku-name GlobalStandard`. |
-| Alice antroje sesijoje nieko neprisimena | Išgavimas vyksta asinchroniškai. Palaukite ilgiau nei `MEMORY_UPDATE_DELAY`arba padidinkite `MEMORY_WAIT_SECONDS`. |
-| `azd ai skill` nepavyksta dėl autentifikavimo klaidos | azd naudoja atskirą prisijungimo būseną: paleiskite `azd auth login`. SDK scenarijus naudoja `az login`. |
+| Antroje Alice sesijoje jos neprisimena | Išgavimas vyksta asinchroniškai. Palaukite ilgiau nei `MEMORY_UPDATE_DELAY`arba padidinkite `MEMORY_WAIT_SECONDS`. |
+| `azd ai skill` nepavyksta dėl autentifikavimo klaidos | azd naudoja atskirą prisijungimą: paleiskite `azd auth login`. SDK scenarijuje naudojama `az login`. |
 | `Managed harness agents can only be called through the agent endpoint route` | Naudokite `get_openai_client(agent_name=...)` kaip `manage_skill.py ask` daro. |
-| `conversation parameter is required` | Pirmiausia sukurkite pokalbį ir pateikite jo ID. |
+| `conversation parameter is required` | Pirmiausia sukurkite pokalbį ir perduokite jo ID. |
 | Įgūdžio įkėlimas atmestas | Be kabučių `name` ir `description`, pavadinimas sutampa su įgūdžio pavadinimu, ne daugiau kaip 512 failų. |
 
 ## Kas patikrinta
 
-**Tiesiogiai (2026 m. gruodžio 10 d., laikinas projektas, North Central US):** įterpimų diegimo kūrimas,
-atminties saugykla ir agentas; informacijos prisiminimas tarp pokalbių vienam naudotojui ir atskyrimas kitam;
-`search_memories`, `delete_scope`, saugyklos ir agento ištrynimas; įgūdžio kūrimas naudojant SDK, antros versijos kūrimas, sąrašas,
-versijos, numatytosios versijos keitimas, pridėjimas prie Copilot aplinkos agento, vienas `ask`, ir ištrynimas; įterpimų
+**Tiesiogiai (2026 m. gruodžio 10 d., laikinas projektas, Šiaurės centrinė JAV dalis):** įterpimų modelio diegimo kūrimas,
+atminties saugyklos ir agento kūrimas; prisiminimas įvairiuose vieno naudotojo pokalbiuose ir kito naudotojo izoliavimas;
+`search_memories`, `delete_scope`, saugyklos ir agento ištrynimas; SDK įgūdžio kūrimas, antros versijos sukūrimas, sąrašo peržiūra,
+versijos, numatytosios versijos pakeitimas, pridėjimas prie „Copilot“ aplinkos agento, vienas `ask`, ir ištrynimas; įterpimų modelio
 diegimo ištrynimas.
 
-**Tiesiogiai nepatikrinta:** šios `azd ai skill` komandos (bandymo aplinkoje nepavyko autentifikuoti azd
-, todėl jos patikrintos neprisijungus, tik pagal CLI žinyną), `azd ai skill download`, taip pat
+**Tiesiogiai nepatikrinta:** azd `azd ai skill` komandos (bandymo
+aplinkoje nepavyko autentifikuoti, todėl jos patikrintos tik neprisijungus, naudojantis CLI žinynu), `azd ai skill download`, taip pat
 įgūdžio pridėjimas prie įrankių rinkinio.
 
 **Neprisijungus:** `tests/test_memory_and_skills.py` patikrinami įgūdžio priekinės dalies metaduomenys ir versijos, README
-komandos ir pagalbiniai pavyzdžiai, nenaudojant tinklo.
+komandos ir pagalbinės pavyzdinės priemonės be tinklo ryšio.
 
 ## Šaltiniai
 
-- [Atmintis Foundry Agent Service](https://learn.microsoft.com/azure/foundry/agents/concepts/what-is-memory)
+- [Atmintis „Foundry Agent Service“](https://learn.microsoft.com/azure/foundry/agents/concepts/what-is-memory)
 - [Atminties kūrimas ir naudojimas](https://learn.microsoft.com/azure/foundry/agents/how-to/memory-usage)
 - [Įgūdžiai](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/skills)
-- [Įrankių ir įgūdžių naudojimas su Copilot aplinka](https://learn.microsoft.com/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
-- [Modelių palaikymo nutraukimo tvarkaraštis](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)
-- [Agent Skills formatas](https://agentskills.io)
+- [Įrankių ir įgūdžių naudojimas su „Copilot“ aplinka](https://learn.microsoft.com/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Modelių naudojimo nutraukimo tvarkaraštis](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)
+- [Agentų įgūdžių formatas](https://agentskills.io)
 
 ## Tolesni veiksmai
 
-Grįžkite į [5 pamoką](../lesson-5-hosted-agents-production/README.md) apie pokalbių saugyklą arba
-pereikite [6 pamoką](../lesson-6-toolbox/README.md) apie įrankių valdymą ir įgūdžių pridėjimą prie įrankių rinkinio.
+Grįžkite į [5 pamoką](../lesson-5-hosted-agents-production/README.md) apie pokalbių saugyklą arba eikite
+į [6 pamoką](../lesson-6-toolbox/README.md) apie įrankių valdymą ir įgūdžių pridėjimą prie įrankių rinkinio.
 
 ---
 

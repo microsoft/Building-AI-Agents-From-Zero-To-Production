@@ -1,28 +1,28 @@
-# Посібник із міграції — Microsoft Foundry Agent Framework (Липень 2026 року)
+# Посібник із міграції — Microsoft Foundry Agent Framework (липень 2026 року)
 
-Цей посібник зіставляє поверхню SDK, для якої спочатку було написано приклади курсу
-з пакетами Microsoft Agent Framework, що використовуються для **міграції в липні 2026 року**. Усі зіставлення та
-сигнатури нижче було перевірено на той час шляхом інтроспекції встановлених пакетів
+У цьому посібнику зіставлено поверхню SDK, на яку спиралися початкові приклади курсу,
+з пакетами Microsoft Agent Framework, що використовуються для **міграції в липні 2026 року**. Кожне зіставлення та
+сигнатуру нижче було перевірено тоді шляхом інтроспекції встановлених пакетів
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **Знімок SDK, а не актуальна довідка з API.** Кореневий `requirements.txt` тепер вибирає новіші
-> версії пакетів, ніж у цій зафіксованій міграції. Використовуйте його для середовища курсу та зверніться до
-> розділів [поточної довідки з інтеграції Foundry](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
-> і [довідки постачальника моделей](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
-> перед оновленням викликів SDK. Наведені нижче фрагменти «до»/і «після» є історичними прикладами міграції.
+> **знімок SDK, а не актуальна довідка API.** Кореневий проєкт `requirements.txt` тепер вибирає новіші
+> версії пакетів, ніж у цьому зафіксованому описі міграції. Використовуйте його для середовища курсу та звертайтеся до
+> актуальної [довідки з інтеграції Foundry](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> і [довідки з постачальників моделей](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
+> приклади до/після нижче — це історичні приклади міграції.
 
 Для поточного курсу встановіть пакети компонентів із [requirements.txt](../../requirements.txt).
-Зокрема, не переносіть старий `client.get_toolbox()` виклик із таблиці нижче:
-використовуйте [виконуваний приклад споживача Toolbox](../../lesson-6-toolbox/toolbox_agent.py).
-Щодо версійованих ресурсів агентів, а не локальних агентів фреймворку, порівняйте
-[приклади збережених промптів і керованого середовища](./lesson-2-agent-development/saved-agents/README.md)
-з [розміщеним середовищем виконання](./lesson-4-agentdeployment/README.md).
+Зокрема, не переносьте старий `client.get_toolbox()` виклик із таблиці нижче:
+скористайтеся [прикладом споживача Toolbox, який можна запустити](../../lesson-6-toolbox/toolbox_agent.py).
+Для версіонованих ресурсів агентів, а не локальних агентів фреймворку, порівняйте
+[приклади зі збереженим промптом і керованим середовищем](./lesson-2-agent-development/saved-agents/README.md)
+із [розміщеним середовищем виконання](./lesson-4-agentdeployment/README.md).
 
-> **Чому це важливо:** після ребрендингу на **Microsoft Foundry**, поверхня клієнта змінилася
+> **Чому це важливо:** зі зміною бренду на **Microsoft Foundry**, поверхня клієнта змінилася
 > з `agent_framework.azure` (старих `AzureAI*` класів) на **`agent_framework.foundry`**
 > (`FoundryChatClient`, `FoundryAgent`). Старі класи розміщених інструментів верхнього рівня
 > (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) було вилучено; розміщені
-> інструменти тепер створюються **із клієнта** за допомогою `get_*_tool(...)` фабричних методів.
+> інструменти тепер створюються **у клієнта** за допомогою `get_*_tool(...)` фабричних методів.
 
 ---
 
@@ -70,7 +70,7 @@ client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observabi
 
 ---
 
-## 3. До / після — один агент із розміщеним MCP-інструментом
+## 3. До / після — один агент із розміщеним інструментом MCP
 
 **До** (`azure-learning-agent.py`):
 
@@ -111,7 +111,7 @@ agent = client.as_agent(
 
 ---
 
-## 4. До / після — пошук розміщених файлів (векторне сховище)
+## 4. До / після — розміщений пошук файлів (векторне сховище)
 
 **До** (`employee-search-agent.py`):
 
@@ -152,7 +152,7 @@ asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
 `asyncio.get_event_loop()` застарілий. Надавайте перевагу розміщеному `client.get_mcp_tool(...)`
-(без ручного підключення), або, якщо потрібно використовувати варіант на стороні клієнта `MCPStreamableHTTPTool`, обгорніть його
+((без ручного підключення)), або, якщо потрібно використовувати клієнтський `MCPStreamableHTTPTool`, обгорніть його
 у `asyncio.run(...)` або в `async with` контекст.
 
 ---
@@ -163,13 +163,13 @@ asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 |-----------|--------|
 | **Microsoft Toolbox** | `client.get_toolbox("<name>")`, `from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
 | **Foundry Memory** | `from agent_framework.foundry import FoundryMemoryProvider` |
-| **Спостережуваність / Оцінювання** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
+| **Спостережуваність / оцінювання** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
 | **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
 | **Середовище виконання розміщених агентів** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **Примітка.** Ці фрагменти було перевірено щодо імпортів і сигнатур із використанням пакетів за липень 2026 року, зазначених вище.
-> Для наскрізного виконання також потрібні проєкт Microsoft Foundry, розгорнута чатова
+> **Примітка.** Ці фрагменти перевірено щодо імпортів і сигнатур у наведених вище пакетах за липень 2026 року.
+> Для наскрізного виконання також потрібні проєкт Microsoft Foundry, розгорнута чат-
 > модель і (для пошуку файлів) заповнене векторне сховище.
 
 ---

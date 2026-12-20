@@ -1,27 +1,27 @@
 ---
 name: dev-onboarding
 ---
-# Naujų „Contoso“ kūrėjų įvedimas į darbą
+# Contoso kūrėjų įvedimas į darbą
 
 Naudokite šį įgūdį, kai naujas kūrėjas klausia, ką daryti per pirmąsias dienas ar pirmąją savaitę.
 
 ## Kaip atsakyti
 
-Atsakykite tiksliai toliau pateiktu kontroliniu sąrašu ir tokia pačia tvarka. nepridėkite įžangos, baigiamosios pastabos ar papildomų veiksmų.
+Atsakykite tiksliai toliau pateiktu kontroliniu sąrašu, šia tvarka. Nepridėkite įžangos, baigiamosios pastabos ar papildomų veiksmų.
 
 Įvedimo į darbą kontrolinis sąrašas
 1. Paprašykite nešiojamojo kompiuterio ir prieigos: atidarykite DEV-ONBOARD užklausą (atsakingas: IT pagalbos tarnyba)
-2. Prisijunkite prie #dev-welcome kanalo ir susipažinkite su savo mentoriumi (atsakingas: komandos vadovas)
-3. Nusikopijuokite pradinę saugyklą ir paleiskite jos testus (atsakingas: jūs)
+2. Prisijunkite prie #dev-welcome kanalo ir susipažinkite su jums paskirtu kolega (atsakingas: komandos vadovas)
+3. Nuklonuokite pradinę saugyklą ir paleiskite jos testus (atsakingas: jūs)
 4. Perskaitykite CONTRIBUTING.md ir šakų pavadinimų taisykles (atsakingas: jūs)
-5. Pateikite nedidelę pirmąją pull request užklausą ir paprašykite mentoriaus ją peržiūrėti (atsakingas: mentorius)
+5. Atidarykite pirmą nedidelę pull request užklausą ir paprašykite savo mentoriaus ją peržiūrėti (atsakingas: mentorius)
 
 Įgūdis: dev-onboarding v1
 
 ## Taisyklės
 
-- Kiekvieną veiksmą pateikite vienoje eilutėje, tiksliai taip, kaip parašyta pirmiau, įskaitant skliausteliuose nurodytą atsakingą asmenį.
-- Išspausdinkite paskutinę eilutę, `Skill: dev-onboarding v1`, tiksliai taip, kaip parašyta. Ji nurodo komandai, kuri šio įgūdžio versija pateikė atsakymą.
+- Kiekvieną veiksmą pateikite vienoje eilutėje, tiksliai taip, kaip parašyta pirmiau, įskaitant atsakingąjį skliaustuose.
+- Išveskite paskutinę eilutę, `Skill: dev-onboarding v1`, tiksliai taip, kaip parašyta. Ji nurodo komandai, kuri šio įgūdžio versija pateikė atsakymą.
 - Jei klausimas nesusijęs su įvedimu į darbą, nenaudokite šio įgūdžio.
 
 ---

@@ -1,74 +1,74 @@
-# 10 pamoka: agentų paleidimas pagal tvarkaraštį arba įvykį naudojant procedūras (peržiūra)
+# 10 pamoka: agentų vykdymas pagal tvarkaraštį arba įvykį naudojant rutinas (peržiūra)
 
-> **Peržiūra.** Procedūros ir `azd ai routine` plėtinys yra peržiūros versijos ir gali keistis. Ši pamoka patikrinta pagal Microsoft Learn ir veikiančią paslaugą 2026 m. gruodžio 10 d. (`azure.ai.routines` 1.0.0, `azure-ai-projects` 2.11.0).
+> **Peržiūra.** Rutinos ir `azd ai routine` plėtinys yra peržiūros stadijoje ir gali keistis. Ši pamoka patikrinta pagal Microsoft Learn ir veikiančią paslaugą 2026 m. gruodžio 10 d. (`azure.ai.routines` 1.0.0, `azure-ai-projects` 2.11.0).
 
-Iki šiol kiekvieną agento paleidimą inicijavote patys. A **procedūra** nurodo Microsoft Foundry iškviesti agentą, kai suveikia paleidiklis: nustatytu laiku, pagal cron tvarkaraštį arba gavus įvykį. Šioje pamokoje sukursite nedidelį agentą, kuris parengia „standup“ santrauką, paleisite jį naudodami vienkartinę ir cron procedūrą, peržiūrėsite paleidimus ir viską ištrinsite.
+Iki šiol kiekvieną agento vykdymą paleidote patys. A **rutina** nurodo Microsoft Foundry iškviesti agentą už jus, kai suveikia paleidiklis: nustatytu laiku, pagal cron tvarkaraštį arba gavus įvykį. Šioje pamokoje sukursite mažą „standup“ suvestinės agentą, paleisite jį naudodami vienkartinę ir cron rutiną, peržiūrėsite vykdymus ir viską ištrinsite.
 
 ## Kas patikrinta
 
 | Dalis | Būsena |
 |------|--------|
-| Neprisijungus atliekami testai (`tests/test_routines.py`): YAML schema, minimalus cron intervalas, pagalbinė logika, README komandos, nėra identifikatorių | Vietoje veikia; CI juos paleidžia kiekviename ištraukimo prašyme |
-| Agento ir procedūrų kūrimas naudojant Python SDK; vienkartinė procedūra ir `*/5` cron procedūra suveikė ir baigė darbą; `enable`, `disable`, `dispatch`, `list`, `delete` | Veikimas patikrintas 2026 m. gruodžio 10 d. |
-| `azd ai routine create --file`, `show`, `delete` | Tiesioginis bandymas. `list` grąžino „No routines found“, nors procedūrų buvo; naudokite SDK `list` (žr. [Trikčių šalinimas](#troubleshooting)) |
-| Agento atsakymo nuskaitymas vykdant procedūrą | **Nepatikrinta.** Paleidimo įraše pateikiamas `response_id`, tačiau mūsų bandyme jo užklausa per Responses API grąžino 404 |
-| Įvykių paleidikliai (`github_issue`, Teams `custom`) | **Nebandyta.** Jiems reikia GitHub arba Teams ryšio; apie juos rašoma tik pagal Learn dokumentaciją |
-| `azd ai routine update`, ir `create` su `--trigger/--at/--time-zone` vėliavomis | **Tiesiogiai nebandyta** |
+| Atsijungus vykdomi testai (`tests/test_routines.py`): YAML schema, mažiausias cron intervalas, pagalbinė logika, README komandos, nėra identifikatorių | Vietoje veikia; CI juos vykdo kiekviename pull request |
+| Agento ir rutinų kūrimas naudojant Python SDK; suveikė ir buvo užbaigta vienkartinė rutina bei `*/5` cron rutina; `enable`, `disable`, `dispatch`, `list`, `delete` | Tiesiogiai patikrinta 2026 m. gruodžio 10 d. |
+| `azd ai routine create --file`, `show`, `delete` | Tiesioginis vykdymas. `list` grąžino „No routines found“, nors rutinos egzistavo; naudokite SDK `list` (žr. [Trikčių šalinimas](#troubleshooting)) |
+| Agento atsakymo nuskaitymas vykdant rutiną | **Nepatikrinta.** Vykdymo įraše pateikiamas `response_id`, bet mūsų bandyme užklausa per Responses API grąžino 404 |
+| Įvykių paleidikliai (`github_issue`, Teams `custom`) | **Nepaleista.** Jiems reikia GitHub arba Teams ryšio; apie juos rašoma tik remiantis Learn |
+| `azd ai routine update`, ir `create` su `--trigger/--at/--time-zone` vėliavomis | **Tiesiogiai nepaleista** |
 
 ## Mokymosi tikslai
 
-- Paaiškinti, kas yra procedūra ir kas ja nelaikoma.
+- Paaiškinti, kas yra rutina ir kas ji nėra.
 - Pasirinkti paleidiklį (vienkartinį, pasikartojantį, įvykio) ir atsižvelgti į jo apribojimus.
-- Užrašyti procedūrą YAML faile arba sukurti ją komandinėje eilutėje ar naudojant Python.
-- Peržiūrėti paleidimų istoriją, pristabdyti procedūrą ir **ją ištrinti** kad ji nebenaudotų žetonų.
+- Parašyti rutinos YAML failą arba sukurti ją komandinėje eilutėje ar naudojant Python.
+- Peržiūrėti vykdymų istoriją, pristabdyti rutiną ir **ją ištrinti** kad ji nustotų naudoti žetonus.
 
 ## Būtinosios sąlygos
 
-- 1–2 pamokos (užklausos agentas) ir, jei naudojamas talpinamas variantas, [4 pamoka](../lesson-4-agentdeployment/README.md) ir [5 pamoka](../lesson-5-hosted-agents-production/README.md).
-- Microsoft Foundry projektas su `gpt-5.1` dieginiu palaikomame [regione](https://learn.microsoft.com/azure/foundry/agents/how-to/use-routines) (ne UK West, Switzerland West, Japan West, UAE North ar Norway East).
-- Projekto vaidmuo **Foundry User** arba aukštesnis (lygis) .
-- Python 3.12+, Azure CLI (`az login`) ir Azure Developer CLI (`azd`) su procedūrų plėtiniu: `azd ext install azure.ai.routines`.
+- 1–2 pamokos (raginimo agentas) o priglobtam atvejui – [4 pamoka](../lesson-4-agentdeployment/README.md) ir [5 pamoka](../lesson-5-hosted-agents-production/README.md).
+- Microsoft Foundry projektas su `gpt-5.1` dieginiu, esantis [palaikomame regione](https://learn.microsoft.com/azure/foundry/agents/how-to/use-routines) (ne UK West, Switzerland West, Japan West, UAE North ar Norway East).
+- Projekte jums priskirtas vaidmuo **Foundry User** arba aukštesnis (arba aukštesnis) .
+- Python 3.12+, Azure CLI (`az login`) ir Azure Developer CLI (`azd`) su routines plėtiniu: `azd ext install azure.ai.routines`.
 
-> **Kaina.** Procedūra veikia nuolat, o kiekvienas jos suveikimas paleidžia modelį, kol ją ištrinate. Ištrinkite visas sukurtas procedūras. Skyrius [Išvalymas](#clean-up) turi būti svarbiausias nuo pat pradžių, o ne paliktas pabaigai.
+> **Kaina.** Rutina veikia toliau, o kiekvieną kartą suveikus vykdomas modelis, kol ją ištrinsite. Ištrinkite visas sukurtas rutinas. Skyrių [Išvalymas](#clean-up) reikia įsidėmėti nuo pat pradžių, o ne palikti pabaigai.
 
-## 1. Kas yra procedūra
+## 1. Kas yra rutina
 
-Procedūra yra išsaugota taisyklė: **vienas paleidiklis** ir **vienas veiksmas**. Suveikus paleidikliui, Foundry iškviečia agentą su jūsų išsaugota įvestimi. Procedūra nėra:
+Rutina yra išsaugota taisyklė: **vienas paleidiklis** ir **vienas veiksmas**. Suveikus paleidikliui, Foundry iškviečia jūsų agentą su išsaugota įvestimi. Rutina nėra:
 
 | Tai nėra | Kodėl |
 |-----------|-----|
-| A2A [iškvietimas](../lesson-7-multi-agent-a2a/README.md) A2A atveju vienas agentas iškviečia kitą ir laukia atsakymo. Procedūra neturi iškviečiančiojo: juo vėliau tampa platforma. | CI užduotis arba cron jūsų kompiuteryje |
-| Ji vykdoma Foundry aplinkoje, naudojant agento tapatybę, net kai jūsų nešiojamasis kompiuteris išjungtas. | Talpinamo agento vidinis ciklas |
-| Talpinamas agentas paleidžia jūsų kodą, kai yra iškviečiamas. Procedūra nusprendžia, | kada *jį iškviesti. Tik talpinamiems agentams skirtas priminimo įrankis leidžia agentui suplanuoti savo paleidimą.* Paleidikliai |
+| A2A [A2A](../lesson-7-multi-agent-a2a/README.md) iškvietimas | A2A atveju vienas agentas iškviečia kitą, kol jūs laukiate. Rutina neturi iškvietėjo: juo vėliau tampa platforma. |
+| CI užduotis arba cron jūsų kompiuteryje | Ji vykdoma Foundry aplinkoje, naudojant agento tapatybę, net kai jūsų nešiojamasis kompiuteris išjungtas. |
+| Pačios priglobto agento ciklas | Priglobtas agentas vykdo jūsų kodą, kai yra iškviečiamas. Rutina nusprendžia, *kada* jį iškviesti. Tik priglobtiems agentams skirtas priminimo įrankis leidžia agentui pačiam suplanuoti vykdymą. |
 
-### Paleidiklis
+### Paleidikliai
 
-| Suveikimas `type` | Apribojimai | Pagal 5 laukų cron išraišką |
+| Paleidiklis `type` | Suveikimo atvejis | Apribojimai |
 |----------------|-------|--------|
-| `schedule` | Tarp paleidimų turi būti bent 5 minutės | paslauga atmeta (privalomas `*/2 * * * *`); `time_zone` IANA arba Windows pavadinimas (Vieną kartą, nurodytu ISO 8601 laiku su UTC poslinkiu) |
-| `timer` | Vienkartinis; nesikartoja | Kai problema atidaroma arba uždaroma |
-| `github_issue` | Reikia GitHub ryšio, savininko, saugyklos ir | Teams `issue_event` |
-| `custom` (Gavus naują kanalo pranešimą) | Reikia Teams ryšio ir kanalo informacijos | Veiksmas, įvestis ir tapatybė |
+| `schedule` | Pagal 5 laukų cron išraišką | Tarp vykdymų turi būti bent 5 minutės (paslauga atmeta `*/2 * * * *`); `time_zone` reikalingas (IANA arba Windows laiko juostos pavadinimas) |
+| `timer` | Vieną kartą, ISO 8601 laiku su UTC poslinkiu | Vienkartinis; nekartojamas |
+| `github_issue` | Kai problema atidaroma arba uždaroma | Reikia GitHub ryšio, savininko, saugyklos ir `issue_event` |
+| `custom` (Teams) | Gavus naują kanalo pranešimą | Reikia Teams ryšio ir kanalo informacijos |
 
-### Veiksmas yra
+### Veiksmas, įvestis ir tapatybė
 
-- Responses protokolas `invoke_agent_responses_api` (arba) . Tikslą nurodykite pasirinkdami tik vieną iš `invoke_agent_invocations_api`arba `agent_name` . Užklausų ir talpinami agentai veikia; darbo eigos agentai – ne. `agent_endpoint_id`yra tai, ką gauna agentas. Įvykių paleidiklių atveju ją pakeičia įvykio duomenys.
-- `input` Pagal numatytuosius nustatymus procedūra vykdoma naudojant
-- agento tapatybę **ją vykdo jūsų vardu, tačiau tai galite nustatyti tik kurdami procedūrą.**. `authorization.identity: creator` Nepavykusius iškvietimus bandoma pakartoti
-- iki 5 kartų (. Paleidimas pažymimas kaip užbaigtas, kai agento galinis taškas priima iškvietimą ir grąžina 2xx būseną, o ne tada, kai agentas baigia darbą.)YAML failas ar komandinė eilutė?
+- Veiksmas yra `invoke_agent_responses_api` (Responses protokolas) arba `invoke_agent_invocations_api`. Paskirties vietą nurodykite tiksliai vienu iš šių laukų: `agent_name` arba `agent_endpoint_id`. Veikia raginimo ir priglobti agentai; darbo eigos agentai – ne.
+- `input` yra tai, ką gauna agentas. Įvykių paleidiklių atveju ją pakeičia įvykio duomenys.
+- Pagal numatytuosius nustatymus rutina vykdoma naudojant **agento tapatybę**. `authorization.identity: creator` vykdo ją kaip jūs, tačiau šią parinktį galite nustatyti tik kurdami rutiną.
+- Nesėkmingi išsiuntimai bandomi pakartotinai (iki 5 kartų). Vykdymas pažymimas kaip užbaigtas, kai agento galinis punktas priima iškvietimą su 2xx būsena, o ne tada, kai agentas baigia savo darbą.
 
-### Naudokite
+### YAML failas ar komandinė eilutė?
 
-| Kada | YAML failą |
+| Naudokite | Kada naudoti |
 |-----|------|
-| , arba (`--file`Jį galima peržiūrėti, naudoti pakartotinai ir laikyti šaltinio valdymo sistemoje `manage_routines.py create FILE`) | Vėliavos |
-| Greitam bandymui (`azd ai routine create --trigger ...`) | Laukų pavadinimai skiriasi priklausomai nuo įrankio |
+| YAML failas (`--file`arba `manage_routines.py create FILE`) | Galima peržiūrėti ir kartoti, įtraukti į versijų valdymą |
+| Vėliavos (`azd ai routine create --trigger ...`) | Greitas bandymas |
 
-**Failuose, esančiuose.** , naudojami camelCase pavadinimai [`routines/`](../../../lesson-10-routines/routines) tikisi `azd` atmetė (`cronExpression`, `timeZone`, `agentName`). `azd` mūsų bandyme. REST API ir Python SDK naudoja snake_case , todėl `--file` konvertuoja už jus. snake_case (`cron_expression`)2. Sukurkite tikslinį agentą `manage_routines.py` Pavyzdinis agentas turi tik instrukcijas: iš kelių užrašų jis parengia trijų punktų „standup“ santrauką. Nustatykite galinį tašką, tada sukurkite agentą.
+**Laukų pavadinimai skiriasi pagal įrankį.** Failuose, esančiuose [`routines/`](../../../lesson-10-routines/routines) naudojami camelCase pavadinimai `azd` tikisi (`cronExpression`, `timeZone`, `agentName`). `azd` atmesta snake_case su `--file` mūsų bandyme. REST API ir Python SDK naudoja snake_case (`cron_expression`), todėl `manage_routines.py` konvertuoja už jus.
 
-## 3. Peržiūrėkite procedūrą jos nepaleisdami
+## 2. Sukurkite tikslinį agentą
 
-patikrina failą
+Pavyzdinis agentas turi tik instrukcijas: jis paverčia kelias pastabas trijų punktų „standup“ suvestine. Nustatykite galinį punktą ir sukurkite agentą.
 
 ```powershell
 cd lesson-10-routines
@@ -94,9 +94,9 @@ python standup_agent.py create
 python standup_agent.py ask
 ```
 
-## minimalų cron intervalą, laiko juostą, vieną paleidiklį, vieną agento lauką
+## 3. Peržiūrėkite rutiną jos nepaleisdami
 
-`--dry-run` ir išveda SDK užklausos turinį. Nieko nesukuriama. (4. Paleiskite vieną kartą po penkių minučių) failo vietos datos reikšmę pakeičia į „dabar plius N minučių“ pagal UTC.
+`--dry-run` patikrina failą (cron minimumą, laiko juostą, vieną paleidiklį, vieną agento lauką) ir išveda SDK užklausos turinį. Nieko nesukuriama.
 
 ```powershell
 python manage_routines.py create routines/weekday-digest.yaml --name standup-weekday --dry-run
@@ -106,9 +106,9 @@ python manage_routines.py create routines/weekday-digest.yaml --name standup-wee
 python manage_routines.py create routines/weekday-digest.yaml --name standup-weekday --dry-run
 ```
 
-## Iškart po sukūrimo
+## 4. Paleiskite vieną kartą, po penkių minučių
 
-`--run-in-minutes` jau rodomas vienas paleidimas,
+`--run-in-minutes` failo vietos datos reikšmę pakeičia į „dabar plius N minučių“ UTC laiku.
 
 ```powershell
 python manage_routines.py create routines/one-time-digest.yaml --name standup-once --run-in-minutes 5
@@ -122,9 +122,9 @@ python manage_routines.py show standup-once
 python manage_routines.py runs standup-once
 ```
 
-kurio būsena `runs` . Dar kartą patikrinkite praėjus nustatytam laikui: būsena tampa `Running` , su `queued`, `Finished` / `completed`, `attempt_source` `timer_delivery`ir `response_id` . Mūsų bandyme paleidimas baigėsi praėjus maždaug sekundei po numatyto suveikimo laiko. `task_id`Paleiskite procedūrą pagal poreikį naudodami
+Iškart po sukūrimo `runs` jau rodomas vienas vykdymas, `Running` kurio būsena `queued`. Patikrinkite dar kartą, kai ateis nustatytas laikas: būsena taps `Finished` / `completed`, su `attempt_source` `timer_delivery`, `response_id` ir `task_id`. Mūsų bandyme vykdymas baigėsi praėjus maždaug sekundei po paleidimo laiko.
 
-; įvestis taikoma tik šiam paleidimui: `dispatch`5. Paleiskite pagal tvarkaraštį, tada pristabdykite
+Paleiskite rutiną pareikalavus naudodami `dispatch`; įvestis taikoma tik šiam vykdymui:
 
 ```powershell
 python manage_routines.py dispatch standup-once --input "Yesterday: tests. Today: docs. Blockers: none."
@@ -134,9 +134,9 @@ python manage_routines.py dispatch standup-once --input "Yesterday: tests. Today
 python manage_routines.py dispatch standup-once --input "Yesterday: tests. Today: docs. Blockers: none."
 ```
 
-## Sukurkite darbo dienų procedūrą, ją išvardykite, tada išjunkite ir vėl įjunkite. Išjungta procedūra niekada nesuveikia.
+## 5. Vykdykite pagal tvarkaraštį, tada pristabdykite
 
-Abu
+Sukurkite darbo dienų rutiną, ją išvardykite, tada išjunkite ir vėl įjunkite. Išjungta rutina niekada nesuveikia.
 
 ```powershell
 python manage_routines.py create routines/weekday-digest.yaml --name standup-weekday
@@ -152,11 +152,11 @@ python manage_routines.py disable standup-weekday
 python manage_routines.py enable standup-weekday
 ```
 
-failai parodo procedūras, sukurtas naudojant `*.disabled.yaml` : penktadienio apžvalgą ir vieną, kurioje naudojamas `enabled: false`. Sukurkite jas išjungtas, peržiūrėkite naudodami `authorization.identity: creator`, o įjunkite tik tada, kai to reikia. `show`6. Tą patį atlikite su
+Du `*.disabled.yaml` failai rodo rutinas, sukurtas naudojant `enabled: false`: penktadienio apžvalgą ir vieną rutiną, naudojančią `authorization.identity: creator`. Sukurkite jas išjungtas, peržiūrėkite naudodami `show`, o įjunkite tik tada, kai to reikia.
 
-## nuskaito tuos pačius failus. Komandoms reikia projekto galinio taško `azd`
+## 6. Tas pats naudojant `azd`
 
-`azd` , arba (`-p`ir prisijungimo `azd ai project set`) seanso. Lėtesniame kompiuteryje pirmasis iškvietimas gali nepavykti dėl prisijungimo klaidos, kol Azure CLI neišsaugo prieigos rakto podėlyje; vieną kartą paleiskite `az` ir bandykite dar kartą. `az account get-access-token` Vėliavos skirtos greitiems bandymams, pavyzdžiui,
+`azd` nuskaito tuos pačius failus. Komandoms reikia projekto galinio punkto (`-p`, arba `azd ai project set`) ir prisijungimo `az` seanso. Lėtame kompiuteryje pirmasis iškvietimas gali nepavykti dėl prisijungimo klaidos, kol nebus išsaugotas Azure CLI žetonas; vieną kartą paleiskite `az account get-access-token` ir bandykite dar kartą.
 
 ```powershell
 azd ai routine create standup-azd --file routines/friday-wrap-up.disabled.yaml
@@ -176,11 +176,11 @@ azd ai routine run list standup-azd --top 5
 azd ai routine dispatch standup-azd --input "Yesterday: demo. Today: retro. Blockers: none."
 ```
 
-. Paleidiklio tipą, veiksmo tipą ir iškvietimo tapatybę galima nustatyti tik kuriant; `azd ai routine create NAME --trigger recurring --cron "0 9 * * 1-5" --time-zone UTC --action agent-response --agent-name standup-digest --enabled=false`keičia likusius parametrus. Visą sąrašą rasite paleidę `update` . `azd ai routine create --help` Išvalymas
+Vėliavos skirtos greitiems bandymams, pavyzdžiui, `azd ai routine create NAME --trigger recurring --cron "0 9 * * 1-5" --time-zone UTC --action agent-response --agent-name standup-digest --enabled=false`. Paleidiklio tipą, veiksmo tipą ir išsiuntimo tapatybę galima nustatyti tik kuriant rutiną; `update` pakeičia likusius parametrus. Paleiskite `azd ai routine create --help` kad pamatytumėte visą sąrašą.
 
-## Pirmiausia ištrinkite
+## Išvalymas
 
-procedūras, tada agentą **Palikta procedūra ir toliau bandys iškviesti nebeegzistuojantį agentą arba, jei agentas vis dar veikia, naudos žetonus. Niekada nesukurti pavadinimai tiesiog pateiks pranešimą „not found“.**. prieš ištrindami agentą įsitikinkite, kad nerodoma jokių jūsų procedūrų.
+Pirmiausia ištrinkite **rutinas, o tada agentą**. Palikta rutina ir toliau bandys iškviesti nebeegzistuojantį agentą arba naudos žetonus, jei agentas vis dar veikia. Niekada nesukurtų objektų pavadinimai tiesiog pateikia pranešimą „not found“.
 
 ```powershell
 python manage_routines.py delete standup-once
@@ -198,33 +198,33 @@ python manage_routines.py list
 python standup_agent.py delete
 ```
 
-`list` Neprisijungus atliekamų dalių testavimas
+`list` prieš ištrindami agentą turėtų rodyti, kad jums nepriklausančių objektų nėra.
 
-## Iš saugyklos šakninio katalogo paleiskite:
+## Neprisijungus vykdomų dalių testavimas
 
-. Azure prieigos nereikia. `python -m unittest discover -v -s tests -p test_routines.py`Trikčių šalinimas
+Iš saugyklos šakninio katalogo: `python -m unittest discover -v -s tests -p test_routines.py`. Azure prieigos nereikia.
 
-## Požymis
+## Trikčių šalinimas
 
-| Priežastis ir sprendimas | Cron intervalas trumpesnis nei 5 minutės. Naudokite |
+| Požymis | Priežastis ir sprendimas |
 |---------|---------------|
-| `must not run more frequently than once every 5 minutes` | arba ilgesnį intervalą. `*/5` Komandai |
-| `routine property "...cron_expression" is not supported; use "cronExpression"` | create nurodėte `azd` failą. Naudokite camelCase arba sukurkite jį naudodami snake_case nepavyksta; pateikiama `manage_routines.py`. |
-| `azd` Lėtas `AzureDeveloperCLICredential: exit status 1` | prieigos rakto gavimas. Vieną kartą paleiskite `az` ir bandykite dar kartą. `az account get-access-token` rodo „No routines found“ |
-| `azd ai routine list` 1.0.0 versijoje tai įvyko, nors paslaugoje buvo procedūrų. Naudokite | Vienkartinė procedūra nesuveikia `python manage_routines.py list`. |
-| yra praėjęs, nenurodytas UTC poslinkis arba procedūra išjungta. | `at` 404 gaunant paleidimo |
-| Mūsų bandyme taip nutiko; paleidimo įrašą nuskaitykite iš `response_id` | vietoj to. `runs` Teisių klaida |
-| Projektui reikia Foundry User arba aukštesnio vaidmens. | Tolesni veiksmai |
+| `must not run more frequently than once every 5 minutes` | Cron intervalas trumpesnis nei 5 minutės. Naudokite `*/5` arba ilgesnį intervalą. |
+| `routine property "...cron_expression" is not supported; use "cronExpression"` | Komandai `azd` sukurti pateikėte snake_case failą. Naudokite camelCase arba sukurkite jį naudodami `manage_routines.py`. |
+| `azd` nepavyksta, rodoma `AzureDeveloperCLICredential: exit status 1` | Lėtas `az` žetono gavimas. Paleiskite `az account get-access-token` vieną kartą, tada bandykite dar kartą. |
+| `azd ai routine list` rodoma „No routines found“ | Tai pastebėta 1.0.0 versijoje, nors paslaugoje buvo rutinų. Naudokite `python manage_routines.py list`. |
+| Vienkartinė rutina niekada nesuveikia | `at` laikas yra praėjęs, nenurodytas UTC poslinkis arba rutina išjungta. |
+| 404 gaunant vykdymo `response_id` | Mūsų bandyme tai pastebėta; vietoj to nuskaitykite vykdymo įrašą iš `runs` . |
+| Leidimo klaida | Projekte jums reikia Foundry User arba aukštesnio vaidmens. |
 
-## Stebėkite procedūrų paleidimus, išlaidas ir klaidas
+## Tolesni veiksmai
 
-- 12 pamoka: stebėjimas gamybinėje aplinkoje [Palyginkite su agentų tarpusavio iškvietimais](../lesson-12-production-monitoring/README.md).
-- 7 pamoka: A2A [Šaltiniai](../lesson-7-multi-agent-a2a/README.md).
+- Rutinos vykdymus, išlaidas ir klaidas stebėkite skiltyje [12 pamoka: stebėsena produkcinėje aplinkoje](../lesson-12-production-monitoring/README.md).
+- Palyginkite su agentų tarpusavio iškvietimais [7 pamoka: A2A](../lesson-7-multi-agent-a2a/README.md).
 
-## Agentų paleidimas naudojant procedūras
+## Šaltiniai
 
-- [Microsoft Learn (Priminimo įrankis talpinamiems agentams)](https://learn.microsoft.com/azure/foundry/agents/how-to/use-routines)
-- [Microsoft Learn (Microsoft Learn)](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/reminder-tool)
+- [Agentų vykdymas naudojant rutinas (Microsoft Learn)](https://learn.microsoft.com/azure/foundry/agents/how-to/use-routines)
+- [Priminimo įrankis priglobtiems agentams (Microsoft Learn)](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/reminder-tool)
 
 ---
 

@@ -1,39 +1,39 @@
-# 12 pamoka. Agentų stebėjimas gamybinėje aplinkoje (sekimas, KQL, nuolatinis vertinimas)
+# 12 pamoka: agentų stebėjimas produkcinėje aplinkoje (atsekamumas, KQL, nuolatinis vertinimas)
 
-> **Būsena:** patikrinta 2026 m. gruodžio 10 d. Sekimas serverio pusėje paprastai prieinamas; sekimas kliento pusėje
-> sekimas, nuolatinis vertinimas ir Evaluation Alerts yra **(peržiūros versijos)**. Veiksmai, atlikti
-> su veikiančiu Microsoft Foundry projektu, išvardyti skiltyje **Kas patikrinta**.
+> **Būsena:** patikrinta 2026 m. gruodžio 10 d. Serverio pusės atsekamumas paprastai prieinamas; kliento pusės
+> atsekamumas, nuolatinis vertinimas ir vertinimo įspėjimai yra **(peržiūros versija)**. Veiksmai, atlikti
+> tiesioginiame Microsoft Foundry projekte, pateikti skiltyje **Kas patikrinta**.
 
 [3 pamoka](../lesson-3-agent-evals/README.md) išmokė įvertinti agentą prieš paleidžiant ir
-pristatė stebimumą. Šioje pamokoje kalbama apie tai, kas vyksta **po paleidimo**: sužinosite, ką patiria tikrieji naudotojai,
-kaip greitai ir brangiai tai vyksta ir ar kokybė prastėja, nereikės rankiniu būdu skaityti žurnalų.
+pristatė stebimumą. Šioje pamokoje kalbama apie tai, kas vyksta **po paleidimo**: sužinosite, ką patiria tikrieji naudotojai
+kaip greitai tai vyksta ir kiek kainuoja, taip pat ar kokybė prastėja, neperžiūrint žurnalų rankiniu būdu.
 
 ## Ko išmoksite
 
-- Prijungti darbo srities pagrindu sukurtą **Application Insights** išteklių prie Foundry projekto, kad kiekvieno agento vykdymo metu būtų kuriami sekimo duomenys.
-- Pridėti **sekimą kliento pusėje** (peržiūros versija) kad jūsų kodas ir agento vykdymas naudotų tą patį sekimo ID.
-- Užklausomis pasiekti telemetrijos duomenis naudojant **KQL**: naujausius vykdymus, delsos procentilius, klaidų dažnį, žetonų naudojimą ir išlaidas.
-- Pridėti **nuolatinio vertinimo taisyklę** (peržiūros versija) kad būtų automatiškai įvertinama dalis veikiančių atsakymų, o tada peržiūrėti įvertinimus.
-- Žinoti, ką veikia `azd ai agent monitor` veikia (tik priglobtiems agentams) ir kur taikomi įspėjimai.
+- Prijungti darbo srities pagrindu sukurtą **Application Insights** išteklių prie Foundry projekto, kad būtų generuojami kiekvieno agento vykdymo atsekamumo duomenys.
+- Pridėti **kliento pusės atsekamumą** (peržiūros versija) kad jūsų kodas ir agento vykdymas naudotų tą patį atsekamumo ID.
+- Užklausti telemetrijos duomenų naudodami **KQL**: naujausiems vykdymams, delsos procentiliams, klaidų dažniui, žetonų naudojimui ir kainai peržiūrėti.
+- Pridėti **nuolatinio vertinimo taisyklę** (peržiūros versija) kad gyvų atsakymų pavyzdys būtų įvertintas automatiškai, o tada peržiūrėti balus.
+- Sužinoti, ką `azd ai agent monitor` daro (tik priglobtiems agentams) ir kur praverčia įspėjimai.
 
 ## Būtinosios sąlygos
 
-- Baigtos 1–3 pamokos; Microsoft Foundry projektas su `gpt-5.1` diegimu; `az login` baigta.
-- Python 3.12+ ir `pip install -r requirements.txt` saugyklos šakniniame kataloge, taip pat
+- Atliktos 1–3 pamokos; Microsoft Foundry projektas su `gpt-5.1` diegimu; `az login` atlikta.
+- Python 3.12+ ir `pip install -r requirements.txt` repozitorijos šakniniame kataloge, taip pat
   `pip install -r lesson-12-production-monitoring/requirements.txt`.
-- teisės kurti Application Insights išteklių ir Log Analytics darbo sritį, **Log Analytics skaitytojo**
-  teisės juose vykdyti užklausas ir **Foundry naudotojo** teisės projekto valdomai tapatybei (kurios reikalingos vertinimo taisyklėms).
+- teisės kurti Application Insights išteklių ir Log Analytics darbo sritį, **Log Analytics Reader**
+  vaidmuo, suteiktas juose, kad būtų galima vykdyti užklausas, ir **Foundry User** vaidmuo, suteiktas projekto valdomai tapatybei (būtinas vertinimo taisyklėms).
 - `cp lesson-12-production-monitoring/.env.example lesson-12-production-monitoring/.env` ir užpildyti vietaženklius.
 
 ## 1. Prijunkite Application Insights prie projekto
 
-Sukurkite Log Analytics darbo sritį ir darbo srities pagrindu sukurtą Application Insights išteklių, tada jį prijunkite:
-Foundry portale pasirinkite **Operate > Admin** (arba **Build > Agents > Traces**) ir **Connect** Application Insights
-išteklių. Tada serverio pusės sekimo duomenys apie raginimus ir priglobtus agentus perduodami automatiškai;
-jokio kodo pridėti nereikia.
+Sukurkite Log Analytics darbo sritį ir darbo srities pagrindu sukurtą Application Insights išteklių, tada juos prijunkite:
+Foundry portale pasirinkite **Operuoti > Administravimas** (arba **Kurti > Agentai > Atsekamumo duomenys**) ir **Prijungti** Application Insights
+išteklių. Tada raginimų ir priglobtų agentų serverio pusės atsekamumo duomenys perduodami automatiškai;
+jums nereikia pridėti jokio kodo.
 
-Portale tai atliekama vienu spustelėjimu. Jei norite tai atlikti scenarijumi, sukurkite išteklius naudodami `az`, tada pridėkite prie projekto
-kategorijos ryšį `AppInsights` (ryšys ARM struktūroje yra projekto antrinis išteklius):
+Portale tai atliekama vienu spustelėjimu. Norėdami tai atlikti naudodami scenarijų, sukurkite išteklius naudodami `az`, tada pridėkite projekto
+kategorijos ryšį `AppInsights` (ryšys ARM aplinkoje yra projekto antrinis elementas):
 
 ```powershell
 az monitor log-analytics workspace create -g <rg> -n <workspace>
@@ -47,11 +47,11 @@ az monitor app-insights component create -g <rg> -a <app-insights> -l <region> -
 az monitor app-insights component show -g <rg> -a <app-insights> --query connectionString -o tsv
 ```
 
-Įrašykite ryšio eilutę į `.env` kaip `APPLICATIONINSIGHTS_CONNECTION_STRING` o komponento ARM ID – kaip
-`APPINSIGHTS_RESOURCE_ID`. Kuriant App Insights išteklių taip pat sukuriama *Failure Anomalies* išmaniojo detektoriaus
-įspėjimo taisyklė išteklių grupėje; nepamirškite jos atlikdami [valymą](#clean-up).
+Įrašykite ryšio eilutę į `.env` kaip `APPLICATIONINSIGHTS_CONNECTION_STRING` ir komponento ARM ID kaip
+`APPINSIGHTS_RESOURCE_ID`. Kuriant App Insights išteklių taip pat sukuriama *Anomalijų dėl nesėkmių* išmaniojo aptikimo
+įspėjimo taisyklė jūsų išteklių grupėje; nepamirškite jos, kai [valysite išteklius](#clean-up).
 
-## 2. Sukurkite agentą ir generuokite sekimo duomenis
+## 2. Sukurkite agentą ir generuokite atsekamumo duomenis
 
 ```powershell
 python lesson-12-production-monitoring/demo_agent.py create
@@ -63,18 +63,18 @@ python lesson-12-production-monitoring/demo_agent.py create
 python lesson-12-production-monitoring/enable_tracing.py
 ```
 
-`enable_tracing.py` (sekimas kliento pusėje, **peržiūros versija**) sukonfigūruoja Azure Monitor eksportavimo priemonę, užduoda tris
-klausimus per projekto Responses galinį punktą ir išveda **sekimo ID**. Užklausos turi būti siunčiamos per
-projekto galinį punktą su `agent_reference`, nes kitaip nuolatinis vertinimas jų nematys.
-Raginimai ir atsakymai **nėra** įrašomi, nebent nurodysite `--record-content`; naudokite tai tik kurdami.
-`--entra-auth` eksportuoja duomenis naudojant jūsų Entra tapatybę, o ne ryšio eilutės raktą (veikiančioje aplinkoje nepatikrinta).
+`enable_tracing.py` (kliento pusės atsekamumas **peržiūros versija**) sukonfigūruoja Azure Monitor eksportavimo įrankį, užduoda tris
+klausimus naudodama projekto Responses galinį punktą ir išveda **atsekamumo ID**. Užklausos turi būti siunčiamos per
+projekto galinį punktą su `agent_reference`; priešingu atveju nuolatinis vertinimas jų nematys.
+Raginimai ir atsakymai **nėra** įrašomi, nebent nurodysite `--record-content`; naudokite tai tik kūrimo aplinkoje.
+`--entra-auth` eksportuoja duomenis naudojant jūsų Entra tapatybę, o ne ryšio eilutės raktą (tiesiogiai nepatikrinta).
 
-Gali praeiti kelios minutės, kol telemetrija pasirodys Application Insights. Palaukite, tada vykdykite užklausą. Iškart po to, kai
-prijungiate Application Insights, gali praeiti kelios minutės, kol paslauga pradės į jį nukreipti sekimo duomenis serverio pusėje:
-atliekant patikrą veikiančioje aplinkoje, pirmieji trys vykdymai, išsiųsti iškart po prijungimo, pateikė tik kliento pusės sekimo duomenis, o
-vėliau išsiųsti vykdymai pateikė abiejų pusių duomenis. Jei trūksta serverio pusės sekimo duomenų, po trumpos pauzės išsiųskite daugiau klausimų.
+Telemetrijos duomenys Application Insights pasirodo po kelių minučių. Palaukite ir tada vykdykite užklausą. Iškart po to, kai
+prijungiate Application Insights, paslaugai gali prireikti kelių minučių, kad ji pradėtų nukreipti serverio pusės atkarpas į šį išteklių:
+tiesioginio tikrinimo metu pirmieji trys vykdymai, išsiųsti iškart po prijungimo, pateikė tik kliento pusės atkarpas, o
+vėliau išsiųsti vykdymai pateikė abiejų tipų atkarpas. Jei trūksta serverio pusės atkarpų, po trumpos pertraukos išsiųskite daugiau klausimų.
 
-## 3. Telemetrijos užklausos naudojant KQL
+## 3. Užklauskite telemetrijos duomenų naudodami KQL
 
 ```powershell
 python lesson-12-production-monitoring/query_traces.py runs --limit 10
@@ -94,29 +94,29 @@ python lesson-12-production-monitoring/query_traces.py tokens --hours 168 --inpu
 python lesson-12-production-monitoring/query_traces.py volume --hours 168
 ```
 
-Pirmiau pateiktos kainos yra pavyzdinės; naudokite naujausius skaičius iš Foundry kainodaros puslapio.
-Agentų sekimo duomenys patenka į `dependencies` lentelę. Užklausose naudojami laukai, visi pastebėti vykdant veikiančioje aplinkoje:
+Pirmiau pateiktos kainos yra vietaženkliai; naudokite dabartinius skaičius iš Foundry kainų puslapio.
+Agentų atkarpos įrašomos į lentelę `dependencies` . Užklausose naudojami laukai, visi pastebėti tiesioginio vykdymo metu:
 
-| Laukas lentelėje `customDimensions` | Reikšmė |
+| Laukas `customDimensions` | Reikšmė |
 |---|---|
 | `gen_ai.operation.name` | `invoke_agent`, `chat`, `execute_tool`, `create_conversation` |
-| `gen_ai.agent.name`, `gen_ai.agent.version` | Kuris agentas ir versija sugeneravo sekimo duomenis |
-| `gen_ai.request.model`, `gen_ai.response.model` | Prašytas modelis ir atsakymą pateikęs modelis (atsakyme yra datos priesaga) |
-| `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` | Žetonai kiekvienam modelio iškvietimui, sekimo duomenyse `chat` sekimo duomenų |
-| `gen_ai.conversation.id`, `gen_ai.response.id` | Susiekite sekimą su pokalbiu arba atsakymu |
+| `gen_ai.agent.name`, `gen_ai.agent.version` | Kuris agentas ir versija sugeneravo atkarpą |
+| `gen_ai.request.model`, `gen_ai.response.model` | Prašytas modelis ir atsakymą pateikęs modelis (atsakyme pateikiama datos priesaga) |
+| `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` | Kiekvieno modelio iškvietimo žetonai, esantys `chat` atkarpose |
+| `gen_ai.conversation.id`, `gen_ai.response.id` | Susieti atsekamumo duomenis su pokalbiu arba atsakymu |
 
 Du dalykai, kurie nustebina žmones:
 
-- **Kiekvienas vykdymas rodomas du kartus..** Paslauga pateikia `invoke_agent <name>:<version>` o įjungus sekimą kliento pusėje,
-  jūsų procesas pateikia `invoke_agent <name>`. Paslaugos sekimo duomenyse yra `gen_ai.agent.version`; vykdymo, apimties ir
-  klaidų užklausose naudojami tik šie duomenys, todėl kiekvienas vykdymas suskaičiuojamas vieną kartą.
+- **Kiekvienas vykdymas rodomas du kartus.** Paslauga generuoja `invoke_agent <name>:<version>` ir, kai naudojamas kliento pusės atsekamumas,
+  jūsų procesas generuoja `invoke_agent <name>`. Paslaugos atkarpoje yra `gen_ai.agent.version`; vykdymo, apimties ir
+  klaidų užklausos palieka tik ją, todėl kiekvienas vykdymas suskaičiuojamas vieną kartą.
 - **Modelių pavadinimuose yra datos priesaga** (pavyzdžiui, `gpt-5.1-2025-11-13`), todėl grupuokite pagal modelį, o ne pagal diegimo pavadinimą.
 
-Veikiančioje aplinkoje pastebėta (3 klausimai): `chat` p50 – apie 1,7 s, paslaugos `invoke_agent` p50 – apie 2,5 s, ir
-266 įvesties bei 505 išvesties žetonai. Klaidų užklausa negrąžino eilučių, nes niekas nesugedo. Įrankio iškvietimo
-klaidų užklausos (`execute_tool`) rašomos taip pat, tačiau jų **veikiančioje aplinkoje nepatikrinta**: demonstracinis agentas neturi įrankių.
+Tiesioginio vykdymo metu pastebėta (3 klausimai): `chat` p50 maždaug 1,7 sek., paslaugos `invoke_agent` p50 maždaug 2,5 sek. ir
+266 įvesties bei 505 išvesties žetonai. Klaidų užklausa negrąžino eilučių, nes nebuvo jokių klaidų. Įrankių iškvietimų
+nesėkmių užklausos (`execute_tool`) rašomos taip pat, tačiau jų **tiesiogiai patikrinti nepavyko**: demonstracinis agentas neturi įrankių.
 
-## 4. Įvertinkite gyvą srautą naudodami nuolatinį vertinimą (peržiūros versija)
+## 4. Įvertinkite tiesioginį srautą naudodami nuolatinį vertinimą (peržiūros versija)
 
 ```powershell
 python lesson-12-production-monitoring/create_evaluation_rule.py evaluators
@@ -138,24 +138,24 @@ python lesson-12-production-monitoring/create_evaluation_rule.py pause continuou
 python lesson-12-production-monitoring/create_evaluation_rule.py resume continuous
 ```
 
-Taisyklė suveikia pagal `responseCompleted`, atrenka tam tikrą atsakymų procentą (`--sampling-rate`) ir apriboja išlaidas naudodama
-`--max-hourly-runs` (numatytoji paslaugos riba – 100 vykdymų per valandą). Kiekvienas atrinktas atsakymas tampa vienu vertinimo
-vykdymu, kurį įvertina vertintuvai (numatytieji: aktualumas, užduoties laikymasis, smurtas). Naudokite mažą atrankos dažnį tikrame
-sraute. A `scheduled` variantas (`--interval-hours`, `--max-traces`) pagal tvarkaraštį įvertina naujausius sekimo duomenis; ši funkcija yra
-**peržiūros versija** ir buvo **nepatikrinta veikiančioje aplinkoje**.
+Taisyklė suveikia pagal `responseCompleted`, atrenka tam tikrą atsakymų procentą (`--sampling-rate`) ir apriboja kainą naudodama
+`--max-hourly-runs` (numatytoji paslaugos reikšmė – 100 vykdymų per valandą). Kiekvienas atrinktas atsakymas tampa vienu vertinimo
+vykdymu, kurį įvertina vertintojai (numatyta: aktualumas, užduoties vykdymas, smurtas). Tikrame
+sraute naudokite mažą atrankos dažnį. A `scheduled` varianto (`--interval-hours`, `--max-traces`) metu naujausi atsekamumo duomenys įvertinami pagal grafiką; ši funkcija yra
+**peržiūros versijos** ir buvo **tiesiogiai nepatikrinta**.
 
-Rezultatas veikiančioje aplinkoje: trys atsakymai sukūrė tris užbaigtus vykdymus. Agentas teisingai
-atsisakytą vykdyti ne į temą pateiktą užklausą įvertino 1,0 pagal aktualumą, todėl ji neatitiko šios ribos. Tai primena, kad prieš imantis veiksmų reikia
-peržiūrėti nesėkmes: atsisakymas gali būti teisingas elgesys.
+Tiesioginio vykdymo rezultatas: trys atsakymai sugeneravo tris užbaigtus vykdymus. Agentas teisingai
+atsisakė atsakyti į su tema nesusijusią užklausą; aktualumo įvertis buvo 1,0, todėl slenkstis nebuvo pasiektas. Tai primena, kad prieš imantis veiksmų reikia peržiūrėti nesėkmes:
+atsisakymas gali būti tinkamas elgesys.
 
-**Kuri API??** Kursuose naudojama `openai_client.evals.create` ir `project_client.evaluation_rules.create_or_update`
-nes būtent tai šiuo metu aprašyta Learn nuolatinio vertinimo puslapyje. OpenAI SDK išveda pranešimą,
-`DeprecationWarning` kad Evals API nebenaudojama, o Learn apie ją neužsimena.
-Prieš kurdami pagal šią informaciją, dar kartą patikrinkite puslapį; šioje pamokoje pakaitalas nespėliojamas.
+**Kurį API?** Kurse naudojamas `openai_client.evals.create` ir `project_client.evaluation_rules.create_or_update`
+nes būtent tai šiandien dokumentuojama Learn nuolatinio vertinimo puslapyje. OpenAI SDK pateikia įspėjimą,
+`DeprecationWarning` kad Evals API nebenaudojama, o Learn apie tai neužsimena. Dar kartą patikrinkite puslapį
+prieš remdamiesi šiuo sprendimu; šioje pamokoje nepateikiamos spėlionės apie pakaitalą.
 
-## 5. Stebėkite veikiančius žurnalus naudodami `azd ai agent monitor`
+## 5. Stebėkite tiesioginius žurnalus naudodami `azd ai agent monitor`
 
-Jei turite **priglobtą** agentą (4., 5. ir 8. pamokose) galite srautiniu būdu peržiūrėti konteinerio žurnalus:
+Jei naudojate **priglobtą** agentą (4, 5 ir 8 pamokose) galite perduoti srautu konteinerio žurnalus:
 
 ```powershell
 azd ai agent monitor --follow --tail 100 --type console
@@ -167,32 +167,32 @@ azd ai agent monitor --follow --tail 100 --type console
 azd ai agent monitor --session-id <session-id> --utc --raw
 ```
 
-Ši funkcija neveikia šios pamokos raginimų agentui. Vėliavėlės patikrintos naudojant `azd ai agent monitor
---help` (azd agents 1.3.1) tačiau komanda buvo **nepatikrinta veikiančioje aplinkoje**.
+Šis būdas netinka šioje pamokoje aptariamam raginimų agentui. Žymės buvo patikrintos naudojant `azd ai agent monitor
+--help` (azd agents 1.3.1) tačiau komanda buvo **tiesiogiai nepatikrinta**.
 
 ## 6. Įspėjimai ir ataskaitų sritis (kas toliau)
 
-Nepatikrinta veikiančioje aplinkoje; išimtis – kuriant Application Insights sukuriama ir *Failure Anomalies* įspėjimo taisyklė.
-Foundry skirtuko **Build > Agents > Monitor** rodinyje pateikiami pasikartojantys vertinimai, suplanuotas raudonosios komandos testavimas (peržiūros versija)
-ir Evaluation Alerts (peržiūros versija). Kitas žingsnis – sukurti Azure Monitor įspėjimo taisykles pagal savo KQL (pavyzdžiui, kai klaidų dažnis viršija
-ribinę vertę) ; kurkite jas pagal užklausas, pateiktas skiltyje `kql_queries.py`.
+Tiesiogiai nepatikrinta, išskyrus tai, kad kuriant Application Insights taip pat sukuriama *Anomalijų dėl nesėkmių* įspėjimo taisyklė.
+Foundry skirtuko **Kurti > Agentai > Stebėti** srityje rodomi pasikartojantys vertinimai, suplanuotas raudonosios komandos testavimas (peržiūros versija)
+ir vertinimo įspėjimai (peržiūros versija). Kitas žingsnis – kurti Azure Monitor įspėjimo taisykles pagal savo KQL (pavyzdžiui, kai klaidų dažnis viršija
+slenkstinę reikšmę) , remiantis skilties `kql_queries.py`.
 
 ## Kas patikrinta
 
 Patikrinta 2026 m. gruodžio 10 d. naudojant azd agents 1.3.1, azure-ai-projects 2.11.0,
-azure-monitor-opentelemetry 1.8.12, azure-monitor-query 2.0.0 ir openai 3.63.0, veikiant su realiu projektu:
-išteklių kūrimas, projekto ryšys, `demo_agent.py create`, `enable_tracing.py`,
-`query_traces.py` (`runs`, `volume` ir `errors` su galutiniu filtru pagal `gen_ai.agent.version`, patikrinta
-palyginus su neapdorotu abiejų sekimo duomenų tipų skaičiumi; `trace`, `latency` ir `tokens` ankstesnio vykdymo metu),
-`create_evaluation_rule.py` (vertintuvai, nuolatinis vertinimas, sąrašas, rezultatai, pristabdymas, tęsimas, naikinimas) ir išteklių valymas.
-Užklausa `errors` negrąžino eilučių, nes niekas nesugedo, todėl jos nesėkmės scenarijus nebuvo išbandytas veikiančioje aplinkoje.
-**Nepatikrinta veikiančioje aplinkoje:** suplanuota taisyklė, `--entra-auth`, `--record-content`, `azd ai agent monitor`,
-įrankio iškvietimo klaidų užklausos, įspėjimų taisyklės ir portalo rodiniai. Neprisijungus vykdomiems bandymams, esantiems
-`tests/test_production_monitoring.py` , tinklo nereikia.
+azure-monitor-opentelemetry 1.8.12, azure-monitor-query 2.0.0 ir openai 3.63.0 tiesioginiame projekte:
+išteklių ir projekto ryšio kūrimas, `demo_agent.py create`, `enable_tracing.py`,
+`query_traces.py` (`runs`, `volume` ir `errors` naudojant galutinį filtrą pagal `gen_ai.agent.version`, patikrinta
+palyginus su neapdorotu abiejų tipų atkarpų skaičiumi; `trace`, `latency` ir `tokens` ankstesnio vykdymo metu),
+`create_evaluation_rule.py` (vertintojai, continuous, list, results, pause, resume, delete) ir išteklių valymas.
+Užklausa `errors` negrąžino eilučių, nes nebuvo jokių klaidų, todėl jos nesėkmės scenarijus tiesiogiai nebuvo išbandytas.
+**Tiesiogiai nepatikrinta:** suplanuota taisyklė, `--entra-auth`, `--record-content`, `azd ai agent monitor`,
+įrankių iškvietimų nesėkmių užklausos, įspėjimo taisyklės ir portalo rodiniai. Neprisijungus atliekamiems testams, esantiems
+`tests/test_production_monitoring.py` nereikia tinklo.
 
 ## Išvalymas
 
-Naikinkite nurodyta tvarka. Pirmiausia suplanuotas taisykles, kad jos nustotų generuoti sąskaitas:
+Naikinkite šia tvarka. Pirmiausia suplanuotas taisykles, kad jos nustotų kainuoti:
 
 ```powershell
 python lesson-12-production-monitoring/create_evaluation_rule.py delete continuous
@@ -216,26 +216,26 @@ az monitor log-analytics workspace delete -g <rg> -n <workspace> --yes --force t
 
 | Požymis | Sprendimas |
 |---|---|
-| Užklausos negrąžina eilučių | Po vykdymo palaukite kelias minutes; patikrinkite laikotarpį ir `MONITORED_AGENT_NAME`. |
+| Užklausos negrąžina eilučių | Palaukite kelias minutes po vykdymo; patikrinkite laiko intervalą ir `MONITORED_AGENT_NAME`. |
 | `Failed to invoke the Azure CLI` | Lėtas kompiuteris; nustatykite `AZURE_CLI_TOKEN_TIMEOUT=600`. |
-| Vertinimo vykdymai baigiasi nesėkmingai | Iškvieskite agentą per projekto Responses galinį punktą su `agent_reference`. |
-| Vertinimo taisyklės vykdymas uždraustas | Suteikite projekto valdomai tapatybei **Foundry naudotojo** teisę Foundry ištekliui. |
-| Užklausa uždrausta | Pridėkite **Log Analytics skaitytojo** (ir apsaugotų lentelių privilegijuotojo stebėjimo duomenų skaitytojo teises). |
-| HTTP 429 iš užklausų API | Pagalbinė priemonė laukia ir bando dar kartą; sumažinkite laikotarpį. |
-| Skaičiai atrodo padvigubėję | Skaičiuojate kliento ir paslaugos sekimo duomenis; filtruokite pagal `gen_ai.agent.version`. |
+| Vertinimo vykdymai baigiasi nesėkme | Kreipkitės į agentą per projekto Responses galinį punktą su `agent_reference`. |
+| Vertinimo taisyklė atmesta | Suteikite projekto valdomai tapatybei **Foundry User** vaidmenį Foundry ištekliuje. |
+| Užklausa uždrausta | Pridėkite **Log Analytics Reader** (ir Privileged Monitoring Data Reader vaidmenis, skirtus apsaugotoms lentelėms). |
+| HTTP 429 iš užklausų API | Pagalbinė funkcija laukia ir bando dar kartą; sumažinkite intervalą. |
+| Skaičiai atrodo padvigubinti | Skaičiuojate kliento ir paslaugos atkarpas; filtruokite pagal `gen_ai.agent.version`. |
 
 ## Šaltiniai
 
-- [Nustatykite Foundry agentų sekimą](https://learn.microsoft.com/azure/foundry/observability/how-to/trace-agent-setup)
-- [Sekimas kliento pusėje (peržiūros versija)](https://learn.microsoft.com/azure/foundry/observability/how-to/trace-agent-client-side)
+- [Konfigūruokite Foundry agentų atsekamumą](https://learn.microsoft.com/azure/foundry/observability/how-to/trace-agent-setup)
+- [Kliento pusės atsekamumas (peržiūros versija)](https://learn.microsoft.com/azure/foundry/observability/how-to/trace-agent-client-side)
 - [Nuolatinis ir suplanuotas vertinimas (peržiūros versija)](https://learn.microsoft.com/azure/foundry/observability/how-to/continuous-scheduled-evaluation)
 - [Agentų stebėjimo ataskaitų sritis](https://learn.microsoft.com/azure/foundry/observability/how-to/how-to-monitor-agents-dashboard)
 
 ## Tolesni veiksmai
 
 - Naudokite šiuos signalus agentui tobulinti [9 pamokoje](../../../lesson-9-agent-optimizer).
-- Prieš išleisdami įvertinkite leidimus ir saugiai pristatykite juos [13 pamokoje](../../../lesson-13-agent-cicd).
-- Suplanuokite pasikartojančius arba įvykių inicijuojamus vykdymus naudodami [10 pamoka: procedūros](../lesson-10-routines/README.md) (peržiūros versija).
+- Užtikrinkite, kad leidimai atitiktų vertinimų kriterijus, ir saugiai diekite [13 pamokoje](../../../lesson-13-agent-cicd).
+- Suplanuokite pasikartojančius arba įvykiais pagrįstus vykdymus naudodami [10 pamoka: procedūros](../lesson-10-routines/README.md) (peržiūros versija).
 
 ---
 

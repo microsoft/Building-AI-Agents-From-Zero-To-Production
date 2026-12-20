@@ -1,16 +1,16 @@
-# Po įdiegimo
+# Po diegimo
 
 Patikrinkite, ar jūsų agento versija yra **aktyvi** Foundry portale prieš paleisdami
-[4 pamokos „ChatKit“ backendą](../README.md#3-start-the-chatkit-backend). Sukūrus versiją, pradedamas
-išteklių paruošimas; nėra atskiros `start` komandos.
+[4 pamokos ChatKit backend](../README.md#3-start-the-chatkit-backend). Kuriant versiją pradedamas
+parengimas; atskiros `start` komandos nėra.
 
-Rekomenduojamas `azd` kelias įdiegia kodą į **esamą** projektą. Pasirenkami `infra/`
-Bicep failai sukuria tik registrą ir išteklių grupę; jų paskirtis **nėra** sukurti Foundry
-projektą, priskirti registro teises arba diegti agento kodą. Jie nenaudojami `azure.yaml`.
+Rekomenduojamas `azd` būdas įdiegia kodą į **esamą** projektą. Pasirinktiniai `infra/`
+Bicep failai parengia tik registrą ir išteklių grupę; jie **nekuria** Foundry
+projekto, nepriskiria registro teisių ir nediegia agento kodo. Jie nenaudojami įrankyje `azure.yaml`.
 
-Baigę pašalinkite mokymo agentų versijas ir visus sukurtus vaizdus. Ištrinkite išteklių
-grupę tik tuo atveju, jei ji buvo skirta tik šiam pratimui. Neištrinkite bendrinamo Foundry projekto, modelio
-diegimo ar darbuotojų vektorinės saugyklos.
+Baigę darbą, pašalinkite mokymo agento versijas ir visus sukurtus atvaizdus. Išteklių
+grupę ištrinkite tik tuo atveju, jei ji buvo skirta šiam pratimui. Neištrinkite bendro Foundry projekto, modelio
+diegimo ar darbuotojų vektorių saugyklos.
 
 ---
 

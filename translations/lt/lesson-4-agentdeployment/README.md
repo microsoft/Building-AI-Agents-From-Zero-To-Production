@@ -1,10 +1,10 @@
-# 4 pamoka: agento diegimas naudojant „Microsoft Foundry Hosted Agents“ ir „ChatKit“
+# 4 pamoka. Agento diegimas naudojant „Microsoft Foundry Hosted Agents“ ir „ChatKit“
 
-Šioje pamokoje parodoma, kaip įdiegti įrankius naudojantį agentą „Microsoft Foundry“ kaip priglobtą agentą ir sukurti „ChatKit“ pagrįstą sąsają, skirtą su juo sąveikauti.
+Šioje pamokoje parodoma, kaip įdiegti įrankius naudojantį agentą „Microsoft Foundry“ kaip talpinamąjį agentą ir sukurti „ChatKit“ pagrįstą sąsają, skirtą su juo sąveikauti.
 
 ## Architektūra
 
-Priglobtas agentas yra **vienas `DevOnboardingAgent`** (veikiantis `gpt-5.1`) kuris atsako į klausimus apie naujų darbuotojų įvedimą į darbą, naudodamas du priglobtus įrankius: **„File Search“** įrankį darbuotojų katalogo vektorių saugykloje ir **„Microsoft Learn MCP“** įrankį. „ChatKit“ React sąsaja kreipiasi į „FastAPI“ vidinę programą, kuri iškviečia agentą per „Foundry“ **„Responses API“**.
+Talpinamasis agentas yra **vienas `DevOnboardingAgent`** (veikiantis `gpt-5.1`) kuris atsako į naujų darbuotojų įvedimo į darbą klausimus naudodamas du talpinamuosius įrankius: **„File Search“** įrankį darbuotojų katalogo vektorinėje saugykloje ir **„Microsoft Learn MCP“** įrankį. „ChatKit“ sąsaja, sukurta naudojant „React“, bendrauja su „FastAPI“ galine sąsaja, kuri iškviečia agentą per „Foundry“ **„Responses API“**.
 
 ```mermaid
 flowchart TD
@@ -20,23 +20,23 @@ flowchart TD
 
 ## Būtinosios sąlygos
 
-1. **„Microsoft Foundry“ projektas** regione, kuriame palaikomi priglobti agentai ir jūsų naudojami įrankiai
-   (Šiame kurse pavyzdžiu naudojamas North Central US; patikrinkite [dabartinį pasiekiamumą](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents))
+1. **„Microsoft Foundry“ projektas** regione, kuriame palaikomi talpinamieji agentai ir jūsų naudojami įrankiai
+   (Kurso pavyzdyje naudojamas „North Central US“ regionas; patikrinkite [dabartinį pasiekiamumą](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents))
 2. **„Azure CLI“** autentifikuota (`az login`)
-3. **„Azure Developer CLI“** (`azd`) su „Microsoft Foundry“ plėtiniu rekomenduojamam diegimui
-4. **Python 3.13** priglobtai vykdymo aplinkai („ChatKit“ taip pat palaiko Python 3.12), ir **Node.js 22.12+** skirtą „Vite“
-5. A `gpt-5.1` diegimas ir darbuotojų katalogo vektorių saugykla **tame pačiame projekte**. Jei reikia, naudokite [kurso vektorių saugyklos parengimo scenarijų](../../../setup_vector_store.py) .
-6. „Foundry“ **„Project Manager“** vaidmuo, reikalingas diegti, ir tinkama prieiga prie modelio bei įrankių, skirta agento tapatybei. Žr. [priglobto agento teises](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions).
+3. **„Azure Developer CLI“** (`azd`) su „Microsoft Foundry“ plėtiniu, kurio reikia rekomenduojamam diegimui
+4. **„Python 3.13“** talpinamajai vykdymo aplinkai („ChatKit“ taip pat palaiko „Python 3.12“), o **„Node.js 22.12“+** skirta „Vite“
+5. A `gpt-5.1` diegimas ir darbuotojų katalogo vektorinė saugykla **tame pačiame projekte**. Jei reikia, naudokite [kurso vektorinės saugyklos sąrankos scenarijų](../../../setup_vector_store.py) .
+6. „ **Foundry Project Manager“** vaidmuo diegimui ir atitinkama prieiga prie modelio bei įrankių, skirta agento tapatybei. Žr. [talpinamojo agento teises](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions).
 
-## Greita pradžia
+## Greitoji pradžia
 
-> **Kodėl priglobtas agentas??** Raginimo agentas leidžia „Foundry“ vykdyti modelio, instrukcijų
-> ir palaikomų įrankių konfigūraciją; priglobtas agentas vykdo jūsų kodą ir karkasą.
-> Šiame kurse išlaikoma „Microsoft Agent Framework“ orkestravimo, priklausomybių ir būsimų
-> perdavimų kontrolė, o „Foundry“ rūpinasi priegloba.
-> Toliau aprašomas diegimas pradedamas nuo vieno įrankius naudojančio naujų darbuotojų įvedimo į darbą agento, o ne nuo visos kelių agentų
-> eigos iš 2–3 pamokų.
-> Prieš pasirinkdami vykdymo aplinką savo scenarijui, peržiūrėkite [1 pamokoje pateiktą informaciją apie agento tipo pasirinkimą](../lesson-1-agent-design/README.md#choosing-an-agent-type)
+> **Kodėl verta rinktis talpinamąjį agentą?** Užklausos agentas leidžia „Foundry“ vykdyti modelio, instrukcijų
+> ir palaikomų įrankių konfigūraciją; talpinamasis agentas vykdo jūsų kodą ir karkasą.
+> Šiame kurse išsaugoma „Microsoft Agent Framework“ orkestravimo, priklausomybių ir būsimų
+> perdavimų kontrolė, o talpinimą valdo „Foundry“.
+> Toliau pateikiamas diegimas pradedamas nuo vieno įrankius naudojančio naujų darbuotojų įvedimo į darbą agento, o ne nuo visos kelių agentų
+> darbo eigos iš 2–3 pamokų.
+> Prieš pasirinkdami savo scenarijui vykdymo aplinką, peržiūrėkite [1 pamokos skyrių „Agento tipo pasirinkimas“](../lesson-1-agent-design/README.md#choosing-an-agent-type)
 > .
 
 ### 1. Aplinkos kintamųjų nustatymas
@@ -47,16 +47,16 @@ cp .env.example .env
 # Set AZURE_AI_PROJECT_ENDPOINT, VECTOR_STORE_ID and the actual MODEL_DEPLOYMENT name.
 ```
 
-### 2. Priglobto agento diegimas
+### 2. Talpinamojo agento diegimas
 
-**A parinktis: diegti šaltinio kodą naudojant `azd` (rekomenduojama; nereikia nei „Docker“, nei registro).** Pradėkite nuo
-`lesson-4-agentdeployment`. Apraše naudojamas esamas projektas ir modelis; vien tam, kad paleistumėte šį pavyzdį, nekurkite naujo projekto. Naudojant
-1.40.2 ir `azd` plėtinį `azure.ai.agents` 1.3.1
-neinteraktyvus Python projektas pagal numatytuosius nustatymus diegiamas kaip kodas. Šiame pavyzdyje šis būdas jau pasirinktas šablone:
-nurodo Python 3.13 ir `codeConfiguration` įkelia `main.py`. `azd deploy` šaltinio kodą, kad jis būtų sukurtas nuotoliniu būdu; jis
-ne **sukuria šalia esantį „Dockerfile“. Paslaugos** neįtraukia virtualiosios aplinkos,
-[`.agentignore`](../../../lesson-4-agentdeployment/hosted-agent/.agentignore) failų ir `.env` kitų vietinių artefaktų į įkėlimą. Diegimas ir iškvietimai gali būti apmokestinami.
-Naudokite naują paskirties katalogą, skirtą
+**A parinktis: šaltinio diegimas naudojant `azd` (rekomenduojama; nereikia „Docker“ ar registro).** Pradėkite nuo
+`lesson-4-agentdeployment`. Manifestas naudoja esamą projektą ir modelį; nekurkite
+naujo projekto vien tam, kad paleistumėte šį pavyzdį. Naudojant `azd` 1.40.2 ir `azure.ai.agents` 1.3.1
+plėtinį, neinteraktyvioje „Python“ aplinkos kūrimo komandoje pagal numatytuosius nustatymus pasirenkamas kodo diegimas. Šiame pavyzdyje šablone jis jau pasirinktas:
+nurodoma „Python 3.13“ ir `codeConfiguration` įkeliami `main.py`. `azd deploy` šaltinio failai, skirti nuotoliniam kūrimui; tai
+ne **sukuria greta esantį „Dockerfile“. Tarnybos** iš įkėlimo neįtraukia virtualiosios aplinkos,
+[`.agentignore`](../../../lesson-4-agentdeployment/hosted-agent/.agentignore) failų ir `.env` kitų vietinių artefaktų. Už diegimą ir iškvietimus gali būti taikomi mokesčiai.
+Naudokite naują tikslinį katalogą, skirtą
 
 ```bash
 azd ext install microsoft.foundry
@@ -72,21 +72,21 @@ azd ai agent show --output json
 azd ai agent doctor
 ```
 
-; vėliau vykdykite `init`komandas ir keiskite agentą būtent toje `azd` inicijuotoje kopijoje. Naudokite projekto
-išteklių ID, skirtą **, o ne jo HTTPS API galinį punktą.** Diegimas skaito `--project-id`aplinkos kintamąjį,
-o ne `azd` jūsų pamokos **. „Foundry“ įterpia** modelio ir vektorių saugyklos reikšmes pateikia aprašas. Palaukite, kol jūsų versija bus pažymėta kaip `.env`aktyvi, `FOUNDRY_PROJECT_ENDPOINT`;
-tada pamokoje nustatykite
-**į**, įdiegto agento pavadinimą `HOSTED_AGENT_NAME` iš `.env` . Naudojant kito asmens agento pavadinimą būtų sukurta jo agento versija. **Norėdami patikrinti galinį punktą, sesijos failus ir žurnalus, žr.**
-„Operate a deployed hosted `show`agent“
-Taip pat žr. [prieglobą naudojant „Agent Framework“
-B parinktis: užregistruoti savo „Linux“ konteinerį](../lesson-5-hosted-agents-production/README.md#operate-a-deployed-hosted-agent).
-Naudokite esamą registrą. Jums reikia teisės įkelti vaizdus, o „Foundry“ projekto valdoma tapatybė turi turėti [„AcrPull“](https://learn.microsoft.com/azure/foundry/how-to/develop/framework-hosted-agents).
+; vėliau vykdykite `init`komandas ir keiskite agentą būtent šioje `azd` inicijuotoje kopijoje. Projektui naudokite
+išteklių ID **skirtą** , o ne jo HTTPS API galinį punktą. `--project-id`Diegimas nuskaito
+aplinką, `azd` o ne **jūsų pamokos** . „Foundry“ įterpia `.env`manifestas pateikia modelio ir vektorinės saugyklos reikšmes. Palaukite, kol jūsų versijos būsena taps `FOUNDRY_PROJECT_ENDPOINT`;
+aktyvi
+**tada pamokos aplinkoje nustatykite**, kaip `HOSTED_AGENT_NAME` įdiegto agento pavadinimą `.env` iš **. Naudojant kito asmens agento pavadinimą būtų sukurta jo agento versija.**
+Norėdami peržiūrėti galinį punktą, seanso failus ir žurnalus, žr. `show`„Įdiegto talpinamojo agento valdymas“
+Peržiūrėkite [talpinimą naudojant „Agent Framework“
+A parinktis: savo „Linux“ konteinerio registravimas](../lesson-5-hosted-agents-production/README.md#operate-a-deployed-hosted-agent).
+Naudokite esamą registrą. Jums reikia teisių įkelti [o „Foundry“ projekto valdomai tapatybei reikia turėti](https://learn.microsoft.com/azure/foundry/how-to/develop/framework-hosted-agents).
 
-**arba.** „Container Registry Repository“
-„Reader“ **registre, kuriame įgalintas ABAC** (. Žr. **konteinerio reikalavimus ir teises
-Pamokoje nustatykite** į registro prisijungimo serverį, saugyklą ir unikalią žymą.)Iš [„Foundry“ automatiškai parengia kiekvieną užregistruotą versiją. Pasirinktinis](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent).
-registro Bicep `IMAGE_URI` sukuria tik ACR ir išteklių grupę; jis nekonfigūruoja „Foundry“ ir nepriskiria registro vaidmenų. `.env` 3. Paleisti „ChatKit“ vidinę programą
-Naujame `lesson-4-agentdeployment`:
+**„AcrPull“.** arba
+„Container Registry Repository“ **„Reader“** (ABAC įgalintame registre **. Žr.
+konteinerio reikalavimus ir teises** Nustatykite)pamokos aplinkoje [registro prisijungimo serverį, saugyklą ir unikalią žymą.](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent).
+Iš `IMAGE_URI` „Foundry“ automatiškai parengia kiekvieną užregistruotą versiją. Pasirinktinis `.env` registro „Bicep“
+sukuria tik ACR ir išteklių grupę; jis nekonfigūruoja „Foundry“ ir nepriskiria registro vaidmenų. `lesson-4-agentdeployment`:
 
 ```bash
 cd hosted-agent
@@ -98,12 +98,12 @@ python deploy.py --build  # build linux/amd64, push and register; use --deploy i
 python deploy.py --status <returned-version>
 ```
 
-terminale, atidarytame saugyklos šakniniame kataloge [Serveris įkelia](../../../lesson-4-agentdeployment/hosted-agent/infra/main.bicep)
-. Apsilankykite
+3. „ChatKit“ galinės sąsajos paleidimas [Naujame](../../../lesson-4-agentdeployment/hosted-agent/infra/main.bicep)
+terminale, iš saugyklos šakninio katalogo
 
-### ir patikrinkite vietinės aplinkos parengtį
+### Serveris įkelia
 
-neatliekant iškvietimų į „Foundry“. Siunčiant pranešimą naudojama jūsų kūrėjo tapatybė ir nurodyto agento numatytoji versija. „ChatKit“ saugo savo vietinę „SQLite“ pokalbio istoriją ir su kiekvienu ėjimu siunčia paskutinius pranešimus. **4. Paleisti „ChatKit“ sąsają**:
+. Apsilankykite **ir patikrinkite vietinį parengtumą**:
 
 ```bash
 cd lesson-4-agentdeployment/chatkit-server
@@ -113,14 +113,14 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-Kitame `../.env`naujame terminale, atidarytame saugyklos šakniniame kataloge `http://127.0.0.1:8001/health` Atidarykite
-. „Vite“ tarpinis serveris nukreipia
-į
-; pakeitę
+nepaskambindami „Foundry“. Kai išsiunčiate pranešimą, naudojama jūsų kūrėjo tapatybė ir nurodyto agento numatytoji versija. `../.env`„ChatKit“ saugo savo vietinį „SQLite“ pokalbio įrašą ir su kiekvienu ėjimu siunčia naujausius pranešimus. `http://127.0.0.1:8001/health` 4. „ChatKit“ sąsajos paleidimas
+Kitame
+terminale, iš saugyklos šakninio katalogo
+Atidarykite
 
-### vidinės programos prievadą, paleisdami „Vite“ nustatykite
+### . „Vite“ tarpinis serveris nukreipia
 
-. Abu serveriai yra **vietinės demonstracinės versijos, skirtos vienam naudotojui**:
+į **; jei pakeisite**:
 
 ```bash
 cd lesson-4-agentdeployment/chatkit-server/frontend
@@ -128,32 +128,36 @@ npm ci
 npm run dev
 ```
 
-Neatskleiskite tarpinio serverio ar vidinės programos kitiems naudotojams. Gamybinėje aplinkoje reikia autentifikavimo, konkrečiam naudotojui skirtos `http://localhost:3000`saugyklos konteksto, tos pačios kilmės `/chatkit` maršruto ir registruoto viešojo `127.0.0.1:8001`sąsajos kūrimo metu. Naršyklei taip pat reikia prieigos prie „OpenAI ChatKit CDN“.
-5. Išbandyti programą `BACKEND_URL` Naršyklėje atidarykite **ir išbandykite šias užklausas:**.
+galinės sąsajos prievadą, paleisdami „Vite“ nustatykite `http://localhost:3000`. Abu serveriai skirti `/chatkit` vietinėms demonstracijoms vienam naudotojui `127.0.0.1:8001`Galinė sąsaja priima
+užklausas tik iš tikslaus naršyklės šaltinio `BACKEND_URL` su **turinio tipu. Užklausos, kuriose trūksta**.
+, kuriose nurodytas kitoks „Origin“ arba jo nėra, atmetamos, įskaitant API iškvietimus iš komandinės eilutės be „Origin“. `/chatkit` Šie naršyklės užklausų patikrinimai nėra autentifikavimas.
+`http://localhost:3000` Neatskleiskite tarpinio serverio ar galinės sąsajos kitiems naudotojams. Produkcinėje aplinkoje reikia autentifikavimo, konkrečiam naudotojui skirtos `application/json` saugyklos konteksto, tos pačios kilmės
+`null`maršruto ir kompiliuojant sąsają užregistruoto viešojo
+. Naršyklei taip pat reikia prieigos prie „OpenAI ChatKit“ CDN.
+5. Programos testavimas
+Naršyklėje atidarykite `/chatkit` ir išbandykite šias užklausas: `VITE_CHATKIT_API_DOMAIN_KEY`
 Darbuotojų paieška
-„Esu čia naujokas `/chatkit` Ar kas nors dirbo „Microsoft“?“ `VITE_CHATKIT_API_DOMAIN_KEY`
-„Kas turi darbo su „Azure Functions“ patirties?“
 
-### Mokymosi ištekliai
+### „Esu čia naujokas
 
-„Sukurk „Kubernetes“ mokymosi planą“ `http://localhost:3000` „Kokius sertifikatus turėčiau įgyti, jei noriu dirbti su debesijos architektūra?“
+Ar kas nors dirbo „Microsoft“?“ `http://localhost:3000` „Kas turi patirties su „Azure Functions“?“
 
-**Programavimo pagalba:**
-- „Padėk parašyti Python kodą, skirtą prisijungti prie „CosmosDB““! „Parodyk, kaip sukurti „Azure Function““
+**Mokymosi ištekliai:**
+- „Sukurk mokymosi kelią, skirtą „Kubernetes““! „Kokius sertifikatus turėčiau įgyti, jei domiuosi debesijos architektūra?“
+- Programavimo pagalba
+
+**„Padėk parašyti „Python“ kodą, skirtą prisijungti prie „CosmosDB““:**
+- „Parodyk, kaip sukurti „Azure Function““
 - Klausimai, apimantys du įrankius
 
 **„Pradedu dirbti debesijos inžinieriumi. Su kuo turėčiau susisiekti ir ko turėčiau išmokti?“:**
 - Projekto struktūra
 - Agentas ir jo įrankiai
 
-**Priglobtas agentas yra:**
+**Talpinamasis agentas yra:**
 - vienas agentas
-- , apibrėžtas faile
 
-**ir apimantis tris naujų darbuotojų įvedimo į darbą sritis. Užuot koordinavęs atskirus antrinius agentus, jis pateikia kiekvieną funkciją kaip įrankį:**
-- arba pasikliauja tiesiogiai modeliu
-
-## Funkcija
+## , apibrėžtas faile
 
 ```
 lesson-4-agentdeployment/
@@ -181,74 +185,74 @@ lesson-4-agentdeployment/
             └── index.css
 ```
 
-## Kaip ji įgyvendinama
+## , kuris apima tris naujų darbuotojų įvedimo į darbą sritis. Užuot orkestravęs atskirus poagentus, jis pateikia kiekvieną funkciją kaip įrankį
 
-Įrankis **Darbuotojų paieška ir ryšiai** (`DevOnboardingAgent`„Foundry“ priglobta „File Search“ darbuotojų katalogo vektorių saugykloje `hosted-agent/main.py`) Mokymasis ir mokymai („Microsoft Learn MCP“ serveris):
+arba tiesiogiai pasitelkia modelį **Galimybė** (`DevOnboardingAgent`Kaip įgyvendinama `hosted-agent/main.py`) Įrankis (Darbuotojų paieška ir ryšiai):
 
-| priglobtas MCP įrankis | Programavimo pagalba | Apdoroja |
+| „Foundry“ talpinama „File Search“ darbuotojų katalogo vektorinėje saugykloje | Mokymasis ir mokymai | „Microsoft Learn MCP“ serveris |
 |-----------|------------------|------|
-| **pats modelis — išorinio įrankio nėra** | Agentas sukuriamas naudojant | `client.get_file_search_tool(vector_store_ids=[...])` |
-| **ir pateikiamas 8088 prievade naudojant** | . Prieglobos adapteris tvarko „Responses“ istoriją; vidinis modelio (klientas papildomos pokalbio istorijos nekaupia.) | `client.get_mcp_tool(url="https://learn.microsoft.com/api/mcp")` |
-| **Pastaba apie sprendimą** | Ankstesniuose šios pamokos juodraščiuose buvo naudojama `gpt-5.1` kelių agentų eiga | — |
+| **talpinamasis MCP įrankis** | Programavimo pagalba | `client.get_file_search_tool(vector_store_ids=[...])` |
+| **Apdoroja pats** | modelis — nereikia išorinio įrankio (Agentas sukuriamas naudojant) | `client.get_mcp_tool(url="https://learn.microsoft.com/api/mcp")` |
+| **ir pateikiamas 8088 prievade su** | . Pagrindinio kompiuterio adapteris tvarko „Responses“ istoriją; vidinis modelio `gpt-5.1` klientas papildomai nesaugo pokalbio įrašo kopijos. | — |
 
-Triage → specialists `Agent(client=client, ...)` . Išleistoje versijoje pateikiamas vienas įrankius naudojantis agentas, kurį paprasčiau įdiegti ir suprasti, kai atsakoma į naujų darbuotojų įvedimo į darbą klausimus. Kelių agentų orkestravimo ir perdavimų pavyzdžių rasite 2 ir 3 pamokose.
-`ResponsesHostServer(agent).run()`Priglobto agento veikimo patikra
-CI vartai
+Pastaba dėl projektavimo `Agent(client=client, ...)` Ankstesniuose šios pamokos juodraščiuose buvo naudojama
+`ResponsesHostServer(agent).run()`kelių agentų darbo eiga
+„Triage“ → specialistai
 
-> **Sėkmingas priglobto agento diegimas įrodo tik tai, kad valdymo plokštuma priėmė.** apibrėžtį — tai `HandoffBuilder` ne (įrodo, kad agentas iš tikrųjų atsako. Dėl trūkstamos priklausomybės,)neteisingo modelio maršrutizavimo ar pasibaigusio ryšio galiojimo agentas gali būti pažymėtas kaip sėkmingai veikiantis, bet tylėti.
+> **. Pateiktas agentas yra vienas įrankius naudojantis agentas, kurį paprasčiau įdiegti ir suprasti naujų darbuotojų įvedimo į darbą klausimų ir atsakymų atvejais. Kelių agentų orkestravimo ir perdavimų pavyzdžių ieškokite 2 ir 3 pamokose..** Talpinamojo agento veikimo patikra `HandoffBuilder` CI patikra (Sėkmingas talpinamojo agento diegimas įrodo tik tai, kad valdymo plokštuma priėmė)apibrėžtį — jis
 
-## Šioje pamokoje pateikiamas lengvasis (veikimo patikros testas,)
+## ne (įrodo, kad agentas iš tikrųjų atsako. Trūkstama priklausomybė,)
 
-kuris yra greitas ir pigus testas po diegimo
-vartams. Jis naudoja **„AI Smoke Test“** „GitHub Action“ raginimams siųsti agento „Foundry“
-„Responses“
+netinkamas modelio maršrutizavimas ar pasibaigęs ryšio galiojimas gali lemti, kad agentas veikia, bet tyli.
+Šioje pamokoje pateikiamas lengvasis **veikimo patikros testas** , kuris yra greita ir nebrangi patikra po diegimo. Jis naudoja
+„AI Smoke Test“
 
-galiniam punktui POST užklausomis **ir patikrinti grąžintą tekstą. Per kelias sekundes aptinkami neveikiantys diegimai, autentifikavimo regresijos,** sisteminio raginimo nukrypimai ir gijų veikimo sutrikimai.
-Veikimo patikros testai [nėra](https://github.com/marketplace/actions/ai-smoke-test)
-visapusiškų vertinimų iš **3 pamokos** pakaitalas — jie juos papildo. Veikimo patikros testai atsako į klausimą:
+„GitHub Action“ veiksmą, kad išsiųstų agento „Foundry“ **„Responses“** galiniam punktui POST užklausas su raginimais
+ir patikrintų grąžintą tekstą. Per kelias sekundes aptinkami neveikiantys diegimai, autentifikavimo regresijos, [sistemos raginimo nukrypimai ir pokalbio gijų sutrikimai.](https://github.com/marketplace/actions/ai-smoke-test)
+Veikimo patikros testai **nėra** visaverčių 3 pamokos vertinimų
 (`POST {project_endpoint}/agents/{agent_name}/endpoint/protocols/openai/responses`)
+pakaitalas — jie papildo vertinimus. Veikimo patikros testai atsako į klausimą:
 ar agentas pasiekiamas, atsako ir laikosi pagrindinių raginimo lūkesčių
-vertinimai atsako į klausimą:
 
-> kiek geras yra atsakymas **. Šiuos pigius vartus vykdykite po kiekvieno diegimo.** Kas tikrinama
-> [Katalogas pateikiamas faile](../lesson-3-agent-evals/README.md) ir tikrina tris agento sritis, raginimų laikymąsi bei kelių ėjimų gijas:
-> Testas *"Ką jis patikrina?"*;
-> Agentas pateikia netuščius, temą atitinkančius atsakymus *"„File Search“ srities atsakymas yra tinkamas?"*. atsakymas priklauso nuo duomenų
+> vertinimai atsako į klausimą: **kiek geras atsakymas** . Šią nebrangią patikrą vykdykite po kiekvieno diegimo.
+> [Kas testuojama](../lesson-3-agent-evals/README.md) Katalogas saugomas faile
+> ir apima tris agento sritis, taip pat raginimų laikymąsi bei kelių ėjimų pokalbio gijas: *"Testas?"*;
+> Ką tikrina *"Agentas pateikia netuščią, temą atitinkantį tekstą?"*. Paieškos failuose sritis pateikia tinkamą atsakymą
 
-### Mokymosi srities atsakyme pakartojama tema ir pateikiamas mokymosi plano tipo atsakymas
+### atsakymas priklauso nuo duomenų
 
-Programavimo srities atsakyme pateikiamas į kodą panašus Python pavyzdys [`hosted-agent/tests/smoke-tests.json`](../../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)
-Atsakyme nevartojami konkretūs torto recepto terminai; tai tik pakaitinis rodiklis, o ne kokybės vertinimas
+Mokymosi srities atsakyme pakartojama tema ir pateikiamas mokymosi plano pobūdžio atsakymas [`hosted-agent/tests/smoke-tests.json`](../../../lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json)
+Programavimo sritis pateikia į kodą panašų „Python“ atsakymą
 
-| Pokalbio būsena išsaugoma tarp ėjimų naudojant | Vykdyti CI aplinkoje |
+| Atsakyme vengiama konkrečių tortų receptų terminų; tai tik tarpinis patikrinimas, o ne kokybės vertinimas | Pokalbio būsena išsaugoma tarp ėjimų naudojant |
 |------|------------------|
-| `reachability` | „Foundry“ kurso patvirtinimo darbo eiga |
-| `employee-search` | tikrina Python veikimą, sąsajos kūrimą, diegimo pakavimą ir dokumentaciją, nereikalaujant „Azure“ `200` (paskyros. Žr.) |
-| `learning-path` | pavyzdžių patvirtinimą |
-| `coding-assistance` | vietinėms komandoms. |
-| `prompt-adherence-offtopic` | Su „Azure“ susietas veikimo patikros testas vykdomas atskirai: „Actions“ pasirinkite |
-| `threading-turn-1/2` | „Foundry course validation“ → „Run `previous_response_id` |
+| `reachability` | Vykdymas CI aplinkoje |
+| `employee-search` | „Foundry“ kurso patvirtinimo darbo eiga `200` (tikrina „Python“ veikimą, sąsajos kompiliavimą, diegimo paketą ir dokumentaciją, tačiau nereikia „Azure“) |
+| `learning-path` | paskyros. Žr. |
+| `coding-assistance` | Pavyzdžių patvirtinimas |
+| `prompt-adherence-offtopic` | vietinėms komandoms. |
+| `threading-turn-1/2` | Su „Azure“ susietas veikimo patikros testas vykdomas atskirai: „Actions“ skiltyje pasirinkite `previous_response_id` |
 
-### workflow“
+### „Foundry“ kurso patvirtinimas → Vykdyti
 
-šakai [, pasirinkite](../../../.github/workflows/smoke-test-hosted-agent.yml)
-ir nurodykite esamą agentą. Siunčiami apmokestinami raginimai;
-ištekliai nediegiami. [Šiam](../README.md#validate-the-samples) veikimo patikros darbui sukonfigūruokite šiuos saugyklos
+darbo eigą [su](../../../.github/workflows/smoke-test-hosted-agent.yml)
+, pasirinkite
+ir nurodykite esamą agentą. Užklausos apmokestinamos; [ištekliai nediegiami.](../README.md#validate-the-samples) Šiai patikros užduočiai sukonfigūruokite šiuos saugyklos
 kintamuosius **ir
-paslaptis:** Tipas `main`Pavadinimas `hosted` Reikšmė
-Kintamasis
+paslaptis** : `main`Tipas `hosted` Pavadinimas
+Reikšmė
 
-Kintamasis **Įdiegto agento pavadinimas** pvz., **— turi sutapti su jūsų diegimu** Paslaptis
+Kintamasis **Kintamasis** Įdiegto agento pavadinimas **pvz.** — turi sutapti su jūsų diegimu
 
-| OIDC federacinė tapatybė, skirta | Vykdytojo tapatybei reikia vaidmens | „Foundry User“ |
+| Paslaptis | OIDC federuotoji tapatybė, skirta | Vykdytojo tapatybei reikia |
 |------|------|-------|
-| ties | `FOUNDRY_PROJECT_ENDPOINT` | `https://<account>.services.ai.azure.com/api/projects/<project>` |
-| „Foundry“ projekto aprėptimi | `HOSTED_AGENT_NAME` | šio (pavyzdžio „Responses“ ir pokalbio operacijoms. Anksčiau šis vaidmuo vadinosi `dev-onboarding` „Azure AI User“;) |
-| jo vaidmens ID nepasikeitė. Vaidmenų pervadinimo laikotarpiu naudokite vaidmens ID: | `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | Vykdyti vietoje `azure/login` |
+| „Foundry User“ | `FOUNDRY_PROJECT_ENDPOINT` | `https://<account>.services.ai.azure.com/api/projects/<project>` |
+| vaidmens, priskirto | `HOSTED_AGENT_NAME` | „Foundry“ projekto aprėpčiai (šio `dev-onboarding` pavyzdžio „Responses“ ir pokalbių operacijoms. Anksčiau šis vaidmuo vadinosi) |
+| „Azure AI User“ | `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | jo vaidmens ID nepasikeitė. Pervadinimo laikotarpiu naudokite vaidmens ID: `azure/login` |
 
-Tą patį katalogą galite vykdyti prieš įkeldami pakeitimus. Gaukite duomenų plokštumos prieigos raktą, apribotą iki **ir nurodykite vykdytojui savo diegimą:** Išėjimo kodai: **visi bandymai sėkmingi,** teiginio patikra nepavyko,
-vykdytojo klaida **netinkamas katalogas**;
-prieigos raktas
+Vykdymas vietoje **Tą patį katalogą galite vykdyti dar prieš siųsdami pakeitimus. Gaukite duomenų plokštumos prieigos raktą, kurio aprėptis nustatyta į** ir nurodykite vykdytojui savo diegimą: **Pabaigos kodai:** visi testai sėkmingi,
+nepavyko patvirtinimas, **vykdytojo klaida**;
+netinkamas katalogas
 
 ```bash
 az role assignment create \
@@ -257,10 +261,10 @@ az role assignment create \
   --scope "/subscriptions/<sub>/resourceGroups/<rg>/providers/Microsoft.CognitiveServices/accounts/<account>/projects/<project>"
 ```
 
-### Kas patvirtinta
+### prieigos raktas
 
-Patikrinta 2026 m. gruodžio 10 d. bandomajame „Microsoft Foundry“ projekte su
-`https://ai.azure.com/` diegimu.
+Kas patvirtinta
+`https://ai.azure.com/` Patikrinta 2026 m. gruodžio 10 d. naudojant vienkartinį „Microsoft Foundry“ projektą su
 
 ```bash
 # From the course repo root; the runner can obtain a token from your active az login.
@@ -271,77 +275,77 @@ python ai-smoketest/scripts/smoke-tests.py \
   --tests-file lesson-4-agentdeployment/hosted-agent/tests/smoke-tests.json
 ```
 
-Veiksmas `0` Rezultatas `1` palaukia, kol baigsis indeksavimas, tada agentas atsako į klausimus apie darbuotojų katalogą `2` Tiesiogiai vykdyta (Priglobto agento vykdymas vietoje: pagrįstas katalogo atsakymas ir atsakymas į programavimo klausimą / Tiesiogiai vykdyta).
+diegimu. `0` Žingsnis `1` Rezultatas `2` laukiama, kol bus baigtas indeksavimas, tada agentas atsako į darbuotojų katalogo klausimus (Vykdyta tiesiogiai / Vietoje vykdomas talpinamojo agento testas: pagrįstas katalogo atsakymas ir programavimo atsakymas).
 
-## Šaltinio diegimas pagal A parinktį,
+## Vykdyta tiesiogiai
 
-, du iškvietimai vienoje sesijoje, kur antrasis primena pirmąjį ėjimą `gpt-5.1` Tiesiogiai vykdyta naudojant ankstesnį
+A parinkties šaltinio diegimas, `gpt-5.1` , du iškvietimai viename seanse, kuriame prisimenamas pirmasis ėjimas
 
-| plėtinio | beta.22 versijos |
+| Vykdyta tiesiogiai naudojant ankstesnę | plėtinio |
 |------|--------|
-| `setup_vector_store.py` leidimą ir pakartotinai naudojant | 1.40.2 bei |
-| „Smoke cases in“ | įdiegtas agentas |
-| Pirmojo vykdymo metu pavyko 6 iš 7 testų, nes agentas atsakė į ne pagal temą pateiktą užklausą. Instrukcijos dėl apimties faile `show`, `doctor`buvo sugriežtintos, o pakartotinai paleidus bandymus jie pavyko visi 7 abiejose įrankių grandinėse | „ChatKit“ vidinė programa su įdiegtu agentu: srautinis atsakymas, pokalbio atkūrimas po paleidimo iš naujo `azure.ai.agents` Tiesiogiai vykdyta tik su ankstesne plėtinio versija. Sąsaja buvo sukurta, bet neišbandyta naršyklėje (Tiesiogiai vykdyta; agentas ir jo versijos buvo pašalinti) Tiesiogiai vykdyta; agentas ir jo versijos buvo pašalinti `azd` Tiesiogiai vykdyta; agentas ir jo versijos buvo pašalinti `azure.ai.agents` 1.3.1 |
-| Tiesiogiai vykdyta; agentas ir jo versijos buvo pašalinti `hosted-agent/tests/smoke-tests.json` Tiesiogiai vykdyta; agentas ir jo versijos buvo pašalinti | Tiesiogiai vykdyta; agentas ir jo versijos buvo pašalinti `main.py` Tiesiogiai vykdyta; agentas ir jo versijos buvo pašalinti |
-| Tiesiogiai vykdyta; agentas ir jo versijos buvo pašalinti | Tiesiogiai vykdyta tik su ankstesne plėtinio versija. Sąsaja buvo sukurta, bet neišbandyta naršyklėje |
-| `azd ai agent delete --force` | Tiesiogiai vykdyta; agentas ir jo versijos buvo pašalinti |
-| Bandymai neprisijungus (`hosted-agent` 2, `chatkit-server` 4), konteinerio kūrimas ir `/readiness` patikra | Testai ir konteinerio kūrimas vietinėje aplinkoje sėkmingi; `/readiness` grąžina HTTP 200, o Docker būklės patikra sėkminga. Jie sukonfigūruoti kaip „pull request“ CI patikros; perrašyta darbo eiga „GitHub“ dar nebuvo vykdoma |
+| `setup_vector_store.py` beta.22 | versiją, taip pat naudojant |
+| 1.40.2 ir | Veikimo patikros atvejai faile |
+| įdiegto agento patikrinimas `show`, `doctor`Pirmasis vykdymas išlaikė 6 iš 7 testų, nes agentas atsakė į nesusijusią užklausą. Aprėpties instrukcijos faile | buvo sugriežtintos, o pakartotinis vykdymas tuomet išlaikė 7 iš 7 testų abiejose įrankių grandinėse `azure.ai.agents` kiekvieno diegimo metu. (kas atsako) ar agentas pasiekiamas, atsako ir laikosi pagrindinių raginimo lūkesčių `azd` vertinimai atsako į klausimą: kiek geras atsakymas `azure.ai.agents` 1.3.1 |
+| vykdymą. `hosted-agent/tests/smoke-tests.json` Paleiskite | vykdymo eigą. `main.py` ir nurodykite esamą agentą. Užklausos apmokestinamos; ištekliai nediegiami. |
+| ChatKit backend’o testavimas su įdiegtu agentu: srautinis atsakymas, pokalbio atkūrimas paleidus iš naujo | Tiesioginis bandymas atliktas tik su ankstesne plėtinio versija. Frontend’as buvo sukompiliuotas, bet nebuvo valdomas per naršyklę |
+| `azd ai agent delete --force` | Tiesioginis bandymas; agentas ir jo versijos buvo pašalinti |
+| Testai neprisijungus (`hosted-agent` 2, `chatkit-server` 4), konteinerio komponavimas ir `/readiness` patikra | Testai ir konteinerio komponavimas vietoje pavyksta; `/readiness` grąžina HTTP 200, o Docker būsenos patikra pavyksta. Tai sukonfigūruota kaip CI patikros pull request’ams; perrašyta darbo eiga dar nebuvo paleista GitHub platformoje |
 
-**Nevykdyta:** B variantas (`deploy.py` vaizdo perkėlimas į savo registrą ir jo registravimas), taip pat
-rankinis „GitHub Actions“ dūmų testavimo darbas ir „GitHub“ priglobtas CI konteinerio kūrimas.
+**Nepaleista:** B parinktis (`deploy.py` įkeliant į savo registrą ir užregistruojant atvaizdą), taip pat
+rankinis GitHub Actions dūmų testavimo darbas ir GitHub valdomas CI konteinerio komponavimas.
 
 ## Trikčių šalinimas
 
 ### Agentas neatsako
-- Patikrinkite, ar priglobtas agentas įdiegtas ir veikia „Microsoft Foundry“
+- Patikrinkite, ar priglobtas agentas įdiegtas ir veikia Microsoft Foundry
 - Patikrinkite, ar `HOSTED_AGENT_NAME` atitinka jūsų diegimą ir ar leidimo versija yra **aktyvi**
 
 ### Vektorių saugyklos klaidos
-- Įsitikinkite, kad `VECTOR_STORE_ID` nustatytas teisingai
-- Patikrinkite, ar vektorių saugykloje yra darbuotojų duomenų
+- Įsitikinkite, kad `VECTOR_STORE_ID` nustatyta teisingai
+- Patikrinkite, ar vektorių saugykloje yra darbuotojų duomenys
 
 ### Autentifikavimo klaidos
 - Paleiskite `az login` kad atnaujintumėte kredencialus
-- Įsitikinkite, kad turite prieigą prie „Microsoft Foundry“ projekto
+- Įsitikinkite, kad turite prieigą prie Microsoft Foundry projekto
 
 ## Ištekliai
 
-- [„Microsoft Foundry“ priglobti agentai](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents)
-- [„Microsoft Agent Framework“](https://github.com/microsoft/agent-framework)
-- [Savarankiško „OpenAI ChatKit“ prieglobos pavyzdžiai](https://github.com/openai/openai-chatkit-advanced-samples)
-- [„Azure Developer CLI“](https://learn.microsoft.com/en-us/azure/developer/azure-developer-cli/overview)
-- [„AI Smoke Test“ „GitHub Action“](https://github.com/marketplace/actions/ai-smoke-test)
-- [„Microsoft Foundry“ agentų dūmų testavimas naudojant „GitHub Actions“ (tinklaraštis)](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
-- [„Foundry Agent Service“ apžvalga](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
-- [Užklausų agentai „Foundry Agent Service“](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
-- [„Microsoft Copilot“ karkaso naudojimas su užklausų agentais (peržiūra)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
-- [„Microsoft Copilot“ karkaso pranešimas ir priglobto agento atsparumas](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
-- [Agentai, veikiantys su „Microsoft Copilot“ karkasu, „Copilot Studio“](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
-- [Deklaratyviųjų ir tinkintojo variklio agentų, skirtų „Microsoft 365 Copilot“, palyginimas](https://learn.microsoft.com/en-us/plugins/agents-overview)
-- [„Microsoft Agent Framework“ integravimas su „Foundry Agent Service“](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
-- [Vaidmenimis pagrįsta prieigos kontrolė „Microsoft Foundry“](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
+- [Microsoft Foundry priglobti agentai](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents)
+- [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
+- [Savarankiškai priglobtų OpenAI ChatKit pavyzdžiai](https://github.com/openai/openai-chatkit-advanced-samples)
+- [Azure Developer CLI](https://learn.microsoft.com/en-us/azure/developer/azure-developer-cli/overview)
+- [AI dūmų testavimo GitHub veiksmas](https://github.com/marketplace/actions/ai-smoke-test)
+- [Microsoft Foundry agentų dūmų testavimas naudojant GitHub Actions (tinklaraštis)](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/smoke-test-microsoft-foundry-agents-with-github-actions/4531912)
+- [Foundry Agent Service apžvalga](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Raginimų agentai Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [Microsoft Copilot aplinkos naudojimas su raginimų agentais (peržiūros versija)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [Microsoft Copilot aplinkos pristatymas ir priglobtų agentų atsparumas](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [Microsoft Copilot aplinkos valdomi agentai Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [Microsoft 365 Copilot deklaratyviųjų ir tinkintosios sistemos agentų palyginimas](https://learn.microsoft.com/en-us/plugins/agents-overview)
+- [Microsoft Agent Framework integravimas su Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [Prieigos valdymas pagal vaidmenis Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
 
 ---
 
 ## Tolesni veiksmai
 
-Jei turite **specialų testavimo agentą,**, vykdykite `azd ai agent show --output json` inicijuotoje kopijoje
+Norėdami naudoti **specialiai testavimui skirtą agentą**, vykdykite `azd ai agent show --output json` inicijuotoje kopijoje
 ir prieš vykdydami patvirtinkite pavadinimą `azd ai agent delete --force`. Taip pašalinamos **visos versijos**
 ir nutraukiami agento seansai. Pašalinkite visus bandomuosius pokalbius, darbuotojų katalogo
-vektorių saugyklą **ir atskirai įkeltą jos šaltinio failą** tik jei juos sukūrėte šiai užduočiai.
-Pašalinkite visus sukurtus vaizdus. Pašalinkite atskirą laboratorijos
-išteklių grupę tik įsitikinę, kad joje nėra bendrinamų projektų, modelių ar duomenų. Sustabdykite
-vietinius serverius ir pašalinkite `chatkit-server/chatkit_onboarding.db` jei jums nebereikia jo stenogramos.
+vektorių saugyklą **ir atskirai įkeltą šaltinio failą** tik jei juos sukūrėte šiam pratimui.
+Pašalinkite visus sukurtus atvaizdus. Specialią laboratorijos
+išteklių grupę ištrinkite tik įsitikinę, kad joje nėra bendrinamų projektų, modelių ar duomenų. Sustabdykite
+vietinius serverius ir ištrinkite `chatkit-server/chatkit_onboarding.db` jei jo stenogramos jums nebereikia.
 
-Jūsų agentas veikia „Microsoft“ valdoma infrastruktūra. Norėdami jį pritaikyti įmonės produkcinei aplinkai —
-kontroliuodami, kur saugomi jo duomenys (duomenų suverenumą, privatų tinklą, savo „Azure“
-Cosmos DB / Storage / AI Search) ir valdyti jo įrankius — tęskite
-**[5 pamoka: priglobti agentai produkcinėje aplinkoje](../lesson-5-hosted-agents-production/README.md)**, kurioje
-paaiškinamas esminis skirtumas tarp **priglobtų agentų** ir **galimybių prieglobos komponentų.**.
+Jūsų agentas veikia Microsoft valdoma infrastruktūra. Norėdami jį pritaikyti įmonės gamybinei aplinkai —
+valdyti, kur saugomi jo duomenys (duomenų suverenumą, privatų tinklą, savo Azure
+Cosmos DB / Storage / AI Search) ir valdyti jo įrankius — tęskite nuo
+**[5 pamoka: gamybiniai priglobti agentai](../lesson-5-hosted-agents-production/README.md)**, kurioje
+paaiškinamas esminis skirtumas tarp **priglobtų agentų** ir **galimybių prieglobų**.
 
-Įdiegę agentą taip pat galite [vykdyti jį pagal tvarkaraštį naudodami procedūras](../lesson-10-routines/README.md)
-(peržiūra) ir [stebėti jį produkcinėje aplinkoje](../lesson-12-production-monitoring/README.md).
-Norėdami apriboti pakeitimus dūmų testais ir vertinimais, o tada išleisti patikrintą versiją, žr.
+Įdiegę agentą taip pat galite [paleisti jį pagal tvarkaraštį, naudojant procedūras](../lesson-10-routines/README.md)
+(peržiūros versija) ir [stebėti jį gamybinėje aplinkoje](../lesson-12-production-monitoring/README.md).
+Norėdami kontroliuoti pakeitimus naudodami dūmų testus ir vertinimus, o tada perkelti patikrintą versiją, žr.
 [13 pamoka: CI/CD agentams](../lesson-13-agent-cicd/README.md).
 
 ---
