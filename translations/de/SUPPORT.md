@@ -1,19 +1,19 @@
 # Support
 
-## Wie man Probleme meldet und Hilfe erhält  
+## So melden Sie Probleme und erhalten Hilfe
 
-Dieses Projekt verwendet GitHub Issues, um Fehler und Feature-Anfragen zu verfolgen. Bitte durchsuchen Sie die vorhandenen
-Issues, bevor Sie neue Issues erstellen, um Duplikate zu vermeiden. Neue Fehlerberichte oder
-Feature-Anfragen reichen Sie bitte als neues Issue ein.
+Dieses Projekt verwendet GitHub Issues, um Fehler und Funktionsanfragen nachzuverfolgen. Bitte durchsuchen Sie die vorhandenen
+Issues, bevor Sie neue Issues erstellen, um Duplikate zu vermeiden. Erstellen Sie für neue Probleme ein neues Issue, in dem Sie Ihren Fehler oder Ihre
+Funktionsanfrage melden.
 
-Bei Fragen zum Lernen siehe [Hilfe erhalten](./README.md#getting-help).
+Antworten auf Lernfragen finden Sie unter [Hilfe erhalten](./README.md#getting-help).
 Wenn Sie einen Fehler in einem Beispiel melden, geben Sie die Lektion, den Befehl, die Paketversionen und die geschwärzte
-Fehlermeldung. Veröffentlichen Sie keine `.env` Dateien, Tokens oder Zugangsdaten. Melden Sie Sicherheitsprobleme über
-die [Sicherheitsrichtlinie](./SECURITY.md), nicht als öffentliches Issue.
+Fehlermeldung an. Veröffentlichen Sie keine `.env` Dateien, Tokens oder Zugangsdaten. Melden Sie Sicherheitsprobleme über
+die [Sicherheitsrichtlinie](./SECURITY.md), nicht über ein öffentliches Issue.
 
-## Microsoft Support-Richtlinie  
+## Microsoft-Support-Richtlinie
 
-Die Unterstützung für diesen Kurs ist auf die oben aufgeführten Ressourcen beschränkt.
+Der Support für diesen Kurs beschränkt sich auf die oben aufgeführten Ressourcen.
 
 ---
 

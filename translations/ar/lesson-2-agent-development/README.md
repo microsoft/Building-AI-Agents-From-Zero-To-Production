@@ -1,24 +1,24 @@
-# الدرس 2 تطوير الوكيل
+# تطوير الوكلاء — الدرس 2
 
-في الدرس الأول، ربطت أسئلة التهيئة بالأدوات. ستُعِدّ هنا أول وكيل محلي لك، وتتحقق من إجابة بالاستناد إلى دليل الموظفين، وترى كيف يُحيل المنسّق طلبًا إلى مختص.
+في الدرس 1، ربطت أسئلة الإعداد بالأدوات. هنا ستُعِدّ أول وكيل محلي لك، وتتحقق من إجابة باستخدام دليل الموظفين، وترى كيف يوجّه المنسّق الطلب إلى وكيل متخصص.
 
 ## الأدوات وتعليمات الإعداد
 
 ### Microsoft Foundry
 
-تعمل العينات ضمن عملية Python الخاصة بك وتستخدم [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) لاستدلال النماذج والأدوات المستضافة. لا يؤدي فتح DevUI الخاص بها إلى نشر وكيل. قد يؤدي إرسال الرسائل وتخزين الملفات إلى فرض رسوم.
+تعمل العينات ضمن عملية Python الخاصة بك، وتستخدم [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) لاستدلال النموذج والأدوات المستضافة. لا يؤدي فتح DevUI الخاص بها إلى نشر وكيل. وقد تترتب رسوم على إرسال الرسائل وتخزين الملفات.
 
 ### نماذج OpenAI
 
-تم إعداد أمثلة التعليمات البرمجية للوكلاء في هذه الدورة لاستخدام نماذج OpenAI من خلال [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry).
+أُعِدّت عينات الوكلاء البرمجية في هذه الدورة لاستخدام نماذج OpenAI عبر [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry).
 
-اتبع [إعداد موارد Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/tutorials/quickstart-create-foundry-resources) لنشر `gpt-5.1` للمحادثة. وبالنسبة إلى طلبات البرمجة، انشر أيضًا `gpt-5-codex` في المشروع نفسه. سجّل **أسماء عمليات النشر**, التي لا يلزم أن تكون أسماء النماذج.
+اتبع التعليمات الواردة في [إعداد موارد Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/tutorials/quickstart-create-foundry-resources) لنشر `gpt-5.1` للمحادثة. وبالنسبة إلى طلبات البرمجة، انشر أيضًا `gpt-5-codex` في المشروع نفسه. سجّل **أسماء عمليات النشر**, التي لا يلزم أن تكون أسماء النماذج.
 
-### إطار عمل Microsoft Agent
+### Microsoft Agent Framework
 
-كما ذُكر سابقًا، سنستخدم [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) لإنشاء وترتيب وكلاء الذكاء الاصطناعي لدينا.
+كما ذكرنا سابقًا، سنستخدم [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) لإنشاء وكلائنا الذكيين وتنسيقهم.
 
-من جذر المستودع، أنشئ بيئة افتراضية باستخدام **Python 3.12 أو أحدث** وفعّلها. ثم ثبّت حزم الدورة التدريبية المثبّتة الإصدارات:
+من جذر المستودع، أنشئ بيئة افتراضية باستخدام **Python 3.12 أو إصدار أحدث** وقم بتفعيلها. ثم ثبّت حزم الدورة ذات الإصدارات المحددة:
 
 ```bash
 python -m venv .venv
@@ -27,96 +27,96 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-### المصادقة مع Azure
+### المصادقة باستخدام Azure
 
-الوكلاء يقومون بالمصادقة على Microsoft Foundry باستخدام بيانات اعتماد Azure CLI الخاصة بك
-(`AzureCliCredential`)، لذلك يجب عليك تسجيل الدخول قبل تشغيل أي عينة:
+تتم مصادقة الوكلاء إلى Microsoft Foundry باستخدام بيانات اعتماد Azure CLI الخاصة بك
+(`AzureCliCredential`)، لذا يجب تسجيل الدخول قبل تشغيل أي عينة:
 
 ```bash
 az login
-# إذا كان لديك أكثر من اشتراك، اختر الاشتراك الخاص بمشروع Foundry الخاص بك:
+# If you have more than one subscription, select the one with your Foundry project:
 az account set --subscription "<your-subscription-id>"
 ```
 
-تأكد من أن حسابك لديه دور **Foundry User** على مشروع Foundry حتى يتمكن من إنشاء
-واختبار الوكلاء. كان هذا الدور يُسمّى سابقًا **Azure AI User**; ؛ ومعرّف الدور وأذوناته الأساسية
-لم تتغير. راجع [التحكم في الوصول المستند إلى الأدوار في Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
-إذا ظلت البوابة تعرض الاسم القديم أثناء طرح إعادة التسمية.
+تأكد من أن حسابك لديه دور **Foundry User** في مشروع Foundry حتى يتمكن من إنشاء الوكلاء
+واختبارهم. وكان هذا الدور يُسمى سابقًا **Azure AI User**; ؛ ولم يتغير معرّف الدور أو
+أذوناته الأساسية. راجع [التحكم في الوصول المستند إلى الأدوار في Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
+إذا كانت البوابة لا تزال تعرض الاسم القديم أثناء طرح إعادة التسمية.
 
 ### إعداد متغيرات .env
 
-لتشغيل عينات الشفرة في هذه الدورة، ستحتاج إلى إنشاء ملف `.env` في الدليل الجذري لهذا المشروع.
+لتشغيل عينات التعليمات البرمجية في هذه الدورة، ستحتاج إلى إنشاء `.env` ملف في الدليل الجذر لهذا المشروع. 
 
-لجعل الأمر أسهل، يمكنك نسخ ملف `.env.example` المزود:
+ولتسهيل الأمر، يمكنك نسخ الملف `.env.example` المرفق:
 
 ```bash
 cp .env.example .env
 ``` 
 
-أكمل إعدادات النشر التالية:
+أدخِل إعدادات النشر التالية:
 
 | المتغير | ماهيته | مكان العثور عليه |
 |----------|------------|------------------|
-| `FOUNDRY_PROJECT_ENDPOINT` | Foundry الخاص بك **المشروع** نقطة النهاية، وينتهي بـ `/api/projects/<project>` | بوابة Foundry → مشروعك → **نظرة عامة** → *نقاط النهاية* |
-| `FOUNDRY_MODEL` | اسم نشر النموذج الذي يعمل عليه وكلاؤك (على سبيل المثال `gpt-5.1`) | بوابة Foundry → **النماذج + نقاط النهاية** |
-| `FOUNDRY_CODING_MODEL` | النشر المستخدَم للبرمجة (يكون افتراضيًا `gpt-5-codex`) | المشروع نفسه → **النماذج + نقاط النهاية** |
+| `FOUNDRY_PROJECT_ENDPOINT` | نقطة نهاية مشروع **Foundry** ، التي تنتهي بـ `/api/projects/<project>` | مدخل Foundry → مشروعك → **نظرة عامة** → *نقاط النهاية* |
+| `FOUNDRY_MODEL` | اسم نشر النموذج الذي تعمل عليه وكلاؤك (على سبيل المثال `gpt-5.1`) | مدخل Foundry → **النماذج + نقاط النهاية** |
+| `FOUNDRY_CODING_MODEL` | النشر المستخدم للبرمجة (تكون قيمته الافتراضية `gpt-5-codex`) | المشروع نفسه → **النماذج + نقاط النهاية** |
 
-### إنشاء مخزن المتجهات للموظفين
+### إنشاء مخزن متجهات الموظفين
 
-يبحث وكيل الموظف وسير عمل التسليم والبحث في الدرس 3 في دليل موظفين محفوظ في
-Microsoft Foundry **مخزن متجهات**. أنشئه مرة واحدة وانسخ المعرّف الذي يعرضه والصقه في `.env`
-باسم `VECTOR_STORE_ID` (شغّله من جذر المستودع حتى يلتقط `.env`):
+يبحث وكيل الموظفين وسير عمل تسليم المهام والدرس 3 في دليل الموظفين المحفوظ في
+Microsoft Foundry **مخزن متجهات**. أنشئه مرة واحدة وانسخ المعرّف الذي يطبعه إلى `.env`
+باسم `VECTOR_STORE_ID` (شغّله من جذر المستودع كي يلتقط `.env`):
 
 ```bash
 python setup_vector_store.py
 ```
 
-يرفع كلا مدخلي الإعداد العنصر نفسه [`data/employees.md`](../data/employees.md) إلى مخزن جديد؛ شغّل واحدًا فقط. إذا كنت تستخدم حساب التخزين الخاص بك، فتحقق من [أذونات البحث عن الملفات](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/file-search#prerequisites)، بما في ذلك **Storage Blob Data Contributor** للتحميل.
+يرفع كلا مدخلي الإعداد الملف نفسه [`data/employees.md`](../data/employees.md) إلى مخزن جديد؛ شغّل أحدهما فقط. وإذا كنت تستخدم حساب التخزين الخاص بك، فتحقق من [أذونات البحث عن الملفات](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/file-search#prerequisites)، بما في ذلك **Storage Blob Data Contributor** لعمليات الرفع.
 
 ### تشغيل عينة
 
-لكل وكيل واجهة تطوير محلية خاصة به DevUI. على سبيل المثال:
+يعمل كل وكيل عبر DevUI محلي خاص به. على سبيل المثال:
 
 ```bash
 python lesson-2-agent-development/employee-search-agent.py
 ```
 
-افتح `http://localhost:8090`. إذا طلب DevUI رمز bearer، فالصق **رمز DevUI المحلي** من الوحدة الطرفية، وليس بيانات اعتماد Azure أو GitHub. جرّب «من يدير فريق هندسة الذكاء الاصطناعي؟» وتحقّق من الإجابة بمقارنتها مع [`data/employees.md`](../data/employees.md). أوقف الخادم باستخدام Ctrl+C. أعد استخدام مخزن المتجهات للدرس 3؛ وأزله والملف الذي حمّلته من المشروع عند إكمال الدورة.
+افتح `http://localhost:8090`. إذا طلب DevUI رمز bearer، فالصق **رمز DevUI المحلي** من الطرفية، وليس بيانات اعتماد Azure أو GitHub. جرّب «من يدير فريق هندسة الذكاء الاصطناعي؟» وتحقق من الإجابة بمقارنتها مع [`data/employees.md`](../data/employees.md). أوقف الخادم باستخدام Ctrl+C. أعد استخدام مخزن المتجهات في الدرس 3؛ وأزله مع الملف الذي رفعته من المشروع عند إكمال الدورة.
 
 ## الوكلاء في هذا الدرس
 
-كل عينة هي وكيل مستقل مبني باستخدام Microsoft Agent Framework. معًا
-ينفذون السيناريوهات التي صممتها في [الدرس 1](../lesson-1-agent-design/README.md):
+كل عينة وكيل مستقل مبني باستخدام Microsoft Agent Framework. وتُنفذ هذه العينات مجتمعةً
+السيناريوهات التي صممتها في [الدرس 1](../lesson-1-agent-design/README.md):
 
-| عينة | سيناريو الدرس 1 | الأداة المستخدمة | المنفذ |
+| العينة | سيناريو الدرس 1 | الأداة المستخدمة | المنفذ |
 |--------|-------------------|-----------|------|
-| `employee-search-agent.py` | السيناريو 1 — البحث عن موظف | مستضاف على Foundry **البحث عن الملفات** عبر مخزن متجهات | 8090 |
-| `task-recommendation-agent.py` | السيناريو 2 — توصية المهام | **GitHub MCP** خادم (أداة MCP مستضافة) | 8095 |
-| `azure-learning-agent.py` | السيناريو 3 — مساعد البرمجة (بحث) | **Microsoft Learn MCP** خادم (أداة MCP مستضافة) | 8092 |
-| `coding-agent.py` | السيناريو 3 — مساعد البرمجة (برمجة) | نموذج برمجة مباشرة؛ دون أداة Code Interpreter | 8093 |
-| `learning-recommendation-agent.py` | وكيل داعم | Learn MCP + الاستدلال | 8091 |
-| `agent-orchestration.py` | يوجّه أسئلة الأشخاص والتعلّم والبرمجة (لا يستدعي GitHub) | متعدد الوكلاء **للتسليم** والتنسيق | 8094 |
+| `employee-search-agent.py` | السيناريو 1 — البحث عن موظف | مستضاف في Foundry **البحث عن الملفات** عبر مخزن متجهات | 8090 |
+| `task-recommendation-agent.py` | السيناريو 2 — التوصية بمهام | **GitHub MCP** الخادم (أداة MCP مستضافة) | 8095 |
+| `azure-learning-agent.py` | السيناريو 3 — مساعد البرمجة (البحث) | **Microsoft Learn MCP** الخادم (أداة MCP مستضافة) | 8092 |
+| `coding-agent.py` | السيناريو 3 — مساعد البرمجة (البرمجة) | نموذج برمجة مباشرةً؛ بدون أداة Code Interpreter | 8093 |
+| `learning-recommendation-agent.py` | وكيل مساعد | Learn MCP + الاستدلال | 8091 |
+| `agent-orchestration.py` | يوجّه أسئلة الأشخاص والتعلّم والبرمجة (ولا يستدعي GitHub) | متعدد الوكلاء **تسليم المهام** التنسيق | 8094 |
 
-لتجربة الإحالة، ابدأ `python lesson-2-agent-development/agent-orchestration.py` وافتح المنفذ 8094. اطلب: «أرني مثالًا على دالة Azure تُفعَّل عبر HTTP باستخدام Python». تحقّق من أن عملية الفرز تُحيل إلى وكيل التعلّم للحصول على الوثائق، ثم إلى وكيل البرمجة للحصول على مقتطف برمجي. راجع الشيفرة البرمجية التي تم إنشاؤها قبل تشغيلها بنفسك.
+لتجربة تسليم المهام، ابدأ `python lesson-2-agent-development/agent-orchestration.py` وافتح المنفذ 8094. اسأل: «أرني مثالًا بلغة Python لدالة Azure تُفعّل عبر HTTP». لاحظ توجيه الطلب إلى وكيل التعلّم للحصول على الوثائق، ثم إلى وكيل البرمجة للحصول على مقتطف برمجي. راجع التعليمات البرمجية المُنشأة قبل تشغيلها بنفسك.
 
-> **ملاحظة حول وكيل توصية المهام.** `task-recommendation-agent.py` يحتاج إلى
-> `GITHUB_PERSONAL_ACCESS_TOKEN` في حسابك `.env` (أنشئ واحدًا على
-> <https://github.com/settings/personal-access-tokens/new>). ويطّلع على أحدث
-> عمليات الإيداع في GitHub والمسائل المفتوحة في المستودع الذي تحدده. استخدم رمزًا دقيق النطاق وقصير الأجل
-> يتضمن صلاحية القراءة فقط لـ **Contents** و **Issues** ، مع إمكانية الوصول إلى المستودعات المطلوبة فقط.
-> يمرّر الوكيل الرمز عبر Foundry إلى GitHub. لا تلصقه في DevUI.
+> **ملاحظة حول وكيل التوصية بالمهام.** `task-recommendation-agent.py` يحتاج إلى
+> `GITHUB_PERSONAL_ACCESS_TOKEN` في `.env` (أنشئ واحدًا على
+> <https://github.com/settings/personal-access-tokens/new>). يقرأ أحدث
+> التزامات GitHub والمشكلات المفتوحة في المستودع الذي تحدده. استخدم رمزًا مميزًا دقيق الصلاحيات وقصير الأجل
+> للقراءة فقط، مع إمكانية الوصول إلى **المحتويات** و **المشكلات** في المستودعات المطلوبة فقط.
+> يمرر الوكيل الرمز المميز عبر Foundry إلى GitHub. لا تلصقه في DevUI.
 
-لمقارنة هؤلاء الوكلاء الذين يعملون داخل العملية مع مورد ذي إصدار في Foundry، تابع إلى [أمثلة على وكيل المطالبات المحفوظة وبيئة Microsoft Copilot](./saved-agents/README.md). ولإتاحة التحدث إلى وكيل بدلاً من الكتابة، راجع [الدرس 11: الوكلاء الصوتيون](../lesson-11-voice-agents/README.md).
+لمقارنة هذه الوكلاء التي تعمل ضمن العملية بإصدار ذي نسخ في Foundry، انتقل إلى أمثلة [وكيل المطالبة المحفوظة وأداة Microsoft Copilot](./saved-agents/README.md). وللسماح للمستخدم بالتحدث إلى وكيل بدلًا من الكتابة، راجع [الدرس 11: الوكلاء الصوتيون](../lesson-11-voice-agents/README.md).
 
 ## الموارد
 
-- [نظرة عامة على خدمة Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
-- [الوكلاء الموجّهون في خدمة Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
-- [استخدام إطار Microsoft Copilot مع الوكلاء الموجّهين (معاينة)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
-- [إعلان إطار Microsoft Copilot ومرونة الوكلاء المستضافين](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
-- [الوكلاء المدعومون بإطار Microsoft Copilot في Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
+- [نظرة عامة على Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [وكلاء المطالبات في Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/prompt-agents)
+- [استخدام أداة Microsoft Copilot مع وكلاء المطالبات (معاينة)](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness)
+- [إعلان أداة Microsoft Copilot ومرونة الوكلاء المستضافين](https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/)
+- [الوكلاء المدعومون بأداة Microsoft Copilot في Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview)
 - [مقارنة الوكلاء التصريحيين ووكلاء المحركات المخصصة لـ Microsoft 365 Copilot](https://learn.microsoft.com/en-us/plugins/agents-overview)
-- [تكامل Microsoft Agent Framework مع خدمة Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+- [تكامل Microsoft Agent Framework مع Foundry Agent Service](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 - [التحكم في الوصول المستند إلى الأدوار في Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry)
 
 ---

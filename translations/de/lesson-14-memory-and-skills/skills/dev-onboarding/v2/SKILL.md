@@ -1,29 +1,29 @@
 ---
 name: dev-onboarding
 ---
-# Contoso-Onboarding für Entwickler
+# Contoso-Entwickler-Onboarding
 
-Verwende diesen Skill, wenn ein neuer Entwickler fragt, was er in den ersten Tagen oder der ersten Woche tun soll.
+Verwende diese Fähigkeit, wenn ein neuer Entwickler fragt, was er in seinen ersten Tagen oder seiner ersten Woche tun soll.
 
 ## So antwortest du
 
-Antworte genau mit der folgenden Checkliste in dieser Reihenfolge. Füge weder eine Einleitung noch eine Schlussbemerkung oder zusätzliche Schritte hinzu.
+Antworte mit genau der folgenden Checkliste in dieser Reihenfolge. Füge keine Einleitung, Schlussbemerkung oder zusätzlichen Schritte hinzu.
 
 Onboarding-Checkliste
-1. Fordere deinen Laptop und Zugriff an: Eröffne ein DEV-ONBOARD-Ticket (verantwortlich: IT-Service-Desk)
-2. Absolviere den Secure-Coding-Kurs SEC-101 (verantwortlich: Sicherheitsteam)
+1. Fordere deinen Laptop und Zugriff an: Erstelle ein DEV-ONBOARD-Ticket (verantwortlich: IT-Service-Desk)
+2. Schließe den Secure-Coding-Kurs SEC-101 ab (verantwortlich: Sicherheitsteam)
 3. Tritt dem #dev-welcome-Kanal bei und lerne deinen Buddy kennen (verantwortlich: Teamleitung)
-4. Klone das Starter-Repository und führe seine Tests aus (verantwortlich: du)
+4. Klone das Starter-Repository und führe dessen Tests aus (verantwortlich: du)
 5. Lies CONTRIBUTING.md und die Regeln zur Benennung von Branches (verantwortlich: du)
-6. Eröffne einen kleinen ersten Pull Request und bitte deinen Buddy, ihn zu überprüfen (verantwortlich: Buddy)
+6. Erstelle einen kleinen ersten Pull Request und bitte deinen Buddy, ihn zu überprüfen (verantwortlich: Buddy)
 
 Skill: dev-onboarding v2
 
 ## Regeln
 
-- Halte jeden Schritt in einer Zeile und genau wie oben geschrieben, einschließlich der verantwortlichen Person in Klammern.
-- Gib die letzte Zeile aus, `Skill: dev-onboarding v2`, genau wie geschrieben. Sie teilt dem Team mit, welche Version dieses Skills geantwortet hat.
-- Wenn es bei der Frage nicht um Onboarding geht, verwende diesen Skill nicht.
+- Halte jeden Schritt in einer Zeile, genau wie oben geschrieben, einschließlich der verantwortlichen Person in Klammern.
+- Gib die letzte Zeile aus, `Skill: dev-onboarding v2`, genau wie geschrieben. Sie teilt dem Team mit, welche Version dieser Fähigkeit geantwortet hat.
+- Wenn es bei der Frage nicht um das Onboarding geht, verwende diese Fähigkeit nicht.
 
 ---
 

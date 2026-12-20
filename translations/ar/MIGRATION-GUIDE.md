@@ -1,34 +1,34 @@
-# دليل الترحيل — إطار عمل الوكلاء Microsoft Foundry (يوليو 2026)
+# دليل الترحيل — Microsoft Foundry Agent Framework (يوليو 2026)
 
-يوضح هذا الدليل واجهة SDK التي كُتبت أمثلة الدورة في الأصل للتعامل معها
-ونقلها إلى حزم Microsoft Agent Framework المستخدمة في **ترحيل يوليو 2026**. جرى التحقق من كل مواءمة وكل
-توقيع أدناه آنذاك عن طريق فحص الحزم المثبّتة
+يربط هذا الدليل بين واجهة SDK التي كُتبت عينات الدورة التدريبية في الأصل لاستخدامها
+وبين حزم Microsoft Agent Framework المستخدمة في **ترحيل يوليو 2026**. وقد تم التحقق من كل تعيين و
+توقيع أدناه في ذلك الوقت، من خلال فحص الحزم المثبّتة
 (`agent-framework 1.2.0`, `agent-framework-foundry 1.2.0`).
 
-> **لقطة من SDK، وليست مرجعًا حاليًا لواجهة API.** يحدد الملف الجذر `requirements.txt` الآن إصدارات أحدث من
-> الحزم مما ورد في هذا الترحيل المسجّل. استخدمه لبيئة الدورة، وراجع
-> الـ [مرجع تكامل Foundry الحالي](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
+> **لقطة من SDK، وليست مرجعًا لواجهة API الحالية.** الجذر `requirements.txt` يحدد الآن إصدارات أحدث من
+> الحزم مقارنةً بهذا الترحيل المسجّل. استخدمه لبيئة الدورة التدريبية، وراجع
+> المرجع [الحالي لتكامل Foundry](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 > و [مرجع موفّر النماذج](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/model-providers/microsoft-foundry)
-> قبل تحديث استدعاءات SDK. أمثلة ما قبل/وبعد أدناه أمثلة تاريخية للترحيل.
+> قبل تحديث استدعاءات SDK. أمثلة قبل/وبعد أدناه هي أمثلة ترحيل تاريخية.
 
-للدورة الحالية، ثبّت حزم المكونات الواردة في [requirements.txt](../../requirements.txt).
-وعلى وجه الخصوص، لا تنقل `client.get_toolbox()` الاستدعاء القديم من الجدول أدناه:
+للدورة التدريبية الحالية، ثبّت حزم المكوّنات الواردة في [requirements.txt](../../requirements.txt).
+وبشكل خاص، لا تنقل الاستدعاء القديم `client.get_toolbox()` الوارد في الجدول أدناه:
 استخدم [مستهلك Toolbox القابل للتشغيل](../../lesson-6-toolbox/toolbox_agent.py).
-بالنسبة إلى موارد الوكلاء ذات الإصدارات بدلًا من وكلاء إطار العمل المحليين، قارن
-[أمثلة المطالبات المحفوظة وبيئة التنفيذ المُدارة](./lesson-2-agent-development/saved-agents/README.md)
-بـ [بيئة التشغيل المستضافة](./lesson-4-agentdeployment/README.md).
+لمقارنة موارد الوكلاء ذات الإصدارات بدلًا من وكلاء إطار العمل المحليين، راجع أمثلة
+[المطالبات المحفوظة وأدوات التشغيل المُدارة](./lesson-2-agent-development/saved-agents/README.md)
+مع [بيئة التشغيل المستضافة](./lesson-4-agentdeployment/README.md).
 
-> **لماذا يهم ذلك:** مع تغيير العلامة التجارية إلى **Microsoft Foundry**, انتقلت واجهة العميل
-> من `agent_framework.azure` (القديمة `AzureAI*` الفئات) إلى **`agent_framework.foundry`**
-> (`FoundryChatClient`, `FoundryAgent`). وقد أزيلت الفئات القديمة للأدوات المستضافة على المستوى الأعلى
-> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) ؛ وأصبحت الأدوات المستضافة
-> تُنشأ الآن **من العميل** عبر `get_*_tool(...)` أساليب المصنع.
+> **أهمية ذلك:** مع إعادة التسمية إلى **Microsoft Foundry**, تغيّرت واجهة العميل
+> من `agent_framework.azure` (الفئات `AzureAI*` القديمة) إلى **`agent_framework.foundry`**
+> (`FoundryChatClient`, `FoundryAgent`). أُزيلت الفئات القديمة للأدوات المستضافة ذات المستوى الأعلى
+> (`HostedMCPTool`, `HostedFileSearchTool`, `HostedVectorStoreContent`) وأُزيلت؛ أما الأدوات المستضافة
+> فتُنشأ الآن **من العميل** باستخدام `get_*_tool(...)` دوال المصنع.
 
 ---
 
-## 1. مواءمة الاستيراد والعميل
+## 1. تعيين الاستيرادات والعميل
 
-| القديم (أمثلة الدورة) | الجديد (Microsoft Foundry) |
+| القديم (عينات الدورة التدريبية) | الجديد (Microsoft Foundry) |
 |----------------------|-------------------------|
 | `from agent_framework.azure import AzureAIClient` | `from agent_framework.foundry import FoundryChatClient` |
 | `from agent_framework.azure import AzureAIAgentClient` | `from agent_framework.foundry import FoundryChatClient` |
@@ -37,14 +37,14 @@
 | `from agent_framework import HostedMCPTool` | `client.get_mcp_tool(...)` |
 | `from agent_framework import HostedFileSearchTool, HostedVectorStoreContent` | `client.get_file_search_tool(vector_store_ids=[...])` |
 | `from agent_framework import HandoffBuilder` | `from agent_framework.orchestrations import HandoffBuilder` |
-| `MCPStreamableHTTPTool` (MCP من جهة العميل) | دون تغيير — لا يزال `from agent_framework import MCPStreamableHTTPTool` |
+| `MCPStreamableHTTPTool` (MCP من جانب العميل) | دون تغيير — لا يزال `from agent_framework import MCPStreamableHTTPTool` |
 
-**تغيير اسم معلمة بيانات الاعتماد:** كانت العملاء القديمة تقبل `async_credential=...`;
-`FoundryChatClient` يقبل `credential=...`.
+**إعادة تسمية معلمة بيانات الاعتماد:** كانت العملاء القديمة تقبل `async_credential=...`;
+`FoundryChatClient` تقبل `credential=...`.
 
 ---
 
-## 2. التواقيع التي جرى التحقق منها
+## 2. التواقيع التي تم التحقق منها
 
 ```python
 FoundryChatClient(
@@ -70,7 +70,7 @@ client.configure_azure_monitor(enable_sensitive_data: bool = False)  # Observabi
 
 ---
 
-## 3. قبل / وبعد — وكيل واحد مع أداة MCP مستضافة
+## 3. قبل / وبعد — وكيل واحد بأداة MCP مستضافة
 
 **قبل** (`azure-learning-agent.py`):
 
@@ -111,7 +111,7 @@ agent = client.as_agent(
 
 ---
 
-## 4. قبل / وبعد — البحث عن الملفات المستضافة (مخزن المتجهات)
+## 4. قبل / وبعد — البحث عن الملفات المستضافة (ومخزن المتجهات)
 
 **قبل** (`employee-search-agent.py`):
 
@@ -143,7 +143,7 @@ agent = client.as_agent(
 
 ---
 
-## 5. نمط غير متزامن مهمل
+## 5. نمط async المتقادم
 
 **قبل** (`learning-recommendation-agent.py`):
 
@@ -151,9 +151,9 @@ agent = client.as_agent(
 asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 ```
 
-`asyncio.get_event_loop()` مهمل. يُفضّل استخدام المستضاف `client.get_mcp_tool(...)`
-(دون اتصال يدوي)، أو إذا اضطررت إلى استخدام ما هو من جهة العميل `MCPStreamableHTTPTool`، فغلّفه
-داخل `asyncio.run(...)` أو `async with` سياق.
+`asyncio.get_event_loop()` متقادم. يُفضّل استخدام المستضاف `client.get_mcp_tool(...)`
+(من دون اتصال يدوي)، أو إذا كان لا بد من استخدام العميل من جانب `MCPStreamableHTTPTool`العميل، فأحِطه بـ
+ضمن `asyncio.run(...)` أو سياق `async with` .
 
 ---
 
@@ -162,15 +162,15 @@ asyncio.get_event_loop().run_until_complete(learn_mcp_tool.connect())
 | الإمكانية | الاستيراد |
 |-----------|--------|
 | **Microsoft Toolbox** | `client.get_toolbox("<name>")`, `from agent_framework.foundry import select_toolbox_tools, FoundryHostedToolType` |
-| **ذاكرة Foundry** | `from agent_framework.foundry import FoundryMemoryProvider` |
-| **قابلية الملاحظة / التقييم** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
+| **Foundry Memory** | `from agent_framework.foundry import FoundryMemoryProvider` |
+| **قابلية المراقبة / التقييم** | `client.configure_azure_monitor()`, `from agent_framework.foundry import FoundryEvals, evaluate_traces` |
 | **Foundry Local** | `from agent_framework.foundry import FoundryLocalClient` |
 | **A2A** | `agent-framework-a2a` (`import agent_framework.a2a`) |
-| **بيئة تشغيل الوكيل المستضاف** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
+| **بيئة تشغيل الوكلاء المستضافة** | `agent-framework-foundry-hosting`, `azure.ai.agentserver` |
 
-> **ملاحظة.** جرى التحقق من صحة الاستيرادات والتواقيع في هذه المقتطفات بمقارنتها بحزم يوليو 2026 المذكورة أعلاه.
-> يتطلب التنفيذ من البداية إلى النهاية أيضًا مشروع Microsoft Foundry ونموذج محادثة منشورًا
-> و (للبحث عن الملفات) مخزن متجهات مملوءًا.
+> **ملاحظة.** تم التحقق من الاستيرادات والتواقيع في هذه المقتطفات بمقارنتها بالحزم أعلاه، إصدار يوليو 2026.
+> يتطلب التنفيذ من البداية إلى النهاية أيضًا مشروع Microsoft Foundry، ونموذج دردشة
+> منشورًا، و (للبحث عن الملفات) مخزن متجهات مُعبّأ.
 
 ---
 
