@@ -1,24 +1,24 @@
 # Install the Agent Framework components the course uses, not the omnibus
 # agent-framework package (which installs every provider's integrations).
-agent-framework-core==1.27.0
-agent-framework-foundry==2.0.0
-agent-framework-openai==1.18.2
+agent-framework-core==1.29.0
+agent-framework-foundry==2.1.0
+agent-framework-openai==1.19.1
 agent-framework-orchestrations==1.4.2
 agent-framework-devui==1.0.0b261208
 # Lesson 6: the preview hosting integration provides the governed Toolbox client.
-agent-framework-foundry-hosting==1.0.0b261208
+agent-framework-foundry-hosting==1.0.0rc1
 
 # Foundry project client, Responses API, developer sign-in and configuration.
-azure-ai-projects==2.11.0
-openai==3.66.0
+azure-ai-projects==2.12.1
+openai==3.74.0
 azure-identity==1.27.1
 python-dotenv==1.2.4
 
 # Offline contract tests parse the azd definitions and the CI workflow.
-PyYAML==6.0.4
+PyYAML==6.0.5
 
 # Lesson 7: the framework's A2A adapter is a preview. The HTTP extra supplies
 # the A2A server dependencies; uvicorn serves the local example.
-agent-framework-a2a==1.0.0b261112
+agent-framework-a2a==1.0.0b261215
 a2a-sdk[http-server]==1.4.1
-uvicorn==0.56.0
+uvicorn==0.58.0
