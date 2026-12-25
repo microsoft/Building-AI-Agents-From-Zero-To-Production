@@ -1,5 +1,5 @@
-agent-framework-foundry==2.0.0
-agent-framework-foundry-hosting==1.0.0b261208
-azure-ai-projects==2.11.0
+agent-framework-foundry==2.1.0
+agent-framework-foundry-hosting==1.0.0rc1
+azure-ai-projects==2.12.1
 azure-identity==1.27.1
 python-dotenv==1.2.4
